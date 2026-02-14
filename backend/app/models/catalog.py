@@ -97,7 +97,7 @@ class CatalogingStatus(str, Enum):
     CATALOGED = "cataloged"
 
 
-class CatalogItem(Base):
+class CatalogItem(Base, TimestampMixin):
     __tablename__ = "catalog_items"
 
     id = Column(Integer, primary_key=True, index=True)
