@@ -168,12 +168,12 @@ class AuditLog(Base):
     # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
-    admin = relationship(
+    # DISABLED: admin = relationship(
         "User",
         foreign_keys=[admin_id],
         backref="admin_audit_logs"
     )
-    target_user = relationship(
+    # DISABLED: target_user = relationship(
         "User",
         foreign_keys=[target_user_id],
         backref="user_audit_logs"

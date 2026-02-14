@@ -262,12 +262,12 @@ class BibframeWork(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    instances = relationship("BibframeInstance", back_populates="work", cascade="all, delete-orphan")
-    contributors = relationship("BibframeContributor", secondary=work_contributors, back_populates="works")
-    subjects = relationship("BibframeSubject", secondary=work_subjects, back_populates="works")
-    authority_links = relationship("AuthorityLink", back_populates="work", cascade="all, delete-orphan",
+    # DISABLED: instances = relationship("BibframeInstance", back_populates="work", cascade="all, delete-orphan")
+    # DISABLED: contributors = relationship("BibframeContributor", secondary=work_contributors, back_populates="works")
+    # DISABLED: subjects = relationship("BibframeSubject", secondary=work_subjects, back_populates="works")
+    # DISABLED: authority_links = relationship("AuthorityLink", back_populates="work", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.work_id")
-    catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
+    # DISABLED: catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
 
     # Indexes and constraints
     __table_args__ = (
@@ -379,12 +379,12 @@ class BibframeInstance(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    work = relationship("BibframeWork", back_populates="instances")
-    items = relationship("BibframeItem", back_populates="instance", cascade="all, delete-orphan")
-    contributors = relationship("BibframeContributor", secondary=instance_contributors, back_populates="instances")
-    authority_links = relationship("AuthorityLink", back_populates="instance", cascade="all, delete-orphan",
+    # DISABLED: work = relationship("BibframeWork", back_populates="instances")
+    # DISABLED: items = relationship("BibframeItem", back_populates="instance", cascade="all, delete-orphan")
+    # DISABLED: contributors = relationship("BibframeContributor", secondary=instance_contributors, back_populates="instances")
+    # DISABLED: authority_links = relationship("AuthorityLink", back_populates="instance", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.instance_id")
-    catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
+    # DISABLED: catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
 
     # Indexes and constraints
     __table_args__ = (
@@ -463,8 +463,8 @@ class BibframeItem(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    instance = relationship("BibframeInstance", back_populates="items")
-    authority_links = relationship("AuthorityLink", back_populates="item", cascade="all, delete-orphan",
+    # DISABLED: instance = relationship("BibframeInstance", back_populates="items")
+    # DISABLED: authority_links = relationship("AuthorityLink", back_populates="item", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.item_id")
 
     # Indexes and constraints
@@ -538,9 +538,9 @@ class BibframeContributor(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    works = relationship("BibframeWork", secondary=work_contributors, back_populates="contributors")
-    instances = relationship("BibframeInstance", secondary=instance_contributors, back_populates="contributors")
-    authority_links = relationship("AuthorityLink", back_populates="contributor", cascade="all, delete-orphan",
+    # DISABLED: works = relationship("BibframeWork", secondary=work_contributors, back_populates="contributors")
+    # DISABLED: instances = relationship("BibframeInstance", secondary=instance_contributors, back_populates="contributors")
+    # DISABLED: authority_links = relationship("AuthorityLink", back_populates="contributor", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.contributor_id")
 
     # Indexes and constraints
@@ -603,8 +603,8 @@ class BibframeSubject(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    works = relationship("BibframeWork", secondary=work_subjects, back_populates="subjects")
-    authority_links = relationship("AuthorityLink", back_populates="subject", cascade="all, delete-orphan",
+    # DISABLED: works = relationship("BibframeWork", secondary=work_subjects, back_populates="subjects")
+    # DISABLED: authority_links = relationship("AuthorityLink", back_populates="subject", cascade="all, delete-orphan",
                                    foreign_keys="AuthorityLink.subject_id")
 
     # Indexes and constraints
@@ -669,11 +669,11 @@ class AuthorityLink(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
-    work = relationship("BibframeWork", back_populates="authority_links", foreign_keys=[work_id])
-    instance = relationship("BibframeInstance", back_populates="authority_links", foreign_keys=[instance_id])
-    item = relationship("BibframeItem", back_populates="authority_links", foreign_keys=[item_id])
-    contributor = relationship("BibframeContributor", back_populates="authority_links", foreign_keys=[contributor_id])
-    subject = relationship("BibframeSubject", back_populates="authority_links", foreign_keys=[subject_id])
+    # DISABLED: work = relationship("BibframeWork", back_populates="authority_links", foreign_keys=[work_id])
+    # DISABLED: instance = relationship("BibframeInstance", back_populates="authority_links", foreign_keys=[instance_id])
+    # DISABLED: item = relationship("BibframeItem", back_populates="authority_links", foreign_keys=[item_id])
+    # DISABLED: contributor = relationship("BibframeContributor", back_populates="authority_links", foreign_keys=[contributor_id])
+    # DISABLED: subject = relationship("BibframeSubject", back_populates="authority_links", foreign_keys=[subject_id])
 
     # Unique constraint: one link per source per entity
     __table_args__ = (

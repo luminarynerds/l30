@@ -97,12 +97,12 @@ class PatronMergeAudit(Base, TimestampMixin):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    primary_patron = relationship(
+    # DISABLED: primary_patron = relationship(
         "User",
         foreign_keys=[primary_patron_id],
         backref="merge_audits_as_primary"
     )
-    merged_by = relationship(
+    # DISABLED: merged_by = relationship(
         "User",
         foreign_keys=[merged_by_id],
         backref="patron_merges_performed"

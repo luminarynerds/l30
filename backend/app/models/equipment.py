@@ -203,11 +203,11 @@ class Equipment(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    checkouts = relationship("EquipmentCheckout", back_populates="equipment", cascade="all, delete-orphan")
-    maintenance_records = relationship("EquipmentMaintenance", back_populates="equipment", cascade="all, delete-orphan")
-    reservations = relationship("EquipmentReservation", back_populates="equipment", cascade="all, delete-orphan")
-    condition_logs = relationship("EquipmentConditionLog", back_populates="equipment", cascade="all, delete-orphan")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: checkouts = relationship("EquipmentCheckout", back_populates="equipment", cascade="all, delete-orphan")
+    # DISABLED: maintenance_records = relationship("EquipmentMaintenance", back_populates="equipment", cascade="all, delete-orphan")
+    # DISABLED: reservations = relationship("EquipmentReservation", back_populates="equipment", cascade="all, delete-orphan")
+    # DISABLED: condition_logs = relationship("EquipmentConditionLog", back_populates="equipment", cascade="all, delete-orphan")
 
     @property
     def is_available(self) -> bool:
@@ -311,11 +311,11 @@ class EquipmentCheckout(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    equipment = relationship("Equipment", back_populates="checkouts")
-    user = relationship("User", foreign_keys=[user_id], backref="equipment_checkouts")
-    checked_out_by = relationship("User", foreign_keys=[checked_out_by_id])
-    returned_to = relationship("User", foreign_keys=[returned_to_id])
-    agreement = relationship("EquipmentAgreement")
+    # DISABLED: equipment = relationship("Equipment", back_populates="checkouts")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="equipment_checkouts")
+    # DISABLED: checked_out_by = relationship("User", foreign_keys=[checked_out_by_id])
+    # DISABLED: returned_to = relationship("User", foreign_keys=[returned_to_id])
+    # DISABLED: agreement = relationship("EquipmentAgreement")
 
 
 class EquipmentAgreement(Base):
@@ -370,9 +370,9 @@ class EquipmentAgreement(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="equipment_agreements")
-    processed_by = relationship("User", foreign_keys=[processed_by_id])
-    revoked_by = relationship("User", foreign_keys=[revoked_by_id])
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="equipment_agreements")
+    # DISABLED: processed_by = relationship("User", foreign_keys=[processed_by_id])
+    # DISABLED: revoked_by = relationship("User", foreign_keys=[revoked_by_id])
 
     @property
     def is_valid(self) -> bool:
@@ -450,8 +450,8 @@ class EquipmentMaintenance(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    equipment = relationship("Equipment", back_populates="maintenance_records")
-    performed_by = relationship("User", foreign_keys=[performed_by_id])
+    # DISABLED: equipment = relationship("Equipment", back_populates="maintenance_records")
+    # DISABLED: performed_by = relationship("User", foreign_keys=[performed_by_id])
 
     @property
     def total_cost(self) -> Decimal:
@@ -520,10 +520,10 @@ class EquipmentReservation(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    equipment = relationship("Equipment", back_populates="reservations")
-    user = relationship("User", foreign_keys=[user_id], backref="equipment_reservations")
-    confirmed_by = relationship("User", foreign_keys=[confirmed_by_id])
-    cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
+    # DISABLED: equipment = relationship("Equipment", back_populates="reservations")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="equipment_reservations")
+    # DISABLED: confirmed_by = relationship("User", foreign_keys=[confirmed_by_id])
+    # DISABLED: cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
 
 
 class EquipmentConditionLog(Base):
@@ -565,10 +565,10 @@ class EquipmentConditionLog(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    equipment = relationship("Equipment", back_populates="condition_logs")
-    checkout = relationship("EquipmentCheckout")
-    maintenance = relationship("EquipmentMaintenance")
-    recorded_by = relationship("User", foreign_keys=[recorded_by_id])
+    # DISABLED: equipment = relationship("Equipment", back_populates="condition_logs")
+    # DISABLED: checkout = relationship("EquipmentCheckout")
+    # DISABLED: maintenance = relationship("EquipmentMaintenance")
+    # DISABLED: recorded_by = relationship("User", foreign_keys=[recorded_by_id])
 
 
 class EquipmentAlert(Base):
@@ -657,12 +657,12 @@ class EquipmentAlert(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    equipment = relationship("Equipment")
-    checkout = relationship("EquipmentCheckout")
-    reservation = relationship("EquipmentReservation")
-    user = relationship("User", foreign_keys=[user_id])
-    acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_id])
-    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    # DISABLED: equipment = relationship("Equipment")
+    # DISABLED: checkout = relationship("EquipmentCheckout")
+    # DISABLED: reservation = relationship("EquipmentReservation")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_id])
+    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
 
 # Default agreement text template

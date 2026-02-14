@@ -91,8 +91,8 @@ class PanicAlert(Base, TimestampMixin):
     # Timestamps provided by TimestampMixin (created_at, updated_at)
 
     # Relationships
-    triggered_by = relationship("User", foreign_keys=[triggered_by_user_id])
-    acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_user_id])
+    # DISABLED: triggered_by = relationship("User", foreign_keys=[triggered_by_user_id])
+    # DISABLED: acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_user_id])
     # DISABLED: # DISABLED: branch relationship
 
 
@@ -125,7 +125,7 @@ class PanicAlertNotificationPreferences(Base):
     vibration_enabled = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
 
 class PanicAlertHistory(Base, TimestampMixin):
@@ -159,5 +159,5 @@ class PanicAlertHistory(Base, TimestampMixin):
     # Timestamps provided by TimestampMixin (created_at, updated_at)
 
     # Relationships
-    panic_alert = relationship("PanicAlert", backref="history_entries")
-    performed_by = relationship("User", foreign_keys=[performed_by_user_id])
+    # DISABLED: panic_alert = relationship("PanicAlert", backref="history_entries")
+    # DISABLED: performed_by = relationship("User", foreign_keys=[performed_by_user_id])

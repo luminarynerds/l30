@@ -118,8 +118,8 @@ class WeedingCandidate(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    item_copy = relationship("ItemCopy")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
-    rejected_by = relationship("User", foreign_keys=[rejected_by_id])
+    # DISABLED: item_copy = relationship("ItemCopy")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: rejected_by = relationship("User", foreign_keys=[rejected_by_id])

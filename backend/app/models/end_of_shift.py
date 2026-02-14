@@ -24,7 +24,7 @@ class ShiftChecklistSession(Base):
     items_completed = Column(Integer, default=0)
     total_items = Column(Integer, default=0)
     # Note: organization_id FK exists but no Organization model defined yet
-    staff = relationship("User")
+    # DISABLED: staff = relationship("User")
 
 class DailyWin(Base):
     __tablename__ = "daily_wins"
@@ -35,4 +35,4 @@ class DailyWin(Base):
     win_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     is_public = Column(Boolean, default=False)
     # Note: organization_id FK exists but no Organization model defined yet
-    staff = relationship("User")
+    # DISABLED: staff = relationship("User")

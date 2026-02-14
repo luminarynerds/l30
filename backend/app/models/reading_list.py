@@ -27,8 +27,8 @@ class ReadingList(Base, TimestampMixin):
     share_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    user = relationship("User", back_populates="reading_lists")
-    items = relationship(
+    # DISABLED: user = relationship("User", back_populates="reading_lists")
+    # DISABLED: items = relationship(
         "ListItem", back_populates="reading_list", cascade="all, delete-orphan"
     )
 
@@ -58,5 +58,5 @@ class ListItem(Base):
     )
 
     # Relationships
-    reading_list = relationship("ReadingList", back_populates="items")
-    catalog_item = relationship("CatalogItem", back_populates="list_items")
+    # DISABLED: reading_list = relationship("ReadingList", back_populates="items")
+    # DISABLED: catalog_item = relationship("CatalogItem", back_populates="list_items")

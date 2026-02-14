@@ -210,20 +210,20 @@ class LegalTopic(Base):
 
     # Relationships
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    parent = relationship(
+    # DISABLED: parent = relationship(
         "LegalTopic",
         remote_side="LegalTopic.id",
         back_populates="children",
         lazy="select"
     )
-    children = relationship(
+    # DISABLED: children = relationship(
         "LegalTopic",
         back_populates="parent",
         lazy="select"
     )
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    forms = relationship("LegalForm", back_populates="topic")
-    guides = relationship("LegalGuide", back_populates="topic")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: forms = relationship("LegalForm", back_populates="topic")
+    # DISABLED: guides = relationship("LegalGuide", back_populates="topic")
 
     __table_args__ = (
         Index("ix_legal_topics_parent_order", "parent_id", "display_order"),
@@ -338,16 +338,16 @@ class LegalForm(Base):
     )
 
     # Relationships
-    topic = relationship("LegalTopic", back_populates="forms")
-    fee_waiver_form = relationship(
+    # DISABLED: topic = relationship("LegalTopic", back_populates="forms")
+    # DISABLED: fee_waiver_form = relationship(
         "LegalForm", foreign_keys=[fee_waiver_form_id], remote_side="LegalForm.id"
     )
-    superseded_by = relationship(
+    # DISABLED: superseded_by = relationship(
         "LegalForm", foreign_keys=[superseded_by_id], remote_side="LegalForm.id"
     )
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    last_reviewed_by = relationship("User", foreign_keys=[last_reviewed_by_id])
-    packet_forms = relationship("LegalFormPacketItem", back_populates="form")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: last_reviewed_by = relationship("User", foreign_keys=[last_reviewed_by_id])
+    # DISABLED: packet_forms = relationship("LegalFormPacketItem", back_populates="form")
 
     __table_args__ = (
         Index("ix_legal_forms_jurisdiction_status", "jurisdiction", "status"),
@@ -415,9 +415,9 @@ class LegalFormPacket(Base):
     )
 
     # Relationships
-    topic = relationship("LegalTopic")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    forms = relationship(
+    # DISABLED: topic = relationship("LegalTopic")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: forms = relationship(
         "LegalFormPacketItem", back_populates="packet",
         order_by="LegalFormPacketItem.order",
         cascade="all, delete-orphan"
@@ -448,8 +448,8 @@ class LegalFormPacketItem(Base):
     conditional_notes = Column(Text)  # When this form is needed
 
     # Relationships
-    packet = relationship("LegalFormPacket", back_populates="forms")
-    form = relationship("LegalForm", back_populates="packet_forms")
+    # DISABLED: packet = relationship("LegalFormPacket", back_populates="forms")
+    # DISABLED: form = relationship("LegalForm", back_populates="packet_forms")
 
     __table_args__ = (
         UniqueConstraint("packet_id", "form_id", name="uq_packet_form"),
@@ -545,9 +545,9 @@ class LegalGuide(Base):
     )
 
     # Relationships
-    topic = relationship("LegalTopic", back_populates="guides")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    last_reviewed_by = relationship("User", foreign_keys=[last_reviewed_by_id])
+    # DISABLED: topic = relationship("LegalTopic", back_populates="guides")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: last_reviewed_by = relationship("User", foreign_keys=[last_reviewed_by_id])
 
 
 # ============================================================================
@@ -632,8 +632,8 @@ class LegalServiceProvider(Base):
     )
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    clinics = relationship("LegalClinic", back_populates="provider")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: clinics = relationship("LegalClinic", back_populates="provider")
 
 
 # ============================================================================
@@ -728,10 +728,10 @@ class LegalClinic(Base):
     )
 
     # Relationships
-    topic = relationship("LegalTopic")
-    provider = relationship("LegalServiceProvider", back_populates="clinics")
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    registrations = relationship(
+    # DISABLED: topic = relationship("LegalTopic")
+    # DISABLED: provider = relationship("LegalServiceProvider", back_populates="clinics")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: registrations = relationship(
         "LegalClinicRegistration", back_populates="clinic",
         cascade="all, delete-orphan"
     )
@@ -797,8 +797,8 @@ class LegalClinicRegistration(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    clinic = relationship("LegalClinic", back_populates="registrations")
-    patron = relationship("User")
+    # DISABLED: clinic = relationship("LegalClinic", back_populates="registrations")
+    # DISABLED: patron = relationship("User")
 
     __table_args__ = (
         Index("ix_legal_clinic_reg_clinic_status", "clinic_id", "status"),
@@ -898,7 +898,7 @@ class CourtLocation(Base):
     )
 
     # Relationships
-    created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
 
 
 # ============================================================================
@@ -957,9 +957,9 @@ class FormCompletionSession(Base):
     help_type = Column(String(100))  # in_person, chat, phone
 
     # Relationships
-    patron = relationship("User")
-    form = relationship("LegalForm")
-    packet = relationship("LegalFormPacket")
+    # DISABLED: patron = relationship("User")
+    # DISABLED: form = relationship("LegalForm")
+    # DISABLED: packet = relationship("LegalFormPacket")
 
     __table_args__ = (
         Index("ix_form_completion_form_status", "form_id", "status"),
@@ -1021,7 +1021,7 @@ class FormFinderWizardSession(Base):
     expires_at = Column(DateTime(timezone=True))
 
     # Relationships
-    patron = relationship("User")
+    # DISABLED: patron = relationship("User")
 
 
 class FormFinderQuestion(Base):
@@ -1194,7 +1194,7 @@ class DeadlineRule(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    topic = relationship("LegalTopic")
+    # DISABLED: topic = relationship("LegalTopic")
 
 
 class DeadlineCalculation(Base):
@@ -1240,8 +1240,8 @@ class DeadlineCalculation(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    patron = relationship("User")
-    rule = relationship("DeadlineRule")
+    # DISABLED: patron = relationship("User")
+    # DISABLED: rule = relationship("DeadlineRule")
 
 
 # ============================================================================
@@ -1367,7 +1367,7 @@ class EmergencyResource(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    topic = relationship("LegalTopic")
+    # DISABLED: topic = relationship("LegalTopic")
 
 
 # ============================================================================
@@ -1421,7 +1421,7 @@ class FeeWaiverEligibility(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    form = relationship("LegalForm")
+    # DISABLED: form = relationship("LegalForm")
 
 
 # ============================================================================
@@ -1522,7 +1522,7 @@ class LegalContentFeedback(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    staff_reviewed_by = relationship("User")
+    # DISABLED: staff_reviewed_by = relationship("User")
 
     __table_args__ = (
         Index("ix_legal_feedback_content", "content_type", "content_id"),
@@ -1560,7 +1560,7 @@ class LegalContentAuditLog(Base):
     # When, server_default=func.now())
 
     # Relationships
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
     __table_args__ = (
         Index("ix_legal_audit_content", "content_type", "content_id"),
@@ -1591,7 +1591,7 @@ class LegalFormLinkCheck(Base):
     checked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    form = relationship("LegalForm")
+    # DISABLED: form = relationship("LegalForm")
 
 
 # ============================================================================
@@ -1736,9 +1736,9 @@ class LegalCatalogLink(Base):
     # Audit, server_default=func.now())
 
     # Relationships
-    topic = relationship("LegalTopic")
-    guide = relationship("LegalGuide")
-    catalog_item = relationship("CatalogItem")
+    # DISABLED: topic = relationship("LegalTopic")
+    # DISABLED: guide = relationship("LegalGuide")
+    # DISABLED: catalog_item = relationship("CatalogItem")
 
     __table_args__ = (
         Index("ix_legal_catalog_topic", "topic_id"),

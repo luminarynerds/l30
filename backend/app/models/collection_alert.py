@@ -85,6 +85,6 @@ class CollectionAlert(Base):
     dismissed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    catalog_item = relationship("CatalogItem")
-    dismissed_by = relationship("User")
+    # DISABLED: catalog_item = relationship("CatalogItem")
+    # DISABLED: dismissed_by = relationship("User")
 

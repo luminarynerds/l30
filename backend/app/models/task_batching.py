@@ -98,9 +98,9 @@ class TaskBatchSuggestion(Base):
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    accepted_by = relationship("User", foreign_keys=[accepted_by_id])
-    sessions = relationship("BatchProcessingSession", back_populates="suggestion", cascade="all, delete-orphan")
+    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    # DISABLED: accepted_by = relationship("User", foreign_keys=[accepted_by_id])
+    # DISABLED: sessions = relationship("BatchProcessingSession", back_populates="suggestion", cascade="all, delete-orphan")
 
 
 class BatchProcessingSession(Base):
@@ -151,5 +151,5 @@ class BatchProcessingSession(Base):
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
-    suggestion = relationship("TaskBatchSuggestion", back_populates="sessions")
-    staff = relationship("User")
+    # DISABLED: suggestion = relationship("TaskBatchSuggestion", back_populates="sessions")
+    # DISABLED: staff = relationship("User")

@@ -157,7 +157,7 @@ class NotificationPreferences(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
 
 class NotificationQueue(Base):
@@ -200,7 +200,7 @@ class NotificationQueue(Base):
     retry_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
 
 class NotificationHistory(Base):
@@ -226,7 +226,7 @@ class NotificationHistory(Base):
     success = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
 
 class TrainingAnnouncementType(str, Enum):
@@ -290,5 +290,5 @@ class TrainingAnnouncementDismissal(Base):
     dismissed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    user = relationship("User")
-    announcement = relationship("TrainingAnnouncement")
+    # DISABLED: user = relationship("User")
+    # DISABLED: announcement = relationship("TrainingAnnouncement")

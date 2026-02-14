@@ -130,8 +130,8 @@ class VendorEDIProfile(Base):
     last_successful_transmission_at = Column(DateTime(timezone=True))
 
     # Relationships
-    vendor = relationship("Vendor", back_populates="edi_profile", uselist=False)
-    transactions = relationship("EDITransaction", back_populates="vendor_edi_profile", cascade="all, delete-orphan")
+    # DISABLED: vendor = relationship("Vendor", back_populates="edi_profile", uselist=False)
+    # DISABLED: transactions = relationship("EDITransaction", back_populates="vendor_edi_profile", cascade="all, delete-orphan")
 
 
 class EDITransaction(Base):
@@ -191,11 +191,11 @@ class EDITransaction(Base):
     processed_at = Column(DateTime(timezone=True))
 
     # Relationships
-    vendor_edi_profile = relationship("VendorEDIProfile", back_populates="transactions")
-    purchase_order = relationship("PurchaseOrder", back_populates="edi_transactions")
-    invoices = relationship("EDIInvoice", back_populates="edi_transaction", cascade="all, delete-orphan")
-    shipment_notices = relationship("EDIShipmentNotice", back_populates="edi_transaction", cascade="all, delete-orphan")
-    order_responses = relationship("EDIOrderResponse", back_populates="edi_transaction", cascade="all, delete-orphan")
+    # DISABLED: vendor_edi_profile = relationship("VendorEDIProfile", back_populates="transactions")
+    # DISABLED: purchase_order = relationship("PurchaseOrder", back_populates="edi_transactions")
+    # DISABLED: invoices = relationship("EDIInvoice", back_populates="edi_transaction", cascade="all, delete-orphan")
+    # DISABLED: shipment_notices = relationship("EDIShipmentNotice", back_populates="edi_transaction", cascade="all, delete-orphan")
+    # DISABLED: order_responses = relationship("EDIOrderResponse", back_populates="edi_transaction", cascade="all, delete-orphan")
 
 
 class EDIInvoice(Base):
@@ -273,10 +273,10 @@ class EDIInvoice(Base):
 
     # Timestamps
     # Relationships
-    edi_transaction = relationship("EDITransaction", back_populates="invoices")
-    purchase_order = relationship("PurchaseOrder", back_populates="edi_invoices")
-    vendor = relationship("Vendor", back_populates="edi_invoices")
-    approved_by = relationship("User")
+    # DISABLED: edi_transaction = relationship("EDITransaction", back_populates="invoices")
+    # DISABLED: purchase_order = relationship("PurchaseOrder", back_populates="edi_invoices")
+    # DISABLED: vendor = relationship("Vendor", back_populates="edi_invoices")
+    # DISABLED: approved_by = relationship("User")
 
 
 class EDIShipmentNotice(Base):
@@ -332,9 +332,9 @@ class EDIShipmentNotice(Base):
 
     # Timestamps
     # Relationships
-    edi_transaction = relationship("EDITransaction", back_populates="shipment_notices")
-    purchase_order = relationship("PurchaseOrder", back_populates="edi_shipment_notices")
-    vendor = relationship("Vendor", back_populates="edi_shipment_notices")
+    # DISABLED: edi_transaction = relationship("EDITransaction", back_populates="shipment_notices")
+    # DISABLED: purchase_order = relationship("PurchaseOrder", back_populates="edi_shipment_notices")
+    # DISABLED: vendor = relationship("Vendor", back_populates="edi_shipment_notices")
 
 
 class EDIOrderResponse(Base):
@@ -392,6 +392,6 @@ class EDIOrderResponse(Base):
 
     # Timestamps
     # Relationships
-    edi_transaction = relationship("EDITransaction", back_populates="order_responses")
-    purchase_order = relationship("PurchaseOrder", back_populates="edi_order_responses")
-    vendor = relationship("Vendor", back_populates="edi_order_responses")
+    # DISABLED: edi_transaction = relationship("EDITransaction", back_populates="order_responses")
+    # DISABLED: purchase_order = relationship("PurchaseOrder", back_populates="edi_order_responses")
+    # DISABLED: vendor = relationship("Vendor", back_populates="edi_order_responses")

@@ -176,9 +176,9 @@ class PrintJob(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    user = relationship("User", back_populates="print_jobs")
-    printer = relationship("Printer", back_populates="jobs")
-    release_station = relationship("PrintReleaseStation", back_populates="held_jobs")
+    # DISABLED: user = relationship("User", back_populates="print_jobs")
+    # DISABLED: printer = relationship("Printer", back_populates="jobs")
+    # DISABLED: release_station = relationship("PrintReleaseStation", back_populates="held_jobs")
 
     # Indexes for common queries
     __table_args__ = (
@@ -264,7 +264,7 @@ class Printer(Base):
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    jobs = relationship("PrintJob", back_populates="printer")
+    # DISABLED: jobs = relationship("PrintJob", back_populates="printer")
 
     @property
     def needs_maintenance_alert(self) -> bool:
@@ -310,7 +310,7 @@ class PrintReleaseStation(Base):
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    held_jobs = relationship("PrintJob", back_populates="release_station")
+    # DISABLED: held_jobs = relationship("PrintJob", back_populates="release_station")
 
 
 class PrintPricing(Base):
@@ -351,7 +351,7 @@ class PrintPricing(Base):
         nullable=True
     )
 
-    created_by = relationship("User")
+    # DISABLED: created_by = relationship("User")
 
 
 class PrintQuota(Base):
@@ -385,7 +385,7 @@ class PrintQuota(Base):
     allow_overage = Column(Boolean, default=False, nullable=False)  # Charge overage fees?, server_default=func.now())
 
     # Relationships
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
     @property
     def pages_remaining(self) -> int:
@@ -442,10 +442,10 @@ class PrintRefund(Base):
     )
 
     # Relationships
-    print_job = relationship("PrintJob")
-    user = relationship("User", foreign_keys=[user_id])
-    approved_by = relationship("User", foreign_keys=[approved_by_id])
-    completed_by = relationship("User", foreign_keys=[completed_by_id])
+    # DISABLED: print_job = relationship("PrintJob")
+    # DISABLED: user = relationship("User", foreign_keys=[user_id])
+    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    # DISABLED: completed_by = relationship("User", foreign_keys=[completed_by_id])
 
 
 class ScanToEmail(Base):
@@ -487,7 +487,7 @@ class ScanToEmail(Base):
     error_message = Column(Text, nullable=True)
 
     # Relationships
-    user = relationship("User")
+    # DISABLED: user = relationship("User")
 
 
 class PrinterAlert(Base):
@@ -517,5 +517,5 @@ class PrinterAlert(Base):
     )
 
     # Relationships
-    printer = relationship("Printer")
-    resolved_by = relationship("User")
+    # DISABLED: printer = relationship("Printer")
+    # DISABLED: resolved_by = relationship("User")

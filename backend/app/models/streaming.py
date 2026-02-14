@@ -72,9 +72,9 @@ class StreamingServiceConfig(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    budgets = relationship("StreamingBudget", back_populates="service_config")
-    checkouts = relationship("StreamingCheckout", back_populates="service_config")
-    catalog_items = relationship("StreamingCatalogItem", back_populates="service_config")
+    # DISABLED: budgets = relationship("StreamingBudget", back_populates="service_config")
+    # DISABLED: checkouts = relationship("StreamingCheckout", back_populates="service_config")
+    # DISABLED: catalog_items = relationship("StreamingCatalogItem", back_populates="service_config")
 
 
 class StreamingBudget(Base):
@@ -99,7 +99,7 @@ class StreamingBudget(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    service_config = relationship("StreamingServiceConfig", back_populates="budgets")
+    # DISABLED: service_config = relationship("StreamingServiceConfig", back_populates="budgets")
 
     __table_args__ = (
         UniqueConstraint("service_config_id", "fiscal_year", "fiscal_month", name="uq_streaming_budget_period"),
@@ -137,8 +137,8 @@ class PatronStreamingLimit(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    user = relationship("User", backref="streaming_limits")
-    service_config = relationship("StreamingServiceConfig")
+    # DISABLED: user = relationship("User", backref="streaming_limits")
+    # DISABLED: service_config = relationship("StreamingServiceConfig")
 
     __table_args__ = (
         UniqueConstraint("user_id", "service_config_id", name="uq_patron_streaming_limit"),
@@ -191,9 +191,9 @@ class StreamingCatalogItem(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    service_config = relationship("StreamingServiceConfig", back_populates="catalog_items")
-    catalog_item = relationship("CatalogItem", backref="streaming_items")
-    checkouts = relationship("StreamingCheckout", back_populates="streaming_item")
+    # DISABLED: service_config = relationship("StreamingServiceConfig", back_populates="catalog_items")
+    # DISABLED: catalog_item = relationship("CatalogItem", backref="streaming_items")
+    # DISABLED: checkouts = relationship("StreamingCheckout", back_populates="streaming_item")
 
     __table_args__ = (
         UniqueConstraint("service_config_id", "external_id", name="uq_streaming_catalog_item"),
@@ -234,9 +234,9 @@ class StreamingCheckout(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    user = relationship("User", backref="streaming_checkouts")
-    service_config = relationship("StreamingServiceConfig", back_populates="checkouts")
-    streaming_item = relationship("StreamingCatalogItem", back_populates="checkouts")
+    # DISABLED: user = relationship("User", backref="streaming_checkouts")
+    # DISABLED: service_config = relationship("StreamingServiceConfig", back_populates="checkouts")
+    # DISABLED: streaming_item = relationship("StreamingCatalogItem", back_populates="checkouts")
 
     __table_args__ = (
         Index("ix_streaming_checkouts_user_status", "user_id", "status"),
@@ -269,7 +269,7 @@ class StreamingUsageStats(Base):
     top_items = Column(Text, nullable=True)
 
     # Relationships
-    service_config = relationship("StreamingServiceConfig")
+    # DISABLED: service_config = relationship("StreamingServiceConfig")
 
     __table_args__ = (
         UniqueConstraint("service_config_id", "stat_date", name="uq_streaming_usage_stats_period"),
@@ -291,7 +291,7 @@ class DefaultPatronStreamingLimit(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    service_config = relationship("StreamingServiceConfig")
+    # DISABLED: service_config = relationship("StreamingServiceConfig")
 
     __table_args__ = (
         UniqueConstraint("service_config_id", "user_role", name="uq_default_streaming_limit_role"),
