@@ -1272,7 +1272,7 @@ export default function EventsPage(): React.ReactElement {
         {/* Utility controls */}
         <div className="flex flex-wrap items-center gap-2 justify-center md:justify-end">
           {/* Export button */}
-          {data && data.items.length > 0 && <ExportEventsButton events={data.items} />}
+          {data && data.data.length > 0 && <ExportEventsButton events={data.data} />}
 
           {/* Print button */}
           <button
@@ -1342,7 +1342,7 @@ export default function EventsPage(): React.ReactElement {
           {/* My Events Section - shows registered events */}
           <MyEventsSection
             registrations={personalization.registrations}
-            events={data.items}
+            events={data.data}
             onCancelRegistration={handleCancelRegistration}
             onViewEvent={setDetailEvent}
             userEmail={personalization.userEmail}
@@ -1350,7 +1350,7 @@ export default function EventsPage(): React.ReactElement {
 
           {/* Recommended Events Section - based on preferences */}
           <RecommendedEventsSection
-            events={data.items}
+            events={data.data}
             preferences={personalization.preferences}
             matchesPreferences={personalization.matchesPreferences}
             onToggleBookmark={personalization.toggleBookmark}
@@ -1364,7 +1364,7 @@ export default function EventsPage(): React.ReactElement {
           {/* Saved Events Section - bookmarked events */}
           <SavedEventsSection
             bookmarkedEventIds={personalization.bookmarks}
-            events={data.items}
+            events={data.data}
             onToggleBookmark={personalization.toggleBookmark}
             onViewEvent={setDetailEvent}
             onRegister={setSelectedEvent}
@@ -1378,7 +1378,7 @@ export default function EventsPage(): React.ReactElement {
         {isLoading
           ? 'Loading events...'
           : data
-            ? `${data.items.length} ${data.items.length === 1 ? 'event' : 'events'} found`
+            ? `${data.data.length} ${data.data.length === 1 ? 'event' : 'events'} found`
             : ''}
       </div>
 
@@ -1396,7 +1396,7 @@ export default function EventsPage(): React.ReactElement {
         </div>
       )}
 
-      {!isLoading && data && data.items.length > 0 && (
+      {!isLoading && data && data.data.length > 0 && (
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
           {/* List View */}
           {viewMode === 'list' && (
@@ -1404,7 +1404,7 @@ export default function EventsPage(): React.ReactElement {
               {/* Featured Events Section - only for upcoming events */}
               {!showPastEvents && (
                 <FeaturedEventsSection
-                  events={data.items}
+                  events={data.data}
                   onEventClick={setDetailEvent}
                   onRegister={setSelectedEvent}
                 />
@@ -1413,7 +1413,7 @@ export default function EventsPage(): React.ReactElement {
               {/* Happening Today/This Week Section - only for upcoming events */}
               {!showPastEvents && (
                 <HappeningNowSection
-                  events={data.items}
+                  events={data.data}
                   onEventClick={setDetailEvent}
                   onRegister={setSelectedEvent}
                 />
@@ -1422,7 +1422,7 @@ export default function EventsPage(): React.ReactElement {
               {/* Series Groups and Standalone Events */}
               <div className="space-y-4">
                 {(() => {
-                  const { standalone, series } = groupEventsBySeries(data.items)
+                  const { standalone, series } = groupEventsBySeries(data.data)
                   // Filter out events already shown in featured for non-past view
                   const nonFeaturedStandalone = showPastEvents
                     ? standalone
@@ -1463,7 +1463,7 @@ export default function EventsPage(): React.ReactElement {
           {/* Calendar Views (Month & Week) */}
           {(viewMode === 'calendar-month' || viewMode === 'calendar-week') && (
             <EventCalendarView
-              events={data.items}
+              events={data.data}
               onEventClick={setDetailEvent}
               onRegister={setSelectedEvent}
               viewMode={calendarViewMode}
@@ -1476,7 +1476,7 @@ export default function EventsPage(): React.ReactElement {
           {/* Agenda View */}
           {viewMode === 'agenda' && (
             <EventAgendaView
-              events={data.items}
+              events={data.data}
               onEventClick={setDetailEvent}
               onRegister={setSelectedEvent}
               showPastEvents={showPastEvents}
@@ -1485,7 +1485,7 @@ export default function EventsPage(): React.ReactElement {
         </div>
       )}
 
-      {data && data.items.length === 0 && (
+      {data && data.data.length === 0 && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
@@ -1537,7 +1537,7 @@ export default function EventsPage(): React.ReactElement {
 
       {/* Printable Calendar Modal */}
       <PrintableCalendar
-        events={data?.items || []}
+        events={data?.data || []}
         isOpen={showPrintModal}
         onClose={() => setShowPrintModal(false)}
         month={new Date()}
