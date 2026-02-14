@@ -159,10 +159,10 @@ class BookDrop(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: sip2_device = relationship("SIP2Device", back_populates="book_drops")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: check_in_sessions = relationship("CheckInSession", back_populates="book_drop")
-    # DISABLED: statistics = relationship("CheckInStatistic", back_populates="book_drop")
+    sip2_device = relationship("SIP2Device", back_populates="book_drops")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    check_in_sessions = relationship("CheckInSession", back_populates="book_drop")
+    statistics = relationship("CheckInStatistic", back_populates="book_drop")
 
     __table_args__ = (
         UniqueConstraint("code", name="uq_book_drops_code"),
@@ -216,7 +216,7 @@ class SIP2Device(Base):
     # Audit, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: book_drops = relationship("BookDrop", back_populates="sip2_device")
+    book_drops = relationship("BookDrop", back_populates="sip2_device")
 
     __table_args__ = (
         UniqueConstraint("device_id", name="uq_sip2_devices_device_id"),
@@ -287,9 +287,9 @@ class CheckInSession(Base):
         super().__init__(**kwargs)
 
     # Relationships
-    # DISABLED: book_drop = relationship("BookDrop", back_populates="check_in_sessions")
-    # DISABLED: staff = relationship("User")
-    # DISABLED: check_in_results = relationship(
+    book_drop = relationship("BookDrop", back_populates="check_in_sessions")
+    staff = relationship("User")
+    check_in_results = relationship(
         "CheckInResult",
         back_populates="session",
         cascade="all, delete-orphan"
@@ -367,12 +367,12 @@ class CheckInResult(Base):
     resolution_notes = Column(Text)
 
     # Relationships
-    # DISABLED: session = relationship("CheckInSession", back_populates="check_in_results")
-    # DISABLED: item_copy = relationship("ItemCopy")
-    # DISABLED: checkout = relationship("Checkout")
-    # DISABLED: hold = relationship("Hold")
-    # DISABLED: hold_patron = relationship("User", foreign_keys=[hold_patron_id])
-    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    session = relationship("CheckInSession", back_populates="check_in_results")
+    item_copy = relationship("ItemCopy")
+    checkout = relationship("Checkout")
+    hold = relationship("Hold")
+    hold_patron = relationship("User", foreign_keys=[hold_patron_id])
+    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
     __table_args__ = (
         Index("ix_checkin_results_session_status", "session_id", "status"),
@@ -456,7 +456,7 @@ class CheckInStatistic(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: book_drop = relationship("BookDrop", back_populates="statistics")
+    book_drop = relationship("BookDrop", back_populates="statistics")
 
 
 class CheckInException(Base):
@@ -506,7 +506,7 @@ class CheckInException(Base):
     # Audit, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: check_in_result = relationship("CheckInResult")
-    # DISABLED: item_copy = relationship("ItemCopy")
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
-    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    check_in_result = relationship("CheckInResult")
+    item_copy = relationship("ItemCopy")
+    patron = relationship("User", foreign_keys=[patron_id])
+    resolved_by = relationship("User", foreign_keys=[resolved_by_id])

@@ -69,9 +69,9 @@ class Fine(Base):
     )
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="fines")
-    # DISABLED: checkout = relationship("Checkout", backref="fines")
-    # DISABLED: waived_by = relationship("User", foreign_keys=[waived_by_id])
+    user = relationship("User", foreign_keys=[user_id], backref="fines")
+    checkout = relationship("Checkout", backref="fines")
+    waived_by = relationship("User", foreign_keys=[waived_by_id])
 
     @property
     def balance(self) -> Decimal:
@@ -129,9 +129,9 @@ class FinePaymentHistory(Base):
     )
 
     # Relationships
-    # DISABLED: fine = relationship("Fine", backref="payment_history")
-    # DISABLED: user = relationship("User", foreign_keys=[user_id])
-    # DISABLED: processed_by = relationship("User", foreign_keys=[processed_by_id])
+    fine = relationship("Fine", backref="payment_history")
+    user = relationship("User", foreign_keys=[user_id])
+    processed_by = relationship("User", foreign_keys=[processed_by_id])
 
 
 class PaymentPlan(Base):
@@ -179,8 +179,8 @@ class PaymentPlan(Base):
     )
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="payment_plans")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    user = relationship("User", foreign_keys=[user_id], backref="payment_plans")
+    created_by = relationship("User", foreign_keys=[created_by_id])
 
     @property
     def remaining_balance(self) -> Decimal:
@@ -255,4 +255,4 @@ class FinePolicy(Base):
     )
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])

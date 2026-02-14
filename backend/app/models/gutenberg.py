@@ -99,9 +99,9 @@ class GutenbergBook(Base):
     last_synced_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: catalog_item = relationship("CatalogItem", backref="gutenberg_books")
-    # DISABLED: downloads = relationship("GutenbergDownload", back_populates="book", cascade="all, delete-orphan")
-    # DISABLED: favorites = relationship("GutenbergFavorite", back_populates="book", cascade="all, delete-orphan")
+    catalog_item = relationship("CatalogItem", backref="gutenberg_books")
+    downloads = relationship("GutenbergDownload", back_populates="book", cascade="all, delete-orphan")
+    favorites = relationship("GutenbergFavorite", back_populates="book", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_gutenberg_books_title_author", "title"),
@@ -130,8 +130,8 @@ class GutenbergDownload(Base):
     downloaded_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="gutenberg_downloads")
-    # DISABLED: book = relationship("GutenbergBook", back_populates="downloads")
+    user = relationship("User", backref="gutenberg_downloads")
+    book = relationship("GutenbergBook", back_populates="downloads")
 
     __table_args__ = (
         Index("ix_gutenberg_downloads_user", "user_id", "downloaded_at"),
@@ -154,8 +154,8 @@ class GutenbergFavorite(Base):
     # Timestamp, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="gutenberg_favorites")
-    # DISABLED: book = relationship("GutenbergBook", back_populates="favorites")
+    user = relationship("User", backref="gutenberg_favorites")
+    book = relationship("GutenbergBook", back_populates="favorites")
 
     __table_args__ = (
         UniqueConstraint("user_id", "book_id", name="uq_gutenberg_favorite"),

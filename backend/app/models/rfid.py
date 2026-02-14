@@ -114,9 +114,9 @@ class RFIDReader(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: tags = relationship("RFIDTag", back_populates="programmed_by_reader")
-    # DISABLED: sessions = relationship("RFIDSession", back_populates="reader")
-    # DISABLED: security_alerts = relationship("SecurityAlert", back_populates="reader")
+    tags = relationship("RFIDTag", back_populates="programmed_by_reader")
+    sessions = relationship("RFIDSession", back_populates="reader")
+    security_alerts = relationship("SecurityAlert", back_populates="reader")
 
 
 class RFIDTag(Base):
@@ -169,9 +169,9 @@ class RFIDTag(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: item_copy = relationship("ItemCopy", foreign_keys=[item_barcode], primaryjoin="RFIDTag.item_barcode == ItemCopy.barcode")
-    # DISABLED: programmed_by = relationship("User")
-    # DISABLED: programmed_by_reader = relationship("RFIDReader", back_populates="tags")
+    item_copy = relationship("ItemCopy", foreign_keys=[item_barcode], primaryjoin="RFIDTag.item_barcode == ItemCopy.barcode")
+    programmed_by = relationship("User")
+    programmed_by_reader = relationship("RFIDReader", back_populates="tags")
 
 
 class RFIDSession(Base):
@@ -217,11 +217,11 @@ class RFIDSession(Base):
     session_metadata = Column(JSONB, default={})
 
     # Relationships
-    # DISABLED: reader = relationship("RFIDReader", back_populates="sessions")
-    # DISABLED: operator = relationship("User", foreign_keys=[operator_id])
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
-    # DISABLED: inventory_audit = relationship("InventoryAudit")
-    # DISABLED: scans = relationship("RFIDScan", back_populates="session", cascade="all, delete-orphan")
+    reader = relationship("RFIDReader", back_populates="sessions")
+    operator = relationship("User", foreign_keys=[operator_id])
+    patron = relationship("User", foreign_keys=[patron_id])
+    inventory_audit = relationship("InventoryAudit")
+    scans = relationship("RFIDScan", back_populates="session", cascade="all, delete-orphan")
 
 
 class RFIDScan(Base):
@@ -270,8 +270,8 @@ class RFIDScan(Base):
     processed_at = Column(DateTime(timezone=True))
 
     # Relationships
-    # DISABLED: session = relationship("RFIDSession", back_populates="scans")
-    # DISABLED: rfid_tag = relationship("RFIDTag")
+    session = relationship("RFIDSession", back_populates="scans")
+    rfid_tag = relationship("RFIDTag")
 
 
 class SecurityAlert(Base):
@@ -315,5 +315,5 @@ class SecurityAlert(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: reader = relationship("RFIDReader", back_populates="security_alerts")
-    # DISABLED: resolved_by = relationship("User")
+    reader = relationship("RFIDReader", back_populates="security_alerts")
+    resolved_by = relationship("User")

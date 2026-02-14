@@ -83,8 +83,8 @@ class GenealogyInquiry(Base):
     responded_at = Column(DateTime(timezone=True), nullable=True, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id])
-    # DISABLED: genealogist = relationship("User", foreign_keys=[responded_by])
+    user = relationship("User", foreign_keys=[user_id])
+    genealogist = relationship("User", foreign_keys=[responded_by])
 
     def __repr__(self) -> str:
         return f"<GenealogyInquiry(id={self.id}, email={self.email}, topic={self.research_topic})>"
@@ -125,7 +125,7 @@ class GenealogyTrainingCourse(Base):
     # Timestamps - created_at and updated_at handled by TimestampMixin or create manually as needed
 
     # Relationships
-    # DISABLED: enrollments = relationship("CourseEnrollment", back_populates="course")
+    enrollments = relationship("CourseEnrollment", back_populates="course")
 
     def __repr__(self) -> str:
         return f"<GenealogyTrainingCourse(id={self.id}, title={self.title}, level={self.difficulty_level})>"
@@ -155,8 +155,8 @@ class CourseEnrollment(Base):
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User")
-    # DISABLED: course = relationship("GenealogyTrainingCourse", back_populates="enrollments")
+    user = relationship("User")
+    course = relationship("GenealogyTrainingCourse", back_populates="enrollments")
 
     def __repr__(self) -> str:
         return f"<CourseEnrollment(user_id={self.user_id}, course_id={self.course_id})>"
@@ -219,8 +219,8 @@ class CommunityArchiveSubmission(Base):
     published_at = Column(DateTime(timezone=True), nullable=True, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id])
-    # DISABLED: reviewer = relationship("User", foreign_keys=[reviewed_by])
+    user = relationship("User", foreign_keys=[user_id])
+    reviewer = relationship("User", foreign_keys=[reviewed_by])
 
     def __repr__(self) -> str:
         return f"<CommunityArchiveSubmission(id={self.id}, title={self.title}, status={self.status})>"

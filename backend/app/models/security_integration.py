@@ -78,8 +78,8 @@ class SecuritySystem(Base):
     config = Column(JSON, nullable=True)  # System-specific configuration, server_default=func.now())
 
     # Relationships
-    # DISABLED: system_logs = relationship("SecuritySystemLog", back_populates="security_system", cascade="all, delete-orphan")
-    # DISABLED: integration_logs = relationship("SecurityIntegrationLog", back_populates="security_system", cascade="all, delete-orphan")
+    system_logs = relationship("SecuritySystemLog", back_populates="security_system", cascade="all, delete-orphan")
+    integration_logs = relationship("SecurityIntegrationLog", back_populates="security_system", cascade="all, delete-orphan")
 
 
 class CameraSystem(Base):
@@ -109,8 +109,8 @@ class CameraSystem(Base):
     retention_days = Column(Integer, default=30, nullable=False)
 
     # Relationships
-    # DISABLED: security_system = relationship("SecuritySystem")
-    # DISABLED: recordings = relationship("CameraRecording", back_populates="camera_system")
+    security_system = relationship("SecuritySystem")
+    recordings = relationship("CameraRecording", back_populates="camera_system")
 
 
 class CameraRecording(Base):
@@ -138,7 +138,7 @@ class CameraRecording(Base):
     storage_location = Column(String(200), nullable=True)
 
     # Relationships
-    # DISABLED: camera_system = relationship("CameraSystem", back_populates="recordings")
+    camera_system = relationship("CameraSystem", back_populates="recordings")
 
 
 class DoorLock(Base):
@@ -169,8 +169,8 @@ class DoorLock(Base):
     unlock_on_alert = Column(Boolean, default=False, nullable=False)
 
     # Relationships
-    # DISABLED: security_system = relationship("SecuritySystem")
-    # DISABLED: lock_events = relationship("DoorLockEvent", back_populates="door_lock")
+    security_system = relationship("SecuritySystem")
+    lock_events = relationship("DoorLockEvent", back_populates="door_lock")
 
 
 class DoorLockEvent(Base):
@@ -198,8 +198,8 @@ class DoorLockEvent(Base):
     error_message = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: door_lock = relationship("DoorLock", back_populates="lock_events")
-    # DISABLED: triggered_by = relationship("User")
+    door_lock = relationship("DoorLock", back_populates="lock_events")
+    triggered_by = relationship("User")
 
 
 class AlarmSystemIntegration(Base):
@@ -227,7 +227,7 @@ class AlarmSystemIntegration(Base):
     zones = Column(JSON, nullable=True)  # {"zone_id": "zone_name", ...}, server_default=func.now())
 
     # Relationships
-    # DISABLED: security_system = relationship("SecuritySystem")
+    security_system = relationship("SecuritySystem")
 
 
 class EmergencyLight(Base):
@@ -256,7 +256,7 @@ class EmergencyLight(Base):
     strobe_enabled = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: security_system = relationship("SecuritySystem")
+    security_system = relationship("SecuritySystem")
 
 
 class PASystem(Base):
@@ -283,7 +283,7 @@ class PASystem(Base):
     broadcast_zones = Column(JSON, nullable=True)  # Default zones to broadcast to, server_default=func.now())
 
     # Relationships
-    # DISABLED: security_system = relationship("SecuritySystem")
+    security_system = relationship("SecuritySystem")
 
 
 class HVACControl(Base):
@@ -314,7 +314,7 @@ class HVACControl(Base):
     close_intake_dampers_on_alert = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: security_system = relationship("SecuritySystem")
+    security_system = relationship("SecuritySystem")
 
 
 class VisitorManagement(Base):
@@ -339,7 +339,7 @@ class VisitorManagement(Base):
     quarantine_check_in_on_alert = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: security_system = relationship("SecuritySystem")
+    security_system = relationship("SecuritySystem")
 
 
 class SecuritySystemLog(Base):
@@ -360,7 +360,7 @@ class SecuritySystemLog(Base):
     error_message = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: security_system = relationship("SecuritySystem", back_populates="system_logs")
+    security_system = relationship("SecuritySystem", back_populates="system_logs")
 
 
 class SecurityIntegrationLog(Base):
@@ -389,5 +389,5 @@ class SecurityIntegrationLog(Base):
     retry_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    # DISABLED: panic_alert = relationship("PanicAlert", back_populates="security_integrations")
-    # DISABLED: security_system = relationship("SecuritySystem", back_populates="integration_logs")
+    panic_alert = relationship("PanicAlert", back_populates="security_integrations")
+    security_system = relationship("SecuritySystem", back_populates="integration_logs")

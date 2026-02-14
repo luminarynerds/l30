@@ -51,10 +51,10 @@ class BoardVote(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: meeting = relationship("BoardMeeting")
-    # DISABLED: votes_cast = relationship("BoardVoteCast", back_populates="vote", cascade="all, delete-orphan")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: closed_by = relationship("User", foreign_keys=[closed_by_id])
+    meeting = relationship("BoardMeeting")
+    votes_cast = relationship("BoardVoteCast", back_populates="vote", cascade="all, delete-orphan")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    closed_by = relationship("User", foreign_keys=[closed_by_id])
 
 
 class BoardVoteCast(Base):
@@ -70,5 +70,5 @@ class BoardVoteCast(Base):
     cast_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: vote = relationship("BoardVote", back_populates="votes_cast")
-    # DISABLED: board_member = relationship("User")
+    vote = relationship("BoardVote", back_populates="votes_cast")
+    board_member = relationship("User")

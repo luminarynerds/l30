@@ -113,8 +113,8 @@ class StaffPanicAlert(Base):
     is_deleted = Column(Boolean, default=False, nullable=False)  # Soft delete for retention
 
     # Relationships
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id], primaryjoin="StaffPanicAlert.staff_id == User.id")
-    # DISABLED: responder = relationship("User", foreign_keys=[responder_id], primaryjoin="StaffPanicAlert.responder_id == User.id")
+    staff = relationship("User", foreign_keys=[staff_id], primaryjoin="StaffPanicAlert.staff_id == User.id")
+    responder = relationship("User", foreign_keys=[responder_id], primaryjoin="StaffPanicAlert.responder_id == User.id")
 
 
 class StaffIncidentReport(Base):
@@ -194,8 +194,8 @@ class StaffIncidentReport(Base):
     is_deleted = Column(Boolean, default=False, nullable=False)  # Soft delete for retention
 
     # Relationships
-    # DISABLED: reporting_staff = relationship("User", foreign_keys=[reporting_staff_id])
-    # DISABLED: responded_by = relationship("User", foreign_keys=[responded_by_id])
+    reporting_staff = relationship("User", foreign_keys=[reporting_staff_id])
+    responded_by = relationship("User", foreign_keys=[responded_by_id])
 
 
 class AnonymousIncidentPattern(Base):
@@ -273,7 +273,7 @@ class RetaliationPreventionPolicy(Base):
     # Audit, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
 
 
 class StaffProtectionMeasure(Base):
@@ -315,9 +315,9 @@ class StaffProtectionMeasure(Base):
     # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
 
     # Relationships
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
-    # DISABLED: incident_report = relationship("StaffIncidentReport")
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    staff = relationship("User", foreign_keys=[staff_id])
+    incident_report = relationship("StaffIncidentReport")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
 
 
 class StaffSupportResource(Base):
@@ -389,4 +389,4 @@ class DataRetentionPolicy(Base):
     # Timestamps, server_default=func.now(), nullable=False), onupdate=func.now(), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])

@@ -99,7 +99,7 @@ class Room(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: reservations = relationship("RoomReservation", back_populates="room", lazy="dynamic")
+    reservations = relationship("RoomReservation", back_populates="room", lazy="dynamic")
 
     __table_args__ = (
         # Composite index for room listing queries
@@ -199,19 +199,19 @@ class RoomReservation(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: room = relationship("Room", back_populates="reservations")
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="room_reservations")
-    # DISABLED: approver = relationship("User", foreign_keys=[approved_by])
-    # DISABLED: canceller = relationship("User", foreign_keys=[cancelled_by])
-    # DISABLED: early_releaser = relationship("User", foreign_keys=[released_early_by])
+    room = relationship("Room", back_populates="reservations")
+    patron = relationship("User", foreign_keys=[patron_id], backref="room_reservations")
+    approver = relationship("User", foreign_keys=[approved_by])
+    canceller = relationship("User", foreign_keys=[cancelled_by])
+    early_releaser = relationship("User", foreign_keys=[released_early_by])
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    # DISABLED: parent_reservation = relationship(
+    parent_reservation = relationship(
         "RoomReservation",
         remote_side=[id],
         back_populates="child_reservations",
         lazy="select"
     )
-    # DISABLED: child_reservations = relationship(
+    child_reservations = relationship(
         "RoomReservation",
         back_populates="parent_reservation",
         lazy="select"
@@ -299,8 +299,8 @@ class RoomWaitlist(Base):
     expires_at = Column(DateTime(timezone=True), nullable=False)  # Auto-expire after 7 days
 
     # Relationships
-    # DISABLED: room = relationship("Room")
-    # DISABLED: patron = relationship("User", backref="room_waitlist_entries")
+    room = relationship("Room")
+    patron = relationship("User", backref="room_waitlist_entries")
 
     __table_args__ = (
         # Index for finding active waitlist entries for a room
@@ -338,8 +338,8 @@ class RoomPrepNote(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: reservation = relationship("RoomReservation", backref="prep_notes")
-    # DISABLED: completed_by_user = relationship("User", foreign_keys=[completed_by])
+    reservation = relationship("RoomReservation", backref="prep_notes")
+    completed_by_user = relationship("User", foreign_keys=[completed_by])
 
     __table_args__ = (
         # Index for finding incomplete notes for upcoming reservations
@@ -369,7 +369,7 @@ class RoomUsageStats(Base):
     hourly_usage = Column(JSONB, nullable=True, default=dict)
 
     # Relationships
-    # DISABLED: room = relationship("Room")
+    room = relationship("Room")
 
     __table_args__ = (
         Index("ix_room_stats_room_date", "room_id", "date", unique=True),
@@ -394,8 +394,8 @@ class RoomQueue(Base):
     ready_timeout_at = Column(DateTime(timezone=True), nullable=True)  # When to expire notification
 
     # Relationships
-    # DISABLED: room = relationship("Room")
-    # DISABLED: patron = relationship("User")
+    room = relationship("Room")
+    patron = relationship("User")
 
     __table_args__ = (
         Index("ix_queue_room_position", "room_id", "position"),
@@ -425,8 +425,8 @@ class RoomOccupancySensor(Base):
     last_motion_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: room = relationship("Room")
-    # DISABLED: reservation = relationship("RoomReservation")
+    room = relationship("Room")
+    reservation = relationship("RoomReservation")
 
     __table_args__ = (
         Index("ix_sensor_room_time", "room_id", "detected_at"),

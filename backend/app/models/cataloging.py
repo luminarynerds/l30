@@ -74,6 +74,6 @@ class CatalogingQueue(Base):
     completed_at = Column(DateTime(timezone=True))  # When cataloging completed
 
     # Relationships
-    # DISABLED: catalog_item = relationship("CatalogItem")
-    # DISABLED: purchase_order_item = relationship("PurchaseOrderItem")
-    # DISABLED: assigned_to = relationship("User")
+    catalog_item = relationship("CatalogItem")
+    purchase_order_item = relationship("PurchaseOrderItem")
+    assigned_to = relationship("User")

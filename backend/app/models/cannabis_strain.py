@@ -257,39 +257,39 @@ class CannabisStrain(Base):
     verified_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: parent_strain_1 = relationship(
+    parent_strain_1 = relationship(
         "CannabisStrain",
         foreign_keys=[parent_strain_1_id],
         remote_side="CannabisStrain.id",
         backref="children_as_parent_1"
     )
-    # DISABLED: parent_strain_2 = relationship(
+    parent_strain_2 = relationship(
         "CannabisStrain",
         foreign_keys=[parent_strain_2_id],
         remote_side="CannabisStrain.id",
         backref="children_as_parent_2"
     )
-    # DISABLED: terpene_profiles = relationship(
+    terpene_profiles = relationship(
         "TerpeneProfile",
         back_populates="strain",
         cascade="all, delete-orphan"
     )
-    # DISABLED: reviews = relationship(
+    reviews = relationship(
         "StrainReview",
         back_populates="strain",
         cascade="all, delete-orphan"
     )
-    # DISABLED: journal_entries = relationship(
+    journal_entries = relationship(
         "StrainJournalEntry",
         back_populates="strain",
         cascade="all, delete-orphan"
     )
-    # DISABLED: dispensary_links = relationship(
+    dispensary_links = relationship(
         "DispensaryStrainLink",
         back_populates="strain",
         cascade="all, delete-orphan"
     )
-    # DISABLED: catalog_links = relationship(
+    catalog_links = relationship(
         "CannabisLibraryCatalogLink",
         back_populates="strain",
         cascade="all, delete-orphan"
@@ -335,7 +335,7 @@ class TerpeneProfile(Base):
     potential_benefits = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: strain = relationship("CannabisStrain", back_populates="terpene_profiles")
+    strain = relationship("CannabisStrain", back_populates="terpene_profiles")
 
     __table_args__ = (
         UniqueConstraint("strain_id", "terpene_name", name="uq_strain_terpene"),
@@ -566,7 +566,7 @@ class PatronAgeVerification(Base):
     revoked_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="cannabis_age_verification")
+    user = relationship("User", backref="cannabis_age_verification")
 
 
 class StrainJournalEntry(Base):
@@ -619,8 +619,8 @@ class StrainJournalEntry(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="strain_journal_entries")
-    # DISABLED: strain = relationship("CannabisStrain", back_populates="journal_entries")
+    user = relationship("User", backref="strain_journal_entries")
+    strain = relationship("CannabisStrain", back_populates="journal_entries")
 
     __table_args__ = (
         CheckConstraint("personal_rating IS NULL OR (personal_rating >= 1 AND personal_rating <= 5)", name="check_journal_rating_range"),
@@ -651,8 +651,8 @@ class PatronStrainList(Base):
     is_public = Column(Boolean, default=False)  # Can share with community, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="strain_lists")
-    # DISABLED: items = relationship(
+    user = relationship("User", backref="strain_lists")
+    items = relationship(
         "PatronStrainListItem",
         back_populates="strain_list",
         cascade="all, delete-orphan"
@@ -683,8 +683,8 @@ class PatronStrainListItem(Base):
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: strain_list = relationship("PatronStrainList", back_populates="items")
-    # DISABLED: strain = relationship("CannabisStrain")
+    strain_list = relationship("PatronStrainList", back_populates="items")
+    strain = relationship("CannabisStrain")
 
     __table_args__ = (
         UniqueConstraint("list_id", "strain_id", name="uq_list_strain"),
@@ -729,7 +729,7 @@ class PatronTolerancePreferences(Base):
     recreational_preferences = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="cannabis_preferences")
+    user = relationship("User", backref="cannabis_preferences")
 
 
 class ConsumptionLog(Base):
@@ -769,8 +769,8 @@ class ConsumptionLog(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="consumption_logs")
-    # DISABLED: strain = relationship("CannabisStrain")
+    user = relationship("User", backref="consumption_logs")
+    strain = relationship("CannabisStrain")
 
 
 # ============================================================================
@@ -850,17 +850,17 @@ class StrainReview(Base):
     is_anonymous = Column(Boolean, default=False)  # Hide username, server_default=func.now())
 
     # Relationships
-    # DISABLED: strain = relationship("CannabisStrain", back_populates="reviews")
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="strain_reviews")
-    # DISABLED: moderated_by = relationship("User", foreign_keys=[moderated_by_id])
-    # DISABLED: edited_by = relationship("User", foreign_keys=[edited_by_id])
-    # DISABLED: deleted_by = relationship("User", foreign_keys=[deleted_by_id])
-    # DISABLED: helpful_votes = relationship(
+    strain = relationship("CannabisStrain", back_populates="reviews")
+    user = relationship("User", foreign_keys=[user_id], backref="strain_reviews")
+    moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    edited_by = relationship("User", foreign_keys=[edited_by_id])
+    deleted_by = relationship("User", foreign_keys=[deleted_by_id])
+    helpful_votes = relationship(
         "ReviewHelpfulVote",
         back_populates="review",
         cascade="all, delete-orphan"
     )
-    # DISABLED: edit_history = relationship(
+    edit_history = relationship(
         "StrainReviewEditHistory",
         back_populates="review",
         cascade="all, delete-orphan"
@@ -915,8 +915,8 @@ class StrainReviewEditHistory(Base):
     # Metadata, server_default=func.now())
 
     # Relationships
-    # DISABLED: review = relationship("StrainReview", back_populates="edit_history")
-    # DISABLED: edited_by = relationship("User", foreign_keys=[edited_by_id])
+    review = relationship("StrainReview", back_populates="edit_history")
+    edited_by = relationship("User", foreign_keys=[edited_by_id])
 
 
 class ReviewHelpfulVote(Base):
@@ -942,8 +942,8 @@ class ReviewHelpfulVote(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: review = relationship("StrainReview", back_populates="helpful_votes")
-    # DISABLED: user = relationship("User")
+    review = relationship("StrainReview", back_populates="helpful_votes")
+    user = relationship("User")
 
     __table_args__ = (
         UniqueConstraint("review_id", "user_id", name="uq_review_user_vote"),
@@ -1004,10 +1004,10 @@ class DiscussionThread(Base):
     last_reply_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="cannabis_discussions")
-    # DISABLED: moderated_by = relationship("User", foreign_keys=[moderated_by_id])
-    # DISABLED: strain = relationship("CannabisStrain")
-    # DISABLED: replies = relationship(
+    user = relationship("User", foreign_keys=[user_id], backref="cannabis_discussions")
+    moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    strain = relationship("CannabisStrain")
+    replies = relationship(
         "DiscussionReply",
         back_populates="thread",
         cascade="all, delete-orphan"
@@ -1054,10 +1054,10 @@ class DiscussionReply(Base):
     moderated_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: thread = relationship("DiscussionThread", back_populates="replies")
-    # DISABLED: user = relationship("User", foreign_keys=[user_id])
-    # DISABLED: moderated_by = relationship("User", foreign_keys=[moderated_by_id])
-    # DISABLED: parent_reply = relationship("DiscussionReply", remote_side="DiscussionReply.id")
+    thread = relationship("DiscussionThread", back_populates="replies")
+    user = relationship("User", foreign_keys=[user_id])
+    moderated_by = relationship("User", foreign_keys=[moderated_by_id])
+    parent_reply = relationship("DiscussionReply", remote_side="DiscussionReply.id")
 
 
 class StaffQAQuestion(Base):
@@ -1091,8 +1091,8 @@ class StaffQAQuestion(Base):
     is_resolved = Column(Boolean, default=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="cannabis_questions")
-    # DISABLED: answered_by = relationship("User", foreign_keys=[answered_by_id])
+    user = relationship("User", foreign_keys=[user_id], backref="cannabis_questions")
+    answered_by = relationship("User", foreign_keys=[answered_by_id])
 
 
 class CannabisEvent(Base):
@@ -1150,8 +1150,8 @@ class CannabisEvent(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User", backref="cannabis_events_created")
-    # DISABLED: registrations = relationship(
+    created_by = relationship("User", backref="cannabis_events_created")
+    registrations = relationship(
         "CannabisEventRegistration",
         back_populates="event",
         cascade="all, delete-orphan"
@@ -1182,8 +1182,8 @@ class CannabisEventRegistration(Base):
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: event = relationship("CannabisEvent", back_populates="registrations")
-    # DISABLED: user = relationship("User", backref="cannabis_event_registrations")
+    event = relationship("CannabisEvent", back_populates="registrations")
+    user = relationship("User", backref="cannabis_event_registrations")
 
     __table_args__ = (
         UniqueConstraint("event_id", "user_id", name="uq_event_user_registration"),
@@ -1235,7 +1235,7 @@ class DispensaryStrainLink(Base):
     )
 
     # Relationships
-    # DISABLED: strain = relationship("CannabisStrain", back_populates="dispensary_links")
+    strain = relationship("CannabisStrain", back_populates="dispensary_links")
 
 
 class CannabisLibraryCatalogLink(Base):
@@ -1266,7 +1266,7 @@ class CannabisLibraryCatalogLink(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: strain = relationship("CannabisStrain", back_populates="catalog_links")
+    strain = relationship("CannabisStrain", back_populates="catalog_links")
 
 
 class ResearchReference(Base):
@@ -1380,8 +1380,8 @@ class ContentModerationQueue(Base):
     priority = Column(Integer, default=0)  # Higher = more urgent, server_default=func.now())
 
     # Relationships
-    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id])
-    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
     __table_args__ = (
         UniqueConstraint("content_type", "content_id", name="uq_moderation_content"),
@@ -1417,8 +1417,8 @@ class ContentReport(Base):
     resolution_notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: reporter = relationship("User", foreign_keys=[reporter_id])
-    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    reporter = relationship("User", foreign_keys=[reporter_id])
+    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
 
 class StaffTrainingResource(Base):

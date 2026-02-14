@@ -74,7 +74,7 @@ class BoardReport(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: template = relationship("BoardReportTemplate", back_populates="reports")
+    template = relationship("BoardReportTemplate", back_populates="reports")
 
     # Audit
     created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
@@ -111,7 +111,7 @@ class BoardReportTemplate(Base):
     created_by = Column(Integer, ForeignKey("users.id"))
 
     # Relationships
-    # DISABLED: reports = relationship("BoardReport", back_populates="template")
+    reports = relationship("BoardReport", back_populates="template")
 
 
 class ReportSchedule(Base):

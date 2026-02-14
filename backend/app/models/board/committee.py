@@ -71,21 +71,21 @@ class Committee(Base):
 
     # Relationships
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    # DISABLED: parent_committee = relationship(
+    parent_committee = relationship(
         "Committee",
         remote_side=[id],
         back_populates="subcommittees",
         lazy="select"
     )
-    # DISABLED: subcommittees = relationship(
+    subcommittees = relationship(
         "Committee",
         back_populates="parent_committee",
         lazy="select"
     )
-    # DISABLED: members = relationship("CommitteeMember", back_populates="committee", cascade="all, delete-orphan")
-    # DISABLED: meetings = relationship("BoardMeeting", back_populates="committee")
-    # DISABLED: documents = relationship("BoardDocument", back_populates="committee")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    members = relationship("CommitteeMember", back_populates="committee", cascade="all, delete-orphan")
+    meetings = relationship("BoardMeeting", back_populates="committee")
+    documents = relationship("BoardDocument", back_populates="committee")
+    created_by = relationship("User", foreign_keys=[created_by_id])
 
 
 class CommitteeMember(Base):
@@ -125,7 +125,7 @@ class CommitteeMember(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: committee = relationship("Committee", back_populates="members")
-    # DISABLED: board_member = relationship("BoardMember")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: removed_by = relationship("User", foreign_keys=[removed_by_id])
+    committee = relationship("Committee", back_populates="members")
+    board_member = relationship("BoardMember")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    removed_by = relationship("User", foreign_keys=[removed_by_id])

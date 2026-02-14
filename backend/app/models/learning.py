@@ -70,16 +70,16 @@ class Course(Base):
     prerequisite_course_ids = Column(JSONB, default=[])  # Array of course IDs that must be completed first, server_default=func.now())
 
     # Relationships
-    # DISABLED: modules = relationship(
+    modules = relationship(
         "Module",
         back_populates="course",
         cascade="all, delete-orphan",
         order_by="Module.sort_order",
     )
-    # DISABLED: enrollments = relationship(
+    enrollments = relationship(
         "Enrollment", back_populates="course", cascade="all, delete-orphan"
     )
-    # DISABLED: certificates = relationship(
+    certificates = relationship(
         "Certificate", back_populates="course", cascade="all, delete-orphan"
     )
 
@@ -96,8 +96,8 @@ class Module(Base):
     sort_order = Column(Integer, default=0)
 
     # Relationships
-    # DISABLED: course = relationship("Course", back_populates="modules")
-    # DISABLED: lessons = relationship(
+    course = relationship("Course", back_populates="modules")
+    lessons = relationship(
         "Lesson",
         back_populates="module",
         cascade="all, delete-orphan",
@@ -127,20 +127,20 @@ class Lesson(Base):
     preferred_break_interval = Column(Integer)  # minutes between suggested breaks
 
     # Relationships
-    # DISABLED: module = relationship("Module", back_populates="lessons")
-    # DISABLED: variants = relationship(
+    module = relationship("Module", back_populates="lessons")
+    variants = relationship(
         "LessonVariant", back_populates="lesson", cascade="all, delete-orphan"
     )
-    # DISABLED: quiz_questions = relationship(
+    quiz_questions = relationship(
         "QuizQuestion",
         back_populates="lesson",
         cascade="all, delete-orphan",
         order_by="QuizQuestion.sort_order",
     )
-    # DISABLED: progress_records = relationship(
+    progress_records = relationship(
         "LessonProgress", back_populates="lesson", cascade="all, delete-orphan"
     )
-    # DISABLED: resources = relationship(
+    resources = relationship(
         "LessonResource",
         back_populates="lesson",
         cascade="all, delete-orphan",
@@ -164,7 +164,7 @@ class LessonResource(Base):
     sort_order = Column(Integer, default=0)
 
     # Relationships
-    # DISABLED: lesson = relationship("Lesson", back_populates="resources")
+    lesson = relationship("Lesson", back_populates="resources")
 
 
 class LessonVariant(Base):
@@ -180,7 +180,7 @@ class LessonVariant(Base):
     content = Column(JSONB, nullable=False)
 
     # Relationships
-    # DISABLED: lesson = relationship("Lesson", back_populates="variants")
+    lesson = relationship("Lesson", back_populates="variants")
 
 
 class QuizQuestion(Base):
@@ -197,7 +197,7 @@ class QuizQuestion(Base):
     sort_order = Column(Integer, default=0)
 
     # Relationships
-    # DISABLED: lesson = relationship("Lesson", back_populates="quiz_questions")
+    lesson = relationship("Lesson", back_populates="quiz_questions")
 
 
 class Enrollment(Base):
@@ -215,7 +215,7 @@ class Enrollment(Base):
     completed_at = Column(DateTime(timezone=True))
 
     # Relationships
-    # DISABLED: course = relationship("Course", back_populates="enrollments")
+    course = relationship("Course", back_populates="enrollments")
 
 
 class LessonProgress(Base):
@@ -238,7 +238,7 @@ class LessonProgress(Base):
     completed_at = Column(DateTime(timezone=True))
 
     # Relationships
-    # DISABLED: lesson = relationship("Lesson", back_populates="progress_records")
+    lesson = relationship("Lesson", back_populates="progress_records")
 
 
 class UserPreferences(Base):
@@ -314,7 +314,7 @@ class Certificate(Base):
     issued_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: course = relationship("Course", back_populates="certificates")
+    course = relationship("Course", back_populates="certificates")
 
 
 class QuizAttempt(Base):
@@ -336,7 +336,7 @@ class QuizAttempt(Base):
     completed_at = Column(DateTime(timezone=True))
 
     # Relationships
-    # DISABLED: lesson = relationship("Lesson", backref="quiz_attempts")
+    lesson = relationship("Lesson", backref="quiz_attempts")
 
 
 # ============ SKILLS MODELS ============
@@ -361,13 +361,13 @@ class Skill(Base):
     is_active = Column(Boolean, default=True)
 
     # Relationships
-    # DISABLED: user_skills = relationship(
+    user_skills = relationship(
         "UserSkill", back_populates="skill", cascade="all, delete-orphan"
     )
-    # DISABLED: role_requirements = relationship(
+    role_requirements = relationship(
         "RoleRequiredSkill", back_populates="skill", cascade="all, delete-orphan"
     )
-    # DISABLED: questions = relationship(
+    questions = relationship(
         "SkillAssessmentQuestion", back_populates="skill", cascade="all, delete-orphan"
     )
 
@@ -389,7 +389,7 @@ class UserSkill(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
-    # DISABLED: skill = relationship("Skill", back_populates="user_skills")
+    skill = relationship("Skill", back_populates="user_skills")
 
 
 class RoleRequiredSkill(Base):
@@ -405,7 +405,7 @@ class RoleRequiredSkill(Base):
     is_mandatory = Column(Boolean, default=True)
 
     # Relationships
-    # DISABLED: skill = relationship("Skill", back_populates="role_requirements")
+    skill = relationship("Skill", back_populates="role_requirements")
 
 
 class SkillAssessmentQuestion(Base):
@@ -423,7 +423,7 @@ class SkillAssessmentQuestion(Base):
     sort_order = Column(Integer, default=0)
 
     # Relationships
-    # DISABLED: skill = relationship("Skill", back_populates="questions")
+    skill = relationship("Skill", back_populates="questions")
 
 
 # ============ EXTERNAL RESOURCES MODELS ============
@@ -448,7 +448,7 @@ class ExternalResource(Base):
     source_organization = Column(String(200))
 
     # Relationships
-    # DISABLED: enrollments = relationship(
+    enrollments = relationship(
         "ExternalResourceEnrollment",
         back_populates="resource",
         cascade="all, delete-orphan"
@@ -476,4 +476,4 @@ class ExternalResourceEnrollment(Base):
     notes = Column(Text)
 
     # Relationships
-    # DISABLED: resource = relationship("ExternalResource", back_populates="enrollments")
+    resource = relationship("ExternalResource", back_populates="enrollments")

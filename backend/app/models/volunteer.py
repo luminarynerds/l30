@@ -204,8 +204,8 @@ class Volunteer(Base):
     )
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_volunteers_status", "status"),
@@ -264,9 +264,9 @@ class VolunteerApplication(Base):
     denial_reason = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="volunteer_applications")
-    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
-    # DISABLED: volunteer_references = relationship(
+    user = relationship("User", foreign_keys=[user_id], backref="volunteer_applications")
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    volunteer_references = relationship(
         "VolunteerReference",
         back_populates="application",
         cascade="all, delete-orphan"
@@ -300,7 +300,7 @@ class VolunteerReference(Base):
     response_content = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: application = relationship("VolunteerApplication", back_populates="volunteer_references")
+    application = relationship("VolunteerApplication", back_populates="volunteer_references")
 
 
 # ============================================================================
@@ -349,8 +349,8 @@ class BackgroundCheck(Base):
     approval_notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="background_checks")
-    # DISABLED: approved_by = relationship("User")
+    volunteer = relationship("Volunteer", backref="background_checks")
+    approved_by = relationship("User")
 
     __table_args__ = (
         Index("ix_background_checks_status", "status"),
@@ -374,7 +374,7 @@ class TrainingType(Base):
     recurrence_months = Column(Integer, nullable=True)  # NULL = one-time training, server_default=func.now())
 
     # Relationships
-    # DISABLED: training_records = relationship("TrainingRecord", backref="training_type")
+    training_records = relationship("TrainingRecord", backref="training_type")
 
 
 class TrainingRecord(Base):
@@ -418,8 +418,8 @@ class TrainingRecord(Base):
     last_renewal_date = Column(Date, nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="training_records")
-    # DISABLED: trainer = relationship("User")
+    volunteer = relationship("Volunteer", backref="training_records")
+    trainer = relationship("User")
 
     __table_args__ = (
         UniqueConstraint("volunteer_id", "training_type_id", name="uq_volunteer_training"),
@@ -469,7 +469,7 @@ class AvailabilityPreference(Base):
     prefers_flexible_shifts = Column(Boolean, default=False)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="availability_preference")
+    volunteer = relationship("Volunteer", backref="availability_preference")
 
 
 # ============================================================================
@@ -520,8 +520,8 @@ class VolunteerShift(Base):
     cancelled = Column(Boolean, default=False)
 
     # Relationships
-    # DISABLED: created_by = relationship("User")
-    # DISABLED: signups = relationship("ShiftSignup", back_populates="shift", cascade="all, delete-orphan")
+    created_by = relationship("User")
+    signups = relationship("ShiftSignup", back_populates="shift", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_volunteer_shifts_date", "shift_date"),
@@ -566,8 +566,8 @@ class ShiftSignup(Base):
     staff_notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: shift = relationship("VolunteerShift", back_populates="signups")
-    # DISABLED: volunteer = relationship("Volunteer", backref="shift_signups")
+    shift = relationship("VolunteerShift", back_populates="signups")
+    volunteer = relationship("Volunteer", backref="shift_signups")
 
     __table_args__ = (
         UniqueConstraint("shift_id", "volunteer_id", name="uq_shift_volunteer"),
@@ -597,7 +597,7 @@ class VolunteerSkill(Base):
     verified = Column(Boolean, default=False)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="skills")
+    volunteer = relationship("Volunteer", backref="skills")
 
     __table_args__ = (
         UniqueConstraint("volunteer_id", "skill_name", name="uq_volunteer_skill"),
@@ -629,7 +629,7 @@ class SkillOpportunity(Base):
     active = Column(Boolean, default=True)
 
     # Relationships
-    # DISABLED: skill_matches = relationship("SkillMatch", back_populates="opportunity")
+    skill_matches = relationship("SkillMatch", back_populates="opportunity")
 
 
 class SkillMatch(Base):
@@ -656,8 +656,8 @@ class SkillMatch(Base):
     interested_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="skill_matches")
-    # DISABLED: opportunity = relationship("SkillOpportunity", back_populates="skill_matches")
+    volunteer = relationship("Volunteer", backref="skill_matches")
+    opportunity = relationship("SkillOpportunity", back_populates="skill_matches")
 
     __table_args__ = (
         UniqueConstraint("volunteer_id", "opportunity_id", name="uq_skill_match"),
@@ -708,9 +708,9 @@ class GeneralVolunteerHourLog(Base):
     rejected_reason = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="hour_logs")
-    # DISABLED: shift_signup = relationship("ShiftSignup", backref="hour_logs")
-    # DISABLED: verified_by = relationship("User")
+    volunteer = relationship("Volunteer", backref="hour_logs")
+    shift_signup = relationship("ShiftSignup", backref="hour_logs")
+    verified_by = relationship("User")
 
     __table_args__ = (
         Index("ix_volunteer_hour_logs_volunteer_date", "volunteer_id", "log_date"),
@@ -749,7 +749,7 @@ class VolunteerMilestone(Base):
     featured_on_social_media = Column(Boolean, default=False)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="milestones")
+    volunteer = relationship("Volunteer", backref="milestones")
 
     __table_args__ = (
         Index("ix_volunteer_milestones_volunteer_type", "volunteer_id", "milestone_type"),
@@ -785,8 +785,8 @@ class RecognitionAward(Base):
     public_announcement = Column(Boolean, default=False)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="recognition_awards")
-    # DISABLED: awarded_by = relationship("User")
+    volunteer = relationship("Volunteer", backref="recognition_awards")
+    awarded_by = relationship("User")
 
 
 # ============================================================================
@@ -828,8 +828,8 @@ class VolunteerCommunication(Base):
     response_content = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="communications")
-    # DISABLED: sent_by = relationship("User")
+    volunteer = relationship("Volunteer", backref="communications")
+    sent_by = relationship("User")
 
     __table_args__ = (
         Index("ix_volunteer_communications_volunteer_type", "volunteer_id", "communication_type"),
@@ -882,9 +882,9 @@ class ReferenceLetter(Base):
     sent_to_recipient_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="reference_letters")
-    # DISABLED: generated_by = relationship("User", foreign_keys=[generated_by_id])
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
+    volunteer = relationship("Volunteer", backref="reference_letters")
+    generated_by = relationship("User", foreign_keys=[generated_by_id])
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
         Index("ix_reference_letters_volunteer", "volunteer_id"),
@@ -932,8 +932,8 @@ class AppreciationRecord(Base):
     badge_name = Column(String(255), nullable=True)
 
     # Relationships
-    # DISABLED: volunteer = relationship("Volunteer", backref="appreciation_records")
-    # DISABLED: given_by = relationship("User")
+    volunteer = relationship("Volunteer", backref="appreciation_records")
+    given_by = relationship("User")
 
     __table_args__ = (
         Index("ix_appreciation_records_volunteer_type", "volunteer_id", "appreciation_type"),
