@@ -81,7 +81,7 @@ class MangaCatalogingTemplate(Base, TimestampMixin):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
 
 
 class MangaVolumeRecord(Base):
@@ -120,9 +120,9 @@ class MangaVolumeRecord(Base):
     # Timestamp tracking, server_default=func.now())
 
     # Relationships
-    # DISABLED: catalog_item = relationship("CatalogItem")
-    # DISABLED: template = relationship("MangaCatalogingTemplate")
-    # DISABLED: previous_volume = relationship(
+    catalog_item = relationship("CatalogItem")
+    template = relationship("MangaCatalogingTemplate")
+    previous_volume = relationship(
         "MangaVolumeRecord",
         remote_side=[id],
         foreign_keys=[previous_volume_id],

@@ -78,8 +78,8 @@ class LibraryCardApplication(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="card_applications")
-    # DISABLED: reviewer = relationship("User", foreign_keys=[reviewed_by_id])
+    user = relationship("User", foreign_keys=[user_id], backref="card_applications")
+    reviewer = relationship("User", foreign_keys=[reviewed_by_id])
 
     __table_args__ = (
         Index("ix_card_applications_status_submitted", "status", "submitted_at"),

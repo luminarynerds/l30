@@ -74,8 +74,8 @@ class OfflineMode(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: activated_by = relationship("User", foreign_keys=[activated_by_id])
-    # DISABLED: deactivated_by = relationship("User", foreign_keys=[deactivated_by_id])
+    activated_by = relationship("User", foreign_keys=[activated_by_id])
+    deactivated_by = relationship("User", foreign_keys=[deactivated_by_id])
 
 
 class PaperBackupForm(Base):
@@ -105,7 +105,7 @@ class PaperBackupForm(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User")
+    created_by = relationship("User")
 
 
 class PaperBackupSubmission(Base):
@@ -148,11 +148,11 @@ class PaperBackupSubmission(Base):
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: form = relationship("PaperBackupForm")
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id])
-    # DISABLED: item = relationship("CatalogItem")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    form = relationship("PaperBackupForm")
+    patron = relationship("User", foreign_keys=[patron_id])
+    item = relationship("CatalogItem")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
 
 
 class DataSyncQueue(Base):
@@ -185,8 +185,8 @@ class DataSyncQueue(Base):
     processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: processed_by = relationship("User", foreign_keys=[processed_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    processed_by = relationship("User", foreign_keys=[processed_by_id])
 
 
 # ============ EMERGENCY CONTACT CASCADE ============
@@ -217,7 +217,7 @@ class EmergencyContactCascade(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: created_by = relationship("User")
+    created_by = relationship("User")
 
 
 class OperationContactCascade(Base):
@@ -265,7 +265,7 @@ class OperationContactCascade(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: cascade = relationship("EmergencyContactCascade", backref="contacts")
+    cascade = relationship("EmergencyContactCascade", backref="contacts")
 
 
 class CascadeExecutionLog(Base):
@@ -294,8 +294,8 @@ class CascadeExecutionLog(Base):
     execution_summary = Column(JSON, nullable=True)  # Level 1: successful, Level 2: failed, etc.
 
     # Relationships
-    # DISABLED: cascade = relationship("EmergencyContactCascade")
-    # DISABLED: initiated_by = relationship("User")
+    cascade = relationship("EmergencyContactCascade")
+    initiated_by = relationship("User")
 
 
 class CascadeContactNotification(Base):
@@ -325,8 +325,8 @@ class CascadeContactNotification(Base):
     escalate_to_next_contact = Column(Boolean, default=False)
 
     # Relationships
-    # DISABLED: execution_log = relationship("CascadeExecutionLog")
-    # DISABLED: contact = relationship("OperationContactCascade")
+    execution_log = relationship("CascadeExecutionLog")
+    contact = relationship("OperationContactCascade")
 
 
 # ============ BUILDING CLOSURE COMMUNICATION ============
@@ -400,8 +400,8 @@ class BuildingClosure(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: updated_by = relationship("User", foreign_keys=[updated_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
 
 
 # ============ SERVICE CONTINUITY PRIORITIES ============
@@ -516,8 +516,8 @@ class CollectionRecoveryProject(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: lead_staff = relationship("User")
-    # DISABLED: vendor = relationship("Vendor")
+    lead_staff = relationship("User")
+    vendor = relationship("Vendor")
 
 
 class DamagedItem(Base):
@@ -570,9 +570,9 @@ class DamagedItem(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: project = relationship("CollectionRecoveryProject")
-    # DISABLED: item = relationship("ItemCopy")
-    # DISABLED: assessed_by = relationship("User")
+    project = relationship("CollectionRecoveryProject")
+    item = relationship("ItemCopy")
+    assessed_by = relationship("User")
 
 
 # ============ INSURANCE DOCUMENTATION ============
@@ -634,7 +634,7 @@ class InsuranceDocumentation(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: assigned_to = relationship("User")
+    assigned_to = relationship("User")
 
 
 # ============ POST-DISASTER ASSESSMENT ============
@@ -720,7 +720,7 @@ class PostDisasterAssessment(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: lead_assessor = relationship("User")
+    lead_assessor = relationship("User")
 
 
 # ============ COMMUNITY RESOURCE HUB ============
@@ -794,5 +794,5 @@ class CommunityResourceHub(Base):
 
     # Relationships
     # DISABLED: # DISABLED: branch relationship
-    # DISABLED: volunteer_coordinator = relationship("User", foreign_keys=[volunteer_coordinator_id])
-    # DISABLED: activated_by = relationship("User", foreign_keys=[activated_by_id])
+    volunteer_coordinator = relationship("User", foreign_keys=[volunteer_coordinator_id])
+    activated_by = relationship("User", foreign_keys=[activated_by_id])

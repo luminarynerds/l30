@@ -127,9 +127,9 @@ class BookChallenge(Base):
     # Metadata
 
     # Relationships
-    # DISABLED: catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
-    # DISABLED: assigned_staff = relationship("User", foreign_keys=[assigned_staff_id])
-    # DISABLED: resolved_by = relationship("User", foreign_keys=[resolved_by_id])
+    catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
+    assigned_staff = relationship("User", foreign_keys=[assigned_staff_id])
+    resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
 
 class BookChallengeNote(Base):
@@ -154,8 +154,8 @@ class BookChallengeNote(Base):
     )
 
     # Relationships
-    # DISABLED: challenge = relationship("BookChallenge", backref="notes")
-    # DISABLED: created_by = relationship("User")
+    challenge = relationship("BookChallenge", backref="notes")
+    created_by = relationship("User")
 
 
 class IntellectualFreedomResource(Base):

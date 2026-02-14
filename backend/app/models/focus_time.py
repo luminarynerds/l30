@@ -101,13 +101,13 @@ class FocusTimeBlock(Base):
 
     # Relationships
     # Note: organization_id FK exists but no Organization model defined yet
-    # DISABLED: user = relationship("User", foreign_keys=[user_id])
-    # DISABLED: backup_contact = relationship("User", foreign_keys=[backup_contact_id])
-    # DISABLED: recurrence_parent = relationship("FocusTimeBlock", remote_side=[id], foreign_keys=[recurrence_parent_id])
-    # DISABLED: recurrence_children = relationship("FocusTimeBlock", foreign_keys=[recurrence_parent_id], remote_side=[recurrence_parent_id])
-    # DISABLED: approvals = relationship("FocusTimeApproval", back_populates="focus_block", cascade="all, delete-orphan")
-    # DISABLED: overrides = relationship("FocusTimeOverride", back_populates="focus_block", cascade="all, delete-orphan")
-    # DISABLED: tracking = relationship("FocusTimeTracking", back_populates="focus_block", uselist=False, cascade="all, delete-orphan")
+    user = relationship("User", foreign_keys=[user_id])
+    backup_contact = relationship("User", foreign_keys=[backup_contact_id])
+    recurrence_parent = relationship("FocusTimeBlock", remote_side=[id], foreign_keys=[recurrence_parent_id])
+    recurrence_children = relationship("FocusTimeBlock", foreign_keys=[recurrence_parent_id], remote_side=[recurrence_parent_id])
+    approvals = relationship("FocusTimeApproval", back_populates="focus_block", cascade="all, delete-orphan")
+    overrides = relationship("FocusTimeOverride", back_populates="focus_block", cascade="all, delete-orphan")
+    tracking = relationship("FocusTimeTracking", back_populates="focus_block", uselist=False, cascade="all, delete-orphan")
 
     # Indexes for performance
     __table_args__ = (
@@ -140,8 +140,8 @@ class FocusTimeApproval(Base):
     expires_at = Column(DateTime, nullable=True)
 
     # Relationships
-    # DISABLED: focus_block = relationship("FocusTimeBlock", back_populates="approvals")
-    # DISABLED: manager = relationship("User")
+    focus_block = relationship("FocusTimeBlock", back_populates="approvals")
+    manager = relationship("User")
 
 
 class FocusTimeOverride(Base):
@@ -175,9 +175,9 @@ class FocusTimeOverride(Base):
     # Timestamps, server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: focus_block = relationship("FocusTimeBlock", back_populates="overrides")
-    # DISABLED: overridden_by = relationship("User", foreign_keys=[overridden_by_id])
-    # DISABLED: escalated_to = relationship("User", foreign_keys=[escalated_to_id])
+    focus_block = relationship("FocusTimeBlock", back_populates="overrides")
+    overridden_by = relationship("User", foreign_keys=[overridden_by_id])
+    escalated_to = relationship("User", foreign_keys=[escalated_to_id])
 
 
 class FocusTimeTracking(Base):
@@ -213,7 +213,7 @@ class FocusTimeTracking(Base):
     # Updated timestamp, server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: focus_block = relationship("FocusTimeBlock", back_populates="tracking")
+    focus_block = relationship("FocusTimeBlock", back_populates="tracking")
 
 
 class FocusTimeSettings(Base):

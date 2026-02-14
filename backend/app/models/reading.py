@@ -54,8 +54,8 @@ class ReadingLog(Base):
     )  # When they did the reading, server_default=func.now())
 
     # Relationships
-    # DISABLED: user = relationship("User", foreign_keys=[user_id], backref="reading_logs")
-    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    user = relationship("User", foreign_keys=[user_id], backref="reading_logs")
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
 
 
 class ReadingStats(Base):
@@ -125,7 +125,7 @@ class ReadingExport(Base):
     expires_at = Column(DateTime(timezone=True), nullable=True)  # Optional expiry
 
     # Relationships
-    # DISABLED: user = relationship("User")
+    user = relationship("User")
 
 
 # ============================================================================
@@ -187,11 +187,11 @@ class ReadingProgram(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Relationships
-    # DISABLED: registrations = relationship(
+    registrations = relationship(
         "ReadingRegistration", back_populates="program", cascade="all, delete-orphan"
     )
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: partner = relationship("OutreachPartner", foreign_keys=[partner_id], backref="reading_programs")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    partner = relationship("OutreachPartner", foreign_keys=[partner_id], backref="reading_programs")
 
 
 class ReadingRegistration(Base):
@@ -217,9 +217,9 @@ class ReadingRegistration(Base):
     )  # Personal goal (can override program default)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="reading_program_registrations")
-    # DISABLED: program = relationship("ReadingProgram", back_populates="registrations")
-    # DISABLED: log_entries = relationship(
+    user = relationship("User", backref="reading_program_registrations")
+    program = relationship("ReadingProgram", back_populates="registrations")
+    log_entries = relationship(
         "ReadingLogEntry", back_populates="registration", cascade="all, delete-orphan"
     )
 
@@ -251,7 +251,7 @@ class ReadingLogEntry(Base):
     book_cover_url = Column(String(500), nullable=True)
 
     # Relationships
-    # DISABLED: registration = relationship("ReadingRegistration", back_populates="log_entries")
+    registration = relationship("ReadingRegistration", back_populates="log_entries")
 
 
 class ReadingAchievement(Base):
@@ -281,8 +281,8 @@ class ReadingAchievement(Base):
     unlocked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="reading_achievements")
-    # DISABLED: program = relationship("ReadingProgram", backref="achievements")
+    user = relationship("User", backref="reading_achievements")
+    program = relationship("ReadingProgram", backref="achievements")
 
 
 class SharedReadingList(Base):
@@ -316,11 +316,11 @@ class SharedReadingList(Base):
     updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", backref="shared_reading_lists")
-    # DISABLED: program = relationship("ReadingProgram")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: updated_by = relationship("User", foreign_keys=[updated_by_id])
-    # DISABLED: items = relationship(
+    partner = relationship("OutreachPartner", backref="shared_reading_lists")
+    program = relationship("ReadingProgram")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
+    items = relationship(
         "SharedReadingListItem", back_populates="reading_list", cascade="all, delete-orphan"
     )
 
@@ -352,8 +352,8 @@ class SharedReadingListItem(Base):
     suggested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    # DISABLED: reading_list = relationship("SharedReadingList", back_populates="items")
-    # DISABLED: suggested_by = relationship("User", foreign_keys=[suggested_by_id])
+    reading_list = relationship("SharedReadingList", back_populates="items")
+    suggested_by = relationship("User", foreign_keys=[suggested_by_id])
 
 
 class SchoolBadge(Base):
@@ -379,8 +379,8 @@ class SchoolBadge(Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", backref="school_badges")
-    # DISABLED: earned = relationship(
+    partner = relationship("OutreachPartner", backref="school_badges")
+    earned = relationship(
         "SchoolBadgeEarned", back_populates="badge", cascade="all, delete-orphan"
     )
 
@@ -402,8 +402,8 @@ class SchoolBadgeEarned(Base):
     earned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: badge = relationship("SchoolBadge", back_populates="earned")
-    # DISABLED: user = relationship("User", backref="school_badges_earned")
+    badge = relationship("SchoolBadge", back_populates="earned")
+    user = relationship("User", backref="school_badges_earned")
 
 
 # ============================================================================
@@ -442,8 +442,8 @@ class FamilyReadingChallenge(Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: program = relationship("ReadingProgram")
-    # DISABLED: registrations = relationship(
+    program = relationship("ReadingProgram")
+    registrations = relationship(
         "FamilyChallenggeRegistration", back_populates="challenge", cascade="all, delete-orphan"
     )
 
@@ -477,9 +477,9 @@ class FamilyChallenggeRegistration(Base):
     registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: challenge = relationship("FamilyReadingChallenge", back_populates="registrations")
-    # DISABLED: parent = relationship("User", foreign_keys=[parent_user_id], backref="family_challenges_as_parent")
-    # DISABLED: child = relationship("User", foreign_keys=[child_user_id], backref="family_challenges_as_child")
+    challenge = relationship("FamilyReadingChallenge", back_populates="registrations")
+    parent = relationship("User", foreign_keys=[parent_user_id], backref="family_challenges_as_parent")
+    child = relationship("User", foreign_keys=[child_user_id], backref="family_challenges_as_child")
 
 
 class TakeHomeReadingBundle(Base):
@@ -511,8 +511,8 @@ class TakeHomeReadingBundle(Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", backref="take_home_bundles")
-    # DISABLED: distributions = relationship(
+    partner = relationship("OutreachPartner", backref="take_home_bundles")
+    distributions = relationship(
         "BundleDistribution", back_populates="bundle", cascade="all, delete-orphan"
     )
 
@@ -540,8 +540,8 @@ class BundleDistribution(Base):
     reading_minutes_logged = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    # DISABLED: bundle = relationship("TakeHomeReadingBundle", back_populates="distributions")
-    # DISABLED: user = relationship("User", backref="bundle_distributions")
+    bundle = relationship("TakeHomeReadingBundle", back_populates="distributions")
+    user = relationship("User", backref="bundle_distributions")
 
 
 # ============================================================================
@@ -573,8 +573,8 @@ class TeacherTrainingModule(Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", backref="training_modules")
-    # DISABLED: completions = relationship(
+    partner = relationship("OutreachPartner", backref="training_modules")
+    completions = relationship(
         "TrainingCompletion", back_populates="module", cascade="all, delete-orphan"
     )
 
@@ -602,8 +602,8 @@ class TrainingCompletion(Base):
     passed_assessment = Column(Boolean, default=False, nullable=False)
 
     # Relationships
-    # DISABLED: module = relationship("TeacherTrainingModule", back_populates="completions")
-    # DISABLED: user = relationship("User", backref="training_completions")
+    module = relationship("TeacherTrainingModule", back_populates="completions")
+    user = relationship("User", backref="training_completions")
 
 
 class ReadingAmbassadorCertification(Base):
@@ -636,8 +636,8 @@ class ReadingAmbassadorCertification(Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", backref="ambassador_certification")
-    # DISABLED: partner = relationship("OutreachPartner", backref="ambassador_certifications")
+    user = relationship("User", backref="ambassador_certification")
+    partner = relationship("OutreachPartner", backref="ambassador_certifications")
 
 
 class LibrarianConsultationSlot(Base):
@@ -673,9 +673,9 @@ class LibrarianConsultationSlot(Base):
     is_completed = Column(Boolean, default=False, nullable=False)
 
     # Relationships
-    # DISABLED: partner = relationship("OutreachPartner", backref="consultation_slots")
-    # DISABLED: librarian = relationship("User", foreign_keys=[librarian_id], backref="consultation_slots")
-    # DISABLED: attendees = relationship(
+    partner = relationship("OutreachPartner", backref="consultation_slots")
+    librarian = relationship("User", foreign_keys=[librarian_id], backref="consultation_slots")
+    attendees = relationship(
         "ConsultationAttendee", back_populates="slot", cascade="all, delete-orphan"
     )
 
@@ -702,5 +702,5 @@ class ConsultationAttendee(Base):
     rating = Column(Integer, nullable=True)  # 1-5 star rating
 
     # Relationships
-    # DISABLED: slot = relationship("LibrarianConsultationSlot", back_populates="attendees")
-    # DISABLED: user = relationship("User", backref="consultation_attendances")
+    slot = relationship("LibrarianConsultationSlot", back_populates="attendees")
+    user = relationship("User", backref="consultation_attendances")

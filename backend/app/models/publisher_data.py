@@ -151,24 +151,24 @@ class Publisher(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: imprints = relationship(
+    imprints = relationship(
         "Publisher",
         foreign_keys=[parent_publisher_id],
         back_populates="parent_publisher",
         cascade="all, delete-orphan"
     )
-    # DISABLED: parent_publisher = relationship(
+    parent_publisher = relationship(
         "Publisher",
         foreign_keys=[parent_publisher_id],
         remote_side=[id],
         back_populates="imprints"
     )
-    # DISABLED: magazines = relationship(
+    magazines = relationship(
         "MangaMagazine",
         back_populates="publisher",
         cascade="all, delete-orphan"
     )
-    # DISABLED: series = relationship(
+    series = relationship(
         "PublisherSeries",
         back_populates="publisher",
         cascade="all, delete-orphan"
@@ -229,8 +229,8 @@ class MangaMagazine(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: publisher = relationship("Publisher", back_populates="magazines")
-    # DISABLED: serializations = relationship(
+    publisher = relationship("Publisher", back_populates="magazines")
+    serializations = relationship(
         "MangaSerialization",
         back_populates="magazine",
         cascade="all, delete-orphan"
@@ -289,8 +289,8 @@ class MangaSerialization(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: work = relationship("BibframeWork")
-    # DISABLED: magazine = relationship("MangaMagazine", back_populates="serializations")
+    work = relationship("BibframeWork")
+    magazine = relationship("MangaMagazine", back_populates="serializations")
 
     __table_args__ = (
         UniqueConstraint("bibframe_work_id", "magazine_id", name="uq_serialization"),
@@ -338,7 +338,7 @@ class PublisherSeries(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: publisher = relationship("Publisher", back_populates="series")
+    publisher = relationship("Publisher", back_populates="series")
 
     __table_args__ = (
         UniqueConstraint("publisher_id", "series_title", name="uq_publisher_series"),
@@ -405,7 +405,7 @@ class MangaMetadata(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: work = relationship("BibframeWork")
+    work = relationship("BibframeWork")
 
     __table_args__ = (
         UniqueConstraint("bibframe_work_id", name="uq_manga_metadata_work"),

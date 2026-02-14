@@ -247,16 +247,16 @@ class PublicRecordsRequest(Base):
     )
 
     # Relationships
-    # DISABLED: assigned_to = relationship("User", foreign_keys=[assigned_to_id])
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
 
-    # DISABLED: audit_logs = relationship(
+    audit_logs = relationship(
         "PublicRecordsAuditLog",
         back_populates="request",
         cascade="all, delete-orphan",
         order_by="PublicRecordsAuditLog.created_at"
     )
-    # DISABLED: redactions = relationship(
+    redactions = relationship(
         "PublicRecordsRedaction",
         back_populates="request",
         cascade="all, delete-orphan"
@@ -332,8 +332,8 @@ class PublicRecordsAuditLog(Base):
     )
 
     # Relationships
-    # DISABLED: request = relationship("PublicRecordsRequest", back_populates="audit_logs")
-    # DISABLED: performed_by = relationship("User", foreign_keys=[performed_by_id])
+    request = relationship("PublicRecordsRequest", back_populates="audit_logs")
+    performed_by = relationship("User", foreign_keys=[performed_by_id])
 
     __table_args__ = (
         Index('ix_pra_request_action', 'request_id', 'action'),
@@ -388,9 +388,9 @@ class PublicRecordsRedaction(Base):
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: request = relationship("PublicRecordsRequest", back_populates="redactions")
-    # DISABLED: redacted_by = relationship("User", foreign_keys=[redacted_by_id])
-    # DISABLED: reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+    request = relationship("PublicRecordsRequest", back_populates="redactions")
+    redacted_by = relationship("User", foreign_keys=[redacted_by_id])
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
 
     __table_args__ = (
         Index('ix_prred_request_exemption', 'request_id', 'exemption_type'),

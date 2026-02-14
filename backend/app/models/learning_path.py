@@ -50,13 +50,13 @@ class LearningPath(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
-    # DISABLED: path_courses = relationship(
+    path_courses = relationship(
         "PathCourse",
         back_populates="learning_path",
         cascade="all, delete-orphan",
         order_by="PathCourse.sort_order",
     )
-    # DISABLED: enrollments = relationship(
+    enrollments = relationship(
         "PathEnrollment", back_populates="learning_path", cascade="all, delete-orphan"
     )
 
@@ -82,8 +82,8 @@ class PathCourse(Base):
     description = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: learning_path = relationship("LearningPath", back_populates="path_courses")
-    # DISABLED: course = relationship("Course")
+    learning_path = relationship("LearningPath", back_populates="path_courses")
+    course = relationship("Course")
 
     __table_args__ = (
         UniqueConstraint("learning_path_id", "course_id", name="uq_path_course"),
@@ -114,8 +114,8 @@ class PathEnrollment(Base):
     last_accessed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    # DISABLED: user = relationship("User")
-    # DISABLED: learning_path = relationship("LearningPath", back_populates="enrollments")
+    user = relationship("User")
+    learning_path = relationship("LearningPath", back_populates="enrollments")
 
     __table_args__ = (
         UniqueConstraint("user_id", "learning_path_id", name="uq_user_path"),

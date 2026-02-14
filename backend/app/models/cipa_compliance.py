@@ -96,7 +96,7 @@ class InternetPolicyAcceptance(Base):
     device_mac_hash = Column(String(64), nullable=True)  # Hashed for privacy
 
     # Relationships
-    # DISABLED: patron = relationship("User", backref="policy_acceptances")
+    patron = relationship("User", backref="policy_acceptances")
 
     __table_args__ = (
         Index("ix_policy_acceptance_patron_type", "patron_id", "policy_type"),
@@ -174,9 +174,9 @@ class FilterBypassRequest(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="bypass_requests")
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
-    # DISABLED: revoked_by = relationship("User", foreign_keys=[revoked_by_id])
+    patron = relationship("User", foreign_keys=[patron_id], backref="bypass_requests")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    revoked_by = relationship("User", foreign_keys=[revoked_by_id])
 
     __table_args__ = (
         Index("ix_bypass_request_patron_status", "patron_id", "status"),
@@ -274,10 +274,10 @@ class ComputerSession(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="computer_sessions")
-    # DISABLED: policy_acceptance = relationship("InternetPolicyAcceptance")
-    # DISABLED: active_bypass = relationship("FilterBypassRequest")
-    # DISABLED: terminated_by = relationship("User", foreign_keys=[terminated_by_id])
+    patron = relationship("User", foreign_keys=[patron_id], backref="computer_sessions")
+    policy_acceptance = relationship("InternetPolicyAcceptance")
+    active_bypass = relationship("FilterBypassRequest")
+    terminated_by = relationship("User", foreign_keys=[terminated_by_id])
 
     __table_args__ = (
         Index("ix_computer_session_workstation_status", "workstation_id", "status"),
@@ -348,7 +348,7 @@ class CIPAComplianceReport(Base):
     notes = Column(Text, nullable=True)
 
     # Relationships
-    # DISABLED: generated_by = relationship("User")
+    generated_by = relationship("User")
 
     __table_args__ = (
         Index("ix_cipa_report_period", "report_period_start", "report_period_end"),

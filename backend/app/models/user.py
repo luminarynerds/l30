@@ -224,20 +224,20 @@ class User(Base):
     # NOTE: Using lazy="select" on relationships that could form circular reference chains
     # to prevent garbage collection issues. This ensures related objects are only loaded
     # when explicitly accessed, rather than eagerly loaded.
-    # DISABLED: refresh_tokens = relationship(
+    refresh_tokens = relationship(
         "RefreshToken",
         back_populates="user",
         cascade="all, delete-orphan",
         lazy="select"
     )
-    # DISABLED: favorites = relationship(
+    favorites = relationship(
         "Favorite",
         back_populates="user",
         cascade="all, delete-orphan",
         lazy="select"
     )
     # NOTE: Commented out - ReadingList model doesn't exist
-    # DISABLED: reading_lists = relationship(
+    reading_lists = relationship(
         "ReadingList",
         back_populates="user",
         cascade="all, delete-orphan",
@@ -251,14 +251,14 @@ class User(Base):
     #     lazy="select"
     # )
     # COPPA - Parent/guardian relationship (self-referential with lazy loading)
-    # DISABLED: parent_guardian = relationship(
+    parent_guardian = relationship(
         "User",
         remote_side="User.id",
         foreign_keys=[parent_guardian_id],
         back_populates="children",
         lazy="select"
     )
-    # DISABLED: children = relationship(
+    children = relationship(
         "User",
         foreign_keys="User.parent_guardian_id",
         back_populates="parent_guardian",
@@ -270,8 +270,8 @@ class User(Base):
     # home_library_system = relationship("LibrarySystem", foreign_keys=[home_library_system_id])
     # work_branch = relationship("Branch", foreign_keys=[work_branch_id])
     # Circulation relationships
-    # DISABLED: checkouts = relationship("Checkout", back_populates="user", lazy="select")
-    # DISABLED: holds = relationship("Hold", back_populates="user", lazy="select")
+    checkouts = relationship("Checkout", back_populates="user", lazy="select")
+    holds = relationship("Hold", back_populates="user", lazy="select")
     # Marketing/Newsletter relationship
     # NOTE: Commented out - NewsletterSubscription model doesn't exist
     # newsletter_subscription = relationship(
@@ -453,7 +453,7 @@ class RefreshToken(Base):
     last_active_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    # DISABLED: user = relationship("User", back_populates="refresh_tokens")
+    user = relationship("User", back_populates="refresh_tokens")
 
     def is_valid(self) -> bool:
         """Check if token is valid (not expired and not revoked)."""

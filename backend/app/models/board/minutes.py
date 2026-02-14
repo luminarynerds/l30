@@ -57,7 +57,7 @@ class BoardMinutes(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: meeting = relationship("BoardMeeting", back_populates="minutes")
-    # DISABLED: approved_by = relationship("User", foreign_keys=[approved_by_id])
-    # DISABLED: prepared_by = relationship("User", foreign_keys=[prepared_by_id])
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    meeting = relationship("BoardMeeting", back_populates="minutes")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    prepared_by = relationship("User", foreign_keys=[prepared_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])

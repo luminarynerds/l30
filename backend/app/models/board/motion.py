@@ -105,24 +105,24 @@ class BoardMotion(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: meeting = relationship("BoardMeeting", backref="motions")
+    meeting = relationship("BoardMeeting", backref="motions")
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
-    # DISABLED: parent_motion = relationship(
+    parent_motion = relationship(
         "BoardMotion",
         remote_side=[id],
         back_populates="amendments",
         lazy="select"
     )
-    # DISABLED: amendments = relationship(
+    amendments = relationship(
         "BoardMotion",
         back_populates="parent_motion",
         lazy="select"
     )
-    # DISABLED: moved_by = relationship("BoardMember", foreign_keys=[moved_by_id])
-    # DISABLED: seconded_by = relationship("BoardMember", foreign_keys=[seconded_by_id])
-    # DISABLED: vote = relationship("BoardVote")
-    # DISABLED: referred_to_committee = relationship("Committee")
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
+    moved_by = relationship("BoardMember", foreign_keys=[moved_by_id])
+    seconded_by = relationship("BoardMember", foreign_keys=[seconded_by_id])
+    vote = relationship("BoardVote")
+    referred_to_committee = relationship("Committee")
+    created_by = relationship("User", foreign_keys=[created_by_id])
 
 
 class BoardResolution(Base):
@@ -184,13 +184,13 @@ class BoardResolution(Base):
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     # Relationships
-    # DISABLED: originating_motion = relationship("BoardMotion", foreign_keys=[originating_motion_id])
-    # DISABLED: meeting = relationship("BoardMeeting", backref="resolutions")
-    # DISABLED: committee = relationship("Committee", backref="resolutions")
-    # DISABLED: proposed_by = relationship("BoardMember", foreign_keys=[proposed_by_id])
-    # DISABLED: adopted_vote = relationship("BoardVote")
-    # DISABLED: supersedes = relationship("BoardResolution", foreign_keys=[supersedes_resolution_id], remote_side=[id])
-    # DISABLED: superseded_by = relationship("BoardResolution", foreign_keys=[superseded_by_resolution_id], remote_side=[id])
-    # DISABLED: rescinded_by_motion = relationship("BoardMotion", foreign_keys=[rescinded_by_motion_id])
-    # DISABLED: created_by = relationship("User", foreign_keys=[created_by_id])
-    # DISABLED: published_by = relationship("User", foreign_keys=[published_by_id])
+    originating_motion = relationship("BoardMotion", foreign_keys=[originating_motion_id])
+    meeting = relationship("BoardMeeting", backref="resolutions")
+    committee = relationship("Committee", backref="resolutions")
+    proposed_by = relationship("BoardMember", foreign_keys=[proposed_by_id])
+    adopted_vote = relationship("BoardVote")
+    supersedes = relationship("BoardResolution", foreign_keys=[supersedes_resolution_id], remote_side=[id])
+    superseded_by = relationship("BoardResolution", foreign_keys=[superseded_by_resolution_id], remote_side=[id])
+    rescinded_by_motion = relationship("BoardMotion", foreign_keys=[rescinded_by_motion_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    published_by = relationship("User", foreign_keys=[published_by_id])

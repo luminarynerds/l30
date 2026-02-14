@@ -103,12 +103,12 @@ class VersionHistory(Base):
     # Timestamps, server_default=func.now(), index=True)
 
     # Relationships
-    # DISABLED: changed_by = relationship(
+    changed_by = relationship(
         "User",
         foreign_keys=[changed_by_user_id],
         backref="version_history_created"
     )
-    # DISABLED: deleted_by = relationship(
+    deleted_by = relationship(
         "User",
         foreign_keys=[deleted_by_user_id],
         backref="version_history_deleted"

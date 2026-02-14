@@ -92,12 +92,12 @@ class PatronActivity(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    # DISABLED: patron = relationship("User", foreign_keys=[patron_id], backref="activities")
-    # DISABLED: staff = relationship("User", foreign_keys=[staff_id])
-    # DISABLED: item = relationship("CatalogItem", backref="patron_activities")
-    # DISABLED: fine = relationship("Fine", backref="patron_activities")
-    # DISABLED: checkout = relationship("Checkout", backref="patron_activities")
-    # DISABLED: hold = relationship("Hold", backref="patron_activities")
+    patron = relationship("User", foreign_keys=[patron_id], backref="activities")
+    staff = relationship("User", foreign_keys=[staff_id])
+    item = relationship("CatalogItem", backref="patron_activities")
+    fine = relationship("Fine", backref="patron_activities")
+    checkout = relationship("Checkout", backref="patron_activities")
+    hold = relationship("Hold", backref="patron_activities")
 
     # Indexes for common query patterns
     __table_args__ = (
