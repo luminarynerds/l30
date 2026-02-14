@@ -386,12 +386,7 @@ class Branch(Base):
     # DISABLED: hours relationship
     # DISABLED: closures relationship
     # DISABLED: settings relationship
-    item_copies = relationship(
-        "BranchItemCopy",
-        primaryjoin=lambda: Branch.id == foreign(BranchItemCopy.current_branch_id),
-        back_populates="current_branch",
-        foreign_keys=lambda: [BranchItemCopy.current_branch_id]
-    )
+    # DISABLED: item_copies relationship (back_populates to disabled current_branch on BranchItemCopy)
 
     __table_args__ = (
         UniqueConstraint("library_system_id", "code", name="uq_branch_system_code"),
