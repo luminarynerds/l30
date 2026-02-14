@@ -220,7 +220,8 @@ class HiddenGemScore(Base):
     gem_score = Column(Float, nullable=False, default=0.0, index=True)  # higher = more hidden gem
 
     # Recalculation tracking
-    last_calculated_at = Column(DateTime(timezone=True), nullable=True), server_default=func.now(), nullable=False)
+    last_calculated_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (
         UniqueConstraint("entity_type", "entity_id", name="unique_gem_entity"),

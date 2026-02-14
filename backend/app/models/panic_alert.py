@@ -49,7 +49,7 @@ class PanicAlert(Base, TimestampMixin):
 
     # Where was the staff member when they triggered it
     branch_id = Column(
-        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer, nullable=True, index=True
     )
 
     # How was the alert triggered
@@ -93,7 +93,7 @@ class PanicAlert(Base, TimestampMixin):
     # Relationships
     triggered_by = relationship("User", foreign_keys=[triggered_by_user_id])
     acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_user_id])
-    branch = relationship("Branch")
+    # DISABLED: # DISABLED: branch relationship
 
 
 class PanicAlertNotificationPreferences(Base):

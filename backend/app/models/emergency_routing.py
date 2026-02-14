@@ -103,10 +103,14 @@ class BuildingStatusLog(Base):
     # Reason for status change
     reason = Column(Text)
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -186,10 +190,14 @@ class EmergencyIncident(Base):
     resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
-    # Timeline tracking,
+    # Timeline tracking
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
-    ),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now()
     )
@@ -249,10 +257,9 @@ class EmergencyContact(Base):
     notes = Column(Text)
     external_system_id = Column(String(100))  # ID in external dispatch system
 
-    # Timestamps, server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     def __repr__(self) -> str:
         return (
@@ -289,10 +296,9 @@ class OnCallSchedule(Base):
     # Notes for this rotation
     notes = Column(Text)
 
-    # Timestamps, server_default=func.now()),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Index for active schedule lookups
     __table_args__ = (
@@ -348,7 +354,9 @@ class EmergencyNotification(Base):
     retry_count = Column(Integer, default=0)
     next_retry_at = Column(DateTime(timezone=True))
 
-    # Timestamps,
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         index=True
     )
@@ -407,13 +415,9 @@ class IncidentFollowUp(Base):
     estimated_hours = Column(Float)
     actual_hours = Column(Float)
 
-    # Timestamps,
-        server_default=func.now(),
-        index=True
-    ),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    # Timestamps
+    created_at = Column(DateTime, server_default=func.now(), index=True)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
     # Index for dashboard queries
     __table_args__ = (
@@ -458,13 +462,9 @@ class SystemSecurityCheck(Base):
     camera_review_url = Column(String(500))
     access_log_url = Column(String(500))
 
-    # Timestamps,
-        server_default=func.now(),
-        index=True
-    ),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
+    # Timestamps
+    created_at = Column(DateTime, server_default=func.now(), index=True)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
     def __repr__(self) -> str:
         return (

@@ -768,7 +768,7 @@ class UsageStatisticsSettings(Base):
     is_active = Column(Boolean, nullable=False, default=True)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL")), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

@@ -264,7 +264,9 @@ class LawEnforcementAuditLog(Base):
     ip_address = Column(String(45), nullable=True)
     user_agent = Column(String(500), nullable=True)
 
-    # Timestamp (immutable - set once at creation),
+    # Timestamp (immutable - set once at creation)
+    created_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         nullable=False
     )
