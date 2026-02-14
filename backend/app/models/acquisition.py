@@ -1,7 +1,7 @@
 """
 Acquisition models for Little Schitt Creek Library.
-from app.models.mixins import TimestampMixin
-Fund, Vendor, SelectionListItem, PurchaseOrder, PurchaseOrderItem
+
+Models: Fund, Vendor, SelectionListItem, PurchaseOrder, PurchaseOrderItem
 """
 
 import enum
@@ -15,6 +15,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
 class FundStatus(str, enum.Enum):
