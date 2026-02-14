@@ -38,8 +38,8 @@ def upgrade() -> None:
     """Create reading programs tables."""
 
     # ===== ENUM TYPES =====
-    # Create enum types for reading programs
-    op.execute("CREATE TYPE readingprogramtype AS ENUM ('summer', 'winter', 'year_round', 'special')")
+    # SQLAlchemy will create enum types automatically during table creation
+    # No manual CREATE TYPE needed since create_type=False only disables checkfirst
 
     # ===== READING PROGRAMS =====
     # Main reading programs table
@@ -49,7 +49,7 @@ def upgrade() -> None:
         sa.Column('name', sa.String(200), nullable=False),
         sa.Column('description', sa.Text(), nullable=True),
         sa.Column('program_type', sa.Enum('summer', 'winter', 'year_round', 'special',
-                                         name='readingprogramtype', create_type=False),
+                                         name='readingprogramtype'),
                  nullable=False, server_default='year_round'),
         sa.Column('age_group', sa.String(50), nullable=True),
         sa.Column('target_age_min', sa.Integer(), nullable=True),
