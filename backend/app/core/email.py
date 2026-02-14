@@ -196,10 +196,16 @@ async def send_email(
             extra={"to_email": to_email, "subject": subject, "error": str(e)},
         )
         return False
-    except Exception as e:
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        # Catch data validation and encoding errors
         logger.error(
             "Failed to send email",
-            extra={"to_email": to_email, "subject": subject, "error": str(e)},
+            extra={
+                "to_email": to_email,
+                "subject": subject,
+                "error": str(e),
+                "error_type": type(e).__name__,
+            },
             exc_info=True,
         )
         return False
