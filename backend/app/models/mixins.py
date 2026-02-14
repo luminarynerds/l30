@@ -6,8 +6,13 @@ from sqlalchemy.orm import declared_attr, relationship
 
 class TimestampMixin:
     """Adds created_at and updated_at columns with server-side defaults."""
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    @declared_attr
+    def created_at(cls):
+        return Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    @declared_attr
+    def updated_at(cls):
+        return Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
 class AuditMixin:
