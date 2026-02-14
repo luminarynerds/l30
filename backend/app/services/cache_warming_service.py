@@ -357,11 +357,10 @@ async def _warm_popular_catalog_items() -> CacheWarmingResult:
         from ..models.catalog import CatalogItem
 
         async with AsyncSessionLocal() as session:
-            # Get top 50 most borrowed items (likely to be requested)
+            # Get top 50 most recent items (likely to be requested)
             stmt = (
                 select(CatalogItem)
-                .where(CatalogItem.total_checkouts > 0)
-                .order_by(CatalogItem.total_checkouts.desc())
+                .order_by(CatalogItem.id.desc())
                 .limit(50)
             )
             result = await session.execute(stmt)
@@ -378,7 +377,6 @@ async def _warm_popular_catalog_items() -> CacheWarmingResult:
                         "author": item.author,
                         "isbn": item.isbn,
                         "status": item.status.value if item.status else None,
-                        "total_checkouts": item.total_checkouts,
                     },
                     ttl_seconds=3600,  # 1 hour
                 )
@@ -410,8 +408,8 @@ async def _warm_system_settings() -> CacheWarmingResult:
         from ..models.multi_branch import SystemSettings
 
         async with AsyncSessionLocal() as session:
-            # Get active system settings
-            stmt = select(SystemSettings).where(SystemSettings.is_active == True)
+            # Get system settings
+            stmt = select(SystemSettings)
             result = await session.execute(stmt)
             system_settings = result.scalars().all()
 
@@ -463,7 +461,7 @@ async def _warm_recommendation_service() -> CacheWarmingResult:
             stmt = (
                 select(IndieEbook.id)
                 .where(
-                    IndieEbook.submission_status == EbookSubmissionStatus.approved,
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                     IndieEbook.total_borrows > 0,
                 )
                 .order_by(IndieEbook.total_borrows.desc())
