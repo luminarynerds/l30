@@ -240,8 +240,15 @@ class DiscoveryService:
                     await self.db.commit()
                     logger.info(f"Gem scores: processed {processed}")
 
-            except Exception as e:
-                logger.error(f"Error calculating gem score for {emb.entity_type}:{emb.entity_id}: {e}")
+            except (ValueError, TypeError, KeyError, AttributeError, IndexError) as e:
+                logger.error(
+                    f"Error calculating gem score for {emb.entity_type}:{emb.entity_id}: {e}",
+                    extra={
+                        "error_type": type(e).__name__,
+                        "entity_type": emb.entity_type,
+                        "entity_id": emb.entity_id,
+                    },
+                )
                 errors += 1
 
         await self.db.commit()
@@ -379,8 +386,14 @@ class DiscoveryService:
                     await self.db.commit()
                     logger.info(f"Author embeddings: processed {processed}")
 
-            except Exception as e:
-                logger.error(f"Error building author embedding for {row.author}: {e}")
+            except (ValueError, TypeError, KeyError, AttributeError, IndexError) as e:
+                logger.error(
+                    f"Error building author embedding for {row.author}: {e}",
+                    extra={
+                        "error_type": type(e).__name__,
+                        "author": row.author if hasattr(row, 'author') else "unknown",
+                    },
+                )
                 errors += 1
 
         await self.db.commit()
