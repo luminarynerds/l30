@@ -83,8 +83,9 @@ class UserStats(Base):
     last_activity_date = Column(Date)
     lessons_completed = Column(Integer, default=0)
     courses_completed = Column(Integer, default=0)
-    labs_completed = Column(Integer, default=0), server_default=func.now(), onupdate=func.now()
-    )
+    labs_completed = Column(Integer, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
 class LearningLab(Base):

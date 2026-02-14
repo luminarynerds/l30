@@ -294,8 +294,9 @@ class UserPreferences(Base):
     focus_timer_duration = Column(Integer, default=25)  # minutes
     break_duration = Column(Integer, default=5)  # minutes
     enable_focus_timer = Column(Boolean, default=False)
-    enable_break_reminders = Column(Boolean, default=False), server_default=func.now(), onupdate=func.now()
-    )
+    enable_break_reminders = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
 class Certificate(Base):
@@ -383,8 +384,9 @@ class UserSkill(Base):
         Integer, ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True
     )
     current_level = Column(Integer, default=1)  # 1-5 proficiency
-    assessed_at = Column(DateTime(timezone=True)), server_default=func.now(), onupdate=func.now()
-    )
+    assessed_at = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     # Relationships
     skill = relationship("Skill", back_populates="user_skills")

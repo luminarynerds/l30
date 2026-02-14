@@ -41,8 +41,10 @@ class StaffBio(Base, TimestampMixin):
     # Link to user account (optional)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
-    # Audit, server_default=func.now(), nullable=False
-    ),
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
@@ -75,8 +77,8 @@ class ErnieSighting(Base):
     # Optional photo
     photo_url = Column(String(500), nullable=True)
 
-    # Metadata, server_default=func.now(), nullable=False
-    )
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return (
@@ -111,8 +113,8 @@ class CookieOfTheWeek(Base):
         Boolean, default=False, nullable=False
     )  # Grandma's recipe
 
-    # Metadata, server_default=func.now(), nullable=False
-    )
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<CookieOfTheWeek(flavor='{self.flavor}', next_friday='{self.next_friday}')>"

@@ -350,8 +350,8 @@ class ImmutableAuditEntry(Base):
     involves_minor = Column(Boolean, default=False)
     involves_pii = Column(Boolean, default=False)
 
-    # Immutable timestamp, server_default=func.now(), nullable=False
-    )
+    # Immutable timestamp
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     actor = relationship("User", foreign_keys=[actor_id])
