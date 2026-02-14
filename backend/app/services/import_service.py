@@ -488,10 +488,15 @@ class ImportService:
                     else:
                         rec.status = ImportRecordStatus.SKIPPED
                         job.skipped_rows += 1
-                except Exception as exc:
+                except (ValueError, TypeError, KeyError, AttributeError) as exc:
                     logger.warning(
                         "Import record failed",
-                        extra={"job_id": job.id, "row": rec.row_number, "error": str(exc)},
+                        extra={
+                            "job_id": job.id,
+                            "row": rec.row_number,
+                            "error": str(exc),
+                            "error_type": type(exc).__name__,
+                        },
                     )
                     rec.status = ImportRecordStatus.FAILED
                     rec.errors = [{"field": "_row", "message": str(exc)}]
@@ -669,8 +674,11 @@ class ImportService:
                     rows.append(ImportService._marc_to_dict(record))
         except ImportError:
             logger.error("pymarc not installed — cannot parse MARC files")
-        except Exception as exc:
-            logger.error(f"MARC parse error: {exc}")
+        except (OSError, IOError, ValueError, KeyError) as exc:
+            logger.error(
+                f"MARC parse error: {exc}",
+                extra={"error_type": type(exc).__name__, "path": path},
+            )
         return rows
 
     @staticmethod
