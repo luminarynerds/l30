@@ -12,9 +12,31 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    environment: "jsdom",
+    // happy-dom is 2-3x faster than jsdom for most React tests
+    environment: "happy-dom",
     setupFiles: ["./src/__tests__/setup.ts"],
     include: ["src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
+    // Performance optimizations
+    pool: "threads",
+    poolOptions: {
+      threads: {
+        // Balance between isolation and performance
+        singleThread: false,
+        isolate: false,
+      },
+    },
+    // Cache test results for unchanged files
+    cache: {
+      dir: "node_modules/.vitest",
+    },
+    // Reduce module resolution overhead
+    deps: {
+      optimizer: {
+        web: {
+          include: ["vitest-canvas-mock"],
+        },
+      },
+    },
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
