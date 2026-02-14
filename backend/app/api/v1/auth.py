@@ -175,8 +175,15 @@ async def get_optional_user(
 
 
 def generate_library_card() -> str:
-    """Generate a unique library card number."""
-    return f"LSC-{uuid.uuid4().hex[:8].upper()}"
+    """Generate a unique library card number in format LSC<6_digits>.
+
+    Format: LSC followed by 6 digits (e.g., LSC123456)
+    This matches frontend validation pattern /^LSC\\d{6}$/
+    """
+    import random
+    # Generate 6 random digits
+    random_digits = ''.join(str(random.randint(0, 9)) for _ in range(6))
+    return f"LSC{random_digits}"
 
 
 @router.get("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
@@ -332,6 +339,21 @@ async def login(
             severity="WARNING",
         )
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account is inactive")
+
+    # Email verification check: Ensure email is verified before login
+    if not user.email_verified:
+        log_security_event(
+            "LOGIN_UNVERIFIED_EMAIL",
+            user_id=user.id,
+            email=user.email,
+            ip_address=ip_address,
+            severity="INFO",
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your email address has not been verified yet. "
+                   "Please check your email for a verification link, or request a new one.",
+        )
 
     # COPPA compliance: Check if minor requires parental consent
     if user.requires_parental_consent:
