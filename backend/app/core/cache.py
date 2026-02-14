@@ -10,6 +10,7 @@ from typing import Optional, Any, Dict, Callable, TypeVar
 from datetime import datetime
 
 import redis.asyncio as redis
+import redis.exceptions
 
 from .config import get_settings
 
@@ -169,8 +170,11 @@ async def get_cached(key: str) -> Optional[Any]:
         if value:
             return json.loads(value)
         return None
-    except Exception as e:
-        logger.warning(f"Cache get error for key {key}: {str(e)}")
+    except (redis.exceptions.RedisError, json.JSONDecodeError, OSError) as e:
+        logger.warning(
+            f"Cache get error for key {key}: {str(e)}",
+            extra={"error_type": type(e).__name__, "key": key},
+        )
         return None
 
 
@@ -186,8 +190,11 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
         client = await get_redis()
         serialized = json.dumps(value, default=_json_serializer)
         await client.setex(key, ttl_seconds, serialized)
-    except Exception as e:
-        logger.warning(f"Cache set error for key {key}: {str(e)}")
+    except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
+        logger.warning(
+            f"Cache set error for key {key}: {str(e)}",
+            extra={"error_type": type(e).__name__, "key": key},
+        )
 
 
 async def invalidate_cache(pattern: str) -> int:
@@ -211,8 +218,11 @@ async def invalidate_cache(pattern: str) -> int:
             logger.info(f"Invalidated {deleted} cache keys matching pattern: {pattern}")
             return deleted
         return 0
-    except Exception as e:
-        logger.warning(f"Cache invalidation error for pattern {pattern}: {str(e)}")
+    except (redis.exceptions.RedisError, OSError) as e:
+        logger.warning(
+            f"Cache invalidation error for pattern {pattern}: {str(e)}",
+            extra={"error_type": type(e).__name__, "pattern": pattern},
+        )
         return 0
 
 
@@ -337,8 +347,11 @@ async def _get_with_ttl(key: str) -> tuple[Optional[Any], Optional[int]]:
         if raw_value is not None:
             return json.loads(raw_value), max(ttl, 0)
         return None, None
-    except Exception as e:
-        logger.warning(f"Cache get_with_ttl error for key {key}: {str(e)}")
+    except (redis.exceptions.RedisError, json.JSONDecodeError, OSError) as e:
+        logger.warning(
+            f"Cache get_with_ttl error for key {key}: {str(e)}",
+            extra={"error_type": type(e).__name__, "key": key},
+        )
         return None, None
 
 
@@ -355,8 +368,11 @@ async def _set_stale(key: str, value: Any, stale_ttl: int) -> None:
         stale_key = f"{key}{_STALE_SUFFIX}"
         serialized = json.dumps(value, default=_json_serializer)
         await client.setex(stale_key, stale_ttl, serialized)
-    except Exception as e:
-        logger.debug(f"Failed to set stale value for {key}: {str(e)}")
+    except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
+        logger.debug(
+            f"Failed to set stale value for {key}: {str(e)}",
+            extra={"error_type": type(e).__name__},
+        )
 
 
 async def _get_stale(key: str) -> Optional[Any]:
@@ -375,8 +391,11 @@ async def _get_stale(key: str) -> Optional[Any]:
         if value:
             return json.loads(value)
         return None
-    except Exception as e:
-        logger.debug(f"Failed to get stale value for {key}: {str(e)}")
+    except (redis.exceptions.RedisError, json.JSONDecodeError, OSError) as e:
+        logger.debug(
+            f"Failed to get stale value for {key}: {str(e)}",
+            extra={"error_type": type(e).__name__},
+        )
         return None
 
 
@@ -452,9 +471,12 @@ async def get_cached_with_lock(
 
             return data
 
-        except Exception as e:
+        except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
             _lock_metrics.rebuild_errors += 1
-            logger.warning(f"Error rebuilding cache for {key}: {str(e)}")
+            logger.warning(
+                f"Error rebuilding cache for {key}: {str(e)}",
+                extra={"error_type": type(e).__name__, "key": key},
+            )
             # Try to serve stale if available
             if stale_while_revalidate:
                 stale = await _get_stale(key)
@@ -464,14 +486,20 @@ async def get_cached_with_lock(
             # Last resort: call fetch_func without caching
             try:
                 return await fetch_func()
-            except Exception as fetch_error:
-                logger.error(f"Failed to fetch data for {key}: {str(fetch_error)}")
+            except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as fetch_error:
+                logger.error(
+                    f"Failed to fetch data for {key}: {str(fetch_error)}",
+                    extra={"error_type": type(fetch_error).__name__},
+                )
                 return None
         finally:
             try:
                 await _release_lock(client, lock_key, token)
-            except Exception as e:
-                logger.warning(f"Failed to release lock for {key}: {str(e)}")
+            except (redis.exceptions.RedisError, OSError) as e:
+                logger.warning(
+                    f"Failed to release lock for {key}: {str(e)}",
+                    extra={"error_type": type(e).__name__},
+                )
     else:
         # Another process holds the lock — wait for cache or serve stale
         _lock_metrics.locks_waited += 1
@@ -498,8 +526,11 @@ async def get_cached_with_lock(
             data = await fetch_func()
             await set_cached(key, data, ttl_seconds)
             return data
-        except Exception as e:
-            logger.error(f"Fallback fetch failed for {key}: {str(e)}")
+        except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
+            logger.error(
+                f"Fallback fetch failed for {key}: {str(e)}",
+                extra={"error_type": type(e).__name__},
+            )
             return None
 
 
@@ -529,12 +560,15 @@ async def _background_refresh(
         if stale_while_revalidate:
             await _set_stale(key, data, ttl_seconds * 2)
         logger.debug(f"Background refresh completed for {key}")
-    except Exception as e:
-        logger.warning(f"Background refresh failed for {key}: {str(e)}")
+    except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
+        logger.warning(
+            f"Background refresh failed for {key}: {str(e)}",
+            extra={"error_type": type(e).__name__},
+        )
     finally:
         try:
             await _release_lock(client, lock_key, token)
-        except Exception:
+        except (redis.exceptions.RedisError, OSError):
             pass
 
 
@@ -561,8 +595,11 @@ async def get_memory_status() -> Optional[RedisMemoryStatus]:
             memory_fragmentation_ratio=info.get("mem_fragmentation_ratio", 1.0),
             maxmemory_policy=info.get("maxmemory_policy", "noeviction"),
         )
-    except Exception as e:
-        logger.warning(f"Failed to get Redis memory status: {str(e)}")
+    except (redis.exceptions.RedisError, OSError) as e:
+        logger.warning(
+            f"Failed to get Redis memory status: {str(e)}",
+            extra={"error_type": type(e).__name__},
+        )
         return None
 
 
@@ -648,8 +685,11 @@ async def verify_eviction_policy() -> Dict[str, Any]:
             "expected": expected_policy,
             "message": message,
         }
-    except Exception as e:
-        logger.warning(f"Failed to verify eviction policy: {str(e)}")
+    except (redis.exceptions.RedisError, OSError) as e:
+        logger.warning(
+            f"Failed to verify eviction policy: {str(e)}",
+            extra={"error_type": type(e).__name__},
+        )
         return {
             "configured": False,
             "policy": None,
@@ -695,8 +735,11 @@ async def get_cache_stats() -> Dict[str, Any]:
                 "expired_keys": info.get("expired_keys", 0),
             },
         }
-    except Exception as e:
-        logger.warning(f"Failed to get cache stats: {str(e)}")
+    except (redis.exceptions.RedisError, OSError) as e:
+        logger.warning(
+            f"Failed to get cache stats: {str(e)}",
+            extra={"error_type": type(e).__name__},
+        )
         return {
             "connected": False,
             "error": str(e),
