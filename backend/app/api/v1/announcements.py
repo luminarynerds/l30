@@ -166,9 +166,9 @@ async def list_announcements(
 
     # Order by priority (urgent first), then created date
     priority_rank = case(
-        (Announcement.priority == AnnouncementPriority.URGENT, 0),
-        (Announcement.priority == AnnouncementPriority.IMPORTANT, 1),
-        (Announcement.priority == AnnouncementPriority.NORMAL, 2),
+        (Announcement.priority == 'urgent', 0),
+        (Announcement.priority == 'important', 1),
+        (Announcement.priority == 'normal', 2),
         else_=3,
     )
 
