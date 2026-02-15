@@ -423,8 +423,28 @@ class PanicAlertService:
             # Send SMS notification (HIGH PRIORITY - bypasses DND)
             if pref.notify_via_sms and hasattr(user, 'phone_number') and user.phone_number:
                 try:
-                    # SMS integration would go here
-                    # For now, log the intent
+                    # Queue SMS via SMS service (bypasses DND for emergency)
+                    from ..services.sms_service import SMSService
+                    from ..models.sms import SMSNotificationType
+
+                    sms_message = f"EMERGENCY PANIC ALERT #{alert_number}: {location}. Respond immediately."
+
+                    await SMSService.queue_sms(
+                        user_id=user.id,
+                        phone_number=user.phone_number,
+                        notification_type=SMSNotificationType.ACCOUNT_ALERT,
+                        message=sms_message,
+                        context_data={
+                            "alert_id": alert.id,
+                            "alert_number": alert_number,
+                            "location": location,
+                            "priority": "HIGH",
+                        },
+                        db=session,
+                        check_opt_out=False,  # Emergency - bypass opt-out
+                        check_dnd=False,  # Emergency - bypass DND
+                    )
+
                     sms_count += 1
                     if "sms" not in notification_channels:
                         notification_channels.append("sms")
@@ -434,7 +454,7 @@ class PanicAlertService:
                         extra={
                             "alert_id": alert.id,
                             "alert_number": alert_number,
-                            "phone_number": user.phone_number,
+                            "phone_number": user.phone_number[-4:],  # Log last 4 digits only
                             "location": location
                         }
                     )
