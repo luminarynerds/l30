@@ -93,7 +93,7 @@ class Checkout(Base):
     )
 
 
-class Hold(Base):
+class Hold(Base, TimestampMixin):
     __tablename__ = "holds"
 
     id = Column(Integer, primary_key=True, index=True)
