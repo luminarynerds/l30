@@ -126,11 +126,11 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
     if (typeof initialFocus === 'function') {
       elementToFocus = initialFocus()
     } else if (typeof initialFocus === 'string') {
-      elementToFocus = container.querySelector<HTMLElement>(initialFocus)
+      elementToFocus = container.querySelector<HTMLElement>(initialFocus) || null
     } else if (initialFocus === true) {
       // Focus first focusable element, or element with autofocus
       const autofocusElement = container.querySelector<HTMLElement>('[autofocus]')
-      elementToFocus = autofocusElement || focusableElements[0]
+      elementToFocus = autofocusElement || focusableElements[0] || null
     }
 
     if (elementToFocus) {
@@ -181,13 +181,13 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
 
         if (event.shiftKey) {
           // Shift + Tab: moving backwards
-          if (activeElement === firstElement) {
+          if (activeElement === firstElement && lastElement) {
             event.preventDefault()
             lastElement.focus()
           }
         } else {
           // Tab: moving forwards
-          if (activeElement === lastElement) {
+          if (activeElement === lastElement && firstElement) {
             event.preventDefault()
             firstElement.focus()
           }
@@ -276,8 +276,9 @@ export function useFocusManagement<T extends HTMLElement = HTMLElement>() {
     if (!ref.current) return
 
     const focusableElements = getFocusableElements(ref.current)
-    if (focusableElements.length > 0) {
-      focusableElements[0].focus()
+    const firstElement = focusableElements[0]
+    if (firstElement) {
+      firstElement.focus()
     }
   }, [])
 
@@ -285,8 +286,9 @@ export function useFocusManagement<T extends HTMLElement = HTMLElement>() {
     if (!ref.current) return
 
     const focusableElements = getFocusableElements(ref.current)
-    if (focusableElements.length > 0) {
-      focusableElements[focusableElements.length - 1].focus()
+    const lastElement = focusableElements[focusableElements.length - 1]
+    if (lastElement) {
+      lastElement.focus()
     }
   }, [])
 
