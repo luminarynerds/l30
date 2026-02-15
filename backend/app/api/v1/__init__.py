@@ -22,7 +22,6 @@ from .acquisition import vendors as acquisition_vendors
 # Board sub-modules
 from .board import committees as board_committees
 from .board import motions as board_motions
-from .board import public_comments as board_public_comments
 from .board import reports as board_reports
 
 # Indie modules
@@ -32,7 +31,6 @@ from .indie import content as indie_content
 from .indie import discovery as indie_discovery
 from .indie import discovery_collections as indie_discovery_collections
 from .indie import discovery_search as indie_discovery_search
-from .indie import ebooks as indie_ebooks
 from .indie import engagement as indie_engagement
 from .indie import lending as indie_lending
 from .indie import marc as indie_marc
@@ -42,17 +40,11 @@ from .indie import review as indie_review
 
 # Staff modules
 from .staff import catalog as staff_catalog
-from .staff import circulation as staff_circulation
 from .staff import collection_alerts as staff_collection_alerts
-from .staff import dashboard as staff_dashboard
 from .staff import error_recovery as staff_error_recovery
 from .staff import knowledge as staff_knowledge
-from .staff import lost_damaged as staff_lost_damaged
-from .staff import makerspace as staff_makerspace
-from .staff import medical_emergency_alerts as staff_medical_emergency_alerts
 from .staff import outreach as staff_outreach
 from .staff import patrons_account as staff_patrons_account
-from .staff import picks as staff_picks
 from .staff import reports as staff_reports
 from .staff import rooms as staff_rooms
 
@@ -103,7 +95,7 @@ from . import (
     # indie_author_dashboard,  # DISABLED: missing indie_author models
     indie_catalog,
     indie_discovery,
-    indie_ebooks,
+    # indie_ebooks,  # DELETED: duplicate of indie.ebooks
     indie_lending,
     indie_marc,
     indie_reading_lists,
@@ -196,7 +188,6 @@ __all__ = [
     # Board sub-modules (backward compatibility)
     "board_committees",
     "board_motions",
-    "board_public_comments",
     "board_reports",
     # Indie sub-modules
     "indie_authors",
@@ -205,7 +196,6 @@ __all__ = [
     "indie_discovery",
     "indie_discovery_collections",
     "indie_discovery_search",
-    "indie_ebooks",
     "indie_engagement",
     "indie_lending",
     "indie_marc",
@@ -214,17 +204,11 @@ __all__ = [
     "indie_review",
     # Staff sub-modules (backward compatibility)
     "staff_catalog",
-    "staff_circulation",
     "staff_collection_alerts",
-    "staff_dashboard",
     "staff_error_recovery",
     "staff_knowledge",
-    "staff_lost_damaged",
-    "staff_makerspace",
-    "staff_medical_emergency_alerts",
     "staff_outreach",
     "staff_patrons_account",
-    "staff_picks",
     "staff_reports",
     "staff_rooms",
     # Other modules
@@ -273,7 +257,7 @@ __all__ = [
     "indie_author_dashboard",
     "indie_catalog",
     "indie_discovery",
-    "indie_ebooks",
+    # "indie_ebooks",  # DELETED: duplicate of indie.ebooks
     "indie_lending",
     "indie_marc",
     "indie_reading_lists",
