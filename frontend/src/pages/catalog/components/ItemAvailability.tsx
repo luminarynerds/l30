@@ -98,45 +98,23 @@ export function ItemAvailability({
         </p>
       </div>
 
-      {/* Branch map */}
+      {/* How to find this item */}
       <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Branch map</h2>
-        <div className="relative h-36 rounded-lg border border-dashed border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800 p-4">
-          <div className="absolute left-4 top-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Entrance</div>
-          <div className="absolute right-4 top-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Service Desk</div>
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full bg-lsc-orange text-white text-xs font-medium shadow">
-            {shelfInsights.lastKnownLocation}
-          </div>
-          <div className="absolute bottom-3 right-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Stacks</div>
-        </div>
-      </div>
-
-      {/* Availability table */}
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-          Availability
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm text-left">
-            <caption className="sr-only">
-              Availability details for this item
-            </caption>
-            <thead className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
-              <tr>
-                <th scope="col" className="px-3 py-2">Location</th>
-                <th scope="col" className="px-3 py-2">Status</th>
-                <th scope="col" className="px-3 py-2">Format</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t border-lsc-border dark:border-earth-700">
-                <td className="px-3 py-2">{item.location || 'Main Library'}</td>
-                <td className="px-3 py-2">{item.status.replace('_', ' ')}</td>
-                <td className="px-3 py-2">{formatItemType(item.item_type)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How to find this item</h2>
+        <ol className="space-y-2 text-sm text-lsc-dark dark:text-lsc-cream">
+          <li className="flex items-start gap-2">
+            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-lsc-orange text-white text-xs flex items-center justify-center font-medium mt-0.5">1</span>
+            <span>Visit <strong>{shelfInsights.branchName}</strong></span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-lsc-orange text-white text-xs flex items-center justify-center font-medium mt-0.5">2</span>
+            <span>Go to the <strong>{shelfInsights.lastKnownLocation}</strong> section</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-lsc-orange text-white text-xs flex items-center justify-center font-medium mt-0.5">3</span>
+            <span>Ask at the Service Desk if you need help locating it</span>
+          </li>
+        </ol>
       </div>
     </>
   )
