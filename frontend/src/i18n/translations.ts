@@ -58,33 +58,89 @@ function getNestedValue(obj: unknown, path: string): unknown {
  * - Plurals: {count, plural, =0 {no items} =1 {1 item} other {# items}}
  */
 function parseICUMessage(message: string, params: Record<string, unknown> = {}): string {
-  // Handle plurals
-  const pluralRegex = /\{(\w+),\s*plural,\s*(.+?)\}/g
-  message = message.replace(pluralRegex, (match, variable, cases) => {
+  // Handle plurals with improved regex that properly handles nested content
+  const pluralRegex = /\{(\w+),\s*plural,\s*(.+)\}/
+  const pluralMatch = pluralRegex.exec(message)
+
+  if (pluralMatch) {
+    const [fullMatch, variable, cases] = pluralMatch
     const count = params[variable]
-    if (count === undefined) return match
 
-    // Parse plural cases
-    const caseRegex = /(?:=(\d+)|(\w+))\s*\{([^}]+)\}/g
-    let result = ''
-    let hasMatch = false
+    if (count !== undefined) {
+      // Parse plural cases with better brace matching
+      const parsedCases: Array<{ type: 'exact' | 'keyword', value: string | number, text: string }> = []
+      let i = 0
 
-    let caseMatch
-    while ((caseMatch = caseRegex.exec(cases)) !== null) {
-      const [, exactValue, keyword, text] = caseMatch
+      while (i < cases.length) {
+        // Skip whitespace
+        while (i < cases.length && /\s/.test(cases[i] as string)) i++
+        if (i >= cases.length) break
 
-      if (exactValue !== undefined && parseInt(exactValue) === count) {
-        result = text.replace(/#/g, count.toString())
-        hasMatch = true
-        break
-      } else if (keyword === 'other' && !hasMatch) {
-        result = text.replace(/#/g, count.toString())
-        hasMatch = true
+        // Parse case selector (=0, =1, one, other, etc.)
+        let selector = ''
+        if (cases[i] === '=') {
+          // Exact match like =0 or =1
+          i++
+          while (i < cases.length && /\d/.test(cases[i] as string)) {
+            selector += cases[i]
+            i++
+          }
+          parsedCases.push({ type: 'exact', value: parseInt(selector), text: '' })
+        } else {
+          // Keyword like 'one', 'other', etc.
+          while (i < cases.length && /\w/.test(cases[i] as string)) {
+            selector += cases[i]
+            i++
+          }
+          parsedCases.push({ type: 'keyword', value: selector, text: '' })
+        }
+
+        // Skip whitespace before opening brace
+        while (i < cases.length && /\s/.test(cases[i] as string)) i++
+
+        // Find the matching closing brace for this case
+        if (i < cases.length && cases[i] === '{') {
+          i++ // Skip opening brace
+          let braceCount = 1
+          let caseText = ''
+
+          while (i < cases.length && braceCount > 0) {
+            if (cases[i] === '{') {
+              braceCount++
+              caseText += cases[i]
+            } else if (cases[i] === '}') {
+              braceCount--
+              if (braceCount > 0) caseText += cases[i]
+            } else {
+              caseText += cases[i]
+            }
+            i++
+          }
+
+          const lastCase = parsedCases[parsedCases.length - 1]
+          if (lastCase) {
+            lastCase.text = caseText.trim()
+          }
+        }
+      }
+
+      // Find matching case
+      let result = ''
+      for (const { type, value, text } of parsedCases) {
+        if (type === 'exact' && value === count) {
+          result = text.replace(/#/g, count.toString())
+          break
+        } else if (type === 'keyword' && value === 'other') {
+          result = text.replace(/#/g, count.toString())
+          // Don't break - keep looking for exact matches
+        }
+      }
+
+      if (result) {
+        message = message.replace(fullMatch, result)
       }
     }
-
-    return hasMatch ? result : match
-  })
+  }
 
   // Handle simple variables
   Object.entries(params).forEach(([key, value]) => {
