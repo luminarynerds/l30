@@ -1,18 +1,9 @@
-"""Router registration registry for API domain groups - PHASE 1 EXPANSION
+"""Router registration registry for API domain groups - MINIMAL BACKEND v0.1
 
-CORE + HIGH-PRIORITY USER-FACING FEATURES
+CORE ONLY: auth, catalog, circulation, users, reports, admin
 
-This registry includes:
-- Core library operations (auth, catalog, circulation, users, admin) - 35 routers
-- Phase 1 high-priority features (indie platform, reading, facilities) - 21 routers
-- TOTAL: 56 routers active (24% of codebase)
-
-Phase 2 will add:
-- Staff operations tools
-- Strategic planning
-- Board management
-- Compliance & legal
-- And more... (179 routers remaining)
+This is a minimal backend focusing on essential library functions.
+Non-core modules are disabled but UI code is preserved (disabled in frontend).
 """
 
 from fastapi import FastAPI
@@ -24,9 +15,8 @@ from .acquisition import main as acquisition_main
 from .board import main as board_main
 from .staff import main as staff_main
 
-# CORE MODULES + PHASE 1 HIGH-PRIORITY ROUTERS
+# CORE MODULES ONLY
 from . import (
-    # Core (existing)
     auth,
     catalog,
     circulation,
@@ -52,32 +42,6 @@ from . import (
     learning_quizzes,
     reading_programs,
     reading_lists_public,
-    # Phase 1A: Core Content & Discovery
-    # notifications,  # SKIP: missing PatronNotification model
-    favorites,
-    # announcements,  # SKIP: needs testing
-    # book_clubs,  # SKIP: needs testing
-    # Phase 1B: Reading & Recommendations
-    reading,
-    reading_lists,
-    recommendations,
-    review_responses,
-    # Phase 1C: Catalog Extended
-    series_management,
-    unified_search,
-    postgres_search,
-    # Phase 1D: Facilities
-    rooms,
-    branches,
-    # Phase 1E: Programs Extended
-    storytime,
-    volunteers,
-    # Phase 1F: Indie Platform Discovery (test first before enabling)
-    # indie_discovery,
-    # indie_discovery_search,
-    # indie_discovery_collections,
-    # indie_authors,
-    # indie_catalog,
 )
 
 # Explicit canonical router references (kept for discoverability and to avoid
@@ -138,53 +102,10 @@ def register_learning_routers(app: FastAPI) -> None:
     app.include_router(reading_lists_public.router, prefix="/api/v1")
 
 
-def register_phase1_routers(app: FastAPI) -> None:
-    """Register Phase 1 high-priority user-facing routers.
-
-    Phase 1A: Core Content & Discovery
-    Phase 1B: Reading & Recommendations
-    Phase 1C: Catalog Extended
-    Phase 1D: Facilities
-    Phase 1E: Programs Extended
-    Phase 1F: Indie Platform Discovery
-    """
-    # Phase 1A: Core Content & Discovery
-    # app.include_router(notifications.router, prefix="/api/v1")  # SKIP: missing PatronNotification model
-    app.include_router(favorites.router, prefix="/api/v1")
-    # app.include_router(announcements.router, prefix="/api/v1")  # SKIP: needs testing
-    # app.include_router(book_clubs.router, prefix="/api/v1")  # SKIP: needs testing
-
-    # Phase 1B: Reading & Recommendations
-    app.include_router(reading.router, prefix="/api/v1")
-    app.include_router(reading_lists.router, prefix="/api/v1")
-    app.include_router(recommendations.router, prefix="/api/v1")
-    app.include_router(review_responses.router, prefix="/api/v1")
-
-    # Phase 1C: Catalog Extended
-    app.include_router(series_management.router, prefix="/api/v1")
-    app.include_router(unified_search.router, prefix="/api/v1")
-    app.include_router(postgres_search.router, prefix="/api/v1")
-
-    # Phase 1D: Facilities
-    app.include_router(rooms.router, prefix="/api/v1")
-    app.include_router(branches.router, prefix="/api/v1")
-
-    # Phase 1E: Programs Extended
-    app.include_router(storytime.router, prefix="/api/v1")
-    app.include_router(volunteers.router, prefix="/api/v1")
-
-    # Phase 1F: Indie Platform Discovery (commented out - test first)
-    # app.include_router(indie_discovery.router, prefix="/api/v1")
-    # app.include_router(indie_discovery_search.router, prefix="/api/v1")
-    # app.include_router(indie_discovery_collections.router, prefix="/api/v1")
-    # app.include_router(indie_authors.router, prefix="/api/v1")
-    # app.include_router(indie_catalog.router, prefix="/api/v1")
-
-
 def register_all_routers(app: FastAPI) -> None:
-    """Register all API routers - Core + Phase 1 High-Priority Features.
+    """Register all API routers for minimal core backend.
 
-    CORE (35 routers):
+    This function registers only essential routers for library operations:
     - Authentication (auth)
     - Catalog search and browsing (catalog)
     - Circulation (checkouts, holds) (circulation)
@@ -194,25 +115,17 @@ def register_all_routers(app: FastAPI) -> None:
     - Basic reporting (reports)
     - System status (health, api_status)
     - Events and outreach
-    - Learning and educational content
+    - Learning and educational content (fixed models)
+    - Reading programs (NEW - fixes /programs page)
+    - Reading lists (NEW - fixes reading-lists 404s)
 
-    PHASE 1 (21 routers):
-    - Core content & discovery (notifications, favorites, announcements, book clubs)
-    - Reading & recommendations (reading, reading_lists, recommendations, reviews)
-    - Catalog extended (series, unified search, postgres search)
-    - Facilities (rooms, branches)
-    - Programs extended (storytime, volunteers)
-    - Indie platform discovery (indie discovery, search, collections, authors, catalog)
-
-    TOTAL: 56 routers active (24% of codebase)
+    All other modules are disabled but UI code remains (to enable later).
+    
+    Total: 37 routers active (16% of codebase)
     """
-    # Core routers
     register_auth_routers(app)
     register_catalog_routers(app)
     register_circulation_routers(app)
     register_admin_routers(app)
     register_core_content_routers(app)
     register_learning_routers(app)
-
-    # Phase 1: High-priority user-facing features
-    register_phase1_routers(app)
