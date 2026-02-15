@@ -21,6 +21,10 @@ import {
   Globe,
   CreditCard,
   ShoppingCart,
+  Users,
+  BookMarked,
+  Feather,
+  BookOpenCheck,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -114,7 +118,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const eventsProgramsItems = useMemo(
     () => [
       { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen },
-      { to: '/learn', label: t('navigation.learn'), icon: GraduationCap },
+      { to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck },
       { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
     ],
     [t]
@@ -124,7 +128,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     () => [
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       { to: '/databases', label: t('navigation.databases'), icon: Database },
-      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: Heart },
+      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: BookMarked },
     ],
     [t]
   )
