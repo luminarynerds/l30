@@ -8,6 +8,7 @@ from .event_registration import EventRegistration, RegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
 from .review_response import EventReviewResponse, StrainReviewResponse, IndieEbookReviewResponse
 from .cannabis_strain import StrainReview, ReviewHelpfulVote, StrainReviewEditHistory, CannabisStrain
+from .indie_author import IndieEbookBorrow
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
@@ -25,7 +26,6 @@ from .permission import Permission, RolePermission, RoleSettings
 from .emergency_operations import OfflineMode, OfflineModeStatus
 from .weeding import WeedingCandidate
 from .lifecycle import ItemLifecycleEvent
-from .indie_author import IndieEbookBorrow
 
 __all__ = [
     # User and Auth
@@ -34,6 +34,10 @@ __all__ = [
     'CatalogItem', 'ItemType', 'ItemStatus', 'CatalogingStatus',
     # Events
     'Event', 'EventRegistration', 'RegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
+    # Cannabis Strain Reviews
+    'StrainReview', 'StrainReviewResponse',
+    # Indie Ebook Reviews
+    'IndieEbookBorrow', 'IndieEbookReviewResponse',
     # Circulation
     'Checkout', 'Hold', 'CheckoutStatus', 'HoldStatus',
     # Fines
