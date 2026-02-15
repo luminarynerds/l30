@@ -51,7 +51,7 @@ class ResourceType(str, Enum):
     LINK = "link"
 
 
-class Course(Base):
+class Course(Base, TimestampMixin):
     __tablename__ = "courses"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -67,7 +67,7 @@ class Course(Base):
     sensory_warning = Column(Text)
     quiz_passing_threshold = Column(Integer, default=70)  # Minimum percentage to pass quizzes (default 70%)
     xp_reward = Column(Integer, default=100)  # XP earned for completing course
-    prerequisite_course_ids = Column(JSONB, default=[])  # Array of course IDs that must be completed first, server_default=func.now())
+    prerequisite_course_ids = Column(JSONB, default=[])  # Array of course IDs that must be completed first
 
     # Relationships
     modules = relationship(
