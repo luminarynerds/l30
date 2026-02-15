@@ -24,7 +24,7 @@ class EnrollmentStatus(str, Enum):
     COMPLETED = "completed"
 
 
-class LearningPath(Base):
+class LearningPath(Base, TimestampMixin):
     """A curated sequence of courses forming a learning journey."""
 
     __tablename__ = "learning_paths"
@@ -46,7 +46,7 @@ class LearningPath(Base):
     # Prerequisites
     enforce_prerequisites = Column(Boolean, default=True, nullable=False)
 
-    # Audit, server_default=func.now()), onupdate=func.now(), nullable=True)
+    # Audit
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     # Relationships
