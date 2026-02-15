@@ -1,6 +1,5 @@
 """
 Series Management Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive series management features for LSC:
 - Explicit reading order for series books
@@ -15,6 +14,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import (
     Boolean,
     Column,
@@ -316,7 +316,7 @@ class SeriesWaitlist(Base):
     )
 
 
-class SeriesRecommendation(Base):
+class SeriesRecommendation(Base, TimestampMixin):
     """
     Series recommendations for patrons.
 
@@ -363,7 +363,7 @@ class SeriesRecommendation(Base):
     added_to_wishlist = Column(Boolean, default=False, nullable=False)
     started_series = Column(Boolean, default=False, nullable=False)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps provided by TimestampMixin (created_at, updated_at)
 
     # Relationships
     user = relationship("User")
