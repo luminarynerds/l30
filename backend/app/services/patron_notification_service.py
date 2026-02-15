@@ -23,14 +23,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.shared.events.base import DomainEvent
 from app.models.notification import (
-    PatronNotification,
-    PatronNotificationCategory,
+    NotificationQueue,
+    NotificationType,
 )
 
 logger = logging.getLogger(__name__)
 
 
-class PatronNotificationService:
+class NotificationQueueService:
     """Service for managing patron in-app live notifications."""
 
     async def create_notification_from_event(
@@ -46,7 +46,7 @@ class PatronNotificationService:
         related_item_title: str | None = None,
         action_url: str | None = None,
         action_label: str | None = None,
-    ) -> PatronNotification | None:
+    ) -> NotificationQueue | None:
         """
         Create a patron notification from a domain event.
 
@@ -59,8 +59,8 @@ class PatronNotificationService:
             async with get_async_session() as db:
                 # Idempotency check: skip if already processed this event
                 existing = await db.execute(
-                    select(PatronNotification.id).where(
-                        PatronNotification.source_event_id == event.event_id
+                    select(NotificationQueue.id).where(
+                        NotificationQueue.source_event_id == event.event_id
                     )
                 )
                 if existing.scalar_one_or_none() is not None:
@@ -69,9 +69,9 @@ class PatronNotificationService:
                     )
                     return None
 
-                notification = PatronNotification(
+                notification = NotificationQueue(
                     patron_id=int(patron_id) if patron_id else 0,
-                    category=PatronNotificationCategory(category),
+                    category=NotificationQueueCategory(category),
                     title=title,
                     message=message,
                     source_event_type=event.event_type,
@@ -111,38 +111,38 @@ class PatronNotificationService:
         category: str | None = None,
         limit: int = 50,
         offset: int = 0,
-    ) -> tuple[list[PatronNotification], int]:
+    ) -> tuple[list[NotificationQueue], int]:
         """
         Get notifications for a patron with optional filters.
 
         Returns (notifications, total_count) for pagination.
         """
         conditions = [
-            PatronNotification.patron_id == patron_id,
-            PatronNotification.is_dismissed == False,  # noqa: E712
+            NotificationQueue.patron_id == patron_id,
+            NotificationQueue.is_dismissed == False,  # noqa: E712
         ]
 
         if unread_only:
-            conditions.append(PatronNotification.is_read == False)  # noqa: E712
+            conditions.append(NotificationQueue.is_read == False)  # noqa: E712
 
         if category:
             conditions.append(
-                PatronNotification.category == PatronNotificationCategory(category)
+                NotificationQueue.category == NotificationQueueCategory(category)
             )
 
         where_clause = and_(*conditions)
 
         # Get total count
         count_result = await db.execute(
-            select(func.count(PatronNotification.id)).where(where_clause)
+            select(func.count(NotificationQueue.id)).where(where_clause)
         )
         total = count_result.scalar() or 0
 
         # Get paginated results
         result = await db.execute(
-            select(PatronNotification)
+            select(NotificationQueue)
             .where(where_clause)
-            .order_by(PatronNotification.created_at.desc())
+            .order_by(NotificationQueue.created_at.desc())
             .limit(limit)
             .offset(offset)
         )
@@ -154,11 +154,11 @@ class PatronNotificationService:
     async def get_unread_count(patron_id: int, db: AsyncSession) -> int:
         """Get the count of unread notifications for a patron."""
         result = await db.execute(
-            select(func.count(PatronNotification.id)).where(
+            select(func.count(NotificationQueue.id)).where(
                 and_(
-                    PatronNotification.patron_id == patron_id,
-                    PatronNotification.is_read == False,  # noqa: E712
-                    PatronNotification.is_dismissed == False,  # noqa: E712
+                    NotificationQueue.patron_id == patron_id,
+                    NotificationQueue.is_read == False,  # noqa: E712
+                    NotificationQueue.is_dismissed == False,  # noqa: E712
                 )
             )
         )
@@ -169,13 +169,13 @@ class PatronNotificationService:
         notification_id: int,
         patron_id: int,
         db: AsyncSession,
-    ) -> PatronNotification | None:
+    ) -> NotificationQueue | None:
         """Mark a single notification as read."""
         result = await db.execute(
-            select(PatronNotification).where(
+            select(NotificationQueue).where(
                 and_(
-                    PatronNotification.id == notification_id,
-                    PatronNotification.patron_id == patron_id,
+                    NotificationQueue.id == notification_id,
+                    NotificationQueue.patron_id == patron_id,
                 )
             )
         )
@@ -194,11 +194,11 @@ class PatronNotificationService:
         """Mark all unread notifications as read for a patron. Returns count updated."""
         now = datetime.now(timezone.utc)
         result = await db.execute(
-            update(PatronNotification)
+            update(NotificationQueue)
             .where(
                 and_(
-                    PatronNotification.patron_id == patron_id,
-                    PatronNotification.is_read == False,  # noqa: E712
+                    NotificationQueue.patron_id == patron_id,
+                    NotificationQueue.is_read == False,  # noqa: E712
                 )
             )
             .values(is_read=True, read_at=now)
@@ -211,13 +211,13 @@ class PatronNotificationService:
         notification_id: int,
         patron_id: int,
         db: AsyncSession,
-    ) -> PatronNotification | None:
+    ) -> NotificationQueue | None:
         """Dismiss a notification (soft delete from the patron's feed)."""
         result = await db.execute(
-            select(PatronNotification).where(
+            select(NotificationQueue).where(
                 and_(
-                    PatronNotification.id == notification_id,
-                    PatronNotification.patron_id == patron_id,
+                    NotificationQueue.id == notification_id,
+                    NotificationQueue.patron_id == patron_id,
                 )
             )
         )
@@ -233,4 +233,4 @@ class PatronNotificationService:
 
 
 # Singleton instance
-patron_notification_service = PatronNotificationService()
+patron_notification_service = NotificationQueueService()
