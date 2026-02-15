@@ -66,8 +66,9 @@ router = APIRouter(prefix="/staff/lost-damaged", tags=["staff-lost-damaged"])
 # Lost Item Endpoints
 # ============================================================================
 
-@router.post("/lost-items/mark", response_model=LostItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/lost/{checkout_id}/mark-lost", response_model=LostItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
 async def mark_item_lost(
+    checkout_id: int,
     request: MarkItemLostRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -85,7 +86,7 @@ async def mark_item_lost(
 
     service = LostItemWorkflowService(db)
     result = await service.mark_item_lost(
-        checkout_id=request.checkout_id,
+        checkout_id=checkout_id,
         lost_type=lost_type,
         reported_by=staff_user,
         report_notes=request.report_notes,
@@ -119,8 +120,9 @@ async def mark_item_lost(
     )
 
 
-@router.post("/lost-items/found", response_model=FoundItemResponse)
+@router.post("/lost/{lost_record_id}/mark-found", response_model=FoundItemResponse)
 async def process_found_item(
+    lost_record_id: int,
     request: ProcessFoundItemRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -138,7 +140,7 @@ async def process_found_item(
 
     service = LostItemWorkflowService(db)
     result = await service.process_found_item(
-        lost_record_id=request.lost_record_id,
+        lost_record_id=lost_record_id,
         found_by=staff_user,
         found_condition=condition,
         resolution_notes=request.resolution_notes,
@@ -162,7 +164,7 @@ async def process_found_item(
     )
 
 
-@router.post("/lost-items/{record_id}/write-off", response_model=LostItemWorkflowResponse)
+@router.post("/lost/{record_id}/write-off", response_model=LostItemWorkflowResponse)
 async def write_off_lost_item(
     record_id: int,
     notes: Optional[str] = None,
@@ -236,7 +238,7 @@ async def list_lost_items(
     )
 
 
-@router.post("/lost-items/auto-convert", response_model=AutoConvertOverdueResponse)
+@router.post("/lost/auto-convert", response_model=AutoConvertOverdueResponse)
 async def auto_convert_overdue_to_lost(
     request: AutoConvertOverdueRequest,
     staff_user: User = Depends(require_staff),
@@ -279,7 +281,7 @@ async def auto_convert_overdue_to_lost(
 # Damaged Item Endpoints
 # ============================================================================
 
-@router.post("/damaged-items/report", response_model=DamagedItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/damaged/report", response_model=DamagedItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
 async def report_damage(
     request: ReportDamageRequest,
     staff_user: User = Depends(require_staff),
@@ -344,7 +346,7 @@ async def report_damage(
     )
 
 
-@router.post("/damaged-items/assess", response_model=DamagedItemWorkflowResponse)
+@router.post("/damaged/assess", response_model=DamagedItemWorkflowResponse)
 async def complete_assessment(
     request: CompleteAssessmentRequest,
     staff_user: User = Depends(require_staff),
@@ -383,8 +385,9 @@ async def complete_assessment(
     )
 
 
-@router.post("/damaged-items/mending", response_model=DamagedItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/damaged/{damage_record_id}/send-to-mending", response_model=DamagedItemWorkflowResponse, status_code=status.HTTP_201_CREATED)
 async def send_to_mending(
+    damage_record_id: int,
     request: SendToMendingRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -392,7 +395,7 @@ async def send_to_mending(
     """Add a damaged item to the mending queue."""
     service = DamagedItemWorkflowService(db)
     result = await service.send_to_mending(
-        damage_record_id=request.damage_record_id,
+        damage_record_id=damage_record_id,
         added_by=staff_user,
         priority=request.priority,
         repair_type=request.repair_type,
@@ -418,8 +421,9 @@ async def send_to_mending(
     )
 
 
-@router.post("/damaged-items/repair-complete", response_model=RepairCompletionResponse)
+@router.post("/damaged/{mending_entry_id}/repair-complete", response_model=RepairCompletionResponse)
 async def complete_repair(
+    mending_entry_id: int,
     request: CompleteRepairRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -432,7 +436,7 @@ async def complete_repair(
 
     service = DamagedItemWorkflowService(db)
     result = await service.complete_repair(
-        mending_entry_id=request.mending_entry_id,
+        mending_entry_id=mending_entry_id,
         completed_by=staff_user,
         actual_cost=request.actual_cost,
         completion_notes=request.completion_notes,
@@ -455,8 +459,9 @@ async def complete_repair(
     )
 
 
-@router.post("/damaged-items/withdraw", response_model=DamagedItemWorkflowResponse)
+@router.post("/damaged/{damage_record_id}/withdraw", response_model=DamagedItemWorkflowResponse)
 async def withdraw_damaged_item(
+    damage_record_id: int,
     request: WithdrawDamagedItemRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -464,7 +469,7 @@ async def withdraw_damaged_item(
     """Withdraw a damaged item that cannot be repaired."""
     service = DamagedItemWorkflowService(db)
     result = await service.withdraw_damaged_item(
-        damage_record_id=request.damage_record_id,
+        damage_record_id=damage_record_id,
         withdrawn_by=staff_user,
         withdrawal_reason=request.withdrawal_reason,
         charge_patron=request.charge_patron,
@@ -567,7 +572,7 @@ async def list_mending_queue(
 # ============================================================================
 
 @router.post("/claims-returned/file", response_model=ClaimsReturnedWorkflowResponse, status_code=status.HTTP_201_CREATED)
-async def file_claim(
+async def file_claims_returned_claim(
     request: FileClaimRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -602,8 +607,9 @@ async def file_claim(
     )
 
 
-@router.post("/claims-returned/start-review", response_model=ClaimsReturnedWorkflowResponse)
+@router.post("/claims-returned/{dispute_id}/start-review", response_model=ClaimsReturnedWorkflowResponse)
 async def start_review(
+    dispute_id: int,
     request: StartReviewRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -611,7 +617,7 @@ async def start_review(
     """Start reviewing a claims returned dispute."""
     service = ClaimsReturnedService(db)
     result = await service.start_review(
-        dispute_id=request.dispute_id,
+        dispute_id=dispute_id,
         reviewed_by=staff_user,
         initial_notes=request.initial_notes,
     )
@@ -630,8 +636,9 @@ async def start_review(
     )
 
 
-@router.post("/claims-returned/start-search", response_model=ClaimsReturnedWorkflowResponse)
+@router.post("/claims-returned/{dispute_id}/start-search", response_model=ClaimsReturnedWorkflowResponse)
 async def start_search(
+    dispute_id: int,
     request: StartSearchRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -639,7 +646,7 @@ async def start_search(
     """Start searching for a claimed returned item."""
     service = ClaimsReturnedService(db)
     result = await service.start_search(
-        dispute_id=request.dispute_id,
+        dispute_id=dispute_id,
         search_locations=request.search_locations,
         search_notes=request.search_notes,
     )
@@ -658,8 +665,9 @@ async def start_search(
     )
 
 
-@router.post("/claims-returned/resolve", response_model=ClaimResolutionResponse)
+@router.post("/claims-returned/{dispute_id}/resolve", response_model=ClaimResolutionResponse)
 async def resolve_claim(
+    dispute_id: int,
     request: ResolveClaimRequest,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -671,7 +679,7 @@ async def resolve_claim(
     """
     service = ClaimsReturnedService(db)
     result = await service.resolve_claim(
-        dispute_id=request.dispute_id,
+        dispute_id=dispute_id,
         resolved_by=staff_user,
         approved=request.approved,
         resolution_reason=request.resolution_reason,

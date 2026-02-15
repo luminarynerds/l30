@@ -26,6 +26,7 @@ from .permission import Permission, RolePermission, RoleSettings
 from .emergency_operations import OfflineMode, OfflineModeStatus
 from .weeding import WeedingCandidate
 from .lifecycle import ItemLifecycleEvent
+from .program import Program, ProgramRegistration, ProgramType, ProgramAudience, ProgramStatus, RegistrationStatus
 
 __all__ = [
     # User and Auth
@@ -62,6 +63,8 @@ __all__ = [
     'WeedingCandidate',
     # Lifecycle
     'ItemLifecycleEvent',
+    # Programs
+    'Program', 'ProgramRegistration', 'ProgramType', 'ProgramAudience', 'ProgramStatus', 'RegistrationStatus',
     # Indie Authors
     'IndieEbookBorrow',
 ]
