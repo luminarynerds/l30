@@ -42,6 +42,47 @@ from . import (
     learning_quizzes,
     reading_programs,
     reading_lists_public,
+    staff_catalog,
+    staff_lost_damaged,
+    staff_makerspace,
+    staff_tech_booking,
+    # Strategic/Board routers
+    annual_reports,
+    audit_logs,
+    cipa_compliance,
+    state_compliance,
+    unified_compliance_audit,
+    # Integration routers
+    overdrive,
+    rfid,
+    streaming,
+    # Catalog extended routers
+    bibframe_catalog,
+    comic_cataloging,
+    genealogy,
+    postgres_search,
+    series_management,
+    unified_search,
+    # Facilities routers
+    branches,
+    makerspace,
+    rooms,
+    # User content routers
+    announcements,
+    book_clubs,
+    favorites,
+    reading,
+    review_responses,
+    # Advanced routers
+    admin_analytics,
+    ai_tools,
+    # Indie platform routers
+    indie_author_dashboard,
+    indie_authors,
+    indie_catalog,
+    indie_discovery,
+    indie_discovery_collections,
+    indie_discovery_search,
 )
 
 # Explicit canonical router references (kept for discoverability and to avoid
@@ -102,6 +143,72 @@ def register_learning_routers(app: FastAPI) -> None:
     app.include_router(reading_lists_public.router, prefix="/api/v1")
 
 
+def register_staff_routers(app: FastAPI) -> None:
+    """Register staff operations routers."""
+    app.include_router(staff_catalog.router, prefix="/api/v1")
+    app.include_router(staff_lost_damaged.router, prefix="/api/v1")
+    app.include_router(staff_makerspace.router, prefix="/api/v1")
+    app.include_router(staff_tech_booking.router, prefix="/api/v1")
+
+
+def register_strategic_board_routers(app: FastAPI) -> None:
+    """Register strategic planning and board management routers."""
+    app.include_router(annual_reports.router, prefix="/api/v1")
+    app.include_router(audit_logs.router, prefix="/api/v1")
+    app.include_router(cipa_compliance.router, prefix="/api/v1")
+    app.include_router(state_compliance.router, prefix="/api/v1")
+    app.include_router(unified_compliance_audit.router, prefix="/api/v1")
+
+
+def register_integration_routers(app: FastAPI) -> None:
+    """Register external integration routers."""
+    app.include_router(overdrive.router, prefix="/api/v1")
+    app.include_router(rfid.router, prefix="/api/v1")
+    app.include_router(streaming.router, prefix="/api/v1")
+
+
+def register_catalog_extended_routers(app: FastAPI) -> None:
+    """Register extended catalog and specialized cataloging routers."""
+    app.include_router(bibframe_catalog.router, prefix="/api/v1")
+    app.include_router(comic_cataloging.router, prefix="/api/v1")
+    app.include_router(genealogy.router, prefix="/api/v1")
+    app.include_router(postgres_search.router, prefix="/api/v1")
+    app.include_router(series_management.router, prefix="/api/v1")
+    app.include_router(unified_search.router, prefix="/api/v1")
+
+
+def register_facilities_routers(app: FastAPI) -> None:
+    """Register facilities and spaces routers."""
+    app.include_router(branches.router, prefix="/api/v1")
+    app.include_router(makerspace.router, prefix="/api/v1")
+    app.include_router(rooms.router, prefix="/api/v1")
+
+
+def register_user_content_routers(app: FastAPI) -> None:
+    """Register user-facing content routers."""
+    app.include_router(announcements.router, prefix="/api/v1")
+    app.include_router(book_clubs.router, prefix="/api/v1")
+    app.include_router(favorites.router, prefix="/api/v1")
+    app.include_router(reading.router, prefix="/api/v1")
+    app.include_router(review_responses.router, prefix="/api/v1")
+
+
+def register_advanced_routers(app: FastAPI) -> None:
+    """Register advanced features and analytics routers."""
+    app.include_router(admin_analytics.router, prefix="/api/v1")
+    app.include_router(ai_tools.router, prefix="/api/v1")
+
+
+def register_indie_platform_routers(app: FastAPI) -> None:
+    """Register indie author platform routers."""
+    app.include_router(indie_author_dashboard.router, prefix="/api/v1")
+    app.include_router(indie_authors.router, prefix="/api/v1")
+    app.include_router(indie_catalog.router, prefix="/api/v1")
+    app.include_router(indie_discovery.router, prefix="/api/v1")
+    app.include_router(indie_discovery_collections.router, prefix="/api/v1")
+    app.include_router(indie_discovery_search.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -129,3 +236,11 @@ def register_all_routers(app: FastAPI) -> None:
     register_admin_routers(app)
     register_core_content_routers(app)
     register_learning_routers(app)
+    register_staff_routers(app)
+    register_strategic_board_routers(app)
+    register_integration_routers(app)
+    register_catalog_extended_routers(app)
+    register_facilities_routers(app)
+    register_user_content_routers(app)
+    register_advanced_routers(app)
+    register_indie_platform_routers(app)
