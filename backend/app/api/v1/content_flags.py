@@ -32,7 +32,6 @@ from ...models.event_review import EventReview
 from ...models.event import Event
 from ...services.content_flagging_service import ContentFlaggingService
 from .auth import get_current_user
-from .auth import get_current_user
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
