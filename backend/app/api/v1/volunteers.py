@@ -28,7 +28,7 @@ from ...models.volunteer import (
     AppreciationRecord, AvailabilityPreference, BackgroundCheck,
     ReferenceLetter, RecognitionAward, ShiftSignup, SkillMatch,
     SkillOpportunity, TrainingRecord, TrainingType, Volunteer,
-    VolunteerApplication, VolunteerCommunication, VolunteerHourLog,
+    VolunteerApplication, VolunteerCommunication, GeneralVolunteerHourLog,
     VolunteerMilestone, VolunteerShift, VolunteerSkill
 )
 from ...services.volunteer_service import (
@@ -551,9 +551,9 @@ async def get_volunteer_hours(
 ):
     """Get volunteer hour logs."""
     result = await db.execute(
-        select(VolunteerHourLog)
-        .where(VolunteerHourLog.volunteer_id == volunteer_id)
-        .order_by(VolunteerHourLog.log_date.desc())
+        select(GeneralVolunteerHourLog)
+        .where(GeneralVolunteerHourLog.volunteer_id == volunteer_id)
+        .order_by(GeneralVolunteerHourLog.log_date.desc())
     )
     logs = result.scalars().all()
 

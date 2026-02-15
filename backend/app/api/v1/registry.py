@@ -96,6 +96,16 @@ from . import (
     homebound_deliveries,
     homebound_volunteers,
     homebound_reports,
+    # Batch 1B - Additional routers (9 new)
+    social_sharing,
+    storytime,
+    notifications,
+    genealogy_research,
+    volunteers,
+    indie_reading_lists,
+    rfid_simulator,
+    emergency_operations,
+    board_motions,
 )
 
 # Explicit canonical router references (kept for discoverability and to avoid
@@ -171,6 +181,12 @@ def register_strategic_board_routers(app: FastAPI) -> None:
     app.include_router(cipa_compliance.router, prefix="/api/v1")
     app.include_router(state_compliance.router, prefix="/api/v1")
     app.include_router(unified_compliance_audit.router, prefix="/api/v1")
+    app.include_router(board_main.router, prefix="/api/v1")
+
+
+def register_acquisition_routers(app: FastAPI) -> None:
+    """Register acquisition and collection development routers."""
+    app.include_router(acquisition_main.router, prefix="/api/v1")
 
 
 def register_integration_routers(app: FastAPI) -> None:
@@ -204,6 +220,8 @@ def register_user_content_routers(app: FastAPI) -> None:
     app.include_router(favorites.router, prefix="/api/v1")
     app.include_router(reading.router, prefix="/api/v1")
     app.include_router(review_responses.router, prefix="/api/v1")
+    app.include_router(social_sharing.router, prefix="/api/v1")
+    app.include_router(storytime.router, prefix="/api/v1")
 
 
 def register_advanced_routers(app: FastAPI) -> None:
@@ -233,6 +251,7 @@ def register_additional_staff_routers(app: FastAPI) -> None:
     app.include_router(staff_patrons_account.router, prefix="/api/v1")
     app.include_router(staff_reports.router, prefix="/api/v1")
     app.include_router(staff_rooms.router, prefix="/api/v1")
+    app.include_router(genealogy_research.router, prefix="/api/v1")
 
 
 def register_reading_extended_routers(app: FastAPI) -> None:
@@ -244,6 +263,8 @@ def register_integration_extended_routers(app: FastAPI) -> None:
     """Register extended integration routers."""
     app.include_router(overdrive_staff.router, prefix="/api/v1")
     app.include_router(sip2.router, prefix="/api/v1")
+    app.include_router(rfid_simulator.router, prefix="/api/v1")
+    app.include_router(emergency_operations.router, prefix="/api/v1")
 
 
 def register_homebound_routers(app: FastAPI) -> None:
@@ -252,6 +273,22 @@ def register_homebound_routers(app: FastAPI) -> None:
     app.include_router(homebound_deliveries.router, prefix="/api/v1")
     app.include_router(homebound_volunteers.router, prefix="/api/v1")
     app.include_router(homebound_reports.router, prefix="/api/v1")
+
+
+def register_community_extended_routers(app: FastAPI) -> None:
+    """Register extended community programs routers."""
+    app.include_router(volunteers.router, prefix="/api/v1")
+    app.include_router(notifications.router, prefix="/api/v1")
+
+
+def register_indie_extended_routers(app: FastAPI) -> None:
+    """Register extended indie platform routers."""
+    app.include_router(indie_reading_lists.router, prefix="/api/v1")
+
+
+def register_governance_extended_routers(app: FastAPI) -> None:
+    """Register governance and board routers."""
+    app.include_router(board_motions.router, prefix="/api/v1")
 
 
 def register_all_routers(app: FastAPI) -> None:
@@ -283,6 +320,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_learning_routers(app)
     register_staff_routers(app)
     register_strategic_board_routers(app)
+    register_acquisition_routers(app)
     register_integration_routers(app)
     register_catalog_extended_routers(app)
     register_facilities_routers(app)
@@ -295,3 +333,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_reading_extended_routers(app)
     register_integration_extended_routers(app)
     register_homebound_routers(app)
+    # Batch 1B - Extended routers
+    register_community_extended_routers(app)
+    register_indie_extended_routers(app)
+    register_governance_extended_routers(app)
