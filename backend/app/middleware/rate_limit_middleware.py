@@ -34,6 +34,7 @@ import logging
 import time
 from typing import Optional
 
+import redis.exceptions
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse, Response
@@ -164,12 +165,16 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
             response.headers["X-RateLimit-Category"] = category.value
             return response
 
-        except Exception:
+        except (redis.exceptions.RedisError, redis.exceptions.ConnectionError, OSError) as exc:
             # Redis failure – degrade gracefully and allow the request
             logger.warning(
                 "Rate limit middleware Redis error – allowing request",
                 exc_info=True,
-                extra={"path": path, "category": category.value},
+                extra={
+                    "path": path,
+                    "category": category.value,
+                    "error_type": type(exc).__name__,
+                },
             )
             return await call_next(request)
 

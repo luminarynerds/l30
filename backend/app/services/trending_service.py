@@ -78,14 +78,19 @@ class TrendingService:
 
         if self._redis_client is None:
             try:
+                import redis.exceptions as redis_exc
+
                 self._redis_client = await aioredis.from_url(
                     settings.redis_url,
                     decode_responses=True
                 )
                 await self._redis_client.ping()
                 logger.info("Connected to Redis for trending cache")
-            except Exception as e:
-                logger.warning(f"Failed to connect to Redis: {e}")
+            except (redis_exc.RedisError, OSError) as e:
+                logger.warning(
+                    f"Failed to connect to Redis: {e}",
+                    extra={"error_type": type(e).__name__},
+                )
                 self._redis_client = None
 
         return self._redis_client
@@ -143,8 +148,11 @@ class TrendingService:
                             return cached
 
                     logger.warning(f"Cache still empty after waiting for trending {genre}/{period}, calculating")
-            except Exception as e:
-                logger.warning(f"Failed to acquire lock for trending: {e}")
+            except (redis_exc.RedisError, OSError, json.JSONDecodeError) as e:
+                logger.warning(
+                    f"Failed to acquire lock for trending: {e}",
+                    extra={"error_type": type(e).__name__, "genre": genre, "period": period},
+                )
 
         try:
             logger.info(f"Calculating trending scores for genre={genre}, period={period}, limit={limit}")
@@ -158,8 +166,11 @@ class TrendingService:
             if lock_acquired and redis_client:
                 try:
                     await redis_client.delete(lock_key)
-                except Exception as e:
-                    logger.warning(f"Failed to release lock for trending: {e}")
+                except (redis_exc.RedisError, OSError) as e:
+                    logger.warning(
+                        f"Failed to release lock for trending: {e}",
+                        extra={"error_type": type(e).__name__},
+                    )
 
     async def _calculate_trending(
         self,
@@ -399,8 +410,11 @@ class TrendingService:
             self._cache_misses += 1
             logger.debug(f"Cache MISS for trending genre={genre}, period={period}")
             return None
-        except Exception as e:
-            logger.warning(f"Failed to get from cache: {e}")
+        except (redis_exc.RedisError, json.JSONDecodeError, OSError) as e:
+            logger.warning(
+                f"Failed to get from cache: {e}",
+                extra={"error_type": type(e).__name__, "genre": genre, "period": period},
+            )
             self._cache_misses += 1
             return None
 
@@ -426,8 +440,11 @@ class TrendingService:
                 json.dumps(data)
             )
             logger.debug(f"Saved trending results to cache: {cache_key}")
-        except Exception as e:
-            logger.warning(f"Failed to save to cache: {e}")
+        except (redis_exc.RedisError, TypeError, ValueError, OSError) as e:
+            logger.warning(
+                f"Failed to save to cache: {e}",
+                extra={"error_type": type(e).__name__},
+            )
 
     async def _invalidate_all_caches(self):
         """Invalidate all trending caches."""
@@ -454,8 +471,11 @@ class TrendingService:
                     break
 
             logger.info("Invalidated all trending caches")
-        except Exception as e:
-            logger.warning(f"Failed to invalidate caches: {e}")
+        except (redis_exc.RedisError, OSError) as e:
+            logger.warning(
+                f"Failed to invalidate caches: {e}",
+                extra={"error_type": type(e).__name__},
+            )
 
 
 # Singleton instance
