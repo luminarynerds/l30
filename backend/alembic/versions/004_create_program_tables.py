@@ -22,7 +22,7 @@ from sqlalchemy.dialects import postgresql
 
 
 revision: str = '004_create_program_tables'
-down_revision: Union[str, None] = '006_add_checkout_and_acquisition_constraints'
+down_revision: Union[str, None] = '006'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
