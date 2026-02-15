@@ -271,8 +271,46 @@ class ClaimsReturnedService:
         # Send notification to staff if configured
         notification_sent = False
         if send_notification and workflow_settings.notify_staff_on_claims:
-            # TODO: integrate with staff notification queue or email system
-            notification_sent = True
+            try:
+                from ..services.unified_notification_service import UnifiedNotificationService, UnifiedNotificationType
+
+                notification_service = UnifiedNotificationService()
+
+                # Get staff users with circulation permissions
+                staff_result = await self.db.execute(
+                    select(User).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]))
+                )
+                staff_users = staff_result.scalars().all()
+
+                # Send to each staff member
+                for staff_user in staff_users:
+                    if staff_user.email:
+                        await notification_service.send_templated(
+                            notification_type=UnifiedNotificationType.STAFF_ALERT,
+                            recipient_email=staff_user.email,
+                            context_data={
+                                "patron_name": patron.full_name,
+                                "patron_id": patron.id,
+                                "item_title": checkout.item.title if checkout.item else "Unknown",
+                                "dispute_id": dispute.id,
+                                "reason": reason,
+                            },
+                            user_id=staff_user.id,
+                            db=self.db,
+                        )
+
+                notification_sent = True
+                logger.info(
+                    f"Claims-returned notifications sent to {len(staff_users)} staff members",
+                    extra={"dispute_id": dispute.id, "patron_id": patron.id}
+                )
+            except Exception as e:
+                logger.error(
+                    f"Failed to send claims-returned staff notifications: {e}",
+                    extra={"dispute_id": dispute.id, "patron_id": patron.id}
+                )
+                # Don't fail the dispute filing if notification fails
+                notification_sent = False
 
         await self.db.commit()
 
