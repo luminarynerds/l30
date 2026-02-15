@@ -2250,3 +2250,11 @@ async def get_meetings__meeting_id__minutes_approve(
 
     return minutes
 
+
+# Include sub-routers for organized endpoint management
+from . import attendance, documents, minutes
+
+router.include_router(documents.router)
+router.include_router(attendance.router)
+router.include_router(minutes.router)
+
