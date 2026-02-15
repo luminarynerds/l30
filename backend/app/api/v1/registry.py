@@ -83,6 +83,19 @@ from . import (
     indie_discovery,
     indie_discovery_collections,
     indie_discovery_search,
+    # Batch 1A - Ready routers
+    patron_communication,
+    indie_tax_compliance,
+    staff_patrons_account,
+    staff_reports,
+    staff_rooms,
+    reading_minutes,
+    overdrive_staff,
+    sip2,
+    homebound_applications,
+    homebound_deliveries,
+    homebound_volunteers,
+    homebound_reports,
 )
 
 # Explicit canonical router references (kept for discoverability and to avoid
@@ -209,6 +222,38 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     app.include_router(indie_discovery_search.router, prefix="/api/v1")
 
 
+def register_patron_services_routers(app: FastAPI) -> None:
+    """Register patron communication and support routers."""
+    app.include_router(patron_communication.router, prefix="/api/v1")
+    app.include_router(indie_tax_compliance.router, prefix="/api/v1")
+
+
+def register_additional_staff_routers(app: FastAPI) -> None:
+    """Register additional staff operation routers."""
+    app.include_router(staff_patrons_account.router, prefix="/api/v1")
+    app.include_router(staff_reports.router, prefix="/api/v1")
+    app.include_router(staff_rooms.router, prefix="/api/v1")
+
+
+def register_reading_extended_routers(app: FastAPI) -> None:
+    """Register extended reading program routers."""
+    app.include_router(reading_minutes.router, prefix="/api/v1")
+
+
+def register_integration_extended_routers(app: FastAPI) -> None:
+    """Register extended integration routers."""
+    app.include_router(overdrive_staff.router, prefix="/api/v1")
+    app.include_router(sip2.router, prefix="/api/v1")
+
+
+def register_homebound_routers(app: FastAPI) -> None:
+    """Register homebound services routers (ADA compliance)."""
+    app.include_router(homebound_applications.router, prefix="/api/v1")
+    app.include_router(homebound_deliveries.router, prefix="/api/v1")
+    app.include_router(homebound_volunteers.router, prefix="/api/v1")
+    app.include_router(homebound_reports.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -244,3 +289,9 @@ def register_all_routers(app: FastAPI) -> None:
     register_user_content_routers(app)
     register_advanced_routers(app)
     register_indie_platform_routers(app)
+    # Batch 1A - Ready routers
+    register_patron_services_routers(app)
+    register_additional_staff_routers(app)
+    register_reading_extended_routers(app)
+    register_integration_extended_routers(app)
+    register_homebound_routers(app)

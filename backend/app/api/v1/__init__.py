@@ -77,7 +77,7 @@ from . import (
     content_flags,
     database_subscriptions,
     edi,
-    # emergency_operations,  # DISABLED: missing model dependencies
+    emergency_operations,
     end_of_day,
     equipment,
     events,
@@ -239,7 +239,7 @@ __all__ = [
     "content_flags",
     "database_subscriptions",
     "edi",
-    # "emergency_operations",  # DISABLED: missing model dependencies
+    "emergency_operations",
     "end_of_day",
     "equipment",
     "events",
