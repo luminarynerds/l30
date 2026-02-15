@@ -458,7 +458,11 @@ async def get_dashboard(
         try:
             preferences = await service.get_or_create_preference_profile(current_user.id)
             pref_response = StaffPreferenceProfileResponse.from_orm(preferences)
-        except:
+        except Exception as e:
+            logger.warning(
+                f"Failed to load preference profile for user {current_user.id}: {e}",
+                exc_info=True,
+            )
             pref_response = None
 
         summary = UserShiftSwapSummary(
