@@ -383,15 +383,11 @@ perform_rollback() {
         sleep 2
     fi
 
-    # Rollback migrations
+    # NOTE: Rollback via 'alembic downgrade' is disabled - it drops tables and loses data
+    # Instead, we rely on database restore from backup (below) which is much safer
     if [ "$MIGRATIONS_APPLIED" = true ]; then
-        log_info "Rolling back migrations..." | tee -a "$ROLLBACK_LOG"
-        cd "$BACKEND_DIR"
-        if alembic downgrade -1 >> "$ROLLBACK_LOG" 2>&1; then
-            log_success "Migrations rolled back" | tee -a "$ROLLBACK_LOG"
-        else
-            log_error "Failed to rollback migrations" | tee -a "$ROLLBACK_LOG"
-        fi
+        log_info "Skipping 'alembic downgrade' (unsafe) - will restore from backup instead" | tee -a "$ROLLBACK_LOG"
+        # Database restore happens in next section
     fi
 
     # Restore from backup
