@@ -32,10 +32,26 @@ from .equipment import (
     EquipmentAlert
 )
 from .permission import Permission, RolePermission, RoleSettings
-from .emergency_operations import OfflineMode, OfflineModeStatus
+from .emergency_operations import OfflineMode, OfflineModeStatus, PaperBackupForm
 from .weeding import WeedingCandidate
 from .lifecycle import ItemLifecycleEvent
 from .program import Program, ProgramRegistration, ProgramType, ProgramAudience, ProgramStatus, RegistrationStatus
+from .social_sharing import ShareEvent, ShareableResourceType, SharePlatform, ShareStatistics
+from .indie_reading_list import IndieReadingList, IndieReadingListItem
+from .genealogy_research import (
+    GenealogyResearchProject, GenealogyPerson, FamilyRelationship,
+    GenealogyDocument, ResearchNote, TimelineEvent,
+    RelationshipType, DocumentType, DocumentStatus
+)
+from .acquisition import SelectionListItem, SelectionPriority
+from .storytime import (
+    StorytimeSeries, StorytimeSession, StorytimeAttendance,
+    StorytimeTheme, StorytimeBook, StorytimeSong, StorytimeRhyme,
+    StorytimeCraft, AgeGroup, StorytimeSessionStatus,
+    StorytimeSeriesType, AttendeeType, CraftComplexity
+)
+from .manga_cataloging import MangaCatalogingTemplate, MangaVolumeRecord
+from .ai_config import AIConfiguration
 
 __all__ = [
     # User and Auth
@@ -67,7 +83,7 @@ __all__ = [
     # Permissions
     'Permission', 'RolePermission', 'RoleSettings',
     # Emergency Operations
-    'OfflineMode', 'OfflineModeStatus',
+    'OfflineMode', 'OfflineModeStatus', 'PaperBackupForm',
     # Weeding
     'WeedingCandidate',
     # Lifecycle
@@ -82,4 +98,23 @@ __all__ = [
     'AuthorVerificationStatus', 'EbookSubmissionStatus', 'EbookFormat',
     'ContentRating', 'ReviewDecision', 'ReviewType', 'BorrowStatus',
     'FieldOrigin', 'RoyaltyTransactionStatus', 'PayoutFrequency',
+    # Social Sharing
+    'ShareEvent', 'ShareableResourceType', 'SharePlatform', 'ShareStatistics',
+    # Indie Reading Lists
+    'IndieReadingList', 'IndieReadingListItem',
+    # Genealogy Research
+    'GenealogyResearchProject', 'GenealogyPerson', 'FamilyRelationship',
+    'GenealogyDocument', 'ResearchNote', 'TimelineEvent',
+    'RelationshipType', 'DocumentType', 'DocumentStatus',
+    # Acquisition Selection
+    'SelectionListItem', 'SelectionPriority',
+    # Storytime
+    'StorytimeSeries', 'StorytimeSession', 'StorytimeAttendance',
+    'StorytimeTheme', 'StorytimeBook', 'StorytimeSong', 'StorytimeRhyme',
+    'StorytimeCraft', 'AgeGroup', 'StorytimeSessionStatus',
+    'StorytimeSeriesType', 'AttendeeType', 'CraftComplexity',
+    # Manga Cataloging
+    'MangaCatalogingTemplate', 'MangaVolumeRecord',
+    # AI Configuration
+    'AIConfiguration',
 ]
