@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import Optional, Any, Dict, Callable, TypeVar
 from datetime import datetime
 
-import redis.asyncio as redis
+import redis.asyncio as aioredis
 import redis.exceptions
 
 from .config import get_settings
@@ -19,7 +19,7 @@ T = TypeVar('T')
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
-redis_client: Optional[redis.Redis] = None
+redis_client: Optional[aioredis.Redis] = None
 
 # Lua script for safe lock release (only release if we own the lock)
 _RELEASE_LOCK_SCRIPT = """
@@ -104,11 +104,11 @@ def _get_redis_ssl_context() -> Optional[ssl.SSLContext]:
     return context
 
 
-async def get_redis() -> redis.Redis:
+async def get_redis() -> Optional[aioredis.Redis]:
     """Get or create async Redis connection.
 
     Returns:
-        redis.Redis: Async Redis client instance
+        aioredis.Redis: Async Redis client instance, or None if connection fails
 
     Note:
         When REDIS_SSL=true, connections are encrypted using TLS.
@@ -117,17 +117,27 @@ async def get_redis() -> redis.Redis:
     """
     global redis_client
     if redis_client is None:
-        ssl_context = _get_redis_ssl_context()
-        connection_kwargs = {
-            "decode_responses": True,
-        }
-        # Only add ssl parameter if SSL context is provided
-        if ssl_context is not None:
-            connection_kwargs["ssl"] = ssl_context
-        redis_client = redis.from_url(
-            settings.redis_url,
-            **connection_kwargs,
-        )
+        try:
+            ssl_context = _get_redis_ssl_context()
+            connection_kwargs = {
+                "decode_responses": True,
+            }
+            # Only add ssl parameter if SSL context is provided
+            if ssl_context is not None:
+                connection_kwargs["ssl"] = ssl_context
+            redis_client = aioredis.from_url(
+                settings.redis_url,
+                **connection_kwargs,
+            )
+            # Test the connection
+            await redis_client.ping()
+            logger.info("Redis connection established successfully")
+        except (redis.exceptions.RedisError, OSError) as e:
+            logger.warning(
+                f"Failed to connect to Redis: {str(e)}",
+                extra={"error_type": type(e).__name__},
+            )
+            redis_client = None
     return redis_client
 
 
@@ -290,7 +300,7 @@ def get_lock_metrics() -> LockMetrics:
 
 
 async def _acquire_lock(
-    client: redis.Redis,
+    client: aioredis.Redis,
     lock_key: str,
     lock_timeout: int,
 ) -> Optional[str]:
@@ -312,7 +322,7 @@ async def _acquire_lock(
 
 
 async def _release_lock(
-    client: redis.Redis,
+    client: aioredis.Redis,
     lock_key: str,
     token: str,
 ) -> bool:

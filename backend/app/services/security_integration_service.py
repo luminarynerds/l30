@@ -502,13 +502,18 @@ class SecurityIntegrationService:
         """Execute comprehensive panic response across all building systems."""
         logger.info(f"Executing unified panic response for alert {panic_alert.alert_number}")
 
+        # Execute actions once and cache results to avoid double await
+        alarm_result = await self.activate_alarm_system(panic_alert)
+        hvac_result = await self.activate_hvac_emergency_controls(panic_alert)
+        visitor_mgmt_result = await self.lockout_visitor_management(panic_alert)
+
         response_logs = {
             "cameras": await self.activate_camera_recording(panic_alert),
             "doors": await self.activate_door_control(panic_alert),
-            "alarm": [await self.activate_alarm_system(panic_alert)] if await self.activate_alarm_system(panic_alert) else [],
+            "alarm": [alarm_result] if alarm_result else [],
             "lighting": await self.activate_emergency_lighting(panic_alert),
-            "hvac": [await self.activate_hvac_emergency_controls(panic_alert)] if await self.activate_hvac_emergency_controls(panic_alert) else [],
-            "visitor_management": [await self.lockout_visitor_management(panic_alert)] if await self.lockout_visitor_management(panic_alert) else [],
+            "hvac": [hvac_result] if hvac_result else [],
+            "visitor_management": [visitor_mgmt_result] if visitor_mgmt_result else [],
         }
 
         # Log success summary
