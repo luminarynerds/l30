@@ -8,7 +8,16 @@ from .event_registration import EventRegistration, RegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
 from .review_response import EventReviewResponse, StrainReviewResponse, IndieEbookReviewResponse
 from .cannabis_strain import StrainReview, ReviewHelpfulVote, StrainReviewEditHistory, CannabisStrain
-from .indie_author import IndieEbookBorrow
+from .indie_author import (
+    IndieAuthor, IndieEbook, EbookSubmissionReview,
+    IndieEbookBorrow, IndieEbookWaitlist, IndieEbookVersion,
+    PublicDomainHash, RoyaltyTransaction, AuthorBalance,
+    AuthorPayoutHistory, AuthorPayoutSettings,
+    # Enums
+    AuthorVerificationStatus, EbookSubmissionStatus, EbookFormat,
+    ContentRating, ReviewDecision, ReviewType, BorrowStatus,
+    FieldOrigin, RoyaltyTransactionStatus, PayoutFrequency
+)
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
@@ -66,5 +75,11 @@ __all__ = [
     # Programs
     'Program', 'ProgramRegistration', 'ProgramType', 'ProgramAudience', 'ProgramStatus', 'RegistrationStatus',
     # Indie Authors
-    'IndieEbookBorrow',
+    'IndieAuthor', 'IndieEbook', 'EbookSubmissionReview',
+    'IndieEbookBorrow', 'IndieEbookWaitlist', 'IndieEbookVersion',
+    'PublicDomainHash', 'RoyaltyTransaction', 'AuthorBalance',
+    'AuthorPayoutHistory', 'AuthorPayoutSettings',
+    'AuthorVerificationStatus', 'EbookSubmissionStatus', 'EbookFormat',
+    'ContentRating', 'ReviewDecision', 'ReviewType', 'BorrowStatus',
+    'FieldOrigin', 'RoyaltyTransactionStatus', 'PayoutFrequency',
 ]
