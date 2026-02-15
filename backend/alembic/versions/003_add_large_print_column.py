@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '003_add_large_print'
-down_revision = '002_add_catalog_columns'
+down_revision = '001_expand_enums'
 branch_labels = None
 depends_on = None
 
