@@ -24,7 +24,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = '001_expand_enums'
-down_revision = None
+down_revision = 'f8e672d106cf'
 branch_labels = None
 depends_on = None
 

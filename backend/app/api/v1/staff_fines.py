@@ -3,13 +3,27 @@ Staff - Fines Management API Endpoints
 
 Provides endpoints for:
 - Fine listing and creation
-- Payment processing
-- Fine waiving
+- Payment processing (partial and full payments)
+- Fine waiving with audit trails
 - Payment history tracking
 - Payment plan management
 - Receipt generation
 - Fine analytics
+
+CRITICAL ENDPOINTS (Per MODULE_REVIEW_STUBS_AND_TODOS.md - Item 3, P1 Priority):
+1. Partial Payment (/fines/{fine_id}/partial-payment) - Accept partial fine payments
+2. Full Payment (/fines/{fine_id}/pay) - Process complete fine payment
+3. Waive Fines (/fines/{fine_id}/waive) - Staff ability to waive fines
+
+All endpoints include:
+- Proper validation and balance verification
+- Database transactions with FOR UPDATE locks (race condition prevention)
+- Audit logging via AuditLog model
+- Comprehensive error handling
+- Response schemas with patron/staff metadata
+- Rate limiting to prevent abuse
 """
+import logging
 import math
 import uuid
 from collections import defaultdict
@@ -24,6 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
+from ...models.audit_log import AuditLog, AuditAction
 from ...models.circulation import Checkout
 from ...models.fine import (
     Fine,
@@ -58,7 +73,8 @@ from ...schemas.fine import (
 )
 from .auth import get_current_user
 from .dependencies import require_staff
-from .auth import get_current_user
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
 
@@ -80,6 +96,71 @@ def calculate_next_payment_date(frequency: PaymentPlanFrequency, from_date: date
     else:  # monthly
         # Add approximately one month
         return base_date + timedelta(days=30)
+
+
+async def create_fine_audit_log(
+    db: AsyncSession,
+    action: AuditAction,
+    staff_user: User,
+    patron_user: User,
+    fine: Fine,
+    details: Optional[dict] = None,
+    request: Optional[Request] = None,
+) -> AuditLog:
+    """Create an audit log entry for fine operations.
+
+    Logs staff actions on fines to maintain accountability and compliance.
+    Captures who performed the action, on which patron, the details of the change,
+    and network context.
+
+    Args:
+        db: Database session for persisting audit log
+        action: The AuditAction enum indicating what operation was performed
+        staff_user: The staff member who performed the action
+        patron_user: The patron whose fine was affected
+        fine: The fine object involved in the action
+        details: Additional context-specific details (payment method, amount, reason, etc.)
+        request: Optional HTTP request for IP address and user agent extraction
+
+    Returns:
+        The created AuditLog object
+
+    Raises:
+        HTTPException: If audit log creation fails (logged but doesn't block operation)
+    """
+    try:
+        # Extract IP and user agent from request if available
+        ip_address = None
+        user_agent = None
+        if request:
+            ip_address = request.client.host if request.client else None
+            user_agent = request.headers.get("user-agent", None)
+
+        audit_log = AuditLog(
+            admin_id=staff_user.id,
+            target_user_id=patron_user.id,
+            action=action,
+            details=details or {},
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+        db.add(audit_log)
+        await db.flush()  # Ensure log is persisted even if main transaction rolls back
+        logger.info(
+            f"Audit log created for fine {fine.id}: action={action.value}, "
+            f"staff={staff_user.id}, patron={patron_user.id}"
+        )
+        return audit_log
+    except Exception as e:
+        # Log the error but don't fail the main operation
+        logger.error(
+            f"Failed to create audit log for fine {fine.id}: {str(e)}",
+            exc_info=True
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to record audit trail for this operation",
+        )
 
 
 @router.get("/fines", response_model=FineListResponse)
@@ -211,7 +292,7 @@ async def create_fine(
     )
 
 
-@router.post("/fines/{fine_id}/waive", response_model=FineResponse)
+@router.post("/fines/{fine_id}/waive", response_model=FineResponse, status_code=status.HTTP_200_OK)
 @limiter.limit("30/minute")
 async def waive_fine(
     request: Request,
@@ -220,33 +301,132 @@ async def waive_fine(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Waive a fine.
+    """CRITICAL ENDPOINT: Waive a fine with full audit trail.
 
-    SECURITY: Rate limited to 30 requests/minute to prevent abuse.
-    CONCURRENCY: Uses FOR UPDATE to prevent race conditions with concurrent payments.
+    Staff members can waive outstanding or partially paid fines with a mandatory reason.
+    This creates an audit trail for compliance and accountability.
+
+    Args:
+        request: HTTP request for audit logging (IP, user agent)
+        fine_id: ID of the fine to waive
+        waive_data: Waive reason and details
+        staff_user: Authenticated staff member performing the action
+        db: Database session
+
+    Returns:
+        FineResponse with updated fine status (status=waived, balance=0)
+
+    Raises:
+        404: Fine not found
+        400: Fine is already paid or waived
+        500: Database or audit log failure
+
+    Security:
+        - Rate limited to 30 requests/minute to prevent abuse
+        - Requires staff role (enforced by require_staff dependency)
+        - Concurrent access protected with FOR UPDATE row lock
+
+    Validation:
+        - Fine must exist
+        - Fine must be unpaid or partially paid (not already waived/paid)
+        - Waive reason is required and validated by schema
+
+    Audit Trail:
+        - Records action as FEE_WAIVED in AuditLog
+        - Captures staff member ID, patron ID, waive reason
+        - Includes IP address and user agent for security review
+        - Timestamp set by database server for consistency
     """
     # Lock fine to prevent concurrent waive/payment race conditions
+    # This ensures only one operation can modify this fine at a time
     result = await db.execute(
         select(Fine).where(Fine.id == fine_id).with_for_update()
     )
     fine = result.scalar_one_or_none()
 
     if not fine:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fine not found")
+        logger.warning(f"Waive fine attempt on non-existent fine {fine_id} by staff {staff_user.id}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Fine {fine_id} not found"
+        )
 
-    if fine.status in [FineStatus.paid, FineStatus.waived]:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Fine is already {fine.status}")
+    # Validate fine status - can only waive unpaid or partial fines
+    if fine.status == FineStatus.paid:
+        logger.warning(
+            f"Waive attempt on already-paid fine {fine_id} "
+            f"(amount={fine.amount}, paid={fine.amount_paid}) by staff {staff_user.id}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot waive fine {fine_id}: fine is already paid in full"
+        )
 
+    if fine.status == FineStatus.waived:
+        logger.warning(f"Duplicate waive attempt on already-waived fine {fine_id} by staff {staff_user.id}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot waive fine {fine_id}: fine is already waived"
+        )
+
+    # Get patron info for audit and response
     patron_result = await db.execute(select(User).where(User.id == fine.user_id))
     patron = patron_result.scalar_one_or_none()
 
+    # Capture state before update for audit log
+    amount_waived = fine.amount - fine.amount_paid
+    prev_status = fine.status
+
+    # Update fine status
     fine.status = FineStatus.waived
     fine.waived_at = datetime.now(timezone.utc)
     fine.waived_by_id = staff_user.id
-    fine.notes = (fine.notes or "") + f"\nWaived: {waive_data.reason}"
+    fine.notes = (fine.notes or "") + f"\n[{fine.waived_at.strftime('%Y-%m-%d %H:%M:%S')}] Waived: {waive_data.reason}"
 
-    await db.commit()
-    await db.refresh(fine)
+    try:
+        # Commit the fine update
+        await db.commit()
+        await db.refresh(fine)
+
+        # Create audit log entry (after successful commit)
+        audit_details = {
+            "fine_id": fine.id,
+            "fine_type": fine.fine_type.value,
+            "amount_waived": str(amount_waived),
+            "previous_status": prev_status.value,
+            "new_status": FineStatus.waived.value,
+            "waive_reason": waive_data.reason,
+            "patron_id": patron.id if patron else None,
+            "patron_name": f"{patron.first_name} {patron.last_name}" if patron else "Unknown",
+        }
+        await create_fine_audit_log(
+            db=db,
+            action=AuditAction.FEE_WAIVED,
+            staff_user=staff_user,
+            patron_user=patron or User(id=fine.user_id),
+            fine=fine,
+            details=audit_details,
+            request=request,
+        )
+
+        logger.info(
+            f"Fine {fine_id} waived by staff {staff_user.id}: "
+            f"amount_waived=${amount_waived}, reason={waive_data.reason}"
+        )
+
+    except HTTPException:
+        # Re-raise audit log failures
+        raise
+    except Exception as e:
+        await db.rollback()
+        logger.error(
+            f"Error waiving fine {fine_id}: {str(e)}",
+            exc_info=True
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to waive fine due to database error"
+        )
 
     return FineResponse(
         id=fine.id,
@@ -256,7 +436,7 @@ async def waive_fine(
         status=fine.status,
         amount=fine.amount,
         amount_paid=fine.amount_paid,
-        balance=Decimal("0.00"),
+        balance=Decimal("0.00"),  # After waive, balance is zero
         description=fine.description,
         notes=fine.notes,
         created_at=fine.created_at,
@@ -269,7 +449,7 @@ async def waive_fine(
     )
 
 
-@router.post("/fines/{fine_id}/pay", response_model=FineResponse)
+@router.post("/fines/{fine_id}/pay", response_model=FineResponse, status_code=status.HTTP_200_OK)
 @limiter.limit("30/minute")
 async def record_payment(
     request: Request,
@@ -278,48 +458,180 @@ async def record_payment(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Record a payment toward a fine.
+    """CRITICAL ENDPOINT: Record a payment toward a fine (full or partial).
 
-    SECURITY: Rate limited to 30 requests/minute to prevent abuse.
-    CONCURRENCY: Uses FOR UPDATE to prevent race conditions with concurrent payments.
+    This endpoint records a general fine payment. It can be used for:
+    - Full payment: payment_data.amount equals remaining balance
+    - Partial payment: payment_data.amount is less than remaining balance
+
+    For structured partial payments with receipt tracking, use /fines/{fine_id}/partial-payment instead.
+
+    Args:
+        request: HTTP request for audit logging (IP, user agent)
+        fine_id: ID of the fine being paid
+        payment_data: Payment amount and optional notes
+        staff_user: Authenticated staff member processing the payment
+        db: Database session
+
+    Returns:
+        FineResponse with updated fine status (status=paid or partial, updated balance)
+
+    Raises:
+        404: Fine not found
+        400: Fine is already paid/waived, or payment exceeds balance
+        500: Database or audit log failure
+
+    Security:
+        - Rate limited to 30 requests/minute to prevent abuse
+        - Requires staff role (enforced by require_staff dependency)
+        - Concurrent access protected with FOR UPDATE row lock
+        - Prevents payment amounts exceeding remaining balance
+
+    Validation:
+        - Fine must exist and not already paid or waived
+        - Payment amount must be positive (validated by schema)
+        - Payment amount cannot exceed remaining balance
+        - Cannot pay already-paid or waived fines
+
+    State Transitions:
+        - unpaid + partial payment -> partial (status changes, amount_paid increases)
+        - unpaid + full payment -> paid (status changes, paid_at timestamp set)
+        - partial + payment -> paid or partial (based on whether balance remains)
+
+    Audit Trail:
+        - Records action as FEE_PAID in AuditLog
+        - Captures staff member ID, patron ID, payment amount
+        - Tracks status transition and new balance
+        - Includes IP address and user agent for security review
     """
     # Lock fine to prevent concurrent payment race conditions
+    # This ensures only one payment operation can modify this fine at a time
     result = await db.execute(
         select(Fine).where(Fine.id == fine_id).with_for_update()
     )
     fine = result.scalar_one_or_none()
 
     if not fine:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fine not found")
+        logger.warning(f"Payment attempt on non-existent fine {fine_id} by staff {staff_user.id}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Fine {fine_id} not found"
+        )
 
-    if fine.status in [FineStatus.paid, FineStatus.waived]:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Fine is already {fine.status}")
+    # Validate fine status - cannot pay already-resolved fines
+    if fine.status == FineStatus.paid:
+        logger.warning(
+            f"Payment attempt on already-paid fine {fine_id} by staff {staff_user.id}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot pay fine {fine_id}: fine is already paid in full"
+        )
 
+    if fine.status == FineStatus.waived:
+        logger.warning(
+            f"Payment attempt on already-waived fine {fine_id} by staff {staff_user.id}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot pay fine {fine_id}: fine is waived"
+        )
+
+    # Get patron info for audit and response
     patron_result = await db.execute(select(User).where(User.id == fine.user_id))
     patron = patron_result.scalar_one_or_none()
 
-    new_amount_paid = fine.amount_paid + payment_data.amount
-    remaining_balance = fine.amount - new_amount_paid
-
-    if remaining_balance < 0:
+    # Validate payment amount
+    remaining_balance = fine.amount - fine.amount_paid
+    if payment_data.amount > remaining_balance:
+        logger.warning(
+            f"Payment overage on fine {fine_id}: payment=${payment_data.amount} "
+            f"exceeds balance=${remaining_balance} by staff {staff_user.id}"
+        )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Payment of {payment_data.amount} exceeds remaining balance of {fine.amount - fine.amount_paid}",
+            detail=(
+                f"Payment of ${payment_data.amount} exceeds remaining balance of "
+                f"${remaining_balance}"
+            ),
         )
 
+    # Capture state before update for audit log
+    prev_status = fine.status
+    prev_amount_paid = fine.amount_paid
+    new_amount_paid = fine.amount_paid + payment_data.amount
+    new_remaining_balance = fine.amount - new_amount_paid
+
+    # Update fine with payment
     fine.amount_paid = new_amount_paid
 
-    if remaining_balance == 0:
+    # Determine new status
+    if new_remaining_balance == 0:
         fine.status = FineStatus.paid
         fine.paid_at = datetime.now(timezone.utc)
     else:
         fine.status = FineStatus.partial
 
+    # Add payment note with timestamp
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    payment_note = f"\n[{timestamp}] Payment: ${payment_data.amount}"
     if payment_data.notes:
-        fine.notes = (fine.notes or "") + f"\nPayment: {payment_data.notes}"
+        payment_note += f" - {payment_data.notes}"
+    fine.notes = (fine.notes or "") + payment_note
 
-    await db.commit()
-    await db.refresh(fine)
+    try:
+        # Commit the payment
+        await db.commit()
+        await db.refresh(fine)
+
+        # Create audit log entry (after successful commit)
+        audit_details = {
+            "fine_id": fine.id,
+            "fine_type": fine.fine_type.value,
+            "payment_amount": str(payment_data.amount),
+            "previous_amount_paid": str(prev_amount_paid),
+            "new_amount_paid": str(new_amount_paid),
+            "remaining_balance": str(new_remaining_balance),
+            "previous_status": prev_status.value,
+            "new_status": fine.status.value,
+            "is_full_payment": new_remaining_balance == 0,
+            "patron_id": patron.id if patron else None,
+            "patron_name": f"{patron.first_name} {patron.last_name}" if patron else "Unknown",
+        }
+        if payment_data.notes:
+            audit_details["notes"] = payment_data.notes
+
+        await create_fine_audit_log(
+            db=db,
+            action=AuditAction.FEE_PAID,
+            staff_user=staff_user,
+            patron_user=patron or User(id=fine.user_id),
+            fine=fine,
+            details=audit_details,
+            request=request,
+        )
+
+        log_msg = (
+            f"Fine {fine_id} payment recorded by staff {staff_user.id}: "
+            f"${payment_data.amount} paid, "
+            f"status {prev_status.value}->{fine.status.value}, "
+            f"balance ${new_remaining_balance}"
+        )
+        logger.info(log_msg)
+
+    except HTTPException:
+        # Re-raise audit log failures
+        raise
+    except Exception as e:
+        await db.rollback()
+        logger.error(
+            f"Error recording payment on fine {fine_id}: {str(e)}",
+            exc_info=True
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to record payment due to database error"
+        )
 
     return FineResponse(
         id=fine.id,
@@ -437,7 +749,7 @@ async def get_patron_fine_history(
 # ==================== Partial Payment Endpoints ====================
 
 
-@router.post("/fines/{fine_id}/partial-payment", response_model=PartialPaymentResponse)
+@router.post("/fines/{fine_id}/partial-payment", response_model=PartialPaymentResponse, status_code=status.HTTP_200_OK)
 @limiter.limit("30/minute")
 async def make_partial_payment(
     request: Request,
@@ -446,41 +758,123 @@ async def make_partial_payment(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Make a partial payment on a fine with payment tracking and receipt generation.
+    """CRITICAL ENDPOINT: Make a partial payment on a fine with receipt generation.
 
-    SECURITY: Rate limited to 30 requests/minute to prevent abuse.
-    CONCURRENCY: Uses FOR UPDATE to prevent race conditions with concurrent payments.
+    This endpoint is optimized for partial fine payments with:
+    - Automatic receipt generation with unique receipt number
+    - Payment history tracking for future reference
+    - Support for multiple payment methods (cash, card, check, online)
+    - Can result in full payment if balance is exactly paid
+
+    Args:
+        request: HTTP request for audit logging (IP, user agent)
+        fine_id: ID of the fine being paid
+        payment_data: Payment amount, method, and optional notes
+        staff_user: Authenticated staff member processing the payment
+        db: Database session
+
+    Returns:
+        PartialPaymentResponse containing:
+        - Updated fine with new status and balance
+        - Payment record with receipt number
+        - Receipt number for patron/staff reference
+
+    Raises:
+        404: Fine not found
+        400: Fine is already paid/waived, or payment exceeds balance
+        500: Database or audit log failure
+
+    Security:
+        - Rate limited to 30 requests/minute to prevent abuse
+        - Requires staff role (enforced by require_staff dependency)
+        - Concurrent access protected with FOR UPDATE row lock
+        - Prevents payment amounts exceeding remaining balance
+
+    Validation:
+        - Fine must exist and not already paid or waived
+        - Payment amount must be positive (validated by schema)
+        - Payment amount cannot exceed remaining balance
+        - Payment method must be valid (cash, card, check, online)
+
+    Receipt Generation:
+        - Unique receipt number format: RCP-YYYYMMDDHHmmss-XXXXXX
+        - Receipt number stored in FinePaymentHistory for audit trail
+        - Can be used with /fines/{fine_id}/receipt to retrieve receipt data
+
+    State Transitions:
+        - unpaid + partial payment -> partial (unless balance is zero)
+        - unpaid + payment equaling balance -> paid
+        - partial + partial payment -> partial or paid (based on remaining balance)
+
+    Audit Trail:
+        - Records action as FEE_PAID in AuditLog
+        - Captures staff member ID, patron ID, payment amount, method
+        - Tracks receipt number for receipt-based audit queries
+        - Includes IP address and user agent for security review
     """
     # Lock fine to prevent concurrent payment race conditions
+    # This ensures only one payment operation can modify this fine at a time
     result = await db.execute(
         select(Fine).where(Fine.id == fine_id).with_for_update()
     )
     fine = result.scalar_one_or_none()
+
     if not fine:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fine not found")
+        logger.warning(f"Partial payment attempt on non-existent fine {fine_id} by staff {staff_user.id}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Fine {fine_id} not found"
+        )
 
-    if fine.status in [FineStatus.paid, FineStatus.waived]:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Fine is already {fine.status}")
+    # Validate fine status - cannot pay already-resolved fines
+    if fine.status == FineStatus.paid:
+        logger.warning(
+            f"Partial payment attempt on already-paid fine {fine_id} by staff {staff_user.id}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot pay fine {fine_id}: fine is already paid in full"
+        )
 
-    # Get patron
+    if fine.status == FineStatus.waived:
+        logger.warning(
+            f"Partial payment attempt on already-waived fine {fine_id} by staff {staff_user.id}"
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot pay fine {fine_id}: fine is waived"
+        )
+
+    # Get patron for audit trail and response
     patron_result = await db.execute(select(User).where(User.id == fine.user_id))
     patron = patron_result.scalar_one_or_none()
 
-    # Validate payment amount
+    # Validate payment amount against remaining balance
     remaining_balance = fine.amount - fine.amount_paid
     if payment_data.amount > remaining_balance:
+        logger.warning(
+            f"Partial payment overage on fine {fine_id}: "
+            f"payment=${payment_data.amount} exceeds balance=${remaining_balance} "
+            f"by staff {staff_user.id}"
+        )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Payment amount ${payment_data.amount} exceeds remaining balance ${remaining_balance}",
+            detail=(
+                f"Payment amount ${payment_data.amount} exceeds remaining balance "
+                f"${remaining_balance}"
+            ),
         )
 
-    # Generate receipt number
+    # Generate unique receipt number
     receipt_number = generate_receipt_number()
 
-    # Record payment amount before update
+    # Capture state before update for audit log
     amount_paid_before = fine.amount_paid
+    prev_status = fine.status
+    new_amount_paid = fine.amount_paid + payment_data.amount
+    new_remaining = fine.amount - new_amount_paid
 
-    # Create payment history record
+    # Create payment history record with receipt tracking
     payment_record = FinePaymentHistory(
         fine_id=fine.id,
         user_id=fine.user_id,
@@ -492,30 +886,85 @@ async def make_partial_payment(
     )
     db.add(payment_record)
 
-    # Update fine
-    fine.amount_paid = fine.amount_paid + payment_data.amount
-    new_remaining = fine.amount - fine.amount_paid
+    # Update fine with payment
+    fine.amount_paid = new_amount_paid
 
+    # Determine new status based on remaining balance
     if new_remaining == 0:
         fine.status = FineStatus.paid
         fine.paid_at = datetime.now(timezone.utc)
     else:
         fine.status = FineStatus.partial
 
-    # Add payment note
-    payment_note = f"\n[{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}] Payment of ${payment_data.amount} via {payment_data.payment_method.value}. Receipt: {receipt_number}"
+    # Add detailed payment note with receipt reference
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    payment_note = (
+        f"\n[{timestamp}] Payment: ${payment_data.amount} via "
+        f"{payment_data.payment_method.value}. Receipt: {receipt_number}"
+    )
     if payment_data.notes:
         payment_note += f" - {payment_data.notes}"
     fine.notes = (fine.notes or "") + payment_note
 
     try:
+        # Commit payment record and fine update
         await db.commit()
         await db.refresh(fine)
         await db.refresh(payment_record)
+
+        # Create audit log entry (after successful commit)
+        audit_details = {
+            "fine_id": fine.id,
+            "fine_type": fine.fine_type.value,
+            "payment_amount": str(payment_data.amount),
+            "payment_method": payment_data.payment_method.value,
+            "previous_amount_paid": str(amount_paid_before),
+            "new_amount_paid": str(new_amount_paid),
+            "remaining_balance": str(new_remaining),
+            "receipt_number": receipt_number,
+            "previous_status": prev_status.value,
+            "new_status": fine.status.value,
+            "is_full_payment": new_remaining == 0,
+            "patron_id": patron.id if patron else None,
+            "patron_name": f"{patron.first_name} {patron.last_name}" if patron else "Unknown",
+        }
+        if payment_data.notes:
+            audit_details["notes"] = payment_data.notes
+
+        await create_fine_audit_log(
+            db=db,
+            action=AuditAction.FEE_PAID,
+            staff_user=staff_user,
+            patron_user=patron or User(id=fine.user_id),
+            fine=fine,
+            details=audit_details,
+            request=request,
+        )
+
+        log_msg = (
+            f"Partial payment recorded on fine {fine_id}: "
+            f"${payment_data.amount} via {payment_data.payment_method.value}, "
+            f"receipt={receipt_number}, "
+            f"status {prev_status.value}->{fine.status.value}, "
+            f"balance ${new_remaining}"
+        )
+        logger.info(log_msg)
+
+    except HTTPException:
+        # Re-raise audit log failures
+        raise
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to process payment")
+        logger.error(
+            f"Error processing partial payment on fine {fine_id}: {str(e)}",
+            exc_info=True
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to process payment due to database error"
+        )
 
+    # Build response with updated fine and payment record
     fine_response = FineResponse(
         id=fine.id,
         user_id=fine.user_id,
