@@ -1,7 +1,7 @@
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Column, DateTime
+from sqlalchemy import Boolean, Column, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -183,6 +183,9 @@ class CatalogItem(Base, TimestampMixin):
 
     # Social sharing metrics
     share_count = Column(Integer, default=0, nullable=False)
+
+    # Large print edition flag
+    is_large_print = Column(Boolean, default=False, nullable=False, server_default="false", index=True)
 
     # Privacy settings
     sensitivity_level = Column(
