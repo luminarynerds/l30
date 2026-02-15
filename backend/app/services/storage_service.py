@@ -284,6 +284,7 @@ class S3StorageBackend(StorageBackend):
     async def delete(self, key: str) -> bool:
         """Delete file from S3."""
         import asyncio
+        from botocore.exceptions import ClientError
 
         loop = asyncio.get_event_loop()
         try:
@@ -293,8 +294,11 @@ class S3StorageBackend(StorageBackend):
             )
             logger.info(f"Deleted file from S3: s3://{self.bucket}/{key}")
             return True
-        except Exception as e:
-            logger.error(f"Failed to delete S3 object {key}: {e}")
+        except ClientError as e:
+            logger.error(
+                f"Failed to delete S3 object {key}: {e}",
+                extra={"error_type": type(e).__name__, "key": key},
+            )
             return False
 
     async def exists(self, key: str) -> bool:
