@@ -56,6 +56,8 @@ class MemoryProfilerMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
             return response
         except Exception:
+            # Catch all exceptions to mark as error for memory profiling
+            # Exception is re-raised immediately - this only sets the error flag
             error = True
             raise
         finally:
