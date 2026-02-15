@@ -166,6 +166,9 @@ async def get_cached(key: str) -> Optional[Any]:
     """
     try:
         client = await get_redis()
+        if client is None:
+            logger.warning("Redis client is None, cache unavailable")
+            return None
         value = await client.get(key)
         if value:
             return json.loads(value)
@@ -188,6 +191,9 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
     """
     try:
         client = await get_redis()
+        if client is None:
+            logger.warning("Redis client is None, cannot cache")
+            return
         serialized = json.dumps(value, default=_json_serializer)
         await client.setex(key, ttl_seconds, serialized)
     except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
