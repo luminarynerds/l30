@@ -130,6 +130,7 @@ services:
       - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
       - WORKERS=4
+      - RATE_LIMIT_ENABLED=false
       # Storage configuration for horizontal scaling
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
       - STORAGE_LOCAL_PATH=/app/uploads
