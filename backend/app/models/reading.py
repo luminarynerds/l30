@@ -1,12 +1,12 @@
 """
 Reading Log models for Read to Reduce program.
-from app.models.mixins import TimestampMixin
 Children can log reading minutes to reduce their "reading minutes owed" balance.
 """
 
 from datetime import date
 from enum import Enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, JSON, String, Text
@@ -142,7 +142,7 @@ class ReadingProgramType(str, Enum):
     special = "special"  # Special event-based program
 
 
-class ReadingProgram(Base):
+class ReadingProgram(Base, TimestampMixin):
     """Reading programs and challenges (summer reading, etc)."""
 
     __tablename__ = "reading_programs"
