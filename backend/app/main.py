@@ -4,7 +4,6 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-import sentry_sdk
 
 from .api.v1.registry import register_all_routers
 from .core.config import get_settings

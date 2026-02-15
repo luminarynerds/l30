@@ -570,3 +570,489 @@ async def _send_parent_transition_notification(
 # Outreach Program Scheduled Jobs
 # =============================================================================
 
+async def process_expired_institutional_cards_job() -> None:
+    """Process institutional library cards that have reached their expiry date.
+
+    This job runs daily at 5:30 AM and:
+    1. Finds all institutional cards whose expiry_date has passed
+    2. Updates their status from ACTIVE to EXPIRED
+    3. Sends notification to the partner organization
+    4. Creates audit log entries for tracking
+    5. Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing
+
+    Institutional cards are issued to organizations (schools, daycares, etc.)
+    for shared use, and need to be renewed periodically.
+    """
+    logger.info("Starting expired institutional cards processing")
+    cards_expired = 0
+    notifications_sent = 0
+    errors = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from ...models.outreach import InstitutionalCard, InstitutionalCardStatus, OutreachPartner
+            from datetime import date
+
+            today = date.today()
+
+            # Find all active institutional cards that have expired
+            stmt = (
+                select(InstitutionalCard)
+                .options(joinedload(InstitutionalCard.partner))
+                .where(
+                    and_(
+                        InstitutionalCard.status == InstitutionalCardStatus.ACTIVE.value,
+                        InstitutionalCard.expiry_date.isnot(None),
+                        InstitutionalCard.expiry_date < today,
+                    )
+                )
+                .with_for_update(skip_locked=True)
+            )
+
+            result = await db.execute(stmt)
+            expired_cards = result.scalars().all()
+
+            logger.info(
+                f"Found {len(expired_cards)} institutional cards to expire"
+            )
+
+            for card in expired_cards:
+                try:
+                    # Store previous status for audit
+                    previous_status = card.status
+
+                    # Update card status to EXPIRED
+                    card.status = InstitutionalCardStatus.EXPIRED.value
+
+                    # Create audit log entry
+                    audit_entry = AuditLog(
+                        admin_id=None,  # System automated
+                        target_user_id=None,
+                        action=AuditAction.UPDATE,
+                        details={
+                            "resource_type": "InstitutionalCard",
+                            "resource_id": card.id,
+                            "card_number": card.card_number,
+                            "partner_id": card.partner_id,
+                            "partner_name": card.partner.name if card.partner else None,
+                            "previous_status": previous_status,
+                            "new_status": InstitutionalCardStatus.EXPIRED.value,
+                            "expiry_date": str(card.expiry_date),
+                            "reason": "Automatic expiration - expiry date passed",
+                        },
+                        ip_address=None,
+                        user_agent="InstitutionalCardExpirationScheduler/1.0",
+                    )
+                    db.add(audit_entry)
+
+                    cards_expired += 1
+
+                    # Send notification to partner organization
+                    if card.partner and card.partner.primary_contact_email:
+                        try:
+                            notification_sent = await _send_institutional_card_expired_notification(
+                                card=card,
+                                partner=card.partner,
+                            )
+                            if notification_sent:
+                                notifications_sent += 1
+                        except Exception as e:
+                            logger.warning(
+                                f"Failed to send expiration notification for card {card.id}: {e}"
+                            )
+
+                    logger.info(
+                        f"Expired institutional card {card.id} (card number: {card.card_number})",
+                        extra={
+                            "card_id": card.id,
+                            "card_number": card.card_number,
+                            "partner_id": card.partner_id,
+                            "expiry_date": str(card.expiry_date),
+                        },
+                    )
+
+                except Exception as e:
+                    logger.error(
+                        f"Error expiring institutional card {card.id}: {e}",
+                        exc_info=True,
+                    )
+                    errors += 1
+                    continue
+
+            await db.commit()
+
+        logger.info(
+            "Expired institutional cards processing completed",
+            extra={
+                "cards_expired": cards_expired,
+                "notifications_sent": notifications_sent,
+                "errors": errors,
+            },
+        )
+
+    except Exception as e:
+        logger.error(
+            f"Fatal error in institutional card expiration job: {e}", exc_info=True
+        )
+        raise
+
+
+async def _send_institutional_card_expired_notification(
+    card,
+    partner,
+) -> bool:
+    """Send notification to partner that their institutional card has expired.
+
+    Args:
+        card: InstitutionalCard that expired
+        partner: OutreachPartner organization
+
+    Returns:
+        True if email was sent successfully, False otherwise
+    """
+    subject = f"Library Institutional Card Expired - {card.card_name}"
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Institutional Card Expired</h2>
+        <p>Dear {partner.primary_contact_name or 'Library Partner'},</p>
+
+        <p>This is to notify you that your institutional library card has expired:</p>
+
+        <div style="background-color: {COLORS['border']}; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">Card Details</h3>
+            <p style="margin: 5px 0;"><strong>Card Name:</strong> {card.card_name}</p>
+            <p style="margin: 5px 0;"><strong>Card Number:</strong> {card.card_number}</p>
+            <p style="margin: 5px 0;"><strong>Expiry Date:</strong> {card.expiry_date.strftime('%B %d, %Y')}</p>
+            <p style="margin: 5px 0;"><strong>Organization:</strong> {partner.name}</p>
+        </div>
+
+        <div style="background-color: #FFF3CD; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <p style="margin: 0; color: {COLORS['heading']};">
+                <strong>Action Required:</strong> Please contact the library to renew your
+                institutional card and restore access to library services for your organization.
+            </p>
+        </div>
+
+        <p style="color: {COLORS['body']};">
+            To renew your card, please contact us at:
+        </p>
+        <ul style="color: {COLORS['body']};">
+            <li>Email: {settings.from_email}</li>
+            <li>Phone: Contact your library branch</li>
+        </ul>
+
+        <p style="color: {COLORS['body']};">
+            Thank you for your continued partnership with {settings.app_name}.
+        </p>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name} - Little Schitt Creek Library
+        </p>
+    </div>
+    """
+
+    try:
+        return await send_email(partner.primary_contact_email, subject, html_content)
+    except Exception as e:
+        logger.error(
+            f"Failed to send institutional card expiration notification",
+            extra={
+                "card_id": card.id,
+                "partner_id": partner.id,
+                "error": str(e),
+            },
+            exc_info=True,
+        )
+        return False
+
+
+async def send_database_renewal_notifications() -> None:
+    """Send renewal notifications for database subscriptions expiring soon.
+
+    This job runs daily at 8 AM and:
+    1. Finds all database subscriptions expiring within their renewal window
+    2. Checks if notification was already sent recently
+    3. Sends renewal reminder emails to designated contacts
+    4. Logs notification history in DatabaseRenewalNotification table
+    5. Respects renewal_reminder_days setting (default 60 days)
+
+    Sends different notification types based on days until expiry:
+    - 60+ days: Initial renewal notice
+    - 30 days: First reminder
+    - 14 days: Second reminder
+    - 7 days: Urgent reminder
+    """
+    logger.info("Starting database renewal notification job")
+    notifications_sent = 0
+    errors = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            from ...models.database_subscription import (
+                DatabaseSubscription,
+                DatabaseRenewalNotification,
+                SubscriptionStatus,
+            )
+            from datetime import date, timedelta
+
+            today = date.today()
+
+            # Find all subscriptions that are expiring soon and active/expiring_soon
+            stmt = (
+                select(DatabaseSubscription)
+                .options(joinedload(DatabaseSubscription.vendor))
+                .where(
+                    and_(
+                        DatabaseSubscription.is_active == True,
+                        DatabaseSubscription.status.in_([
+                            SubscriptionStatus.ACTIVE.value,
+                            SubscriptionStatus.EXPIRING_SOON.value,
+                        ]),
+                        DatabaseSubscription.subscription_end >= today,
+                    )
+                )
+            )
+
+            result = await db.execute(stmt)
+            subscriptions = result.scalars().all()
+
+            logger.info(
+                f"Checking {len(subscriptions)} active subscriptions for renewal notifications"
+            )
+
+            for sub in subscriptions:
+                try:
+                    days_until_expiry = (sub.subscription_end - today).days
+
+                    # Determine notification type based on days until expiry
+                    notification_type = None
+                    if days_until_expiry <= 7:
+                        notification_type = "7_day"
+                    elif days_until_expiry <= 14:
+                        notification_type = "14_day"
+                    elif days_until_expiry <= 30:
+                        notification_type = "30_day"
+                    elif days_until_expiry <= sub.renewal_reminder_days:
+                        notification_type = "60_day"
+                    else:
+                        # Not yet in renewal window
+                        continue
+
+                    # Check if we already sent this notification type recently (within last 7 days)
+                    recent_notification_stmt = (
+                        select(DatabaseRenewalNotification)
+                        .where(
+                            and_(
+                                DatabaseRenewalNotification.subscription_id == sub.id,
+                                DatabaseRenewalNotification.notification_type == notification_type,
+                                DatabaseRenewalNotification.sent_at >= datetime.now(timezone.utc) - timedelta(days=7),
+                            )
+                        )
+                        .limit(1)
+                    )
+                    recent_result = await db.execute(recent_notification_stmt)
+                    recent_notification = recent_result.scalar_one_or_none()
+
+                    if recent_notification:
+                        logger.debug(
+                            f"Skipping notification for subscription {sub.id} - "
+                            f"{notification_type} already sent recently"
+                        )
+                        continue
+
+                    # Determine recipient email
+                    recipient_email = sub.renewal_contact_email
+                    if not recipient_email and sub.vendor:
+                        recipient_email = sub.vendor.account_rep_email
+                    if not recipient_email:
+                        logger.warning(
+                            f"No renewal contact email for subscription {sub.id}, skipping"
+                        )
+                        continue
+
+                    # Send renewal notification email
+                    notification_sent = await _send_database_renewal_email(
+                        subscription=sub,
+                        recipient_email=recipient_email,
+                        days_until_expiry=days_until_expiry,
+                        notification_type=notification_type,
+                    )
+
+                    if notification_sent:
+                        # Log the notification
+                        notification_log = DatabaseRenewalNotification(
+                            subscription_id=sub.id,
+                            sent_at=datetime.now(timezone.utc),
+                            notification_type=notification_type,
+                            sent_to=recipient_email,
+                            delivered=True,
+                        )
+                        db.add(notification_log)
+
+                        # Update last_renewal_reminder timestamp on subscription
+                        sub.last_renewal_reminder = datetime.now(timezone.utc)
+
+                        notifications_sent += 1
+
+                        logger.info(
+                            f"Sent {notification_type} renewal notification for subscription {sub.id}",
+                            extra={
+                                "subscription_id": sub.id,
+                                "subscription_name": sub.name,
+                                "days_until_expiry": days_until_expiry,
+                                "notification_type": notification_type,
+                                "recipient": recipient_email,
+                            },
+                        )
+                    else:
+                        # Log failed notification
+                        notification_log = DatabaseRenewalNotification(
+                            subscription_id=sub.id,
+                            sent_at=datetime.now(timezone.utc),
+                            notification_type=notification_type,
+                            sent_to=recipient_email,
+                            delivered=False,
+                            error_message="Email delivery failed",
+                        )
+                        db.add(notification_log)
+                        errors += 1
+
+                except Exception as e:
+                    logger.error(
+                        f"Error processing renewal notification for subscription {sub.id}: {e}",
+                        exc_info=True,
+                    )
+                    errors += 1
+                    continue
+
+            await db.commit()
+
+        logger.info(
+            "Database renewal notification job completed",
+            extra={
+                "notifications_sent": notifications_sent,
+                "errors": errors,
+            },
+        )
+
+    except Exception as e:
+        logger.error(
+            f"Fatal error in database renewal notification job: {e}", exc_info=True
+        )
+        raise
+
+
+async def _send_database_renewal_email(
+    subscription,
+    recipient_email: str,
+    days_until_expiry: int,
+    notification_type: str,
+) -> bool:
+    """Send renewal reminder email for a database subscription.
+
+    Args:
+        subscription: DatabaseSubscription that is expiring
+        recipient_email: Email address to send to
+        days_until_expiry: Number of days until subscription expires
+        notification_type: Type of notification (60_day, 30_day, 14_day, 7_day)
+
+    Returns:
+        True if email was sent successfully, False otherwise
+    """
+    urgency_map = {
+        "60_day": ("Renewal Notice", "#3498DB"),
+        "30_day": ("Renewal Reminder", "#F39C12"),
+        "14_day": ("Urgent: Renewal Required", "#E67E22"),
+        "7_day": ("URGENT: Expiring Soon", "#C0392B"),
+    }
+
+    subject_prefix, urgency_color = urgency_map.get(notification_type, ("Renewal Notice", "#3498DB"))
+    subject = f"{subject_prefix}: {subscription.name} - Expires in {days_until_expiry} days"
+
+    vendor_info = ""
+    if subscription.vendor:
+        vendor_info = f"""
+        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">Vendor Contact</h3>
+            <p style="margin: 5px 0;"><strong>Vendor:</strong> {subscription.vendor.name}</p>
+            {f'<p style="margin: 5px 0;"><strong>Account Rep:</strong> {subscription.vendor.account_rep_name}</p>' if subscription.vendor.account_rep_name else ''}
+            {f'<p style="margin: 5px 0;"><strong>Email:</strong> {subscription.vendor.account_rep_email}</p>' if subscription.vendor.account_rep_email else ''}
+            {f'<p style="margin: 5px 0;"><strong>Phone:</strong> {subscription.vendor.account_rep_phone}</p>' if subscription.vendor.account_rep_phone else ''}
+        </div>
+        """
+
+    cost_info = ""
+    if subscription.annual_cost:
+        cost_info = f'<p style="margin: 5px 0;"><strong>Annual Cost:</strong> ${subscription.annual_cost:,.2f}</p>'
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="background-color: {urgency_color}; color: white; padding: 20px; border-radius: 8px 8px 0 0;">
+            <h2 style="margin: 0; color: white;">{subject_prefix}</h2>
+        </div>
+
+        <div style="padding: 20px; border: 2px solid {urgency_color}; border-top: none; border-radius: 0 0 8px 8px;">
+            <p>This is a reminder that the following database subscription is expiring soon:</p>
+
+            <div style="background-color: #FFF3CD; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid {urgency_color};">
+                <h3 style="color: {COLORS['heading']}; margin-top: 0;">Subscription Details</h3>
+                <p style="margin: 5px 0;"><strong>Database:</strong> {subscription.name}</p>
+                <p style="margin: 5px 0;"><strong>Expiration Date:</strong> {subscription.subscription_end.strftime('%B %d, %Y')}</p>
+                <p style="margin: 5px 0; color: {urgency_color}; font-size: 18px;">
+                    <strong>Days Remaining: {days_until_expiry}</strong>
+                </p>
+                {cost_info}
+                {f'<p style="margin: 5px 0;"><strong>Contract #:</strong> {subscription.contract_number}</p>' if subscription.contract_number else ''}
+            </div>
+
+            {vendor_info}
+
+            <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="color: {COLORS['heading']}; margin-top: 0;">Action Required</h3>
+                <p style="margin: 0; color: {COLORS['body']};">
+                    Please review this subscription and take appropriate action:
+                </p>
+                <ul style="color: {COLORS['body']};">
+                    <li>Contact the vendor to negotiate renewal terms</li>
+                    <li>Review usage statistics to justify renewal</li>
+                    <li>Prepare budget approval if needed</li>
+                    <li>Update subscription details in the system</li>
+                </ul>
+            </div>
+
+            {f'<p style="color: {COLORS["body"]};">Renewal notes: {subscription.renewal_notes}</p>' if subscription.renewal_notes else ''}
+
+            <p style="text-align: center; margin: 30px 0;">
+                <a href="{settings.frontend_url}/admin/databases/{subscription.id}"
+                   style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                          text-decoration: none; border-radius: 5px; display: inline-block;">
+                    View Subscription Details
+                </a>
+            </p>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            This is an automated reminder from {settings.app_name}. If you have already renewed
+            this subscription, please update the expiration date in the system.
+        </p>
+    </div>
+    """
+
+    try:
+        return await send_email(recipient_email, subject, html_content)
+    except Exception as e:
+        logger.error(
+            f"Failed to send database renewal notification email",
+            extra={
+                "subscription_id": subscription.id,
+                "recipient_email": recipient_email,
+                "error": str(e),
+            },
+            exc_info=True,
+        )
+        return False
+
+
