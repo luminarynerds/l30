@@ -34,6 +34,12 @@ from . import (
     staff_fines,
     panic_alert,
     system_status,
+    learning,
+    learning_paths,
+    learning_lessons,
+    learning_certificates,
+    learning_gamification,
+    learning_quizzes,
 )
 
 # Explicit canonical router references (kept for discoverability and to avoid
@@ -82,6 +88,16 @@ def register_core_content_routers(app: FastAPI) -> None:
     app.include_router(panic_alert.router, prefix="/api/v1")
 
 
+def register_learning_routers(app: FastAPI) -> None:
+    """Register learning and educational content routers."""
+    app.include_router(learning.router, prefix="/api/v1")
+    app.include_router(learning_paths.router, prefix="/api/v1")
+    app.include_router(learning_lessons.router, prefix="/api/v1")
+    app.include_router(learning_certificates.router, prefix="/api/v1")
+    app.include_router(learning_gamification.router, prefix="/api/v1")
+    app.include_router(learning_quizzes.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -103,3 +119,4 @@ def register_all_routers(app: FastAPI) -> None:
     register_circulation_routers(app)
     register_admin_routers(app)
     register_core_content_routers(app)
+    register_learning_routers(app)
