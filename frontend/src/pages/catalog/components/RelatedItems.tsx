@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
+import { Check } from 'lucide-react'
 import type { CatalogItem } from '@/api/api'
+import { getItemIcon, formatItemType } from './ItemOverview'
 
 interface RelatedItemsProps {
   items: CatalogItem[]
@@ -15,18 +17,48 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
       <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
         Similar available now
       </h2>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((candidate: CatalogItem) => (
           <Link
             key={candidate.id}
             to={`/catalog/${candidate.id}`}
-            className="p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
+            className="flex gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:shadow-md transition-all"
           >
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2">{candidate.title}</p>
-            {candidate.author && (
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{candidate.author}</p>
-            )}
-            <p className="text-xs text-green-700 dark:text-green-300 mt-2">Available now</p>
+            {/* Cover image or icon */}
+            <div className="flex-shrink-0 w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center overflow-hidden">
+              {candidate.cover_url ? (
+                <img
+                  src={candidate.cover_url}
+                  alt={`${candidate.title} cover`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-lsc-orange scale-[0.5]">
+                  {getItemIcon(candidate.item_type)}
+                </span>
+              )}
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start gap-2 mb-1">
+                <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded-full font-medium flex-shrink-0">
+                  {formatItemType(candidate.item_type)}
+                </span>
+              </div>
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2 mb-1">
+                {candidate.title}
+              </p>
+              {candidate.author && (
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate mb-2">
+                  {candidate.author}
+                </p>
+              )}
+              <p className="text-xs font-medium text-green-700 dark:text-green-300 flex items-center gap-1">
+                <Check className="w-3 h-3" aria-hidden="true" />
+                Available now
+              </p>
+            </div>
           </Link>
         ))}
       </div>
