@@ -416,10 +416,23 @@ async def _send_text_notification(
         return False
 
     try:
-        # TODO: Integrate with SMS provider (Twilio, etc)
-        # For now, just log it
-        logger.info(f"Sending SMS to {patron.phone}: {message}")
+        from ..core.sms import send_sms
+
+        # Send via Twilio/SMS provider
+        response = await send_sms(
+            to_phone=patron.phone,
+            message=message,
+        )
+
+        logger.info(
+            f"Walk-in SMS sent to patron {patron.id}",
+            extra={
+                "patron_id": patron.id,
+                "phone": patron.phone[-4:],  # Log last 4 digits only
+                "twilio_sid": response.get("sid"),
+            }
+        )
         return True
     except Exception as e:
-        logger.error(f"Failed to send SMS to {patron.phone}: {str(e)}")
+        logger.error(f"Failed to send SMS to {patron.phone[-4:]}: {str(e)}")
         return False
