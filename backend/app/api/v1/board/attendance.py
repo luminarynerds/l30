@@ -1,0 +1,209 @@
+"""Board meeting attendance management endpoints with check-in/out and absence tracking."""
+
+from datetime import datetime, timezone
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import and_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.database import get_db
+from ....core.shortcuts import get_or_404
+from ....models.board import BoardMeeting, MeetingAttendance, AttendanceStatus
+from ....models.user import User, UserRole
+from ....schemas.board import AttendanceResponse
+from ..auth import get_current_user
+
+router = APIRouter(prefix="/board/meetings", tags=["board-attendance"])
+
+
+def _check_director_or_staff(current_user: User):
+    """Helper to verify DIRECTOR or STAFF/ADMIN access."""
+    valid_roles = [UserRole.DIRECTOR, "DIRECTOR", "STAFF", "ADMIN", "SUPER_ADMIN"]
+    if current_user.role not in valid_roles:
+        raise HTTPException(status_code=403, detail="Director or staff access required")
+
+
+@router.post(
+    "/{meeting_id}/attendance/mark-absent",
+    response_model=AttendanceResponse,
+    status_code=status.HTTP_200_OK
+)
+async def mark_absent_endpoint(
+    meeting_id: int,
+    user_id: int = Query(..., description="User ID to mark absent"),
+    excused: bool = Query(False, description="Whether the absence is excused"),
+    reason: Optional[str] = Query(None, description="Reason for absence"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Mark a user as absent from a meeting.
+    Requires DIRECTOR or STAFF/ADMIN role.
+    """
+    _check_director_or_staff(current_user)
+
+    # Verify meeting exists and is not cancelled
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+    if meeting.is_cancelled:
+        raise HTTPException(status_code=400, detail="Cannot modify attendance for a cancelled meeting")
+
+    # Get or create attendance record
+    query = select(MeetingAttendance).where(
+        and_(
+            MeetingAttendance.meeting_id == meeting_id,
+            MeetingAttendance.user_id == user_id,
+        )
+    )
+    result = await db.execute(query)
+    attendance = result.scalar_one_or_none()
+
+    if not attendance:
+        # Create new attendance record with absent status
+        attendance = MeetingAttendance(
+            meeting_id=meeting_id,
+            user_id=user_id,
+            created_by_id=current_user.id,
+        )
+        db.add(attendance)
+
+    # Use transaction for state change
+    try:
+        attendance.attendance_status = AttendanceStatus.EXCUSED.value if excused else AttendanceStatus.ABSENT.value
+        attendance.absence_reason = reason
+        if excused:
+            attendance.excused_by_id = current_user.id
+        attendance.updated_at = datetime.now(timezone.utc)
+
+        await db.commit()
+        await db.refresh(attendance)
+        return attendance
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to mark absent: {str(e)}")
+
+
+@router.post(
+    "/{meeting_id}/attendance/checkin",
+    response_model=AttendanceResponse,
+    status_code=status.HTTP_200_OK
+)
+async def checkin_endpoint(
+    meeting_id: int,
+    user_id: int = Query(..., description="User ID to check in"),
+    status_value: str = Query("present", pattern="^(present|tardy)$"),
+    attended_remotely: bool = Query(False),
+    remote_connection_method: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check in a user to a meeting.
+    Requires DIRECTOR or STAFF/ADMIN role.
+    Attendance tracking with timestamps.
+    """
+    _check_director_or_staff(current_user)
+
+    # Verify meeting exists and is not cancelled
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+    if meeting.is_cancelled:
+        raise HTTPException(status_code=400, detail="Cannot check in for a cancelled meeting")
+
+    # Get or create attendance record
+    query = select(MeetingAttendance).where(
+        and_(
+            MeetingAttendance.meeting_id == meeting_id,
+            MeetingAttendance.user_id == user_id,
+        )
+    )
+    result = await db.execute(query)
+    attendance = result.scalar_one_or_none()
+
+    if not attendance:
+        # Create new attendance record
+        attendance = MeetingAttendance(
+            meeting_id=meeting_id,
+            user_id=user_id,
+            created_by_id=current_user.id,
+        )
+        db.add(attendance)
+
+    # Verify not already checked in
+    if attendance.checked_in_at:
+        raise HTTPException(status_code=400, detail="User already checked in")
+
+    # Use transaction for state change
+    try:
+        attendance.attendance_status = status_value
+        attendance.checked_in_at = datetime.now(timezone.utc)
+        attendance.attended_remotely = attended_remotely
+        if remote_connection_method:
+            attendance.remote_connection_method = remote_connection_method
+        attendance.updated_at = datetime.now(timezone.utc)
+
+        await db.commit()
+        await db.refresh(attendance)
+        return attendance
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to check in: {str(e)}")
+
+
+@router.post(
+    "/{meeting_id}/attendance/checkout",
+    response_model=AttendanceResponse,
+    status_code=status.HTTP_200_OK
+)
+async def checkout_endpoint(
+    meeting_id: int,
+    user_id: int = Query(..., description="User ID to check out"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check out a user from a meeting.
+    Requires DIRECTOR or STAFF/ADMIN role.
+    Attendance tracking with timestamps.
+    """
+    _check_director_or_staff(current_user)
+
+    # Verify meeting exists and is not cancelled
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+    if meeting.is_cancelled:
+        raise HTTPException(status_code=400, detail="Cannot check out from a cancelled meeting")
+
+    # Get attendance record
+    query = select(MeetingAttendance).where(
+        and_(
+            MeetingAttendance.meeting_id == meeting_id,
+            MeetingAttendance.user_id == user_id,
+        )
+    )
+    result = await db.execute(query)
+    attendance = result.scalar_one_or_none()
+
+    if not attendance:
+        raise HTTPException(status_code=404, detail="Attendance record not found")
+
+    # Verify already checked in
+    if not attendance.checked_in_at:
+        raise HTTPException(status_code=400, detail="User has not checked in yet")
+
+    # Verify not already checked out
+    if attendance.checked_out_at:
+        raise HTTPException(status_code=400, detail="User already checked out")
+
+    # Use transaction for state change
+    try:
+        attendance.checked_out_at = datetime.now(timezone.utc)
+        # If was present, mark as left early
+        if attendance.attendance_status == AttendanceStatus.PRESENT.value:
+            attendance.attendance_status = AttendanceStatus.LEFT_EARLY.value
+        attendance.updated_at = datetime.now(timezone.utc)
+
+        await db.commit()
+        await db.refresh(attendance)
+        return attendance
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to check out: {str(e)}")
