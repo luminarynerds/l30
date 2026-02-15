@@ -549,7 +549,7 @@ export default function Footer() {
                     className={`inline-flex items-center gap-2.5 hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
                   >
                     <Handshake aria-hidden className="w-5 h-5" />
-                    {t('footer.careers')}
+                    Careers
                   </Link>
                 </li>
               </ul>
