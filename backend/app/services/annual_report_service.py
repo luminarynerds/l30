@@ -35,10 +35,10 @@ from ..models.inventory import ItemCopy
 from ..models.user import User, PatronStatus
 from ..models.event import Event
 from ..models.event_registration import EventRegistration
-# from ..models.program import Program, ProgramRegistration  # TODO: These models don't exist yet
+from ..models.program import Program, ProgramRegistration, ProgramAudience
 from ..models.fine import Fine
 from ..models.acquisition import Fund
-# from ..models.end_of_day import EndOfDayReport  # TODO: This model doesn't exist, use EODSession instead
+from ..models.end_of_day import EODSession
 from ..models.organization_features import OrganizationFeatures
 from ..models.usage_statistics import (
     CirculationStatistics,
@@ -358,42 +358,80 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_program_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Aggregate program statistics."""
+        """Aggregate program statistics from Program and ProgramRegistration models."""
         try:
-            # Get all events in period
-            events_query = select(Event).where(
+            # Get all programs in fiscal period
+            programs_query = select(Program).where(
                 and_(
-                    Event.event_date >= start_date,
-                    Event.event_date <= end_date,
+                    Program.program_date >= start_date,
+                    Program.program_date <= end_date,
                 )
             )
-            result = await self.db.execute(events_query)
-            events = result.scalars().all()
+            result = await self.db.execute(programs_query)
+            programs = result.scalars().all()
 
-            # Count total programs and attendance
-            total_programs = len(events)
-            total_attendance = sum(getattr(e, "attendance_count", 0) for e in events)
-            avg_attendance = (
-                Decimal(str(total_attendance / total_programs)) if total_programs > 0 else Decimal("0")
-            )
+            # Count total programs
+            total_programs = len(programs)
 
-            # Get event registrations for attendance
-            registrations_query = select(func.count(EventRegistration.id)).where(
+            # Get all registrations (attendance) in the period
+            registrations_query = select(ProgramRegistration).where(
                 and_(
-                    EventRegistration.created_at >= datetime.combine(start_date, datetime.min.time()),
-                    EventRegistration.created_at <= datetime.combine(end_date, datetime.max.time()),
+                    ProgramRegistration.created_at >= datetime.combine(start_date, datetime.min.time()),
+                    ProgramRegistration.created_at <= datetime.combine(end_date, datetime.max.time()),
+                    ProgramRegistration.attended == True,
                 )
             )
             result = await self.db.execute(registrations_query)
-            total_attendance = result.scalar() or 0
+            registrations = result.scalars().all()
+
+            # Count attended registrations
+            total_program_attendance = len(registrations)
+
+            # Calculate average attendance
+            avg_attendance = (
+                Decimal(str(total_program_attendance / total_programs))
+                if total_programs > 0
+                else Decimal("0")
+            )
+
+            # Count programs by audience
+            childrens_programs = len([p for p in programs if p.audience == ProgramAudience.CHILDREN])
+            young_adult_programs = len([p for p in programs if p.audience == ProgramAudience.TEEN])
+            adult_programs = len([p for p in programs if p.audience == ProgramAudience.ADULT])
+            senior_programs = len([p for p in programs if p.audience == ProgramAudience.SENIOR])
+
+            # Calculate attendance by audience
+            childrens_attendance = len([r for r in registrations
+                                        if r.program.audience == ProgramAudience.CHILDREN])
+            teen_attendance = len([r for r in registrations
+                                   if r.program.audience == ProgramAudience.TEEN])
+            adult_attendance = len([r for r in registrations
+                                    if r.program.audience == ProgramAudience.ADULT])
+            senior_attendance = len([r for r in registrations
+                                     if r.program.audience == ProgramAudience.SENIOR])
 
             return {
                 "total_programs_offered": total_programs,
-                "total_program_attendance": total_attendance,
+                "total_program_attendance": total_program_attendance,
                 "avg_attendance_per_program": avg_attendance,
-                "childrens_programs_count": len([e for e in events if e.audience_type == "children"]),
-                "young_adult_programs_count": len([e for e in events if e.audience_type == "teen"]),
-                "adult_programs_count": len([e for e in events if e.audience_type == "adult"]),
+                "childrens_programs_count": childrens_programs,
+                "childrens_program_attendance": childrens_attendance,
+                "young_adult_programs_count": young_adult_programs,
+                "young_adult_program_attendance": teen_attendance,
+                "adult_programs_count": adult_programs,
+                "adult_program_attendance": adult_attendance,
+                "programs_by_audience": {
+                    "children": childrens_programs,
+                    "teen": young_adult_programs,
+                    "adult": adult_programs,
+                    "senior": senior_programs,
+                },
+                "program_attendance_by_audience": {
+                    "children": childrens_attendance,
+                    "teen": teen_attendance,
+                    "adult": adult_attendance,
+                    "senior": senior_attendance,
+                },
             }
         except Exception as e:
             logger.error(f"Error getting program data: {str(e)}")
