@@ -41,6 +41,7 @@ from . import (
     learning_gamification,
     learning_quizzes,
     reading_programs,
+    reading_lists_public,
 )
 
 # Explicit canonical router references (kept for discoverability and to avoid
@@ -98,6 +99,7 @@ def register_learning_routers(app: FastAPI) -> None:
     app.include_router(learning_gamification.router, prefix="/api/v1")
     app.include_router(learning_quizzes.router, prefix="/api/v1")
     app.include_router(reading_programs.router, prefix="/api/v1")
+    app.include_router(reading_lists_public.router, prefix="/api/v1")
 
 
 def register_all_routers(app: FastAPI) -> None:
