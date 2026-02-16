@@ -14,7 +14,7 @@ import {
   joinAudiobookWaitlist,
 } from '@/api/indie-audiobook-api'
 import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { IndieAuthorProfileCard } from '@/components/indie/IndieAuthorProfileCard'
 import { IndieRecommendationsSection } from '@/components/indie/IndieRecommendationsSection'
 import { formatDurationFriendly, formatDuration } from '@/api/indie-audiobook-api'
