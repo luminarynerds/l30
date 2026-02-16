@@ -744,6 +744,48 @@ async def list_my_courses(
     return enrolled_courses
 
 
+@router.get("/progress/{course_id}")
+async def get_course_progress(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get user's progress in a course."""
+    from ...services.learning_service import LearningService
+
+    # Check enrollment
+    enrollment = await db.execute(
+        select(Enrollment).where(
+            Enrollment.user_id == current_user.id,
+            Enrollment.course_id == course_id
+        )
+    )
+    if not enrollment.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not enrolled in this course"
+        )
+
+    # Get course with details
+    course = await LearningService.get_course_with_details(db, course_id)
+    if not course:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    # Calculate progress
+    progress = await LearningService.calculate_course_progress(db, current_user.id, course_id)
+
+    # Get next lesson
+    next_lesson = await LearningService.get_next_lesson(db, current_user.id, course_id)
+
+    return {
+        "course_id": course_id,
+        "course_title": course.title,
+        **progress,
+        "next_lesson_id": next_lesson.id if next_lesson else None,
+        "next_lesson_title": next_lesson.title if next_lesson else None
+    }
+
+
 # ============ EXTERNAL RESOURCES ============
 
 

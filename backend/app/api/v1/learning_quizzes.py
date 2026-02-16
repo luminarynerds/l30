@@ -22,6 +22,7 @@ from ...models.learning import (
 )
 from ...models.user import User, UserRole
 from ...schemas.learning import QuizResult, QuizSubmission
+from ...services.quiz_service import QuizService
 from .auth import get_current_user
 
 router = APIRouter(prefix="/learning", tags=["learning-quizzes"])
