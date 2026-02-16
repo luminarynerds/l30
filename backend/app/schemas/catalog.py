@@ -6,6 +6,7 @@
 #   - frontend/src/pages/CatalogPage.tsx             (search query maxLength)
 # ──────────────────────────────────────────────────────────────────────────────
 from datetime import datetime
+from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -145,6 +146,31 @@ class CatalogSearchParams(BaseModel):
 
 
 # ============================================================================
+# Search Facet Schemas
+# ============================================================================
+
+
+class FacetValue(BaseModel):
+    """A single facet value with its count."""
+    value: str = Field(..., description="The facet value")
+    count: int = Field(..., ge=0, description="Number of items matching this value")
+
+
+class FacetGroup(BaseModel):
+    """A group of facet values for a single field."""
+    field: str = Field(..., description="The field name for this facet group")
+    values: list[FacetValue] = Field(default_factory=list, description="Facet values with counts")
+
+
+class SearchFacets(BaseModel):
+    """Facet counts for search result filtering dimensions."""
+    item_type: list[FacetValue] = Field(default_factory=list, description="Counts by item type")
+    status: list[FacetValue] = Field(default_factory=list, description="Counts by status")
+    publication_year: list[FacetValue] = Field(default_factory=list, description="Counts by publication year")
+    location: list[FacetValue] = Field(default_factory=list, description="Counts by location")
+
+
+# ============================================================================
 # Paginated Response Schemas for Catalog Endpoints
 # ============================================================================
 
@@ -160,6 +186,7 @@ class CatalogPaginatedResponse(BaseModel):
     page: int = Field(..., ge=1, description="Current page number")
     per_page: int = Field(..., ge=1, description="Items per page")
     pages: int = Field(..., ge=0, description="Total number of pages")
+    facets: Optional[SearchFacets] = Field(None, description="Facet counts for search result filtering")
 
     model_config = {
         "json_schema_extra": {
@@ -378,3 +405,31 @@ class BulkUpdateResponse(BaseModel):
     success_count: int = Field(..., ge=0, description="Number of items updated successfully")
     failure_count: int = Field(..., ge=0, description="Number of items that failed to update")
     errors: list[dict] = Field(default_factory=list, description="Details of failures")
+
+
+# ============================================================================
+# Search Suggestion Response Schemas
+# ============================================================================
+
+
+class SuggestionItem(BaseModel):
+    """A single autocomplete suggestion."""
+    text: str = Field(..., description="Suggestion text (title or author name)")
+    type: str = Field(..., description="Suggestion type: 'title' or 'author'")
+    item_id: Optional[int] = Field(None, description="Catalog item ID (only for title suggestions)")
+
+
+class SuggestResponse(BaseModel):
+    """Response for search autocomplete/suggest endpoint."""
+    suggestions: list[SuggestionItem] = Field(default_factory=list, description="List of suggestions")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "suggestions": [
+                    {"text": "The Great Gatsby", "type": "title", "item_id": 123},
+                    {"text": "Gabriel Garcia Marquez", "type": "author", "item_id": None},
+                ]
+            }
+        }
+    }

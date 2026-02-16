@@ -92,12 +92,39 @@ export interface CatalogItem {
   kit_contents: string | null
 }
 
+// ==================== Suggestion Types ====================
+
+export interface SuggestionItem {
+  text: string
+  type: 'title' | 'author'
+  item_id?: number
+}
+
+export interface SuggestResponse {
+  suggestions: SuggestionItem[]
+}
+
+// ==================== Facet Types ====================
+
+export interface FacetValue {
+  value: string
+  count: number
+}
+
+export interface SearchFacets {
+  item_type: FacetValue[]
+  status: FacetValue[]
+  publication_year: FacetValue[]
+  location: FacetValue[]
+}
+
 export interface CatalogSearchResult {
   items: CatalogItem[]
   total: number
   page: number
   per_page: number
   pages: number
+  facets?: SearchFacets
 }
 
 export type CatalogSortBy = 'relevance' | 'title' | 'author' | 'year' | 'rating'
@@ -116,6 +143,7 @@ export interface CatalogSearchParams {
   per_page?: number
   sort_by?: CatalogSortBy
   sort_direction?: CatalogSortDirection
+  include_facets?: boolean
 }
 
 // ==================== Catalog Functions ====================
@@ -137,12 +165,28 @@ export async function searchCatalog(
   if (params.per_page) urlParams.set('per_page', params.per_page.toString())
   if (params.sort_by) urlParams.set('sort_by', params.sort_by)
   if (params.sort_direction) urlParams.set('sort_direction', params.sort_direction)
+  if (params.include_facets) urlParams.set('include_facets', 'true')
 
   try {
     const queryString = urlParams.toString()
     return await fetchApi<CatalogSearchResult>(`/catalog${queryString ? '?' + queryString : ''}`)
   } catch {
     throw new Error('Failed to search catalog')
+  }
+}
+
+/**
+ * Fetch autocomplete suggestions for the search input.
+ * Returns title and author suggestions matching the query.
+ */
+export async function fetchSuggestions(query: string): Promise<SuggestResponse> {
+  try {
+    const params = new URLSearchParams()
+    params.set('q', query)
+    return await fetchApi<SuggestResponse>(`/catalog/suggest?${params.toString()}`)
+  } catch {
+    // Return empty suggestions on error to avoid disrupting the search experience
+    return { suggestions: [] }
   }
 }
 

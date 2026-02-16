@@ -31,6 +31,7 @@ import {
   Type,
 } from 'lucide-react'
 import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection, searchCatalog } from '@/api/api'
+import type { SearchFacets, FacetValue } from '@/api/domains/catalog/catalog-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
@@ -399,6 +400,132 @@ function FilterChip({ label, onRemove }: FilterChipProps): React.ReactElement {
   )
 }
 
+// ==================== Facet Badges ====================
+
+/** Human-friendly labels for facet group headings */
+const FACET_GROUP_LABELS: Record<string, string> = {
+  item_type: 'Item Type',
+  status: 'Status',
+  location: 'Location',
+}
+
+/** Friendly display value for facet values */
+function formatFacetValue(group: string, value: string): string {
+  if (group === 'item_type') {
+    return FORMAT_LABELS[value] || value
+  }
+  if (group === 'status') {
+    const STATUS_LABELS: Record<string, string> = {
+      available: 'Available',
+      checked_out: 'Checked Out',
+      on_hold: 'On Hold',
+      in_transit: 'In Transit',
+      on_order: 'On Order',
+      in_processing: 'In Processing',
+      missing: 'Missing',
+      lost: 'Lost',
+      damaged: 'Damaged',
+      withdrawn: 'Withdrawn',
+      reference: 'Reference',
+      restricted: 'Restricted',
+    }
+    return STATUS_LABELS[value] || value.replace(/_/g, ' ')
+  }
+  return value
+}
+
+interface FacetBadgesProps {
+  facets: SearchFacets
+  activeFilters: {
+    item_type: string | null
+    status: string | null
+    location: string
+  }
+  onFilterSelect: (group: string, value: string) => void
+}
+
+function FacetBadges({ facets, activeFilters, onFilterSelect }: FacetBadgesProps): React.ReactElement | null {
+  // Only show facet groups that have values (skip publication_year per requirements)
+  const facetGroups: { key: keyof SearchFacets; values: FacetValue[] }[] = []
+
+  if (facets.item_type?.length > 0) {
+    facetGroups.push({ key: 'item_type', values: facets.item_type })
+  }
+  if (facets.status?.length > 0) {
+    facetGroups.push({ key: 'status', values: facets.status })
+  }
+  if (facets.location?.length > 0) {
+    facetGroups.push({ key: 'location', values: facets.location })
+  }
+
+  if (facetGroups.length === 0) return null
+
+  return (
+    <div
+      className="space-y-3 bg-lsc-cream/40 dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border/50 dark:border-earth-700/50"
+      role="region"
+      aria-label="Filter by facets"
+    >
+      {facetGroups.map(({ key, values }) => {
+        const activeValue =
+          key === 'item_type'
+            ? activeFilters.item_type
+            : key === 'status'
+            ? activeFilters.status
+            : key === 'location'
+            ? activeFilters.location
+            : null
+
+        return (
+          <div key={key}>
+            <h3 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide mb-2">
+              {FACET_GROUP_LABELS[key] || key}
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {values.map((facet) => {
+                const isActive = activeValue === facet.value
+                const label = formatFacetValue(key, facet.value)
+
+                return (
+                  <button
+                    key={facet.value}
+                    onClick={() => onFilterSelect(key, isActive ? '' : facet.value)}
+                    className={clsx(
+                      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors',
+                      isActive
+                        ? 'bg-lsc-orange text-white shadow-sm'
+                        : 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50 hover:bg-lsc-orange/5'
+                    )}
+                    aria-pressed={isActive}
+                    aria-label={`${isActive ? 'Remove' : 'Filter by'} ${FACET_GROUP_LABELS[key] || key}: ${label} (${facet.count})`}
+                  >
+                    {key === 'item_type' && FORMAT_ICONS[facet.value] && (
+                      <span className="flex-shrink-0" aria-hidden="true">
+                        {FORMAT_ICONS[facet.value]}
+                      </span>
+                    )}
+                    <span>{label}</span>
+                    <span
+                      className={clsx(
+                        'text-xs px-1.5 py-0.5 rounded-full min-w-[1.25rem] text-center',
+                        isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
+                      )}
+                    >
+                      {facet.count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 export default function CatalogPage(): React.ReactElement {
   const { t } = useTranslation()
   const {
@@ -615,6 +742,7 @@ export default function CatalogPage(): React.ReactElement {
       per_page: preferPagination ? 20 : undefined,
       sort_by: sortBy,
       sort_direction: sortDirection,
+      include_facets: true,
     }),
     enabled: true,
   })
@@ -705,6 +833,22 @@ export default function CatalogPage(): React.ReactElement {
       announceToScreenReader(`Sorted by ${option.label}`)
     }
   }
+
+  const handleFacetSelect = useCallback((group: string, value: string) => {
+    if (group === 'item_type') {
+      setFilters(prev => ({ ...prev, item_type: value || null }))
+    } else if (group === 'status') {
+      setFilters(prev => ({ ...prev, status: value || null }))
+    } else if (group === 'location') {
+      setFilters(prev => ({ ...prev, location: value }))
+    }
+    setCurrentPage(1)
+    announceToScreenReader(
+      value
+        ? `Filtered by ${FACET_GROUP_LABELS[group] || group}: ${value}`
+        : `${FACET_GROUP_LABELS[group] || group} filter removed`
+    )
+  }, [announceToScreenReader])
 
   // Get the current sort value for the select
   const currentSortValue = SORT_OPTIONS.find(
@@ -1158,6 +1302,19 @@ export default function CatalogPage(): React.ReactElement {
                 </p>
               )}
             </div>
+
+            {/* Facet Filter Badges */}
+            {data.facets && (
+              <FacetBadges
+                facets={data.facets}
+                activeFilters={{
+                  item_type: filters.item_type,
+                  status: filters.status,
+                  location: filters.location,
+                }}
+                onFilterSelect={handleFacetSelect}
+              />
+            )}
 
             {/* Results grid - virtualized for large lists */}
             {shouldVirtualize ? (
