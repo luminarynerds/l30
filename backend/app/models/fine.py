@@ -33,7 +33,7 @@ class FinePolicyType(str, Enum):
     maximum_cap = "maximum_cap"  # Flat max cap regardless of days
 
 
-class Fine(Base):
+class Fine(Base, TimestampMixin):
     __tablename__ = "fines"
 
     id = Column(Integer, primary_key=True, index=True)

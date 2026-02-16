@@ -376,25 +376,3 @@ class TestProcessExpiredSuspensions:
 
         # Should still be suspended
         assert test_patron.patron_status == PatronStatus.SUSPENDED
-
-
-# Fixture for staff user
-@pytest.fixture
-async def test_staff(test_db):
-    """Create a test staff user."""
-    from app.core.security import hash_password
-    from app.models.user import User, UserRole
-
-    staff = User(
-        email="staff_test@example.com",
-        password_hash=hash_password("StaffPassword123!"),
-        first_name="Staff",
-        last_name="User",
-        role=UserRole.STAFF,
-        is_active=True,
-        email_verified=True,
-    )
-    test_db.add(staff)
-    await test_db.commit()
-    await test_db.refresh(staff)
-    return staff
