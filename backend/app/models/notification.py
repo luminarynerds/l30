@@ -1,6 +1,5 @@
 """
 Patron Notification Models
-from app.models.mixins import TimestampMixin
 
 Manages patron notification preferences, templates, queue, and history.
 Supports email notifications for circulation events.
@@ -62,6 +61,116 @@ class NotificationStatus(str, Enum):
     SENT = "sent"
     FAILED = "failed"
     CANCELLED = "cancelled"
+
+
+class PatronNotificationCategory(str, Enum):
+    """Categories of patron-facing notifications for live notification system"""
+
+    # Hold-related
+    HOLD_AVAILABLE = "hold_available"
+    HOLD_EXPIRING = "hold_expiring"
+    HOLD_CANCELLED = "hold_cancelled"
+
+    # Checkout/Due date
+    CHECKOUT_RECEIPT = "checkout_receipt"
+    DUE_DATE_REMINDER = "due_date_reminder"
+    OVERDUE_NOTICE = "overdue_notice"
+
+    # Fines
+    FINE_ASSESSED = "fine_assessed"
+    FINE_PAID = "fine_paid"
+
+    # Account
+    ACCOUNT_BLOCKED = "account_blocked"
+    ACCOUNT_UNBLOCKED = "account_unblocked"
+
+
+class Notification(Base):
+    """General notification model for internal notification tracking"""
+
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    notification_type = Column(
+        SQLEnum(NotificationType, name="notificationtype", create_type=False),
+        nullable=False,
+        index=True,
+    )
+
+    status = Column(
+        SQLEnum(NotificationStatus, name="notificationstatus", create_type=False),
+        default=NotificationStatus.PENDING,
+        nullable=False,
+        index=True,
+    )
+
+    # Notification content
+    subject = Column(String(500), nullable=True)
+    message = Column(Text, nullable=True)
+
+    # Context data
+    context_data = Column(JSON, nullable=True)
+
+    # Tracking
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    sent_at = Column(DateTime(timezone=True), nullable=True)
+    read_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Relationships
+    user = relationship("User")
+
+
+class PatronNotification(Base):
+    """Live patron-facing notifications for real-time display"""
+
+    __tablename__ = "patron_notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patron_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    category = Column(
+        SQLEnum(PatronNotificationCategory, name="patronnotificationcategory", create_type=False),
+        nullable=False,
+        index=True,
+    )
+
+    # Notification content
+    title = Column(String(255), nullable=False)
+    message = Column(Text, nullable=False)
+
+    # Source tracking for idempotency
+    source_event_type = Column(String(100), nullable=False)  # E.g., "HoldReady", "LoanBecameOverdue"
+    source_event_id = Column(String(255), nullable=False, unique=True, index=True)  # Unique constraint for idempotency
+
+    # Related resource IDs (optional - for linking back to source entities)
+    related_hold_id = Column(String(255), nullable=True)
+    related_loan_id = Column(String(255), nullable=True)
+    related_fine_id = Column(String(255), nullable=True)
+
+    # Action/CTA
+    action_url = Column(String(500), nullable=True)
+    action_label = Column(String(100), nullable=True)
+
+    # Read status
+    is_read = Column(Boolean, default=False, nullable=False, index=True)
+    read_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Dismissed/soft-delete status
+    is_dismissed = Column(Boolean, default=False, nullable=False, index=True)
+    dismissed_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    # Relationships
+    patron = relationship("User", foreign_keys=[patron_id])
 
 
 class NotificationPreferences(Base):
