@@ -42,10 +42,10 @@ import {
   endOfflineMode,
   reportIssue,
   resolveIssue,
-} from '../services/system-status-api'
+} from '@/api/system-status-api'
 import type {
   SystemStatusLevel,
-} from '../services/system-status-api'
+} from '@/api/system-status-api'
 import toast from 'react-hot-toast'
 
 const STATUS_POLL_INTERVAL = 30_000

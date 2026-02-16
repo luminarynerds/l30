@@ -4,7 +4,7 @@
  * Client for the unified compliance audit platform endpoints.
  */
 
-import api from '../api/client';
+import { fetchApi } from '@/lib/api-client';
 
 const BASE = '/api/v1/unified-compliance';
 
@@ -226,8 +226,7 @@ export interface ScanResult {
 // ============================================================================
 
 export async function getDashboard(): Promise<OfficerDashboard> {
-  const res = await api.get(`${BASE}/dashboard`) as { data: OfficerDashboard };
-  return res.data;
+  return fetchApi(`${BASE}/dashboard`);
 }
 
 // Requirements
@@ -240,23 +239,29 @@ export async function getRequirements(params?: {
   page_size?: number;
 }): Promise<PaginatedResponse<ComplianceRequirement>> {
   const url = buildUrl(`${BASE}/requirements`, params);
-  const res = await api.get(url) as { data: PaginatedResponse<ComplianceRequirement> };
-  return res.data;
+  return fetchApi(url);
 }
 
 export async function createRequirement(data: Record<string, unknown>): Promise<{ id: number }> {
-  const res = await api.post<{ data: { id: number } }>(`${BASE}/requirements`, data);
-  return res.data;
+  return fetchApi(`${BASE}/requirements`, {
+    method: 'POST',
+    body: data,
+  });
 }
 
 export async function updateRequirement(id: number, data: Record<string, unknown>): Promise<void> {
-  await api.put(`${BASE}/requirements/${id}`, data);
+  await fetchApi(`${BASE}/requirements/${id}`, {
+    method: 'PUT',
+    body: data,
+  });
 }
 
 export async function verifyRequirement(id: number, notes?: string): Promise<{ next_verification_due: string }> {
   const url = buildUrl(`${BASE}/requirements/${id}/verify`, notes ? { notes } : undefined);
-  const res = await api.post<{ data: { next_verification_due: string } }>(url, null);
-  return res.data;
+  return fetchApi(url, {
+    method: 'POST',
+    body: null,
+  });
 }
 
 // Audit Trail
@@ -273,8 +278,7 @@ export async function getAuditTrail(params?: {
   page_size?: number;
 }): Promise<PaginatedResponse<AuditTrailEntry>> {
   const url = buildUrl(`${BASE}/audit-trail`, params);
-  const res = await api.get(url) as { data: PaginatedResponse<AuditTrailEntry> };
-  return res.data;
+  return fetchApi(url);
 }
 
 export async function verifyAuditIntegrity(params?: {
@@ -282,14 +286,14 @@ export async function verifyAuditIntegrity(params?: {
   end_sequence?: number;
 }): Promise<{ valid: boolean; entries_checked: number; tampered_entries: unknown[] }> {
   const url = buildUrl(`${BASE}/audit-trail/verify-integrity`, params);
-  const res = await api.get(url) as { data: { valid: boolean; entries_checked: number; tampered_entries: unknown[] } };
-  return res.data;
+  return fetchApi(url);
 }
 
 // Scanning
 export async function runComplianceScan(): Promise<ScanResult> {
-  const res = await api.post<{ data: ScanResult }>(`${BASE}/scan`);
-  return res.data;
+  return fetchApi(`${BASE}/scan`, {
+    method: 'POST',
+  });
 }
 
 // Violations
@@ -301,12 +305,14 @@ export async function getViolations(params?: {
   page_size?: number;
 }): Promise<PaginatedResponse<ComplianceViolation>> {
   const url = buildUrl(`${BASE}/violations`, params);
-  const res = await api.get(url) as { data: PaginatedResponse<ComplianceViolation> };
-  return res.data;
+  return fetchApi(url);
 }
 
 export async function updateViolation(id: number, data: Record<string, unknown>): Promise<void> {
-  await api.put(`${BASE}/violations/${id}`, data);
+  await fetchApi(`${BASE}/violations/${id}`, {
+    method: 'PUT',
+    body: data,
+  });
 }
 
 // Retention Rules
@@ -315,18 +321,20 @@ export async function getRetentionRules(params?: {
   data_category?: string;
 }): Promise<{ items: RetentionRule[]; total: number }> {
   const url = buildUrl(`${BASE}/retention-rules`, params);
-  const res = await api.get(url) as { data: { items: RetentionRule[]; total: number } };
-  return res.data;
+  return fetchApi(url);
 }
 
 export async function createRetentionRule(data: Record<string, unknown>): Promise<{ id: number }> {
-  const res = await api.post<{ data: { id: number } }>(`${BASE}/retention-rules`, data);
-  return res.data;
+  return fetchApi(`${BASE}/retention-rules`, {
+    method: 'POST',
+    body: data,
+  });
 }
 
 export async function enforceRetentionPolicies(): Promise<{ rules_executed: number; actions: unknown[] }> {
-  const res = await api.post<{ data: { rules_executed: number; actions: unknown[] } }>(`${BASE}/retention-rules/enforce`);
-  return res.data;
+  return fetchApi(`${BASE}/retention-rules/enforce`, {
+    method: 'POST',
+  });
 }
 
 // Staff Access
@@ -342,8 +350,7 @@ export async function getStaffAccessLogs(params?: {
   page_size?: number;
 }): Promise<PaginatedResponse<StaffAccessLogEntry>> {
   const url = buildUrl(`${BASE}/staff-access`, params);
-  const res = await api.get(url) as { data: PaginatedResponse<StaffAccessLogEntry> };
-  return res.data;
+  return fetchApi(url);
 }
 
 export async function getStaffAccessSummary(params?: {
@@ -352,8 +359,7 @@ export async function getStaffAccessSummary(params?: {
   end_date?: string;
 }): Promise<Record<string, unknown>> {
   const url = buildUrl(`${BASE}/staff-access/summary`, params);
-  const res = await api.get(url) as { data: Record<string, unknown> };
-  return res.data;
+  return fetchApi(url);
 }
 
 // Incidents
@@ -365,17 +371,21 @@ export async function getIncidents(params?: {
   page_size?: number;
 }): Promise<PaginatedResponse<ComplianceIncidentSummary>> {
   const url = buildUrl(`${BASE}/incidents`, params);
-  const res = await api.get(url) as { data: PaginatedResponse<ComplianceIncidentSummary> };
-  return res.data;
+  return fetchApi(url);
 }
 
 export async function createIncident(data: Record<string, unknown>): Promise<{ id: number; incident_number: string }> {
-  const res = await api.post<{ data: { id: number; incident_number: string } }>(`${BASE}/incidents`, data);
-  return res.data;
+  return fetchApi(`${BASE}/incidents`, {
+    method: 'POST',
+    body: data,
+  });
 }
 
 export async function updateIncidentStatus(id: number, status: string, notes?: string): Promise<void> {
-  await api.put(`${BASE}/incidents/${id}/status`, { status, notes });
+  await fetchApi(`${BASE}/incidents/${id}/status`, {
+    method: 'PUT',
+    body: { status, notes },
+  });
 }
 
 // Reports
@@ -386,8 +396,7 @@ export async function getReports(params?: {
   page_size?: number;
 }): Promise<PaginatedResponse<ComplianceReportSummary>> {
   const url = buildUrl(`${BASE}/reports`, params);
-  const res = await api.get(url) as { data: PaginatedResponse<ComplianceReportSummary> };
-  return res.data;
+  return fetchApi(url);
 }
 
 export async function generateReport(data: {
@@ -395,11 +404,12 @@ export async function generateReport(data: {
   period_start: string;
   period_end: string;
 }): Promise<{ id: number; title: string; compliance_score: number }> {
-  const res = await api.post<{ data: { id: number; title: string; compliance_score: number } }>(`${BASE}/reports/generate`, data);
-  return res.data;
+  return fetchApi(`${BASE}/reports/generate`, {
+    method: 'POST',
+    body: data,
+  });
 }
 
 export async function getReportDetail(id: number): Promise<Record<string, unknown>> {
-  const res = await api.get(`${BASE}/reports/${id}`) as { data: Record<string, unknown> };
-  return res.data;
+  return fetchApi(`${BASE}/reports/${id}`);
 }

@@ -27,7 +27,7 @@ import {
   getCirculationTrendsWithComparison,
   getInventorySummary,
   fetchAllCirculationReports,
-} from '@/services/reports-api'
+} from '@/api/reports-api'
 
 // Mock the api-client module
 vi.mock('@/lib/api-client', () => ({

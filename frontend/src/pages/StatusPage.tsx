@@ -19,7 +19,7 @@ import {
   Calendar,
   Info
 } from 'lucide-react'
-import api from '../services/api'
+import api from '@/api/client'
 
 type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'maintenance'
 

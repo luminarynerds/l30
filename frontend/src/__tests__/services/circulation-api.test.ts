@@ -22,7 +22,7 @@ import {
   placeHold,
   lookupItemByBarcode,
   selfCheckoutItem,
-} from '@/services/circulation-api'
+} from '@/api/circulation-api'
 
 // Mock the api-client module
 vi.mock('@/lib/api-client', () => ({

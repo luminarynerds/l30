@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Loader2, X, AlertCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { updateRole, deleteRole, type Role } from '../services/staff-api'
+import { updateRole, deleteRole, type Role } from '@/api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
 import { AccessibleModal } from './training/AccessibleModal'
 import ConfirmDialog from './ConfirmDialog'
