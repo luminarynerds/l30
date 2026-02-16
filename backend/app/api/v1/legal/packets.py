@@ -1,0 +1,170 @@
+"""
+API endpoints for legal form packet management.
+
+This module handles form packets (bundles of related forms for common needs)
+including listing, viewing, and CRUD operations.
+"""
+
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.database import get_db
+from ....core.exceptions import ResourceNotFoundError
+from ....core.error_codes import ErrorCode
+from ....models.user import User
+from ....schemas.legal import (
+    LegalFormPacketCreate, LegalFormPacketUpdate, LegalFormPacketResponse,
+    LegalFormPacketSummaryResponse, LegalFormPacketListResponse,
+    LegalFormPacketItemCreate,
+)
+from ....services import legal_service
+from .dependencies import get_current_user, get_current_user_optional
+
+router = APIRouter(tags=["legal-forms"])
+
+
+# ============================================================================
+# Form Packets
+# ============================================================================
+
+@router.get("/packets", response_model=LegalFormPacketListResponse)
+async def list_packets(
+    topic_id: Optional[int] = Query(None),
+    jurisdiction: Optional[str] = Query(None),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    List form packets (bundles of related forms for common needs).
+
+    Packets include checklists, filing sequences, and total cost estimates.
+    Examples: "Uncontested Divorce Packet", "Small Claims Plaintiff Packet"
+    """
+    packets, total = await legal_service.list_packets(
+        db, topic_id=topic_id, jurisdiction=jurisdiction,
+        skip=offset, limit=limit
+    )
+    return {
+        "packets": [_packet_to_summary(p) for p in packets],
+        "total": total,
+        "limit": limit,
+        "offset": offset
+    }
+
+
+@router.get("/packets/{packet_id}", response_model=LegalFormPacketResponse)
+async def get_packet(
+    packet_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get detailed packet information including all forms.
+
+    Includes the complete checklist, filing sequence, instructions,
+    and court information for filing.
+    """
+    packet = await legal_service.get_packet_by_id(db, packet_id)
+    if not packet:
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Form packet not found"
+        )
+    return _packet_to_response(packet)
+
+
+@router.get("/packets/slug/{slug}", response_model=LegalFormPacketResponse)
+async def get_packet_by_slug(
+    slug: str,
+    db: AsyncSession = Depends(get_db)
+):
+    """Get a form packet by its URL slug."""
+    packet = await legal_service.get_packet_by_slug(db, slug)
+    if not packet:
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Form packet not found"
+        )
+    return _packet_to_response(packet)
+
+
+@router.post("/packets", response_model=LegalFormPacketResponse, status_code=status.HTTP_201_CREATED)
+async def create_packet(
+    packet_data: LegalFormPacketCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Create a new form packet. Requires staff access."""
+    forms_data = [f.model_dump() for f in packet_data.forms]
+    packet_dict = packet_data.model_dump(exclude={"forms"})
+    packet = await legal_service.create_packet(
+        db, packet_dict, forms_data, created_by_id=current_user.id
+    )
+    return _packet_to_response(packet)
+
+
+# ============================================================================
+# Helper Functions
+# ============================================================================
+
+def _packet_to_summary(packet) -> dict:
+    """Convert packet model to summary response dict."""
+    return {
+        "id": packet.id,
+        "name": packet.name,
+        "slug": packet.slug,
+        "description": packet.description,
+        "jurisdiction": packet.jurisdiction,
+        "total_filing_fee": packet.total_filing_fee,
+        "form_count": len(packet.forms) if packet.forms else 0,
+        "is_active": packet.is_active,
+        "topic_name": packet.topic.name if packet.topic else None
+    }
+
+
+def _packet_to_response(packet) -> dict:
+    """Convert packet model to full response dict."""
+    return {
+        "id": packet.id,
+        "name": packet.name,
+        "slug": packet.slug,
+        "topic_id": packet.topic_id,
+        "description": packet.description,
+        "use_case": packet.use_case,
+        "who_should_use": packet.who_should_use,
+        "checklist": packet.checklist or [],
+        "filing_sequence": packet.filing_sequence or [],
+        "total_filing_fee": packet.total_filing_fee,
+        "estimated_total_time": packet.estimated_total_time,
+        "timeline_description": packet.timeline_description,
+        "cost_breakdown": packet.cost_breakdown or [],
+        "instructions": packet.instructions,
+        "related_guide_ids": packet.related_guide_ids or [],
+        "jurisdiction": packet.jurisdiction,
+        "court_addresses": packet.court_addresses or [],
+        "is_active": packet.is_active,
+        "download_count": packet.download_count,
+        "view_count": packet.view_count,
+        "created_at": packet.created_at,
+        "updated_at": packet.updated_at,
+        "created_by_id": packet.created_by_id,
+        "forms": [_packet_item_to_response(f) for f in packet.forms],
+        "topic_name": packet.topic.name if packet.topic else None
+    }
+
+
+def _packet_item_to_response(item) -> dict:
+    """Convert packet item model to response dict."""
+    return {
+        "id": item.id,
+        "packet_id": item.packet_id,
+        "form_id": item.form_id,
+        "order": item.order,
+        "instructions": item.instructions,
+        "is_required": item.is_required,
+        "conditional_notes": item.conditional_notes,
+        "form_title": item.form.title if item.form else None,
+        "form_number": item.form.form_number if item.form else None
+    }

@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.email import send_email, get_can_spam_footer, COLORS
-from .base import NotificationType
+from .types import NotificationType
 from .templates import DomainTemplateProvider
 
 settings = get_settings()
@@ -51,7 +51,7 @@ class EmailSenderService:
 
         if db:
             from .batching import BatchNotificationService
-            from ..models.notification import NotificationType as DBNotificationType
+            from ...models.notification import NotificationType as DBNotificationType
             return await BatchNotificationService.queue_notification(
                 user_id=user_id or 0,
                 notification_type=self._map_to_db_type(notification_type),
@@ -401,7 +401,7 @@ class EmailSenderService:
     @staticmethod
     def _map_to_db_type(notification_type: NotificationType):
         """Map UnifiedNotificationType to database NotificationType."""
-        from ..models.notification import NotificationType as DBNotificationType
+        from ...models.notification import NotificationType as DBNotificationType
 
         mapping = {
             NotificationType.CHECKOUT_RECEIPT: DBNotificationType.CHECKOUT_RECEIPT,
