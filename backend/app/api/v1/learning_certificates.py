@@ -22,6 +22,7 @@ from ...core.database import get_db
 from ...models.learning import Certificate, Enrollment, Lesson, LessonProgress, Module
 from ...models.user import User
 from ...schemas.learning import CertificateResponse, CertificateVerify
+from ...services.certificate_service import CertificateService
 from .auth import get_current_user
 
 router = APIRouter(prefix="/learning", tags=["learning-certificates"])
