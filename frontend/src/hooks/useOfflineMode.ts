@@ -10,7 +10,7 @@
  */
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { getOfflineModeStatus, getHealthSummary } from '../services/system-status-api'
+import { getOfflineModeStatus, getHealthSummary } from '@/api/system-status-api'
 
 const OFFLINE_QUEUE_KEY = 'lsc_offline_queue'
 

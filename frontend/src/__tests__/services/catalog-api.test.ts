@@ -8,7 +8,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import * as apiClient from '@/lib/api-client'
-import { searchCatalog, getCatalogItem } from '@/services/catalog-api'
+import { searchCatalog, getCatalogItem } from '@/api/catalog-api'
 
 // Mock the api-client module
 vi.mock('@/lib/api-client', () => ({

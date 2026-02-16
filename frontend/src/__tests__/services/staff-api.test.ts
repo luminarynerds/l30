@@ -44,7 +44,7 @@ import {
   makePartialPayment,
   createPaymentPlan,
   getPaymentPlan,
-} from '@/services/staff-api'
+} from '@/api/staff-api'
 
 // Mock the api-client module
 vi.mock('@/lib/api-client', () => ({

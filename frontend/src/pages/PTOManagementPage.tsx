@@ -4,7 +4,7 @@ import { PTOBalanceCard } from '../components/pto/PTOBalanceCard';
 import { PTORequestForm } from '../components/pto/PTORequestForm';
 import { PTOCalendarView } from '../components/pto/PTOCalendarView';
 import { useAuth } from '../contexts/AuthContext';
-import { getPTOBalance, getPTORequests, createPTORequest } from '../services/pto-api';
+import { getPTOBalance, getPTORequests, createPTORequest } from '@/api/pto-api';
 import toast from 'react-hot-toast';
 
 interface PTOBalance {

@@ -17,7 +17,7 @@ import {
   ISBNLookupResult,
   SeriesInfo,
   MangaCatalogingStats,
-} from "../services/manga-cataloging-api"
+} from "@/api/manga-cataloging-api"
 import {
   Book, Plus, Copy, Search, Loader2, Trash2, X, BarChart3,
   BookOpen, Image, Layers, ArrowRight, ChevronDown, ChevronUp,

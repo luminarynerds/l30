@@ -15,8 +15,8 @@
  */
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { autoSave, recoverAutoSaves, markAutoSaveRecovered } from '../services/system-status-api'
-import type { AutoSaveItem } from '../services/system-status-api'
+import { autoSave, recoverAutoSaves, markAutoSaveRecovered } from '@/api/system-status-api'
+import type { AutoSaveItem } from '@/api/system-status-api'
 
 const AUTO_SAVE_INTERVAL = 15_000 // 15 seconds
 const LOCAL_STORAGE_PREFIX = 'lsc_autosave_'
