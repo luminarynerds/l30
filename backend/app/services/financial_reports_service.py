@@ -67,7 +67,11 @@ class FinancialReportsCache:
         self._cache.clear()
 
     def _prune(self) -> None:
-        """Remove expired entries and enforce max size."""
+        """Remove expired entries and enforce max size.
+
+        Also cleans up locks for entries that are no longer in cache
+        to prevent unbounded _locks dictionary growth.
+        """
         now = datetime.now(timezone.utc)
         expired_keys = [
             key
@@ -78,7 +82,14 @@ class FinancialReportsCache:
             del self._cache[key]
 
         while len(self._cache) > self._max_entries:
-            self._cache.popitem(last=False)
+            removed_key = self._cache.popitem(last=False)[0]
+            # Clean up lock for removed entry
+            self._locks.pop(removed_key, None)
+
+        # Clean up locks for any expired cache entries
+        expired_lock_keys = [k for k in self._locks if k not in self._cache]
+        for key in expired_lock_keys:
+            del self._locks[key]
 
     async def _get_lock(self, key: str) -> asyncio.Lock:
         """Get or create a lock for the given key."""

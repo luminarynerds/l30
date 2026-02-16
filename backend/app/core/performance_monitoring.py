@@ -170,7 +170,14 @@ class EndpointMemoryMetrics:
 
 
 class PerformanceMonitor:
-    """Thread-safe performance monitoring system."""
+    """Thread-safe performance monitoring system.
+
+    Features memory-bounded query storage with aggressive cleanup to prevent
+    unbounded list growth from the _queries and _slow_queries lists.
+    """
+
+    MAX_QUERY_HISTORY = 5000  # Aggressive cap - was waiting for 10K
+    CLEANUP_RETENTION_PERCENTAGE = 0.6  # Keep only 60% when cleanup triggers
 
     def __init__(
         self,
@@ -594,15 +601,28 @@ class PerformanceMonitor:
         return normalized[:200]  # Keep first 200 chars
 
     def _cleanup_old_queries(self) -> None:
-        """Remove queries older than retention period."""
-        if len(self._queries) < 10000:  # Only cleanup if we have many queries
+        """Remove old queries to prevent unbounded list growth.
+
+        Implements aggressive cleanup with two-tier approach:
+        1. Remove queries older than retention period
+        2. If still over MAX_QUERY_HISTORY, keep only most recent 60%
+        """
+        if len(self._queries) < self.MAX_QUERY_HISTORY:
             return
 
         cutoff = utc_now() - timedelta(hours=self.history_retention_hours)
 
-        # Keep only recent queries
+        # First: Remove queries older than retention period
         self._queries = [q for q in self._queries if q.timestamp >= cutoff]
         self._slow_queries = [q for q in self._slow_queries if q.timestamp >= cutoff]
+
+        # Second: If still over limit, keep only most recent queries
+        if len(self._queries) > self.MAX_QUERY_HISTORY:
+            keep_count = int(self.MAX_QUERY_HISTORY * self.CLEANUP_RETENTION_PERCENTAGE)
+            self._queries = self._queries[-keep_count:]
+
+            # Rebuild slow_queries from retained queries
+            self._slow_queries = [q for q in self._queries if q.is_slow]
 
 
 # Global monitor instance

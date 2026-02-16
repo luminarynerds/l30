@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Optional
 
@@ -73,13 +74,42 @@ class EndpointTracker:
 
     Uses asyncio locks instead of threading.Lock for compatibility
     with async FastAPI applications.
+
+    Features memory-bounded statistics tracking with LRU eviction to prevent
+    unbounded memory growth from the _stats dictionary.
     """
+
+    MAX_TRACKED_ENDPOINTS = 1000  # Keep last 1000 endpoints for analysis
 
     def __init__(self) -> None:
         """Initialize the endpoint tracker."""
         self._stats: Dict[str, EndpointStats] = {}
         self._lock = asyncio.Lock()
         self._startup_time = datetime.now(timezone.utc)
+        # LRU tracking: maintain access order for eviction
+        self._access_times: Dict[str, float] = {}
+
+    def _cleanup_stale_endpoints(self) -> None:
+        """Remove least-recently-used endpoint entries when limit exceeded.
+
+        This prevents unbounded memory growth in the _stats dictionary
+        by evicting the oldest entries based on last access time (LRU policy).
+        """
+        if len(self._stats) <= self.MAX_TRACKED_ENDPOINTS:
+            return
+
+        # Remove 50% to avoid frequent cleanups
+        entries_to_remove = len(self._stats) - int(self.MAX_TRACKED_ENDPOINTS * 0.5)
+
+        # Sort by access time (oldest first) and remove least recently used
+        sorted_by_access = sorted(
+            self._access_times.items(),
+            key=lambda x: x[1]
+        )
+
+        for endpoint_key, _ in sorted_by_access[:entries_to_remove]:
+            self._stats.pop(endpoint_key, None)
+            self._access_times.pop(endpoint_key, None)
 
     async def record_endpoint(
         self, method: str, path: str, status_code: int
@@ -97,6 +127,13 @@ class EndpointTracker:
             if key not in self._stats:
                 self._stats[key] = EndpointStats(method, path)
             self._stats[key].record_hit(status_code)
+
+            # Update access time for LRU tracking
+            self._access_times[key] = time.time()
+
+            # Cleanup if exceeded limit
+            if len(self._stats) > self.MAX_TRACKED_ENDPOINTS:
+                self._cleanup_stale_endpoints()
 
     async def get_all_stats(self) -> Dict[str, Dict[str, Any]]:
         """Get all endpoint statistics.

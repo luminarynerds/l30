@@ -17,18 +17,70 @@ logger = logging.getLogger("app")
 
 # HTTP 405 Method Not Allowed error tracking - thread-safe circular buffer
 class HTTP405Tracker:
-    """Track HTTP 405 errors for monitoring and alerting."""
+    """Track HTTP 405 errors for monitoring and alerting.
+
+    Features memory-bounded statistics tracking with LRU eviction to prevent
+    unbounded memory growth from the endpoint_errors and client_errors dictionaries.
+    """
 
     MAX_EVENTS = 10000  # Keep last 10k 405 events for analysis
+    MAX_STATS_ENTRIES = 5000  # Maximum entries in endpoint_errors and client_errors dicts
     ALERT_THRESHOLD = 50  # Alert when 50+ 405s in 1 hour
 
     def __init__(self):
         # Circular buffer of 405 errors: (timestamp, method, path, client_ip, user_agent, user_id)
         self.events: deque = deque(maxlen=self.MAX_EVENTS)
-        # Track errors by endpoint for trend analysis
+        # Track errors by endpoint for trend analysis (now bounded with LRU)
         self.endpoint_errors = defaultdict(int)
-        # Track errors by client IP for pattern detection
+        # Track errors by client IP for pattern detection (now bounded with LRU)
         self.client_errors = defaultdict(int)
+        # LRU tracking: maintain access order for eviction
+        self._endpoint_access_times = {}
+        self._client_access_times = {}
+
+    def _cleanup_endpoint_stats(self) -> None:
+        """Remove least-recently-used endpoint entries when limit exceeded.
+
+        This prevents unbounded memory growth in the endpoint_errors dictionary
+        by evicting the oldest entries based on last access time (LRU policy).
+        """
+        if len(self.endpoint_errors) <= self.MAX_STATS_ENTRIES:
+            return
+
+        # Remove 10% to avoid frequent cleanups
+        entries_to_remove = len(self.endpoint_errors) - int(self.MAX_STATS_ENTRIES * 0.9)
+
+        # Sort by access time (oldest first) and remove least recently used
+        sorted_by_access = sorted(
+            self._endpoint_access_times.items(),
+            key=lambda x: x[1]
+        )
+
+        for endpoint_key, _ in sorted_by_access[:entries_to_remove]:
+            self.endpoint_errors.pop(endpoint_key, None)
+            self._endpoint_access_times.pop(endpoint_key, None)
+
+    def _cleanup_client_stats(self) -> None:
+        """Remove least-recently-used client entries when limit exceeded.
+
+        This prevents unbounded memory growth in the client_errors dictionary
+        by evicting the oldest entries based on last access time (LRU policy).
+        """
+        if len(self.client_errors) <= self.MAX_STATS_ENTRIES:
+            return
+
+        # Remove 10% to avoid frequent cleanups
+        entries_to_remove = len(self.client_errors) - int(self.MAX_STATS_ENTRIES * 0.9)
+
+        # Sort by access time (oldest first) and remove least recently used
+        sorted_by_access = sorted(
+            self._client_access_times.items(),
+            key=lambda x: x[1]
+        )
+
+        for client_ip, _ in sorted_by_access[:entries_to_remove]:
+            self.client_errors.pop(client_ip, None)
+            self._client_access_times.pop(client_ip, None)
 
     def record_405(
         self,
@@ -40,6 +92,7 @@ class HTTP405Tracker:
         query_params: Optional[dict] = None,
     ) -> None:
         """Record a 405 Method Not Allowed error."""
+        import time
         timestamp = datetime.now(timezone.utc)
         endpoint_key = f"{method} {path}"
 
@@ -54,9 +107,23 @@ class HTTP405Tracker:
         }
 
         self.events.append(event)
+
+        # Update endpoint statistics and track access time for LRU
         self.endpoint_errors[endpoint_key] += 1
+        self._endpoint_access_times[endpoint_key] = time.time()
+
+        # Cleanup if exceeded limit
+        if len(self.endpoint_errors) > self.MAX_STATS_ENTRIES:
+            self._cleanup_endpoint_stats()
+
+        # Update client statistics and track access time for LRU
         if client_ip:
             self.client_errors[client_ip] += 1
+            self._client_access_times[client_ip] = time.time()
+
+            # Cleanup if exceeded limit
+            if len(self.client_errors) > self.MAX_STATS_ENTRIES:
+                self._cleanup_client_stats()
 
     def get_errors_last_24h(self) -> list:
         """Get all 405 errors from last 24 hours."""
@@ -69,24 +136,46 @@ class HTTP405Tracker:
         return [e for e in self.events if e["timestamp"] >= cutoff]
 
     def get_top_endpoints(self, limit: int = 10) -> list:
-        """Get top endpoints returning 405 errors."""
+        """Get top endpoints returning 405 errors.
+
+        Updates access times for LRU tracking when endpoints are accessed.
+        """
+        import time
+        current_time = time.time()
+
         sorted_endpoints = sorted(
             self.endpoint_errors.items(),
             key=lambda x: x[1],
             reverse=True
         )
+
+        # Update access times for returned endpoints (they're being actively used)
+        for endpoint, _ in sorted_endpoints[:limit]:
+            self._endpoint_access_times[endpoint] = current_time
+
         return [
             {"endpoint": ep, "count": count}
             for ep, count in sorted_endpoints[:limit]
         ]
 
     def get_top_clients(self, limit: int = 10) -> list:
-        """Get clients making most 405 requests."""
+        """Get clients making most 405 requests.
+
+        Updates access times for LRU tracking when clients are accessed.
+        """
+        import time
+        current_time = time.time()
+
         sorted_clients = sorted(
             self.client_errors.items(),
             key=lambda x: x[1],
             reverse=True
         )
+
+        # Update access times for returned clients (they're being actively used)
+        for client_ip, _ in sorted_clients[:limit]:
+            self._client_access_times[client_ip] = current_time
+
         return [
             {"client_ip": ip, "count": count}
             for ip, count in sorted_clients[:limit]
