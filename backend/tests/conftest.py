@@ -163,22 +163,24 @@ async def test_db():
         # during event loop shutdown. This prevents "Event loop is closed" errors with
         # SQLite's NullPool where threads may try to use a closed event loop.
         try:
+            from sqlalchemy import text
+            from app.core.database import Base
+
             # Disable FK constraints temporarily (SQLite only)
             if _actual_database_url.startswith("sqlite"):
-                await session.exec_driver_sql('PRAGMA foreign_keys = OFF')
+                await session.execute(text('PRAGMA foreign_keys = OFF'))
 
             # Delete from all tables in reverse order (respecting FK dependencies)
-            from app.core.database import Base
             for table in reversed(Base.metadata.sorted_tables):
                 try:
-                    await session.exec_driver_sql(f'DELETE FROM "{table.name}"')
+                    await session.execute(text(f'DELETE FROM "{table.name}"'))
                 except Exception:
                     # Individual table cleanup failures shouldn't break tests
                     pass
 
             # Re-enable FK constraints (SQLite only)
             if _actual_database_url.startswith("sqlite"):
-                await session.exec_driver_sql('PRAGMA foreign_keys = ON')
+                await session.execute(text('PRAGMA foreign_keys = ON'))
 
             # Commit the cleanup operations
             await session.commit()
