@@ -39,7 +39,10 @@ class Announcement(Base):
 
     # Priority and display
     priority = Column(
-        SQLEnum(AnnouncementPriority),
+        SQLEnum(
+            AnnouncementPriority,
+            values_callable=lambda x: [e.value for e in x]
+        ),
         default=AnnouncementPriority.NORMAL,
         nullable=False,
     )

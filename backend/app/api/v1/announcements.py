@@ -5,7 +5,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, case, or_, select
+from sqlalchemy import and_, case, cast, or_, select, String
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -47,7 +47,7 @@ class AnnouncementCreate(BaseModel):
 
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
-    priority: AnnouncementPriority = AnnouncementPriority.NORMAL
+    priority: AnnouncementPriority = AnnouncementPriority.NORMAL.value
     active: bool = True
     starts_at: Optional[datetime] = None
     ends_at: Optional[datetime] = None
@@ -166,9 +166,9 @@ async def list_announcements(
 
     # Order by priority (urgent first), then created date
     priority_rank = case(
-        (Announcement.priority == 'urgent', 0),
-        (Announcement.priority == 'important', 1),
-        (Announcement.priority == 'normal', 2),
+        (cast(Announcement.priority, String) == 'urgent', 0),
+        (cast(Announcement.priority, String) == 'important', 1),
+        (cast(Announcement.priority, String) == 'normal', 2),
         else_=3,
     )
 
