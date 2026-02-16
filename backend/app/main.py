@@ -18,12 +18,19 @@ from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.memory_profiler import MemoryProfilerMiddleware
 from .middleware.rate_limit_middleware import CategoryRateLimitMiddleware
-from .services.schedulers import init_scheduler, shutdown_scheduler
-from .services.sip2.server import init_sip2_server, shutdown_sip2_server
-from .services.rfid_websocket import rfid_ws_manager
-from .core.websocket import patron_ws_manager
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.exceptions import RequestValidationError
+
+# Lazy imports for heavy services - deferred to startup events
+# This avoids importing these heavy modules during app initialization
+# _init_scheduler, _shutdown_scheduler, _init_sip2_server, _shutdown_sip2_server
+# _rfid_ws_manager, _patron_ws_manager are imported later in startup/shutdown events
+_init_scheduler = None
+_shutdown_scheduler = None
+_init_sip2_server = None
+_shutdown_sip2_server = None
+_rfid_ws_manager = None
+_patron_ws_manager = None
 
 # Initialize logging and monitoring
 setup_logging()
@@ -202,12 +209,20 @@ app.add_middleware(
     max_age=600,  # Cache preflight requests for 10 minutes
 )
 
-# Register all API routers via the registry module
-register_all_routers(app)
+# Flag to track if routers have been registered
+_routers_registered = False
 
 @app.on_event("startup")
 async def startup_event():
     """Log application startup, warm caches, and initialize background scheduler."""
+    global _routers_registered
+
+    # Register all API routers on first startup to defer loading time
+    if not _routers_registered:
+        register_all_routers(app)
+        _routers_registered = True
+        logger.info("API routers registered")
+
     logger.info(
         "LSC Library API starting up",
         extra={
@@ -254,12 +269,18 @@ async def startup_event():
     except Exception as e:
         logger.warning(f"Hold expires_at cleanup failed (non-fatal): {e}")
 
+    # Import lazily to avoid loading these heavy modules during app initialization
+    from .services.schedulers import init_scheduler as _init_scheduler
+    from .services.sip2.server import init_sip2_server as _init_sip2_server
+    from .services.rfid_websocket import rfid_ws_manager as _rfid_ws_manager
+    from .core.websocket import patron_ws_manager as _patron_ws_manager
+
     # Initialize background job scheduler
-    init_scheduler()
+    _init_scheduler()
 
     # Initialize SIP2 server for self-checkout kiosk integration
     if settings.sip2_enabled:
-        await init_sip2_server()
+        await _init_sip2_server()
         logger.info(
             "SIP2 server initialized",
             extra={
@@ -269,11 +290,11 @@ async def startup_event():
         )
 
     # Start RFID WebSocket session cleanup task
-    await rfid_ws_manager.start_cleanup_task()
+    await _rfid_ws_manager.start_cleanup_task()
     logger.info("RFID WebSocket cleanup task started")
 
     # Start patron notification WebSocket manager
-    await patron_ws_manager.start()
+    await _patron_ws_manager.start()
     logger.info("Patron WebSocket manager started")
 
     # Register event store notification subscribers for real-time WebSocket delivery
@@ -295,21 +316,27 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     """Log application shutdown, stop scheduler, and dispose database connections."""
+    # Import lazily to avoid loading these heavy modules during app initialization
+    from .core.websocket import patron_ws_manager as _patron_ws_manager
+    from .services.rfid_websocket import rfid_ws_manager as _rfid_ws_manager
+    from .services.schedulers import shutdown_scheduler as _shutdown_scheduler
+
     # Stop patron notification WebSocket manager
-    await patron_ws_manager.stop()
+    await _patron_ws_manager.stop()
     logger.info("Patron WebSocket manager stopped")
 
     # Stop RFID WebSocket cleanup task
-    await rfid_ws_manager.stop_cleanup_task()
+    await _rfid_ws_manager.stop_cleanup_task()
     logger.info("RFID WebSocket cleanup task stopped")
 
     # Shutdown SIP2 server
     if settings.sip2_enabled:
-        await shutdown_sip2_server()
+        from .services.sip2.server import shutdown_sip2_server as _shutdown_sip2_server
+        await _shutdown_sip2_server()
         logger.info("SIP2 server shutdown complete")
 
     # Shutdown background job scheduler
-    shutdown_scheduler()
+    _shutdown_scheduler()
     # Dispose database connection pool
     from .core.database import dispose_engine
     await dispose_engine()

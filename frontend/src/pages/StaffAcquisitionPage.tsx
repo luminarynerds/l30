@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { Loader2, DollarSign, Users, ShoppingCart, Package, Plus, Edit, Trash2, X, Check, Search, Calendar, TrendingUp, RefreshCw, Edit2, FileDown, Mail, CheckCircle, XCircle } from "lucide-react"
+import { Loader2, DollarSign, Users, ShoppingCart, Package, Plus, Edit, Trash2, X, Check, Search, Calendar, TrendingUp, RefreshCw, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck } from "lucide-react"
 import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../components/acquisition/EditPurchaseOrderModal"
 import RejectPOModal from "../components/acquisition/RejectPOModal"
@@ -206,7 +206,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       return
     }
     try {
-      await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ selection_item_ids: selectedItems, vendor_id: vendors[0]?.id, fund_id: funds[0]?.id }) })
+      await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ item_ids: selectedItems, vendor_id: vendors[0]?.id, fund_id: funds[0]?.id }) })
       toast.success("Purchase order created")
       setSelectedItems([])
       setActiveTab("orders")
@@ -363,6 +363,28 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     }
   }
 
+  const handleSubmitForApproval = async (poId: number) => {
+    if (!token) return
+    try {
+      await apiFetch(token, `/purchase-orders/${poId}/submit-for-approval`, { method: "PATCH" })
+      toast.success("Purchase order submitted for approval")
+      loadData()
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to submit order for approval")
+    }
+  }
+
+  const handleSubmitToVendor = async (poId: number) => {
+    if (!token) return
+    try {
+      await apiFetch(token, `/purchase-orders/${poId}/submit`, { method: "PATCH" })
+      toast.success("Purchase order submitted to vendor")
+      loadData()
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to submit to vendor")
+    }
+  }
+
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
   if (!user || user.role === "PATRON") return <></>
 
@@ -402,7 +424,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
                     <button onClick={() => setStatusFilter("draft")} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${statusFilter === "draft" ? "bg-lsc-orange text-white" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80"}`}>Draft</button>
                   </div>
                 ) : null}
-                {orders.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No purchase orders yet</p> : <div className="overflow-x-auto"><table className="w-full"><thead className="bg-lsc-cream dark:bg-lsc-brown/50"><tr><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">PO #</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Vendor</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Fund</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Status</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Items</th><th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Total</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th></tr></thead><tbody className="divide-y divide-lsc-border dark:divide-earth-700">{orders.filter(o => statusFilter === "all" || o.status === statusFilter).map((order) => (<tr key={order.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown"><td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{order.po_number}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.vendor_name}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.fund_name}</td><td className="px-4 py-3"><span className="px-2 py-0.5 text-xs font-medium rounded bg-earth-100 dark:bg-lsc-brown text-earth-700 dark:text-lsc-border">{order.status.replace(/_/g, " ")}</span></td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.total_items}</td><td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(order.total_amount)}</td><td className="px-4 py-3"><div className="flex items-center gap-2">{order.status === "draft" && (<button onClick={() => handleEditPO(order)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Edit"><Edit2 className="w-4 h-4" /></button>)}<button onClick={() => handlePrintPO(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Print PDF"><FileDown className="w-4 h-4" /></button>{order.status === "approved" && order.vendor_name && (<button onClick={() => handleEmailVendor(order.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded" title="Email to Vendor"><Mail className="w-4 h-4" /></button>)}{order.status === "pending_approval" && (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN") && (<><button onClick={() => handleApprovePO(order.id)} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded" title="Approve"><CheckCircle className="w-4 h-4" /></button><button onClick={() => handleRejectPO(order)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Reject"><XCircle className="w-4 h-4" /></button></>)}</div></td></tr>))}</tbody></table></div>}
+                {orders.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No purchase orders yet</p> : <div className="overflow-x-auto"><table className="w-full"><thead className="bg-lsc-cream dark:bg-lsc-brown/50"><tr><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">PO #</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Vendor</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Fund</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Status</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Items</th><th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Total</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th></tr></thead><tbody className="divide-y divide-lsc-border dark:divide-earth-700">{orders.filter(o => statusFilter === "all" || o.status === statusFilter).map((order) => (<tr key={order.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown"><td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{order.po_number}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.vendor_name}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.fund_name}</td><td className="px-4 py-3"><span className="px-2 py-0.5 text-xs font-medium rounded bg-earth-100 dark:bg-lsc-brown text-earth-700 dark:text-lsc-border">{order.status.replace(/_/g, " ")}</span></td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.total_items}</td><td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(order.total_amount)}</td><td className="px-4 py-3"><div className="flex items-center gap-2">{order.status === "draft" && (<button onClick={() => handleEditPO(order)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Edit"><Edit2 className="w-4 h-4" /></button>)}{order.status === "draft" && order.total_items > 0 && (<button onClick={() => handleSubmitForApproval(order.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded" title="Submit for Approval"><Send className="w-4 h-4" /></button>)}<button onClick={() => handlePrintPO(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Print PDF"><FileDown className="w-4 h-4" /></button>{order.status === "approved" && order.vendor_name && (<button onClick={() => handleEmailVendor(order.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded" title="Email to Vendor"><Mail className="w-4 h-4" /></button>)}{order.status === "approved" && order.total_items > 0 && (<button onClick={() => handleSubmitToVendor(order.id)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded" title="Submit to Vendor"><Truck className="w-4 h-4" /></button>)}{order.status === "pending_approval" && (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN") && (<><button onClick={() => handleApprovePO(order.id)} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded" title="Approve"><CheckCircle className="w-4 h-4" /></button><button onClick={() => handleRejectPO(order)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Reject"><XCircle className="w-4 h-4" /></button></>)}</div></td></tr>))}</tbody></table></div>}
               </div>
             ) : activeTab === "releases" ? (
               <div className="space-y-4">

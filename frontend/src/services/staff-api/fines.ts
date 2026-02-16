@@ -311,3 +311,32 @@ export async function getPatronPayments(
     throw error
   }
 }
+
+/**
+ * Waive a fine with mandatory reason
+ * POST /staff/fines/{fine_id}/waive
+ */
+export async function waiveFine(
+  token: string,
+  fineId: number,
+  data: { reason: string }
+): Promise<Fine> {
+  try {
+    return await fetchApi<Fine>(`/staff/fines/${fineId}/waive`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      if (error.status === 404) {
+        throw new Error('Fine not found')
+      }
+      if (error.status === 400) {
+        throw new Error(error.detail || 'Fine cannot be waived (already paid or waived)')
+      }
+      throw new Error(error.detail || 'Failed to waive fine')
+    }
+    throw error
+  }
+}
