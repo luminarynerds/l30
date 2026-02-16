@@ -20,9 +20,15 @@ from .acquisition import selection as acquisition_selection
 from .acquisition import vendors as acquisition_vendors
 
 # Board sub-modules
+from .board import action_items as board_action_items
 from .board import committees as board_committees
+from .board import members as board_members
 from .board import motions as board_motions
+from .board import notices as board_notices
+from .board import pdf_exports as board_pdf_exports
 from .board import reports as board_reports
+from .board import votes as board_votes
+from .board import voting as board_voting
 
 # Indie modules
 from .indie import authors as indie_authors
@@ -113,7 +119,7 @@ from . import (
     # learning_lessons,  # DISABLED: learning module disabled
     # learning_paths,  # DISABLED: learning module disabled
     # learning_quizzes,  # DISABLED: learning module disabled
-    # legal,  # DISABLED: missing LegalCollection model
+    legal,  # ENABLED: refactored into legal/ package
     # library_agents,  # DISABLED: optional
     # lifecycle,  # DISABLED: optional
     # link_health,  # DISABLED: references non-existent ExternalResource model

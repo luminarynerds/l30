@@ -1,7 +1,7 @@
 """Common utilities and shared imports for strategic planning modules."""
 
 from fastapi import HTTPException, status
-from ...models.user import User
+from app.models.user import User
 
 
 def require_staff(current_user: User) -> User:

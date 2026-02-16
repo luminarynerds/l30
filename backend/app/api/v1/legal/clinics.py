@@ -1,0 +1,243 @@
+"""
+API endpoints for legal clinic scheduling and registration.
+
+This module handles legal clinics including listing, viewing,
+registration, cancellation, and CRUD operations.
+"""
+
+from datetime import date
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.database import get_db
+from ....core.exceptions import ResourceNotFoundError
+from ....core.error_codes import ErrorCode
+from ....models.user import User
+from ....schemas.legal import (
+    LegalClinicCreate, LegalClinicUpdate, LegalClinicResponse,
+    LegalClinicSummaryResponse, LegalClinicListResponse,
+    LegalClinicRegistrationCreate, LegalClinicRegistrationResponse,
+    LegalClinicRegistrationListResponse, LegalClinicFeedbackCreate,
+)
+from ....services import legal_service
+from .dependencies import get_current_user, get_current_user_optional
+
+router = APIRouter(tags=["legal-resources"])
+
+
+# ============================================================================
+# Legal Clinics
+# ============================================================================
+
+@router.get("/clinics", response_model=LegalClinicListResponse)
+async def list_clinics(
+    topic_id: Optional[int] = Query(None),
+    provider_id: Optional[int] = Query(None),
+    from_date: Optional[date] = Query(None),
+    to_date: Optional[date] = Query(None),
+    is_virtual: Optional[bool] = Query(None),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    List scheduled legal clinics.
+
+    Clinics offer free brief consultations with volunteer attorneys.
+    """
+    clinics, total = await legal_service.list_clinics(
+        db, topic_id=topic_id, provider_id=provider_id,
+        from_date=from_date, to_date=to_date,
+        is_virtual=is_virtual, skip=offset, limit=limit
+    )
+    return {
+        "clinics": [_clinic_to_summary(c) for c in clinics],
+        "total": total,
+        "limit": limit,
+        "offset": offset
+    }
+
+
+@router.get("/clinics/upcoming", response_model=list[LegalClinicSummaryResponse])
+async def get_upcoming_clinics(
+    days: int = Query(30, ge=1, le=90),
+    limit: int = Query(10, ge=1, le=50),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get upcoming clinics with open registration."""
+    clinics = await legal_service.list_upcoming_clinics(db, days=days, limit=limit)
+    return [_clinic_to_summary(c) for c in clinics]
+
+
+@router.get("/clinics/registrations/{registration_id}")
+async def get_clinics_registrations__registration_id_(
+    registration_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /clinics/registrations/{registration_id} information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+@router.get("/clinics/{clinic_id}", response_model=LegalClinicResponse)
+async def get_clinic(
+    clinic_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    """Get detailed clinic information."""
+    clinic = await legal_service.get_clinic_by_id(db, clinic_id)
+    if not clinic:
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Legal clinic not found"
+        )
+    return _clinic_to_response(clinic)
+
+
+@router.post("/clinics/{clinic_id}/register", response_model=LegalClinicRegistrationResponse, status_code=status.HTTP_201_CREATED)
+async def register_for_clinic(
+    clinic_id: int,
+    registration_data: LegalClinicRegistrationCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional)
+):
+    """
+    Register for a legal clinic.
+
+    Registration may be waitlisted if the clinic is full.
+    """
+    patron_id = current_user.id if current_user else None
+    registration = await legal_service.register_for_clinic(
+        db, clinic_id, registration_data.model_dump(), patron_id=patron_id
+    )
+    return _registration_to_response(registration)
+
+
+@router.get("/clinics/{clinic_id}/register")
+async def get_clinics__clinic_id__register(
+    clinic_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /clinics/{clinic_id}/register information."""
+    # TODO: Implement based on domain logic
+    raise HTTPException(status_code=404, detail="Resource not found")
+
+
+@router.delete("/clinics/registrations/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def cancel_registration(
+    registration_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    """Cancel a clinic registration."""
+    await legal_service.cancel_clinic_registration(db, registration_id)
+
+
+@router.post("/clinics", response_model=LegalClinicResponse, status_code=status.HTTP_201_CREATED)
+async def create_clinic(
+    clinic_data: LegalClinicCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Create a new legal clinic. Requires staff access."""
+    clinic = await legal_service.create_clinic(
+        db, clinic_data.model_dump(), created_by_id=current_user.id
+    )
+    return _clinic_to_response(clinic)
+
+
+# ============================================================================
+# Helper Functions
+# ============================================================================
+
+def _clinic_to_summary(clinic) -> dict:
+    """Convert clinic model to summary response dict."""
+    spots_available = max(0, clinic.capacity - clinic.current_registrations)
+    return {
+        "id": clinic.id,
+        "title": clinic.title,
+        "date": clinic.date,
+        "start_time": clinic.start_time,
+        "end_time": clinic.end_time,
+        "is_virtual": clinic.is_virtual,
+        "location_name": clinic.location_name,
+        "status": clinic.status,
+        "current_registrations": clinic.current_registrations,
+        "capacity": clinic.capacity,
+        "spots_available": spots_available,
+        "topic_name": clinic.topic.name if clinic.topic else None
+    }
+
+
+def _clinic_to_response(clinic) -> dict:
+    """Convert clinic model to full response dict."""
+    spots_available = max(0, clinic.capacity - clinic.current_registrations)
+    return {
+        "id": clinic.id,
+        "title": clinic.title,
+        "topic_id": clinic.topic_id,
+        "description": clinic.description,
+        "provider_id": clinic.provider_id,
+        "date": clinic.date,
+        "start_time": clinic.start_time,
+        "end_time": clinic.end_time,
+        "timezone": clinic.timezone,
+        "is_virtual": clinic.is_virtual,
+        "virtual_link": clinic.virtual_link,
+        "virtual_platform": clinic.virtual_platform,
+        "location_name": clinic.location_name,
+        "location_address": clinic.location_address,
+        "location_room": clinic.location_room,
+        "capacity": clinic.capacity,
+        "current_registrations": clinic.current_registrations,
+        "waitlist_capacity": clinic.waitlist_capacity,
+        "current_waitlist": clinic.current_waitlist,
+        "registration_required": clinic.registration_required,
+        "registration_opens": clinic.registration_opens,
+        "registration_closes": clinic.registration_closes,
+        "status": clinic.status,
+        "eligibility_notes": clinic.eligibility_notes,
+        "what_to_bring": clinic.what_to_bring or [],
+        "languages_available": clinic.languages_available or ["English"],
+        "interpreter_available": clinic.interpreter_available,
+        "follow_up_resources": clinic.follow_up_resources or [],
+        "wheelchair_accessible": clinic.wheelchair_accessible,
+        "asl_interpreter": clinic.asl_interpreter,
+        "attorney_names": clinic.attorney_names or [],
+        "volunteer_count": clinic.volunteer_count,
+        "public_notes": clinic.public_notes,
+        "created_at": clinic.created_at,
+        "updated_at": clinic.updated_at,
+        "created_by_id": clinic.created_by_id,
+        "topic_name": clinic.topic.name if clinic.topic else None,
+        "provider_name": clinic.provider.name if clinic.provider else None,
+        "spots_available": spots_available
+    }
+
+
+def _registration_to_response(registration) -> dict:
+    """Convert registration model to response dict."""
+    return {
+        "id": registration.id,
+        "clinic_id": registration.clinic_id,
+        "patron_id": registration.patron_id,
+        "name": registration.name,
+        "email": registration.email,
+        "phone": registration.phone,
+        "preferred_contact": registration.preferred_contact,
+        "status": registration.status,
+        "waitlist_position": registration.waitlist_position,
+        "accessibility_needs": registration.accessibility_needs,
+        "language_preference": registration.language_preference,
+        "interpreter_needed": registration.interpreter_needed,
+        "issue_description": registration.issue_description,
+        "confirmation_sent": registration.confirmation_sent,
+        "reminder_sent": registration.reminder_sent,
+        "checked_in_at": registration.checked_in_at,
+        "created_at": registration.created_at,
+        "clinic_title": registration.clinic.title if registration.clinic else None,
+        "clinic_date": registration.clinic.date if registration.clinic else None
+    }

@@ -1,0 +1,122 @@
+"""
+API endpoints for legal terminology glossary.
+
+This module handles legal glossary terms including listing,
+viewing, and CRUD operations.
+"""
+
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.database import get_db
+from ....core.exceptions import ResourceNotFoundError
+from ....core.error_codes import ErrorCode
+from ....models.user import User
+from ....schemas.legal import (
+    LegalGlossaryTermCreate, LegalGlossaryTermUpdate,
+    LegalGlossaryTermResponse, LegalGlossaryListResponse,
+)
+from ....services import legal_service
+from .dependencies import get_current_user, get_current_user_optional
+
+router = APIRouter(tags=["legal-documents"])
+
+
+# ============================================================================
+# Legal Glossary
+# ============================================================================
+
+@router.get("/glossary", response_model=LegalGlossaryListResponse)
+async def list_glossary_terms(
+    query: Optional[str] = Query(None, description="Search terms"),
+    letter: Optional[str] = Query(None, description="Filter by first letter"),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    List legal glossary terms.
+
+    Includes plain language definitions and pronunciation guides.
+    """
+    terms, total = await legal_service.list_glossary_terms(
+        db, query=query, letter=letter, skip=offset, limit=limit
+    )
+    return {
+        "terms": [_glossary_to_summary(t) for t in terms],
+        "total": total,
+        "limit": limit,
+        "offset": offset
+    }
+
+
+@router.get("/glossary/{slug}", response_model=LegalGlossaryTermResponse)
+async def get_glossary_term(
+    slug: str,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get a glossary term definition.
+
+    Includes simple definition, standard definition, and legal definition.
+    """
+    term = await legal_service.get_glossary_term(db, slug)
+    if not term:
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND,
+            message="Glossary term not found"
+        )
+    return _glossary_to_response(term)
+
+
+@router.post("/glossary", response_model=LegalGlossaryTermResponse, status_code=status.HTTP_201_CREATED)
+async def create_glossary_term(
+    term_data: LegalGlossaryTermCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Create a new glossary term. Requires staff access."""
+    term = await legal_service.create_glossary_term(db, term_data.model_dump())
+    return _glossary_to_response(term)
+
+
+# ============================================================================
+# Helper Functions
+# ============================================================================
+
+def _glossary_to_summary(term) -> dict:
+    """Convert glossary term to summary response dict."""
+    return {
+        "id": term.id,
+        "term": term.term,
+        "slug": term.slug,
+        "definition_standard": term.definition_standard,
+        "is_active": term.is_active
+    }
+
+
+def _glossary_to_response(term) -> dict:
+    """Convert glossary term to full response dict."""
+    return {
+        "id": term.id,
+        "term": term.term,
+        "slug": term.slug,
+        "definition_simple": term.definition_simple,
+        "definition_standard": term.definition_standard,
+        "definition_legal": term.definition_legal,
+        "pronunciation": term.pronunciation,
+        "pronunciation_audio_url": term.pronunciation_audio_url,
+        "related_term_slugs": term.related_term_slugs or [],
+        "see_also": term.see_also or [],
+        "usage_example": term.usage_example,
+        "context_notes": term.context_notes,
+        "translations": term.translations or {},
+        "translated_definitions": term.translated_definitions or {},
+        "topic_ids": term.topic_ids or [],
+        "is_active": term.is_active,
+        "view_count": term.view_count,
+        "created_at": term.created_at,
+        "updated_at": term.updated_at
+    }

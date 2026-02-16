@@ -1,0 +1,480 @@
+"""Pydantic schemas for strategic planning endpoints.
+
+Shared across all strategic planning sub-routers to ensure consistent
+request/response contracts.
+"""
+
+from datetime import datetime
+from typing import List, Optional
+
+from pydantic import BaseModel, Field
+
+
+# ============ Metric / Update Schemas ============
+
+
+class MetricSchema(BaseModel):
+    name: str
+    current: float
+    target: float
+    unit: Optional[str] = None
+
+
+class UpdateSchema(BaseModel):
+    date: str
+    progress: int
+    note: Optional[str] = None
+
+
+# ============ Goal Schemas ============
+
+
+class GoalBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    target_date: Optional[datetime] = None
+    progress: int = Field(default=0, ge=0, le=100)
+    status: str = "not_started"
+    metrics: List[dict] = []
+    owner: Optional[str] = None
+    priority: int = Field(default=3, ge=1, le=5)
+
+
+class GoalCreate(GoalBase):
+    pass
+
+
+class GoalUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    category: Optional[str] = None
+    target_date: Optional[datetime] = None
+    progress: Optional[int] = Field(None, ge=0, le=100)
+    status: Optional[str] = None
+    metrics: Optional[List[dict]] = None
+    owner: Optional[str] = None
+    priority: Optional[int] = Field(None, ge=1, le=5)
+
+
+class GoalResponse(GoalBase):
+    id: int
+    plan_id: int
+    completed_date: Optional[datetime] = None
+    updates: List[dict] = []
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ProgressUpdateRequest(BaseModel):
+    progress: int = Field(..., ge=0, le=100)
+    note: Optional[str] = None
+    status: Optional[str] = None
+
+
+class ReorderGoalsRequest(BaseModel):
+    goal_ids: List[int]
+
+
+# ============ Plan Schemas ============
+
+
+class PlanBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    period_start: datetime
+    period_end: datetime
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    values: List[str] = []
+    status: str = "draft"
+
+
+class PlanCreate(PlanBase):
+    pass
+
+
+class PlanUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    period_start: Optional[datetime] = None
+    period_end: Optional[datetime] = None
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    values: Optional[List[str]] = None
+    status: Optional[str] = None
+    next_review: Optional[datetime] = None
+
+
+class PlanResponse(PlanBase):
+    id: int
+    last_reviewed: Optional[datetime] = None
+    next_review: Optional[datetime] = None
+    created_at: datetime
+    goals: List[GoalResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class PlanSummary(BaseModel):
+    id: int
+    title: str
+    status: str
+    period_start: datetime
+    period_end: datetime
+    goal_count: int
+    overall_progress: int
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Pagination Schemas ============
+
+
+class PaginatedPlanSummary(BaseModel):
+    """Paginated list of plan summaries."""
+    items: List[PlanSummary]
+    total: int
+    page: int
+    per_page: int
+    total_pages: int
+
+
+class PaginatedGoalResponse(BaseModel):
+    """Paginated list of goals."""
+    items: List[GoalResponse]
+    total: int
+    page: int
+    per_page: int
+    total_pages: int
+
+
+class PaginatedMilestoneResponse(BaseModel):
+    """Paginated list of milestones."""
+    items: List
+    total: int
+    page: int
+    per_page: int
+    total_pages: int
+
+
+# ============ Milestone Schemas ============
+
+
+class MilestoneBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    achieved_date: Optional[datetime] = None
+    celebration_text: Optional[str] = None
+    impact_story: Optional[str] = None
+    photo_url: Optional[str] = None
+    is_public: bool = True
+    is_featured: bool = False
+    display_order: int = 0
+    milestone_type: str = "achievement"
+    goal_id: Optional[int] = None
+
+
+class MilestoneCreate(MilestoneBase):
+    pass
+
+
+class MilestoneUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    achieved_date: Optional[datetime] = None
+    celebration_text: Optional[str] = None
+    impact_story: Optional[str] = None
+    photo_url: Optional[str] = None
+    is_public: Optional[bool] = None
+    is_featured: Optional[bool] = None
+    display_order: Optional[int] = None
+    milestone_type: Optional[str] = None
+    goal_id: Optional[int] = None
+
+
+class MilestoneResponse(MilestoneBase):
+    id: int
+    plan_id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Comment Schemas ============
+
+
+class CommentBase(BaseModel):
+    content: str
+    parent_id: Optional[int] = None
+
+
+class CommentCreate(CommentBase):
+    pass
+
+
+class CommentUpdate(BaseModel):
+    content: str
+
+
+class CommentUserInfo(BaseModel):
+    id: int
+    email: str
+    name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CommentResponse(BaseModel):
+    id: int
+    goal_id: int
+    user_id: int
+    content: str
+    parent_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    user: Optional[CommentUserInfo] = None
+    replies: List["CommentResponse"] = []
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Notification Schemas ============
+
+
+class NotificationResponse(BaseModel):
+    id: int
+    user_id: int
+    notification_type: str
+    title: str
+    message: Optional[str] = None
+    link: Optional[str] = None
+    related_goal_id: Optional[int] = None
+    related_milestone_id: Optional[int] = None
+    is_read: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class UnreadCountResponse(BaseModel):
+    unread_count: int
+
+
+# ============ Attachment Schemas ============
+
+
+class AttachmentResponse(BaseModel):
+    id: int
+    goal_id: Optional[int] = None
+    milestone_id: Optional[int] = None
+    filename: str
+    file_url: str
+    file_type: Optional[str] = None
+    file_size: Optional[int] = None
+    uploaded_by_id: Optional[int] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Analytics Schemas ============
+
+
+class GoalStatusBreakdown(BaseModel):
+    not_started: int = 0
+    on_track: int = 0
+    at_risk: int = 0
+    delayed: int = 0
+    completed: int = 0
+
+
+class DepartmentBreakdown(BaseModel):
+    department: str
+    count: int
+    progress: int
+
+
+class CategoryBreakdown(BaseModel):
+    category: str
+    count: int
+    progress: int
+
+
+class RecentProgressUpdate(BaseModel):
+    goal_id: int
+    goal_title: str
+    progress: int
+    note: Optional[str] = None
+    updated_at: str
+    updated_by: Optional[str] = None
+
+
+class UpcomingDeadline(BaseModel):
+    goal_id: int
+    title: str
+    target_date: datetime
+    progress: int
+    status: str
+    days_remaining: int
+
+
+class AtRiskGoal(BaseModel):
+    id: int
+    title: str
+    status: str
+    progress: int
+    target_date: Optional[datetime] = None
+    reason: str
+
+
+class AnalyticsResponse(BaseModel):
+    overall_progress: int
+    goals_by_status: GoalStatusBreakdown
+    goals_by_department: List[DepartmentBreakdown]
+    goals_by_category: List[CategoryBreakdown]
+    recent_progress_updates: List[RecentProgressUpdate]
+    upcoming_deadlines: List[UpcomingDeadline]
+    at_risk_goals: List[AtRiskGoal]
+    total_goals: int
+    plan_period: Optional[str] = None
+
+
+# ============ Board Report Schema ============
+
+
+class BoardReportGoal(BaseModel):
+    id: int
+    title: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    department: Optional[str] = None
+    progress: int
+    status: str
+    target_date: Optional[datetime] = None
+    owner: Optional[str] = None
+    recent_updates: List[dict] = []
+
+
+class BoardReportResponse(BaseModel):
+    generated_at: datetime
+    plan_id: int
+    plan_title: str
+    plan_period: str
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    overall_progress: int
+    status_summary: GoalStatusBreakdown
+    goals_by_category: dict
+    goals: List[BoardReportGoal]
+    milestones: List[dict]
+    key_achievements: List[str]
+    areas_of_concern: List[str]
+
+
+# ============ Public Our Story Schema ============
+
+
+class TimelineEvent(BaseModel):
+    year: int
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+
+
+class PublicGoalProgress(BaseModel):
+    id: int
+    title: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    progress: int
+    status: str
+
+
+class PublicMilestone(BaseModel):
+    id: int
+    title: str
+    celebration_text: Optional[str] = None
+    impact_story: Optional[str] = None
+    photo_url: Optional[str] = None
+    achieved_date: Optional[datetime] = None
+    milestone_type: str
+
+
+class OurStoryResponse(BaseModel):
+    has_plan: bool
+    library_name: str = "Little Schitt Creek Library"
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    values: List[str] = []
+    story_intro: Optional[str] = None
+    hero_image_url: Optional[str] = None
+    history_timeline: List[TimelineEvent] = []
+    goals: List[PublicGoalProgress] = []
+    milestones: List[PublicMilestone] = []
+    plan_period: Optional[str] = None
+
+
+# ============ Import/Export Schema ============
+
+
+class ImportPlanData(BaseModel):
+    title: str
+    description: Optional[str] = None
+    period_start: str
+    period_end: str
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    values: Optional[List[str]] = []
+    story_intro: Optional[str] = None
+    hero_image_url: Optional[str] = None
+    history_timeline: Optional[List[dict]] = []
+    goals: Optional[List[dict]] = []
+    milestones: Optional[List[dict]] = []
+
+
+# ============ Template Schemas ============
+
+
+class TemplateMetricSchema(BaseModel):
+    name: str
+    unit: Optional[str] = None
+    target_placeholder: Optional[str] = None
+
+
+class TemplateBase(BaseModel):
+    name: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    suggested_timeline_months: Optional[int] = None
+    default_metrics: List[dict] = []
+    is_system_template: bool = False
+
+
+class TemplateCreate(TemplateBase):
+    pass
+
+
+class TemplateUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    category: Optional[str] = None
+    suggested_timeline_months: Optional[int] = None
+    default_metrics: Optional[List[dict]] = None
+    is_system_template: Optional[bool] = None
+
+
+class TemplateResponse(TemplateBase):
+    id: int
+
+    class Config:
+        from_attributes = True

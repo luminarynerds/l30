@@ -39,7 +39,7 @@ class BatchNotificationService:
         if not db:
             return None
 
-        from ..models.notification import NotificationQueue
+        from ...models.notification import NotificationQueue
 
         if scheduled_for is None:
             scheduled_for = datetime.now(timezone.utc)
@@ -63,7 +63,7 @@ class BatchNotificationService:
         db: AsyncSession, batch_size: int = 50
     ) -> Dict[str, int]:
         """Process and send queued notifications."""
-        from ..models.notification import (
+        from ...models.notification import (
             NotificationQueue,
             NotificationHistory,
             NotificationStatus,
