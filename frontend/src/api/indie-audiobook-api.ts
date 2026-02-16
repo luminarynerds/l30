@@ -4,7 +4,7 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
-import { getAccessToken } from '@/utils/auth'
+import { getAccessToken } from '@/utils/tokenStore'
 
 // ==================== Types ====================
 
