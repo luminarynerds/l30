@@ -52,6 +52,7 @@ def register_admin_routers(app: FastAPI) -> None:
     staff_fines = _lazy_import('app.api.v1.staff_fines')
     ai_settings = _lazy_import('app.api.v1.ai_settings')
     audiobooks = _lazy_import('app.api.v1.audiobooks')
+    content_flags = _lazy_import('app.api.v1.content_flags')
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(roles.router, prefix="/api/v1")
@@ -59,6 +60,7 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(staff_fines.router, prefix="/api/v1")
     app.include_router(ai_settings.router, prefix="/api/v1")
     app.include_router(audiobooks.router, prefix="/api/v1")
+    app.include_router(content_flags.router, prefix="/api/v1")
 
 
 def register_core_content_routers(app: FastAPI) -> None:
