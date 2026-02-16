@@ -146,6 +146,11 @@ const IndieDiscoverPage = lazy(() => import('../pages/IndieDiscoverPage'))
 const IndieGenrePage = lazy(() => import('../pages/IndieGenrePage'))
 const IndieCollectionPage = lazy(() => import('../pages/IndieCollectionPage'))
 const IndieFeedPage = lazy(() => import('../pages/IndieFeedPage'))
+// Indie Audiobook pages
+const IndieAudiobookCatalogPage = lazy(() => import('../pages/IndieAudiobookCatalogPage'))
+const IndieAudiobookDetailPage = lazy(() => import('../pages/IndieAudiobookDetailPage'))
+const IndieAudiobookBorrowsPage = lazy(() => import('../pages/IndieAudiobookBorrowsPage'))
+const IndieAudiobookFormPage = lazy(() => import('../pages/IndieAudiobookFormPage'))
 // New pages for missing UI components
 const AnalyticsDashboardPage = lazy(() => import('../pages/AnalyticsDashboardPage'))
 const AdminSharingAnalyticsPage = lazy(() => import('../pages/AdminSharingAnalyticsPage'))
@@ -455,6 +460,12 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="indie/book/new" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />
               <Route path="indie-authors/books/new" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />
               <Route path="indie/book/edit/:id" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />
+              {/* Indie Audiobook routes */}
+              <Route path="indie/audiobooks" element={<IndieAudiobookCatalogPage />} />
+              <Route path="indie/audiobooks/:id" element={<IndieAudiobookDetailPage />} />
+              <Route path="indie/audiobooks/my-borrows" element={<RequireAuth><IndieAudiobookBorrowsPage /></RequireAuth>} />
+              <Route path="indie/audiobooks/upload" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
+              <Route path="indie/audiobooks/new" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
               <Route path="staff/indie-review" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffIndieReviewPage /></RequireAuth>} />
               <Route path="staff/makerspace" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffMakerspacePage /></RequireAuth>} />
               <Route path="staff/lost-damaged" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLostDamagedPage /></RequireAuth>} />
