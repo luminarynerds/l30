@@ -359,7 +359,7 @@ class DeliveryVolunteer(Base):
     last_active_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
+    user = relationship("User", foreign_keys=[user_id], backref="delivery_volunteer_profile")
     approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
