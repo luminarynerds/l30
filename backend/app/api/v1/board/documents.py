@@ -11,6 +11,7 @@ from sqlalchemy.orm import selectinload
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardDocument, BoardMeeting, DocumentStatus
+from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
 from ....schemas.board import BoardDocumentResponse, BoardDocumentUpdate
 from ..auth import get_current_user
@@ -35,6 +36,25 @@ async def get_document(
 
     # Increment view count
     doc.view_count = (doc.view_count or 0) + 1
+
+    # Log document view to audit trail
+    now = datetime.now(timezone.utc)
+    audit_entry = BoardAuditLog(
+        user_id=None,  # Public access, no authenticated user required
+        action=BoardAuditAction.DOCUMENT_VIEWED,
+        entity_type="BoardDocument",
+        entity_id=document_id,
+        details={
+            "document_title": doc.title,
+            "document_type": doc.document_type or "unknown",
+            "is_public": doc.is_public,
+            "view_count": doc.view_count,
+            "viewed_at": now.isoformat()
+        },
+        notes=f"Document '{doc.title}' viewed (view #{doc.view_count})"
+    )
+    db.add(audit_entry)
+
     await db.commit()
 
     return doc
@@ -69,10 +89,29 @@ async def publish_document(
 
     # Use transaction for atomic state change
     try:
+        now = datetime.now(timezone.utc)
         doc.status = DocumentStatus.PUBLISHED.value
-        doc.published_date = datetime.now(timezone.utc)
+        doc.published_date = now
         doc.published_by_id = current_user.id
-        doc.updated_at = datetime.now(timezone.utc)
+        doc.updated_at = now
+
+        # Log document publication to audit trail
+        audit_entry = BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.DOCUMENT_PUBLISHED,
+            entity_type="BoardDocument",
+            entity_id=document_id,
+            details={
+                "old_status": DocumentStatus.DRAFT.value,
+                "new_status": DocumentStatus.PUBLISHED.value,
+                "document_title": doc.title,
+                "document_type": doc.document_type or "unknown",
+                "published_at": now.isoformat(),
+                "published_by": f"{current_user.first_name} {current_user.last_name}"
+            },
+            notes=f"Document '{doc.title}' published by {current_user.email}"
+        )
+        db.add(audit_entry)
 
         await db.commit()
         await db.refresh(doc)
@@ -111,8 +150,28 @@ async def archive_document(
 
     # Use transaction for atomic state change
     try:
+        now = datetime.now(timezone.utc)
+        old_status = doc.status
         doc.status = DocumentStatus.ARCHIVED.value
-        doc.updated_at = datetime.now(timezone.utc)
+        doc.updated_at = now
+
+        # Log document archival to audit trail
+        audit_entry = BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.DOCUMENT_ARCHIVED,
+            entity_type="BoardDocument",
+            entity_id=document_id,
+            details={
+                "old_status": old_status,
+                "new_status": DocumentStatus.ARCHIVED.value,
+                "document_title": doc.title,
+                "document_type": doc.document_type or "unknown",
+                "archived_at": now.isoformat(),
+                "archived_by": f"{current_user.first_name} {current_user.last_name}"
+            },
+            notes=f"Document '{doc.title}' archived by {current_user.email}"
+        )
+        db.add(audit_entry)
 
         await db.commit()
         await db.refresh(doc)
