@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
-import { Search, ChevronLeft, ChevronRight, AlertCircle, Loader } from 'lucide-react'
+import { Search, ChevronLeft, ChevronRight, AlertCircle, Loader, BookOpen, User } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { getRandomLoadingMessage } from '@/constants/brandMessages'
 
@@ -46,10 +46,21 @@ interface SearchResponse {
   total_pages: number
 }
 
+interface SuggestionItem {
+  text: string
+  type: 'title' | 'author'
+  item_id?: number
+}
+
+interface SuggestResponse {
+  suggestions: SuggestionItem[]
+}
+
 // ==================== Constants ====================
 
 const DEBOUNCE_MS = 300
 const ITEMS_PER_PAGE = 12
+const SUGGESTION_MIN_LENGTH = 2
 const CATEGORY_OPTIONS = [
   'All Categories',
   'Fiction',
@@ -144,7 +155,166 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
     const [error, setError] = useState<string | null>(null)
     const [expandedFilters, setExpandedFilters] = useState(false)
 
+    // Autocomplete state
+    const [suggestions, setSuggestions] = useState<SuggestionItem[]>([])
+    const [suggestionsLoading, setSuggestionsLoading] = useState(false)
+    const [showSuggestions, setShowSuggestions] = useState(false)
+    const [activeIndex, setActiveIndex] = useState(-1)
+
     const debouncedFilters = useDebounce(filters, DEBOUNCE_MS)
+    const debouncedKeyword = useDebounce(filters.keyword, DEBOUNCE_MS)
+
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const suggestionsRef = useRef<HTMLUListElement>(null)
+    const blurTimeoutRef = useRef<NodeJS.Timeout>()
+
+    // ==================== Suggestion Fetching ====================
+
+    useEffect(() => {
+      if (debouncedKeyword.trim().length < SUGGESTION_MIN_LENGTH) {
+        setSuggestions([])
+        setShowSuggestions(false)
+        return
+      }
+
+      let cancelled = false
+
+      async function loadSuggestions() {
+        setSuggestionsLoading(true)
+        try {
+          const params = new URLSearchParams()
+          params.set('q', debouncedKeyword.trim())
+          const response = await fetchApi<SuggestResponse>(
+            `/api/v1/catalog/suggest?${params.toString()}`
+          )
+
+          if (!cancelled && response && Array.isArray(response.suggestions)) {
+            setSuggestions(response.suggestions)
+            setShowSuggestions(response.suggestions.length > 0)
+            setActiveIndex(-1)
+          }
+        } catch {
+          // Silently fail -- suggestions are not critical
+          if (!cancelled) {
+            setSuggestions([])
+            setShowSuggestions(false)
+          }
+        } finally {
+          if (!cancelled) {
+            setSuggestionsLoading(false)
+          }
+        }
+      }
+
+      loadSuggestions()
+
+      return () => {
+        cancelled = true
+      }
+    }, [debouncedKeyword])
+
+    // ==================== Suggestion Helpers ====================
+
+    const titleSuggestions = useMemo(
+      () => suggestions.filter((s) => s.type === 'title'),
+      [suggestions]
+    )
+    const authorSuggestions = useMemo(
+      () => suggestions.filter((s) => s.type === 'author'),
+      [suggestions]
+    )
+
+    // Flat list for keyboard navigation
+    const flatSuggestions = useMemo(() => {
+      const flat: SuggestionItem[] = []
+      if (titleSuggestions.length > 0) flat.push(...titleSuggestions)
+      if (authorSuggestions.length > 0) flat.push(...authorSuggestions)
+      return flat
+    }, [titleSuggestions, authorSuggestions])
+
+    const closeSuggestions = useCallback(() => {
+      setShowSuggestions(false)
+      setActiveIndex(-1)
+    }, [])
+
+    const handleSuggestionSelect = useCallback(
+      (suggestion: SuggestionItem) => {
+        closeSuggestions()
+
+        if (suggestion.type === 'title' && suggestion.item_id != null) {
+          // Navigate to the item detail page
+          if (onSelectItem) {
+            // Create a minimal CatalogItem to trigger the callback
+            onSelectItem({
+              id: suggestion.item_id.toString(),
+              title: suggestion.text,
+              author: '',
+            } as CatalogItem)
+          } else {
+            // Fallback: set keyword and search
+            setFilters((prev) => ({ ...prev, keyword: suggestion.text }))
+          }
+        } else if (suggestion.type === 'author') {
+          // Fill the search box with the author name and trigger search
+          setFilters((prev) => ({ ...prev, keyword: suggestion.text }))
+        }
+
+        searchInputRef.current?.focus()
+      },
+      [closeSuggestions, onSelectItem]
+    )
+
+    const handleKeyboardNavigation = useCallback(
+      (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (!showSuggestions || flatSuggestions.length === 0) {
+          if (e.key === 'Escape') {
+            closeSuggestions()
+          }
+          return
+        }
+
+        switch (e.key) {
+          case 'ArrowDown': {
+            e.preventDefault()
+            setActiveIndex((prev) =>
+              prev < flatSuggestions.length - 1 ? prev + 1 : 0
+            )
+            break
+          }
+          case 'ArrowUp': {
+            e.preventDefault()
+            setActiveIndex((prev) =>
+              prev > 0 ? prev - 1 : flatSuggestions.length - 1
+            )
+            break
+          }
+          case 'Enter': {
+            if (activeIndex >= 0 && activeIndex < flatSuggestions.length) {
+              e.preventDefault()
+              handleSuggestionSelect(flatSuggestions[activeIndex])
+            }
+            break
+          }
+          case 'Escape': {
+            e.preventDefault()
+            closeSuggestions()
+            break
+          }
+        }
+      },
+      [showSuggestions, flatSuggestions, activeIndex, closeSuggestions, handleSuggestionSelect]
+    )
+
+    // Scroll active item into view
+    useEffect(() => {
+      if (activeIndex >= 0 && suggestionsRef.current) {
+        const items = suggestionsRef.current.querySelectorAll('[role="option"]')
+        const activeItem = items[activeIndex]
+        if (activeItem) {
+          activeItem.scrollIntoView({ block: 'nearest' })
+        }
+      }
+    }, [activeIndex])
 
     // ==================== API Calls ====================
 
@@ -264,6 +434,29 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
       }))
     }, [])
 
+    const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+      handleFilterChange('keyword', e.target.value)
+      if (e.target.value.trim().length >= SUGGESTION_MIN_LENGTH) {
+        setShowSuggestions(true)
+      }
+    }, [handleFilterChange])
+
+    const handleInputFocus = useCallback(() => {
+      if (blurTimeoutRef.current) {
+        clearTimeout(blurTimeoutRef.current)
+      }
+      if (filters.keyword.trim().length >= SUGGESTION_MIN_LENGTH && suggestions.length > 0) {
+        setShowSuggestions(true)
+      }
+    }, [filters.keyword, suggestions.length])
+
+    const handleInputBlur = useCallback(() => {
+      // Delay closing to allow click events on suggestions to fire
+      blurTimeoutRef.current = setTimeout(() => {
+        closeSuggestions()
+      }, 200)
+    }, [closeSuggestions])
+
     const handleResetFilters = useCallback(() => {
       setFilters({
         keyword: '',
@@ -275,7 +468,8 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         year_to: new Date().getFullYear().toString(),
       })
       setCurrentPage(1)
-    }, [])
+      closeSuggestions()
+    }, [closeSuggestions])
 
     const handleNextPage = useCallback(() => {
       if (searchResults && currentPage < searchResults.total_pages) {
@@ -362,7 +556,13 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
       )
     }, [filters])
 
+    // Build a unique listbox option id for ARIA
+    const getOptionId = (index: number): string => `suggestion-option-${index}`
+
     // ==================== Render ====================
+
+    // Track flat index across grouped rendering
+    let flatIndex = 0
 
     return (
       <div className="w-full space-y-6">
@@ -373,13 +573,122 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50" />
               <input
+                ref={searchInputRef}
                 type="text"
                 placeholder="Search by keyword..."
                 value={filters.keyword}
-                onChange={(e) => handleFilterChange('keyword', e.target.value)}
+                onChange={handleKeywordChange}
+                onFocus={handleInputFocus}
+                onBlur={handleInputBlur}
+                onKeyDown={handleKeyboardNavigation}
                 className="w-full pl-12 pr-4 py-3 border-2 border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors font-sans"
                 aria-label="Search catalog by keyword"
+                role="combobox"
+                aria-expanded={showSuggestions}
+                aria-controls="search-suggestions-listbox"
+                aria-activedescendant={activeIndex >= 0 ? getOptionId(activeIndex) : undefined}
+                aria-autocomplete="list"
+                autoComplete="off"
               />
+
+              {/* Autocomplete Suggestions Dropdown */}
+              {showSuggestions && flatSuggestions.length > 0 && (
+                <ul
+                  ref={suggestionsRef}
+                  id="search-suggestions-listbox"
+                  role="listbox"
+                  aria-label="Search suggestions"
+                  className="absolute z-50 left-0 right-0 top-full mt-1 bg-white border border-lsc-border rounded-lg shadow-lg max-h-80 overflow-y-auto"
+                >
+                  {/* Title Suggestions Group */}
+                  {titleSuggestions.length > 0 && (
+                    <>
+                      <li
+                        role="presentation"
+                        className="px-4 py-2 text-xs font-semibold text-lsc-dark/60 uppercase tracking-wide bg-lsc-cream/50 border-b border-lsc-border"
+                      >
+                        Titles
+                      </li>
+                      {titleSuggestions.map((suggestion) => {
+                        const currentFlatIndex = flatIndex++
+                        return (
+                          <li
+                            key={`title-${currentFlatIndex}-${suggestion.text}`}
+                            id={getOptionId(currentFlatIndex)}
+                            role="option"
+                            aria-selected={activeIndex === currentFlatIndex}
+                            className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${
+                              activeIndex === currentFlatIndex
+                                ? 'bg-lsc-orange/10 text-lsc-dark'
+                                : 'text-lsc-dark hover:bg-lsc-cream/60'
+                            }`}
+                            onMouseDown={(e) => {
+                              // Use mouseDown instead of click to fire before blur
+                              e.preventDefault()
+                              handleSuggestionSelect(suggestion)
+                            }}
+                            onMouseEnter={() => setActiveIndex(currentFlatIndex)}
+                          >
+                            <BookOpen className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                            <span className="text-sm truncate">{suggestion.text}</span>
+                          </li>
+                        )
+                      })}
+                    </>
+                  )}
+
+                  {/* Author Suggestions Group */}
+                  {authorSuggestions.length > 0 && (
+                    <>
+                      <li
+                        role="presentation"
+                        className="px-4 py-2 text-xs font-semibold text-lsc-dark/60 uppercase tracking-wide bg-lsc-cream/50 border-b border-lsc-border"
+                      >
+                        Authors
+                      </li>
+                      {authorSuggestions.map((suggestion) => {
+                        const currentFlatIndex = flatIndex++
+                        return (
+                          <li
+                            key={`author-${currentFlatIndex}-${suggestion.text}`}
+                            id={getOptionId(currentFlatIndex)}
+                            role="option"
+                            aria-selected={activeIndex === currentFlatIndex}
+                            className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${
+                              activeIndex === currentFlatIndex
+                                ? 'bg-lsc-orange/10 text-lsc-dark'
+                                : 'text-lsc-dark hover:bg-lsc-cream/60'
+                            }`}
+                            onMouseDown={(e) => {
+                              e.preventDefault()
+                              handleSuggestionSelect(suggestion)
+                            }}
+                            onMouseEnter={() => setActiveIndex(currentFlatIndex)}
+                          >
+                            <User className="w-4 h-4 text-lsc-dark/50 flex-shrink-0" aria-hidden="true" />
+                            <span className="text-sm truncate">{suggestion.text}</span>
+                          </li>
+                        )
+                      })}
+                    </>
+                  )}
+
+                  {/* Loading indicator within suggestions */}
+                  {suggestionsLoading && (
+                    <li role="presentation" className="px-4 py-2 text-center">
+                      <Loader className="w-4 h-4 text-lsc-orange motion-safe:animate-spin inline-block" aria-hidden="true" />
+                      <span className="sr-only">Loading suggestions</span>
+                    </li>
+                  )}
+                </ul>
+              )}
+
+              {/* Screen reader announcement for suggestions count */}
+              <div aria-live="polite" aria-atomic="true" className="sr-only">
+                {showSuggestions && flatSuggestions.length > 0
+                  ? `${flatSuggestions.length} suggestion${flatSuggestions.length !== 1 ? 's' : ''} available. Use arrow keys to navigate.`
+                  : ''}
+              </div>
             </div>
 
             {/* Quick Filters */}

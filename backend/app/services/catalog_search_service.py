@@ -13,10 +13,11 @@ Provides flexible search functionality with support for:
 import logging
 from typing import Optional
 
-from sqlalchemy import and_, func, not_, or_, select
+from sqlalchemy import and_, desc, func, not_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.catalog import CatalogItem, ItemStatus, ItemType
+from ..models.catalog import CatalogingStatus, CatalogItem, ItemStatus, ItemType
+from ..schemas.catalog import FacetValue, SearchFacets
 
 logger = logging.getLogger(__name__)
 
@@ -295,6 +296,159 @@ class CatalogSearchService:
         items = list(result.scalars().all())
 
         return items, total
+
+    async def _compute_facets(self, db: AsyncSession, base_query) -> SearchFacets:
+        """
+        Compute facet counts for the given base query.
+
+        Runs GROUP BY counts for each facet dimension (item_type, status,
+        publication_year, location) against the filtered result set.
+
+        Args:
+            db: Database session
+            base_query: The base query with all filters applied (before pagination)
+
+        Returns:
+            SearchFacets with counts for each dimension
+        """
+        # Extract the where clause from the base query to apply to facet queries
+        base_subquery = base_query.with_only_columns(CatalogItem.id).subquery()
+
+        # Item type facet
+        item_type_query = (
+            select(CatalogItem.item_type, func.count(CatalogItem.id))
+            .where(CatalogItem.id.in_(select(base_subquery.c.id)))
+            .group_by(CatalogItem.item_type)
+            .order_by(func.count(CatalogItem.id).desc())
+        )
+        item_type_result = await db.execute(item_type_query)
+        item_type_facets = [
+            FacetValue(value=row[0].value if hasattr(row[0], 'value') else str(row[0]), count=row[1])
+            for row in item_type_result.all()
+        ]
+
+        # Status facet
+        status_query = (
+            select(CatalogItem.status, func.count(CatalogItem.id))
+            .where(CatalogItem.id.in_(select(base_subquery.c.id)))
+            .group_by(CatalogItem.status)
+            .order_by(func.count(CatalogItem.id).desc())
+        )
+        status_result = await db.execute(status_query)
+        status_facets = [
+            FacetValue(value=row[0].value if hasattr(row[0], 'value') else str(row[0]), count=row[1])
+            for row in status_result.all()
+        ]
+
+        # Publication year facet (only non-null, order by year desc, top 20)
+        year_query = (
+            select(CatalogItem.publication_year, func.count(CatalogItem.id))
+            .where(
+                CatalogItem.id.in_(select(base_subquery.c.id)),
+                CatalogItem.publication_year.isnot(None),
+            )
+            .group_by(CatalogItem.publication_year)
+            .order_by(desc(CatalogItem.publication_year))
+            .limit(20)
+        )
+        year_result = await db.execute(year_query)
+        year_facets = [
+            FacetValue(value=str(row[0]), count=row[1])
+            for row in year_result.all()
+        ]
+
+        # Location facet (only non-null)
+        location_query = (
+            select(CatalogItem.location, func.count(CatalogItem.id))
+            .where(
+                CatalogItem.id.in_(select(base_subquery.c.id)),
+                CatalogItem.location.isnot(None),
+            )
+            .group_by(CatalogItem.location)
+            .order_by(func.count(CatalogItem.id).desc())
+        )
+        location_result = await db.execute(location_query)
+        location_facets = [
+            FacetValue(value=row[0], count=row[1])
+            for row in location_result.all()
+        ]
+
+        return SearchFacets(
+            item_type=item_type_facets,
+            status=status_facets,
+            publication_year=year_facets,
+            location=location_facets,
+        )
+
+    async def get_suggestions(
+        self,
+        db: AsyncSession,
+        query: str,
+        limit: int = 10,
+    ) -> list:
+        """
+        Get autocomplete suggestions for titles and authors.
+
+        Queries cataloged items for titles and distinct authors matching
+        the given prefix. Returns titles first, then authors, capped at limit.
+
+        Args:
+            db: Database session
+            query: The search prefix to match against
+            limit: Maximum number of suggestions to return
+
+        Returns:
+            List of dicts with keys: text, type, item_id
+        """
+        escaped_query = self._escape_like_value(query)
+        pattern = f"{escaped_query}%"
+
+        suggestions = []
+
+        # Query titles matching the prefix (only cataloged items visible to patrons)
+        title_query = (
+            select(CatalogItem.id, CatalogItem.title)
+            .where(
+                CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
+                CatalogItem.title.ilike(pattern),
+            )
+            .order_by(CatalogItem.title)
+            .limit(limit)
+        )
+        title_result = await db.execute(title_query)
+        title_rows = title_result.all()
+
+        for row in title_rows:
+            suggestions.append({
+                "text": row.title,
+                "type": "title",
+                "item_id": row.id,
+            })
+
+        # Query distinct authors matching the prefix (only from cataloged items)
+        remaining = limit - len(suggestions)
+        if remaining > 0:
+            author_query = (
+                select(func.distinct(CatalogItem.author))
+                .where(
+                    CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
+                    CatalogItem.author.ilike(pattern),
+                    CatalogItem.author.isnot(None),
+                )
+                .order_by(CatalogItem.author)
+                .limit(remaining)
+            )
+            author_result = await db.execute(author_query)
+            author_rows = author_result.scalars().all()
+
+            for author_name in author_rows:
+                suggestions.append({
+                    "text": author_name,
+                    "type": "author",
+                    "item_id": None,
+                })
+
+        return suggestions
 
 
 # Singleton instance for convenience

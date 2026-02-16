@@ -35,8 +35,11 @@ from ...schemas.catalog import (
     DuplicateCandidate,
     DuplicateCheckRequest,
     DuplicateCheckResponse,
+    SearchFacets,
+    SuggestResponse,
 )
 from ...services.catalog_marc_service import catalog_marc_service
+from ...services.catalog_search_service import catalog_search_service
 from .auth import get_current_user
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
@@ -68,6 +71,7 @@ async def _execute_catalog_search(
     page: int = 1,
     per_page: int = 20,
     current_user: User | None = None,
+    include_facets: bool = False,
 ) -> dict:
     """Shared catalog search logic used by all list/search endpoints.
 
@@ -96,6 +100,7 @@ async def _execute_catalog_search(
         page=page,
         per_page=per_page,
         user_role=current_user.role.value if current_user else None,
+        include_facets=include_facets,
     )
 
     cached_result = await get_cached(cache_key)
@@ -203,6 +208,12 @@ async def _execute_catalog_search(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
+    # Compute facets from the base query (before pagination) if requested
+    facets_data = None
+    if include_facets:
+        facets = await catalog_search_service._compute_facets(db, query)
+        facets_data = facets.model_dump()
+
     offset = (page - 1) * per_page
 
     # Sorting
@@ -230,6 +241,7 @@ async def _execute_catalog_search(
         "page": page,
         "per_page": per_page,
         "pages": (total + per_page - 1) // per_page,
+        "facets": facets_data,
     }
 
     await set_cached(cache_key, response_data, ttl_seconds=300)
@@ -519,6 +531,7 @@ async def list_catalog_root(
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
+    include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(lambda: None),
 ):
@@ -531,6 +544,7 @@ async def list_catalog_root(
         is_new=is_new, is_large_print=is_large_print,
         sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
+        include_facets=include_facets,
     )
 
 
@@ -556,6 +570,7 @@ async def list_catalog_items(
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
+    include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(lambda: None),
 ):
@@ -568,6 +583,7 @@ async def list_catalog_items(
         is_new=is_new, is_large_print=is_large_print,
         sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
+        include_facets=include_facets,
     )
 
 
@@ -840,6 +856,7 @@ async def search_catalog(
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
+    include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(lambda: None),
 ):
@@ -852,7 +869,28 @@ async def search_catalog(
         is_new=is_new, is_large_print=is_large_print,
         sort_by=sort_by, sort_direction=sort_direction,
         page=page, per_page=per_page, current_user=current_user,
+        include_facets=include_facets,
     )
+
+
+@router.get("/suggest", response_model=SuggestResponse)
+@limiter.limit("60/minute")
+async def suggest_catalog(
+    request: Request,
+    q: str = Query(..., min_length=1, description="Search prefix for autocomplete"),
+    limit: int = Query(10, ge=1, le=20, description="Maximum number of suggestions"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get autocomplete suggestions for catalog search.
+
+    Returns title and author completions matching the given prefix.
+    Public endpoint - no authentication required.
+    """
+    from ...services.catalog_search_service import catalog_search_service
+
+    suggestions = await catalog_search_service.get_suggestions(db=db, query=q, limit=limit)
+    return SuggestResponse(suggestions=suggestions)
 
 
 @router.get("/barcode/{barcode}", response_model=CatalogItemResponse)
