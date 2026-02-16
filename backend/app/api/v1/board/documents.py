@@ -13,7 +13,7 @@ from ....core.shortcuts import get_or_404
 from ....models.board import BoardDocument, BoardMeeting, DocumentStatus
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
-from ....schemas.board import BoardDocumentResponse, BoardDocumentUpdate
+from ....schemas.board import BoardDocumentCreate, BoardDocumentResponse, BoardDocumentUpdate
 from ..auth import get_current_user
 
 router = APIRouter(prefix="/board/documents", tags=["board-documents"])
@@ -24,6 +24,30 @@ def _check_director_or_staff(current_user: User):
     valid_roles = [UserRole.DIRECTOR, "DIRECTOR", "STAFF", "ADMIN", "SUPER_ADMIN"]
     if current_user.role not in valid_roles:
         raise HTTPException(status_code=403, detail="Director or staff access required")
+
+
+# ============ Public Document Endpoints ============
+
+
+@router.get("", response_model=List[BoardDocumentResponse])
+async def get_public_documents(
+    document_type: Optional[str] = None,
+    limit: int = Query(50, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get public board documents."""
+    query = select(BoardDocument).where(
+        and_(BoardDocument.is_public == True, BoardDocument.status == "published")
+    )
+    if document_type:
+        query = query.where(BoardDocument.document_type == document_type)
+    query = query.order_by(BoardDocument.published_date.desc()).limit(limit)
+
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+# ============ Document CRUD ============
 
 
 @router.get("/{document_id}", response_model=BoardDocumentResponse)
@@ -60,6 +84,7 @@ async def get_document(
     return doc
 
 
+@router.get("/{document_id}/publish", response_model=BoardDocumentResponse)
 @router.post("/{document_id}/publish", response_model=BoardDocumentResponse, status_code=status.HTTP_200_OK)
 async def publish_document(
     document_id: int,
@@ -121,6 +146,7 @@ async def publish_document(
         raise HTTPException(status_code=500, detail=f"Failed to publish document: {str(e)}")
 
 
+@router.get("/{document_id}/archive", response_model=BoardDocumentResponse)
 @router.post("/{document_id}/archive", response_model=BoardDocumentResponse, status_code=status.HTTP_200_OK)
 async def archive_document(
     document_id: int,
@@ -179,3 +205,70 @@ async def archive_document(
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=500, detail=f"Failed to archive document: {str(e)}")
+
+
+# ============ Document Upload / Update / Delete ============
+
+
+@router.post("", response_model=BoardDocumentResponse, status_code=status.HTTP_201_CREATED)
+async def upload_document(
+    document: BoardDocumentCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Upload a new board document (staff/admin)."""
+    _check_director_or_staff(current_user)
+
+    db_doc = BoardDocument(
+        **document.model_dump(),
+        status=DocumentStatus.DRAFT.value,
+        created_by_id=current_user.id,
+    )
+    db.add(db_doc)
+    await db.commit()
+    await db.refresh(db_doc)
+    return db_doc
+
+
+@router.put("/{document_id}", response_model=BoardDocumentResponse)
+async def update_document(
+    document_id: int,
+    document: BoardDocumentUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a board document (staff/admin)."""
+    _check_director_or_staff(current_user)
+
+    db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    if db_doc.status == DocumentStatus.ARCHIVED.value:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot update an archived document"
+        )
+
+    for key, value in document.model_dump(exclude_unset=True).items():
+        setattr(db_doc, key, value)
+
+    db_doc.updated_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(db_doc)
+    return db_doc
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_document(
+    document_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a board document (admin only)."""
+    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    await db.delete(db_doc)
+    await db.commit()
+    return {"message": "Document deleted"}

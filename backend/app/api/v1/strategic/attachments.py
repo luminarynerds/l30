@@ -1,39 +1,27 @@
-"""Strategic planning - Attachments endpoints."""
+"""Strategic planning - File attachment operations endpoints."""
 
-from datetime import datetime, timezone
-from typing import List, Optional
+import os
+import uuid
+from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File
-from sqlalchemy import select, func
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.pagination import build_paginated_response, calculate_offset
 from app.core.shortcuts import get_or_404
-from app.models.strategic import (GoalStatus, PlanStatus, StrategicAttachment,
-                                 StrategicComment, StrategicGoal,
-                                 StrategicGoalTemplate, StrategicMilestone,
-                                 StrategicNotification, StrategicPlan)
+from app.models.strategic import StrategicAttachment, StrategicGoal
 from app.models.user import User
-from app.schemas.strategic import (
-    AttachmentResponse
-)
-from app.services.strategic_service import (
-    create_plan as create_plan_svc,
-    update_plan as update_plan_svc,
-    create_goal as create_goal_svc,
-    update_goal as update_goal_svc,
-    create_milestone as create_milestone_svc,
-    update_goal_progress,
-    update_goal_status,
-)
-from app.core.datetime_utils import utc_now
-from ..auth import get_current_user, get_current_user_optional
-from .common import require_staff, require_admin
+from app.schemas.strategic import AttachmentResponse
+from ..auth import get_current_user
+from .common import require_staff
 
-router = APIRouter()
+router = APIRouter(tags=["strategic-attachments"])
 
+UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "/tmp/uploads/strategic")
+
+
+@router.post("/goals/{goal_id}/attachments", response_model=AttachmentResponse)
 async def upload_attachment(
     goal_id: int,
     file: UploadFile = File(...),
