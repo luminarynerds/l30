@@ -574,6 +574,22 @@ export default function StaffAcquisitionPage(): React.ReactElement {
           poNumber={selectedPO.po_number}
         />
       )}
+
+      {showReceiveModal && selectedPO && (
+        <ReceiveItemsModal
+          po={selectedPO}
+          token={token || ""}
+          onClose={() => {
+            setShowReceiveModal(false)
+            setSelectedPO(null)
+          }}
+          onSuccess={() => {
+            setShowReceiveModal(false)
+            setSelectedPO(null)
+            loadData()
+          }}
+        />
+      )}
     </div>
   )
 }
