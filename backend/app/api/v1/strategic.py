@@ -404,8 +404,12 @@ async def list_plans(
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all strategic plans with pagination. Public sees only active, staff sees all."""
-    query = select(StrategicPlan).options(selectinload(StrategicPlan.goals))
+    """List all strategic plans with pagination. Public sees only active, staff sees all.
+
+    Uses SQL aggregations for goal counts and progress to minimize memory usage.
+    """
+    # Build base query without eager-loading goals
+    query = select(StrategicPlan)
     count_query = select(func.count(StrategicPlan.id))
 
     # Non-authenticated or regular users only see active plans
@@ -426,6 +430,23 @@ async def list_plans(
     result = await db.execute(query)
     plans = result.scalars().all()
 
+    # Get goal statistics for each plan using SQL aggregation
+    plan_stats = {}
+    for plan in plans:
+        # Query goal count and average progress for this plan
+        result = await db.execute(
+            select(
+                func.count(StrategicGoal.id),
+                func.coalesce(func.avg(StrategicGoal.progress), 0)
+            )
+            .where(StrategicGoal.plan_id == plan.id)
+        )
+        goal_count, avg_progress = result.tuple_one() or (0, 0)
+        plan_stats[plan.id] = {
+            'goal_count': goal_count,
+            'avg_progress': int(avg_progress) if avg_progress else 0,
+        }
+
     items = [
         PlanSummary(
             id=p.id,
@@ -433,10 +454,8 @@ async def list_plans(
             status=p.status.value if hasattr(p.status, "value") else p.status,
             period_start=p.period_start,
             period_end=p.period_end,
-            goal_count=len(p.goals),
-            overall_progress=(
-                sum(g.progress for g in p.goals) // len(p.goals) if p.goals else 0
-            ),
+            goal_count=plan_stats.get(p.id, {}).get('goal_count', 0),
+            overall_progress=plan_stats.get(p.id, {}).get('avg_progress', 0),
         )
         for p in plans
     ]
