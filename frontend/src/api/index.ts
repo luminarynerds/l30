@@ -85,7 +85,7 @@ export { type PaginatedResponse } from './domains/catalog/linked-data-api'
 export { type MessageResponse } from './types'
 
 // Fine - prefer staff domain (more comprehensive fine management)
-export { type Fine } from './domains/staff/staff-api'
+export { type Fine } from '../services/staff-api'
 
 // Reservation operations - prefer staff domain
 export {

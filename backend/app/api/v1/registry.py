@@ -14,6 +14,8 @@ from fastapi import FastAPI
 from .acquisition import main as acquisition_main
 from .board import main as board_main
 from .staff import main as staff_main
+from . import legal as legal_pkg
+from .strategic import router as strategic_router
 
 # CORE MODULES ONLY
 from . import (
@@ -114,6 +116,7 @@ CANONICAL_DOMAIN_ROUTERS = {
     "acquisition": acquisition_main.router,
     "board": board_main.router,
     "staff": staff_main.router,
+    "legal": legal_pkg.router,
 }
 
 
@@ -176,6 +179,7 @@ def register_staff_routers(app: FastAPI) -> None:
 
 def register_strategic_board_routers(app: FastAPI) -> None:
     """Register strategic planning and board management routers."""
+    app.include_router(strategic_router, prefix="/api/v1")
     app.include_router(annual_reports.router, prefix="/api/v1")
     app.include_router(audit_logs.router, prefix="/api/v1")
     app.include_router(cipa_compliance.router, prefix="/api/v1")
@@ -287,8 +291,17 @@ def register_indie_extended_routers(app: FastAPI) -> None:
 
 
 def register_governance_extended_routers(app: FastAPI) -> None:
-    """Register governance and board routers."""
-    app.include_router(board_motions.router, prefix="/api/v1")
+    """Register governance and board routers.
+
+    Note: board_motions.router is now included via the main board aggregator
+    (board_main.router), so it no longer needs separate registration here.
+    """
+    pass
+
+
+def register_legal_routers(app: FastAPI) -> None:
+    """Register legal resources routers (forms, guides, clinics, courts, etc.)."""
+    app.include_router(legal_pkg.router, prefix="/api/v1")
 
 
 def register_all_routers(app: FastAPI) -> None:
@@ -337,3 +350,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_community_extended_routers(app)
     register_indie_extended_routers(app)
     register_governance_extended_routers(app)
+    # Legal resources routers
+    register_legal_routers(app)

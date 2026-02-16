@@ -1,39 +1,23 @@
-"""Strategic planning - Templates endpoints."""
+"""Strategic planning - Template library operations endpoints."""
 
-from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func
+from fastapi import APIRouter, Depends, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.pagination import build_paginated_response, calculate_offset
 from app.core.shortcuts import get_or_404
-from app.models.strategic import (GoalStatus, PlanStatus, StrategicAttachment,
-                                 StrategicComment, StrategicGoal,
-                                 StrategicGoalTemplate, StrategicMilestone,
-                                 StrategicNotification, StrategicPlan)
+from app.models.strategic import StrategicGoalTemplate
 from app.models.user import User
-from app.schemas.strategic import (
-    TemplateCreate, TemplateResponse, TemplateUpdate
-)
-from app.services.strategic_service import (
-    create_plan as create_plan_svc,
-    update_plan as update_plan_svc,
-    create_goal as create_goal_svc,
-    update_goal as update_goal_svc,
-    create_milestone as create_milestone_svc,
-    update_goal_progress,
-    update_goal_status,
-)
-from app.core.datetime_utils import utc_now
+from app.schemas.strategic import TemplateCreate, TemplateResponse, TemplateUpdate
 from ..auth import get_current_user, get_current_user_optional
-from .common import require_staff, require_admin
+from .common import require_admin
 
-router = APIRouter()
+router = APIRouter(tags=["strategic-templates"])
 
+
+@router.get("/templates", response_model=List[TemplateResponse])
 async def list_templates(
     category: Optional[str] = None,
     current_user: Optional[User] = Depends(get_current_user_optional),

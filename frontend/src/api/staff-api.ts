@@ -1,1 +1,1 @@
-export * from './domains/staff/staff-api'
+export * from '../services/staff-api'

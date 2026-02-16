@@ -16,25 +16,7 @@ from ....schemas.board import (BoardMinutesCreate, BoardMinutesResponse,
                               BoardMinutesUpdate)
 from ..auth import get_current_user
 
-router = APIRouter(prefix="/meetings", tags=["board-minutes"])
-
-
-# ============ Public Minutes Endpoints ============
-
-
-@router.get("/minutes", response_model=List[BoardMinutesResponse])
-async def get_approved_minutes(
-    limit: int = Query(20, ge=1, le=100), db: AsyncSession = Depends(get_db)
-):
-    """Get approved meeting minutes."""
-    query = (
-        select(BoardMinutes)
-        .where(BoardMinutes.approved == True)
-        .order_by(BoardMinutes.approved_at.desc())
-        .limit(limit)
-    )
-    result = await db.execute(query)
-    return result.scalars().all()
+router = APIRouter(prefix="/board/meetings", tags=["board-minutes"])
 
 
 # ============ Authenticated Minutes Management ============
@@ -134,6 +116,7 @@ async def get_meeting_minutes(
     return minutes
 
 
+@router.get("/{meeting_id}/minutes/approve", response_model=BoardMinutesResponse)
 @router.post("/{meeting_id}/minutes/approve", response_model=BoardMinutesResponse, status_code=status.HTTP_200_OK)
 async def approve_minutes(
     meeting_id: int,
@@ -207,36 +190,3 @@ async def approve_minutes(
         raise HTTPException(status_code=500, detail=f"Failed to approve minutes: {str(e)}")
 
 
-@router.post("/{meeting_id}/cancel", response_model=dict, status_code=status.HTTP_200_OK)
-async def cancel_meeting(
-    meeting_id: int,
-    reason: str = Query(..., description="Cancellation reason"),
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Cancel a meeting.
-    Endpoint 7: POST /api/v1/board/meetings/{id}/cancel
-    Requires DIRECTOR or STAFF/ADMIN role.
-    """
-    valid_roles = [UserRole.DIRECTOR, "DIRECTOR", "STAFF", "ADMIN", "SUPER_ADMIN"]
-    if current_user.role not in valid_roles:
-        raise HTTPException(status_code=403, detail="Director or staff access required")
-
-    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
-
-    # Prevent double-cancellation
-    if meeting.is_cancelled:
-        raise HTTPException(status_code=400, detail="Meeting is already cancelled")
-
-    # Use transaction for cancellation
-    try:
-        meeting.is_cancelled = True
-        meeting.cancellation_reason = reason
-        meeting.updated_at = datetime.now(timezone.utc)
-
-        await db.commit()
-        return {"message": "Meeting cancelled successfully"}
-    except Exception as e:
-        await db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to cancel meeting: {str(e)}")

@@ -1,171 +1,311 @@
 """
-Base notification classes and interfaces.
+Base notification service class and shared utilities.
 
-Core types and data structures for the notification system.
+Provides the core notification sending, queuing, and preference management
+infrastructure used by all domain-specific notification services.
 """
 
 import logging
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Dict, List, Optional, Tuple
+from datetime import datetime, timedelta, timezone
+from typing import Dict, List, Optional
 
+from sqlalchemy import and_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ...core.config import get_settings
+from ...core.email import send_email
+from ...models.notification import (
+    NotificationPreferences,
+    NotificationQueue,
+    NotificationHistory,
+    NotificationStatus,
+    NotificationType as DBNotificationType,
+)
+from ...models.user import User, UserRole
+from .types import (
+    NotificationType,
+    NotificationChannel,
+    NotificationTemplate,
+    NotificationContent,
+    NotificationRecipient,
+    NotificationResult,
+    NotificationConfig,
+)
+from .templates import DomainTemplateProvider
+
+settings = get_settings()
 logger = logging.getLogger(__name__)
 
 
-# =============================================================================
-# Notification Types
-# =============================================================================
+class BaseNotificationService:
+    """
+    Base class for all domain-specific notification services.
 
+    Provides shared functionality for sending emails, queuing notifications,
+    managing preferences, and processing batched notifications.
+    """
 
-class NotificationType(str, Enum):
-    """Unified notification types across all domains."""
+    def __init__(self):
+        self.templates = DomainTemplateProvider.get_templates()
 
-    # Library Patron Circulation
-    CHECKOUT_RECEIPT = "checkout_receipt"
-    DUE_DATE_REMINDER = "due_date_reminder"
-    OVERDUE_NOTICE = "overdue_notice"
-    HOLD_READY = "hold_ready"
-    HOLD_EXPIRING = "hold_expiring"
+    # =========================================================================
+    # Core notification methods
+    # =========================================================================
 
-    # Makerspace Reservations
-    RESERVATION_CREATED = "reservation_created"
-    RESERVATION_REMINDER = "reservation_reminder"
-    RESERVATION_CANCELLED = "reservation_cancelled"
+    async def send_notification(
+        self,
+        notification_type: NotificationType,
+        recipient_email: Optional[str],
+        subject: str,
+        html_body: str,
+        context_data: Dict,
+        user_id: Optional[int] = None,
+        scheduled_for: Optional[datetime] = None,
+        db: Optional[AsyncSession] = None,
+    ) -> Optional[NotificationQueue]:
+        """Send a notification through the appropriate channels."""
+        if not recipient_email:
+            logger.warning(f"No recipient email for {notification_type}")
+            return None
 
-    # Makerspace Jobs
-    JOB_SUBMITTED = "job_submitted"
-    JOB_APPROVED = "job_approved"
-    JOB_REJECTED = "job_rejected"
-    JOB_READY_PICKUP = "job_ready_pickup"
+        if scheduled_for is None:
+            scheduled_for = datetime.now(timezone.utc)
 
-    # Makerspace Waitlist & Workshops
-    WAITLIST_JOINED = "waitlist_joined"
-    WAITLIST_SLOT_AVAILABLE = "waitlist_slot_available"
-    WORKSHOP_REGISTERED = "workshop_registered"
-    WORKSHOP_REMINDER = "workshop_reminder"
+        if db:
+            return await self.queue_notification(
+                user_id=user_id or 0,
+                notification_type=self._map_to_db_type(notification_type),
+                recipient_email=recipient_email,
+                subject=subject,
+                html_body=html_body,
+                context_data=context_data,
+                scheduled_for=scheduled_for,
+                db=db,
+            )
+        else:
+            success = await send_email(
+                to_email=recipient_email,
+                subject=subject,
+                html_content=html_body,
+            )
+            if not success:
+                logger.error(f"Failed to send {notification_type} to {recipient_email}")
+            return None
 
-    # Makerspace Certifications
-    CERTIFICATION_EXPIRING = "certification_expiring"
-    CERTIFICATION_COMPLETED = "certification_completed"
+    async def send_templated(
+        self,
+        notification_type: NotificationType,
+        recipient_email: str,
+        context_data: Dict,
+        db: Optional[AsyncSession] = None,
+        user_id: Optional[int] = None,
+        categories: Optional[List[str]] = None,
+    ) -> bool:
+        """Send a notification using its registered template."""
+        template = self.templates.get(notification_type)
+        if not template:
+            logger.warning(f"No template for {notification_type}")
+            return False
 
-    # Homebound Delivery
-    DELIVERY_REMINDER = "delivery_reminder"
-    DELIVERY_SCHEDULED = "delivery_scheduled"
-    DELIVERY_RESCHEDULED = "delivery_rescheduled"
-    DELIVERY_OUT_FOR_DELIVERY = "delivery_out_for_delivery"
-    DELIVERY_COMPLETED = "delivery_completed"
-    DELIVERY_FAILED = "delivery_failed"
-    FEEDBACK_REQUEST = "feedback_request"
-    VOLUNTEER_ASSIGNED = "volunteer_assigned"
-    ENROLLMENT_APPROVED = "enrollment_approved"
-    ENROLLMENT_PAUSED = "enrollment_paused"
+        subject, body, html, sms = template.render(context_data)
 
-    # Alerts
-    PRIVACY_ALERT = "privacy_alert"
-    MODERATION_ALERT = "moderation_alert"
-    DAILY_DIGEST = "daily_digest"
+        if db:
+            result = await self.send_notification(
+                notification_type=notification_type,
+                recipient_email=recipient_email,
+                subject=subject,
+                html_body=html or body,
+                context_data=context_data,
+                user_id=user_id,
+                db=db,
+            )
+            return result is not None
+        else:
+            success = await send_email(
+                to_email=recipient_email,
+                subject=subject,
+                html_content=html or body,
+                categories=categories,
+            )
+            if success:
+                logger.info(f"Sent {notification_type.value} to {recipient_email}")
+            else:
+                logger.error(f"Failed to send {notification_type.value} to {recipient_email}")
+            return success
 
-    # Emergency
-    POLICE_911 = "police_911"
-    SECURITY_ALERT = "security_alert"
-    BUILDING_STAFF_ALERT = "building_staff_alert"
-    FIRE_ALERT = "fire_alert"
-    MEDICAL_ALERT = "medical_alert"
+    async def queue_notification(
+        self,
+        user_id: int,
+        notification_type: DBNotificationType,
+        recipient_email: str,
+        subject: str,
+        html_body: str,
+        context_data: Dict,
+        scheduled_for: Optional[datetime] = None,
+        db: Optional[AsyncSession] = None,
+    ) -> Optional[NotificationQueue]:
+        """Queue a notification for batch sending."""
+        if not db:
+            return None
 
-    # Review Responses
-    REVIEW_RESPONSE = "review_response"
+        if scheduled_for is None:
+            scheduled_for = datetime.now(timezone.utc)
 
-    # Payouts
-    PAYOUT_SENT = "payout_sent"
-    EARNINGS_SUMMARY = "earnings_summary"
-    PAYOUT_FAILED = "payout_failed"
+        notification = NotificationQueue(
+            user_id=user_id,
+            notification_type=notification_type,
+            recipient_email=recipient_email,
+            subject=subject,
+            html_body=html_body,
+            context_data=context_data,
+            scheduled_for=scheduled_for,
+        )
 
+        db.add(notification)
+        await db.flush()
+        return notification
 
-class NotificationChannel(str, Enum):
-    """Notification delivery channels."""
-    EMAIL = "email"
-    SMS = "sms"
-    IN_APP = "in_app"
-    PUSH = "push"
+    async def send_queued_notifications(
+        self, db: AsyncSession, batch_size: int = 50
+    ) -> Dict[str, int]:
+        """Process and send queued notifications."""
+        now = datetime.now(timezone.utc)
 
+        result = await db.execute(
+            select(NotificationQueue)
+            .where(
+                and_(
+                    NotificationQueue.status == NotificationStatus.PENDING,
+                    NotificationQueue.scheduled_for <= now,
+                )
+            )
+            .limit(batch_size)
+        )
+        notifications = result.scalars().all()
 
-# =============================================================================
-# Data Classes
-# =============================================================================
+        sent_count = 0
+        failed_count = 0
 
+        for notification in notifications:
+            try:
+                success = await send_email(
+                    to_email=notification.recipient_email,
+                    subject=notification.subject,
+                    html_content=notification.html_body,
+                )
 
-@dataclass
-class NotificationTemplate:
-    """Template for rendering notification content."""
-    subject: str
-    body: str
-    html_body: Optional[str] = None
-    sms_body: Optional[str] = None
+                if success:
+                    notification.status = NotificationStatus.SENT
+                    notification.sent_at = now
+                    sent_count += 1
 
-    def render(self, context: Dict) -> Tuple[str, str, Optional[str], Optional[str]]:
-        """Render template with context variables."""
-        try:
-            subject = self.subject.format(**context)
-            body = self.body.format(**context)
-            html = self.html_body.format(**context) if self.html_body else None
-            sms = self.sms_body.format(**context) if self.sms_body else None
-            return subject, body, html, sms
-        except KeyError as e:
-            logger.warning(f"Missing template variable: {e}")
-            return self.subject, self.body, self.html_body, self.sms_body
+                    history = NotificationHistory(
+                        user_id=notification.user_id,
+                        notification_type=notification.notification_type,
+                        recipient_email=notification.recipient_email,
+                        subject=notification.subject,
+                        context_data=notification.context_data,
+                        sent_at=now,
+                        success=True,
+                    )
+                    db.add(history)
+                else:
+                    notification.retry_count += 1
+                    if notification.retry_count >= 3:
+                        notification.status = NotificationStatus.FAILED
+                        notification.failed_at = now
+                        notification.failure_reason = "Max retries exceeded"
+                        failed_count += 1
+                    else:
+                        notification.scheduled_for = now + timedelta(hours=1)
 
+            except Exception as e:
+                logger.error(
+                    f"Failed to send notification {notification.id}: {e}",
+                    exc_info=True,
+                )
+                notification.retry_count += 1
+                if notification.retry_count >= 3:
+                    notification.status = NotificationStatus.FAILED
+                    notification.failed_at = now
+                    notification.failure_reason = str(e)
+                    failed_count += 1
+                else:
+                    notification.scheduled_for = now + timedelta(hours=1)
 
-@dataclass
-class NotificationContent:
-    """Content structure for notifications."""
-    user_id: Optional[int] = None
-    recipient_email: Optional[str] = None
-    recipient_phone: Optional[str] = None
-    subject: str = ""
-    body: str = ""
-    html_body: Optional[str] = None
-    sms_body: Optional[str] = None
-    context_data: Dict = None
-    channels: List[str] = None
-    scheduled_for: Optional[datetime] = None
+        await db.commit()
 
-    def __post_init__(self):
-        if self.context_data is None:
-            self.context_data = {}
-        if self.channels is None:
-            self.channels = ["email"]
+        return {
+            "processed": len(notifications),
+            "sent": sent_count,
+            "failed": failed_count,
+            "pending_retries": len(notifications) - sent_count - failed_count,
+        }
 
+    # =========================================================================
+    # Patron preferences
+    # =========================================================================
 
-@dataclass
-class NotificationRecipient:
-    """Recipient of a notification."""
-    user_id: int
-    email: Optional[str]
-    phone: Optional[str]
-    name: str
-    preferred_channel: NotificationChannel = NotificationChannel.EMAIL
+    @staticmethod
+    async def get_or_create_preferences(
+        user_id: int, db: AsyncSession
+    ) -> NotificationPreferences:
+        """Get or create notification preferences for a user."""
+        result = await db.execute(
+            select(NotificationPreferences).where(
+                NotificationPreferences.user_id == user_id
+            )
+        )
+        prefs = result.scalar_one_or_none()
 
+        if not prefs:
+            prefs = NotificationPreferences(user_id=user_id)
+            db.add(prefs)
+            await db.flush()
 
-@dataclass
-class NotificationResult:
-    """Result of sending a notification."""
-    success: bool
-    channel: NotificationChannel
-    recipient_id: int
-    error_message: Optional[str] = None
-    sent_at: Optional[datetime] = None
+        return prefs
 
+    @staticmethod
+    async def update_preferences(
+        user_id: int, preferences_data: dict, db: AsyncSession
+    ) -> NotificationPreferences:
+        """Update notification preferences for a user."""
+        prefs = await BaseNotificationService.get_or_create_preferences(user_id, db)
 
-@dataclass
-class NotificationConfig:
-    """Configuration for notification service."""
-    email_enabled: bool = True
-    sms_enabled: bool = False
-    push_enabled: bool = False
-    email_from: str = "library@example.com"
-    email_from_name: str = "Library Homebound Services"
-    sms_provider: Optional[str] = None
-    sms_from_number: Optional[str] = None
-    reminder_days_before: int = 1
-    feedback_delay_hours: int = 24
+        for key, value in preferences_data.items():
+            if hasattr(prefs, key):
+                setattr(prefs, key, value)
+
+        await db.commit()
+        await db.refresh(prefs)
+        return prefs
+
+    # =========================================================================
+    # Shared helpers
+    # =========================================================================
+
+    @staticmethod
+    async def _get_admin_users(db: AsyncSession) -> List[User]:
+        """Get all admin/super-admin users."""
+        result = await db.execute(
+            select(User).where(
+                User.role.in_([UserRole.ADMIN, UserRole.SUPER_ADMIN])
+            )
+        )
+        admins = result.scalars().all()
+        if not admins:
+            logger.warning("No admin users found for notification")
+        return admins
+
+    @staticmethod
+    def _map_to_db_type(notification_type: NotificationType) -> DBNotificationType:
+        """Map UnifiedNotificationType to database NotificationType."""
+        mapping = {
+            NotificationType.CHECKOUT_RECEIPT: DBNotificationType.CHECKOUT_RECEIPT,
+            NotificationType.DUE_DATE_REMINDER: DBNotificationType.DUE_DATE_REMINDER,
+            NotificationType.OVERDUE_NOTICE: DBNotificationType.OVERDUE_NOTICE,
+            NotificationType.HOLD_READY: DBNotificationType.HOLD_READY,
+            NotificationType.HOLD_EXPIRING: DBNotificationType.HOLD_EXPIRING,
+            NotificationType.REVIEW_RESPONSE: DBNotificationType.REVIEW_RESPONSE,
+        }
+        return mapping.get(notification_type, DBNotificationType.CHECKOUT_RECEIPT)
