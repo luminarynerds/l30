@@ -9,7 +9,7 @@ import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import api from '@/api/api'
 import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 type FormStep = 'metadata' | 'file' | 'success'
 type ContentRating = 'general' | 'teen' | 'mature'

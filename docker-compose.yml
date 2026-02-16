@@ -216,8 +216,8 @@ services:
 
   nginx:
     build:
-      context: ./nginx
-      dockerfile: Dockerfile.prod
+      context: .
+      dockerfile: ./nginx/Dockerfile.prod
     container_name: lsc-nginx
     ports:
       - "80:80"
