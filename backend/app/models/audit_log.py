@@ -1,11 +1,19 @@
 """
-Audit Log Model for tracking admin actions on users.
-from app.models.mixins import TimestampMixin
+Audit Log Model for tracking admin actions on users and system-wide events.
+
+This module provides comprehensive audit logging for:
+- Administrative actions on user accounts
+- Privacy setting changes
+- Circulation operations
+- Board and governance actions
+- Legal and compliance events
+- Content moderation
 """
 
 from enum import Enum
+from typing import Optional
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import JSON
 from sqlalchemy.orm import relationship
@@ -127,57 +135,148 @@ class AuditAction(str, Enum):
 
 class AuditLog(Base):
     """
-    Audit log for tracking administrative actions on user accounts.
+    Comprehensive audit log for tracking administrative and system actions.
 
-    This model provides a complete audit trail of all admin actions,
-    including who performed the action, who was affected, what changed,
-    and when it happened.
+    This model provides a complete audit trail of all significant actions in the system,
+    including:
+    - Who performed the action (admin_id)
+    - Who/what was affected (target_user_id)
+    - What action was performed (action)
+    - What changed (details JSON field)
+    - When it happened (created_at)
+    - Where it came from (ip_address, user_agent)
+
+    The details field is a flexible JSON structure that can contain:
+    - old_values: State before the action
+    - new_values: State after the action
+    - resource_type: Type of resource affected (reading_list, favorites, etc.)
+    - resource_id: ID of the affected resource
+    - bulk_ids: Array of IDs for bulk operations
+    - notes: Additional context or reasoning
+
+    Indexes:
+    - admin_id: For querying actions by staff member
+    - target_user_id: For querying actions affecting a specific user
+    - action: For filtering by action type
+    - created_at: For time-based queries and reporting
+    - Composite (admin_id, created_at): For staff activity reports
+    - Composite (target_user_id, created_at): For user history reports
     """
     __tablename__ = "audit_logs"
 
+    # Table arguments for composite indexes
+    __table_args__ = (
+        # Composite index for staff activity queries
+        Index('ix_audit_logs_admin_created', 'admin_id', 'created_at'),
+        # Composite index for user history queries
+        Index('ix_audit_logs_target_created', 'target_user_id', 'created_at'),
+        # Composite index for action type filtering with time
+        Index('ix_audit_logs_action_created', 'action', 'created_at'),
+    )
+
     id = Column(Integer, primary_key=True, index=True)
 
-    # Who performed the action (admin user)
+    # Who performed the action (admin/staff user)
+    # SET NULL on delete to preserve audit trail even if admin account is deleted
     admin_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        index=True
+        nullable=True,
+        index=True,
+        comment="ID of the admin/staff user who performed the action"
     )
 
     # Who was affected by the action (target user)
-    # Can be null for bulk actions where we store IDs in details
+    # Can be null for system actions or bulk operations
+    # SET NULL on delete to preserve audit trail
     target_user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        index=True
+        nullable=True,
+        index=True,
+        comment="ID of the user who was affected by the action"
     )
 
     # What action was performed
-    action = Column(SQLEnum(AuditAction), nullable=False, index=True)
+    action = Column(
+        SQLEnum(AuditAction, name="auditaction", create_type=False),
+        nullable=False,
+        index=True,
+        comment="Type of action performed"
+    )
 
-    # Additional context about the action (what changed, old/new values, etc.)
-    # Stored as JSON for flexibility
-    details = Column(JSON, nullable=True)
+    # Additional context about the action
+    # Flexible JSON structure for storing action-specific data
+    details = Column(
+        JSON,
+        nullable=True,
+        comment="JSON object containing old/new values, resource info, and other context"
+    )
 
     # IP address of the admin who performed the action
-    ip_address = Column(String(45), nullable=True)
+    # Supports both IPv4 (15 chars) and IPv6 (45 chars)
+    ip_address = Column(
+        String(45),
+        nullable=True,
+        comment="IP address from which the action was performed"
+    )
 
     # User agent string for additional context
-    user_agent = Column(String(500), nullable=True)
+    user_agent = Column(
+        String(500),
+        nullable=True,
+        comment="Browser/client user agent string"
+    )
 
-    # Timestamps, server_default=func.now(), index=True)
+    # Timestamp - when the action occurred
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+        index=True,
+        comment="Timestamp when the action was performed"
+    )
 
     # Relationships
     admin = relationship(
         "User",
         foreign_keys=[admin_id],
-        backref="admin_audit_logs"
+        backref="admin_audit_logs",
+        doc="The admin/staff user who performed the action"
     )
     target_user = relationship(
         "User",
         foreign_keys=[target_user_id],
-        backref="user_audit_logs"
+        backref="user_audit_logs",
+        doc="The user who was affected by the action"
     )
 
     def __repr__(self) -> str:
-        return f"<AuditLog(id={self.id}, action={self.action}, admin_id={self.admin_id}, target_user_id={self.target_user_id})>"
+        """String representation of the audit log entry."""
+        return (
+            f"<AuditLog(id={self.id}, "
+            f"action={self.action.value if self.action else None}, "
+            f"admin_id={self.admin_id}, "
+            f"target_user_id={self.target_user_id}, "
+            f"created_at={self.created_at})>"
+        )
+
+    def to_dict(self) -> dict:
+        """
+        Convert audit log entry to dictionary format.
+
+        Returns:
+            dict: Dictionary representation including related user emails
+        """
+        return {
+            "id": self.id,
+            "admin_id": self.admin_id,
+            "admin_email": self.admin.email if self.admin else None,
+            "target_user_id": self.target_user_id,
+            "target_user_email": self.target_user.email if self.target_user else None,
+            "action": self.action.value if self.action else None,
+            "details": self.details,
+            "ip_address": self.ip_address,
+            "user_agent": self.user_agent,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
