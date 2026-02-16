@@ -133,13 +133,12 @@ def _log_slow_query(statement: str, duration_ms: float) -> None:
 # Fixtures
 # ---------------------------------------------------------------------------
 
-@pytest.fixture(scope="session")
-def event_loop():
-    """Create an event loop for the test session."""
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    yield loop
-    loop.close()
+# REMOVED: Manual event_loop fixture removed to prevent conflicts with pytest-asyncio auto mode
+# pytest-asyncio with asyncio_mode = "auto" automatically manages event loops per test function
+# The manual session-scoped fixture was causing "Event loop is closed" errors because:
+# 1. It created a session-wide loop that could be closed while tests were still running
+# 2. It conflicted with pytest-asyncio's automatic loop management
+# 3. SQLite connections in background threads would try to use the closed loop during cleanup
 
 
 @pytest.fixture(scope="session")
