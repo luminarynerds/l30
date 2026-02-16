@@ -269,6 +269,12 @@ const OnboardingTourPage = lazy(() => import('../pages/onboarding/TourPage'))
 const OnboardingCompletePage = lazy(() => import('../pages/onboarding/CompletePage'))
 // Workflow Automation
 const StaffWorkflowsPage = lazy(() => import('../pages/StaffWorkflowsPage'))
+// Youth API pages
+const YouthHomeworkHelpPage = lazy(() => import('../pages/YouthHomeworkHelpPage'))
+const YouthCodingTracksPage = lazy(() => import('../pages/YouthCodingTracksPage'))
+const YouthTeenMentorsPage = lazy(() => import('../pages/YouthTeenMentorsPage'))
+const YouthMakerspacePage = lazy(() => import('../pages/YouthMakerspacePage'))
+const YouthCommunityArchivesPage = lazy(() => import('../pages/YouthCommunityArchivesPage'))
 
 // Skeleton-based loading fallback for code-split routes
 // Uses a stable layout to minimize CLS (Cumulative Layout Shift)
@@ -342,6 +348,12 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="business" element={<BusinessResourcesPage />} />
               <Route path="legal" element={<LegalResourcesPage />} />
               <Route path="community" element={<CommunityResourcesPage />} />
+              {/* Youth API pages */}
+              <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
+              <Route path="youth/coding-tracks" element={<YouthCodingTracksPage />} />
+              <Route path="youth/teen-mentors" element={<YouthTeenMentorsPage />} />
+              <Route path="youth/makerspace" element={<YouthMakerspacePage />} />
+              <Route path="youth/archives" element={<YouthCommunityArchivesPage />} />
               <Route path="about" element={<AboutUsPage />} />
               <Route path="tech" element={<TechSupportPage />} />
               <Route path="makerspace" element={<MakerspacePage />} />
