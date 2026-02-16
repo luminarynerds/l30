@@ -20,6 +20,7 @@ import {
   FileText,
   Award,
   Coffee,
+  Headphones,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
@@ -30,6 +31,7 @@ import {
   type IndieEbook,
   type EbookSubmissionStatus,
 } from '@/api/indie-api'
+import { getActiveAudiobookBorrows } from '@/api/indie-audiobook-api'
 
 const STATUS_LABELS: Record<EbookSubmissionStatus, { label: string; color: string; icon: React.ReactNode }> = {
   draft: { label: 'Draft', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Edit className="w-3 h-3" /> },
@@ -141,6 +143,14 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
     enabled: !!profile,
   })
 
+  // Fetch audiobook stats (temporarily using active borrows)
+  // In Phase 5+, this should query author-specific audiobook stats
+  const { data: audiobooks } = useQuery({
+    queryKey: ['my-audiobooks'],
+    queryFn: () => getActiveAudiobookBorrows(),
+    enabled: !!profile,
+  })
+
   // Not logged in
   if (!user) {
     return (
@@ -209,13 +219,22 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           </p>
         </div>
         {isVerified && (
-          <Link
-            to="/indie/book/new"
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            New Book
-          </Link>
+          <div className="flex gap-2">
+            <Link
+              to="/indie/book/new"
+              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              New Book
+            </Link>
+            <Link
+              to="/indie/audiobooks/upload"
+              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              New Audiobook
+            </Link>
+          </div>
         )}
       </div>
 
@@ -291,6 +310,49 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
         </div>
       )}
 
+      {/* Audiobooks Section */}
+      {audiobooks && audiobooks.length > 0 && (
+        <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <Headphones className="w-6 h-6 text-lsc-orange" />
+              Your Audiobooks
+            </h2>
+            <Link
+              to="/indie/audiobooks/my-borrows"
+              className="text-sm text-lsc-orange hover:underline"
+            >
+              View All →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <StatCard
+              icon={<Headphones className="w-5 h-5 text-lsc-orange" />}
+              label="Total Audiobooks"
+              value={audiobooks.length}
+            />
+            <StatCard
+              icon={<Users className="w-5 h-5 text-lsc-orange" />}
+              label="Active Listeners"
+              value={audiobooks.length}
+            />
+            <StatCard
+              icon={<Clock className="w-5 h-5 text-lsc-orange" />}
+              label="Total Hours Listened"
+              value={Math.floor(audiobooks.reduce((sum, ab) => sum + (ab.audiobook_duration_seconds || 0), 0) / 3600)}
+            />
+            <StatCard
+              icon={<Star className="w-5 h-5 text-lsc-orange" />}
+              label="Avg Rating"
+              value={audiobooks.length > 0 ? '—' : '—'}
+            />
+          </div>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
+            📍 <Link to="/indie/audiobooks/upload" className="text-lsc-orange hover:underline">Upload a new audiobook</Link> to grow your collection.
+          </p>
+        </div>
+      )}
+
       {/* Books List */}
       <div>
         <div className="flex items-center justify-between mb-4">
@@ -359,7 +421,8 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
             <div>
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">File Formats</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                We accept PDF, EPUB, and MOBI files up to 100MB.
+                <strong>Ebooks:</strong> PDF, EPUB, MOBI (up to 100MB)<br/>
+                <strong>Audiobooks:</strong> MP3, M4B, M4A, AAC, FLAC, OGG, Opus (up to 500MB)
               </p>
             </div>
           </div>
