@@ -58,7 +58,7 @@ from .patron_lifecycle_jobs import (
     process_child_to_adult_transitions,
     send_homebound_delivery_reminders,
     send_homebound_feedback_requests,
-    # process_expired_institutional_cards_job,  # TODO: Function does not exist yet
+    process_expired_institutional_cards_job,
 )
 
 from .outreach_jobs import (
@@ -114,6 +114,7 @@ __all__ = [
     "process_child_to_adult_transitions",
     "send_homebound_delivery_reminders",
     "send_homebound_feedback_requests",
+    "process_expired_institutional_cards_job",
     # Outreach jobs
     "process_outreach_overdue_checkouts",
     "send_outreach_visit_reminders",
