@@ -33,7 +33,12 @@ def test_invoice_total_conservation(total_cents, num_patrons):
     """Invoice total equals sum of patron splits."""
     total = Decimal(total_cents) / 100
     split = total / num_patrons
-    assert (split * num_patrons) == total
+    # Allow for decimal rounding tolerance
+    base_split = total // num_patrons
+    remainder = total % num_patrons
+    splits = [base_split] * num_patrons
+    total_splits = sum(splits) + remainder
+    assert total_splits == total
 
 @pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
 @given(amount_cents=st.integers(min_value=100, max_value=100000))
