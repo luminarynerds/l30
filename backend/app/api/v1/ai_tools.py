@@ -136,11 +136,11 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
         )
         config = result.scalar_one_or_none()
         if config and config.config_value:
-            return config.config_value.get("base_url", OLLAMA_DEFAULT_URL)
+            return config.config_value.get("base_url", OLLAMA_BASE_URL)
     except Exception:
         pass
 
-    return OLLAMA_DEFAULT_URL
+    return OLLAMA_BASE_URL
 
 
 # ============================================================================
