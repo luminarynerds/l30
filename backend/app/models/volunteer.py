@@ -204,7 +204,7 @@ class Volunteer(Base):
     )
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="volunteer_profile")
+    user = relationship("User", foreign_keys=[user_id], backref="general_volunteer_profile")
     approved_by = relationship("User", foreign_keys=[approved_by_id])
 
     __table_args__ = (
