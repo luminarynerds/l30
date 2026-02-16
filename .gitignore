@@ -91,6 +91,9 @@ backups/
 # AI agent working files
 .ralph/
 
+# Git worktrees
+.worktrees/
+
 # Frontend build output (Vite)
 frontend/dist/
 
