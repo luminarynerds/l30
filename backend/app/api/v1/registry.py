@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from .acquisition import main as acquisition_main
 from .board import main as board_main
 from .staff import main as staff_main
+from .staff import dashboard as staff_dashboard
 from . import legal as legal_pkg
 from .strategic import router as strategic_router
 
@@ -172,6 +173,7 @@ def register_learning_routers(app: FastAPI) -> None:
 def register_staff_routers(app: FastAPI) -> None:
     """Register staff operations routers."""
     app.include_router(staff_catalog.router, prefix="/api/v1")
+    app.include_router(staff_dashboard.router, prefix="/api/v1")
     app.include_router(staff_lost_damaged.router, prefix="/api/v1")
     app.include_router(staff_makerspace.router, prefix="/api/v1")
     app.include_router(staff_tech_booking.router, prefix="/api/v1")
