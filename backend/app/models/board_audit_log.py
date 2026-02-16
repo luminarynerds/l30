@@ -47,6 +47,7 @@ class BoardAuditAction(str, Enum):
     MINUTES_UPDATED = "MINUTES_UPDATED"
     MINUTES_APPROVED = "MINUTES_APPROVED"
     MINUTES_PUBLISHED = "MINUTES_PUBLISHED"
+    MINUTES_VIEWED = "MINUTES_VIEWED"
     MINUTES_DELETED = "MINUTES_DELETED"
 
     # Voting actions
@@ -72,6 +73,7 @@ class BoardAuditAction(str, Enum):
     DOCUMENT_CREATED = "DOCUMENT_CREATED"
     DOCUMENT_UPDATED = "DOCUMENT_UPDATED"
     DOCUMENT_PUBLISHED = "DOCUMENT_PUBLISHED"
+    DOCUMENT_VIEWED = "DOCUMENT_VIEWED"
     DOCUMENT_ARCHIVED = "DOCUMENT_ARCHIVED"
     DOCUMENT_DELETED = "DOCUMENT_DELETED"
 
@@ -170,7 +172,8 @@ class BoardAuditLog(Base):
     # Additional notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), index=True)
+    # Timestamp when action was performed
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
 
     # Relationships
     user = relationship(
