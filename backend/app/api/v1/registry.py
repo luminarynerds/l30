@@ -136,7 +136,16 @@ def register_strategic_board_routers(app: FastAPI) -> None:
 def register_acquisition_routers(app: FastAPI) -> None:
     """Register acquisition and collection development routers."""
     acquisition_main = _lazy_import('app.api.v1.acquisition.main')
+    acquisition_po = _lazy_import('app.api.v1.acquisition.po')
+    acquisition_vendors = _lazy_import('app.api.v1.acquisition.vendors')
+    acquisition_selection = _lazy_import('app.api.v1.acquisition.selection')
+    acquisition_external = _lazy_import('app.api.v1.acquisition.external')
+
     app.include_router(acquisition_main.router, prefix="/api/v1")
+    app.include_router(acquisition_po.router, prefix="/api/v1")
+    app.include_router(acquisition_vendors.router, prefix="/api/v1")
+    app.include_router(acquisition_selection.router, prefix="/api/v1")
+    app.include_router(acquisition_external.router, prefix="/api/v1")
 
 
 def register_integration_routers(app: FastAPI) -> None:

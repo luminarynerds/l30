@@ -1568,6 +1568,8 @@ export default function EventsPage(): React.ReactElement {
         onToggleCategory={personalization.toggleCategory}
         onToggleAudience={personalization.toggleAudience}
         onClearPreferences={() => personalization.setPreferences({ categories: [], audiences: [] })}
+        availableCategories={availableCategories}
+        availableAudiences={availableAudiences}
       />
     </div>
   )
