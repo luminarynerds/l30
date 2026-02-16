@@ -11,7 +11,7 @@ import {
   type Role,
   type Permission,
   PERMISSION_TEMPLATES,
-} from '../../services/staff-api'
+} from '@/api/staff-api'
 
 // Mock the fetch API
 const mockFetch = vi.fn()

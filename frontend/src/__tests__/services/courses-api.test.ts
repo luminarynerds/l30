@@ -38,7 +38,7 @@ import {
   deleteLessonResource,
   importCourse,
   importCoursesFromJson,
-} from '@/services/courses-api'
+} from '@/api/courses-api'
 
 // Mock tokenStore
 vi.mock('@/utils/tokenStore', () => ({

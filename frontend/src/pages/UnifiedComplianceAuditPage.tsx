@@ -35,11 +35,11 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
-import type { OfficerDashboard } from '../services/unified-compliance-api';
+import type { OfficerDashboard } from '@/api/unified-compliance-api';
 import {
   getDashboard,
   runComplianceScan,
-} from '../services/unified-compliance-api';
+} from '@/api/unified-compliance-api';
 
 type Tab = 'overview' | 'violations' | 'incidents' | 'audit-trail' | 'reports';
 

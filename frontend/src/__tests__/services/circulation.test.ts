@@ -19,7 +19,7 @@ import {
   type Checkout,
   type Hold,
   type Fine,
-} from '@/services/circulation-api'
+} from '@/api/circulation-api'
 
 // Mock fetch
 const mockFetch = vi.fn()

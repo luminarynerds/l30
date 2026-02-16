@@ -27,7 +27,7 @@ import {
   revokeSession,
   getMe,
   updateMe,
-} from '@/services/auth-api'
+} from '@/api/auth-api'
 
 // Mock the api-client module
 vi.mock('@/lib/api-client', () => ({

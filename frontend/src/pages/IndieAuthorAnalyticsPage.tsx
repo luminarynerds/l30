@@ -20,7 +20,7 @@ import {
   getEarningsByEbook,
   getAuthorEarnings,
   type EarningsByEbook,
-} from '@/services/indie-api'
+} from '@/api/indie-api'
 
 function MetricCard({
   icon,
@@ -70,13 +70,13 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
 
   const earningsQuery = useQuery({
     queryKey: ['indie', 'earnings', 'summary'],
-    queryFn: () => import('@/services/indie-api').then(m => m.getAuthorEarnings()),
+    queryFn: () => import('@/api/indie-api').then(m => m.getAuthorEarnings()),
     enabled: !!user,
   })
 
   const earningsByEbookQuery = useQuery({
     queryKey: ['indie', 'earnings', 'by-ebook'],
-    queryFn: () => import('@/services/indie-api').then(m => m.getEarningsByEbook()),
+    queryFn: () => import('@/api/indie-api').then(m => m.getEarningsByEbook()),
     enabled: !!user,
   })
 

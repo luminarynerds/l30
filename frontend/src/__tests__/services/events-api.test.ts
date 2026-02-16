@@ -22,7 +22,7 @@ import {
   submitEventReview,
   getEventReviews,
   getEventReviewSummary,
-} from '@/services/events-api'
+} from '@/api/events-api'
 
 // Mock the api-client module
 vi.mock('@/lib/api-client', () => ({
