@@ -1,6 +1,6 @@
 # Staff API sub-routers
 from . import (catalog, collection_alerts, error_recovery,
-               knowledge, main, outreach, patrons_account, reports, rooms)
+               knowledge, main, outreach, patrons_account, reports, rooms, training)
 
 # Expose main router for backward compatibility
 router = main.router
@@ -16,4 +16,5 @@ __all__ = [
     "patrons_account",
     "reports",
     "rooms",
+    "training",
 ]

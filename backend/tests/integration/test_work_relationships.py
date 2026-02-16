@@ -28,7 +28,7 @@ class TestMangaToAnimeAdaptation:
     """Test manga linked to anime DVD adaptation."""
 
     async def test_create_manga_to_anime_relationship(
-        self, db: AsyncSession, test_user
+        self, db: AsyncSession
     ):
         """Test creating a manga-to-anime relationship."""
         # Create manga work
@@ -71,7 +71,7 @@ class TestMangaToAnimeAdaptation:
         assert relationship.is_official is True
 
     async def test_find_anime_from_manga(
-        self, db: AsyncSession, test_user
+        self, db: AsyncSession
     ):
         """Test finding anime adaptation from manga work."""
         # Setup
