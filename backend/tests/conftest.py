@@ -163,9 +163,9 @@ async def test_db():
 
 
 @pytest.fixture
-def client(test_db):
-    """Create a test client with overridden database dependency."""
-    from fastapi.testclient import TestClient
+async def client(test_db):
+    """Create an async test client with overridden database dependency."""
+    from httpx import AsyncClient
     from app.core.database import get_db
     from app.main import app
 
@@ -174,10 +174,16 @@ def client(test_db):
 
     app.dependency_overrides[get_db] = override_get_db
 
-    with TestClient(app) as test_client:
+    async with AsyncClient(app=app, base_url="http://test") as test_client:
         yield test_client
 
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+async def db(test_db):
+    """Alias for test_db fixture for compatibility with async tests."""
+    return test_db
 
 
 @pytest.fixture
