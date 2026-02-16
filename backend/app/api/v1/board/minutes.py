@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardMeeting, BoardMinutes, MinutesStatus
+from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
 from ....schemas.board import (BoardMinutesCreate, BoardMinutesResponse,
                               BoardMinutesUpdate)
@@ -112,6 +113,24 @@ async def get_meeting_minutes(
     if not minutes:
         raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
 
+    # Log minutes view to audit trail
+    now = datetime.now(timezone.utc)
+    audit_entry = BoardAuditLog(
+        user_id=None,  # Public access, no authenticated user required
+        action=BoardAuditAction.MINUTES_VIEWED,
+        entity_type="BoardMinutes",
+        entity_id=minutes.id,
+        meeting_id=meeting_id,
+        details={
+            "approved": minutes.approved,
+            "viewed_at": now.isoformat(),
+            "meeting_title": meeting.title
+        },
+        notes=f"Minutes viewed for meeting '{meeting.title}'"
+    )
+    db.add(audit_entry)
+    await db.commit()
+
     return minutes
 
 
@@ -155,11 +174,30 @@ async def approve_minutes(
 
     # Use transaction for approval
     try:
+        now = datetime.now(timezone.utc)
         db_minutes.approved = True
-        db_minutes.approved_at = datetime.now(timezone.utc)
+        db_minutes.approved_at = now
         db_minutes.approved_by_id = current_user.id
         db_minutes.approval_vote_result = vote_result
         db_minutes.status = MinutesStatus.APPROVED.value
+
+        # Log minutes approval to audit trail
+        audit_entry = BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.MINUTES_APPROVED,
+            entity_type="BoardMinutes",
+            entity_id=db_minutes.id,
+            meeting_id=meeting_id,
+            details={
+                "vote_result": vote_result,
+                "approved_at": now.isoformat(),
+                "approved_by": f"{current_user.first_name} {current_user.last_name}",
+                "created_by_id": db_minutes.created_by_id,
+                "meeting_title": db_minutes.meeting.title if db_minutes.meeting else "Unknown"
+            },
+            notes=f"Minutes approved with vote: {vote_result}"
+        )
+        db.add(audit_entry)
 
         await db.commit()
         await db.refresh(db_minutes)
