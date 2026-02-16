@@ -21,6 +21,7 @@ os.environ.setdefault("CORS_ORIGINS", "http://localhost")
 os.environ.setdefault("LOG_LEVEL", "WARNING")
 os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("SENTRY_DSN", "")
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 
 
 def _check_database_availability_sync(db_url: str) -> bool:
