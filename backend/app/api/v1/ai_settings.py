@@ -136,7 +136,7 @@ async def get_ollama_status(
         select(AIConfiguration).where(AIConfiguration.config_key == "ollama")
     )
     config = result.scalar_one_or_none()
-    base_url = OLLAMA_DEFAULT_URL
+    base_url = OLLAMA_BASE_URL
     if config and config.config_value:
         base_url = config.config_value.get("base_url", base_url)
 
@@ -186,7 +186,7 @@ async def test_generation(
         select(AIConfiguration).where(AIConfiguration.config_key == "ollama")
     )
     ollama_config = result.scalar_one_or_none()
-    base_url = OLLAMA_DEFAULT_URL
+    base_url = OLLAMA_BASE_URL
     if ollama_config and ollama_config.config_value:
         base_url = ollama_config.config_value.get("base_url", base_url)
 
@@ -258,7 +258,7 @@ async def pull_ollama_model(
         select(AIConfiguration).where(AIConfiguration.config_key == "ollama")
     )
     config = result.scalar_one_or_none()
-    base_url = OLLAMA_DEFAULT_URL
+    base_url = OLLAMA_BASE_URL
     if config and config.config_value:
         base_url = config.config_value.get("base_url", base_url)
 

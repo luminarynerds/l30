@@ -50,11 +50,13 @@ def register_admin_routers(app: FastAPI) -> None:
     roles = _lazy_import('app.api.v1.roles')
     permissions = _lazy_import('app.api.v1.permissions')
     staff_fines = _lazy_import('app.api.v1.staff_fines')
+    ai_settings = _lazy_import('app.api.v1.ai_settings')
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(roles.router, prefix="/api/v1")
     app.include_router(permissions.router, prefix="/api/v1")
     app.include_router(staff_fines.router, prefix="/api/v1")
+    app.include_router(ai_settings.router, prefix="/api/v1")
 
 
 def register_core_content_routers(app: FastAPI) -> None:
