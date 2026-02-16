@@ -292,6 +292,12 @@ def register_legal_routers(app: FastAPI) -> None:
     app.include_router(legal_pkg.router, prefix="/api/v1")
 
 
+def register_ai_routers(app: FastAPI) -> None:
+    """Register AI agents and related routers."""
+    library_agents = _lazy_import('app.api.v1.library_agents')
+    app.include_router(library_agents.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -344,3 +350,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_governance_extended_routers(app)
     # Legal resources routers
     register_legal_routers(app)
+    # AI and agent routers
+    register_ai_routers(app)
