@@ -159,6 +159,36 @@ async def test_db():
             # Ignore rollback errors - connection may already be in a bad state
             pass
 
+        # Clean up test data BEFORE closing the session to avoid creating new connections
+        # during event loop shutdown. This prevents "Event loop is closed" errors with
+        # SQLite's NullPool where threads may try to use a closed event loop.
+        try:
+            # Disable FK constraints temporarily (SQLite only)
+            if _actual_database_url.startswith("sqlite"):
+                await session.exec_driver_sql('PRAGMA foreign_keys = OFF')
+
+            # Delete from all tables in reverse order (respecting FK dependencies)
+            from app.core.database import Base
+            for table in reversed(Base.metadata.sorted_tables):
+                try:
+                    await session.exec_driver_sql(f'DELETE FROM "{table.name}"')
+                except Exception:
+                    # Individual table cleanup failures shouldn't break tests
+                    pass
+
+            # Re-enable FK constraints (SQLite only)
+            if _actual_database_url.startswith("sqlite"):
+                await session.exec_driver_sql('PRAGMA foreign_keys = ON')
+
+            # Commit the cleanup operations
+            await session.commit()
+        except Exception:
+            # Cleanup errors shouldn't break tests, but attempt rollback
+            try:
+                await session.rollback()
+            except Exception:
+                pass
+
         # Close the session to return connection to the pool
         # This is critical for preventing connection exhaustion
         try:
@@ -166,30 +196,6 @@ async def test_db():
         except Exception:
             # Ignore close errors - connection cleanup is best-effort
             pass
-
-        # Clean up test data to prevent unique constraint violations
-        # For SQLite, we need to disable foreign key constraints first
-        engine = get_engine()
-        async with engine.begin() as conn:
-            try:
-                # Disable FK constraints temporarily (SQLite only)
-                if _actual_database_url.startswith("sqlite"):
-                    await conn.exec_driver_sql('PRAGMA foreign_keys = OFF')
-
-                # Delete from all tables in reverse order (respecting FK dependencies)
-                from app.core.database import Base
-                for table in reversed(Base.metadata.sorted_tables):
-                    try:
-                        await conn.exec_driver_sql(f'DELETE FROM "{table.name}"')
-                    except Exception:
-                        pass
-
-                # Re-enable FK constraints (SQLite only)
-                if _actual_database_url.startswith("sqlite"):
-                    await conn.exec_driver_sql('PRAGMA foreign_keys = ON')
-            except Exception:
-                # Cleanup errors shouldn't break tests
-                pass
 
 
 @pytest.fixture
