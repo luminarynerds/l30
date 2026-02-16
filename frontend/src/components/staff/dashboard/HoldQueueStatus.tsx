@@ -1,0 +1,172 @@
+/**
+ * Hold queue status and analytics.
+ * Displays hold metrics and queue health.
+ */
+
+import React from 'react';
+import { AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
+import { useHoldQueueStatus } from '@/hooks/useDashboardMetrics';
+
+const HoldQueueStatus: React.FC = () => {
+  const { data: holds, isLoading } = useHoldQueueStatus();
+
+  if (isLoading) {
+    return (
+      <div className="p-6 text-center">
+        <div className="animate-pulse text-slate-600 dark:text-slate-400">
+          Loading hold queue data...
+        </div>
+      </div>
+    );
+  }
+
+  if (!holds) {
+    return (
+      <div className="p-6 text-center text-slate-600 dark:text-slate-400">
+        Failed to load hold queue data
+      </div>
+    );
+  }
+
+  const isWarning = holds.queue_health === 'warning';
+  const healthColor = isWarning ? 'red' : 'green';
+
+  const metrics = [
+    {
+      label: 'Total Pending',
+      value: holds.total_pending,
+      icon: <Clock className="h-5 w-5" />,
+      color: 'blue',
+    },
+    {
+      label: 'Ready for Pickup',
+      value: holds.ready_for_pickup,
+      icon: <CheckCircle2 className="h-5 w-5" />,
+      color: 'green',
+    },
+    {
+      label: 'Expiring Soon',
+      value: holds.expiring_soon_count,
+      icon: <AlertTriangle className="h-5 w-5" />,
+      color: holds.expiring_soon_count > 0 ? 'amber' : 'slate',
+    },
+  ];
+
+  const colorMap = {
+    blue: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20',
+    green: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
+    amber: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
+    red: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
+    slate: 'text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50',
+  } as const;
+
+  return (
+    <div className="p-6 space-y-6">
+      {/* Alert if needed */}
+      {isWarning && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <div>
+            <h4 className="font-semibold text-amber-900 dark:text-amber-100">
+              Queue Backup Detected
+            </h4>
+            <p className="text-sm text-amber-800 dark:text-amber-200 mt-1">
+              {holds.longest_wait_days >= 14
+                ? `Longest wait: ${holds.longest_wait_days} days. Consider increasing collection investment in high-demand items.`
+                : `${holds.total_pending} items pending. Monitor queue growth.`}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Main metrics grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {metrics.map((metric) => (
+          <div
+            key={metric.label}
+            className={`${colorMap[metric.color as keyof typeof colorMap]} p-4 rounded-lg`}
+          >
+            <div className="flex items-center gap-3 mb-2">
+              {metric.icon}
+              <span className="text-sm font-medium">{metric.label}</span>
+            </div>
+            <p className="text-3xl font-bold">{metric.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Wait time metrics */}
+      <div className="border-t border-slate-200 dark:border-slate-700 pt-6 space-y-3">
+        <h4 className="font-semibold text-slate-900 dark:text-white">Wait Time Statistics</h4>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide">
+              Average Wait
+            </p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
+              {holds.average_wait_days.toFixed(1)}
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">days</p>
+          </div>
+
+          <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide">
+              Longest Wait
+            </p>
+            <p className={`text-2xl font-bold mt-2 ${
+              holds.longest_wait_days > 14
+                ? 'text-red-600 dark:text-red-400'
+                : 'text-slate-900 dark:text-white'
+            }`}>
+              {holds.longest_wait_days}
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">days</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Queue health indicator */}
+      <div className="border-t border-slate-200 dark:border-slate-700 pt-6">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            Queue Health
+          </span>
+          <div className="flex items-center gap-2">
+            <div
+              className={`h-3 w-3 rounded-full ${
+                isWarning ? 'bg-amber-500 animate-pulse' : 'bg-green-500'
+              }`}
+            />
+            <span
+              className={`text-sm font-semibold ${
+                isWarning
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : 'text-green-600 dark:text-green-400'
+              }`}
+            >
+              {isWarning ? 'Warning' : 'Healthy'}
+            </span>
+          </div>
+        </div>
+
+        {/* Health bar */}
+        <div className="mt-3 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all ${
+              isWarning
+                ? 'bg-gradient-to-r from-amber-400 to-red-500 w-3/4'
+                : 'bg-gradient-to-r from-green-400 to-emerald-500 w-full'
+            }`}
+          />
+        </div>
+
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
+          {holds.total_pending} holds pending across {holds.total_pending > 0 ? 'multiple' : 'no'} items
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default HoldQueueStatus;

@@ -117,6 +117,18 @@ def get_session_factory():
 async def ensure_tables_created():
     global _tables_created
     if not _tables_created:
+        # For SQLite test databases, clean up old database file to ensure fresh start
+        if _actual_database_url.startswith("sqlite"):
+            import os
+            # Extract file path from sqlite URL
+            db_path = _actual_database_url.replace("sqlite+aiosqlite://", "")
+            if os.path.exists(db_path):
+                try:
+                    os.remove(db_path)
+                    print(f"✅ Removed old SQLite test database: {db_path}")
+                except Exception as e:
+                    print(f"⚠️  Could not remove old database: {e}")
+
         # Try to use Alembic migrations if available, otherwise use raw table creation
         from tests.database_setup import initialize_test_database
 
@@ -165,7 +177,7 @@ async def test_db():
 @pytest.fixture
 async def client(test_db):
     """Create an async test client with overridden database dependency."""
-    from httpx import AsyncClient
+    from httpx import AsyncClient, ASGITransport
     from app.core.database import get_db
     from app.main import app
 
@@ -174,7 +186,9 @@ async def client(test_db):
 
     app.dependency_overrides[get_db] = override_get_db
 
-    async with AsyncClient(app=app, base_url="http://test") as test_client:
+    # Create AsyncClient with ASGITransport to connect to FastAPI app
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as test_client:
         yield test_client
 
     app.dependency_overrides.clear()
@@ -362,6 +376,73 @@ async def test_fine(test_db, test_patron):
     await test_db.commit()
     await test_db.refresh(fine)
     return fine
+
+
+# ==================== Board-Specific User Fixtures ====================
+# These fixtures are for board-related tests
+
+
+@pytest.fixture
+async def staff_user(test_db):
+    """Create a staff user for board audit logging tests."""
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="staff.board@example.com",
+        password_hash=hash_password("StaffPassword123!"),
+        first_name="Board",
+        last_name="Staff",
+        role=UserRole.STAFF,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+async def board_member(test_db):
+    """Create a board member user for attendance and voting tests."""
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="member.board@example.com",
+        password_hash=hash_password("MemberPassword123!"),
+        first_name="Board",
+        last_name="Member",
+        role=UserRole.PATRON,  # Board members can be regular patrons
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+async def admin_user(test_db):
+    """Create an admin user for administrative board operations."""
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="admin.board@example.com",
+        password_hash=hash_password("AdminPassword123!"),
+        first_name="Board",
+        last_name="Admin",
+        role=UserRole.ADMIN,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
 
 
 # ==================== Import Advanced Fixtures ====================

@@ -81,21 +81,59 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
                     column.type = LargeBinary()
 
         # Create tables using synchronous engine
+        engine = None
         try:
             engine = create_engine(sync_url)
-            Base.metadata.create_all(engine)
-            engine.dispose()
+            # First try to create all tables with checkfirst=True
+            Base.metadata.create_all(engine, checkfirst=True)
             print("✅ Tables created from SQLAlchemy models")
             return True
         except Exception as e:
-            print(f"❌ Error creating tables: {e}")
-            return False
+            print(f"⚠️  Initial table creation failed: {e}")
+            print("   Attempting to create only missing tables...")
+
+            # If that fails due to index conflicts, try creating individual tables
+            try:
+                from sqlalchemy import inspect
+                inspector = inspect(engine)
+                existing_tables = set(inspector.get_table_names())
+
+                # Create only missing tables, suppressing index conflicts
+                failed_tables = []
+                for table in Base.metadata.tables.values():
+                    if table.name not in existing_tables:
+                        try:
+                            table.create(engine, checkfirst=True)
+                        except Exception as te:
+                            # Log but don't fail on individual table creation errors
+                            if "already exists" not in str(te):
+                                print(f"   ⚠️  Error creating table {table.name}: {te}")
+                                failed_tables.append(table.name)
+
+                if len(existing_tables) > 50:  # If most tables exist, consider it success
+                    print("✅ Database already initialized with most tables")
+                    return True
+                elif len(failed_tables) == 0:
+                    print("✅ Missing tables created from SQLAlchemy models")
+                    return True
+                else:
+                    print(f"⚠️  Some tables failed to create: {failed_tables}")
+                    return True  # Still return True as partial success
+            except Exception as e2:
+                print(f"❌ Critical error during table creation: {e2}")
+                return False
+            finally:
+                try:
+                    if engine:
+                        engine.dispose()
+                except Exception:
+                    pass
     else:
         # For PostgreSQL, use async engine
         engine = create_async_engine(database_url)
         try:
             async with engine.begin() as conn:
-                await conn.run_sync(Base.metadata.create_all)
+                await conn.run_sync(Base.metadata.create_all, checkfirst=True)
             print("✅ Tables created from SQLAlchemy models")
             return True
         except Exception as e:

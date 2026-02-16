@@ -1,0 +1,146 @@
+/**
+ * Popular items ranking table.
+ * Shows top items by checkout count with theme badges.
+ */
+
+import React from 'react';
+import { TrendingUp } from 'lucide-react';
+import { usePopularItems } from '@/hooks/useDashboardMetrics';
+
+interface Props {
+  days?: number;
+  limit?: number;
+}
+
+const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
+  const { data: popular, isLoading } = usePopularItems(days, limit);
+
+  const getThemeColor = (theme: string): string => {
+    const colors: Record<string, string> = {
+      'Neurodiversity & Inclusion': 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
+      'Community & Connection': 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200',
+      'Creative Expression': 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-200',
+      'Digital & AI Literacy': 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',
+      'Wellness & Growth': 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200',
+      'Adventure & Escape': 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200',
+    };
+
+    return colors[theme] || 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200';
+  };
+
+  return (
+    <div className="divide-y divide-slate-200 dark:divide-slate-700">
+      {/* Table */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 dark:bg-slate-700/50">
+            <tr>
+              <th className="text-left px-4 py-3 font-semibold text-slate-700 dark:text-slate-300 w-8">
+                #
+              </th>
+              <th className="text-left px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+                Title
+              </th>
+              <th className="text-center px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+                Checkouts
+              </th>
+              <th className="text-center px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+                Holds
+              </th>
+              <th className="text-left px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+                Themes
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+            {isLoading ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center">
+                  <div className="animate-pulse">Loading popular items...</div>
+                </td>
+              </tr>
+            ) : popular && popular.items.length > 0 ? (
+              popular.items.map((item, index) => (
+                <tr
+                  key={item.item_id}
+                  className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+                >
+                  {/* Rank */}
+                  <td className="px-4 py-3 text-center">
+                    <span className="font-bold text-slate-700 dark:text-slate-300">
+                      {index + 1}
+                    </span>
+                  </td>
+
+                  {/* Title */}
+                  <td className="px-4 py-3">
+                    <div>
+                      <p className="font-medium text-slate-900 dark:text-white">
+                        {item.title}
+                      </p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                        {item.author || 'Unknown author'} • {item.item_type}
+                      </p>
+                    </div>
+                  </td>
+
+                  {/* Checkouts */}
+                  <td className="px-4 py-3 text-center">
+                    <div className="flex items-center justify-center gap-1">
+                      <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {item.checkout_count}
+                      </span>
+                    </div>
+                  </td>
+
+                  {/* Holds */}
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={`inline-block px-2 py-1 rounded text-xs font-semibold ${
+                        item.hold_count > 0
+                          ? 'bg-amber-100 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      {item.hold_count}
+                    </span>
+                  </td>
+
+                  {/* Themes */}
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-1">
+                      {item.subjects.slice(0, 3).map((theme) => (
+                        <span
+                          key={theme}
+                          className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${getThemeColor(
+                            theme
+                          )}`}
+                        >
+                          {theme}
+                        </span>
+                      ))}
+                      {item.subjects.length > 3 && (
+                        <span className="text-xs text-slate-600 dark:text-slate-400 px-1">
+                          +{item.subjects.length - 3}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-slate-600 dark:text-slate-400">
+                  No items with circulation data
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+export default PopularItemsRanking;
