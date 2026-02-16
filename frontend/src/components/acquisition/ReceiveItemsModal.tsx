@@ -1,0 +1,247 @@
+import { useState, useEffect } from "react"
+import { X, Package, AlertCircle, CheckCircle2 } from "lucide-react"
+import toast from "react-hot-toast"
+
+interface POItem {
+  id: number
+  title: string
+  author: string | null
+  isbn: string | null
+  quantity: number
+  unit_price: number
+  received_quantity: number
+  notes: string | null
+}
+
+interface PurchaseOrder {
+  id: number
+  po_number: string
+  vendor_name: string | null
+  fund_name: string | null
+  total_items: number
+  total_amount: number
+  items: POItem[]
+}
+
+interface ReceiveItemsModalProps {
+  po: PurchaseOrder
+  token: string
+  onClose: () => void
+  onSuccess: () => void
+}
+
+const API_BASE = "/api/v1/acquisition"
+
+async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(API_BASE + endpoint, {
+    ...options,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: "Request failed" }))
+    throw new Error(err.detail || "Request failed")
+  }
+  return res.json()
+}
+
+export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: ReceiveItemsModalProps) {
+  const [receivedQuantities, setReceivedQuantities] = useState<Record<number, number>>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [allReceived, setAllReceived] = useState(false)
+
+  // Initialize received quantities from current state
+  useEffect(() => {
+    const initial: Record<number, number> = {}
+    po.items.forEach((item) => {
+      initial[item.id] = item.received_quantity
+    })
+    setReceivedQuantities(initial)
+  }, [po])
+
+  const handleQuantityChange = (itemId: number, value: string) => {
+    const qty = Math.max(0, Math.min(parseInt(value) || 0, (po.items.find((i) => i.id === itemId)?.quantity ?? 0) - (po.items.find((i) => i.id === itemId)?.received_quantity ?? 0)))
+    setReceivedQuantities((prev) => ({ ...prev, [itemId]: qty }))
+  }
+
+  const handleReceiveAll = () => {
+    const updated: Record<number, number> = {}
+    po.items.forEach((item) => {
+      updated[item.id] = item.quantity
+    })
+    setReceivedQuantities(updated)
+    setAllReceived(true)
+  }
+
+  const handleSubmit = async () => {
+    if (!token) return
+
+    const items = po.items
+      .filter((item) => receivedQuantities[item.id] > item.received_quantity)
+      .map((item) => ({
+        item_id: item.id,
+        received_quantity: receivedQuantities[item.id],
+      }))
+
+    if (items.length === 0) {
+      toast.error("No items to receive")
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      await apiFetch(token, `/purchase-orders/${po.id}/receive`, {
+        method: "PATCH",
+        body: JSON.stringify({ items }),
+      })
+      toast.success("Items received successfully")
+      onSuccess()
+      onClose()
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to receive items")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const totalReceiving = po.items.reduce((sum, item) => sum + Math.max(0, receivedQuantities[item.id] - item.received_quantity) * item.unit_price, 0)
+  const anyChanges = po.items.some((item) => receivedQuantities[item.id] > item.received_quantity)
+  const remainingItems = po.items.filter((item) => item.received_quantity < item.quantity)
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-lsc-cream dark:bg-lsc-brown/50 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Package className="w-5 h-5 text-lsc-orange" />
+            <div>
+              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Receive Items</h2>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{po.po_number} - {po.vendor_name}</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="p-1.5 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-6">
+          {remainingItems.length === 0 ? (
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 flex items-center gap-3">
+              <CheckCircle2 className="w-5 h-5 text-green-600" />
+              <div>
+                <p className="font-medium text-green-900 dark:text-green-100">All items received</p>
+                <p className="text-sm text-green-800 dark:text-green-200">This purchase order has been fully received</p>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-blue-600" />
+                <div>
+                  <p className="font-medium text-blue-900 dark:text-blue-100">{remainingItems.length} items awaiting delivery</p>
+                  <p className="text-sm text-blue-800 dark:text-blue-200">Enter quantities received to update inventory and move budget from encumbered to spent</p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Items to Receive</h3>
+                  {remainingItems.length > 0 && (
+                    <button onClick={handleReceiveAll} className="text-sm px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium transition-colors">
+                      Receive All
+                    </button>
+                  )}
+                </div>
+
+                <div className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
+                  <table className="w-full">
+                    <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Title</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Ordered</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Already Recv'd</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Receive Now</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Unit Price</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Line Total</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                      {remainingItems.map((item) => {
+                        const remaining = item.quantity - item.received_quantity
+                        const nowReceiving = receivedQuantities[item.id] - item.received_quantity
+                        const lineTotal = nowReceiving * item.unit_price
+                        return (
+                          <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">
+                            <td className="px-4 py-3">
+                              <div>
+                                <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
+                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.author}</p>
+                                {item.isbn && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{item.isbn}</p>}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-center font-medium">{item.quantity}</td>
+                            <td className="px-4 py-3 text-center text-lsc-dark/70 dark:text-lsc-cream/70">{item.received_quantity}</td>
+                            <td className="px-4 py-3">
+                              <input
+                                type="number"
+                                min="0"
+                                max={remaining}
+                                value={nowReceiving}
+                                onChange={(e) => handleQuantityChange(item.id, e.target.value)}
+                                disabled={remaining === 0}
+                                className="w-16 px-2 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-center font-medium disabled:opacity-50"
+                              />
+                            </td>
+                            <td className="px-4 py-3 text-right font-mono text-sm">${item.unit_price.toFixed(2)}</td>
+                            <td className="px-4 py-3 text-right font-medium">${lineTotal.toFixed(2)}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {anyChanges && (
+                <div className="bg-lsc-cream dark:bg-lsc-brown/50 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Cost of items being received:</p>
+                      <p className="text-lg font-semibold text-lsc-orange">${totalReceiving.toFixed(2)}</p>
+                    </div>
+                    <div className="text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <p>Budget Impact:</p>
+                      <p className="text-lsc-dark dark:text-lsc-cream font-medium">Encumbered → Spent</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <div className="sticky bottom-0 bg-lsc-cream dark:bg-lsc-brown/50 border-t border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
+          <button onClick={onClose} className="px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg font-medium transition-colors">
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            disabled={!anyChanges || isSubmitting}
+            className="flex items-center gap-2 px-6 py-2 bg-green-600 hover:bg-green-700 disabled:bg-lsc-dark/50 text-white rounded-lg font-medium transition-colors"
+          >
+            {isSubmitting ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Processing...
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                Complete Receive
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
