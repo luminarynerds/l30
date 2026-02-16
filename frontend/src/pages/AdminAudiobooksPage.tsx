@@ -24,14 +24,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Placeholder API functions
 async function getAudiobooksStats() {
-  const response = await fetch('/api/v1/admin/audiobooks/stats')
+  const response = await fetch('/api/v1/audiobooks/stats')
   if (!response.ok) throw new Error('Failed to fetch stats')
   return response.json()
 }
 
 async function getAudiobooksList(filters?: any) {
   const params = new URLSearchParams(filters)
-  const response = await fetch(`/api/v1/admin/audiobooks?${params}`)
+  const response = await fetch(`/api/v1/audiobooks?${params}`)
   if (!response.ok) throw new Error('Failed to fetch audiobooks')
   return response.json()
 }
