@@ -242,6 +242,20 @@ from .volunteer import (
 )
 from .manga_cataloging import MangaCatalogingTemplate, MangaVolumeRecord
 from .ai_config import AIConfiguration
+from .learning import (
+    Course, Module, Lesson, LessonResource, LessonVariant, QuizQuestion,
+    Enrollment, LessonProgress, UserPreferences, Certificate, QuizAttempt,
+    Skill, UserSkill, RoleRequiredSkill, SkillAssessmentQuestion,
+    ExternalResource, ExternalResourceEnrollment,
+    # Enums
+    AccessLevel, LessonType, ProgressStatus, FocusMode, Difficulty, ResourceType,
+    SkillCategory
+)
+from .learning_path import (
+    LearningPath, PathCourse, PathEnrollment,
+    # Enums
+    PathStatus, EnrollmentStatus
+)
 
 __all__ = [
     # User and Auth
@@ -488,4 +502,16 @@ __all__ = [
     'HourLogStatus',
     'MilestoneType',
     'AppreciationType',
+    # Learning Center - Courses
+    'Course', 'Module', 'Lesson', 'LessonResource', 'LessonVariant', 'QuizQuestion',
+    'Enrollment', 'LessonProgress', 'UserPreferences', 'Certificate', 'QuizAttempt',
+    'AccessLevel', 'LessonType', 'ProgressStatus', 'FocusMode', 'Difficulty', 'ResourceType',
+    # Learning Center - Skills
+    'Skill', 'UserSkill', 'RoleRequiredSkill', 'SkillAssessmentQuestion',
+    'SkillCategory',
+    # Learning Center - External Resources
+    'ExternalResource', 'ExternalResourceEnrollment',
+    # Learning Paths
+    'LearningPath', 'PathCourse', 'PathEnrollment',
+    'PathStatus', 'EnrollmentStatus',
 ]
