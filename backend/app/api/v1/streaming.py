@@ -45,12 +45,23 @@ from ...services.streaming_service import (
     StreamingServiceError,
     StreamingServiceManager,
 )
+from ...core.config import get_settings
 from .auth import get_current_user
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/streaming", tags=["streaming"])
+
+
+async def require_streaming_enabled():
+    """Dependency that requires streaming services to be enabled."""
+    settings = get_settings()
+    if not (settings.hoopla_enabled or settings.kanopy_enabled):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Streaming services are not enabled",
+        )
 
 
 def require_staff(current_user: User) -> None:
@@ -92,6 +103,7 @@ async def get_service_configs(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get all streaming service configurations. Staff and above."""
     require_staff(current_user)
