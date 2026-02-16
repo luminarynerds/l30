@@ -155,8 +155,13 @@ from .homebound import (
     RouteStatus,
 )
 from .notification import (
+    Notification,
+    NotificationType,
     NotificationQueue,
     NotificationHistory,
+    NotificationPreferences,
+    PatronNotification,
+    PatronNotificationCategory,
     TrainingAnnouncement,
     TrainingAnnouncementDismissal,
     NotificationStatus,
@@ -491,8 +496,13 @@ __all__ = [
     'ReadingFormatPreference',
     'RouteStatus',
     # Notification
+    'Notification',
+    'NotificationType',
     'NotificationQueue',
     'NotificationHistory',
+    'NotificationPreferences',
+    'PatronNotification',
+    'PatronNotificationCategory',
     'TrainingAnnouncement',
     'TrainingAnnouncementDismissal',
     'NotificationStatus',

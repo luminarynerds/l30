@@ -1,21 +1,20 @@
 """
-Staff Training Module API Endpoints
+Staff Training Modules API Endpoints
 
-Provides endpoints for:
-- Training module management
-- Training module retrieval for dynamic forms
+This module provides endpoints for retrieving dynamic training module options.
 """
-from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....models.user import User
+from ....core.rate_limit import limiter
+from ....models.onboarding import TrainingModule
 from ..dependencies import require_staff
 
-router = APIRouter(prefix="/staff", tags=["staff-training"])
+router = APIRouter(prefix="/staff/training", tags=["staff-training"])
 
 
 # =============================================================================
@@ -23,41 +22,46 @@ router = APIRouter(prefix="/staff", tags=["staff-training"])
 # =============================================================================
 
 
-class TrainingModuleOption(BaseModel):
-    """Schema for training module dropdown options."""
+class TrainingModuleResponse(BaseModel):
+    """Response schema for training module data."""
     id: int
-    name: str
+    title: str
     duration_minutes: int
+    category: str | None = None
+
+    class Config:
+        from_attributes = True
 
 
 # =============================================================================
-# Training Module Endpoints
+# Endpoints
 # =============================================================================
 
 
-@router.get("/training/modules", response_model=List[TrainingModuleOption])
+@router.get("/modules", response_model=list[TrainingModuleResponse])
+@limiter.limit("60/minute")
 async def get_training_modules(
-    staff_user: User = Depends(require_staff),
+    request: Request,
+    staff_user = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    Get list of training modules for dynamic form population.
+    """Get all available training modules for form population.
 
-    Returns:
-    - id: Module identifier
-    - name: Module display name
-    - duration_minutes: Module duration
+    Returns a list of training modules that can be assigned to staff members.
+    Modules are ordered by their configured order, then by title.
     """
-    # Return mock data for now - in production, this would query the database
-    modules = [
-        TrainingModuleOption(id=1, name="Library System Basics", duration_minutes=60),
-        TrainingModuleOption(id=2, name="Patron Services", duration_minutes=90),
-        TrainingModuleOption(id=3, name="Circulation Operations", duration_minutes=120),
-        TrainingModuleOption(id=4, name="Reference Services", duration_minutes=90),
-        TrainingModuleOption(id=5, name="Safety & Emergency Procedures", duration_minutes=45),
-        TrainingModuleOption(id=6, name="Cataloging Fundamentals", duration_minutes=120),
-        TrainingModuleOption(id=7, name="Technology Support", duration_minutes=75),
-        TrainingModuleOption(id=8, name="Community Engagement", duration_minutes=60),
+    result = await db.execute(
+        select(TrainingModule)
+        .order_by(TrainingModule.order.asc().nullslast(), TrainingModule.title)
+    )
+    modules = result.scalars().all()
+
+    return [
+        TrainingModuleResponse(
+            id=module.id,
+            title=module.title,
+            duration_minutes=module.duration_minutes,
+            category=module.category,
+        )
+        for module in modules
     ]
-
-    return modules
