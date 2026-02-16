@@ -92,6 +92,72 @@ class RoyaltyCalculationService:
         return transaction
 
     @staticmethod
+    async def create_royalty_transaction_audiobook(
+        borrow,
+        audiobook,
+        author,
+        db: AsyncSession,
+        rate: float = 0.20,
+        notes: Optional[str] = None
+    ) -> 'RoyaltyTransaction':
+        """
+        Create a royalty transaction when an audiobook is borrowed.
+
+        Args:
+            borrow: The IndieAudiobookBorrow instance
+            audiobook: The IndieAudiobook instance
+            author: The IndieAuthor instance
+            db: Database session
+            rate: Royalty rate (default $0.20 for audiobooks, higher than ebooks)
+            notes: Optional notes for audit trail
+
+        Returns:
+            Created RoyaltyTransaction
+        """
+        # Calculate royalty amount
+        amount = round(rate, 2)
+
+        # Create transaction
+        transaction = RoyaltyTransaction(
+            author_id=author.id,
+            ebook_id=None,  # audiobook_id field doesn't exist on RoyaltyTransaction
+            borrow_id=borrow.id,
+            amount=amount,
+            royalty_rate=rate,
+            status=RoyaltyTransactionStatus.PENDING,
+            notes=notes or f"Audiobook checkout royalty for borrow #{borrow.id}"
+        )
+
+        db.add(transaction)
+
+        # Update or create author balance
+        balance = await db.execute(
+            select(AuthorBalance).where(AuthorBalance.author_id == author.id)
+        )
+        author_balance = balance.scalar_one_or_none()
+
+        if not author_balance:
+            author_balance = AuthorBalance(author_id=author.id)
+            db.add(author_balance)
+
+        # Update balance
+        author_balance.available_balance += amount
+        author_balance.total_transactions += 1
+        # Use total_checkouts for audiobooks too (no separate field)
+        author_balance.total_checkouts += 1
+        author_balance.updated_at = datetime.now(timezone.utc)
+
+        await db.commit()
+        await db.refresh(transaction)
+
+        logger.info(
+            f"Created audiobook royalty transaction: author_id={author.id}, "
+            f"audiobook_id={audiobook.id}, amount=${amount}"
+        )
+
+        return transaction
+
+    @staticmethod
     async def get_author_balance(
         author_id: int,
         db: AsyncSession
