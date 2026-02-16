@@ -272,42 +272,62 @@ class ClaimsReturnedService:
         notification_sent = False
         if send_notification and workflow_settings.notify_staff_on_claims:
             try:
-                from ..services.unified_notification_service import UnifiedNotificationService, UnifiedNotificationType
+                import logging
+                from ..models.notification import Notification, NotificationType
 
-                notification_service = UnifiedNotificationService()
+                logger_notif = logging.getLogger(__name__)
 
-                # Get staff users with circulation permissions
+                # Get staff users with appropriate permissions to handle disputes
                 staff_result = await self.db.execute(
-                    select(User).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]))
+                    select(User).where(
+                        User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]),
+                        User.is_active == True
+                    )
                 )
                 staff_users = staff_result.scalars().all()
 
-                # Send to each staff member
-                for staff_user in staff_users:
-                    if staff_user.email:
-                        await notification_service.send_templated(
-                            notification_type=UnifiedNotificationType.STAFF_ALERT,
-                            recipient_email=staff_user.email,
-                            context_data={
-                                "patron_name": patron.full_name,
-                                "patron_id": patron.id,
-                                "item_title": checkout.item.title if checkout.item else "Unknown",
-                                "dispute_id": dispute.id,
-                                "reason": reason,
-                            },
-                            user_id=staff_user.id,
-                            db=self.db,
-                        )
+                # Create in-app notifications for each staff member
+                item_title = checkout.item.title if checkout.item else "Unknown Item"
+                patron_name = patron.full_name
 
+                for staff_user in staff_users:
+                    notification = Notification(
+                        user_id=staff_user.id,
+                        notification_type=NotificationType.PANIC_ALERT,
+                        subject=f"New Claims Returned Dispute - {patron_name}",
+                        message=f"""
+Claims Returned Dispute Filed
+
+Patron: {patron_name} (ID: {patron.id})
+Item: {item_title}
+Dispute ID: {dispute.id}
+
+This dispute requires staff review and investigation.
+                        """.strip(),
+                        context_data={
+                            "dispute_id": dispute.id,
+                            "patron_id": patron.id,
+                            "patron_name": patron_name,
+                            "item_title": item_title,
+                            "checkout_id": checkout.id,
+                        }
+                    )
+                    self.db.add(notification)
+
+                # Flush to ensure notifications are created before committing
+                await self.db.flush()
+
+                # Only mark as sent after successful notification creation
                 notification_sent = True
-                logger.info(
-                    f"Claims-returned notifications sent to {len(staff_users)} staff members",
+                logger_notif.info(
+                    f"Claims-returned notifications created for {len(staff_users)} staff members",
                     extra={"dispute_id": dispute.id, "patron_id": patron.id}
                 )
             except Exception as e:
                 logger.error(
                     f"Failed to send claims-returned staff notifications: {e}",
-                    extra={"dispute_id": dispute.id, "patron_id": patron.id}
+                    extra={"dispute_id": dispute.id, "patron_id": patron.id},
+                    exc_info=True
                 )
                 # Don't fail the dispute filing if notification fails
                 notification_sent = False
