@@ -66,6 +66,40 @@ async def list_event_tags(
     return sorted(tags)
 
 
+@router.get("/categories", response_model=list[str])
+@limiter.limit("60/minute")
+async def list_event_categories(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all unique categories used across published events."""
+    result = await db.execute(
+        select(Event.category)
+        .where(Event.is_published == True)
+        .where(Event.category.isnot(None))
+        .distinct()
+    )
+    categories = [row[0] for row in result.all() if row[0]]
+    return sorted(categories)
+
+
+@router.get("/audiences", response_model=list[str])
+@limiter.limit("60/minute")
+async def list_event_audiences(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all unique audiences used across published events."""
+    result = await db.execute(
+        select(Event.audience)
+        .where(Event.is_published == True)
+        .where(Event.audience.isnot(None))
+        .distinct()
+    )
+    audiences = [row[0] for row in result.all() if row[0]]
+    return sorted(audiences)
+
+
 @router.get("", response_model=PaginatedResponse[EventWithStats])
 @limiter.limit("60/minute")
 async def list_events(
