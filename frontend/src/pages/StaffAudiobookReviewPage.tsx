@@ -23,7 +23,7 @@ import {
 import toast from 'react-hot-toast'
 import { formatDurationFriendly } from '@/api/indie-audiobook-api'
 import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Placeholder API function - would be implemented in production
 async function getAudiobooksForReview() {
