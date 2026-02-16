@@ -51,6 +51,15 @@ except ImportError:
         @staticmethod
         def sampled_from(*args, **kwargs):
             return None
+        @staticmethod
+        def lists(*args, **kwargs):
+            return None
+        @staticmethod
+        def floats(*args, **kwargs):
+            return None
+        @staticmethod
+        def just(*args, **kwargs):
+            return None
     st = _StubStrategies()
 
 from app.domain.finance.aggregates.patron_account import PatronAccount

@@ -96,3 +96,7 @@ class Announcement(Base):
                 return False
 
         return True
+
+
+# Alias for backward compatibility
+AnnouncementBanner = Announcement

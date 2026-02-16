@@ -15,12 +15,12 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...app.models.bibframe import BibframeWork, WorkType
-from ...app.models.work_relationships import (
+from app.models.bibframe import BibframeWork, WorkType
+from app.models.work_relationships import (
     WorkRelationship, RelationshipType, RelationshipDirection,
     FormatSuggestion, CrossFormatDiscovery
 )
-from ...app.services.work_relationship_service import WorkRelationshipService
+from app.services.work_relationship_service import WorkRelationshipService
 
 
 @pytest.mark.asyncio
