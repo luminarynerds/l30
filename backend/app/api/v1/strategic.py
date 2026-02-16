@@ -215,6 +215,18 @@ class CommentResponse(BaseModel):
         from_attributes = True
 
 
+class PaginatedCommentsResponse(BaseModel):
+    """Paginated response for comments with pagination metadata."""
+    comments: List[CommentResponse]
+    total: int
+    page: int
+    page_size: int
+    has_more: bool
+
+    class Config:
+        from_attributes = True
+
+
 # ============ Notification Schemas ============
 
 
@@ -1568,30 +1580,76 @@ async def create_comment(
     )
 
 
-@router.get("/goals/{goal_id}/comments", response_model=List[CommentResponse])
+@router.get("/goals/{goal_id}/comments", response_model=PaginatedCommentsResponse)
 async def list_comments(
     goal_id: int,
+    skip: int = Query(0, ge=0, description="Pagination offset"),
+    limit: int = Query(100, ge=1, le=500, description="Page size (max 500)"),
     db: AsyncSession = Depends(get_db),
 ):
-    """List comments for a goal with nested replies."""
+    """List comments for a goal with pagination and nested replies.
+
+    Pagination applies to root comments only. All replies to paginated comments
+    are included regardless of pagination parameters.
+
+    Args:
+        goal_id: Goal ID to fetch comments for
+        skip: Number of root comments to skip (default 0)
+        limit: Maximum number of root comments to return (default 100, max 500)
+    """
     # Verify goal exists
     result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
 
-    # Get all comments for the goal with user info
+    # Get total count of root comments for pagination metadata
+    count_result = await db.execute(
+        select(func.count(StrategicComment.id))
+        .where(and_(StrategicComment.goal_id == goal_id, StrategicComment.parent_id.is_(None)))
+    )
+    total_root_comments = count_result.scalar() or 0
+
+    # Get paginated root comments with user info
     result = await db.execute(
         select(StrategicComment)
-        .where(StrategicComment.goal_id == goal_id)
+        .where(and_(StrategicComment.goal_id == goal_id, StrategicComment.parent_id.is_(None)))
+        .options(selectinload(StrategicComment.user))
+        .order_by(StrategicComment.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+    )
+    root_comments_page = result.scalars().all()
+
+    # Get all replies (both for paginated root comments and others)
+    result = await db.execute(
+        select(StrategicComment)
+        .where(and_(StrategicComment.goal_id == goal_id, StrategicComment.parent_id.isnot(None)))
         .options(selectinload(StrategicComment.user))
         .order_by(StrategicComment.created_at)
     )
-    all_comments = result.scalars().all()
+    all_replies = result.scalars().all()
 
-    # Build a map of comments by id
-    comment_map = {}
-    for c in all_comments:
-        comment_map[c.id] = {
+    # Build a map of all replies by parent_id
+    replies_map = {}
+    for reply in all_replies:
+        if reply.parent_id not in replies_map:
+            replies_map[reply.parent_id] = []
+        replies_map[reply.parent_id].append({
+            "id": reply.id,
+            "goal_id": reply.goal_id,
+            "user_id": reply.user_id,
+            "content": reply.content,
+            "parent_id": reply.parent_id,
+            "created_at": reply.created_at,
+            "updated_at": reply.updated_at,
+            "user": CommentUserInfo(id=reply.user.id, email=reply.user.email, name=getattr(reply.user, 'name', None)) if reply.user else None,
+            "replies": [],
+        })
+
+    # Build paginated comments with their replies
+    paginated_comments = []
+    for c in root_comments_page:
+        comment_dict = {
             "id": c.id,
             "goal_id": c.goal_id,
             "user_id": c.user_id,
@@ -1600,18 +1658,21 @@ async def list_comments(
             "created_at": c.created_at,
             "updated_at": c.updated_at,
             "user": CommentUserInfo(id=c.user.id, email=c.user.email, name=getattr(c.user, 'name', None)) if c.user else None,
-            "replies": [],
+            "replies": replies_map.get(c.id, []),
         }
+        paginated_comments.append(CommentResponse(**comment_dict))
 
-    # Build tree structure
-    root_comments = []
-    for c in all_comments:
-        if c.parent_id and c.parent_id in comment_map:
-            comment_map[c.parent_id]["replies"].append(comment_map[c.id])
-        else:
-            root_comments.append(comment_map[c.id])
+    # Calculate pagination metadata
+    page = skip // limit
+    has_more = (skip + limit) < total_root_comments
 
-    return [CommentResponse(**c) for c in root_comments]
+    return PaginatedCommentsResponse(
+        comments=paginated_comments,
+        total=total_root_comments,
+        page=page,
+        page_size=limit,
+        has_more=has_more
+    )
 
 
 @router.put("/comments/{comment_id}", response_model=CommentResponse)
@@ -1882,14 +1943,16 @@ async def get_analytics(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get comprehensive strategic planning analytics (staff/admin)."""
+    """Get comprehensive strategic planning analytics (staff/admin).
+
+    Uses SQL aggregations instead of Python loops to minimize memory and CPU usage.
+    """
     require_staff(current_user)
 
-    # Get active plan with goals
+    # Get active plan (without loading all goals)
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.status == PlanStatus.ACTIVE)
-        .options(selectinload(StrategicPlan.goals))
         .limit(1)
     )
     plan = result.scalar_one_or_none()
@@ -1907,62 +1970,85 @@ async def get_analytics(
             plan_period=None,
         )
 
-    goals = plan.goals
-    total_goals = len(goals)
+    # Get total goals count and overall progress using SQL aggregation
+    result = await db.execute(
+        select(func.count(StrategicGoal.id), func.avg(StrategicGoal.progress))
+        .where(StrategicGoal.plan_id == plan.id)
+    )
+    total_goals, avg_progress = result.tuple_one() or (0, 0)
+    overall_progress = int(avg_progress) if avg_progress else 0
 
-    # Overall progress
-    overall_progress = sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
+    # Goals by status using SQL GROUP BY
+    result = await db.execute(
+        select(StrategicGoal.status, func.count(StrategicGoal.id))
+        .where(StrategicGoal.plan_id == plan.id)
+        .group_by(StrategicGoal.status)
+    )
+    status_counts = result.all()
+    status_map = {str(status): count for status, count in status_counts}
 
-    # Goals by status
     status_breakdown = GoalStatusBreakdown(
-        not_started=sum(1 for g in goals if str(g.status) in ["not_started", "GoalStatus.NOT_STARTED"]),
-        on_track=sum(1 for g in goals if str(g.status) in ["on_track", "GoalStatus.ON_TRACK"]),
-        at_risk=sum(1 for g in goals if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]),
-        delayed=sum(1 for g in goals if str(g.status) in ["delayed", "GoalStatus.DELAYED"]),
-        completed=sum(1 for g in goals if str(g.status) in ["completed", "GoalStatus.COMPLETED"]),
+        not_started=status_map.get("GoalStatus.NOT_STARTED", 0) or status_map.get("not_started", 0),
+        on_track=status_map.get("GoalStatus.ON_TRACK", 0) or status_map.get("on_track", 0),
+        at_risk=status_map.get("GoalStatus.AT_RISK", 0) or status_map.get("at_risk", 0),
+        delayed=status_map.get("GoalStatus.DELAYED", 0) or status_map.get("delayed", 0),
+        completed=status_map.get("GoalStatus.COMPLETED", 0) or status_map.get("completed", 0),
     )
 
-    # Goals by department
-    dept_map = {}
-    for g in goals:
-        dept = g.department or "Unassigned"
-        if dept not in dept_map:
-            dept_map[dept] = {"count": 0, "progress_sum": 0}
-        dept_map[dept]["count"] += 1
-        dept_map[dept]["progress_sum"] += g.progress
-
+    # Goals by department using SQL GROUP BY
+    result = await db.execute(
+        select(
+            func.coalesce(StrategicGoal.department, "Unassigned"),
+            func.count(StrategicGoal.id),
+            func.avg(StrategicGoal.progress)
+        )
+        .where(StrategicGoal.plan_id == plan.id)
+        .group_by(StrategicGoal.department)
+    )
+    dept_data = result.all()
     goals_by_department = [
         DepartmentBreakdown(
             department=dept,
-            count=data["count"],
-            progress=data["progress_sum"] // data["count"] if data["count"] > 0 else 0,
+            count=count,
+            progress=int(avg_progress) if avg_progress else 0,
         )
-        for dept, data in dept_map.items()
+        for dept, count, avg_progress in dept_data
     ]
 
-    # Goals by category
-    cat_map = {}
-    for g in goals:
-        cat = g.category or "Uncategorized"
-        if cat not in cat_map:
-            cat_map[cat] = {"count": 0, "progress_sum": 0}
-        cat_map[cat]["count"] += 1
-        cat_map[cat]["progress_sum"] += g.progress
-
+    # Goals by category using SQL GROUP BY
+    result = await db.execute(
+        select(
+            func.coalesce(StrategicGoal.category, "Uncategorized"),
+            func.count(StrategicGoal.id),
+            func.avg(StrategicGoal.progress)
+        )
+        .where(StrategicGoal.plan_id == plan.id)
+        .group_by(StrategicGoal.category)
+    )
+    cat_data = result.all()
     goals_by_category = [
         CategoryBreakdown(
             category=cat,
-            count=data["count"],
-            progress=data["progress_sum"] // data["count"] if data["count"] > 0 else 0,
+            count=count,
+            progress=int(avg_progress) if avg_progress else 0,
         )
-        for cat, data in cat_map.items()
+        for cat, count, avg_progress in cat_data
     ]
 
-    # Recent progress updates (from goal updates JSON)
+    # Recent progress updates - only fetch needed goals (limit 10)
+    result = await db.execute(
+        select(StrategicGoal)
+        .where(StrategicGoal.plan_id == plan.id)
+        .where(StrategicGoal.updates.isnot(None))
+        .order_by(StrategicGoal.updated_at.desc())
+        .limit(10)
+    )
+    recent_goals = result.scalars().all()
+
     recent_updates = []
-    for g in goals:
+    for g in recent_goals:
         if g.updates:
-            for update in g.updates[-3:]:  # Last 3 updates per goal
+            for update in g.updates[-1:]:  # Just latest update
                 recent_updates.append(
                     RecentProgressUpdate(
                         goal_id=g.id,
@@ -1973,15 +2059,30 @@ async def get_analytics(
                         updated_by=update.get("updated_by"),
                     )
                 )
-    # Sort by date and take most recent 10
-    recent_updates.sort(key=lambda x: x.updated_at, reverse=True)
     recent_updates = recent_updates[:10]
 
-    # Upcoming deadlines (within next 30 days)
+    # Upcoming deadlines - only fetch goals with deadlines in next 30 days
     now = utc_now()
+    future_date = now + timedelta(days=30)
+    result = await db.execute(
+        select(StrategicGoal)
+        .where(
+            and_(
+                StrategicGoal.plan_id == plan.id,
+                StrategicGoal.target_date.isnot(None),
+                StrategicGoal.target_date >= now,
+                StrategicGoal.target_date <= future_date,
+                StrategicGoal.status != GoalStatus.COMPLETED,
+            )
+        )
+        .order_by(StrategicGoal.target_date)
+        .limit(20)
+    )
+    deadline_goals = result.scalars().all()
+
     upcoming_deadlines = []
-    for g in goals:
-        if g.target_date and g.status not in ["completed", GoalStatus.COMPLETED]:
+    for g in deadline_goals:
+        if g.target_date:
             days_remaining = (g.target_date.replace(tzinfo=None) - now).days
             if 0 <= days_remaining <= 30:
                 upcoming_deadlines.append(
@@ -1994,46 +2095,41 @@ async def get_analytics(
                         days_remaining=days_remaining,
                     )
                 )
-    upcoming_deadlines.sort(key=lambda x: x.days_remaining)
 
-    # At-risk goals
+    # At-risk goals - fetch from database with status filter
+    result = await db.execute(
+        select(StrategicGoal)
+        .where(
+            and_(
+                StrategicGoal.plan_id == plan.id,
+                StrategicGoal.status.in_([GoalStatus.AT_RISK, GoalStatus.DELAYED]),
+            )
+        )
+        .order_by(StrategicGoal.target_date)
+        .limit(10)
+    )
+    at_risk_goal_objects = result.scalars().all()
+
     at_risk_goals = []
-    for g in goals:
-        if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]:
-            at_risk_goals.append(
-                AtRiskGoal(
-                    id=g.id,
-                    title=g.title,
-                    status=str(g.status),
-                    progress=g.progress,
-                    target_date=g.target_date,
-                    reason="Marked as at-risk",
-                )
-            )
-        elif str(g.status) in ["delayed", "GoalStatus.DELAYED"]:
-            at_risk_goals.append(
-                AtRiskGoal(
-                    id=g.id,
-                    title=g.title,
-                    status=str(g.status),
-                    progress=g.progress,
-                    target_date=g.target_date,
-                    reason="Goal is delayed",
-                )
-            )
-        elif g.target_date and g.status not in ["completed", GoalStatus.COMPLETED]:
+    for g in at_risk_goal_objects:
+        reason = "Marked as at-risk"
+        if str(g.status) in ["delayed", "GoalStatus.DELAYED"]:
+            reason = "Goal is delayed"
+        elif g.target_date:
             days_remaining = (g.target_date.replace(tzinfo=None) - now).days
             if days_remaining < 0:
-                at_risk_goals.append(
-                    AtRiskGoal(
-                        id=g.id,
-                        title=g.title,
-                        status=str(g.status),
-                        progress=g.progress,
-                        target_date=g.target_date,
-                        reason=f"Overdue by {abs(days_remaining)} days",
-                    )
-                )
+                reason = f"Overdue by {abs(days_remaining)} days"
+
+        at_risk_goals.append(
+            AtRiskGoal(
+                id=g.id,
+                title=g.title,
+                status=str(g.status),
+                progress=g.progress,
+                target_date=g.target_date,
+                reason=reason,
+            )
+        )
 
     return AnalyticsResponse(
         overall_progress=overall_progress,
