@@ -76,20 +76,28 @@ _tables_created = False
 def get_engine():
     global _engine
     if _engine is None:
-        # SQLite doesn't support pool_size and max_overflow parameters
+        from sqlalchemy.pool import NullPool
+
         engine_kwargs = {
             "echo": False,
             "future": True,
         }
 
         if _actual_database_url.startswith("sqlite"):
-            # SQLite-specific configuration
+            # SQLite-specific configuration: use NullPool to avoid connection issues
+            # SQLite doesn't support concurrent connections well, so we use NullPool
+            # which creates a new connection for each request and doesn't pool them
             engine_kwargs["connect_args"] = {"check_same_thread": False}
+            engine_kwargs["poolclass"] = NullPool
         else:
             # PostgreSQL-specific configuration
+            # Scaled up from 5/10 to 20/30 to support 195+ parallel test files
+            # Total available connections = pool_size + max_overflow = 50
+            # Note: For async engines, SQLAlchemy automatically uses AsyncAdaptedQueuePool
+            # which is the async-compatible version of QueuePool
             engine_kwargs["pool_pre_ping"] = True
-            engine_kwargs["pool_size"] = 5
-            engine_kwargs["max_overflow"] = 10
+            engine_kwargs["pool_size"] = 20  # Increased from 5
+            engine_kwargs["max_overflow"] = 30  # Increased from 10
 
         _engine = create_async_engine(_actual_database_url, **engine_kwargs)
     return _engine
@@ -129,7 +137,11 @@ async def ensure_tables_created():
 
 @pytest.fixture
 async def test_db():
-    """Create a test database session with cleanup between tests."""
+    """Create a test database session with cleanup between tests.
+
+    Ensures proper resource management to prevent connection pool exhaustion
+    when running 195+ tests in parallel.
+    """
     await ensure_tables_created()
 
     SessionLocal = get_session_factory()
@@ -138,17 +150,30 @@ async def test_db():
     try:
         yield session
     finally:
-        # Rollback any uncommitted transactions
-        await session.rollback()
-        await session.close()
+        # Ensure all pending transactions are rolled back before closing
+        # This prevents connection leaks when tests fail or don't clean up
+        try:
+            await session.rollback()
+        except Exception:
+            # Ignore rollback errors - connection may already be in a bad state
+            pass
+
+        # Close the session to return connection to the pool
+        # This is critical for preventing connection exhaustion
+        try:
+            await session.close()
+        except Exception:
+            # Ignore close errors - connection cleanup is best-effort
+            pass
 
         # Clean up test data to prevent unique constraint violations
         # For SQLite, we need to disable foreign key constraints first
         engine = get_engine()
         async with engine.begin() as conn:
             try:
-                # Disable FK constraints temporarily
-                await conn.exec_driver_sql('PRAGMA foreign_keys = OFF')
+                # Disable FK constraints temporarily (SQLite only)
+                if _actual_database_url.startswith("sqlite"):
+                    await conn.exec_driver_sql('PRAGMA foreign_keys = OFF')
 
                 # Delete from all tables in reverse order (respecting FK dependencies)
                 from app.core.database import Base
@@ -158,8 +183,9 @@ async def test_db():
                     except Exception:
                         pass
 
-                # Re-enable FK constraints
-                await conn.exec_driver_sql('PRAGMA foreign_keys = ON')
+                # Re-enable FK constraints (SQLite only)
+                if _actual_database_url.startswith("sqlite"):
+                    await conn.exec_driver_sql('PRAGMA foreign_keys = ON')
             except Exception:
                 # Cleanup errors shouldn't break tests
                 pass
@@ -167,22 +193,32 @@ async def test_db():
 
 @pytest.fixture
 async def client(test_db):
-    """Create an async test client with overridden database dependency."""
+    """Create an async test client with overridden database dependency.
+
+    Ensures proper cleanup of test client resources to prevent connection leaks.
+    """
     from httpx import AsyncClient, ASGITransport
     from app.core.database import get_db
     from app.main import app
 
     async def override_get_db():
+        """Override database dependency to use test session."""
         yield test_db
 
     app.dependency_overrides[get_db] = override_get_db
 
-    # Create AsyncClient with ASGITransport to connect to FastAPI app
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as test_client:
-        yield test_client
-
-    app.dependency_overrides.clear()
+    try:
+        # Create AsyncClient with ASGITransport to connect to FastAPI app
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as test_client:
+            yield test_client
+    finally:
+        # Ensure dependency overrides are cleared even if test fails
+        # This prevents contamination of subsequent tests
+        try:
+            app.dependency_overrides.clear()
+        except Exception:
+            pass
 
 
 @pytest.fixture
@@ -439,3 +475,6 @@ async def admin_user(test_db):
 # Import composite fixtures from fixtures.py to make them available
 # to all tests without explicit imports
 # NOTE: pytest_plugins moved to root conftest.py to avoid deprecation warning
+
+# Import external service mocking fixtures
+pytest_plugins = ["tests.fixtures.external_services"]
