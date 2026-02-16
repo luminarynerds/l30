@@ -81,7 +81,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: lsc-redis
-    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass GK4nrsdbSjltmi7p1gXgF7+HNPO4wvqcCNhomYCCcys=
+    command: redis-server --appendonly yes --maxmemory 1gb --maxmemory-policy allkeys-lru --requirepass GK4nrsdbSjltmi7p1gXgF7+HNPO4wvqcCNhomYCCcys=
     volumes:
       - lsc_redis_data_prod:/data
     ports:
