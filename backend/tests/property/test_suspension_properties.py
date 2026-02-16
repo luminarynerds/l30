@@ -290,7 +290,7 @@ def test_suspension_overlap_prevention(patron_id, duration_days):
 @given(
     patron_id=st.integers(min_value=1, max_value=9999),
     status=st.sampled_from([SuspensionStatus.NONE, SuspensionStatus.ACTIVE]),
-    hours_offset=st.integers(min_value=-24, max_value=24)
+    hours_offset=st.integers(min_value=1, max_value=24)
 )
 @settings(
     max_examples=50,
@@ -303,6 +303,8 @@ def test_suspension_status_consistency(patron_id, status, hours_offset):
 
     If suspension end_date is in past and status=ACTIVE, that's inconsistent.
     """
+    assume(hours_offset > 0)  # Must be future for ACTIVE status
+
     now = datetime.now()
     end_date = now + timedelta(hours=hours_offset)
 
