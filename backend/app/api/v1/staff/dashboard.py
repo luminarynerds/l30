@@ -9,7 +9,7 @@ import json
 import logging
 
 from app.core.database import get_db
-from app.core.auth import require_staff
+from app.api.v1.dependencies import require_staff
 from app.models.user import User
 from app.services.dashboard_service import DashboardMetricsService
 from app.services.dashboard_websocket import dashboard_ws_manager
