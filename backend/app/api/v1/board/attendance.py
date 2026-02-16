@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardMeeting, MeetingAttendance, AttendanceStatus
+from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
 from ....schemas.board import AttendanceResponse
 from ..auth import get_current_user
@@ -69,11 +70,33 @@ async def mark_absent_endpoint(
 
     # Use transaction for state change
     try:
+        now = datetime.now(timezone.utc)
+        old_status = attendance.attendance_status
         attendance.attendance_status = AttendanceStatus.EXCUSED.value if excused else AttendanceStatus.ABSENT.value
         attendance.absence_reason = reason
         if excused:
             attendance.excused_by_id = current_user.id
-        attendance.updated_at = datetime.now(timezone.utc)
+        attendance.updated_at = now
+
+        # Log absence marking to audit trail
+        audit_entry = BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.ATTENDANCE_MARKED_ABSENT,
+            entity_type="MeetingAttendance",
+            entity_id=attendance.id,
+            meeting_id=meeting_id,
+            details={
+                "old_status": old_status,
+                "new_status": attendance.attendance_status,
+                "user_id": user_id,
+                "excused": excused,
+                "reason": reason,
+                "marked_at": now.isoformat(),
+                "marked_by": f"{current_user.first_name} {current_user.last_name}"
+            },
+            notes=f"User {user_id} marked {'excused' if excused else 'absent'}: {reason or 'No reason provided'}"
+        )
+        db.add(audit_entry)
 
         await db.commit()
         await db.refresh(attendance)
@@ -134,12 +157,32 @@ async def checkin_endpoint(
 
     # Use transaction for state change
     try:
+        now = datetime.now(timezone.utc)
         attendance.attendance_status = status_value
-        attendance.checked_in_at = datetime.now(timezone.utc)
+        attendance.checked_in_at = now
         attendance.attended_remotely = attended_remotely
         if remote_connection_method:
             attendance.remote_connection_method = remote_connection_method
-        attendance.updated_at = datetime.now(timezone.utc)
+        attendance.updated_at = now
+
+        # Log check-in to audit trail
+        audit_entry = BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.ATTENDANCE_CHECKED_IN,
+            entity_type="MeetingAttendance",
+            entity_id=attendance.id,
+            meeting_id=meeting_id,
+            details={
+                "attendance_status": status_value,
+                "user_id": user_id,
+                "checked_in_at": now.isoformat(),
+                "attended_remotely": attended_remotely,
+                "remote_method": remote_connection_method,
+                "checked_in_by": f"{current_user.first_name} {current_user.last_name}"
+            },
+            notes=f"User {user_id} checked in ({'remote' if attended_remotely else 'in-person'})"
+        )
+        db.add(audit_entry)
 
         await db.commit()
         await db.refresh(attendance)
@@ -195,11 +238,40 @@ async def checkout_endpoint(
 
     # Use transaction for state change
     try:
-        attendance.checked_out_at = datetime.now(timezone.utc)
+        now = datetime.now(timezone.utc)
+        attendance.checked_out_at = now
+
+        # Calculate session duration
+        session_duration_minutes = 0
+        if attendance.checked_in_at:
+            session_duration_seconds = (now - attendance.checked_in_at).total_seconds()
+            session_duration_minutes = int(session_duration_seconds / 60)
+
         # If was present, mark as left early
+        old_status = attendance.attendance_status
         if attendance.attendance_status == AttendanceStatus.PRESENT.value:
             attendance.attendance_status = AttendanceStatus.LEFT_EARLY.value
-        attendance.updated_at = datetime.now(timezone.utc)
+        attendance.updated_at = now
+
+        # Log check-out to audit trail
+        audit_entry = BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.ATTENDANCE_CHECKED_OUT,
+            entity_type="MeetingAttendance",
+            entity_id=attendance.id,
+            meeting_id=meeting_id,
+            details={
+                "old_status": old_status,
+                "new_status": attendance.attendance_status,
+                "user_id": user_id,
+                "checked_in_at": attendance.checked_in_at.isoformat() if attendance.checked_in_at else None,
+                "checked_out_at": now.isoformat(),
+                "session_duration_minutes": session_duration_minutes,
+                "checked_out_by": f"{current_user.first_name} {current_user.last_name}"
+            },
+            notes=f"User {user_id} checked out (session: {session_duration_minutes} min)"
+        )
+        db.add(audit_entry)
 
         await db.commit()
         await db.refresh(attendance)
