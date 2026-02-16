@@ -20,7 +20,7 @@ import {
   Calendar,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Placeholder API functions
 async function getAudiobooksStats() {

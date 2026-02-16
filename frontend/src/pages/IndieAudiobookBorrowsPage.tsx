@@ -14,7 +14,7 @@ import {
 } from '@/api/indie-audiobook-api'
 import { AudiobookPlayerComponent } from '@/components/indie/AudiobookPlayerComponent'
 import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatDuration } from '@/api/indie-audiobook-api'
 
 interface BorrowWithPlayer extends AudiobookBorrow {
