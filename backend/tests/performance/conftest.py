@@ -144,16 +144,26 @@ def event_loop():
 
 @pytest.fixture(scope="session")
 def perf_engine():
-    """Create a database engine for performance tests."""
+    """Create a database engine for performance tests.
+
+    Uses same pool configuration as unit tests to ensure consistent
+    resource allocation across the test suite.
+    """
+    from sqlalchemy.pool import NullPool
+
     db_url = os.environ["DATABASE_URL"]
     engine_kwargs = {"echo": False}
 
     if "postgresql" in db_url:
+        # Increased from 10/20 to 20/30 to match main test suite
+        # Provides 50 total connections for parallel performance testing
         engine_kwargs["pool_pre_ping"] = True
-        engine_kwargs["pool_size"] = 10
-        engine_kwargs["max_overflow"] = 20
+        engine_kwargs["pool_size"] = 20
+        engine_kwargs["max_overflow"] = 30
     elif "sqlite" in db_url:
+        # Use NullPool for SQLite to avoid connection issues
         engine_kwargs["connect_args"] = {"check_same_thread": False}
+        engine_kwargs["poolclass"] = NullPool
 
     engine = create_async_engine(db_url, **engine_kwargs)
     _setup_query_tracking(engine)

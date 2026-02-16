@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react'
 import { X, Loader2, AlertCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { makePartialPayment, type Patron, type PaymentMethod } from '@/api/staff-api'
+import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
 
 interface FinePaymentModalProps {
@@ -58,7 +59,13 @@ export function FinePaymentModal({
 
       setIsProcessing(true)
       try {
-        await makePartialPayment(fineId, {
+        const token = getAccessToken()
+        if (!token) {
+          toast.error('Authentication required. Please log in.')
+          return
+        }
+
+        await makePartialPayment(token, fineId, {
           amount,
           payment_method: paymentMethod,
           notes: notes || undefined,
