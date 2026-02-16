@@ -94,7 +94,9 @@ async def require_overdrive_enabled():
 # =============================================================================
 
 @router.get("/status", response_model=OverDriveIntegrationStatus)
-async def get_integration_status():
+async def get_integration_status(
+    _: None = Depends(require_overdrive_enabled)
+):
     """
     Get OverDrive integration status.
 

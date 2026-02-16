@@ -297,6 +297,13 @@ class Settings(BaseSettings):
     homebound_service_time_minutes: int = Field(default=10, alias="HOMEBOUND_SERVICE_TIME_MINUTES")
     homebound_average_speed_mph: float = Field(default=25.0, alias="HOMEBOUND_AVERAGE_SPEED_MPH")
 
+    # Feature Flags - External Services
+    # These flags allow disabling expensive or unnecessary services while preserving all data
+    # Set to False to disable and free up costs; set to True to re-enable
+    overdrive_enabled: bool = Field(default=False, alias="OVERDRIVE_ENABLED")
+    hoopla_enabled: bool = Field(default=False, alias="HOOPLA_ENABLED")
+    kanopy_enabled: bool = Field(default=False, alias="KANOPY_ENABLED")
+
     class Config:
         env_file = ".env"
         extra = "ignore"
