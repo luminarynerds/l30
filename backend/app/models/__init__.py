@@ -1,6 +1,7 @@
 # Core library models — all models referenced via SQLAlchemy relationships
 # must be imported here so the mapper can resolve string-based references.
 
+from app.core.database import Base
 from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .event import Event
@@ -24,6 +25,7 @@ from .favorite import Favorite
 from .reading_list import ReadingList, ListItem
 from .inventory import ItemCopy, ConditionChange, InventoryAudit
 from .acquisition import Vendor, Fund, PurchaseOrder, PurchaseOrderItem
+from .database_subscription import DatabaseSubscription
 from .edi import VendorEDIProfile
 from .equipment import (
     Equipment, EquipmentType, EquipmentStatus, EquipmentCondition, EquipmentCheckout,
@@ -52,8 +54,31 @@ from .acquisition import (
     PurchaseOrderStatus,
     SelectionSource,
 )
-from .announcements import Announcement, AnnouncementPriority
+from .announcements import Announcement, AnnouncementPriority, AnnouncementBanner
 from .audit_log import AuditLog, AuditAction
+from .collection import Collection
+from .community import StaffBio
+from .room import Room, RoomAmenity
+from .signage import (
+    SignageDisplay, SignageContent, SignageTemplate,
+    SignageSchedule, SignageEmergencyMessage,
+    SignageAnalytics, SignageEventPromotion,
+    SignageBranchContent, SignageWayfinderNode,
+    SignageDisplayType, SignageDisplayStatus,
+    SignageContentType, SignageApprovalStatus,
+    SignageScheduleType
+)
+from .shift_swap import (
+    ShiftSwapListing, ShiftSwapListingType, ShiftSwapListingStatus,
+    ShiftSwapClaim, ShiftSwapClaimStatus,
+    StaffPreferenceProfile,
+    SwapperReliabilityScore,
+    ShiftSwapMatch, SwapMatchStatus,
+    ShiftSwapNotification, NotificationType,
+    ShiftSwapAudit,
+    ShiftType
+)
+from .board.member import BoardMember
 from .book_club import (
     BookClubKit,
     KitContents,
@@ -160,6 +185,7 @@ from .patron_communication import (
     MessageChannel,
 )
 from .reading import (
+    ReadingProgram,
     ReadingStats,
     ReadingExport,
     ReadingRegistration,
@@ -258,6 +284,8 @@ from .learning_path import (
 )
 
 __all__ = [
+    # Base
+    'Base',
     # User and Auth
     'User', 'UserRole', 'RefreshToken',
     'PasswordHistory',
@@ -283,6 +311,7 @@ __all__ = [
     'ItemCopy', 'ConditionChange', 'InventoryAudit',
     # Acquisitions
     'Vendor', 'Fund', 'PurchaseOrder', 'PurchaseOrderItem', 'VendorEDIProfile',
+    'DatabaseSubscription',
     'OrderTemplate',
     'FundStatus',
     'PurchaseOrderStatus',
@@ -383,10 +412,49 @@ __all__ = [
     'AIConfiguration',
     # Announcements
     'Announcement',
+    'AnnouncementBanner',
     'AnnouncementPriority',
     # Audit Log
     'AuditLog',
     'AuditAction',
+    # Collections
+    'Collection',
+    # Community
+    'StaffBio',
+    # Rooms
+    'Room',
+    'RoomAmenity',
+    # Signage
+    'SignageDisplay',
+    'SignageContent',
+    'SignageTemplate',
+    'SignageSchedule',
+    'SignageEmergencyMessage',
+    'SignageAnalytics',
+    'SignageEventPromotion',
+    'SignageBranchContent',
+    'SignageWayfinderNode',
+    'SignageDisplayType',
+    'SignageDisplayStatus',
+    'SignageContentType',
+    'SignageApprovalStatus',
+    'SignageScheduleType',
+    # Shift Swap
+    'ShiftSwapListing',
+    'ShiftSwapListingType',
+    'ShiftSwapListingStatus',
+    'ShiftSwapClaim',
+    'ShiftSwapClaimStatus',
+    'StaffPreferenceProfile',
+    'SwapperReliabilityScore',
+    'ShiftSwapMatch',
+    'SwapMatchStatus',
+    'ShiftSwapNotification',
+    'NotificationType',
+    'ShiftSwapAudit',
+    'ShiftType',
+    # Board
+    'BoardMember',
     # Book Club
     'BookClubKit',
     'KitContents',
@@ -450,6 +518,7 @@ __all__ = [
     'MessageType',
     'MessageChannel',
     # Reading
+    'ReadingProgram',
     'ReadingStats',
     'ReadingExport',
     'ReadingRegistration',

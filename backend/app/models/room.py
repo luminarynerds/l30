@@ -431,3 +431,24 @@ class RoomOccupancySensor(Base):
     __table_args__ = (
         Index("ix_sensor_room_time", "room_id", "detected_at"),
     )
+
+
+class RoomAmenity(Base):
+    """Amenities available in a room (projector, whiteboard, wifi, etc.)."""
+    __tablename__ = "room_amenities"
+
+    id = Column(Integer, primary_key=True, index=True)
+    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="CASCADE"), nullable=False)
+    name = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    is_available = Column(Boolean, default=True, nullable=False)
+
+    # Relationships
+    room = relationship("Room")
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    __table_args__ = (
+        Index("ix_amenity_room", "room_id"),
+    )
