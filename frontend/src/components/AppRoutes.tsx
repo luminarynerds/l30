@@ -269,6 +269,7 @@ const OnboardingTourPage = lazy(() => import('../pages/onboarding/TourPage'))
 const OnboardingCompletePage = lazy(() => import('../pages/onboarding/CompletePage'))
 // Workflow Automation
 const StaffWorkflowsPage = lazy(() => import('../pages/StaffWorkflowsPage'))
+const EndOfDayPage = lazy(() => import('../pages/EndOfDayPage'))
 
 // Skeleton-based loading fallback for code-split routes
 // Uses a stable layout to minimize CLS (Cumulative Layout Shift)
@@ -563,6 +564,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/shift-swap" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ShiftSwapBoard /></RequireAuth>} />
               {/* Workflow Automation */}
               <Route path="staff/workflows" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffWorkflowsPage /></RequireAuth>} />
+              <Route path="staff/end-of-day" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><EndOfDayPage /></RequireAuth>} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
