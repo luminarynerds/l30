@@ -151,6 +151,9 @@ const IndieAudiobookCatalogPage = lazy(() => import('../pages/IndieAudiobookCata
 const IndieAudiobookDetailPage = lazy(() => import('../pages/IndieAudiobookDetailPage'))
 const IndieAudiobookBorrowsPage = lazy(() => import('../pages/IndieAudiobookBorrowsPage'))
 const IndieAudiobookFormPage = lazy(() => import('../pages/IndieAudiobookFormPage'))
+// Staff & Admin Audiobook pages
+const StaffAudiobookReviewPage = lazy(() => import('../pages/StaffAudiobookReviewPage'))
+const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 // New pages for missing UI components
 const AnalyticsDashboardPage = lazy(() => import('../pages/AnalyticsDashboardPage'))
 const AdminSharingAnalyticsPage = lazy(() => import('../pages/AdminSharingAnalyticsPage'))
@@ -466,6 +469,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="indie/audiobooks/my-borrows" element={<RequireAuth><IndieAudiobookBorrowsPage /></RequireAuth>} />
               <Route path="indie/audiobooks/upload" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
               <Route path="indie/audiobooks/new" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
+              {/* Staff & Admin Audiobook routes */}
+              <Route path="staff/audiobooks/review" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffAudiobookReviewPage /></RequireAuth>} />
+              <Route path="admin/audiobooks" element={<RequireAuth requiredRoles={['ADMIN']}><AdminAudiobooksPage /></RequireAuth>} />
               <Route path="staff/indie-review" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffIndieReviewPage /></RequireAuth>} />
               <Route path="staff/makerspace" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffMakerspacePage /></RequireAuth>} />
               <Route path="staff/lost-damaged" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLostDamagedPage /></RequireAuth>} />
