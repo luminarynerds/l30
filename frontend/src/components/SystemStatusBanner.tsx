@@ -20,8 +20,8 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react'
-import { getHealthSummary, getSystemStatus, getRecentRecoveries } from '../services/system-status-api'
-import type { HealthLevel, SystemStatusResponse, RecoveryItem } from '../services/system-status-api'
+import { getHealthSummary, getSystemStatus, getRecentRecoveries } from '@/api/system-status-api'
+import type { HealthLevel, SystemStatusResponse, RecoveryItem } from '@/api/system-status-api'
 
 // Polling interval: 30 seconds when there are issues, 2 minutes when healthy
 const HEALTHY_POLL_INTERVAL = 120_000

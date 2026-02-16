@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
-import api from '../services/api';
+import api from '@/api/client';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import {
   ToggleRight,

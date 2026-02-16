@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import api from '../services/api';
+import api from '@/api/client';
 import toast from 'react-hot-toast';
 import {
   Settings, Save, RefreshCw, AlertTriangle, Check, ChevronDown, ChevronUp,
