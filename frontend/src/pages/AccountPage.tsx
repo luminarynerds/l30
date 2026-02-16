@@ -11,7 +11,7 @@ import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
   Loader2, AlertCircle, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor, Laptop,
-  CheckCircle, XCircle, MapPin, BookOpen, Accessibility, Book, Clock, Key, RefreshCw,
+  CheckCircle, XCircle, MapPin, BookOpen, UserCog, Book, Clock, Key, RefreshCw,
   Calendar, Trash2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -358,7 +358,7 @@ export default function AccountPage(): React.ReactElement {
     { id: 'favorites' as const, label: 'Favorites', icon: Heart, badge: undefined, urgent: false },
     { id: 'lists' as const, label: 'Lists', icon: List, badge: undefined, urgent: false },
     { id: 'history' as const, label: 'History', icon: History, badge: undefined, urgent: false },
-    { id: 'accessibility' as const, label: 'Accessibility', icon: Accessibility, badge: undefined, urgent: false },
+    { id: 'accessibility' as const, label: 'Accessibility', icon: UserCog, badge: undefined, urgent: false },
     { id: 'settings' as const, label: 'Settings', icon: Settings, badge: undefined, urgent: false },
     { id: 'notifications' as const, label: 'Notifications', icon: Bell, badge: undefined, urgent: false },
     { id: 'security' as const, label: 'Security', icon: Shield, badge: undefined, urgent: false },
