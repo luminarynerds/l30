@@ -17,6 +17,7 @@ from ....models.board import (
     MeetingAttendance,
     BoardMeetingBrief,
 )
+from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User
 from ....schemas.board import (
     AgendaItemBase,
@@ -129,9 +130,29 @@ async def cancel_meeting(
 
     db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
+    now = datetime.now(timezone.utc)
     db_meeting.is_cancelled = True
     db_meeting.cancellation_reason = reason
-    db_meeting.updated_at = datetime.now(timezone.utc)
+    db_meeting.updated_at = now
+
+    # Log meeting cancellation to audit trail
+    audit_entry = BoardAuditLog(
+        user_id=current_user.id,
+        action=BoardAuditAction.MEETING_CANCELLED,
+        entity_type="BoardMeeting",
+        entity_id=meeting_id,
+        meeting_id=meeting_id,
+        details={
+            "reason": reason,
+            "cancelled_at": now.isoformat(),
+            "meeting_title": db_meeting.title,
+            "scheduled_date": db_meeting.scheduled_date.isoformat() if db_meeting.scheduled_date else None,
+            "cancelled_by": f"{current_user.first_name} {current_user.last_name}"
+        },
+        notes=f"Meeting cancelled: {reason[:100]}"
+    )
+    db.add(audit_entry)
+
     await db.commit()
     return {"message": "Meeting cancelled"}
 
