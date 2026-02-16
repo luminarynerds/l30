@@ -28,6 +28,7 @@ class NotificationType(str, Enum):
     OVERDUE_NOTICE = "overdue_notice"
     HOLD_READY = "hold_ready"
     HOLD_EXPIRING = "hold_expiring"
+    CLAIMS_RETURNED = "claims_returned"
 
     # Makerspace Reservations
     RESERVATION_CREATED = "reservation_created"
