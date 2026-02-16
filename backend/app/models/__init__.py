@@ -36,6 +36,7 @@ from .emergency_operations import OfflineMode, OfflineModeStatus, PaperBackupFor
 from .weeding import WeedingCandidate
 from .lifecycle import ItemLifecycleEvent
 from .program import Program, ProgramRegistration, ProgramType, ProgramAudience, ProgramStatus, RegistrationStatus
+from .outreach import OutreachPartner, BulkCheckout, PartnershipTier
 from .social_sharing import ShareEvent, ShareableResourceType, SharePlatform, ShareStatistics
 from .indie_reading_list import IndieReadingList, IndieReadingListItem
 from .genealogy_research import (
@@ -304,6 +305,8 @@ __all__ = [
     'ItemLifecycleEvent',
     # Programs
     'Program', 'ProgramRegistration', 'ProgramType', 'ProgramAudience', 'ProgramStatus', 'RegistrationStatus',
+    # Outreach
+    'OutreachPartner', 'BulkCheckout', 'PartnershipTier',
     # Indie Authors
     'IndieAuthor', 'IndieEbook', 'EbookSubmissionReview',
     'IndieEbookBorrow', 'IndieEbookWaitlist', 'IndieEbookVersion',
