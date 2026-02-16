@@ -568,6 +568,23 @@ class AudiobookLendingService:
         await db.commit()
         await db.refresh(borrow)
 
+        # Create royalty transaction for author
+        # Import here to avoid circular imports
+        try:
+            from .indie_royalty_service import RoyaltyCalculationService
+            # Audiobooks have slightly higher royalty rate ($0.20 vs $0.15 for ebooks)
+            await RoyaltyCalculationService.create_royalty_transaction_audiobook(
+                borrow=borrow,
+                audiobook=audiobook,
+                author=audiobook.author,
+                db=db,
+                rate=0.20,  # Higher rate for audiobooks
+                notes=f"Audiobook checkout royalty for borrow #{borrow.id}"
+            )
+        except Exception as e:
+            logger.warning(f"Failed to create royalty transaction: {e}")
+            # Don't fail the borrow if royalty creation fails
+
         logger.info(
             f"Audiobook borrowed",
             extra={"audiobook_id": audiobook.id, "user_id": user_id, "due_at": borrow.due_at}
