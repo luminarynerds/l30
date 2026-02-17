@@ -129,8 +129,6 @@ const StaffLostDamagedPage = lazy(() => import(/* webpackChunkName: 'staff-lost-
 const StaffAnalyticsPage = lazy(() => import('../pages/StaffAnalyticsPage'))
 const StaffPicksPage = lazy(() => import('../pages/StaffPicksPage'))
 const StaffRoomsPage = lazy(() => import('../pages/StaffRoomsPage'))
-const StaffDirectoryPage = lazy(() => import('../pages/staff/staff-directory/StaffDirectoryPage'))
-const StaffCatalogPage = lazy(() => import('../pages/staff/catalog-management/StaffCatalogPage'))
 // New staff pages for API endpoints
 const StaffPatronSegmentationPage = lazy(() => import('../pages/StaffPatronSegmentationPage'))
 const StaffAuditLogPage = lazy(() => import('../pages/StaffAuditLogPage'))
@@ -362,6 +360,12 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="business" element={<BusinessResourcesPage />} />
               <Route path="legal" element={<LegalResourcesPage />} />
               <Route path="community" element={<CommunityResourcesPage />} />
+              {/* Youth API pages */}
+              <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
+              <Route path="youth/coding-tracks" element={<YouthCodingTracksPage />} />
+              <Route path="youth/teen-mentors" element={<YouthTeenMentorsPage />} />
+              <Route path="youth/makerspace" element={<YouthMakerspacePage />} />
+              <Route path="youth/archives" element={<YouthCommunityArchivesPage />} />
               <Route path="about" element={<AboutUsPage />} />
               <Route path="tech" element={<TechSupportPage />} />
               <Route path="makerspace" element={<MakerspacePage />} />
@@ -506,8 +510,6 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/lost-damaged" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffLostDamagedPage /></RequireAuth>} />
               <Route path="staff/picks" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPicksPage /></RequireAuth>} />
               <Route path="staff/rooms" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffRoomsPage /></RequireAuth>} />
-              <Route path="staff/directory" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffDirectoryPage /></RequireAuth>} />
-              <Route path="staff/catalog" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffCatalogPage /></RequireAuth>} />
               <Route path="staff/patron-segmentation" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPatronSegmentationPage /></RequireAuth>} />
               <Route path="staff/audit-logs" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffAuditLogPage /></RequireAuth>} />
               <Route path="staff/sip2" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffSIP2Page /></RequireAuth>} />
@@ -594,6 +596,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/shift-swap" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ShiftSwapBoard /></RequireAuth>} />
               {/* Workflow Automation */}
               <Route path="staff/workflows" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffWorkflowsPage /></RequireAuth>} />
+<<<<<<< HEAD
               <Route path="staff/end-of-day" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><EndOfDayPage /></RequireAuth>} />
               {/* Youth API pages */}
               <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
@@ -601,6 +604,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="youth/teen-mentors" element={<YouthTeenMentorsPage />} />
               <Route path="youth/makerspace" element={<YouthMakerspacePage />} />
               <Route path="youth/archives" element={<YouthCommunityArchivesPage />} />
+=======
+>>>>>>> claude/audit-youth-api-ui-Ak2kO
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
