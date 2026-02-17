@@ -129,6 +129,20 @@ export const VolunteerDashboard: React.FC = () => {
     queryFn: () => volunteerApi.getHoursSummary(),
   });
 
+  // Fetch volunteer roles configuration
+  const { data: volunteerRoles } = useQuery({
+    queryKey: ['volunteer', 'config', 'roles'],
+    queryFn: () => getVolunteerRoles(''),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Fetch skill levels configuration
+  const { data: skillLevels } = useQuery({
+    queryKey: ['volunteer', 'config', 'skill-levels'],
+    queryFn: () => getSkillLevels(''),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   if (profileLoading) {
     return <div>Loading volunteer profile...</div>;
   }
