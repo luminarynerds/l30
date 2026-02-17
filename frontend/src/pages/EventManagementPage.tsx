@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getEvents, createEvent, updateEvent, deleteEvent, type Event, type EventCreate } from '../api/api'
+import { getEventCategories, getEventAudiences } from '../api/events-api'
 import EventForm, { type EventFormData } from '../components/EventForm'
 import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -36,6 +37,18 @@ export default function EventManagementPage(): React.ReactElement {
       if (searchQuery) filters.search = searchQuery
       return getEvents(filters)
     },
+  })
+
+  const { data: availableCategories = [] } = useQuery({
+    queryKey: ['event-categories'],
+    queryFn: getEventCategories,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: availableAudiences = [] } = useQuery({
+    queryKey: ['event-audiences'],
+    queryFn: getEventAudiences,
+    staleTime: 5 * 60 * 1000,
   })
 
   const createMutation = useMutation({
@@ -363,6 +376,8 @@ export default function EventManagementPage(): React.ReactElement {
                   } : undefined
                 }
                 isSubmitting={createMutation.isPending || updateMutation.isPending}
+                availableCategories={availableCategories}
+                availableAudiences={availableAudiences}
               />
             </div>
           </div>

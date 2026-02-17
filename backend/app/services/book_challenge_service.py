@@ -1,16 +1,18 @@
 """Service layer for book challenges and intellectual freedom resources."""
 
+import csv
+import io
 import logging
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..models.book_challenge import (
     BookChallenge, BookChallengeNote, IntellectualFreedomResource,
-    ChallengeStatus, ChallengeOutcome
+    ChallengeStatus, ChallengeOutcome, ChallengeReason
 )
 from ..models.user import User
 
@@ -34,6 +36,51 @@ class BookChallengeService:
         return challenge
 
     @staticmethod
+    async def create_from_public_request(
+        db: AsyncSession,
+        request_data: dict[str, Any],
+    ) -> BookChallenge:
+        """Create a book challenge from a public reconsideration request.
+
+        Strips the has_read_material field (validation-only) and sets defaults
+        appropriate for a patron-submitted challenge.
+        """
+        # Remove validation-only fields
+        request_data.pop("has_read_material", None)
+
+        challenge = BookChallenge(
+            title=request_data["title"],
+            author=request_data.get("author"),
+            isbn=request_data.get("isbn"),
+            primary_reason=request_data["primary_reason"],
+            challenger_complaint=request_data["challenger_complaint"],
+            challenger_name=request_data["challenger_name"],
+            challenger_contact=request_data.get("challenger_contact"),
+            challenger_is_patron=True,
+            status=ChallengeStatus.RECEIVED,
+            outcome=ChallengeOutcome.PENDING,
+        )
+        db.add(challenge)
+        await db.commit()
+        await db.refresh(challenge)
+
+        # Add an automatic intake note
+        intake_note = BookChallengeNote(
+            challenge_id=challenge.id,
+            note="Challenge submitted via online reconsideration form by patron.",
+            is_internal=True,
+            created_by_id=None,
+        )
+        db.add(intake_note)
+        await db.commit()
+
+        logger.info(
+            f"Created book challenge {challenge.id} for '{challenge.title}' "
+            f"from public reconsideration request"
+        )
+        return challenge
+
+    @staticmethod
     async def get_challenge(
         db: AsyncSession,
         challenge_id: int,
@@ -50,16 +97,37 @@ class BookChallengeService:
     async def list_challenges(
         db: AsyncSession,
         status: str | None = None,
+        outcome: str | None = None,
+        reason: str | None = None,
+        search: str | None = None,
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[BookChallenge], int]:
-        """List book challenges with optional filtering."""
+        """List book challenges with optional filtering and search."""
         query = select(BookChallenge)
         count_query = select(func.count(BookChallenge.id))
 
         if status:
             query = query.where(BookChallenge.status == status)
             count_query = count_query.where(BookChallenge.status == status)
+
+        if outcome:
+            query = query.where(BookChallenge.outcome == outcome)
+            count_query = count_query.where(BookChallenge.outcome == outcome)
+
+        if reason:
+            query = query.where(BookChallenge.primary_reason == reason)
+            count_query = count_query.where(BookChallenge.primary_reason == reason)
+
+        if search:
+            search_filter = or_(
+                BookChallenge.title.ilike(f"%{search}%"),
+                BookChallenge.author.ilike(f"%{search}%"),
+                BookChallenge.challenger_name.ilike(f"%{search}%"),
+                BookChallenge.isbn.ilike(f"%{search}%"),
+            )
+            query = query.where(search_filter)
+            count_query = count_query.where(search_filter)
 
         # Get total count
         count_result = await db.execute(count_query)
@@ -82,7 +150,7 @@ class BookChallengeService:
         """List public book challenges for the intellectual freedom page."""
         query = (
             select(BookChallenge)
-            .where(BookChallenge.is_public == True)
+            .where(BookChallenge.is_public == True)  # noqa: E712
             .order_by(BookChallenge.date_resolved.desc().nullslast())
             .limit(limit)
         )
@@ -96,10 +164,13 @@ class BookChallengeService:
         update_data: dict[str, Any],
         resolved_by: User | None = None
     ) -> BookChallenge | None:
-        """Update a book challenge."""
+        """Update a book challenge with automatic timeline tracking."""
         challenge = await BookChallengeService.get_challenge(db, challenge_id)
         if not challenge:
             return None
+
+        old_status = challenge.status
+        old_outcome = challenge.outcome
 
         for key, value in update_data.items():
             if hasattr(challenge, key) and value is not None:
@@ -114,8 +185,52 @@ class BookChallengeService:
 
         await db.commit()
         await db.refresh(challenge)
+
+        # Auto-generate timeline notes for status/outcome changes
+        timeline_parts = []
+        new_status = challenge.status
+        new_outcome = challenge.outcome
+
+        if old_status != new_status:
+            old_label = old_status.value if hasattr(old_status, 'value') else str(old_status)
+            new_label = new_status.value if hasattr(new_status, 'value') else str(new_status)
+            timeline_parts.append(f"Status changed from {old_label} to {new_label}")
+
+        if old_outcome != new_outcome:
+            old_label = old_outcome.value if hasattr(old_outcome, 'value') else str(old_outcome)
+            new_label = new_outcome.value if hasattr(new_outcome, 'value') else str(new_outcome)
+            timeline_parts.append(f"Outcome changed from {old_label} to {new_label}")
+
+        if timeline_parts:
+            staff_name = ""
+            if resolved_by:
+                staff_name = f" by {resolved_by.first_name} {resolved_by.last_name}" if hasattr(resolved_by, 'first_name') else ""
+            timeline_note = BookChallengeNote(
+                challenge_id=challenge_id,
+                note=f"{'. '.join(timeline_parts)}{staff_name}.",
+                is_internal=True,
+                created_by_id=resolved_by.id if resolved_by else None,
+            )
+            db.add(timeline_note)
+            await db.commit()
+
         logger.info(f"Updated book challenge {challenge_id}")
         return challenge
+
+    @staticmethod
+    async def delete_challenge(
+        db: AsyncSession,
+        challenge_id: int,
+    ) -> bool:
+        """Delete a book challenge and its notes (cascade)."""
+        challenge = await BookChallengeService.get_challenge(db, challenge_id)
+        if not challenge:
+            return False
+
+        await db.delete(challenge)
+        await db.commit()
+        logger.info(f"Deleted book challenge {challenge_id}")
+        return True
 
     @staticmethod
     async def add_note(
@@ -183,6 +298,55 @@ class BookChallengeService:
             "reasons": reasons,
         }
 
+    @staticmethod
+    async def export_challenges_csv(
+        db: AsyncSession,
+        status: str | None = None,
+        outcome: str | None = None,
+    ) -> str:
+        """Export challenges to CSV format for board reporting."""
+        query = select(BookChallenge).order_by(BookChallenge.date_received.desc())
+
+        if status:
+            query = query.where(BookChallenge.status == status)
+        if outcome:
+            query = query.where(BookChallenge.outcome == outcome)
+
+        result = await db.execute(query)
+        challenges = list(result.scalars().all())
+
+        output = io.StringIO()
+        writer = csv.writer(output)
+
+        # Header
+        writer.writerow([
+            "ID", "Title", "Author", "ISBN",
+            "Status", "Primary Reason", "Outcome",
+            "Date Received", "Date Resolved",
+            "Challenger Name", "Challenger Is Patron",
+            "Resolution Summary",
+            "Is Public",
+        ])
+
+        for c in challenges:
+            writer.writerow([
+                c.id,
+                c.title,
+                c.author or "",
+                c.isbn or "",
+                c.status.value if hasattr(c.status, 'value') else str(c.status),
+                c.primary_reason.value if hasattr(c.primary_reason, 'value') else str(c.primary_reason),
+                c.outcome.value if hasattr(c.outcome, 'value') else str(c.outcome),
+                c.date_received.isoformat() if c.date_received else "",
+                c.date_resolved.isoformat() if c.date_resolved else "",
+                c.challenger_name or "",
+                "Yes" if c.challenger_is_patron else "No",
+                c.resolution_summary or "",
+                "Yes" if c.is_public else "No",
+            ])
+
+        return output.getvalue()
+
 
 class IntellectualFreedomService:
     """Service for managing intellectual freedom resources."""
@@ -221,7 +385,7 @@ class IntellectualFreedomService:
         query = select(IntellectualFreedomResource)
 
         if active_only:
-            query = query.where(IntellectualFreedomResource.is_active == True)
+            query = query.where(IntellectualFreedomResource.is_active == True)  # noqa: E712
 
         if resource_type:
             query = query.where(IntellectualFreedomResource.resource_type == resource_type)

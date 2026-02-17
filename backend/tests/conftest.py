@@ -21,6 +21,7 @@ os.environ.setdefault("CORS_ORIGINS", "http://localhost")
 os.environ.setdefault("LOG_LEVEL", "WARNING")
 os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("SENTRY_DSN", "")
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 
 
 def _check_database_availability_sync(db_url: str) -> bool:
@@ -158,6 +159,38 @@ async def test_db():
             # Ignore rollback errors - connection may already be in a bad state
             pass
 
+        # Clean up test data BEFORE closing the session to avoid creating new connections
+        # during event loop shutdown. This prevents "Event loop is closed" errors with
+        # SQLite's NullPool where threads may try to use a closed event loop.
+        try:
+            from sqlalchemy import text
+            from app.core.database import Base
+
+            # Disable FK constraints temporarily (SQLite only)
+            if _actual_database_url.startswith("sqlite"):
+                await session.execute(text('PRAGMA foreign_keys = OFF'))
+
+            # Delete from all tables in reverse order (respecting FK dependencies)
+            for table in reversed(Base.metadata.sorted_tables):
+                try:
+                    await session.execute(text(f'DELETE FROM "{table.name}"'))
+                except Exception:
+                    # Individual table cleanup failures shouldn't break tests
+                    pass
+
+            # Re-enable FK constraints (SQLite only)
+            if _actual_database_url.startswith("sqlite"):
+                await session.execute(text('PRAGMA foreign_keys = ON'))
+
+            # Commit the cleanup operations
+            await session.commit()
+        except Exception:
+            # Cleanup errors shouldn't break tests, but attempt rollback
+            try:
+                await session.rollback()
+            except Exception:
+                pass
+
         # Close the session to return connection to the pool
         # This is critical for preventing connection exhaustion
         try:
@@ -165,30 +198,6 @@ async def test_db():
         except Exception:
             # Ignore close errors - connection cleanup is best-effort
             pass
-
-        # Clean up test data to prevent unique constraint violations
-        # For SQLite, we need to disable foreign key constraints first
-        engine = get_engine()
-        async with engine.begin() as conn:
-            try:
-                # Disable FK constraints temporarily (SQLite only)
-                if _actual_database_url.startswith("sqlite"):
-                    await conn.exec_driver_sql('PRAGMA foreign_keys = OFF')
-
-                # Delete from all tables in reverse order (respecting FK dependencies)
-                from app.core.database import Base
-                for table in reversed(Base.metadata.sorted_tables):
-                    try:
-                        await conn.exec_driver_sql(f'DELETE FROM "{table.name}"')
-                    except Exception:
-                        pass
-
-                # Re-enable FK constraints (SQLite only)
-                if _actual_database_url.startswith("sqlite"):
-                    await conn.exec_driver_sql('PRAGMA foreign_keys = ON')
-            except Exception:
-                # Cleanup errors shouldn't break tests
-                pass
 
 
 @pytest.fixture
@@ -224,6 +233,12 @@ async def client(test_db):
 @pytest.fixture
 async def db(test_db):
     """Alias for test_db fixture for compatibility with async tests."""
+    return test_db
+
+
+@pytest.fixture
+async def db_session(test_db):
+    """Alias for test_db fixture - used by strategic planning and other tests."""
     return test_db
 
 

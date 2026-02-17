@@ -18,6 +18,8 @@ interface EventFormProps {
   onCancel: () => void
   initialData?: Partial<EventFormData> | undefined
   isSubmitting?: boolean
+  availableCategories?: string[]
+  availableAudiences?: string[]
 }
 
 interface FormErrors {
@@ -27,7 +29,14 @@ interface FormErrors {
   max_attendees?: string
 }
 
-export default function EventForm({ onSubmit, onCancel, initialData, isSubmitting = false }: EventFormProps): React.ReactElement {
+export default function EventForm({
+  onSubmit,
+  onCancel,
+  initialData,
+  isSubmitting = false,
+  availableCategories = [],
+  availableAudiences = [],
+}: EventFormProps): React.ReactElement {
   const [formData, setFormData] = useState<EventFormData>({
     title: initialData?.title || '',
     description: initialData?.description || '',
@@ -255,15 +264,11 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           >
             <option value="">Select a category...</option>
-            <option value="Business">Business</option>
-            <option value="Makerspace">Makerspace</option>
-            <option value="Storytime">Storytime</option>
-            <option value="Book Club">Book Club</option>
-            <option value="Tech Class">Tech Class</option>
-            <option value="Workshop">Workshop</option>
-            <option value="Reading">Reading</option>
-            <option value="Community">Community</option>
-            <option value="Other">Other</option>
+            {availableCategories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -282,14 +287,11 @@ export default function EventForm({ onSubmit, onCancel, initialData, isSubmittin
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           >
             <option value="">Select an audience...</option>
-            <option value="Children">Children</option>
-            <option value="Teens">Teens</option>
-            <option value="Adults">Adults</option>
-            <option value="Seniors">Seniors</option>
-            <option value="Families">Families</option>
-            <option value="Beginner">Beginner</option>
-            <option value="All Levels">All Levels</option>
-            <option value="All Ages">All Ages</option>
+            {availableAudiences.map((audience) => (
+              <option key={audience} value={audience}>
+                {audience}
+              </option>
+            ))}
           </select>
         </div>
       </div>

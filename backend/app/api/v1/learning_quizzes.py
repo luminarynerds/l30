@@ -237,106 +237,53 @@ async def start_quiz_attempt(
         "passing_score": passing_threshold,
     }
 
-
-@router.post("/lessons/{lesson_id}/quiz/attempt")
-async def submit_quiz_attempt(
+@router.get("/lessons/{lesson_id}/quiz/start", response_model=dict)
+async def get_lessons__lesson_id__quiz_start_status(
     lesson_id: int,
-    submission: QuizSubmission,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Submit answers for a quiz attempt."""
-    from ...models.gamification import UserStats
-
-    attempt_result = await db.execute(
-        select(QuizAttempt)
-        .where(
-            QuizAttempt.user_id == current_user.id,
-            QuizAttempt.lesson_id == lesson_id,
-            QuizAttempt.completed_at == None,
-        )
-        .order_by(QuizAttempt.started_at.desc())
-    )
-    attempt = attempt_result.scalar_one_or_none()
-
-    if not attempt:
-        raise HTTPException(
-            status_code=400,
-            detail="No active quiz attempt found. Please start the quiz first.",
-        )
-
-    result = await db.execute(
+    """Check eligibility to start a quiz."""
+    lesson_result = await db.execute(
         select(Lesson)
         .options(
             selectinload(Lesson.quiz_questions),
-            selectinload(Lesson.module).selectinload(Module.course)
+            selectinload(Lesson.module).selectinload(Module.course),
         )
         .where(Lesson.id == lesson_id)
     )
-    lesson = result.scalar_one_or_none()
+    lesson = lesson_result.scalar_one_or_none()
 
     if not lesson:
-        raise HTTPException(status_code=404, detail="Quiz not found")
+        return {"eligible": False, "reason": "Lesson not found"}
 
-    # Get configurable passing threshold from course (default 70%)
-    passing_threshold = 70
-    if lesson.module and lesson.module.course:
-        passing_threshold = lesson.module.course.quiz_passing_threshold or 70
+    if lesson.lesson_type != "quiz" and not lesson.quiz_questions:
+        return {"eligible": False, "reason": "This lesson does not have a quiz"}
 
-    questions = {q.id: q for q in lesson.quiz_questions}
-    correct_count = 0
-    answer_records = []
-    feedback = []
+    if not can_access_course(current_user, lesson.module.course):
+        return {"eligible": False, "reason": "You don't have access to this quiz"}
 
-    for answer in submission.answers:
-        question = questions.get(answer.question_id)
-        if not question:
-            continue
-
-        options = question.options or []
-        is_correct = False
-        correct_option_index = None
-
-        for idx, opt in enumerate(options):
-            if opt.get("is_correct", False):
-                correct_option_index = idx
-                break
-
-        if 0 <= answer.selected_option_index < len(options):
-            is_correct = options[answer.selected_option_index].get("is_correct", False)
-
-        if is_correct:
-            correct_count += 1
-
-        answer_records.append(
-            {
-                "question_id": answer.question_id,
-                "selected_option_index": answer.selected_option_index,
-                "is_correct": is_correct,
-            }
+    if not is_staff_or_admin(current_user):
+        enrollment = await db.execute(
+            select(Enrollment).where(
+                Enrollment.user_id == current_user.id,
+                Enrollment.course_id == lesson.module.course_id,
+            )
         )
+        if not enrollment.scalar_one_or_none():
+            return {"eligible": False, "reason": "Please enroll in this course first"}
 
-        feedback.append(
-            {
-                "question_id": answer.question_id,
-                "correct": is_correct,
-                "correct_option_index": correct_option_index,
-                "explanation": question.explanation,
-                "selected_option_index": answer.selected_option_index,
-            }
-        )
+    return {"eligible": True, "reason": None}
 
-    total = len(lesson.quiz_questions)
-    percentage = (correct_count / total * 100) if total > 0 else 0
-    passed = percentage >= passing_threshold
 
-    attempt.score = correct_count
-    attempt.passed = passed
-    attempt.answers = answer_records
-    attempt.completed_at = datetime.now(timezone.utc)
 
-    xp_earned = 0
-
+@router.get("/lessons/{lesson_id}/quiz/submit", response_model=dict)
+async def get_lessons__lesson_id__quiz_submit(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get quiz submission results for a lesson."""
     progress_result = await db.execute(
         select(LessonProgress).where(
             LessonProgress.user_id == current_user.id,
@@ -345,140 +292,14 @@ async def submit_quiz_attempt(
     )
     progress = progress_result.scalar_one_or_none()
 
-    if passed:
-        if progress:
-            if progress.status != "completed":
-                xp_earned = lesson.xp_reward or 10
-                progress.status = "completed"
-                progress.completed_at = datetime.now(timezone.utc)
-            progress.quiz_score = int(percentage)
-        else:
-            xp_earned = lesson.xp_reward or 10
-            progress = LessonProgress(
-                user_id=current_user.id,
-                lesson_id=lesson_id,
-                status="completed",
-                quiz_score=int(percentage),
-                started_at=datetime.now(timezone.utc),
-                completed_at=datetime.now(timezone.utc),
-            )
-            db.add(progress)
-
-        if xp_earned > 0:
-            stats_result = await db.execute(
-                select(UserStats).where(UserStats.user_id == current_user.id)
-            )
-            stats = stats_result.scalar_one_or_none()
-            if stats:
-                stats.total_xp += xp_earned
-                stats.lessons_completed += 1
-    else:
-        if progress:
-            if progress.quiz_score is None or int(percentage) > progress.quiz_score:
-                progress.quiz_score = int(percentage)
-        else:
-            progress = LessonProgress(
-                user_id=current_user.id,
-                lesson_id=lesson_id,
-                status="in_progress",
-                quiz_score=int(percentage),
-                started_at=datetime.now(timezone.utc),
-            )
-            db.add(progress)
-
-    try:
-        await db.commit()
-    except Exception as e:
-        await db.rollback()
-        logger.error(f"Failed to save quiz attempt: {e}")
-        raise HTTPException(status_code=500, detail="Failed to save quiz results")
+    if not progress or progress.quiz_score is None:
+        raise HTTPException(status_code=404, detail="No quiz submission found for this lesson")
 
     return {
-        "attempt_id": attempt.id,
-        "score": correct_count,
-        "total_questions": total,
-        "percentage": round(percentage, 1),
-        "passed": passed,
-        "feedback": feedback,
-        "xp_earned": xp_earned,
+        "lesson_id": lesson_id,
+        "quiz_score": progress.quiz_score,
+        "status": progress.status,
+        "completed_at": progress.completed_at,
+        "started_at": progress.started_at,
     }
-
-
-@router.get("/lessons/{lesson_id}/quiz/attempts")
-async def get_quiz_attempts(
-    lesson_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get user's quiz attempts for a lesson."""
-    lesson_result = await db.execute(
-        select(Lesson)
-        .options(selectinload(Lesson.quiz_questions))
-        .where(Lesson.id == lesson_id)
-    )
-    lesson = lesson_result.scalar_one_or_none()
-
-    if not lesson:
-        raise HTTPException(status_code=404, detail="Lesson not found")
-
-    total_questions = len(lesson.quiz_questions)
-
-    result = await db.execute(
-        select(QuizAttempt)
-        .where(
-            QuizAttempt.user_id == current_user.id, QuizAttempt.lesson_id == lesson_id
-        )
-        .order_by(QuizAttempt.started_at.desc())
-    )
-    attempts = result.scalars().all()
-
-    return [
-        {
-            "id": a.id,
-            "score": a.score,
-            "passed": a.passed,
-            "started_at": a.started_at,
-            "completed_at": a.completed_at,
-            "total_questions": total_questions,
-            "percentage": round(
-                (a.score / total_questions * 100) if total_questions > 0 else 0, 1
-            ),
-        }
-        for a in attempts
-    ]
-
-
-@router.get("/lessons/{lesson_id}/quiz/attempt")
-async def get_lessons__lesson_id__quiz_attempt(
-    lesson_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /lessons/{lesson_id}/quiz/attempt information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
-
-
-
-@router.get("/lessons/{lesson_id}/quiz/start")
-async def get_lessons__lesson_id__quiz_start_status(
-    lesson_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /lessons/{lesson_id}/quiz/start action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
-
-
-
-@router.get("/lessons/{lesson_id}/quiz/submit")
-async def get_lessons__lesson_id__quiz_submit(
-    lesson_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /lessons/{lesson_id}/quiz/submit information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
 

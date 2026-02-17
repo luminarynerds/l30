@@ -4,6 +4,7 @@ import logging
 from math import ceil
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -13,6 +14,7 @@ from ...schemas.book_challenge import (
     BookChallengeDetailResponse, BookChallengePublicResponse,
     BookChallengeNoteCreate, BookChallengeNoteResponse,
     BookChallengeStats, PaginatedBookChallenges,
+    PublicReconsiderationRequest, PublicReconsiderationResponse,
     IntellectualFreedomResourceCreate, IntellectualFreedomResourceUpdate,
     IntellectualFreedomResourceResponse
 )
@@ -95,13 +97,58 @@ async def get_public_stats(
     return BookChallengeStats(**stats)
 
 
+@router.post(
+    "/public/request",
+    response_model=PublicReconsiderationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def submit_reconsideration_request(
+    request_data: PublicReconsiderationRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Submit a public request for reconsideration of library materials.
+
+    This allows patrons to submit a formal challenge online. The request
+    will be reviewed by library staff. No authentication is required.
+
+    The patron must confirm they have read/viewed the material in its entirety.
+    """
+    await _check_banned_books_feature(db)
+
+    if not request_data.has_read_material:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You must confirm that you have read or viewed the material in its entirety.",
+        )
+
+    challenge = await BookChallengeService.create_from_public_request(
+        db, request_data.model_dump()
+    )
+
+    return PublicReconsiderationResponse(
+        message=(
+            "Thank you for submitting your request for reconsideration. "
+            "Your request has been received and will be reviewed by the "
+            "Materials Review Committee. You will receive a written response "
+            "within 30 days. During the review process, the material will "
+            "remain available to all patrons."
+        ),
+        reference_id=challenge.id,
+        expected_response_days=30,
+    )
+
+
 # ============================================================================
 # Staff Endpoints (require authentication)
 # ============================================================================
 
 @router.get("", response_model=PaginatedBookChallenges)
 async def list_challenges(
-    status: str | None = Query(None, description="Filter by status"),
+    status_filter: str | None = Query(None, alias="status", description="Filter by status"),
+    outcome: str | None = Query(None, description="Filter by outcome"),
+    reason: str | None = Query(None, description="Filter by primary reason"),
+    search: str | None = Query(None, description="Search by title, author, challenger name, or ISBN"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user),
@@ -110,13 +157,20 @@ async def list_challenges(
     """
     List all book challenges (staff only).
 
-    Returns full challenge information including challenger details.
+    Supports filtering by status, outcome, reason, and free-text search
+    across title, author, challenger name, and ISBN.
     """
     await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
     challenges, total = await BookChallengeService.list_challenges(
-        db, status=status, page=page, per_page=per_page
+        db,
+        status=status_filter,
+        outcome=outcome,
+        reason=reason,
+        search=search,
+        page=page,
+        per_page=per_page,
     )
 
     return PaginatedBookChallenges(
@@ -137,7 +191,7 @@ async def create_challenge(
     """
     Create a new book challenge (staff only).
 
-    Used when a formal reconsideration request is received.
+    Used when a formal reconsideration request is received in person or by mail.
     """
     await _check_banned_books_feature(db)
     _ensure_staff(current_user)
@@ -158,6 +212,34 @@ async def get_stats(
     _ensure_staff(current_user)
     stats = await BookChallengeService.get_statistics(db)
     return BookChallengeStats(**stats)
+
+
+@router.get("/export", response_class=StreamingResponse)
+async def export_challenges_csv(
+    status_filter: str | None = Query(None, alias="status", description="Filter by status"),
+    outcome: str | None = Query(None, description="Filter by outcome"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Export book challenges as CSV (staff only).
+
+    Useful for board reports, annual ALA reporting, and state compliance.
+    """
+    await _check_banned_books_feature(db)
+    _ensure_staff(current_user)
+
+    csv_content = await BookChallengeService.export_challenges_csv(
+        db, status=status_filter, outcome=outcome
+    )
+
+    return StreamingResponse(
+        iter([csv_content]),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": "attachment; filename=book_challenges_export.csv"
+        },
+    )
 
 
 @router.get("/{challenge_id}", response_model=BookChallengeDetailResponse)
@@ -206,8 +288,59 @@ async def update_challenge(
     return BookChallengeResponse.model_validate(challenge)
 
 
-@router.get("/{challenge_id}/notes", response_model=BookChallengeNoteResponse)
-@router.post("/{challenge_id}/notes", response_model=BookChallengeNoteResponse)
+@router.delete("/{challenge_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_challenge(
+    challenge_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Delete a book challenge (admin only).
+
+    This permanently removes the challenge and all associated notes.
+    """
+    await _check_banned_books_feature(db)
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required to delete challenges",
+        )
+
+    success = await BookChallengeService.delete_challenge(db, challenge_id)
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Book challenge not found",
+        )
+
+
+@router.get("/{challenge_id}/notes", response_model=list[BookChallengeNoteResponse])
+async def list_challenge_notes(
+    challenge_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all notes for a book challenge (staff only)."""
+    await _check_banned_books_feature(db)
+    _ensure_staff(current_user)
+
+    challenge = await BookChallengeService.get_challenge(
+        db, challenge_id, include_notes=True
+    )
+    if not challenge:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Book challenge not found",
+        )
+
+    return [BookChallengeNoteResponse.model_validate(n) for n in challenge.notes]
+
+
+@router.post(
+    "/{challenge_id}/notes",
+    response_model=BookChallengeNoteResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def add_challenge_note(
     challenge_id: int,
     note_data: BookChallengeNoteCreate,
@@ -218,7 +351,6 @@ async def add_challenge_note(
     await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
-    # Verify challenge exists
     challenge = await BookChallengeService.get_challenge(db, challenge_id)
     if not challenge:
         raise HTTPException(

@@ -581,3 +581,122 @@ async def create_feedback(
         return feedback
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+# ============================================================================
+# Dynamic Configuration Endpoints
+# ============================================================================
+
+from pydantic import BaseModel
+
+class CheckInPeriodOption(BaseModel):
+    """Check-in period option for form population."""
+    key: str
+    label: str
+    days_offset: int | None = None
+
+class FeedbackTypeOption(BaseModel):
+    """Feedback type option for form population."""
+    key: str
+    label: str
+
+
+@router.get("/config/periods", response_model=list[CheckInPeriodOption])
+async def get_checkin_periods(
+    current_user: User = Depends(require_authenticated),
+):
+    """Get all available check-in meeting periods for form population.
+
+    Returns the standard onboarding check-in periods used across the system.
+    """
+    periods = [
+        CheckInPeriodOption(key="first_day", label="First Day", days_offset=0),
+        CheckInPeriodOption(key="one_week", label="One Week", days_offset=7),
+        CheckInPeriodOption(key="thirty_day", label="30 Day", days_offset=30),
+        CheckInPeriodOption(key="sixty_day", label="60 Day", days_offset=60),
+        CheckInPeriodOption(key="ninety_day", label="90 Day", days_offset=90),
+    ]
+    return periods
+
+
+@router.get("/config/feedback-types", response_model=list[FeedbackTypeOption])
+async def get_feedback_types(
+    current_user: User = Depends(require_authenticated),
+):
+    """Get all available feedback types for form population.
+
+    Returns the feedback categories used in onboarding feedback collection.
+    """
+    feedback_types = [
+        FeedbackTypeOption(key="training", label="Training Quality"),
+        FeedbackTypeOption(key="orientation", label="Orientation"),
+        FeedbackTypeOption(key="buddy_mentor", label="Buddy/Mentor Support"),
+        FeedbackTypeOption(key="system_access", label="System Access"),
+        FeedbackTypeOption(key="general", label="General Feedback"),
+    ]
+    return feedback_types
+
+
+class ChecklistCategoryOption(BaseModel):
+    """Checklist category option for form population."""
+    key: str
+    label: str
+
+
+class FollowUpPeriodOption(BaseModel):
+    """Follow-up period option for check-in meeting scheduling."""
+    key: str
+    label: str
+    days_offset: int
+
+
+@router.get("/config/checklist-categories", response_model=list[ChecklistCategoryOption])
+async def get_checklist_categories(
+    current_user: User = Depends(require_authenticated),
+):
+    """Get all available pre-arrival checklist categories for form population.
+
+    Returns the categories used to organize pre-arrival checklist items.
+    """
+    categories = [
+        ChecklistCategoryOption(key="office", label="Office Setup"),
+        ChecklistCategoryOption(key="equipment", label="Equipment"),
+        ChecklistCategoryOption(key="accounts", label="System Accounts"),
+        ChecklistCategoryOption(key="keys", label="Keys & Access"),
+        ChecklistCategoryOption(key="paperwork", label="Paperwork & Forms"),
+        ChecklistCategoryOption(key="other", label="Other"),
+    ]
+    return categories
+
+
+@router.get("/config/follow-up-periods", response_model=list[FollowUpPeriodOption])
+async def get_follow_up_periods(
+    current_user: User = Depends(require_authenticated),
+):
+    """Get available follow-up period options for check-in meetings.
+
+    Returns the standard time periods for scheduling follow-up check-in meetings
+    with new staff members during their onboarding.
+    """
+    return [
+        FollowUpPeriodOption(
+            key="one_week",
+            label="1 Week",
+            days_offset=7,
+        ),
+        FollowUpPeriodOption(
+            key="two_weeks",
+            label="2 Weeks",
+            days_offset=14,
+        ),
+        FollowUpPeriodOption(
+            key="one_month",
+            label="1 Month",
+            days_offset=30,
+        ),
+        FollowUpPeriodOption(
+            key="thirty_days",
+            label="30 Days",
+            days_offset=30,
+        ),
+    ]

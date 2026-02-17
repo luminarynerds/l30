@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Calendar, MapPin, List, Users, Clock, UserPlus, ImageOff, Timer, Printer, History, Image, Sparkles, Tag, AlertTriangle, Star, Zap, Repeat, Bookmark, Settings, CalendarDays, LayoutList, ChevronDown, Download } from 'lucide-react'
 import { getEvents, getEventTags, cancelRegistration, type Event, type EventFilters as Filters, type Registration } from '@/api/api'
+import { getEventCategories, getEventAudiences } from '@/api/events-api'
 import { useTranslation } from '@/i18n/I18nContext'
 import RegistrationModal from '@/components/RegistrationModal'
 import EventDetailModal from '@/components/EventDetailModal'
@@ -1238,6 +1239,20 @@ export default function EventsPage(): React.ReactElement {
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   })
 
+  // Fetch available categories for filtering
+  const { data: availableCategories = [] } = useQuery({
+    queryKey: ['event-categories'],
+    queryFn: getEventCategories,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  })
+
+  // Fetch available audiences for filtering
+  const { data: availableAudiences = [] } = useQuery({
+    queryKey: ['event-audiences'],
+    queryFn: getEventAudiences,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  })
+
   // Compute effective filters based on past events toggle
   const effectiveFilters = useMemo(() => ({
     ...filters,
@@ -1334,6 +1349,8 @@ export default function EventsPage(): React.ReactElement {
         showPastEvents={showPastEvents}
         onTogglePastEvents={setShowPastEvents}
         availableTags={availableTags}
+        availableCategories={availableCategories}
+        availableAudiences={availableAudiences}
       />
 
       {/* Personalized Sections - only show when not viewing past events */}
@@ -1551,6 +1568,8 @@ export default function EventsPage(): React.ReactElement {
         onToggleCategory={personalization.toggleCategory}
         onToggleAudience={personalization.toggleAudience}
         onClearPreferences={() => personalization.setPreferences({ categories: [], audiences: [] })}
+        availableCategories={availableCategories}
+        availableAudiences={availableAudiences}
       />
     </div>
   )

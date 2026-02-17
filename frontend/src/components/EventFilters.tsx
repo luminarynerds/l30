@@ -8,34 +8,12 @@ interface EventFiltersProps {
   showPastEvents?: boolean
   onTogglePastEvents?: (show: boolean) => void
   availableTags?: string[]
+  availableCategories?: string[]
+  availableAudiences?: string[]
 }
 
-const CATEGORIES = [
-  'Business',
-  'Makerspace',
-  'Workshop',
-  'Storytime',
-  'Book Club',
-  'Tech Class',
-  'Community',
-  'Reading',
-  'Sports Cards',
-  'WNBA',
-  'Other',
-]
-
-// Age-based audiences and skill levels
-// Note: These share the same backend filter field (audience), so they're shown together
-const AUDIENCES = [
-  'Children',
-  'Teens',
-  'Adults',
-  'Seniors',
-  'Families',
-  'All Ages',
-  'Beginner',
-  'All Levels',
-]
+// Note: Categories and audiences are now fetched dynamically from the backend
+// and passed as props to this component
 
 // Chip component for filter selection
 interface FilterChipProps {
@@ -108,6 +86,8 @@ export default function EventFilters({
   showPastEvents = false,
   onTogglePastEvents,
   availableTags = [],
+  availableCategories = [],
+  availableAudiences = [],
 }: EventFiltersProps): React.ReactElement {
   // Track which sections are expanded
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
@@ -293,7 +273,7 @@ export default function EventFilters({
           hasActiveFilter={!!filters.category}
         >
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((category) => (
+            {availableCategories.map((category) => (
               <FilterChip
                 key={category}
                 label={category}
@@ -313,7 +293,7 @@ export default function EventFilters({
           hasActiveFilter={!!filters.audience}
         >
           <div className="flex flex-wrap gap-2">
-            {AUDIENCES.map((audience) => (
+            {availableAudiences.map((audience) => (
               <FilterChip
                 key={audience}
                 label={audience}

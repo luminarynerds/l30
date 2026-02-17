@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -15,13 +15,7 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle, BookOpen } from 'lucide-react';
-
-interface TrainingModule {
-  id: number
-  title: string
-  duration_minutes: number
-  category?: string
-}
+import type { TrainingModule } from '@/services/staff-api';
 
 interface TrainingAssignment {
   id: number
@@ -54,30 +48,20 @@ interface ApiError {
 interface TrainingAssignmentFormProps {
   onboardingId: number;
   assignments: TrainingAssignment[];
+  availableModules?: TrainingModule[];
   onSuccess?: () => void;
 }
 
 export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
   onboardingId,
   assignments,
+  availableModules = [],
   onSuccess,
 }) => {
   const { toast } = useToast();
   const [showNewForm, setShowNewForm] = useState(false);
   const [selectedModuleId, setSelectedModuleId] = useState('');
   const [dueDate, setDueDate] = useState('');
-
-  // Fetch available training modules
-  const { data: modules = [] } = useQuery({
-    queryKey: ['training-modules'],
-    queryFn: () => onboardingApi.createTrainingModule({
-      title: 'Sample',
-      category: 'safety',
-      duration_minutes: 60,
-      delivery_type: 'online',
-    }).then(() => []).catch(() => []),
-    enabled: false,
-  });
 
   const assignMutation = useMutation({
     mutationFn: (data: AssignTrainingData) =>
@@ -172,12 +156,17 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                     <SelectValue placeholder="Select a module..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">Safety Training (60 min)</SelectItem>
-                    <SelectItem value="2">Library Systems Overview (90 min)</SelectItem>
-                    <SelectItem value="3">Customer Service Excellence (45 min)</SelectItem>
-                    <SelectItem value="4">Policies & Procedures (120 min)</SelectItem>
-                    <SelectItem value="5">Technology Tools (75 min)</SelectItem>
-                    <SelectItem value="6">Communication Skills (60 min)</SelectItem>
+                    {availableModules.length > 0 ? (
+                      availableModules.map((module) => (
+                        <SelectItem key={module.id} value={module.id.toString()}>
+                          {module.title} ({module.duration_minutes} min)
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <SelectItem value="" disabled>
+                        No modules available
+                      </SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

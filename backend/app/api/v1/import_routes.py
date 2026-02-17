@@ -314,28 +314,3 @@ async def list_templates(
         )
         for jt, info in TEMPLATES.items()
     ]
-
-
-@router.get("/templates/{job_type}")
-async def download_template(
-    job_type: ImportJobType,
-    current_user: User = Depends(require_staff),
-):
-    """Download a CSV template with headers and sample data."""
-    info = TEMPLATES.get(job_type)
-    if not info:
-        raise HTTPException(status_code=404, detail=f"No template for job type '{job_type.value}'")
-
-    output = io.StringIO()
-    writer = csv_mod.DictWriter(output, fieldnames=info["columns"])
-    writer.writeheader()
-    writer.writerow(info["sample_row"])
-
-    content = output.getvalue().encode("utf-8")
-    return StreamingResponse(
-        io.BytesIO(content),
-        media_type="text/csv",
-        headers={
-            "Content-Disposition": f'attachment; filename="{info["filename"]}"',
-        },
-    )
