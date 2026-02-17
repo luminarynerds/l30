@@ -4,6 +4,7 @@ Integration tests for makerspace API endpoints.
 
 from datetime import datetime, timedelta
 from decimal import Decimal
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -820,3 +821,80 @@ class TestCostCalculation:
         assert response.status_code == 200
         data = response.json()
         assert "total_cost" in data or "estimated_cost" in data
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_walk_in_queue_sends_sms_notification(test_db, test_patron):
+    """Test that walk-in queue notifications send SMS via SMSService."""
+    from app.models.room import Room, RoomQueue
+    from app.models.sms import SMSNotificationType
+    from app.services.walk_in_service import notify_queue_patrons
+    from app.services.sms_service import SMSService
+
+    # Create a test room with walk-in enabled
+    room = Room(
+        name="Study Room A",
+        capacity=4,
+        is_active=True,
+        is_walkable=True,
+        walk_in_enabled=True,
+        walk_in_duration_minutes=60,
+        max_concurrent_walkins=2,
+        walkout_grace_minutes=15,
+    )
+    test_db.add(room)
+    await test_db.commit()
+    await test_db.refresh(room)
+
+    # Give patron a phone number
+    test_patron.phone = "+15555551234"
+    await test_db.commit()
+
+    # Create a queued walk-in reservation
+    queue_entry = RoomQueue(
+        room_id=room.id,
+        patron_id=test_patron.id,
+        position=1,
+    )
+    test_db.add(queue_entry)
+    await test_db.commit()
+    await test_db.refresh(queue_entry)
+
+    # Mock SMSService.queue_sms
+    with patch.object(SMSService, 'queue_sms', new_callable=AsyncMock) as mock_queue_sms:
+        # Call notify_queue_patrons
+        count = await notify_queue_patrons(test_db, room.id)
+
+        # Assert SMSService.queue_sms was called
+        assert mock_queue_sms.called, "SMSService.queue_sms should have been called"
+
+        # Get the call arguments
+        call_args = mock_queue_sms.call_args
+        assert call_args is not None, "queue_sms should have been called with arguments"
+
+        # Check positional and keyword arguments
+        kwargs = call_args.kwargs if call_args.kwargs else {}
+
+        # Assert correct arguments
+        assert kwargs.get('user_id') == test_patron.id, "Should send to correct patron"
+        assert kwargs.get('phone_number') == test_patron.phone, "Should use patron's phone number"
+        assert kwargs.get('notification_type') == SMSNotificationType.WALK_IN_ALERT, "Should use WALK_IN_ALERT notification type"
+
+        # Check message contains expected content
+        message = kwargs.get('message', '')
+        assert 'ready' in message.lower() or 'reservation' in message.lower(), "Message should mention ready or reservation"
+        assert room.name in message, "Message should include room name"
+
+        # Check bypass flags
+        assert kwargs.get('check_opt_out') == False, "Should bypass opt-out for emergency notification"
+        assert kwargs.get('check_dnd') == False, "Should bypass DND for emergency notification"
+
+        # Check context data
+        context_data = kwargs.get('context_data', {})
+        assert context_data.get('room_id') == room.id, "Context should include room_id"
+        assert context_data.get('room_name') == room.name, "Context should include room_name"
+        assert 'queue_position' in context_data, "Context should include queue_position"
+
+        # Assert return value indicates notification was sent
+        assert count > 0, "Should return count > 0 indicating notification was sent"
