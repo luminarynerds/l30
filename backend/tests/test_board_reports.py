@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, patch, MagicMock
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.board.report import BoardReport, BoardReportTemplate, ReportSchedule
+from app.models.board.report import BoardReport, BoardReportTemplate, BoardReportSchedule
 from app.services.board_report_service import BoardReportService
 from app.services.board_report_generator import BoardReportGenerator
 from app.models.circulation import Checkout
@@ -365,7 +365,7 @@ class TestBoardReportSchedule:
     @pytest.mark.asyncio
     async def test_create_schedule(self, db_session: AsyncSession):
         """Test creating a report schedule."""
-        schedule = ReportSchedule(
+        schedule = BoardReportSchedule(
             name="Monthly Board Report",
             is_active=True,
             frequency="monthly",

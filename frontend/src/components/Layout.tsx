@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch } from 'lucide-react'
+import { Book, BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -135,7 +135,7 @@ export default function Layout(): React.ReactElement {
   const bottomNavItems = useMemo(
     () => [
       { to: '/', label: t('navigation.home'), icon: Home, exact: true },
-      { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
+      { to: '/catalog', label: t('navigation.catalog'), icon: Book },
       { to: '/events', label: t('navigation.events'), icon: Calendar },
       { to: '/account', label: t('navigation.account'), icon: User },
     ],
@@ -248,7 +248,7 @@ export default function Layout(): React.ReactElement {
                 aria-label={t('navigation.mainNavigation')}
               >
                 {/* Catalog — primary action, always prominent */}
-                <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
+                <NavLink to="/catalog" isActive={isActive('/catalog')} icon={Book}>
                   {t('navigation.catalog')}
                 </NavLink>
 
