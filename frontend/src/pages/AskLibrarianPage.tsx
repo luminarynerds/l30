@@ -1,24 +1,11 @@
 import { useEffect, useState } from "react";
 import { Send, Sparkles, Users, MessageCircle, ThumbsUp, ThumbsDown, X, ArrowLeft } from "lucide-react";
-import api from "../api/api";
+import { getAgents, chatWithAgent, type LibraryAgent } from "../api/library-agents-api";
 import toast from "react-hot-toast";
 import { getAgentIcon } from "../utils/icons";
+import { getUserMessage } from "../lib/api-client";
 
-interface Agent {
-  id: number;
-  name: string;
-  nickname?: string;
-  role: string;
-  department: string;
-  bio: string;
-  personality: string;
-  avatar_color: string;
-  initials: string;
-  emoji: string;
-  greeting_message?: string;
-  specialties: string[];
-  can_help_with: string[];
-}
+// Using LibraryAgent from API - see library-agents-api.ts
 
 interface Message {
   id: string;
@@ -29,35 +16,35 @@ interface Message {
 }
 
 interface ChatSession {
-  agent: Agent;
+  agent: LibraryAgent;
   messages: Message[];
   sessionId?: string;
 }
 
 export default function AskLibrarianPage() {
-  const [agents, setAgents] = useState<Agent[]>([]);
-  const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
+  const [agents, setAgents] = useState<LibraryAgent[]>([]);
+  const [selectedAgent, setSelectedAgent] = useState<LibraryAgent | null>(null);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
   const [inputMessage, setInputMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchAgents();
+    fetchAgentsData();
   }, []);
 
-  const fetchAgents = async () => {
+  const fetchAgentsData = async () => {
     try {
-      const data = await api.get("/api/v1/library-agents/");
+      const data = await getAgents();
       setAgents(data);
-    } catch (_err) {
-      toast.error("Failed to load library staff");
+    } catch (err) {
+      toast.error(getUserMessage(err, "Failed to load library staff"));
     } finally {
       setLoading(false);
     }
   };
 
-  const startChat = (agent: Agent) => {
+  const startChat = (agent: LibraryAgent) => {
     const greeting: Message = {
       id: `greeting-${Date.now()}`,
       sender: "agent",
@@ -92,12 +79,10 @@ export default function AskLibrarianPage() {
     setIsTyping(true);
 
     try {
-      const response = await api.post(
-        `/api/v1/library-agents/${chatSession.agent.id}/chat`,
-        {
-          message: inputMessage,
-          session_id: chatSession.sessionId,
-        }
+      const response = await chatWithAgent(
+        chatSession.agent.id,
+        inputMessage,
+        chatSession.sessionId
       );
 
       const agentMessage: Message = {
@@ -105,7 +90,7 @@ export default function AskLibrarianPage() {
         sender: "agent",
         text: response.response,
         timestamp: new Date(),
-        conversationId: response.conversation_id,
+        conversationId: response.session_id ? parseInt(response.session_id) : undefined,
       };
 
       setChatSession((prev) => {
@@ -116,8 +101,8 @@ export default function AskLibrarianPage() {
           sessionId: response.session_id,
         };
       });
-    } catch (_err) {
-      toast.error("Failed to send message");
+    } catch (err) {
+      toast.error(getUserMessage(err, "Failed to send message"));
     } finally {
       setIsTyping(false);
     }
