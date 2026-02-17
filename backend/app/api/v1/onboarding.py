@@ -635,3 +635,28 @@ async def get_feedback_types(
         FeedbackTypeOption(key="general", label="General Feedback"),
     ]
     return feedback_types
+
+
+class ChecklistCategoryOption(BaseModel):
+    """Checklist category option for form population."""
+    key: str
+    label: str
+
+
+@router.get("/config/checklist-categories", response_model=list[ChecklistCategoryOption])
+async def get_checklist_categories(
+    current_user: User = Depends(require_authenticated),
+):
+    """Get all available pre-arrival checklist categories for form population.
+
+    Returns the categories used to organize pre-arrival checklist items.
+    """
+    categories = [
+        ChecklistCategoryOption(key="office", label="Office Setup"),
+        ChecklistCategoryOption(key="equipment", label="Equipment"),
+        ChecklistCategoryOption(key="accounts", label="System Accounts"),
+        ChecklistCategoryOption(key="keys", label="Keys & Access"),
+        ChecklistCategoryOption(key="paperwork", label="Paperwork & Forms"),
+        ChecklistCategoryOption(key="other", label="Other"),
+    ]
+    return categories

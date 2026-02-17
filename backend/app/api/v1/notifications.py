@@ -274,3 +274,67 @@ async def dismiss_notification(
             detail="Notification not found",
         )
     return {"ok": True, "message": "Notification dismissed"}
+
+
+# ============================================================================
+# Dynamic Configuration Endpoints
+# ============================================================================
+
+from pydantic import BaseModel
+
+class NotificationTemplate(BaseModel):
+    """Notification template for form population."""
+    id: str
+    name: str
+    subject: str
+    message: str
+    notification_types: list[str]
+
+
+@router.get("/templates", response_model=list[NotificationTemplate])
+async def get_notification_templates(
+    current_user: User = Depends(get_current_user),
+):
+    """Get all available notification templates for staff use.
+
+    Returns a list of pre-configured notification templates that staff
+    can use to send standardized messages to patrons.
+    """
+    templates = [
+        NotificationTemplate(
+            id="overdue_reminder",
+            name="Overdue Reminder",
+            subject="Your library items are overdue",
+            message="Dear {patron_name}, your library items are overdue. Please return them to the library as soon as possible.",
+            notification_types=["email", "sms"]
+        ),
+        NotificationTemplate(
+            id="hold_ready",
+            name="Hold Ready for Pickup",
+            subject="Your hold is ready",
+            message="Dear {patron_name}, your hold is ready for pickup at the circulation desk.",
+            notification_types=["email", "sms"]
+        ),
+        NotificationTemplate(
+            id="account_update",
+            name="Account Update",
+            subject="Your library account has been updated",
+            message="Dear {patron_name}, your library account has been updated. Please log in to verify your information.",
+            notification_types=["email"]
+        ),
+        NotificationTemplate(
+            id="fine_notice",
+            name="Fine Notice",
+            subject="You have outstanding fines",
+            message="Dear {patron_name}, you have outstanding fines on your library account. Please visit the library to pay them.",
+            notification_types=["email", "sms"]
+        ),
+        NotificationTemplate(
+            id="custom",
+            name="Custom Message",
+            subject="Message from the library",
+            message="Enter your custom message here",
+            notification_types=["email", "sms"]
+        ),
+    ]
+    return templates
