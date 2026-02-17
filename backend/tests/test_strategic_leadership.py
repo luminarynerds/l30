@@ -45,7 +45,11 @@ async def test_user(db_session: AsyncSession):
     user = User(
         email="test_admin@littleschittcreek.ca",
         password_hash="hashed",
-        role="ADMIN"
+        first_name="Test",
+        last_name="Admin",
+        role="ADMIN",
+        is_active=True,
+        email_verified=True
     )
     db_session.add(user)
     await db_session.commit()

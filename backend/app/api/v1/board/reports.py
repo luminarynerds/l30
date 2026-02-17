@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....models.board.report import (
-    BoardReport, BoardReportTemplate, ReportSchedule
+    BoardReport, BoardReportTemplate, BoardReportSchedule
 )
 from ....schemas.board import (
     BoardReportGenerateRequest, BoardReportResponse,
@@ -267,7 +267,7 @@ async def create_schedule(
     if not current_user or current_user.user_type not in ["staff", "admin"]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-    db_schedule = ReportSchedule(
+    db_schedule = BoardReportSchedule(
         **schedule.model_dump(),
         created_by=current_user.id,
         next_run_at=datetime.now(timezone.utc),
@@ -291,10 +291,10 @@ async def list_schedules(
     if not current_user or current_user.user_type not in ["staff", "admin"]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-    query = select(ReportSchedule)
+    query = select(BoardReportSchedule)
     if active_only:
-        query = query.where(ReportSchedule.is_active == True)
-    query = query.order_by(ReportSchedule.created_at.desc())
+        query = query.where(BoardReportSchedule.is_active == True)
+    query = query.order_by(BoardReportSchedule.created_at.desc())
 
     result = await db.execute(query)
     return result.scalars().all()
@@ -310,7 +310,7 @@ async def get_schedule(
     if not current_user or current_user.user_type not in ["staff", "admin"]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-    query = select(ReportSchedule).where(ReportSchedule.id == schedule_id)
+    query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
     result = await db.execute(query)
     schedule = result.scalars().first()
 
@@ -331,7 +331,7 @@ async def update_schedule(
     if not current_user or current_user.user_type not in ["staff", "admin"]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-    query = select(ReportSchedule).where(ReportSchedule.id == schedule_id)
+    query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
     result = await db.execute(query)
     db_schedule = result.scalars().first()
 
@@ -361,7 +361,7 @@ async def delete_schedule(
     if not current_user or current_user.user_type not in ["staff", "admin"]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-    query = select(ReportSchedule).where(ReportSchedule.id == schedule_id)
+    query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
     result = await db.execute(query)
     db_schedule = result.scalars().first()
 
