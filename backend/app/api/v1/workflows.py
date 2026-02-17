@@ -280,7 +280,6 @@ async def cancel_workflow_execution(
 # Templates
 # ---------------------------------------------------------------------------
 
-@router.get("/templates/available")
 async def get_available_templates(
     current_user: User = Depends(require_staff),
 ):
@@ -289,7 +288,6 @@ async def get_available_templates(
     return {"templates": templates}
 
 
-@router.post("/templates/{template_key}/instantiate")
 async def instantiate_workflow_template(
     template_key: str,
     active: bool = True,
