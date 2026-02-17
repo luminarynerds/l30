@@ -14,8 +14,9 @@ from sqlalchemy import and_, or_, select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.legal_compliance import (
-    LegalDocument, ComplianceRequirement, DocumentReviewCycle,
-    ComplianceAlert, DocumentStatus, ComplianceStatus, ReviewStatus,
+    LegalDocument, LegalComplianceRequirement, DocumentReviewCycle,
+    ComplianceAlert, ComplianceDashboardMetric,
+    DocumentStatus, ComplianceStatus, ReviewStatus,
     AlertSeverity, AlertStatus
 )
 
@@ -75,26 +76,26 @@ class LegalComplianceService:
         documents_expiring_soon = expiring.scalar() or 0
 
         # Compliance metrics
-        total_reqs = await db.execute(select(func.count(ComplianceRequirement.id)))
+        total_reqs = await db.execute(select(func.count(LegalComplianceRequirement.id)))
         total_requirements = total_reqs.scalar() or 0
 
         compliant = await db.execute(
-            select(func.count(ComplianceRequirement.id)).where(
-                ComplianceRequirement.compliance_status == ComplianceStatus.compliant
+            select(func.count(LegalComplianceRequirement.id)).where(
+                LegalComplianceRequirement.compliance_status == ComplianceStatus.compliant
             )
         )
         compliant_requirements = compliant.scalar() or 0
 
         non_compliant = await db.execute(
-            select(func.count(ComplianceRequirement.id)).where(
-                ComplianceRequirement.compliance_status == ComplianceStatus.non_compliant
+            select(func.count(LegalComplianceRequirement.id)).where(
+                LegalComplianceRequirement.compliance_status == ComplianceStatus.non_compliant
             )
         )
         non_compliant_requirements = non_compliant.scalar() or 0
 
         pending = await db.execute(
-            select(func.count(ComplianceRequirement.id)).where(
-                ComplianceRequirement.compliance_status.in_([
+            select(func.count(LegalComplianceRequirement.id)).where(
+                LegalComplianceRequirement.compliance_status.in_([
                     ComplianceStatus.under_review,
                     ComplianceStatus.pending_action
                 ])
@@ -242,12 +243,12 @@ class LegalComplianceService:
         today = date.today()
 
         # Find requirements with upcoming deadlines
-        upcoming_query = select(ComplianceRequirement).where(
+        upcoming_query = select(LegalComplianceRequirement).where(
             and_(
-                ComplianceRequirement.deadline_date.isnot(None),
-                ComplianceRequirement.deadline_date <= today + timedelta(days=30),
-                ComplianceRequirement.deadline_date > today,
-                ComplianceRequirement.compliance_status != ComplianceStatus.compliant
+                LegalComplianceRequirement.deadline_date.isnot(None),
+                LegalComplianceRequirement.deadline_date <= today + timedelta(days=30),
+                LegalComplianceRequirement.deadline_date > today,
+                LegalComplianceRequirement.compliance_status != ComplianceStatus.compliant
             )
         )
         result = await db.execute(upcoming_query)
@@ -270,8 +271,8 @@ class LegalComplianceService:
             alerts.append(alert)
 
         # Find non-compliant requirements
-        non_compliant_query = select(ComplianceRequirement).where(
-            ComplianceRequirement.compliance_status == ComplianceStatus.non_compliant
+        non_compliant_query = select(LegalComplianceRequirement).where(
+            LegalComplianceRequirement.compliance_status == ComplianceStatus.non_compliant
         )
         result = await db.execute(non_compliant_query)
         non_compliant_reqs = result.scalars().all()

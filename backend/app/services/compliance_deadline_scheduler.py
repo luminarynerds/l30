@@ -9,13 +9,14 @@ Provides scheduled background tasks for compliance tracking:
 """
 
 from datetime import datetime, date
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.database import AsyncSessionLocal
 from ..core.logging import get_logger
 from ..services.compliance_service import ComplianceService
 from ..models.user import User, UserRole
-from ..core.email import send_email, COLORS
+from ..core.email import send_email
 from .unified_scheduler import ScheduleType, get_scheduling_service
 
 logger = get_logger(__name__)
@@ -56,9 +57,8 @@ async def check_compliance_deadlines() -> None:
 
                 # Get staff to notify (Directors, Compliance Officers)
                 staff_result = await db.execute(
-                    db.query(User).filter(
-                        User.organization_id == organization_id,
-                        User.role.in_([UserRole.director, UserRole.staff])
+                    select(User).where(
+                        User.role.in_([UserRole.DIRECTOR, UserRole.STAFF])
                     )
                 )
                 staff = staff_result.scalars().all()
@@ -111,8 +111,7 @@ This is an automated compliance deadline notification. Please take action to ens
                     await send_email(
                         to_email=staff_member.email,
                         subject=f"[{alert_priority}] Compliance Deadline Alert - {alert.alert_type}",
-                        content=alert_details,
-                        color=COLORS.RED if alert_priority == "CRITICAL" else COLORS.ORANGE
+                        html_content=alert_details,
                     )
 
                     # Mark alert as sent
@@ -187,9 +186,8 @@ async def escalate_overdue_compliance_items() -> None:
 
                 # Get director/admin emails
                 result = await db.execute(
-                    db.query(User).filter(
-                        User.organization_id == organization_id,
-                        User.role == UserRole.director
+                    select(User).where(
+                        User.role == UserRole.DIRECTOR
                     )
                 )
                 directors = result.scalars().all()
@@ -211,8 +209,7 @@ Please review and address these items immediately to maintain compliance.
                             await send_email(
                                 to_email=director.email,
                                 subject="ESCALATION: Overdue Compliance Items Require Immediate Action",
-                                content=escalation_summary,
-                                color=COLORS.RED
+                                html_content=escalation_summary,
                             )
                         except Exception as e:
                             logger.error(
