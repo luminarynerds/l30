@@ -148,6 +148,22 @@ export async function getEventTags(): Promise<string[]> {
   }
 }
 
+export async function getEventCategories(): Promise<string[]> {
+  try {
+    return await fetchApi<string[]>('/events/categories')
+  } catch {
+    return []
+  }
+}
+
+export async function getEventAudiences(): Promise<string[]> {
+  try {
+    return await fetchApi<string[]>('/events/audiences')
+  } catch {
+    return []
+  }
+}
+
 export async function getEvents(filters: EventFilters = {}): Promise<EventsResult> {
   try {
     const params = new URLSearchParams()

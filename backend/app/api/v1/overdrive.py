@@ -861,61 +861,6 @@ async def cancel_hold(
         )
 
 
-@router.post("/holds/{hold_id}/suspend")
-async def suspend_hold(
-    hold_id: int,
-    suspend_request: OverDriveSuspendHoldRequest,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-    _: None = Depends(require_overdrive_enabled),
-):
-    """Suspend a hold until a specific date."""
-    result = await db.execute(
-        select(OverDriveHold).where(
-            OverDriveHold.id == hold_id,
-            OverDriveHold.user_id == current_user.id,
-        )
-    )
-    hold = result.scalar_one_or_none()
-
-    if not hold:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Hold not found",
-        )
-
-    patron_token = await get_patron_token(current_user, db)
-
-    if not patron_token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Please re-authenticate with your library card",
-        )
-
-    service = get_overdrive_service()
-
-    try:
-        await service.suspend_hold(
-            patron_token,
-            hold.overdrive_hold_id,
-            suspend_request.suspend_until,
-        )
-
-        hold.is_suspended = True
-        hold.suspended_until = suspend_request.suspend_until
-        hold.status = OverDriveHoldStatus.suspended
-        await db.commit()
-
-        return {"ok": True, "message": "Hold suspended successfully"}
-
-    except OverDriveError as e:
-        logger.error(f"Suspend hold failed: {e}")
-        raise HTTPException(
-            status_code=e.status_code or status.HTTP_400_BAD_REQUEST,
-            detail=e.message,
-        )
-
-
 # =============================================================================
 # Unified Account View
 # =============================================================================
@@ -1259,14 +1204,4 @@ async def get_holds__hold_id_(
     # TODO: Implement based on domain logic
     raise HTTPException(status_code=404, detail="Resource not found")
 
-
-@router.get("/holds/{hold_id}/suspend")
-async def get_holds__hold_id__suspend(
-    hold_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /holds/{hold_id}/suspend information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
 

@@ -5,6 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -145,12 +146,13 @@ async def create_walkin_reservation_endpoint(
             message=f"Room {room.name} is ready! Check-in now.",
         )
     else:
-        # Get queue position
-        queue_entry = await db.execute(
-            "SELECT * FROM room_queues WHERE room_id = :room_id AND patron_id = :patron_id",
-            {"room_id": request.room_id, "patron_id": user.id},
+        # Security fix: Replace raw SQL with SQLAlchemy ORM to prevent SQL injection
+        queue_query = select(RoomQueue).where(
+            RoomQueue.room_id == request.room_id,
+            RoomQueue.patron_id == user.id
         )
-        queue = queue_entry.scalar_one_or_none()
+        queue_result = await db.execute(queue_query)
+        queue = queue_result.scalar_one_or_none()
 
         estimated_wait = None
         if queue and queue.estimated_ready_at:
@@ -339,10 +341,14 @@ async def get_entrance_display_endpoint(
     Get display data for entrance showing all walk-in rooms status.
     Used for "Room available NOW" display at entrance.
     """
-    rooms = await db.execute(
-        "SELECT * FROM rooms WHERE is_walkable = TRUE AND walk_in_enabled = TRUE AND is_active = TRUE"
+    # Security fix: Replace raw SQL with SQLAlchemy ORM to prevent SQL injection
+    rooms_query = select(Room).where(
+        Room.is_walkable == True,
+        Room.walk_in_enabled == True,
+        Room.is_active == True
     )
-    rooms = rooms.scalars().all()
+    rooms_result = await db.execute(rooms_query)
+    rooms = rooms_result.scalars().all()
 
     displays = []
     for room in rooms:

@@ -144,7 +144,7 @@ class TestCreatePanicAlert:
             "situation_notes": "Test alert creation",
         }
 
-        response = client.post("/api/v1/panic-alerts", json=payload, headers=headers)
+        response = await client.post("/api/v1/panic-alerts", json=payload, headers=headers)
 
         assert response.status_code == 201
         data = response.json()
@@ -169,7 +169,7 @@ class TestCreatePanicAlert:
 
         for source in sources:
             payload = {"activation_source": source}
-            response = client.post("/api/v1/panic-alerts", json=payload, headers=headers)
+            response = await client.post("/api/v1/panic-alerts", json=payload, headers=headers)
 
             assert response.status_code == 201
             data = response.json()
@@ -190,7 +190,7 @@ class TestCreatePanicAlert:
             "metadata": metadata,
         }
 
-        response = client.post("/api/v1/panic-alerts", json=payload, headers=headers)
+        response = await client.post("/api/v1/panic-alerts", json=payload, headers=headers)
 
         assert response.status_code == 201
         data = response.json()
@@ -201,7 +201,7 @@ class TestCreatePanicAlert:
         """Should reject unauthenticated requests"""
         payload = {"activation_source": "keyboard_shortcut"}
 
-        response = client.post("/api/v1/panic-alerts", json=payload)
+        response = await client.post("/api/v1/panic-alerts", json=payload)
 
         assert response.status_code == 401
 
@@ -211,7 +211,7 @@ class TestCreatePanicAlert:
         headers = get_auth_headers(client, api_patron_user)
         payload = {"activation_source": "keyboard_shortcut"}
 
-        response = client.post("/api/v1/panic-alerts", json=payload, headers=headers)
+        response = await client.post("/api/v1/panic-alerts", json=payload, headers=headers)
 
         # Assuming require_staff dependency rejects non-staff
         assert response.status_code in [403, 401]
@@ -223,7 +223,7 @@ class TestCreatePanicAlert:
 
         payload = {"activation_source": "invalid_source"}
 
-        response = client.post("/api/v1/panic-alerts", json=payload, headers=headers)
+        response = await client.post("/api/v1/panic-alerts", json=payload, headers=headers)
 
         assert response.status_code == 422
 
@@ -240,7 +240,7 @@ class TestCreatePanicAlert:
             "situation_notes": long_notes,
         }
 
-        response = client.post("/api/v1/panic-alerts", json=payload, headers=headers)
+        response = await client.post("/api/v1/panic-alerts", json=payload, headers=headers)
 
         assert response.status_code == 422
 
@@ -263,13 +263,13 @@ class TestGetPanicAlert:
             "activation_source": "keyboard_shortcut",
             "situation_notes": "Get test",
         }
-        create_response = client.post(
+        create_response = await client.post(
             "/api/v1/panic-alerts", json=create_payload, headers=headers
         )
         alert_id = create_response.json()["id"]
 
         # Get alert
-        response = client.get(f"/api/v1/panic-alerts/{alert_id}", headers=headers)
+        response = await client.get(f"/api/v1/panic-alerts/{alert_id}", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -281,14 +281,14 @@ class TestGetPanicAlert:
         """Should return 404 for nonexistent alert"""
         headers = get_auth_headers(client, api_staff_user)
 
-        response = client.get("/api/v1/panic-alerts/99999", headers=headers)
+        response = await client.get("/api/v1/panic-alerts/99999", headers=headers)
 
         assert response.status_code == 404
 
     @pytest.mark.asyncio
     async def test_get_alert_requires_auth(self, client, test_db):
         """Should require authentication"""
-        response = client.get("/api/v1/panic-alerts/1")
+        response = await client.get("/api/v1/panic-alerts/1")
 
         assert response.status_code == 401
 
@@ -309,10 +309,10 @@ class TestListActivePanicAlerts:
         # Create multiple alerts
         for i in range(3):
             payload = {"activation_source": "keyboard_shortcut"}
-            client.post("/api/v1/panic-alerts", json=payload, headers=headers)
+            await client.post("/api/v1/panic-alerts", json=payload, headers=headers)
 
         # List alerts
-        response = client.get("/api/v1/panic-alerts", headers=headers)
+        response = await client.get("/api/v1/panic-alerts", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -343,14 +343,14 @@ class TestListActivePanicAlerts:
             "status": "resolved",
             "resolution_notes": "Test resolved",
         }
-        client.patch(
+        await client.patch(
             f"/api/v1/panic-alerts/{alert1_id}/resolve",
             json=resolve_payload,
             headers=headers,
         )
 
         # List active alerts
-        response = client.get("/api/v1/panic-alerts", headers=headers)
+        response = await client.get("/api/v1/panic-alerts", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -363,7 +363,7 @@ class TestListActivePanicAlerts:
 
         # Create alert (would need branch_id support in service)
         # This test assumes branch filtering works
-        response = client.get(
+        response = await client.get(
             f"/api/v1/panic-alerts?branch_id={api_branch.id}",
             headers=headers,
         )
@@ -379,14 +379,14 @@ class TestListActivePanicAlerts:
 
         # Create 5 alerts
         for _ in range(5):
-            client.post(
+            await client.post(
                 "/api/v1/panic-alerts",
                 json={"activation_source": "keyboard_shortcut"},
                 headers=headers,
             )
 
         # Request with limit=2
-        response = client.get("/api/v1/panic-alerts?limit=2", headers=headers)
+        response = await client.get("/api/v1/panic-alerts?limit=2", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -395,7 +395,7 @@ class TestListActivePanicAlerts:
     @pytest.mark.asyncio
     async def test_list_requires_auth(self, client, test_db):
         """Should require authentication"""
-        response = client.get("/api/v1/panic-alerts")
+        response = await client.get("/api/v1/panic-alerts")
 
         assert response.status_code == 401
 
@@ -413,7 +413,7 @@ class TestAcknowledgePanicAlert:
         """Should acknowledge alert and update status"""
         # Create alert as staff
         staff_headers = get_auth_headers(client, api_staff_user)
-        create_response = client.post(
+        create_response = await client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "keyboard_shortcut"},
             headers=staff_headers,
@@ -422,7 +422,7 @@ class TestAcknowledgePanicAlert:
 
         # Acknowledge as manager
         manager_headers = get_auth_headers(client, api_manager_user)
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/panic-alerts/{alert_id}/acknowledge",
             headers=manager_headers,
         )
@@ -439,7 +439,7 @@ class TestAcknowledgePanicAlert:
         """Should return 404 for invalid alert ID"""
         headers = get_auth_headers(client, api_manager_user)
 
-        response = client.patch(
+        response = await client.patch(
             "/api/v1/panic-alerts/99999/acknowledge",
             headers=headers,
         )
@@ -449,7 +449,7 @@ class TestAcknowledgePanicAlert:
     @pytest.mark.asyncio
     async def test_acknowledge_requires_auth(self, client, test_db):
         """Should require authentication"""
-        response = client.patch("/api/v1/panic-alerts/1/acknowledge")
+        response = await client.patch("/api/v1/panic-alerts/1/acknowledge")
 
         assert response.status_code == 401
 
@@ -468,7 +468,7 @@ class TestResolvePanicAlert:
         headers = get_auth_headers(client, api_staff_user)
 
         # Create alert
-        create_response = client.post(
+        create_response = await client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "keyboard_shortcut"},
             headers=headers,
@@ -480,7 +480,7 @@ class TestResolvePanicAlert:
             "status": "resolved",
             "resolution_notes": "Situation handled, all clear",
         }
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/panic-alerts/{alert_id}/resolve",
             json=resolve_payload,
             headers=headers,
@@ -499,7 +499,7 @@ class TestResolvePanicAlert:
         headers = get_auth_headers(client, api_staff_user)
 
         # Create alert
-        create_response = client.post(
+        create_response = await client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "keyboard_shortcut"},
             headers=headers,
@@ -508,7 +508,7 @@ class TestResolvePanicAlert:
 
         # Resolve without notes
         resolve_payload = {"status": "resolved"}
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/panic-alerts/{alert_id}/resolve",
             json=resolve_payload,
             headers=headers,
@@ -524,7 +524,7 @@ class TestResolvePanicAlert:
         headers = get_auth_headers(client, api_staff_user)
 
         resolve_payload = {"status": "resolved"}
-        response = client.patch(
+        response = await client.patch(
             "/api/v1/panic-alerts/99999/resolve",
             json=resolve_payload,
             headers=headers,
@@ -536,7 +536,7 @@ class TestResolvePanicAlert:
     async def test_resolve_requires_auth(self, client, test_db):
         """Should require authentication"""
         resolve_payload = {"status": "resolved"}
-        response = client.patch(
+        response = await client.patch(
             "/api/v1/panic-alerts/1/resolve",
             json=resolve_payload,
         )
@@ -559,14 +559,14 @@ class TestGetRecentUserAlerts:
 
         # Create alerts for this user
         for _ in range(3):
-            client.post(
+            await client.post(
                 "/api/v1/panic-alerts",
                 json={"activation_source": "keyboard_shortcut"},
                 headers=headers,
             )
 
         # Get recent alerts
-        response = client.get("/api/v1/panic-alerts/user/recent", headers=headers)
+        response = await client.get("/api/v1/panic-alerts/user/recent", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -579,14 +579,14 @@ class TestGetRecentUserAlerts:
         headers = get_auth_headers(client, api_staff_user)
 
         # Create alert
-        client.post(
+        await client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "keyboard_shortcut"},
             headers=headers,
         )
 
         # Get alerts from last 1 hour
-        response = client.get("/api/v1/panic-alerts/user/recent?hours=1", headers=headers)
+        response = await client.get("/api/v1/panic-alerts/user/recent?hours=1", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -599,14 +599,14 @@ class TestGetRecentUserAlerts:
 
         # Create 5 alerts
         for _ in range(5):
-            client.post(
+            await client.post(
                 "/api/v1/panic-alerts",
                 json={"activation_source": "keyboard_shortcut"},
                 headers=headers,
             )
 
         # Get with limit=2
-        response = client.get("/api/v1/panic-alerts/user/recent?limit=2", headers=headers)
+        response = await client.get("/api/v1/panic-alerts/user/recent?limit=2", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -615,7 +615,7 @@ class TestGetRecentUserAlerts:
     @pytest.mark.asyncio
     async def test_recent_alerts_requires_auth(self, client, test_db):
         """Should require authentication"""
-        response = client.get("/api/v1/panic-alerts/user/recent")
+        response = await client.get("/api/v1/panic-alerts/user/recent")
 
         assert response.status_code == 401
 
@@ -633,7 +633,7 @@ class TestNotificationPreferences:
         """Should return null when no preferences set"""
         headers = get_auth_headers(client, api_manager_user)
 
-        response = client.get("/api/v1/panic-alerts/preferences/me", headers=headers)
+        response = await client.get("/api/v1/panic-alerts/preferences/me", headers=headers)
 
         assert response.status_code == 200
         # May return null or empty object
@@ -653,7 +653,7 @@ class TestNotificationPreferences:
             "vibration_enabled": True,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/panic-alerts/preferences/me",
             json=preferences,
             headers=headers,
@@ -675,7 +675,7 @@ class TestNotificationPreferences:
             "receive_panic_alerts": False,
             "notify_via_email": False,
         }
-        client.post("/api/v1/panic-alerts/preferences/me", json=initial, headers=headers)
+        await client.post("/api/v1/panic-alerts/preferences/me", json=initial, headers=headers)
 
         # Update preferences
         updated = {
@@ -683,7 +683,7 @@ class TestNotificationPreferences:
             "notify_via_email": True,
             "notify_via_sms": True,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/panic-alerts/preferences/me",
             json=updated,
             headers=headers,
@@ -707,7 +707,7 @@ class TestNotificationPreferences:
             "branch_ids": [api_branch.id],
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/panic-alerts/preferences/me",
             json=preferences,
             headers=headers,
@@ -722,11 +722,11 @@ class TestNotificationPreferences:
     async def test_preferences_require_auth(self, client, test_db):
         """Should require authentication for preferences"""
         # GET preferences
-        get_response = client.get("/api/v1/panic-alerts/preferences/me")
+        get_response = await client.get("/api/v1/panic-alerts/preferences/me")
         assert get_response.status_code == 401
 
         # POST preferences
-        post_response = client.post(
+        post_response = await client.post(
             "/api/v1/panic-alerts/preferences/me",
             json={"receive_panic_alerts": True},
         )

@@ -1106,6 +1106,86 @@ async def get_patron_context_card(
     )
 
 
+class PatronStatusFilterOption(BaseModel):
+    """Patron status filter option for form population."""
+    key: str
+    label: str
+    filter_type: str
+
+
+@router.get("/status-filters", response_model=list[PatronStatusFilterOption])
+@limiter.limit("60/minute")
+async def get_patron_status_filters(
+    request: Request,
+    staff_user: User = Depends(require_staff),
+):
+    """Get all available patron status filter options for search forms.
+
+    Returns the standard patron status filters used in patron search and management interfaces.
+    These filters determine which patron records are displayed based on their account status.
+
+    Filter Types:
+    - none: Shows all patrons regardless of status
+    - exclude_blocked: Shows only patrons who are not blocked
+    - only_blocked: Shows only patrons who are blocked
+    """
+    filters = [
+        PatronStatusFilterOption(
+            key="all",
+            label="All Patrons",
+            filter_type="none"
+        ),
+        PatronStatusFilterOption(
+            key="active",
+            label="Active Only",
+            filter_type="exclude_blocked"
+        ),
+        PatronStatusFilterOption(
+            key="blocked",
+            label="Blocked Only",
+            filter_type="only_blocked"
+        ),
+    ]
+    return filters
+
+
+class ApprovalStatusOption(BaseModel):
+    """Response schema for approval status options."""
+    key: str
+    label: str
+    description: str | None = None
+
+
+@router.get("/config/approval-statuses", response_model=list[ApprovalStatusOption])
+@limiter.limit("60/minute")
+async def get_approval_statuses(
+    request: Request,
+    current_user: User = Depends(require_staff),
+):
+    """Get available approval status options for patron requests.
+
+    Returns the standard approval statuses used for patron-related decisions
+    and requests (e.g., card applications, policy exceptions).
+    """
+    return [
+        ApprovalStatusOption(
+            key="pending",
+            label="Pending",
+            description="Awaiting review and decision",
+        ),
+        ApprovalStatusOption(
+            key="approved",
+            label="Approved",
+            description="Request has been approved",
+        ),
+        ApprovalStatusOption(
+            key="rejected",
+            label="Rejected",
+            description="Request has been rejected",
+        ),
+    ]
+
+
 @router.put("/{patron_id}", response_model=UserResponse)
 @limiter.limit("30/minute")
 async def update_patron(

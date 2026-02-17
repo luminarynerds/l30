@@ -74,6 +74,21 @@ async def test_damaged_item_copy(test_db, test_catalog_item):
     return copy
 
 
+@pytest.fixture
+async def test_workflow_settings(test_db):
+    """Create LostDamagedSettings with notify_staff_on_claims enabled."""
+    from app.models.lost_damaged import LostDamagedSettings
+
+    # Create new settings with notify_staff_on_claims=True
+    settings = LostDamagedSettings(
+        notify_staff_on_claims=True,
+    )
+    test_db.add(settings)
+    await test_db.commit()
+    await test_db.refresh(settings)
+    return settings
+
+
 # ============================================================================
 # Lost Item Workflow Tests
 # ============================================================================
@@ -612,6 +627,60 @@ class TestClaimsReturnedWorkflow:
         updated_history = await service.get_patron_claims_history(test_patron.id)
         assert updated_history.total_claims == initial_count + 1
         assert updated_history.pending_claims >= 1
+
+    @pytest.mark.asyncio
+    async def test_file_claim_sends_unified_notification(self, test_db, test_overdue_checkout, test_staff, test_workflow_settings):
+        """Test that filing a claim sends notifications via UnifiedNotificationService."""
+        from unittest.mock import AsyncMock, patch
+        from app.services.claims_returned_service import ClaimsReturnedService
+        from app.services.unified_notification_service import NotificationType
+        from app.models.user import UserRole
+
+        service = ClaimsReturnedService(test_db)
+
+        # Mock UnifiedNotificationService
+        with patch('app.services.claims_returned_service.UnifiedNotificationService') as MockNotificationService:
+            mock_service_instance = MockNotificationService.return_value
+            mock_service_instance.send_templated = AsyncMock(return_value=True)
+
+            # File a claim with notification enabled
+            result = await service.file_claim(
+                checkout_id=test_overdue_checkout.id,
+                patron_statement="I returned this book in the book drop last Tuesday",
+                filed_by=test_staff,
+                send_notification=True,
+            )
+
+            # Assert dispute was created successfully
+            assert result.success is True
+            assert result.dispute is not None
+            assert result.notification_sent is True
+
+            # Assert UnifiedNotificationService.send_templated was called
+            assert mock_service_instance.send_templated.called
+
+            # Get all calls to send_templated
+            calls = mock_service_instance.send_templated.call_args_list
+            assert len(calls) > 0  # At least one staff member should be notified
+
+            # Verify the first call has the correct parameters
+            first_call = calls[0]
+            call_kwargs = first_call[1]
+
+            assert call_kwargs['notification_type'] == NotificationType.CLAIMS_RETURNED
+            assert 'recipient_email' in call_kwargs
+            assert call_kwargs['user_id'] is not None
+            assert call_kwargs['db'] == test_db
+
+            # Verify context_data contains required fields
+            context_data = call_kwargs['context_data']
+            assert context_data['dispute_id'] == result.dispute.id
+            assert context_data['patron_id'] == test_overdue_checkout.user_id
+            assert 'patron_name' in context_data
+            assert 'item_title' in context_data
+            assert context_data['checkout_id'] == test_overdue_checkout.id
+            assert 'dispute_url' in context_data
+            assert context_data['patron_statement'] == "I returned this book in the book drop last Tuesday"
 
 
 # ============================================================================

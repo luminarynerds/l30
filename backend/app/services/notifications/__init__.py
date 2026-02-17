@@ -255,6 +255,20 @@ class UnifiedNotificationService(BaseNotificationService):
     async def send_feedback_requests(self, db, feedback_delay_hours=24):
         return await self._delivery.send_feedback_requests(db, feedback_delay_hours)
 
+    # =========================================================================
+    # Preferences delegation
+    # =========================================================================
+
+    @staticmethod
+    async def get_or_create_preferences(user_id: int, db):
+        """Get or create notification preferences for a user."""
+        return await PreferencesManager.get_or_create_preferences(user_id, db)
+
+    @staticmethod
+    async def update_preferences(user_id: int, preferences_data: dict, db):
+        """Update notification preferences for a user."""
+        return await PreferencesManager.update_preferences(user_id, preferences_data, db)
+
 
 # =============================================================================
 # Factory (backward compat)

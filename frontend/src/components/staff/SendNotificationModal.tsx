@@ -8,6 +8,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Bell, Loader2, Send, Mail, MessageSquare, AlertCircle } from 'lucide-react'
 import type { Patron } from '@/api/staff-api'
+import type { NotificationTemplate } from '@/services/staff-api'
 import toast from 'react-hot-toast'
 import { Modal } from '../ui/Modal'
 
@@ -18,6 +19,7 @@ interface SendNotificationModalProps {
   patron: Patron | null
   onClose: () => void
   onSend?: (patron: Patron, data: NotificationData) => Promise<void>
+  availableTemplates?: NotificationTemplate[]
 }
 
 interface NotificationData {
@@ -29,54 +31,6 @@ interface NotificationData {
 
 type NotificationType = 'email' | 'sms' | 'in_app'
 
-interface NotificationTemplate {
-  id: string
-  name: string
-  subject?: string
-  message: string
-  types: NotificationType[]
-}
-
-// ==================== Constants ====================
-
-const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
-  {
-    id: 'overdue_reminder',
-    name: 'Overdue Reminder',
-    subject: 'Items Overdue - Library Reminder',
-    message: 'This is a friendly reminder that you have items overdue. Please return them at your earliest convenience to avoid additional fines.',
-    types: ['email', 'sms', 'in_app'],
-  },
-  {
-    id: 'hold_ready',
-    name: 'Hold Ready for Pickup',
-    subject: 'Your Hold is Ready!',
-    message: 'Great news! An item you placed on hold is now ready for pickup. Please collect it within 7 days.',
-    types: ['email', 'sms', 'in_app'],
-  },
-  {
-    id: 'account_update',
-    name: 'Account Update',
-    subject: 'Library Account Update',
-    message: 'Your library account information has been updated. If you did not make this change, please contact us.',
-    types: ['email', 'in_app'],
-  },
-  {
-    id: 'fine_notice',
-    name: 'Fine Notice',
-    subject: 'Outstanding Fines Notice',
-    message: 'You have outstanding fines on your library account. Please visit the library or your account online to resolve them.',
-    types: ['email', 'in_app'],
-  },
-  {
-    id: 'custom',
-    name: 'Custom Message',
-    subject: '',
-    message: '',
-    types: ['email', 'sms', 'in_app'],
-  },
-]
-
 // ==================== Component ====================
 
 export default function SendNotificationModal({
@@ -84,9 +38,10 @@ export default function SendNotificationModal({
   patron,
   onClose,
   onSend,
+  availableTemplates = [],
 }: SendNotificationModalProps): React.ReactElement | null {
   const [notificationType, setNotificationType] = useState<NotificationType>('email')
-  const [selectedTemplate, setSelectedTemplate] = useState<string>('custom')
+  const [selectedTemplate, setSelectedTemplate] = useState<string>('')
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -104,7 +59,7 @@ export default function SendNotificationModal({
     } else {
       // Reset state when closing
       setNotificationType('email')
-      setSelectedTemplate('custom')
+      setSelectedTemplate('')
       setSubject('')
       setMessage('')
       if (previousActiveElement.current) {
@@ -115,12 +70,12 @@ export default function SendNotificationModal({
 
   // Update message when template changes
   useEffect(() => {
-    const template = NOTIFICATION_TEMPLATES.find(t => t.id === selectedTemplate)
+    const template = availableTemplates.find(t => t.id === selectedTemplate)
     if (template) {
       setSubject(template.subject || '')
       setMessage(template.message)
     }
-  }, [selectedTemplate])
+  }, [selectedTemplate, availableTemplates])
 
   // Handle escape key
   const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
@@ -161,8 +116,8 @@ export default function SendNotificationModal({
   }
 
   // Filter templates by notification type
-  const availableTemplates = NOTIFICATION_TEMPLATES.filter(t =>
-    t.types.includes(notificationType)
+  const filteredTemplates = NOTIFICATION_TEMPLATES.filter(t =>
+    t.notification_types.includes(notificationType)
   )
 
   if (!isOpen || !patron) return null
@@ -206,9 +161,9 @@ export default function SendNotificationModal({
                         onClick={() => {
                           setNotificationType(type)
                           // Reset template if not available for this type
-                          const template = NOTIFICATION_TEMPLATES.find(t => t.id === selectedTemplate)
-                          if (template && !template.types.includes(type)) {
-                            setSelectedTemplate('custom')
+                          const template = availableTemplates.find(t => t.id === selectedTemplate)
+                          if (template && !template.notification_types.includes(type)) {
+                            setSelectedTemplate('')
                           }
                         }}
                         className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
@@ -245,7 +200,7 @@ export default function SendNotificationModal({
                   onChange={(e) => setSelectedTemplate(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
-                  {availableTemplates.map((template) => (
+                  {filteredTemplates.map((template) => (
                     <option key={template.id} value={template.id}>
                       {template.name}
                     </option>

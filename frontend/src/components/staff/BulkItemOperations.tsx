@@ -22,6 +22,7 @@ import {
   Users,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import type { LostItemClassification } from '@/services/staff-api'
 import BulkOperationsPanel, {
   type BulkAction,
   type BulkOperationResult,
@@ -93,6 +94,8 @@ interface BulkItemOperationsProps {
   onOperationComplete?: () => void
   /** Optional: Available staff members for assignment */
   staffMembers?: Array<{ id: number; name: string }>
+  /** Optional: Available lost item classifications */
+  availableClassifications?: LostItemClassification[]
   /** Optional: Custom class name */
   className?: string
   /** Optional: Compact mode */
@@ -110,6 +113,7 @@ export default function BulkItemOperations({
   token,
   onOperationComplete,
   staffMembers = [],
+  availableClassifications = [],
   className = '',
   compact = false,
 }: BulkItemOperationsProps): React.ReactElement {
@@ -126,7 +130,10 @@ export default function BulkItemOperations({
   const [showPriorityModal, setShowPriorityModal] = useState(false)
 
   // Form states
-  const [lostType, setLostType] = useState<LostType>('lost_by_patron')
+  const defaultLostType = availableClassifications.length > 0
+    ? availableClassifications[0].value
+    : 'lost_by_patron'
+  const [lostType, setLostType] = useState<string>(defaultLostType)
   const [lostNotes, setLostNotes] = useState('')
   const [sendNotifications, setSendNotifications] = useState(true)
   const [writeOffNotes, setWriteOffNotes] = useState('')
@@ -489,16 +496,30 @@ export default function BulkItemOperations({
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                   Lost Type
                 </label>
-                <select
-                  value={lostType}
-                  onChange={(e) => setLostType(e.target.value as LostType)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                >
-                  <option value="lost_by_patron">Lost by Patron</option>
-                  <option value="lost_in_transit">Lost in Transit</option>
-                  <option value="missing">Missing (Inventory)</option>
-                  <option value="long_overdue">Long Overdue</option>
-                </select>
+                {availableClassifications.length > 0 ? (
+                  <select
+                    value={lostType}
+                    onChange={(e) => setLostType(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  >
+                    {availableClassifications.map((classification) => (
+                      <option key={classification.value} value={classification.value}>
+                        {classification.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <select
+                    value={lostType}
+                    onChange={(e) => setLostType(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  >
+                    <option value="lost_by_patron">Lost by Patron</option>
+                    <option value="lost_in_transit">Lost in Transit</option>
+                    <option value="missing">Missing (Inventory)</option>
+                    <option value="long_overdue">Long Overdue</option>
+                  </select>
+                )}
               </div>
 
               {/* Notes */}

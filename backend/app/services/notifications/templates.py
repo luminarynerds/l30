@@ -173,6 +173,69 @@ def render_panic_alert_html() -> str:
     """
 
 
+def render_claims_returned_html() -> str:
+    """Render claims returned staff notification email."""
+    return f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="background-color: #E89B44; color: white; padding: 15px; text-align: center; border-radius: 8px 8px 0 0;">
+            <h2 style="margin: 0;">Claims Returned Dispute Filed</h2>
+        </div>
+
+        <div style="padding: 30px; background-color: white; border: 2px solid #E89B44; border-top: none; border-radius: 0 0 8px 8px;">
+            <p>A patron has filed a claims returned dispute requiring staff review and investigation.</p>
+
+            <div style="background-color: #FFF9F0; padding: 20px; border-radius: 8px; border-left: 4px solid #E89B44; margin: 20px 0;">
+                <table style="width: 100%;">
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold; color: #E89B44;">Dispute ID:</td>
+                        <td style="padding: 8px 0;">{{{{dispute_id}}}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold; color: #E89B44;">Patron:</td>
+                        <td style="padding: 8px 0;">{{{{patron_name}}}} (ID: {{{{patron_id}}}})</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold; color: #E89B44;">Item:</td>
+                        <td style="padding: 8px 0;">{{{{item_title}}}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; font-weight: bold; color: #E89B44;">Checkout ID:</td>
+                        <td style="padding: 8px 0;">{{{{checkout_id}}}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="background-color: #F0F0F0; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                <p style="margin: 0 0 10px 0; font-weight: bold;">Patron Statement:</p>
+                <p style="margin: 0; color: #333;">{{{{patron_statement}}}}</p>
+            </div>
+
+            <p style="font-weight: bold; color: #E89B44; margin-top: 20px;">
+                Action Required: Review the dispute and begin investigation
+            </p>
+
+            <p style="text-align: center; margin: 30px 0;">
+                <a href="{{{{dispute_url}}}}"
+                   style="background-color: #E89B44; color: white; padding: 12px 30px;
+                          text-decoration: none; border-radius: 5px; display: inline-block;
+                          font-weight: bold;">
+                    Review Dispute
+                </a>
+            </p>
+
+            <p style="color: #666; font-size: 14px;">
+                Please investigate this claim by reviewing checkout history, checking return bins,
+                and searching shelves. Document your findings in the dispute record.
+            </p>
+        </div>
+
+        <div style="padding: 20px; text-align: center; color: #666; font-size: 12px;">
+            <p style="margin: 0;">This is an automated staff notification.</p>
+        </div>
+    </div>
+    """
+
+
 # =============================================================================
 # Circulation Email Renderers (object-based, used by CirculationNotificationService)
 # =============================================================================
@@ -662,6 +725,12 @@ class DomainTemplateProvider:
                 subject="Hold Expiring Soon: {item_title}",
                 body="Your hold expires in {days_until_expiry} day(s)",
                 html_body=render_hold_expiring_html()
+            ),
+
+            NotificationType.CLAIMS_RETURNED: NotificationTemplate(
+                subject="Claims Returned Dispute - {patron_name}",
+                body="Patron {patron_name} filed a claims returned dispute for {item_title}",
+                html_body=render_claims_returned_html()
             ),
 
             # ==================================================================

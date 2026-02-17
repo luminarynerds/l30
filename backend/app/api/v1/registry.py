@@ -50,11 +50,17 @@ def register_admin_routers(app: FastAPI) -> None:
     roles = _lazy_import('app.api.v1.roles')
     permissions = _lazy_import('app.api.v1.permissions')
     staff_fines = _lazy_import('app.api.v1.staff_fines')
+    ai_settings = _lazy_import('app.api.v1.ai_settings')
+    audiobooks = _lazy_import('app.api.v1.audiobooks')
+    content_flags = _lazy_import('app.api.v1.content_flags')
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(roles.router, prefix="/api/v1")
     app.include_router(permissions.router, prefix="/api/v1")
     app.include_router(staff_fines.router, prefix="/api/v1")
+    app.include_router(ai_settings.router, prefix="/api/v1")
+    app.include_router(audiobooks.router, prefix="/api/v1")
+    app.include_router(content_flags.router, prefix="/api/v1")
 
 
 def register_core_content_routers(app: FastAPI) -> None:
@@ -85,6 +91,7 @@ def register_learning_routers(app: FastAPI) -> None:
     learning_certificates = _lazy_import('app.api.v1.learning_certificates')
     learning_gamification = _lazy_import('app.api.v1.learning_gamification')
     learning_quizzes = _lazy_import('app.api.v1.learning_quizzes')
+    learning_platform = _lazy_import('app.api.v1.learning_platform')
     reading_programs = _lazy_import('app.api.v1.reading_programs')
     reading_lists_public = _lazy_import('app.api.v1.reading_lists_public')
     app.include_router(learning.router, prefix="/api/v1")
@@ -93,6 +100,7 @@ def register_learning_routers(app: FastAPI) -> None:
     app.include_router(learning_certificates.router, prefix="/api/v1")
     app.include_router(learning_gamification.router, prefix="/api/v1")
     app.include_router(learning_quizzes.router, prefix="/api/v1")
+    app.include_router(learning_platform.router, prefix="/api/v1")
     app.include_router(reading_programs.router, prefix="/api/v1")
     app.include_router(reading_lists_public.router, prefix="/api/v1")
 
@@ -100,12 +108,12 @@ def register_learning_routers(app: FastAPI) -> None:
 def register_staff_routers(app: FastAPI) -> None:
     """Register staff operations routers."""
     staff_catalog = _lazy_import('app.api.v1.staff_catalog')
-    staff_dashboard = _lazy_import('app.api.v1.staff.dashboard')
+    # staff_dashboard = _lazy_import('app.api.v1.staff.dashboard')  # DISABLED: module not found
     staff_lost_damaged = _lazy_import('app.api.v1.staff_lost_damaged')
     staff_makerspace = _lazy_import('app.api.v1.staff_makerspace')
     staff_tech_booking = _lazy_import('app.api.v1.staff_tech_booking')
     app.include_router(staff_catalog.router, prefix="/api/v1")
-    app.include_router(staff_dashboard.router, prefix="/api/v1")
+    # app.include_router(staff_dashboard.router, prefix="/api/v1")  # DISABLED: module not found
     app.include_router(staff_lost_damaged.router, prefix="/api/v1")
     app.include_router(staff_makerspace.router, prefix="/api/v1")
     app.include_router(staff_tech_booking.router, prefix="/api/v1")
@@ -120,6 +128,7 @@ def register_strategic_board_routers(app: FastAPI) -> None:
     state_compliance = _lazy_import('app.api.v1.state_compliance')
     unified_compliance_audit = _lazy_import('app.api.v1.unified_compliance_audit')
     board_main = _lazy_import('app.api.v1.board.main')
+    financial_reports = _lazy_import('app.api.v1.financial_reports')
     app.include_router(strategic.router, prefix="/api/v1")
     app.include_router(annual_reports.router, prefix="/api/v1")
     app.include_router(audit_logs.router, prefix="/api/v1")
@@ -127,12 +136,22 @@ def register_strategic_board_routers(app: FastAPI) -> None:
     app.include_router(state_compliance.router, prefix="/api/v1")
     app.include_router(unified_compliance_audit.router, prefix="/api/v1")
     app.include_router(board_main.router, prefix="/api/v1")
+    app.include_router(financial_reports.router, prefix="/api/v1")
 
 
 def register_acquisition_routers(app: FastAPI) -> None:
     """Register acquisition and collection development routers."""
     acquisition_main = _lazy_import('app.api.v1.acquisition.main')
+    acquisition_po = _lazy_import('app.api.v1.acquisition.po')
+    acquisition_vendors = _lazy_import('app.api.v1.acquisition.vendors')
+    acquisition_selection = _lazy_import('app.api.v1.acquisition.selection')
+    acquisition_external = _lazy_import('app.api.v1.acquisition.external')
+
     app.include_router(acquisition_main.router, prefix="/api/v1")
+    app.include_router(acquisition_po.router, prefix="/api/v1")
+    app.include_router(acquisition_vendors.router, prefix="/api/v1")
+    app.include_router(acquisition_selection.router, prefix="/api/v1")
+    app.include_router(acquisition_external.router, prefix="/api/v1")
 
 
 def register_integration_routers(app: FastAPI) -> None:
@@ -205,12 +224,14 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     indie_discovery = _lazy_import('app.api.v1.indie_discovery')
     indie_discovery_collections = _lazy_import('app.api.v1.indie_discovery_collections')
     indie_discovery_search = _lazy_import('app.api.v1.indie_discovery_search')
+    indie_analytics = _lazy_import('app.api.v1.indie.analytics')
     app.include_router(indie_author_dashboard.router, prefix="/api/v1")
     app.include_router(indie_authors.router, prefix="/api/v1")
     app.include_router(indie_catalog.router, prefix="/api/v1")
     app.include_router(indie_discovery.router, prefix="/api/v1")
     app.include_router(indie_discovery_collections.router, prefix="/api/v1")
     app.include_router(indie_discovery_search.router, prefix="/api/v1")
+    app.include_router(indie_analytics.router, prefix="/api/v1")
 
 
 def register_patron_services_routers(app: FastAPI) -> None:
@@ -226,10 +247,12 @@ def register_additional_staff_routers(app: FastAPI) -> None:
     staff_patrons_account = _lazy_import('app.api.v1.staff_patrons_account')
     staff_reports = _lazy_import('app.api.v1.staff_reports')
     staff_rooms = _lazy_import('app.api.v1.staff_rooms')
+    staff_training = _lazy_import('app.api.v1.staff.training')
     genealogy_research = _lazy_import('app.api.v1.genealogy_research')
     app.include_router(staff_patrons_account.router, prefix="/api/v1")
     app.include_router(staff_reports.router, prefix="/api/v1")
     app.include_router(staff_rooms.router, prefix="/api/v1")
+    app.include_router(staff_training.router, prefix="/api/v1")
     app.include_router(genealogy_research.router, prefix="/api/v1")
 
 
@@ -298,6 +321,13 @@ def register_ai_routers(app: FastAPI) -> None:
     app.include_router(library_agents.router, prefix="/api/v1")
 
 
+def register_book_challenge_routers(app: FastAPI) -> None:
+    """Register book challenge and intellectual freedom routers."""
+    book_challenges = _lazy_import('app.api.v1.book_challenges')
+    app.include_router(book_challenges.router, prefix="/api/v1")
+    app.include_router(book_challenges.resources_router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -352,3 +382,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_legal_routers(app)
     # AI and agent routers
     register_ai_routers(app)
+    # Book challenges and intellectual freedom
+    register_book_challenge_routers(app)

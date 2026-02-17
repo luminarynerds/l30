@@ -14,27 +14,12 @@ interface EventPreferencesModalProps {
   onToggleCategory: (category: string) => void
   onToggleAudience: (audience: string) => void
   onClearPreferences: () => void
+  availableCategories?: string[]
+  availableAudiences?: string[]
 }
 
-const CATEGORIES = [
-  { value: 'Business', label: 'Business', description: 'Networking, entrepreneurship, professional development' },
-  { value: 'Makerspace', label: 'Makerspace', description: '3D printing, crafts, hands-on projects' },
-  { value: 'Workshop', label: 'Workshop', description: 'Skill-building and educational workshops' },
-  { value: 'Storytime', label: 'Storytime', description: 'Story readings for children' },
-  { value: 'Book Club', label: 'Book Club', description: 'Group discussions and reading activities' },
-  { value: 'Tech Class', label: 'Tech Class', description: 'Computer skills, digital literacy' },
-  { value: 'Community', label: 'Community', description: 'Local events and community gatherings' },
-  { value: 'Reading', label: 'Reading', description: 'Reading programs and literary events' },
-]
-
-const AUDIENCES = [
-  { value: 'Children', label: 'Children', description: 'Ages 0-12' },
-  { value: 'Teens', label: 'Teens', description: 'Ages 13-17' },
-  { value: 'Adults', label: 'Adults', description: 'Ages 18+' },
-  { value: 'Seniors', label: 'Seniors', description: 'Ages 55+' },
-  { value: 'Families', label: 'Families', description: 'All family members welcome' },
-  { value: 'All Ages', label: 'All Ages', description: 'Everyone welcome' },
-]
+// Note: Categories and audiences are now fetched dynamically from the backend
+// and passed as props to this component
 
 function PreferenceChip({
   label,
@@ -72,6 +57,8 @@ export default function EventPreferencesModal({
   onToggleCategory,
   onToggleAudience,
   onClearPreferences,
+  availableCategories = [],
+  availableAudiences = [],
 }: EventPreferencesModalProps): React.ReactElement | null {
   const titleId = useId()
 
@@ -143,13 +130,13 @@ export default function EventPreferencesModal({
                 Select the types of events you're most interested in:
               </p>
               <div className="flex flex-wrap gap-2">
-                {CATEGORIES.map((cat) => (
+                {availableCategories.map((category) => (
                   <PreferenceChip
-                    key={cat.value}
-                    label={cat.label}
-                    description={cat.description}
-                    isSelected={preferences.categories.includes(cat.value)}
-                    onToggle={() => onToggleCategory(cat.value)}
+                    key={category}
+                    label={category}
+                    description={category}
+                    isSelected={preferences.categories.includes(category)}
+                    onToggle={() => onToggleCategory(category)}
                   />
                 ))}
               </div>
@@ -164,13 +151,13 @@ export default function EventPreferencesModal({
                 Who will be attending? Select all that apply:
               </p>
               <div className="flex flex-wrap gap-2">
-                {AUDIENCES.map((aud) => (
+                {availableAudiences.map((audience) => (
                   <PreferenceChip
-                    key={aud.value}
-                    label={aud.label}
-                    description={aud.description}
-                    isSelected={preferences.audiences.includes(aud.value)}
-                    onToggle={() => onToggleAudience(aud.value)}
+                    key={audience}
+                    label={audience}
+                    description={audience}
+                    isSelected={preferences.audiences.includes(audience)}
+                    onToggle={() => onToggleAudience(audience)}
                   />
                 ))}
               </div>
