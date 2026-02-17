@@ -411,11 +411,21 @@ const ShiftSignupDialog: React.FC<ShiftSignupDialogProps> = ({
               <SelectValue placeholder="Filter by role..." />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="delivery">Delivery</SelectItem>
-              <SelectItem value="programming">Programming</SelectItem>
-              <SelectItem value="shelving">Shelving</SelectItem>
-              <SelectItem value="reader_advisory">Reader Advisory</SelectItem>
-              <SelectItem value="administrative">Administrative</SelectItem>
+              {availableRoles.length > 0 ? (
+                availableRoles.map((role) => (
+                  <SelectItem key={role.key} value={role.key}>
+                    {role.label}
+                  </SelectItem>
+                ))
+              ) : (
+                <>
+                  <SelectItem value="delivery">Delivery</SelectItem>
+                  <SelectItem value="programming">Programming</SelectItem>
+                  <SelectItem value="shelving">Shelving</SelectItem>
+                  <SelectItem value="reader_advisory">Reader Advisory</SelectItem>
+                  <SelectItem value="administrative">Administrative</SelectItem>
+                </>
+              )}
             </SelectContent>
           </Select>
           <Button className="w-full">Search Shifts</Button>
@@ -701,10 +711,20 @@ const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="beginner">Beginner</SelectItem>
-              <SelectItem value="intermediate">Intermediate</SelectItem>
-              <SelectItem value="advanced">Advanced</SelectItem>
-              <SelectItem value="expert">Expert</SelectItem>
+              {availableSkillLevels.length > 0 ? (
+                availableSkillLevels.map((level) => (
+                  <SelectItem key={level.key} value={level.key}>
+                    {level.label}
+                  </SelectItem>
+                ))
+              ) : (
+                <>
+                  <SelectItem value="beginner">Beginner</SelectItem>
+                  <SelectItem value="intermediate">Intermediate</SelectItem>
+                  <SelectItem value="advanced">Advanced</SelectItem>
+                  <SelectItem value="expert">Expert</SelectItem>
+                </>
+              )}
             </SelectContent>
           </Select>
           <Textarea placeholder="Describe your experience..." />
