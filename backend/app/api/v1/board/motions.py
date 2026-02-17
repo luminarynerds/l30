@@ -13,7 +13,7 @@ from ....core.shortcuts import get_or_404
 from ....models.board import (
     BoardMotion, BoardResolution, BoardMeeting, BoardMember, BoardVote, Committee
 )
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.board import (
     MotionCreate, MotionUpdate, MotionResponse, MotionSecond, MotionRefer, MotionTable, MotionWithdraw,
     ResolutionCreate, ResolutionUpdate, ResolutionResponse, ResolutionAdopt, ResolutionSupersede, ResolutionRescind,
@@ -34,7 +34,7 @@ async def get_meeting_motions(
     db: AsyncSession = Depends(get_db),
 ):
     """Get motions for a meeting (staff/admin/board members)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
@@ -62,7 +62,7 @@ async def create_motion(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new motion (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
@@ -116,7 +116,7 @@ async def second_motion(
     db: AsyncSession = Depends(get_db),
 ):
     """Second a motion (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -152,7 +152,7 @@ async def open_motion_discussion(
     db: AsyncSession = Depends(get_db),
 ):
     """Open discussion on a motion (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -178,7 +178,7 @@ async def close_motion_discussion(
     db: AsyncSession = Depends(get_db),
 ):
     """Close discussion and call for vote (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -209,7 +209,7 @@ async def record_motion_outcome(
     db: AsyncSession = Depends(get_db),
 ):
     """Record the outcome of a motion vote (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -238,7 +238,7 @@ async def table_motion(
     db: AsyncSession = Depends(get_db),
 ):
     """Table a motion (postpone indefinitely) (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -266,7 +266,7 @@ async def refer_motion(
     db: AsyncSession = Depends(get_db),
 ):
     """Refer a motion to committee (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -301,7 +301,7 @@ async def withdraw_motion(
     db: AsyncSession = Depends(get_db),
 ):
     """Withdraw a motion (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -327,7 +327,7 @@ async def update_motion(
     db: AsyncSession = Depends(get_db),
 ):
     """Update motion details (staff/admin). Only before vote is called."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -352,7 +352,7 @@ async def delete_motion(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a motion (admin only). Only pending/draft motions can be deleted."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_motion = await get_or_404(db, BoardMotion, motion_id, "Motion not found")
@@ -418,7 +418,7 @@ async def create_resolution(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new resolution (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Check for duplicate resolution number
@@ -449,7 +449,7 @@ async def update_resolution(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a resolution (staff/admin). Only before adoption."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
@@ -475,7 +475,7 @@ async def propose_resolution(
     db: AsyncSession = Depends(get_db),
 ):
     """Propose a resolution for adoption (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
@@ -509,7 +509,7 @@ async def adopt_resolution(
     db: AsyncSession = Depends(get_db),
 ):
     """Adopt a resolution (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
@@ -546,7 +546,7 @@ async def publish_resolution(
     db: AsyncSession = Depends(get_db),
 ):
     """Publish an adopted resolution (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
@@ -573,7 +573,7 @@ async def supersede_resolution(
     db: AsyncSession = Depends(get_db),
 ):
     """Mark a resolution as superseding another (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     # Get the new resolution
@@ -616,7 +616,7 @@ async def rescind_resolution(
     db: AsyncSession = Depends(get_db),
 ):
     """Rescind a resolution (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")
@@ -652,7 +652,7 @@ async def delete_resolution(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a resolution (admin only). Only draft resolutions can be deleted."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_resolution = await get_or_404(db, BoardResolution, resolution_id, "Resolution not found")

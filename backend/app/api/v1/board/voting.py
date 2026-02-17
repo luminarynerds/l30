@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardMember, BoardVote, BoardVoteCast
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.board import BoardVoteCreate, BoardVoteResponse, VoteCastCreate, VoteCastResponse
 from ..auth import get_current_user
 
@@ -24,7 +24,7 @@ async def create_vote(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new board vote (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_vote = BoardVote(
@@ -113,7 +113,7 @@ async def open_vote(
     db: AsyncSession = Depends(get_db),
 ):
     """Open a vote for voting (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
@@ -149,7 +149,7 @@ async def close_vote(
     db: AsyncSession = Depends(get_db),
 ):
     """Close a vote and tally results (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
@@ -220,7 +220,7 @@ async def delete_vote(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a vote (admin only). Cannot delete closed votes."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_vote = await get_or_404(db, BoardVote, vote_id, "Vote not found")
