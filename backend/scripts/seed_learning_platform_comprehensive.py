@@ -121,7 +121,7 @@ def seed_phase1_milestones(db: Session):
     print(f"✓ Created {len(milestones)} milestones")
 
 
-async def seed_phase2_engagement(db: AsyncSession):
+def seed_phase2_engagement(db: Session):
     """Seed Phase 2: Engagement Features"""
     print("\n=== Seeding Phase 2: Engagement Features ===")
 
@@ -199,7 +199,7 @@ async def seed_phase2_engagement(db: AsyncSession):
     print(f"✓ Created {len(checkpoints)} progress checkpoints")
 
 
-async def seed_phase3_assessments_badges(db: AsyncSession):
+def seed_phase3_assessments_badges(db: Session):
     """Seed Phase 3: Assessments & Recognition"""
     print("\n=== Seeding Phase 3: Assessments & Recognition ===")
 
@@ -327,7 +327,7 @@ async def seed_phase3_assessments_badges(db: AsyncSession):
     print(f"✓ Created {len(badges)} badges")
 
 
-async def seed_phase4_personalization(db: AsyncSession):
+def seed_phase4_personalization(db: Session):
     """Seed Phase 4: Personalization & Recommendations"""
     print("\n=== Seeding Phase 4: Personalization & Recommendations ===")
 
@@ -394,7 +394,7 @@ async def seed_phase4_personalization(db: AsyncSession):
     print(f"✓ Created {rec_count} course recommendations")
 
 
-async def seed_phase5_analytics(db: AsyncSession):
+def seed_phase5_analytics(db: Session):
     """Seed Phase 5: Analytics & Reporting"""
     print("\n=== Seeding Phase 5: Analytics & Reporting ===")
 
@@ -543,7 +543,7 @@ async def seed_phase5_analytics(db: AsyncSession):
     print(f"✓ Created {event_count} engagement events")
 
 
-async def verify_seed_data(db: AsyncSession):
+def verify_seed_data(db: Session):
     """Verify that all data was seeded correctly"""
     print("\n=== Verifying Seed Data ===")
 
@@ -575,38 +575,40 @@ async def verify_seed_data(db: AsyncSession):
     return total_records > 0
 
 
-async def main():
+def main():
     """Main seeding function"""
     print("=" * 60)
     print("LEARNING PLATFORM COMPREHENSIVE SEEDER")
     print("=" * 60)
 
-    async with async_session() as db:
-        try:
-            # Seed all phases
-            await seed_phase1_milestones(db)
-            await seed_phase2_engagement(db)
-            await seed_phase3_assessments_badges(db)
-            await seed_phase4_personalization(db)
-            await seed_phase5_analytics(db)
+    db = SessionLocal()
+    try:
+        # Seed all phases
+        seed_phase1_milestones(db)
+        seed_phase2_engagement(db)
+        seed_phase3_assessments_badges(db)
+        seed_phase4_personalization(db)
+        seed_phase5_analytics(db)
 
-            # Verify
-            success = await verify_seed_data(db)
+        # Verify
+        success = verify_seed_data(db)
 
-            if success:
-                print("\n" + "=" * 60)
-                print("✓ SEEDING COMPLETED SUCCESSFULLY!")
-                print("=" * 60)
-            else:
-                print("\n" + "=" * 60)
-                print("✗ SEEDING FAILED - No data created")
-                print("=" * 60)
+        if success:
+            print("\n" + "=" * 60)
+            print("✓ SEEDING COMPLETED SUCCESSFULLY!")
+            print("=" * 60)
+        else:
+            print("\n" + "=" * 60)
+            print("✗ SEEDING FAILED - No data created")
+            print("=" * 60)
 
-        except Exception as e:
-            print(f"\n✗ Error during seeding: {e}")
-            await db.rollback()
-            raise
+    except Exception as e:
+        print(f"\n✗ Error during seeding: {e}")
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()

@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.legal_compliance import (
-    LegalDocument, DocumentVersion, ComplianceRequirement,
+    LegalDocument, DocumentVersion, LegalComplianceRequirement,
     ComplianceDocumentLink, ComplianceChecklistItem,
     DocumentReviewCycle, DocumentReview, ComplianceAlert,
     RegulatoryChange, PolicyEnforcementTracking,
@@ -257,7 +257,7 @@ async def test_list_compliance_requirements(client: AsyncClient, staff_token: st
     user = await db.execute(select(User).limit(1))
     user = user.scalar_one()
 
-    req = ComplianceRequirement(
+    req = LegalComplianceRequirement(
         title="ADA Compliance",
         requirement_code="REQ-TEST-001",
         requirement_type=RequirementType.federal_law,
@@ -285,7 +285,7 @@ async def test_update_requirement_status(client: AsyncClient, staff_token: str, 
     user = await db.execute(select(User).limit(1))
     user = user.scalar_one()
 
-    req = ComplianceRequirement(
+    req = LegalComplianceRequirement(
         title="Status Update Test",
         requirement_code="REQ-STATUS-001",
         requirement_type=RequirementType.state_law,
@@ -327,7 +327,7 @@ async def test_link_document_to_requirement(client: AsyncClient, staff_token: st
         owner_id=user.id,
         created_by_id=user.id
     )
-    req = ComplianceRequirement(
+    req = LegalComplianceRequirement(
         title="Link Test Req",
         requirement_code="REQ-LINK-001",
         requirement_type=RequirementType.internal_policy,
@@ -362,7 +362,7 @@ async def test_add_checklist_item(client: AsyncClient, staff_token: str, db: Asy
     user = await db.execute(select(User).limit(1))
     user = user.scalar_one()
 
-    req = ComplianceRequirement(
+    req = LegalComplianceRequirement(
         title="Checklist Test",
         requirement_code="REQ-CHECK-001",
         requirement_type=RequirementType.accreditation,
@@ -394,7 +394,7 @@ async def test_complete_checklist_item(client: AsyncClient, staff_token: str, db
     user = await db.execute(select(User).limit(1))
     user = user.scalar_one()
 
-    req = ComplianceRequirement(
+    req = LegalComplianceRequirement(
         title="Complete Test",
         requirement_code="REQ-COMPLETE-001",
         requirement_type=RequirementType.grant_requirement,
