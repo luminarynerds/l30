@@ -51,7 +51,7 @@ class ChallengeReason(str, Enum):
     OTHER = "OTHER"
 
 
-class BookChallenge(Base):
+class BookChallenge(TimestampMixin, Base):
     """
     Track formal challenges to library materials.
 
@@ -132,7 +132,7 @@ class BookChallenge(Base):
     resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
 
-class BookChallengeNote(Base):
+class BookChallengeNote(TimestampMixin, Base):
     """Internal notes and timeline entries for a book challenge."""
     __tablename__ = "book_challenge_notes"
 
@@ -158,7 +158,7 @@ class BookChallengeNote(Base):
     created_by = relationship("User")
 
 
-class IntellectualFreedomResource(Base):
+class IntellectualFreedomResource(TimestampMixin, Base):
     """
     Educational resources about intellectual freedom and banned books.
 
