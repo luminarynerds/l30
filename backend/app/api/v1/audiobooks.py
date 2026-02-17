@@ -15,9 +15,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 from datetime import datetime
 
-from app.core.auth import get_current_user
-from app.db import get_db
-from app.models.users import User
+from app.api.v1.auth import get_current_user
+from app.core.database import get_db
+from app.models.user import User
 
 router = APIRouter(prefix="/audiobooks", tags=["audiobooks"])
 
