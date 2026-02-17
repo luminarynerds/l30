@@ -2023,3 +2023,47 @@ async def get_lost_items_write_off_info(
         ],
     }
 
+
+# ============================================================================
+# Dynamic Configuration Endpoints
+# ============================================================================
+
+class LostItemClassification(BaseModel):
+    """Lost item classification option for form population."""
+    value: str
+    label: str
+    description: str
+
+
+@router.get("/config/loss-classifications", response_model=list[LostItemClassification])
+async def get_loss_classifications(
+    current_user: User = Depends(require_staff),
+):
+    """Get all available lost item classifications for form population.
+
+    Returns the classifications staff can use when marking items as lost.
+    """
+    classifications = [
+        LostItemClassification(
+            value="lost_by_patron",
+            label="Lost by Patron",
+            description="Patron lost the item and reported it lost"
+        ),
+        LostItemClassification(
+            value="lost_in_transit",
+            label="Lost in Transit",
+            description="Item was lost during delivery or return"
+        ),
+        LostItemClassification(
+            value="missing",
+            label="Missing from Collection",
+            description="Item is missing from library shelves or storage"
+        ),
+        LostItemClassification(
+            value="long_overdue",
+            label="Long Overdue",
+            description="Item is significantly overdue and presumed lost"
+        ),
+    ]
+    return classifications
+
