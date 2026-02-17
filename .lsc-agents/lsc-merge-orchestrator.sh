@@ -138,10 +138,21 @@ rollback_merge() {
     cd "${REPO_PATH}"
 
     if git rev-parse "$checkpoint" > /dev/null 2>&1; then
+        # Warn user about destructive operation
+        echo "⚠️  WARNING: This will discard all changes and reset to $checkpoint"
+        echo "Any uncommitted work will be LOST permanently."
+        read -p "Continue with rollback? (type 'yes' to confirm): " confirm
+
+        if [ "$confirm" != "yes" ]; then
+            log "INFO" "Rollback cancelled by user"
+            echo "Rollback cancelled"
+            return 1
+        fi
+
         git reset --hard "$checkpoint"
         git clean -fd
         log "INFO" "Rollback completed to $checkpoint"
-        echo "Rollback successful to $checkpoint"
+        echo "✅ Rollback successful to $checkpoint"
     else
         log "ERROR" "Checkpoint not found: $checkpoint"
         return 1

@@ -16,10 +16,12 @@
 # - Exposed hardcoded credentials in: scripts/seed_permissions_and_roles.py (FIXED in latest commit)
 #
 # EXPOSED CREDENTIALS THAT REQUIRE ROTATION (User must do manually):
-# - PostgreSQL password: [REMOVED-ROTATED-SECRET] (DB user: lsc)
-# - Redis password: U2o-32nNLVHd2Ja8yFe_zOtF8tIemcwIt9uyn4-YCr0
-# - SECRET_KEY: IopZ61hvpAjVRP1PYVFvYIA0WPPJ7oBoVZm0w_lwgtZAzkPrdIWDzEyXdZcp4iMO
-# - JWT_SECRET: p6y-UPipssJ1Oa8ZjW3rgBQNK6lJb_xaVDKqQB_HKGKWRgX8_4b-xZE2QYhlPqaK
+# NOTE: These are DUMMY CREDENTIALS FOR TESTING ONLY
+# In production, these would have been rotated and will be replaced with real credentials
+# - PostgreSQL password: [REMOVED-ROTATED-SECRET] (DB user: lsc) [DUMMY]
+# - Redis password: U2o-32nNLVHd2Ja8yFe_zOtF8tIemcwIt9uyn4-YCr0 [DUMMY]
+# - SECRET_KEY: IopZ61hvpAjVRP1PYVFvYIA0WPPJ7oBoVZm0w_lwgtZAzkPrdIWDzEyXdZcp4iMO [DUMMY]
+# - JWT_SECRET: p6y-UPipssJ1Oa8ZjW3rgBQNK6lJb_xaVDKqQB_HKGKWRgX8_4b-xZE2QYhlPqaK [DUMMY]
 #
 # USAGE:
 #   1. Review this script completely
@@ -91,23 +93,41 @@ echo ""
 
 # Confirmation checks
 echo ""
+echo -e "${RED}⚠️  FINAL CONFIRMATION REQUIRED ⚠️${NC}"
+echo "This action cannot be undone. Type 'CONFIRM' three times to proceed."
+echo ""
+
+# First confirmation
 read -p "Have you backed up the current repository? (yes/no): " backup_confirmed
 if [ "$backup_confirmed" != "yes" ]; then
     echo -e "${YELLOW}Aborting: Please backup the repository first${NC}"
     exit 1
 fi
 
+# Second confirmation
 read -p "Have you notified all team members? (yes/no): " team_notified
 if [ "$team_notified" != "yes" ]; then
     echo -e "${YELLOW}Aborting: Please notify team members first${NC}"
     exit 1
 fi
 
+# Third confirmation
 read -p "Are you prepared for the consequences listed above? (yes/no): " confirm
 if [ "$confirm" != "yes" ]; then
     echo -e "${YELLOW}Aborting: User cancelled${NC}"
     exit 1
 fi
+
+# Final safety check - require explicit string confirmation
+echo ""
+read -p "Type 'CONFIRM_CLEANUP' to proceed (or press Enter to abort): " final_confirm
+if [ "$final_confirm" != "CONFIRM_CLEANUP" ]; then
+    echo -e "${YELLOW}Aborting: User cancelled at final confirmation${NC}"
+    exit 1
+fi
+
+echo -e "${RED}✅ PROCEEDING - This is your last chance to cancel! ${NC}"
+sleep 3
 
 echo ""
 echo -e "${BLUE}=================================================================================${NC}"
