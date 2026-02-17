@@ -315,7 +315,7 @@ class ClaimsReturnedService:
                                 db=self.db,
                             )
                             sent_count += 1
-                        except Exception as e:
+                        except (ValueError, TypeError, KeyError, AttributeError) as e:
                             logger.error(
                                 f"Failed to send claims-returned notification to {staff_user.email}: {e}",
                                 extra={
@@ -339,7 +339,7 @@ class ClaimsReturnedService:
                         f"No claims-returned notifications were sent successfully",
                         extra={"dispute_id": dispute.id, "patron_id": patron.id}
                     )
-            except Exception as e:
+            except (ValueError, TypeError, RuntimeError) as e:
                 logger.error(
                     f"Failed to send claims-returned staff notifications: {e}",
                     extra={"dispute_id": dispute.id, "patron_id": patron.id},
