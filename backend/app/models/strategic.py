@@ -1,10 +1,11 @@
-"""Strategic Planning models for board governance."""
+"""Strategic Planning models for board governance - ALL 5 PHASES."""
 
 from app.models.mixins import TimestampMixin
 import enum
+from datetime import datetime
 
 from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
-                        String, Text)
+                        String, Text, Numeric, Date)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -29,6 +30,84 @@ class GoalStatus(str, enum.Enum):
     AT_RISK = "at_risk"
     DELAYED = "delayed"
     COMPLETED = "completed"
+
+
+class InitiativeStatus(str, enum.Enum):
+    """Strategic initiative status."""
+
+    PLANNING = "planning"
+    APPROVED = "approved"
+    IN_PROGRESS = "in_progress"
+    ON_HOLD = "on_hold"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+class RiskLevel(str, enum.Enum):
+    """Risk severity levels."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class RiskStatus(str, enum.Enum):
+    """Risk management status."""
+
+    IDENTIFIED = "identified"
+    ASSESSING = "assessing"
+    MITIGATING = "mitigating"
+    MONITORING = "monitoring"
+    RESOLVED = "resolved"
+    ACCEPTED = "accepted"
+
+
+class KPIFrequency(str, enum.Enum):
+    """KPI tracking frequency."""
+
+    DAILY = "daily"
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
+    QUARTERLY = "quarterly"
+    ANNUALLY = "annually"
+
+
+class AlertSeverity(str, enum.Enum):
+    """Alert severity levels."""
+
+    INFO = "info"
+    WARNING = "warning"
+    CRITICAL = "critical"
+
+
+class BudgetStatus(str, enum.Enum):
+    """Budget status."""
+
+    DRAFT = "draft"
+    PROPOSED = "proposed"
+    APPROVED = "approved"
+    ACTIVE = "active"
+    CLOSED = "closed"
+
+
+class TransactionType(str, enum.Enum):
+    """Budget transaction types."""
+
+    ALLOCATION = "allocation"
+    EXPENSE = "expense"
+    TRANSFER = "transfer"
+    ADJUSTMENT = "adjustment"
+    REFUND = "refund"
+
+
+class ReportFrequency(str, enum.Enum):
+    """Report generation frequency."""
+
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
+    QUARTERLY = "quarterly"
+    ANNUALLY = "annually"
 
 
 class StrategicPlan(Base):
@@ -76,10 +155,746 @@ class StrategicPlan(Base):
     milestones = relationship(
         "StrategicMilestone", back_populates="plan", cascade="all, delete-orphan"
     )
+    initiatives = relationship(
+        "StrategicInitiative", back_populates="plan", cascade="all, delete-orphan"
+    )
+    kpis = relationship(
+        "StrategicKPI", back_populates="plan", cascade="all, delete-orphan"
+    )
+    budgets = relationship(
+        "StrategicBudget", back_populates="plan", cascade="all, delete-orphan"
+    )
+    risks = relationship(
+        "StrategicRisk", back_populates="plan", cascade="all, delete-orphan"
+    )
+    dashboards = relationship(
+        "ExecutiveDashboard", back_populates="plan", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<StrategicPlan {self.title}>"
 
+
+# ============================================================================
+# PHASE 1: Strategic Initiatives & Board Linkage
+# ============================================================================
+
+class StrategicInitiative(Base):
+    """Major strategic initiatives with board decision tracking."""
+
+    __tablename__ = "strategic_initiatives"
+
+    id = Column(Integer, primary_key=True, index=True)
+    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
+
+    # Initiative details
+    title = Column(String(300), nullable=False)
+    description = Column(Text)
+    business_case = Column(Text)  # Justification
+    expected_outcomes = Column(JSONB, default=list)  # List of expected outcomes
+
+    # Status and timeline
+    status = Column(String(50), default="planning", nullable=False)
+    start_date = Column(DateTime(timezone=True))
+    target_completion_date = Column(DateTime(timezone=True))
+    actual_completion_date = Column(DateTime(timezone=True))
+
+    # Resources
+    estimated_budget = Column(Numeric(12, 2))
+    actual_cost = Column(Numeric(12, 2))
+    assigned_leader_id = Column(Integer, ForeignKey("users.id"))
+    team_members = Column(JSONB, default=list)  # List of user IDs
+
+    # Priority and impact
+    priority = Column(Integer, default=3)  # 1=highest, 5=lowest
+    strategic_alignment_score = Column(Integer)  # 1-10 score
+
+    # Board linkage
+    board_approved = Column(Boolean, default=False)
+    board_approval_date = Column(DateTime(timezone=True))
+    board_meeting_reference = Column(String(200))
+
+    # Progress tracking
+    completion_percentage = Column(Integer, default=0)
+
+    # Relationships
+    plan = relationship("StrategicPlan", back_populates="initiatives")
+    assigned_leader = relationship("User", foreign_keys=[assigned_leader_id])
+    milestones = relationship("InitiativeMilestone", back_populates="initiative", cascade="all, delete-orphan")
+    board_decisions = relationship("BoardDecisionLink", back_populates="initiative", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<StrategicInitiative {self.title}>"
+
+
+class InitiativeMilestone(Base):
+    """Milestones for tracking initiative progress."""
+
+    __tablename__ = "initiative_milestones"
+
+    id = Column(Integer, primary_key=True, index=True)
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id", ondelete="CASCADE"), nullable=False)
+
+    # Milestone details
+    title = Column(String(300), nullable=False)
+    description = Column(Text)
+    target_date = Column(DateTime(timezone=True))
+    completion_date = Column(DateTime(timezone=True))
+
+    # Dependencies
+    dependencies = Column(JSONB, default=list)  # List of milestone IDs
+
+    # Status
+    completed = Column(Boolean, default=False)
+    completion_notes = Column(Text)
+
+    # Deliverables
+    deliverables = Column(JSONB, default=list)
+
+    # Relationships
+    initiative = relationship("StrategicInitiative", back_populates="milestones")
+
+    def __repr__(self):
+        return f"<InitiativeMilestone {self.title}>"
+
+
+class BoardDecisionLink(Base):
+    """Links initiatives to specific board decisions and minutes."""
+
+    __tablename__ = "board_decision_links"
+
+    id = Column(Integer, primary_key=True, index=True)
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id", ondelete="CASCADE"), nullable=False)
+
+    # Board meeting details
+    meeting_date = Column(DateTime(timezone=True), nullable=False)
+    meeting_reference = Column(String(200))  # e.g., "Board Meeting 2025-03"
+
+    # Decision details
+    decision_type = Column(String(50))  # approval, funding, amendment, closure
+    decision_summary = Column(Text)
+    vote_result = Column(String(100))  # e.g., "Unanimous", "5-2", "Approved"
+
+    # Documentation
+    minutes_url = Column(String(500))
+    resolution_number = Column(String(100))
+
+    # Relationships
+    initiative = relationship("StrategicInitiative", back_populates="board_decisions")
+
+    def __repr__(self):
+        return f"<BoardDecisionLink {self.meeting_reference}>"
+
+
+# ============================================================================
+# PHASE 2: KPI Tracking & Performance Dashboards
+# ============================================================================
+
+class StrategicKPI(Base):
+    """Key Performance Indicators for strategic plan tracking."""
+
+    __tablename__ = "strategic_kpis"
+
+    id = Column(Integer, primary_key=True, index=True)
+    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
+
+    # KPI definition
+    name = Column(String(200), nullable=False)
+    description = Column(Text)
+    category = Column(String(100))  # Financial, Operational, Customer, Learning
+
+    # Measurement
+    unit_of_measure = Column(String(50))  # %, count, $, hours, etc.
+    target_value = Column(Numeric(12, 2))
+    baseline_value = Column(Numeric(12, 2))
+    current_value = Column(Numeric(12, 2))
+
+    # Thresholds for color coding
+    threshold_red = Column(Numeric(12, 2))  # Below this = red
+    threshold_yellow = Column(Numeric(12, 2))  # Below this = yellow
+    threshold_green = Column(Numeric(12, 2))  # Above this = green
+
+    # Tracking
+    frequency = Column(String(20), default="monthly")  # daily, weekly, monthly, quarterly, annually
+    data_source = Column(String(200))
+    responsible_person_id = Column(Integer, ForeignKey("users.id"))
+
+    # Status
+    is_active = Column(Boolean, default=True)
+    last_updated = Column(DateTime(timezone=True))
+
+    # Trend analysis
+    trend_direction = Column(String(20))  # up, down, stable
+    variance_percentage = Column(Numeric(5, 2))
+
+    # Relationships
+    plan = relationship("StrategicPlan", back_populates="kpis")
+    responsible_person = relationship("User", foreign_keys=[responsible_person_id])
+    values = relationship("KPIValue", back_populates="kpi", cascade="all, delete-orphan")
+    alerts = relationship("KPIAlert", back_populates="kpi", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<StrategicKPI {self.name}>"
+
+
+class KPIValue(Base):
+    """Historical values for KPI tracking."""
+
+    __tablename__ = "kpi_values"
+
+    id = Column(Integer, primary_key=True, index=True)
+    kpi_id = Column(Integer, ForeignKey("strategic_kpis.id", ondelete="CASCADE"), nullable=False)
+
+    # Value and timestamp
+    value = Column(Numeric(12, 2), nullable=False)
+    recorded_date = Column(DateTime(timezone=True), nullable=False)
+
+    # Context
+    notes = Column(Text)
+    recorded_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Data quality
+    is_estimated = Column(Boolean, default=False)
+    data_quality_score = Column(Integer)  # 1-10
+
+    # Relationships
+    kpi = relationship("StrategicKPI", back_populates="values")
+    recorded_by = relationship("User", foreign_keys=[recorded_by_id])
+
+    def __repr__(self):
+        return f"<KPIValue {self.kpi_id}: {self.value}>"
+
+
+class KPIDashboard(Base):
+    """Custom dashboard configurations for different audiences."""
+
+    __tablename__ = "kpi_dashboards"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Dashboard details
+    name = Column(String(200), nullable=False)
+    description = Column(Text)
+    audience = Column(String(100))  # Board, Staff, Public, Executive
+
+    # Configuration
+    kpi_ids = Column(JSONB, default=list)  # List of KPI IDs to display
+    layout = Column(JSONB, default=dict)  # Dashboard layout configuration
+    refresh_interval = Column(Integer, default=3600)  # Seconds
+
+    # Access control
+    is_public = Column(Boolean, default=False)
+    allowed_roles = Column(JSONB, default=list)
+
+    # Owner
+    created_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Relationships
+    created_by = relationship("User", foreign_keys=[created_by_id])
+
+    def __repr__(self):
+        return f"<KPIDashboard {self.name}>"
+
+
+class KPIAlert(Base):
+    """Alerts for KPI threshold violations."""
+
+    __tablename__ = "kpi_alerts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    kpi_id = Column(Integer, ForeignKey("strategic_kpis.id", ondelete="CASCADE"), nullable=False)
+
+    # Alert details
+    severity = Column(String(20), nullable=False)  # info, warning, critical
+    message = Column(Text, nullable=False)
+    triggered_at = Column(DateTime(timezone=True), nullable=False)
+
+    # Context
+    threshold_violated = Column(String(50))  # red, yellow, target_missed
+    actual_value = Column(Numeric(12, 2))
+    expected_value = Column(Numeric(12, 2))
+
+    # Status
+    acknowledged = Column(Boolean, default=False)
+    acknowledged_by_id = Column(Integer, ForeignKey("users.id"))
+    acknowledged_at = Column(DateTime(timezone=True))
+    resolved = Column(Boolean, default=False)
+    resolution_notes = Column(Text)
+
+    # Relationships
+    kpi = relationship("StrategicKPI", back_populates="alerts")
+    acknowledged_by = relationship("User", foreign_keys=[acknowledged_by_id])
+
+    def __repr__(self):
+        return f"<KPIAlert {self.severity}: {self.message}>"
+
+
+# ============================================================================
+# PHASE 3: Budget Tracking & Financial Planning
+# ============================================================================
+
+class StrategicBudget(Base):
+    """Budget planning and tracking for strategic initiatives."""
+
+    __tablename__ = "strategic_budgets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
+
+    # Budget details
+    name = Column(String(200), nullable=False)
+    description = Column(Text)
+    fiscal_year = Column(Integer, nullable=False)
+
+    # Financial summary
+    total_budget = Column(Numeric(12, 2), nullable=False)
+    allocated_amount = Column(Numeric(12, 2), default=0)
+    spent_amount = Column(Numeric(12, 2), default=0)
+    committed_amount = Column(Numeric(12, 2), default=0)
+    available_amount = Column(Numeric(12, 2), default=0)
+
+    # Status
+    status = Column(String(20), default="draft")
+    approved_date = Column(DateTime(timezone=True))
+    approved_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Ownership
+    budget_owner_id = Column(Integer, ForeignKey("users.id"))
+
+    # Relationships
+    plan = relationship("StrategicPlan", back_populates="budgets")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    budget_owner = relationship("User", foreign_keys=[budget_owner_id])
+    items = relationship("BudgetItem", back_populates="budget", cascade="all, delete-orphan")
+    allocations = relationship("BudgetAllocation", back_populates="budget", cascade="all, delete-orphan")
+    transactions = relationship("BudgetTransaction", back_populates="budget", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<StrategicBudget {self.name} FY{self.fiscal_year}>"
+
+
+class BudgetItem(Base):
+    """Individual line items in strategic budget."""
+
+    __tablename__ = "budget_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    budget_id = Column(Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False)
+
+    # Item details
+    category = Column(String(100), nullable=False)  # Personnel, Technology, Facilities, etc.
+    subcategory = Column(String(100))
+    description = Column(Text)
+
+    # Amounts
+    budgeted_amount = Column(Numeric(12, 2), nullable=False)
+    allocated_amount = Column(Numeric(12, 2), default=0)
+    spent_amount = Column(Numeric(12, 2), default=0)
+    remaining_amount = Column(Numeric(12, 2), default=0)
+
+    # Tracking
+    account_code = Column(String(50))
+    department = Column(String(100))
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id"))
+
+    # Notes
+    justification = Column(Text)
+
+    # Relationships
+    budget = relationship("StrategicBudget", back_populates="items")
+    initiative = relationship("StrategicInitiative")
+
+    def __repr__(self):
+        return f"<BudgetItem {self.category}: ${self.budgeted_amount}>"
+
+
+class BudgetAllocation(Base):
+    """Allocation of budget amounts to specific purposes."""
+
+    __tablename__ = "budget_allocations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    budget_id = Column(Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False)
+
+    # Allocation details
+    description = Column(String(300), nullable=False)
+    amount = Column(Numeric(12, 2), nullable=False)
+    allocation_date = Column(DateTime(timezone=True), nullable=False)
+
+    # Purpose
+    purpose = Column(Text)
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id"))
+    department = Column(String(100))
+
+    # Authorization
+    authorized_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Relationships
+    budget = relationship("StrategicBudget", back_populates="allocations")
+    initiative = relationship("StrategicInitiative")
+    authorized_by = relationship("User", foreign_keys=[authorized_by_id])
+
+    def __repr__(self):
+        return f"<BudgetAllocation ${self.amount}>"
+
+
+class BudgetTransaction(Base):
+    """Individual budget transactions (expenses, transfers, etc.)."""
+
+    __tablename__ = "budget_transactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    budget_id = Column(Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False)
+
+    # Transaction details
+    transaction_type = Column(String(50), nullable=False)
+    description = Column(String(300), nullable=False)
+    amount = Column(Numeric(12, 2), nullable=False)
+    transaction_date = Column(DateTime(timezone=True), nullable=False)
+
+    # Categorization
+    category = Column(String(100))
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id"))
+
+    # Documentation
+    invoice_number = Column(String(100))
+    vendor = Column(String(200))
+    receipt_url = Column(String(500))
+
+    # Authorization
+    approved_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Relationships
+    budget = relationship("StrategicBudget", back_populates="transactions")
+    initiative = relationship("StrategicInitiative")
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+
+    def __repr__(self):
+        return f"<BudgetTransaction {self.transaction_type}: ${self.amount}>"
+
+
+# ============================================================================
+# PHASE 4: Risk Management
+# ============================================================================
+
+class StrategicRisk(Base):
+    """Strategic risks and mitigation strategies."""
+
+    __tablename__ = "strategic_risks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
+
+    # Risk identification
+    title = Column(String(300), nullable=False)
+    description = Column(Text)
+    category = Column(String(100))  # Financial, Operational, Strategic, Compliance, Reputational
+
+    # Risk assessment
+    likelihood = Column(String(20))  # low, medium, high
+    impact = Column(String(20))  # low, medium, high
+    risk_level = Column(String(20))  # Calculated: low, medium, high, critical
+
+    # Risk score (likelihood × impact)
+    risk_score = Column(Integer)  # 1-25
+
+    # Context
+    triggers = Column(JSONB, default=list)  # What could trigger this risk
+    indicators = Column(JSONB, default=list)  # Early warning signs
+
+    # Status
+    status = Column(String(20), default="identified")
+    identified_date = Column(DateTime(timezone=True))
+
+    # Ownership
+    owner_id = Column(Integer, ForeignKey("users.id"))
+
+    # Linked entities
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id"))
+
+    # Relationships
+    plan = relationship("StrategicPlan", back_populates="risks")
+    owner = relationship("User", foreign_keys=[owner_id])
+    initiative = relationship("StrategicInitiative")
+    assessments = relationship("RiskAssessment", back_populates="risk", cascade="all, delete-orphan")
+    mitigation_strategies = relationship("RiskMitigationStrategy", back_populates="risk", cascade="all, delete-orphan")
+    reviews = relationship("RiskReview", back_populates="risk", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<StrategicRisk {self.title}>"
+
+
+class RiskAssessment(Base):
+    """Periodic risk assessments and re-evaluations."""
+
+    __tablename__ = "risk_assessments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    risk_id = Column(Integer, ForeignKey("strategic_risks.id", ondelete="CASCADE"), nullable=False)
+
+    # Assessment details
+    assessment_date = Column(DateTime(timezone=True), nullable=False)
+    assessed_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Updated ratings
+    likelihood = Column(String(20))
+    impact = Column(String(20))
+    risk_score = Column(Integer)
+
+    # Analysis
+    assessment_notes = Column(Text)
+    changes_since_last = Column(Text)
+
+    # Recommendations
+    recommended_actions = Column(JSONB, default=list)
+
+    # Relationships
+    risk = relationship("StrategicRisk", back_populates="assessments")
+    assessed_by = relationship("User", foreign_keys=[assessed_by_id])
+
+    def __repr__(self):
+        return f"<RiskAssessment for Risk {self.risk_id}>"
+
+
+class RiskMitigationStrategy(Base):
+    """Strategies for mitigating identified risks."""
+
+    __tablename__ = "risk_mitigation_strategies"
+
+    id = Column(Integer, primary_key=True, index=True)
+    risk_id = Column(Integer, ForeignKey("strategic_risks.id", ondelete="CASCADE"), nullable=False)
+
+    # Strategy details
+    title = Column(String(300), nullable=False)
+    description = Column(Text)
+    strategy_type = Column(String(50))  # avoid, reduce, transfer, accept
+
+    # Implementation
+    action_steps = Column(JSONB, default=list)
+    responsible_person_id = Column(Integer, ForeignKey("users.id"))
+    target_completion_date = Column(DateTime(timezone=True))
+
+    # Status
+    status = Column(String(20), default="planned")  # planned, in_progress, completed, cancelled
+    implementation_date = Column(DateTime(timezone=True))
+    completion_date = Column(DateTime(timezone=True))
+
+    # Effectiveness
+    effectiveness_rating = Column(Integer)  # 1-10
+    cost_estimate = Column(Numeric(12, 2))
+    actual_cost = Column(Numeric(12, 2))
+
+    # Relationships
+    risk = relationship("StrategicRisk", back_populates="mitigation_strategies")
+    responsible_person = relationship("User", foreign_keys=[responsible_person_id])
+
+    def __repr__(self):
+        return f"<RiskMitigationStrategy {self.title}>"
+
+
+class RiskReview(Base):
+    """Periodic reviews of risk status and mitigation progress."""
+
+    __tablename__ = "risk_reviews"
+
+    id = Column(Integer, primary_key=True, index=True)
+    risk_id = Column(Integer, ForeignKey("strategic_risks.id", ondelete="CASCADE"), nullable=False)
+
+    # Review details
+    review_date = Column(DateTime(timezone=True), nullable=False)
+    reviewed_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Status update
+    current_status = Column(String(20))
+    risk_level_change = Column(String(50))  # increased, decreased, unchanged
+
+    # Review findings
+    review_notes = Column(Text)
+    mitigation_effectiveness = Column(Text)
+
+    # Recommendations
+    recommendations = Column(JSONB, default=list)
+    next_review_date = Column(DateTime(timezone=True))
+
+    # Relationships
+    risk = relationship("StrategicRisk", back_populates="reviews")
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
+
+    def __repr__(self):
+        return f"<RiskReview for Risk {self.risk_id}>"
+
+
+# ============================================================================
+# PHASE 5: Executive Dashboards & Reporting
+# ============================================================================
+
+class ExecutiveDashboard(Base):
+    """Executive-level dashboards for strategic plan oversight."""
+
+    __tablename__ = "executive_dashboards"
+
+    id = Column(Integer, primary_key=True, index=True)
+    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
+
+    # Dashboard details
+    name = Column(String(200), nullable=False)
+    description = Column(Text)
+    dashboard_type = Column(String(50))  # overview, financial, operations, risks
+
+    # Configuration
+    widget_ids = Column(JSONB, default=list)  # List of widget IDs
+    layout_config = Column(JSONB, default=dict)  # Layout settings
+
+    # Access control
+    audience = Column(String(100))  # Board, Executive, Department Heads
+    is_default = Column(Boolean, default=False)
+
+    # Refresh settings
+    auto_refresh = Column(Boolean, default=True)
+    refresh_interval_minutes = Column(Integer, default=15)
+
+    # Owner
+    created_by_id = Column(Integer, ForeignKey("users.id"))
+    last_modified_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Relationships
+    plan = relationship("StrategicPlan", back_populates="dashboards")
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    last_modified_by = relationship("User", foreign_keys=[last_modified_by_id])
+    widgets = relationship("DashboardWidget", back_populates="dashboard", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<ExecutiveDashboard {self.name}>"
+
+
+class DashboardWidget(Base):
+    """Individual widgets for executive dashboards."""
+
+    __tablename__ = "dashboard_widgets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    dashboard_id = Column(Integer, ForeignKey("executive_dashboards.id", ondelete="CASCADE"), nullable=False)
+
+    # Widget details
+    title = Column(String(200), nullable=False)
+    widget_type = Column(String(50), nullable=False)  # chart, kpi, table, metric, alert
+
+    # Data source
+    data_source_type = Column(String(50))  # kpi, initiative, budget, risk
+    data_source_ids = Column(JSONB, default=list)  # IDs of related entities
+
+    # Configuration
+    config = Column(JSONB, default=dict)  # Widget-specific configuration
+
+    # Position and size
+    position_x = Column(Integer, default=0)
+    position_y = Column(Integer, default=0)
+    width = Column(Integer, default=4)
+    height = Column(Integer, default=3)
+
+    # Display options
+    display_order = Column(Integer, default=0)
+    is_visible = Column(Boolean, default=True)
+
+    # Relationships
+    dashboard = relationship("ExecutiveDashboard", back_populates="widgets")
+
+    def __repr__(self):
+        return f"<DashboardWidget {self.title}>"
+
+
+class ExecutiveReport(Base):
+    """Executive reports for board and leadership."""
+
+    __tablename__ = "executive_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Report details
+    title = Column(String(300), nullable=False)
+    report_type = Column(String(50), nullable=False)  # monthly, quarterly, annual, ad_hoc
+    description = Column(Text)
+
+    # Time period
+    period_start = Column(DateTime(timezone=True), nullable=False)
+    period_end = Column(DateTime(timezone=True), nullable=False)
+
+    # Content
+    executive_summary = Column(Text)
+    key_findings = Column(JSONB, default=list)
+    recommendations = Column(JSONB, default=list)
+
+    # Sections
+    report_sections = Column(JSONB, default=list)  # Structured report content
+
+    # Data snapshots
+    kpi_snapshot = Column(JSONB, default=dict)
+    initiative_snapshot = Column(JSONB, default=dict)
+    budget_snapshot = Column(JSONB, default=dict)
+    risk_snapshot = Column(JSONB, default=dict)
+
+    # Status
+    status = Column(String(20), default="draft")  # draft, published, archived
+    published_date = Column(DateTime(timezone=True))
+
+    # Distribution
+    distributed_to = Column(JSONB, default=list)  # List of user IDs or roles
+
+    # File attachments
+    pdf_url = Column(String(500))
+    supporting_docs = Column(JSONB, default=list)
+
+    # Author
+    created_by_id = Column(Integer, ForeignKey("users.id"))
+    approved_by_id = Column(Integer, ForeignKey("users.id"))
+
+    # Relationships
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    approved_by = relationship("User", foreign_keys=[approved_by_id])
+    schedules = relationship("ReportSchedule", back_populates="report_template", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<ExecutiveReport {self.title}>"
+
+
+class ReportSchedule(Base):
+    """Automated report generation schedules."""
+
+    __tablename__ = "report_schedules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    report_template_id = Column(Integer, ForeignKey("executive_reports.id", ondelete="CASCADE"), nullable=False)
+
+    # Schedule details
+    name = Column(String(200), nullable=False)
+    frequency = Column(String(20), nullable=False)  # weekly, monthly, quarterly, annually
+
+    # Timing
+    day_of_week = Column(Integer)  # For weekly (0=Monday, 6=Sunday)
+    day_of_month = Column(Integer)  # For monthly (1-31)
+    month_of_year = Column(Integer)  # For annually (1-12)
+    time_of_day = Column(String(5))  # HH:MM format
+
+    # Status
+    is_active = Column(Boolean, default=True)
+    last_run = Column(DateTime(timezone=True))
+    next_run = Column(DateTime(timezone=True))
+
+    # Distribution
+    recipients = Column(JSONB, default=list)  # List of email addresses or user IDs
+    email_subject = Column(String(300))
+    email_body_template = Column(Text)
+
+    # Relationships
+    report_template = relationship("ExecutiveReport", back_populates="schedules")
+
+    def __repr__(self):
+        return f"<ReportSchedule {self.name}>"
+
+
+# ============================================================================
+# Existing models (keeping for compatibility)
+# ============================================================================
 
 class StrategicGoal(Base):
     """Individual goal within a strategic plan."""
