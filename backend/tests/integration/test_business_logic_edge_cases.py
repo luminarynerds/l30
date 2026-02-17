@@ -829,10 +829,13 @@ class TestFiscalYearRolloverEdgeCases:
         # This is a data integrity issue - PO can't be processed against closed fund
 
     @pytest.mark.asyncio
-    async def test_duplicate_rollover_not_prevented(
+    async def test_duplicate_rollover_prevented(
         self, test_db: AsyncSession
     ):
-        """Test that rolling over the same year twice is not prevented."""
+        """Test that rolling over the same year twice is prevented.
+
+        Closed funds cannot be reopened, so a second rollover is impossible.
+        """
         # Create fund for FY2025
         fund = Fund(
             code="DUP-TEST-FY2025",
@@ -858,27 +861,14 @@ class TestFiscalYearRolloverEdgeCases:
         test_db.add(fund1_2026)
         await test_db.commit()
 
-        # BUG: Second rollover of already-closed fund is not prevented
-        # (In real system, query only gets ACTIVE funds, but closed fund can
-        # be accidentally reopened and rolled over again)
+        # FIX: Reopening a closed fund is now prevented at model level
+        with pytest.raises(ValueError, match="Cannot reopen closed fund"):
+            fund.status = FundStatus.ACTIVE
 
-        # Reopen fund (no validation prevents this)
-        fund.status = FundStatus.ACTIVE
-        await test_db.commit()
+        # Fund remains closed - duplicate rollover impossible
+        assert fund.status == FundStatus.CLOSED
 
-        # Second rollover
-        fund.status = FundStatus.CLOSED
-        fund2_2026 = Fund(
-            code="DUP-TEST-FY2026-2",
-            name="Duplicate Test Fund 2026 (Second)",
-            fiscal_year=2026,
-            allocated_amount=Decimal("5000.00"),
-            status=FundStatus.ACTIVE,
-        )
-        test_db.add(fund2_2026)
-        await test_db.commit()
-
-        # Now we have two FY2026 funds from same source
+        # Only one FY2026 fund exists
         result = await test_db.execute(
             select(func.count(Fund.id)).where(
                 Fund.fiscal_year == 2026,
@@ -886,14 +876,17 @@ class TestFiscalYearRolloverEdgeCases:
             )
         )
         count = result.scalar() or 0
-
-        assert count == 2, "Duplicate rollover not prevented"
+        assert count == 1, "Only one rollover fund should exist"
 
     @pytest.mark.asyncio
     async def test_rollover_unspent_calculation(
         self, test_db: AsyncSession
     ):
-        """Test the unspent amount calculation during rollover."""
+        """Test the unspent amount calculation during rollover.
+
+        Rollover correctly uses true_unspent (allocated - spent), not
+        available_amount (which deducts encumbered and would lose funds).
+        """
         fund = Fund(
             code="UNSPENT-FY2025",
             name="Unspent Test Fund",
@@ -910,22 +903,33 @@ class TestFiscalYearRolloverEdgeCases:
         # = 10000 - 2000 - 3000 = 5000
         assert fund.available_amount == Decimal("5000.00")
 
-        # BUG: Rollover uses available_amount as "unspent"
-        # But true unspent = allocated - spent = 10000 - 3000 = 7000
-        # The encumbered amount is lost in this calculation
-
+        # FIX: Rollover now uses true_unspent (allocated - spent), preserving
+        # encumbered amounts. true_unspent = 10000 - 3000 = 7000
         true_unspent = fund.allocated_amount - fund.spent_amount
         assert true_unspent == Decimal("7000.00")
 
-        # The system would carry forward 5000, not 7000
-        assert fund.available_amount != true_unspent, \
-            "Rollover loses encumbered amount in carry-forward calculation"
+        # Verify available_amount is less than true_unspent (due to encumbered)
+        assert fund.available_amount < true_unspent, \
+            "available_amount deducts encumbered; rollover uses true_unspent instead"
+
+        # The FundService.prepare_fund_rollover correctly carries forward 7000
+        from app.services.fund_service import FundService
+        fund_service = FundService(test_db)
+        new_fund_data, error = await fund_service.prepare_fund_rollover(fund, 2026)
+        assert error is None
+        assert new_fund_data["allocated_amount"] == Decimal("7000.00"), \
+            "Rollover should carry forward true unspent (allocated - spent)"
 
     @pytest.mark.asyncio
-    async def test_po_fiscal_year_mismatch_allowed(
+    async def test_po_fiscal_year_mismatch_rejected_by_service(
         self, test_db: AsyncSession
     ):
-        """Test that PO can be created with mismatched fiscal year."""
+        """Test that PO with mismatched fiscal year is rejected by the service layer.
+
+        The FundService.validate_fiscal_year_match method ensures PO order dates
+        match the fund's fiscal year. The POFacadeService enforces this during
+        PO creation.
+        """
         vendor = Vendor(
             name="Mismatch Vendor",
             email="mismatch@test.com",
@@ -956,30 +960,37 @@ class TestFiscalYearRolloverEdgeCases:
         test_db.add(fund_2025)
         await test_db.flush()
 
-        # BUG: Can create PO in 2026 against 2025 fund
+        # FIX: FundService validates fiscal year match
+        from app.services.fund_service import FundService
+        fund_service = FundService(test_db)
+
+        # Create a PO with mismatched fiscal year
         po = PurchaseOrder(
             po_number="PO-MISMATCH-2026-001",
             vendor_id=vendor.id,
             fund_id=fund_2025.id,
-            order_date=date(2026, 1, 15),  # 2026 order date
+            order_date=date(2026, 1, 15),  # 2026 order date vs 2025 fund
             status=PurchaseOrderStatus.DRAFT,
             total_amount=Decimal("1000.00"),
             created_by_id=staff.id,
         )
-        test_db.add(po)
 
-        # This should be rejected but isn't
-        await test_db.commit()
-
-        assert po.order_date.year == 2026
-        assert fund_2025.fiscal_year == 2025
-        # No validation that these match
+        # Service-level validation catches the mismatch
+        is_valid, reason = await fund_service.validate_fiscal_year_match(po, fund_2025)
+        assert not is_valid, "Fiscal year mismatch should be rejected"
+        assert "does not match" in reason
+        assert "2026" in reason
+        assert "2025" in reason
 
     @pytest.mark.asyncio
-    async def test_receive_items_against_closed_fund(
+    async def test_receive_items_against_closed_fund_prevented(
         self, test_db: AsyncSession
     ):
-        """Test that items can be received against a closed fund."""
+        """Test that financial modifications on closed funds are prevented.
+
+        The Fund model now validates that spent_amount and encumbered_amount
+        cannot be modified when the fund status is CLOSED.
+        """
         vendor = Vendor(
             name="Closed Fund Vendor",
             email="closed@test.com",
@@ -1012,7 +1023,7 @@ class TestFiscalYearRolloverEdgeCases:
         test_db.add(fund)
         await test_db.flush()
 
-        # Create PO against closed fund (this should be prevented but isn't)
+        # Create PO against closed fund
         po = PurchaseOrder(
             po_number="PO-CLOSED-001",
             vendor_id=vendor.id,
@@ -1024,22 +1035,26 @@ class TestFiscalYearRolloverEdgeCases:
         test_db.add(po)
         await test_db.commit()
 
-        # BUG: Can update spent_amount on closed fund
-        # Simulating item receipt
-        fund.spent_amount += Decimal("500.00")
-        fund.encumbered_amount -= Decimal("500.00")
-        await test_db.commit()
+        # FIX: Model-level validation prevents modifying financial fields on closed funds
+        with pytest.raises(ValueError, match="Cannot modify spent amount on closed fund"):
+            fund.spent_amount = fund.spent_amount + Decimal("500.00")
 
-        await test_db.refresh(fund)
-        assert fund.status == FundStatus.CLOSED
-        assert fund.spent_amount == Decimal("500.00"), \
-            "Spending allowed on closed fund"
+        with pytest.raises(ValueError, match="Cannot modify encumbered amount on closed fund"):
+            fund.encumbered_amount = fund.encumbered_amount - Decimal("500.00")
+
+        # Fund financial fields remain unchanged
+        assert fund.spent_amount == Decimal("0.00")
+        assert fund.encumbered_amount == Decimal("1000.00")
 
     @pytest.mark.asyncio
-    async def test_budget_goes_negative_on_rollover(
+    async def test_negative_budget_capped_at_zero_on_rollover(
         self, test_db: AsyncSession
     ):
-        """Test behavior when budget calculations would go negative."""
+        """Test that negative unspent amounts are capped at zero during rollover.
+
+        When (encumbered + spent) > allocated, the rollover should carry
+        forward zero rather than a negative amount.
+        """
         fund = Fund(
             code="NEGATIVE-FY2025",
             name="Negative Budget Fund",
@@ -1055,22 +1070,33 @@ class TestFiscalYearRolloverEdgeCases:
         # available_amount = 1000 - 500 - 800 = -300
         assert fund.available_amount == Decimal("-300.00")
 
-        # If this is carried forward as "unspent" to new year...
-        # The new fund would have negative starting balance
+        # FIX: FundService.prepare_fund_rollover caps negative unspent at zero
+        from app.services.fund_service import FundService
+        fund_service = FundService(test_db)
+        new_fund_data, error = await fund_service.prepare_fund_rollover(fund, 2026)
+        assert error is None
 
-        # BUG: No validation prevents this scenario
-        new_fund = Fund(
-            code="NEGATIVE-FY2026",
-            name="Negative Budget Fund 2026",
-            fiscal_year=2026,
-            allocated_amount=Decimal("1000.00") + fund.available_amount,
+        # true_unspent = 1000 - 800 = 200 (positive, so carried forward)
+        assert new_fund_data["allocated_amount"] == Decimal("200.00"), \
+            "Rollover should carry forward max(0, allocated - spent)"
+
+        # Verify a fully overspent fund carries forward zero
+        fund2 = Fund(
+            code="OVERSPENT-FY2025",
+            name="Overspent Fund",
+            fiscal_year=2025,
+            allocated_amount=Decimal("1000.00"),
+            encumbered_amount=Decimal("0.00"),
+            spent_amount=Decimal("1200.00"),  # Overspent
             status=FundStatus.ACTIVE,
         )
-        test_db.add(new_fund)
+        test_db.add(fund2)
         await test_db.commit()
 
-        # New fund starts with only $700 due to carry-forward of negative
-        assert new_fund.allocated_amount == Decimal("700.00")
+        new_fund_data2, error2 = await fund_service.prepare_fund_rollover(fund2, 2026)
+        assert error2 is None
+        assert new_fund_data2["allocated_amount"] == Decimal("0"), \
+            "Overspent fund should carry forward zero, not negative"
 
 
 # =============================================================================
