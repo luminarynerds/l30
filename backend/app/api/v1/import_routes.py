@@ -1,16 +1,16 @@
 """
 Bulk import API endpoints.
 
-POST /api/v1/import/upload          — upload file, start validation
-GET  /api/v1/import/{job_id}/status — check progress
-GET  /api/v1/import/{job_id}/preview — see validated rows
-POST /api/v1/import/{job_id}/column-mapping — set column mapping
-POST /api/v1/import/{job_id}/dry-run — simulate
-POST /api/v1/import/{job_id}/execute — run for real
-POST /api/v1/import/{job_id}/rollback — undo
-GET  /api/v1/import/history         — list past imports
-GET  /api/v1/import/templates       — list available CSV templates
-GET  /api/v1/import/templates/{job_type} — download a template
+POST /api/v1/import/upload          - upload file, start validation
+GET  /api/v1/import/{job_id}/status - check progress
+GET  /api/v1/import/{job_id}/preview - see validated rows
+POST /api/v1/import/{job_id}/column-mapping - set column mapping
+POST /api/v1/import/{job_id}/dry-run - simulate
+POST /api/v1/import/{job_id}/execute - run for real
+POST /api/v1/import/{job_id}/rollback - undo
+GET  /api/v1/import/history         - list past imports
+GET  /api/v1/import/templates       - list available CSV templates
+GET  /api/v1/import/templates/{job_type} - download a template
 """
 
 import io
@@ -203,7 +203,7 @@ async def run_dry_run(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Simulate the import — shows what would be created, updated, or skipped."""
+    """Simulate the import - shows what would be created, updated, or skipped."""
     job = await ImportService.get_job(db, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Import job not found")
@@ -226,7 +226,7 @@ async def execute_import(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Execute the import for real — creates records in batches."""
+    """Execute the import for real - creates records in batches."""
     job = await ImportService.get_job(db, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Import job not found")

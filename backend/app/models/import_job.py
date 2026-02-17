@@ -185,7 +185,7 @@ class ImportRecord(Base, TimestampMixin):
     # Source data from the file (JSON)
     source_data = Column(JSON, nullable=True)
 
-    # What was created — for rollback
+    # What was created - for rollback
     target_table = Column(String(100), nullable=True)
     target_id = Column(Integer, nullable=True)
 

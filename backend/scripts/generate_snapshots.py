@@ -22,7 +22,7 @@ backend_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(backend_dir))
 
 # Set minimal env vars so app modules can be imported without a running database.
-# These are only used during import-time Settings validation — no actual DB
+# These are only used during import-time Settings validation - no actual DB
 # connections are made. Existing env vars take precedence.
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:////tmp/snapshot_gen_dummy.db")
 os.environ.setdefault("SECRET_KEY", "snapshot-generation-key")
@@ -78,7 +78,7 @@ def generate_snapshot(module_path: str, class_name: str) -> dict:
     # Add metadata for tracking
     schema["$comment"] = (
         f"Auto-generated from {module_path}.{class_name}. "
-        "Do not edit manually — run: python scripts/generate_snapshots.py"
+        "Do not edit manually - run: python scripts/generate_snapshots.py"
     )
     return schema
 

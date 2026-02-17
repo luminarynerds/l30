@@ -142,7 +142,7 @@ export default function TechSupportPage(): React.ReactElement {
                   Self-Service Tech Guides
                 </h2>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-                  Need help with password resets, WiFi, printing, or email? Try our interactive step-by-step guides first—most problems can be solved in 10-15 minutes without waiting for staff help.
+                  Need help with password resets, WiFi, printing, or email? Try our interactive step-by-step guides first-most problems can be solved in 10-15 minutes without waiting for staff help.
                 </p>
                 <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light font-medium">
                   Browse All Guides

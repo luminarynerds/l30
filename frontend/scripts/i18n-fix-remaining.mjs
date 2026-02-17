@@ -246,7 +246,7 @@ for (const relFile of files) {
 
   // Pattern 1: Multi-word JSX text
   content = content.replace(
-    />([\s]*)((?:[A-Z][a-z]+(?:\s+[a-zA-Z'',.\-–—!?:;()&/0-9$#@%]+)*){2,})([\s]*)</g,
+    />([\s]*)((?:[A-Z][a-z]+(?:\s+[a-zA-Z'',.\-–-!?:;()&/0-9$#@%]+)*){2,})([\s]*)</g,
     (match, pre, text, post, offset) => {
       if (isInTypeContext(content, offset)) return match;
       const trimmed = text.trim();
@@ -341,7 +341,7 @@ for (const relFile of files) {
 
   // Pattern 7: Remaining uppercase-starting JSX text
   content = content.replace(
-    />([\s]*)((?:[A-Z][a-zA-Z'']+(?:[\s,\-–—&/]+[a-zA-Z'']+)*))(\s*)</g,
+    />([\s]*)((?:[A-Z][a-zA-Z'']+(?:[\s,\-–-&/]+[a-zA-Z'']+)*))(\s*)</g,
     (match, pre, text, post, offset) => {
       if (isInTypeContext(content, offset)) return match;
       const trimmed = text.trim();

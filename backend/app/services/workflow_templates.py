@@ -106,7 +106,7 @@ OVERDUE_NOTICE_ESCALATION: Dict[str, Any] = {
             "step_type": StepType.action,
             "action_type": ActionType.flag_account,
             "config": {
-                "reason": "Item overdue 24+ days — final notice sent",
+                "reason": "Item overdue 24+ days - final notice sent",
             },
         },
         {
@@ -214,7 +214,7 @@ HOLD_FULFILLMENT: Dict[str, Any] = {
             "step_type": StepType.action,
             "action_type": ActionType.cancel_hold,
             "config": {
-                "reason": "Hold expired — not picked up within 10 days",
+                "reason": "Hold expired - not picked up within 10 days",
             },
         },
         {
@@ -292,7 +292,7 @@ NEW_ITEM_PROCESSING: Dict[str, Any] = {
             "action_type": ActionType.auto_order_copies,
             "config": {
                 "quantity": 2,
-                "reason": "Popular author — auto-ordering additional copies",
+                "reason": "Popular author - auto-ordering additional copies",
             },
         },
     ],

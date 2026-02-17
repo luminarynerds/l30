@@ -127,7 +127,7 @@ export default function DonatePage(): React.ReactElement {
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Why Your Support Matters</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              While the library receives public funding, donations allow us to go beyond the basics—expanding our collection, offering more programs, and serving more people. As a 501(c)(3) nonprofit, all donations are tax-deductible.
+              While the library receives public funding, donations allow us to go beyond the basics-expanding our collection, offering more programs, and serving more people. As a 501(c)(3) nonprofit, all donations are tax-deductible.
             </p>
             <div className="flex flex-wrap gap-4 text-sm">
               <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">

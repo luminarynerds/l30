@@ -1,4 +1,4 @@
-# Accessibility Audit — Catalog Item Detail Page
+# Accessibility Audit - Catalog Item Detail Page
 
 Scope: `frontend/src/pages/CatalogItemPage.tsx` and related components used on the catalog item detail view, including `frontend/src/components/StreamingAvailability.tsx`.
 

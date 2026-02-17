@@ -52,13 +52,13 @@ This document details the React 18 + TypeScript frontend optimizations applied t
 
 Three-tier prefetching system:
 
-1. **Predictive prefetch** — Based on current route, prefetch likely next routes during `requestIdleCallback`:
+1. **Predictive prefetch** - Based on current route, prefetch likely next routes during `requestIdleCallback`:
    - `/` → prefetches `/catalog`, `/events`, `/account`
    - `/staff` → prefetches `/staff/circulation`, `/staff/checkout/streamlined`
 
-2. **Viewport prefetch** — IntersectionObserver prefetches route chunks when nav links enter viewport (200px margin)
+2. **Viewport prefetch** - IntersectionObserver prefetches route chunks when nav links enter viewport (200px margin)
 
-3. **Catalog-specific prefetch** — `useCatalogPrefetch` hook:
+3. **Catalog-specific prefetch** - `useCatalogPrefetch` hook:
    - Prefetches next search result page while user browses current page
    - Prefetches catalog item details on hover (mouse enter)
    - Warms React Query cache with API data, not just code chunks
@@ -84,17 +84,17 @@ WebSocket Message → Channel Router → Cache Updater/Invalidator → React re-
 ```
 
 **Pre-built channels:**
-- `holdsChannel(userId)` — Real-time hold status (pending → ready → fulfilled)
-- `checkoutsChannel(userId)` — Checkout/return/renewal events
-- `messagesChannel(userId)` — Patron notifications
-- `staffCirculationChannel()` — Staff dashboard queue updates
+- `holdsChannel(userId)` - Real-time hold status (pending → ready → fulfilled)
+- `checkoutsChannel(userId)` - Checkout/return/renewal events
+- `messagesChannel(userId)` - Patron notifications
+- `staffCirculationChannel()` - Staff dashboard queue updates
 
 ### Key Design Decisions
 
-- **Debounced invalidation** (100ms) — Batches rapid WebSocket events to prevent re-render storms
-- **Direct cache updates** where possible (via `updater` function) — Avoids refetch roundtrip
+- **Debounced invalidation** (100ms) - Batches rapid WebSocket events to prevent re-render storms
+- **Direct cache updates** where possible (via `updater` function) - Avoids refetch roundtrip
 - **Automatic reconnection** with exponential backoff (1s → 30s max)
-- **Channel-based subscriptions** — Only subscribe to data the current view needs
+- **Channel-based subscriptions** - Only subscribe to data the current view needs
 
 ### Expected Impact
 
@@ -118,13 +118,13 @@ Staff scans barcode
 
 ### Features
 
-- **IndexedDB persistence** — Survives page refresh, browser restart
-- **FIFO ordering** — Operations sync in the order they were created
-- **Conflict detection** — HTTP 409 marks items as "conflict" (processed by another staff member)
-- **Retry with backoff** — Up to 5 retries before marking as failed
-- **Local receipt generation** — Printable receipt for offline checkouts
-- **Service Worker sync** — Background Sync API integration for automatic sync
-- **Auto-sync on reconnect** — Detects online status and syncs immediately
+- **IndexedDB persistence** - Survives page refresh, browser restart
+- **FIFO ordering** - Operations sync in the order they were created
+- **Conflict detection** - HTTP 409 marks items as "conflict" (processed by another staff member)
+- **Retry with backoff** - Up to 5 retries before marking as failed
+- **Local receipt generation** - Printable receipt for offline checkouts
+- **Service Worker sync** - Background Sync API integration for automatic sync
+- **Auto-sync on reconnect** - Detects online status and syncs immediately
 
 ### Queue States
 
@@ -145,7 +145,7 @@ pending → syncing → synced
 
 ---
 
-## 5. Accessibility Improvements — Dyslexic-Friendly Design
+## 5. Accessibility Improvements - Dyslexic-Friendly Design
 
 ### Changes (`dyslexia-friendly.css`)
 
@@ -226,15 +226,15 @@ Replaced spinner-based loading fallback with skeleton layout:
 ## Files Changed/Created
 
 ### New Files
-- `src/hooks/usePrefetch.ts` — Intelligent route + API prefetching
-- `src/hooks/useRealtimeQuery.ts` — WebSocket ↔ React Query bridge
-- `src/hooks/useOfflineCheckout.ts` — React hook for offline checkout queue
-- `src/lib/offlineCheckoutQueue.ts` — IndexedDB-backed operation queue
-- `src/styles/dyslexia-friendly.css` — Research-backed dyslexia support
+- `src/hooks/usePrefetch.ts` - Intelligent route + API prefetching
+- `src/hooks/useRealtimeQuery.ts` - WebSocket ↔ React Query bridge
+- `src/hooks/useOfflineCheckout.ts` - React hook for offline checkout queue
+- `src/lib/offlineCheckoutQueue.ts` - IndexedDB-backed operation queue
+- `src/styles/dyslexia-friendly.css` - Research-backed dyslexia support
 
 ### Modified Files
-- `vite.config.ts` — Granular bundle splitting (5 → 16 chunks)
-- `src/App.tsx` — QueryClient config (structuralSharing, refetchOnReconnect)
-- `src/components/AppRoutes.tsx` — Skeleton loading fallback (CLS fix)
-- `src/index.css` — Import dyslexia-friendly styles
-- `public/service-worker.js` — Offline checkout sync implementation
+- `vite.config.ts` - Granular bundle splitting (5 → 16 chunks)
+- `src/App.tsx` - QueryClient config (structuralSharing, refetchOnReconnect)
+- `src/components/AppRoutes.tsx` - Skeleton loading fallback (CLS fix)
+- `src/index.css` - Import dyslexia-friendly styles
+- `public/service-worker.js` - Offline checkout sync implementation

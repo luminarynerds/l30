@@ -248,7 +248,7 @@ export default function BoardMembersSection({
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
-                      {member.position || '—'}
+                      {member.position || '-'}
                     </td>
                     <td className="px-6 py-4">
                       <div className="space-y-1">

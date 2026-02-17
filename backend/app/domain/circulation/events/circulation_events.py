@@ -216,7 +216,7 @@ class HoldReady(DomainEvent):
 @EventRegistry.register
 @dataclass(frozen=True)
 class HoldFulfilled(DomainEvent):
-    """A hold has been fulfilled — patron picked up the item."""
+    """A hold has been fulfilled - patron picked up the item."""
 
     hold_id: str = ""
     patron_id: str = ""

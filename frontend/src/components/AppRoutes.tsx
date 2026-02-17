@@ -9,7 +9,7 @@ import RouteAnnouncer from './RouteAnnouncer'
 import RequireAuth from './RequireAuth'
 import RequireFeature from './RequireFeature'
 
-// Eagerly loaded — HomePage is above-the-fold / first paint
+// Eagerly loaded - HomePage is above-the-fold / first paint
 import HomePage from '../pages/HomePage'
 
 // Lazy-loaded page components for code splitting
@@ -329,7 +329,7 @@ export default function AppRoutes(): React.ReactElement {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
 
-            {/* Patron onboarding flow (no layout — full-screen wizard) */}
+            {/* Patron onboarding flow (no layout - full-screen wizard) */}
             <Route path="/onboarding/welcome" element={<RequireAuth><OnboardingWelcomePage /></RequireAuth>} />
             <Route path="/onboarding/preferences" element={<RequireAuth><OnboardingPreferencesPage /></RequireAuth>} />
             <Route path="/onboarding/branch" element={<RequireAuth><OnboardingBranchPage /></RequireAuth>} />
