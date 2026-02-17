@@ -216,6 +216,13 @@ async def client(test_db):
 
     app.dependency_overrides[get_db] = override_get_db
 
+    # Ensure all lazy-loaded routes are registered before test starts
+    # This is necessary because registry.py uses lazy imports that only execute on app startup
+    if not hasattr(app, '_routers_registered_for_test'):
+        from app.api.v1.registry import register_all_routers
+        register_all_routers(app)
+        app._routers_registered_for_test = True
+
     try:
         # Create AsyncClient with ASGITransport to connect to FastAPI app
         transport = ASGITransport(app=app)
