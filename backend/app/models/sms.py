@@ -45,6 +45,9 @@ class SMSNotificationType(str, Enum):
     EVENT_CANCELLED = "event_cancelled"
     EVENT_UPDATED = "event_updated"
 
+    # Room/Space notifications
+    WALK_IN_ALERT = "walk_in_alert"
+
     # Account notifications
     PHONE_VERIFICATION = "phone_verification"
     ACCOUNT_ALERT = "account_alert"
