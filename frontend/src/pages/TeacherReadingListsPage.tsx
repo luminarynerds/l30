@@ -1,0 +1,556 @@
+import { useState, useEffect } from 'react'
+import { useTranslation } from '../i18n/I18nContext'
+import toast from 'react-hot-toast'
+
+interface ReadingList {
+  id: string
+  title: string
+  description: string
+  curriculumAlignment: string
+  gradeLevel: string
+  readingLevels: string[]
+  topic: string
+  itemCount: number
+  averageRating: number
+  teacherNotes: string
+}
+
+interface ReadingListItem {
+  id: string
+  isbn: string
+  title: string
+  author: string
+  readingLevel: string
+  pageCount: number
+  publishYear: number
+  librarianNotes: string
+  teacherNotes: string
+}
+
+interface ListRequest {
+  listId: string
+  listTitle: string
+  requestDate: string
+  status: 'pending' | 'approved' | 'fulfilled' | 'rejected'
+  copies?: number
+}
+
+export default function TeacherReadingListsPage() {
+  const { t } = useTranslation()
+  const [loading, setLoading] = useState(true)
+  const [lists, setLists] = useState<ReadingList[]>([])
+  const [selectedList, setSelectedList] = useState<ReadingList | null>(null)
+  const [listItems, setListItems] = useState<ReadingListItem[]>([])
+  const [listRequests, setListRequests] = useState<ListRequest[]>([])
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
+  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
+  const [showListModal, setShowListModal] = useState(false)
+  const [showRequestModal, setShowRequestModal] = useState(false)
+  const [requestCopies, setRequestCopies] = useState(1)
+  const [view, setView] = useState<'browse' | 'requests' | 'classroom'>('browse')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [filterGrade, setFilterGrade] = useState('')
+  const [filterTopic, setFilterTopic] = useState('')
+
+  useEffect(() => {
+    fetchSchools()
+  }, [])
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchLists()
+      fetchListRequests()
+    }
+  }, [selectedSchoolId])
+
+  const fetchSchools = async () => {
+    try {
+      const response = await fetch('/api/v1/school-partnerships/schools')
+      if (response.ok) {
+        const data = await response.json()
+        setSchools(data.schools || [])
+        if (data.schools && data.schools.length > 0) {
+          setSelectedSchoolId(data.schools[0].id)
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching schools:', error)
+      toast.error('Failed to load schools')
+    }
+  }
+
+  const fetchLists = async () => {
+    if (!selectedSchoolId) return
+    setLoading(true)
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/schools/${selectedSchoolId}/reading-lists`)
+      if (response.ok) {
+        const data = await response.json()
+        setLists(data.lists || [])
+      }
+    } catch (error) {
+      console.error('Error fetching reading lists:', error)
+      toast.error('Failed to load reading lists')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchListItems = async (listId: string) => {
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/reading-lists/${listId}`)
+      if (response.ok) {
+        const data = await response.json()
+        setListItems(data.items || [])
+      }
+    } catch (error) {
+      console.error('Error fetching list items:', error)
+      toast.error('Failed to load reading list items')
+    }
+  }
+
+  const fetchListRequests = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/schools/${selectedSchoolId}/reading-list-requests`)
+      if (response.ok) {
+        const data = await response.json()
+        setListRequests(data.requests || [])
+      }
+    } catch (error) {
+      console.error('Error fetching requests:', error)
+    }
+  }
+
+  const handleViewList = async (list: ReadingList) => {
+    setSelectedList(list)
+    await fetchListItems(list.id)
+    setShowListModal(true)
+  }
+
+  const handleRequestList = async () => {
+    if (!selectedList || !selectedSchoolId) return
+
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/schools/${selectedSchoolId}/reading-lists/${selectedList.id}/request`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          copies: requestCopies,
+          notes: '',
+        }),
+      })
+
+      if (response.ok) {
+        toast.success(`Reading list requested: ${selectedList.title}`)
+        setShowRequestModal(false)
+        setRequestCopies(1)
+        fetchListRequests()
+      }
+    } catch (error) {
+      console.error('Error requesting list:', error)
+      toast.error('Failed to request reading list')
+    }
+  }
+
+  const filteredLists = lists.filter((list) => {
+    return (
+      (searchQuery === '' ||
+        list.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        list.description.toLowerCase().includes(searchQuery.toLowerCase())) &&
+      (filterGrade === '' || list.gradeLevel === filterGrade) &&
+      (filterTopic === '' || list.topic === filterTopic)
+    )
+  })
+
+  const topics = [...new Set(lists.map((l) => l.topic))]
+  const grades = [...new Set(lists.map((l) => l.gradeLevel))]
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            Shared Reading Lists
+          </h1>
+          <p className="text-earth-600 dark:text-earth-400">
+            Discover curated reading lists for your classroom
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                School
+              </label>
+              <select
+                value={selectedSchoolId}
+                onChange={(e) => setSelectedSchoolId(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- Choose a school --</option>
+                {schools.map((school) => (
+                  <option key={school.id} value={school.id}>
+                    {school.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                Grade Level
+              </label>
+              <select
+                value={filterGrade}
+                onChange={(e) => setFilterGrade(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- All Grades --</option>
+                {grades.map((grade) => (
+                  <option key={grade} value={grade}>
+                    {grade}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                Topic
+              </label>
+              <select
+                value={filterTopic}
+                onChange={(e) => setFilterTopic(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- All Topics --</option>
+                {topics.map((topic) => (
+                  <option key={topic} value={topic}>
+                    {topic}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                Search
+              </label>
+              <input
+                type="text"
+                placeholder="Search lists..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-2 justify-center">
+            <button
+              onClick={() => setView('browse')}
+              className={`px-6 py-2 rounded-lg font-medium transition ${
+                view === 'browse'
+                  ? 'bg-earth-600 text-white'
+                  : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+              }`}
+            >
+              Browse Lists
+            </button>
+            <button
+              onClick={() => setView('requests')}
+              className={`px-6 py-2 rounded-lg font-medium transition relative ${
+                view === 'requests'
+                  ? 'bg-earth-600 text-white'
+                  : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+              }`}
+            >
+              My Requests
+              {listRequests.length > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  {listRequests.length}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Browse View */}
+        {view === 'browse' && (
+          <div className="space-y-6">
+            {loading ? (
+              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+                Loading reading lists...
+              </div>
+            ) : filteredLists.length === 0 ? (
+              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                <p className="text-earth-600 dark:text-earth-400">
+                  No reading lists found matching your criteria.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredLists.map((list) => (
+                  <div
+                    key={list.id}
+                    className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                  >
+                    <div className="mb-4">
+                      <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+                        {list.title}
+                      </h3>
+                      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
+                        {list.description}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      <span className="px-2 py-1 text-xs rounded-full bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100">
+                        {list.gradeLevel}
+                      </span>
+                      <span className="px-2 py-1 text-xs rounded-full bg-purple-100 dark:bg-purple-900 text-purple-900 dark:text-purple-100">
+                        {list.topic}
+                      </span>
+                      <span className="px-2 py-1 text-xs rounded-full bg-green-100 dark:bg-green-900 text-green-900 dark:text-green-100">
+                        {list.itemCount} books
+                      </span>
+                    </div>
+
+                    <div className="mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
+                      <p className="text-sm text-earth-700 dark:text-earth-300 font-medium">
+                        {list.curriculumAlignment}
+                      </p>
+                    </div>
+
+                    <div className="mb-4">
+                      <div className="flex items-center gap-2">
+                        <span className="text-yellow-500">★</span>
+                        <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
+                          {list.averageRating.toFixed(1)} / 5
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleViewList(list)}
+                        className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition text-sm font-medium"
+                      >
+                        View Details
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSelectedList(list)
+                          setShowRequestModal(true)
+                        }}
+                        className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-medium"
+                      >
+                        Request
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Requests View */}
+        {view === 'requests' && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+            {listRequests.length === 0 ? (
+              <div className="p-12 text-center text-earth-600 dark:text-earth-400">
+                No reading list requests yet. Browse and request lists to get started!
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Reading List
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Request Date
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Copies
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Status
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
+                    {listRequests.map((request) => (
+                      <tr
+                        key={request.listId}
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                      >
+                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50 font-medium">
+                          {request.listTitle}
+                        </td>
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                          {new Date(request.requestDate).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">
+                          {request.copies || '--'}
+                        </td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                              request.status === 'fulfilled'
+                                ? 'bg-green-100 text-green-900'
+                                : request.status === 'approved'
+                                  ? 'bg-blue-100 text-blue-900'
+                                  : request.status === 'pending'
+                                    ? 'bg-yellow-100 text-yellow-900'
+                                    : 'bg-red-100 text-red-900'
+                            }`}
+                          >
+                            {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* List Details Modal */}
+        {showListModal && selectedList && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-2xl w-full p-8 my-8">
+              <h2 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+                {selectedList.title}
+              </h2>
+
+              <p className="text-earth-700 dark:text-earth-400 mb-6">{selectedList.description}</p>
+
+              <div className="grid grid-cols-2 gap-4 mb-6 p-4 bg-earth-50 dark:bg-earth-700 rounded-lg">
+                <div>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Grade Level</p>
+                  <p className="font-semibold text-earth-900 dark:text-earth-50">
+                    {selectedList.gradeLevel}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Topic</p>
+                  <p className="font-semibold text-earth-900 dark:text-earth-50">{selectedList.topic}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Number of Books</p>
+                  <p className="font-semibold text-earth-900 dark:text-earth-50">{selectedList.itemCount}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Alignment</p>
+                  <p className="font-semibold text-earth-900 dark:text-earth-50">
+                    {selectedList.curriculumAlignment}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">
+                  Books in this List
+                </h3>
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {listItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-3 bg-earth-50 dark:bg-earth-700 rounded-lg"
+                    >
+                      <p className="font-semibold text-earth-900 dark:text-earth-50">
+                        {item.title} by {item.author}
+                      </p>
+                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                        Level: {item.readingLevel} • {item.pageCount} pages
+                      </p>
+                      {item.librarianNotes && (
+                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                          📝 {item.librarianNotes}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => setShowListModal(false)}
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={() => {
+                    setShowListModal(false)
+                    setShowRequestModal(true)
+                  }}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                >
+                  Request This List
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Request Modal */}
+        {showRequestModal && selectedList && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+                Request Reading List
+              </h2>
+
+              <p className="text-earth-700 dark:text-earth-400 mb-4">
+                <span className="font-semibold">{selectedList.title}</span>
+              </p>
+
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+                  Number of Copies
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="50"
+                  value={requestCopies}
+                  onChange={(e) => setRequestCopies(parseInt(e.target.value) || 1)}
+                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                />
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => {
+                    setShowRequestModal(false)
+                    setRequestCopies(1)
+                  }}
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleRequestList}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                >
+                  Request
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
