@@ -1,0 +1,377 @@
+import { useState, useEffect } from 'react'
+import { useTranslation } from '../i18n/I18nContext'
+import toast from 'react-hot-toast'
+
+interface Certification {
+  id: string
+  teacherName: string
+  level: string
+  dateEarned: string
+  expiresAt: string
+  certificationNumber: string
+  schoolName: string
+  status: 'active' | 'expired' | 'pending'
+}
+
+const LEVEL_COLORS: { [key: string]: string } = {
+  bronze: 'bg-amber-100 text-amber-900',
+  silver: 'bg-slate-100 text-slate-900',
+  gold: 'bg-yellow-100 text-yellow-900',
+  platinum: 'bg-purple-100 text-purple-900',
+}
+
+export default function ReadingAmbassadorPage() {
+  const { t } = useTranslation()
+  const [loading, setLoading] = useState(true)
+  const [certifications, setCertifications] = useState<Certification[]>([])
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
+  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
+  const [filterLevel, setFilterLevel] = useState('')
+  const [filterStatus, setFilterStatus] = useState('')
+  const [selectedCert, setSelectedCert] = useState<Certification | null>(null)
+  const [showCertModal, setShowCertModal] = useState(false)
+
+  useEffect(() => {
+    fetchSchools()
+  }, [])
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchCertifications()
+    }
+  }, [selectedSchoolId])
+
+  const fetchSchools = async () => {
+    try {
+      const response = await fetch('/api/v1/school-partnerships/schools')
+      if (response.ok) {
+        const data = await response.json()
+        setSchools(data.schools || [])
+        if (data.schools && data.schools.length > 0) {
+          setSelectedSchoolId(data.schools[0].id)
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching schools:', error)
+      toast.error('Failed to load schools')
+    }
+  }
+
+  const fetchCertifications = async () => {
+    if (!selectedSchoolId) return
+    setLoading(true)
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/ambassador-certifications/${selectedSchoolId}`
+      )
+      if (response.ok) {
+        const data = await response.json()
+        setCertifications(data.certifications || [])
+      }
+    } catch (error) {
+      console.error('Error fetching certifications:', error)
+      toast.error('Failed to load certifications')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleDownloadCertificate = async (certId: string) => {
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/ambassador-certifications/${certId}/download`
+      )
+      if (response.ok) {
+        const blob = await response.blob()
+        const url = window.URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `reading-ambassador-certificate-${certId}.pdf`
+        document.body.appendChild(a)
+        a.click()
+        window.URL.revokeObjectURL(url)
+        document.body.removeChild(a)
+        toast.success('Certificate downloaded')
+      }
+    } catch (error) {
+      console.error('Error downloading certificate:', error)
+      toast.error('Failed to download certificate')
+    }
+  }
+
+  const filteredCerts = certifications.filter((cert) => {
+    return (
+      (filterLevel === '' || cert.level.toLowerCase() === filterLevel.toLowerCase()) &&
+      (filterStatus === '' || cert.status === filterStatus)
+    )
+  })
+
+  const levels = [...new Set(certifications.map((c) => c.level))]
+  const statuses = [...new Set(certifications.map((c) => c.status))]
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            Reading Ambassadors
+          </h1>
+          <p className="text-earth-600 dark:text-earth-400">
+            Certified teachers leading reading initiatives in schools
+          </p>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+              Total Ambassadors
+            </h3>
+            <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+              {certifications.length}
+            </p>
+          </div>
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+              Active
+            </h3>
+            <p className="text-3xl font-bold text-green-600">
+              {certifications.filter((c) => c.status === 'active').length}
+            </p>
+          </div>
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+              Pending
+            </h3>
+            <p className="text-3xl font-bold text-yellow-600">
+              {certifications.filter((c) => c.status === 'pending').length}
+            </p>
+          </div>
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+              Expired
+            </h3>
+            <p className="text-3xl font-bold text-red-600">
+              {certifications.filter((c) => c.status === 'expired').length}
+            </p>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                School
+              </label>
+              <select
+                value={selectedSchoolId}
+                onChange={(e) => setSelectedSchoolId(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- Choose a school --</option>
+                {schools.map((school) => (
+                  <option key={school.id} value={school.id}>
+                    {school.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                Level
+              </label>
+              <select
+                value={filterLevel}
+                onChange={(e) => setFilterLevel(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- All Levels --</option>
+                {levels.map((level) => (
+                  <option key={level} value={level}>
+                    {level}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                Status
+              </label>
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- All Status --</option>
+                {statuses.map((status) => (
+                  <option key={status} value={status}>
+                    {status.charAt(0).toUpperCase() + status.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Certifications */}
+        {loading ? (
+          <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+            Loading certifications...
+          </div>
+        ) : filteredCerts.length === 0 ? (
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+            <p className="text-earth-600 dark:text-earth-400">
+              No reading ambassador certifications found.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredCerts.map((cert) => (
+              <div
+                key={cert.id}
+                className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+              >
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-1">
+                      {cert.teacherName}
+                    </h3>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">{cert.schoolName}</p>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[cert.level.toLowerCase()] || 'bg-earth-100 text-earth-900'}`}
+                  >
+                    {cert.level}
+                  </span>
+                </div>
+
+                <div className="space-y-2 mb-4">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-earth-600 dark:text-earth-400">Earned:</span>
+                    <span className="font-semibold text-earth-900 dark:text-earth-50">
+                      {new Date(cert.dateEarned).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-earth-600 dark:text-earth-400">Expires:</span>
+                    <span className="font-semibold text-earth-900 dark:text-earth-50">
+                      {new Date(cert.expiresAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-earth-600 dark:text-earth-400">Cert #:</span>
+                    <span className="font-mono text-xs text-earth-900 dark:text-earth-50">
+                      {cert.certificationNumber}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <span
+                    className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                      cert.status === 'active'
+                        ? 'bg-green-100 text-green-900'
+                        : cert.status === 'pending'
+                          ? 'bg-yellow-100 text-yellow-900'
+                          : 'bg-red-100 text-red-900'
+                    }`}
+                  >
+                    {cert.status.charAt(0).toUpperCase() + cert.status.slice(1)}
+                  </span>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      setSelectedCert(cert)
+                      setShowCertModal(true)
+                    }}
+                    className="flex-1 px-3 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition text-sm font-medium"
+                  >
+                    View
+                  </button>
+                  <button
+                    onClick={() => handleDownloadCertificate(cert.id)}
+                    className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-medium"
+                  >
+                    Download
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Certificate Detail Modal */}
+        {showCertModal && selectedCert && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-2xl w-full p-8 my-8">
+              <h2 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
+                Reading Ambassador Certificate
+              </h2>
+
+              <div className="border-4 border-yellow-400 rounded-lg p-8 bg-yellow-50 dark:bg-yellow-900/10 text-center space-y-6 mb-8">
+                <div>
+                  <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">This certifies that</p>
+                  <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+                    {selectedCert.teacherName}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-earth-600 dark:text-earth-400 mb-2">has achieved the status of</p>
+                  <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 uppercase">
+                    {selectedCert.level} Reading Ambassador
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+                    for exceptional service to reading programs
+                  </p>
+                  <p className="text-sm text-earth-700 dark:text-earth-300">
+                    at {selectedCert.schoolName}
+                  </p>
+                </div>
+
+                <div className="border-t-2 border-earth-300 pt-6">
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Date Earned</p>
+                  <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
+                    {new Date(selectedCert.dateEarned).toLocaleDateString()}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-earth-600 dark:text-earth-400">Certificate Number</p>
+                  <p className="text-sm font-mono text-earth-900 dark:text-earth-50">
+                    {selectedCert.certificationNumber}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => setShowCertModal(false)}
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={() => {
+                    handleDownloadCertificate(selectedCert.id)
+                    setShowCertModal(false)
+                  }}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                >
+                  Download PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
