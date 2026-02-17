@@ -448,37 +448,100 @@ async def get_quiz_attempts(
     ]
 
 
-@router.get("/lessons/{lesson_id}/quiz/attempt")
+@router.get("/lessons/{lesson_id}/quiz/attempt", response_model=dict)
 async def get_lessons__lesson_id__quiz_attempt(
     lesson_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /lessons/{lesson_id}/quiz/attempt information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get current quiz attempt for a lesson."""
+    attempt_result = await db.execute(
+        select(QuizAttempt)
+        .where(
+            QuizAttempt.user_id == current_user.id,
+            QuizAttempt.lesson_id == lesson_id,
+            QuizAttempt.completed_at == None,
+        )
+        .order_by(QuizAttempt.started_at.desc())
+    )
+    attempt = attempt_result.scalar_one_or_none()
+
+    if not attempt:
+        raise HTTPException(status_code=404, detail="No active quiz attempt found")
+
+    return {
+        "attempt_id": attempt.id,
+        "lesson_id": attempt.lesson_id,
+        "started_at": attempt.started_at,
+        "score": attempt.score,
+        "passed": attempt.passed,
+    }
 
 
 
-@router.get("/lessons/{lesson_id}/quiz/start")
+@router.get("/lessons/{lesson_id}/quiz/start", response_model=dict)
 async def get_lessons__lesson_id__quiz_start_status(
     lesson_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Check status for /lessons/{lesson_id}/quiz/start action."""
-    # TODO: Implement based on domain logic
+    """Check eligibility to start a quiz."""
+    lesson_result = await db.execute(
+        select(Lesson)
+        .options(
+            selectinload(Lesson.quiz_questions),
+            selectinload(Lesson.module).selectinload(Module.course),
+        )
+        .where(Lesson.id == lesson_id)
+    )
+    lesson = lesson_result.scalar_one_or_none()
+
+    if not lesson:
+        return {"eligible": False, "reason": "Lesson not found"}
+
+    if lesson.lesson_type != "quiz" and not lesson.quiz_questions:
+        return {"eligible": False, "reason": "This lesson does not have a quiz"}
+
+    if not can_access_course(current_user, lesson.module.course):
+        return {"eligible": False, "reason": "You don't have access to this quiz"}
+
+    if not is_staff_or_admin(current_user):
+        enrollment = await db.execute(
+            select(Enrollment).where(
+                Enrollment.user_id == current_user.id,
+                Enrollment.course_id == lesson.module.course_id,
+            )
+        )
+        if not enrollment.scalar_one_or_none():
+            return {"eligible": False, "reason": "Please enroll in this course first"}
+
     return {"eligible": True, "reason": None}
 
 
 
-@router.get("/lessons/{lesson_id}/quiz/submit")
+@router.get("/lessons/{lesson_id}/quiz/submit", response_model=dict)
 async def get_lessons__lesson_id__quiz_submit(
     lesson_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /lessons/{lesson_id}/quiz/submit information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get quiz submission results for a lesson."""
+    progress_result = await db.execute(
+        select(LessonProgress).where(
+            LessonProgress.user_id == current_user.id,
+            LessonProgress.lesson_id == lesson_id,
+        )
+    )
+    progress = progress_result.scalar_one_or_none()
+
+    if not progress or progress.quiz_score is None:
+        raise HTTPException(status_code=404, detail="No quiz submission found for this lesson")
+
+    return {
+        "lesson_id": lesson_id,
+        "quiz_score": progress.quiz_score,
+        "status": progress.status,
+        "completed_at": progress.completed_at,
+        "started_at": progress.started_at,
+    }
 
