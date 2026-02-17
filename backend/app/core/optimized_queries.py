@@ -84,6 +84,7 @@ N+1 Query Fixes Applied:
 """
 
 import logging
+from datetime import timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import and_, case, desc, func, or_, select, text
@@ -314,7 +315,10 @@ async def get_overdue_items_report(
         )
 
     if days_overdue_min:
-        cutoff = func.now() - text(f"interval '{days_overdue_min} days'")
+        # Security fix: Validate input and use timedelta instead of f-string SQL injection
+        if not isinstance(days_overdue_min, int) or days_overdue_min < 0:
+            raise ValueError("days_overdue_min must be a non-negative integer")
+        cutoff = func.now() - timedelta(days=days_overdue_min)
         base = base.where(Checkout.due_date <= cutoff)
         count_base = count_base.where(Checkout.due_date <= cutoff)
 
