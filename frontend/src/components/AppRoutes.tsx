@@ -283,6 +283,12 @@ const SchoolImpactReportingPage = lazy(() => import('../pages/SchoolImpactReport
 const PartnershipTierManagementPage = lazy(() => import('../pages/PartnershipTierManagementPage'))
 const ProfessionalDevelopmentPage = lazy(() => import('../pages/ProfessionalDevelopmentPage'))
 const TeacherReadingListsPage = lazy(() => import('../pages/TeacherReadingListsPage'))
+// Additional School-Library Partnership pages
+const LibrarianConsultationPage = lazy(() => import('../pages/LibrarianConsultationPage'))
+const ReadingAmbassadorPage = lazy(() => import('../pages/ReadingAmbassadorPage'))
+const ReadingBundleDistributionPage = lazy(() => import('../pages/ReadingBundleDistributionPage'))
+const FamilyReadingChallengesPage = lazy(() => import('../pages/FamilyReadingChallengesPage'))
+const LibraryVisitSchedulingPage = lazy(() => import('../pages/LibraryVisitSchedulingPage'))
 
 // Skeleton-based loading fallback for code-split routes
 // Uses a stable layout to minimize CLS (Cumulative Layout Shift)
@@ -410,6 +416,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="teacher/reading-dashboard" element={<RequireAuth><TeacherReadingDashboardPage /></RequireAuth>} />
               <Route path="teacher/reading-lists" element={<RequireAuth><TeacherReadingListsPage /></RequireAuth>} />
               <Route path="teacher/professional-development" element={<RequireAuth><ProfessionalDevelopmentPage /></RequireAuth>} />
+              <Route path="teacher/library-consultations" element={<RequireAuth><LibrarianConsultationPage /></RequireAuth>} />
+              <Route path="teacher/family-challenges" element={<RequireAuth><FamilyReadingChallengesPage /></RequireAuth>} />
+              <Route path="teacher/library-visits" element={<RequireAuth><LibraryVisitSchedulingPage /></RequireAuth>} />
               <Route path="staff/patrons" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffPatronsPage /></RequireAuth>} />
               <Route path="staff/card-applications" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffCardApplicationsPage /></RequireAuth>} />
               <Route path="staff/training" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffTrainingDashboard /></RequireAuth>} />
@@ -465,6 +474,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/databases" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminDatabasesPage /></RequireAuth>} />
               <Route path="admin/school-impact" element={<RequireAuth requiredRoles={['ADMIN']}><SchoolImpactReportingPage /></RequireAuth>} />
               <Route path="admin/partnership-tiers" element={<RequireAuth requiredRoles={['ADMIN']}><PartnershipTierManagementPage /></RequireAuth>} />
+              <Route path="admin/reading-ambassadors" element={<RequireAuth requiredRoles={['ADMIN']}><ReadingAmbassadorPage /></RequireAuth>} />
+              <Route path="admin/reading-bundles" element={<RequireAuth requiredRoles={['ADMIN']}><ReadingBundleDistributionPage /></RequireAuth>} />
               {/* Indie Author routes */}
               <Route path="indie" element={<IndieCatalogPage />} />
               <Route path="indie/discover" element={<IndieDiscoverPage />} />

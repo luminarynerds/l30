@@ -1,0 +1,485 @@
+import { useState, useEffect } from 'react'
+import { useTranslation } from '../i18n/I18nContext'
+import toast from 'react-hot-toast'
+
+interface ReadingChallenge {
+  id: string
+  title: string
+  description: string
+  startDate: string
+  endDate: string
+  goalMinutes: number
+  goalBooks: number
+  targetAgeGroup: string
+  theme: string
+  prizes?: string
+  participantCount: number
+  schoolId: string
+}
+
+interface ChallengeRegistration {
+  id: string
+  challengeId: string
+  challengeTitle: string
+  familyName: string
+  studentAge: number
+  registrationDate: string
+  minutesRead: number
+  booksRead: number
+  goalMinutes: number
+  goalBooks: number
+  progressPercentage: number
+  status: 'active' | 'completed' | 'abandoned'
+}
+
+export default function FamilyReadingChallengesPage() {
+  const { t } = useTranslation()
+  const [loading, setLoading] = useState(true)
+  const [challenges, setChallenges] = useState<ReadingChallenge[]>([])
+  const [registrations, setRegistrations] = useState<ChallengeRegistration[]>([])
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
+  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
+  const [selectedChallenge, setSelectedChallenge] = useState<ReadingChallenge | null>(null)
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false)
+  const [familyName, setFamilyName] = useState('')
+  const [studentAge, setStudentAge] = useState('')
+  const [view, setView] = useState<'challenges' | 'myProgress'>('challenges')
+
+  useEffect(() => {
+    fetchSchools()
+  }, [])
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchChallenges()
+      fetchRegistrations()
+    }
+  }, [selectedSchoolId])
+
+  const fetchSchools = async () => {
+    try {
+      const response = await fetch('/api/v1/school-partnerships/schools')
+      if (response.ok) {
+        const data = await response.json()
+        setSchools(data.schools || [])
+        if (data.schools && data.schools.length > 0) {
+          setSelectedSchoolId(data.schools[0].id)
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching schools:', error)
+      toast.error('Failed to load schools')
+    }
+  }
+
+  const fetchChallenges = async () => {
+    if (!selectedSchoolId) return
+    setLoading(true)
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/family-challenges/${selectedSchoolId}`)
+      if (response.ok) {
+        const data = await response.json()
+        setChallenges(data.challenges || [])
+      }
+    } catch (error) {
+      console.error('Error fetching challenges:', error)
+      toast.error('Failed to load challenges')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchRegistrations = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/family-challenges/${selectedSchoolId}/registrations`
+      )
+      if (response.ok) {
+        const data = await response.json()
+        setRegistrations(data.registrations || [])
+      }
+    } catch (error) {
+      console.error('Error fetching registrations:', error)
+    }
+  }
+
+  const handleRegisterChallenge = async () => {
+    if (!selectedChallenge || !selectedSchoolId || !familyName || !studentAge) {
+      toast.error('Please fill in all required fields')
+      return
+    }
+
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/family-challenges/${selectedChallenge.id}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          schoolId: selectedSchoolId,
+          familyName,
+          studentAge: parseInt(studentAge),
+        }),
+      })
+
+      if (response.ok) {
+        toast.success('Challenge registered successfully!')
+        setShowRegistrationModal(false)
+        setSelectedChallenge(null)
+        setFamilyName('')
+        setStudentAge('')
+        fetchChallenges()
+        fetchRegistrations()
+      }
+    } catch (error) {
+      console.error('Error registering challenge:', error)
+      toast.error('Failed to register for challenge')
+    }
+  }
+
+  const handleUpdateProgress = async (regId: string, minutes: number, books: number) => {
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/family-challenges/registrations/${regId}/update`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ minutesRead: minutes, booksRead: books }),
+        }
+      )
+
+      if (response.ok) {
+        toast.success('Progress updated!')
+        fetchRegistrations()
+      }
+    } catch (error) {
+      console.error('Error updating progress:', error)
+      toast.error('Failed to update progress')
+    }
+  }
+
+  const themes = [...new Set(challenges.map((c) => c.theme))]
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            Family Reading Challenges
+          </h1>
+          <p className="text-earth-600 dark:text-earth-400">
+            Engage families in fun reading challenges
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                School
+              </label>
+              <select
+                value={selectedSchoolId}
+                onChange={(e) => setSelectedSchoolId(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- Choose a school --</option>
+                {schools.map((school) => (
+                  <option key={school.id} value={school.id}>
+                    {school.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex gap-2 items-end">
+              <button
+                onClick={() => setView('challenges')}
+                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                  view === 'challenges'
+                    ? 'bg-earth-600 text-white'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                }`}
+              >
+                Available Challenges
+              </button>
+              <button
+                onClick={() => setView('myProgress')}
+                className={`flex-1 px-4 py-2 rounded-lg font-medium transition relative ${
+                  view === 'myProgress'
+                    ? 'bg-earth-600 text-white'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                }`}
+              >
+                My Challenges
+                {registrations.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {registrations.length}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Available Challenges */}
+        {view === 'challenges' && (
+          <div className="space-y-6">
+            {loading ? (
+              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+                Loading challenges...
+              </div>
+            ) : challenges.length === 0 ? (
+              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                <p className="text-earth-600 dark:text-earth-400">No challenges available.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {challenges.map((challenge) => {
+                  const isActive = new Date(challenge.startDate) <= new Date() && new Date() <= new Date(challenge.endDate)
+                  return (
+                    <div
+                      key={challenge.id}
+                      className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                    >
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+                            {challenge.title}
+                          </h3>
+                          <p className="text-sm text-earth-600 dark:text-earth-400">
+                            {challenge.description}
+                          </p>
+                        </div>
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
+                            isActive
+                              ? 'bg-green-100 text-green-900'
+                              : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+                          }`}
+                        >
+                          {isActive ? 'Active' : 'Upcoming'}
+                        </span>
+                      </div>
+
+                      <div className="space-y-2 mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-earth-600 dark:text-earth-400">Age Group:</span>
+                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                            {challenge.targetAgeGroup}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-earth-600 dark:text-earth-400">Goal:</span>
+                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                            {challenge.goalMinutes} min / {challenge.goalBooks} books
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-earth-600 dark:text-earth-400">Participants:</span>
+                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                            {challenge.participantCount}
+                          </span>
+                        </div>
+                        {challenge.prizes && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-earth-600 dark:text-earth-400">Prizes:</span>
+                            <span className="font-semibold text-earth-900 dark:text-earth-50">
+                              ✓
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          setSelectedChallenge(challenge)
+                          setShowRegistrationModal(true)
+                        }}
+                        disabled={!isActive}
+                        className="w-full px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 disabled:bg-earth-400 transition font-medium"
+                      >
+                        {isActive ? 'Join Challenge' : 'Challenge Not Active'}
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* My Progress */}
+        {view === 'myProgress' && (
+          <div className="space-y-6">
+            {registrations.length === 0 ? (
+              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                <p className="text-earth-600 dark:text-earth-400">
+                  No challenges joined yet. Join a challenge to track your progress!
+                </p>
+              </div>
+            ) : (
+              registrations.map((reg) => (
+                <div key={reg.id} className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                  <div className="mb-6">
+                    <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">
+                      {reg.challengeTitle}
+                    </h3>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">
+                      Family: {reg.familyName} | Student Age: {reg.studentAge}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    {/* Reading Minutes Progress */}
+                    <div>
+                      <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">
+                        Reading Minutes
+                      </h4>
+                      <div className="mb-3">
+                        <div className="flex justify-between text-sm mb-2">
+                          <span className="text-earth-600 dark:text-earth-400">
+                            {reg.minutesRead} / {reg.goalMinutes} minutes
+                          </span>
+                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                            {Math.round((reg.minutesRead / reg.goalMinutes) * 100)}%
+                          </span>
+                        </div>
+                        <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-4 overflow-hidden">
+                          <div
+                            className="bg-blue-600 h-full transition-all duration-500"
+                            style={{
+                              width: `${Math.min((reg.minutesRead / reg.goalMinutes) * 100, 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Books Read Progress */}
+                    <div>
+                      <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">
+                        Books Read
+                      </h4>
+                      <div className="mb-3">
+                        <div className="flex justify-between text-sm mb-2">
+                          <span className="text-earth-600 dark:text-earth-400">
+                            {reg.booksRead} / {reg.goalBooks} books
+                          </span>
+                          <span className="font-semibold text-earth-900 dark:text-earth-50">
+                            {Math.round((reg.booksRead / reg.goalBooks) * 100)}%
+                          </span>
+                        </div>
+                        <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-4 overflow-hidden">
+                          <div
+                            className="bg-green-600 h-full transition-all duration-500"
+                            style={{
+                              width: `${Math.min((reg.booksRead / reg.goalBooks) * 100, 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center p-3 bg-earth-50 dark:bg-earth-700 rounded-lg mb-6">
+                    <span className="text-sm text-earth-700 dark:text-earth-300">Overall Progress:</span>
+                    <span
+                      className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                        reg.progressPercentage >= 100
+                          ? 'bg-green-100 text-green-900'
+                          : reg.progressPercentage >= 75
+                            ? 'bg-blue-100 text-blue-900'
+                            : 'bg-yellow-100 text-yellow-900'
+                      }`}
+                    >
+                      {reg.progressPercentage.toFixed(0)}%
+                    </span>
+                  </div>
+
+                  <span
+                    className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${
+                      reg.status === 'completed'
+                        ? 'bg-green-100 text-green-900'
+                        : reg.status === 'active'
+                          ? 'bg-blue-100 text-blue-900'
+                          : 'bg-gray-100 text-gray-900'
+                    }`}
+                  >
+                    {reg.status.charAt(0).toUpperCase() + reg.status.slice(1)}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Registration Modal */}
+        {showRegistrationModal && selectedChallenge && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+                Join Challenge
+              </h2>
+
+              <p className="text-earth-700 dark:text-earth-400 mb-6">
+                <span className="font-semibold">{selectedChallenge.title}</span>
+              </p>
+
+              <div className="space-y-4 mb-6">
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                    Family Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={familyName}
+                    onChange={(e) => setFamilyName(e.target.value)}
+                    placeholder="Enter family name"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                    Student Age *
+                  </label>
+                  <input
+                    type="number"
+                    min="3"
+                    max="18"
+                    value={studentAge}
+                    onChange={(e) => setStudentAge(e.target.value)}
+                    placeholder="Age"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => {
+                    setShowRegistrationModal(false)
+                    setSelectedChallenge(null)
+                    setFamilyName('')
+                    setStudentAge('')
+                  }}
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleRegisterChallenge}
+                  className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-medium"
+                >
+                  Join
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
