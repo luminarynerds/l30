@@ -35,6 +35,7 @@ import {
   loadSettingsFromStorage,
 } from '../hooks/useSettingsPersistence';
 import { useThemeApplication } from '../hooks/useThemeApplication';
+import { useI18nSync } from '../hooks/useI18nSync';
 import { logger } from '../../../utils/logger';
 import {
   migrateNeurodivergentToAccessibility,
@@ -449,6 +450,7 @@ export function UnifiedAccessibilityProvider({
   // Side effects (must be called unconditionally per Rules of Hooks)
   useSettingsPersistence(settings);
   useThemeApplication(settings);
+  useI18nSync({ language: settings.language });
 
   // Memoize context value to prevent unnecessary re-renders
   const contextValue = useMemo<UnifiedAccessibilityContextType>(
