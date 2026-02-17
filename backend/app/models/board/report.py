@@ -114,7 +114,7 @@ class BoardReportTemplate(Base):
     reports = relationship("BoardReport", back_populates="template")
 
 
-class ReportSchedule(Base):
+class BoardReportSchedule(Base):
     """Schedule for auto-generating and sending board reports"""
     __tablename__ = "board_report_schedules"
 

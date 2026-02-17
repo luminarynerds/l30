@@ -254,14 +254,38 @@ class QueryAnalyzer:
 
         return profile
 
+    def _validate_sql_for_explain(self, sql: str) -> bool:
+        """
+        Validate SQL query before passing to EXPLAIN to prevent SQL injection.
+        
+        Security fix: Only allow SELECT statements and block dangerous keywords.
+        """
+        sql_upper = sql.strip().upper()
+        
+        if not sql_upper.startswith("SELECT"):
+            logger.warning("EXPLAIN validation failed: Query must start with SELECT")
+            return False
+        
+        dangerous_keywords = [
+            r'\bDROP\b', r'\bDELETE\b', r'\bUPDATE\b', r'\bINSERT\b',
+            r'\bALTER\b', r'\bCREATE\b', r'\bTRUNCATE\b', r'\bGRANT\b',
+            r'\bREVOKE\b', r'\bEXECUTE\b', r'\bCALL\b'
+        ]
+        
+        for keyword_pattern in dangerous_keywords:
+            if re.search(keyword_pattern, sql_upper):
+                logger.warning(f"EXPLAIN validation failed: Dangerous keyword found: {keyword_pattern}")
+                return False
+        
+        return True
+
     async def _get_query_plan(
         self, db: AsyncSession, sql: str
     ) -> Optional[QueryPlan]:
         """Run EXPLAIN ANALYZE on a query and parse the plan."""
         try:
-            # Only EXPLAIN safe read queries
-            sql_stripped = sql.strip().upper()
-            if not sql_stripped.startswith("SELECT"):
+            # Security fix: Validate SQL before EXPLAIN to prevent injection
+            if not self._validate_sql_for_explain(sql):
                 return None
 
             result = await db.execute(text(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) {sql}"))

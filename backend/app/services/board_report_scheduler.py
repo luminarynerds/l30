@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.database import AsyncSessionLocal
-from ..models.board.report import ReportSchedule, BoardReport
+from ..models.board.report import BoardReportSchedule, BoardReport
 from .board_report_service import BoardReportService
 from .board_report_email_service import BoardReportEmailService
 from .unified_scheduler import ScheduleType, get_scheduling_service
@@ -63,7 +63,7 @@ class BoardReportScheduler:
         """Load active schedules from database and register with scheduler."""
         try:
             async with AsyncSessionLocal() as db:
-                query = select(ReportSchedule).where(ReportSchedule.is_active == True)
+                query = select(BoardReportSchedule).where(BoardReportSchedule.is_active == True)
                 result = await db.execute(query)
                 schedules = result.scalars().all()
 
@@ -75,7 +75,7 @@ class BoardReportScheduler:
         except Exception as e:
             logger.error(f"Failed to load schedules: {e}", exc_info=True)
 
-    async def _register_schedule(self, db: AsyncSession, schedule: ReportSchedule):
+    async def _register_schedule(self, db: AsyncSession, schedule: BoardReportSchedule):
         """Register a schedule with the scheduler."""
         try:
             job_id = f"board_report_{schedule.id}"
@@ -131,7 +131,7 @@ class BoardReportScheduler:
         try:
             async with AsyncSessionLocal() as db:
                 # Fetch schedule
-                query = select(ReportSchedule).where(ReportSchedule.id == schedule_id)
+                query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
                 result = await db.execute(query)
                 schedule = result.scalars().first()
 
@@ -249,11 +249,11 @@ class BoardReportScheduler:
             logger.warning(f"Invalid time format: {time_str}, using default 09:00")
             return 9, 0
 
-    async def add_schedule(self, db: AsyncSession, schedule: ReportSchedule):
+    async def add_schedule(self, db: AsyncSession, schedule: BoardReportSchedule):
         """Add a new schedule to the scheduler."""
         await self._register_schedule(db, schedule)
 
-    async def update_schedule(self, db: AsyncSession, schedule: ReportSchedule):
+    async def update_schedule(self, db: AsyncSession, schedule: BoardReportSchedule):
         """Update an existing schedule."""
         await self._register_schedule(db, schedule)
 
