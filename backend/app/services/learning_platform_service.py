@@ -18,7 +18,7 @@ from sqlalchemy import and_, func, desc, or_
 from sqlalchemy.orm import Session
 
 from app.models.user import User
-from app.models.learning import Course, Enrollment, LessonProgress
+from app.models.learning import Course, Enrollment
 from app.models.learning_platform_enhanced import (
     # Phase 1
     Milestone, UserMilestone, LearningObjective, MilestoneType, ObjectiveStatus,
@@ -893,7 +893,7 @@ class LearningPlatformService:
 
         return report
 
-    def track_event(self, user_id: int, event_type: str, event_data: Dict = {},
+    def track_event(self, user_id: int, event_type: str, event_data: Optional[Dict] = None,
                    course_id: Optional[int] = None, lesson_id: Optional[int] = None):
         """Track an engagement event"""
         event = EngagementEvent(
@@ -903,7 +903,7 @@ class LearningPlatformService:
             event_timestamp=datetime.now(),
             course_id=course_id,
             lesson_id=lesson_id,
-            event_data=event_data
+            event_data=event_data or {}
         )
 
         self.db.add(event)
