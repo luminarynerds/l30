@@ -696,7 +696,7 @@ async def _send_reading_milestone_communications(
             <h2 style=\"color: {COLORS['heading']};\">🎉 Reading Milestone Unlocked!</h2>
             <p>Hi {user.first_name},</p>
             <p>You just earned <strong>{achievement.badge_name}</strong>.</p>
-            <p>{achievement.badge_description or 'Great work—keep reading!'}</p>
+            <p>{achievement.badge_description or 'Great work-keep reading!'}</p>
         </div>
         """
         if await send_email(

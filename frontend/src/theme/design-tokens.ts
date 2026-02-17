@@ -34,7 +34,7 @@
  * Three tiers plus a special-purpose full:
  *
  *   rounded-sm   Badges, chips, inline tags
- *   rounded-lg   DEFAULT — cards, inputs, panels, buttons
+ *   rounded-lg   DEFAULT - cards, inputs, panels, buttons
  *   rounded-xl   Modals, hero cards, large feature panels
  *   rounded-full Avatars, circular icons, pill buttons
  *
@@ -42,7 +42,7 @@
  *
  * ─── SHADOW SCALE ─────────────────────────────────────────────
  *
- *   shadow-sm    DEFAULT — cards, panels, static containers
+ *   shadow-sm    DEFAULT - cards, panels, static containers
  *   shadow-md    Hover states, dropdowns, popovers
  *   shadow-lg    Modals, overlays, floating elements
  *   shadow-none  Explicitly remove shadow (flat elements)

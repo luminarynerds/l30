@@ -8,7 +8,7 @@ export default function SemanticSearchPage() {
           Discover Books
         </h1>
         <p className="mt-1 text-sm text-earth-500 dark:text-earth-400">
-          AI-powered search across our entire collection — find books by concept, discover hidden gems, and explore similar authors.
+          AI-powered search across our entire collection - find books by concept, discover hidden gems, and explore similar authors.
         </p>
       </div>
       <SemanticSearch />

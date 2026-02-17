@@ -40,7 +40,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
         "Mystery": """
             The fog rolled in thick that evening, obscuring the old lighthouse at the edge of town.
             Detective Walsh pulled his coat tighter and stepped onto the creaking dock. Something
-            wasn't right about this case—he could feel it in his bones.
+            wasn't right about this case-he could feel it in his bones.
 
             "You shouldn't be here," a voice called from the shadows.
 
@@ -63,7 +63,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
             The coffee shop was quiet this time of morning, just the way Emma liked it. She
             was reviewing the quarterly reports when the bell above the door chimed.
 
-            She looked up—and forgot how to breathe.
+            She looked up-and forgot how to breathe.
 
             Jake Morrison stood in the doorway, ten years older but with the same crooked
             smile that had broken her heart back in high school. Of all the coffee shops
@@ -81,7 +81,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
             As it has for centuries here.
         """,
         "Non-Fiction": """
-            History is not simply a record of events—it is the story of people. Their hopes,
+            History is not simply a record of events-it is the story of people. Their hopes,
             their struggles, their triumphs and failures. To understand where we are, we must
             first understand where we've been.
 

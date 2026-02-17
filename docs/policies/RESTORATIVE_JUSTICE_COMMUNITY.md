@@ -8,7 +8,7 @@
 
 ## 1. Introduction: A Different Approach
 
-LSC believes that when harm occurs—between patrons, or between patron and library—the most effective and humane path forward often isn't punishment, but rather:
+LSC believes that when harm occurs-between patrons, or between patron and library-the most effective and humane path forward often isn't punishment, but rather:
 
 - **Understanding** what led to the harm
 - **Taking responsibility** for actions

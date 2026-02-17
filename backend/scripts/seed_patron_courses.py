@@ -186,7 +186,7 @@ When a program opens:
 - **Buttons:** Usually in top-right corner
 
 ### Common Window Buttons (Top Right)
-- **—** (Minimize): Hides window but keeps program running
+- **-** (Minimize): Hides window but keeps program running
 - **□** (Maximize): Makes window full-screen
 - **✕** (Close): Closes the window and program
 
@@ -233,7 +233,7 @@ Do not worry - this happens to everyone sometimes.
 Try this when you are at a computer:
 1. Open a simple program (like Calculator)
 2. Look at the window parts (title bar, buttons)
-3. Minimize it using the **—** button
+3. Minimize it using the **-** button
 4. Click its taskbar icon to bring it back
 5. Close it using the **✕** button
 

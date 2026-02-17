@@ -1,7 +1,7 @@
 """
 Aggregate Root base class with event sourcing support.
 
-Aggregates are consistency boundaries — all state changes go through them,
+Aggregates are consistency boundaries - all state changes go through them,
 and they emit domain events for every mutation.
 """
 

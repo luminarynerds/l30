@@ -504,7 +504,7 @@ Follow-Up:
 
 - **Annual training**: Required to maintain job
 - **Follow policies**: As written, not as you interpret them
-- **Ask for help**: If unsure, ask supervisor—don't guess
+- **Ask for help**: If unsure, ask supervisor-don't guess
 - **Use resources**: Reference documents when documenting
 
 ---

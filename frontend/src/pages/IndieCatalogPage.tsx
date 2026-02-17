@@ -269,7 +269,7 @@ export default function IndieCatalogPage(): React.ReactElement {
         </p>
         {!user && (
           <p className="mt-2 text-sm text-lsc-orange">
-            <Link to="/login" className="underline">Sign in</Link> to borrow — it's free, always has been
+            <Link to="/login" className="underline">Sign in</Link> to borrow - it's free, always has been
           </p>
         )}
       </div>

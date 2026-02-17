@@ -291,7 +291,7 @@ export default function CareersPage(): React.ReactElement {
             Join Our Team
           </h1>
           <p className="text-lg text-earth-600 dark:text-earth-400">
-            Help us build the library of the future—where books meet bots and everyone belongs.
+            Help us build the library of the future-where books meet bots and everyone belongs.
           </p>
         </div>
       </header>

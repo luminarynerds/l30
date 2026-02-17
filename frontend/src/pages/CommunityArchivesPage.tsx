@@ -223,7 +223,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           What Are Community Archives?
         </h2>
         <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
-          Community archives are collections created and preserved by people like you. They're a way to keep local stories alive—photographs of old buildings, memories of community events, documents from local businesses, family histories, and more.
+          Community archives are collections created and preserved by people like you. They're a way to keep local stories alive-photographs of old buildings, memories of community events, documents from local businesses, family histories, and more.
         </p>
         <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
           Your contribution helps future generations understand what life was like in our community.

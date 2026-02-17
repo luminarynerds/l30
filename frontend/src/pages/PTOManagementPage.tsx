@@ -110,7 +110,7 @@ export const PTOManagementPage: React.FC = () => {
               <div>
                 <h3 className="font-semibold text-earth-900 mb-1">You Deserve Rest</h3>
                 <p className="text-sm text-earth-600">
-                  Time off isn't a sign of weakness—it's how we stay healthy, creative, and effective.
+                  Time off isn't a sign of weakness-it's how we stay healthy, creative, and effective.
                 </p>
               </div>
             </div>
@@ -281,7 +281,7 @@ export const PTOManagementPage: React.FC = () => {
           <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-6 shadow-md border border-purple-200">
             <h3 className="text-lg font-bold text-earth-900 mb-4">Celebrate Your Rest</h3>
             <p className="text-sm text-earth-700 mb-4">
-              Taking time off isn't a luxury—it's necessary for:
+              Taking time off isn't a luxury-it's necessary for:
             </p>
             <ul className="space-y-2 text-sm text-earth-700">
               <li>✓ Mental health and stress relief</li>
@@ -291,7 +291,7 @@ export const PTOManagementPage: React.FC = () => {
               <li>✓ Preventing burnout</li>
             </ul>
             <p className="text-xs text-earth-600 mt-4 italic">
-              "When you take time off, you're investing in being a better version of yourself—and that benefits everyone."
+              "When you take time off, you're investing in being a better version of yourself-and that benefits everyone."
             </p>
           </div>
         </div>

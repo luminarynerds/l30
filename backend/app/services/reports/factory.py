@@ -76,11 +76,11 @@ _BUILDER_REGISTRY: Dict[ReportType, Type[ReportBuilder]] = {
 # ---------------------------------------------------------------------------
 
 DEFAULT_CACHE_TTL: Dict[ReportType, int] = {
-    ReportType.CIRCULATION: 300,       # 5 min  — semi-volatile
-    ReportType.FINANCIAL: 300,         # 5 min  — matches existing cache
-    ReportType.PATRON_ACTIVITY: 600,   # 10 min — moderate volatility
-    ReportType.COLLECTION: 900,        # 15 min — changes infrequently
-    ReportType.COMPLIANCE: 14400,      # 4 hr   — annual data
+    ReportType.CIRCULATION: 300,       # 5 min  - semi-volatile
+    ReportType.FINANCIAL: 300,         # 5 min  - matches existing cache
+    ReportType.PATRON_ACTIVITY: 600,   # 10 min - moderate volatility
+    ReportType.COLLECTION: 900,        # 15 min - changes infrequently
+    ReportType.COMPLIANCE: 14400,      # 4 hr   - annual data
 }
 
 

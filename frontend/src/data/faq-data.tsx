@@ -59,7 +59,7 @@ export const faqCategories: FAQCategory[] = [
               <li><strong>Non-residents:</strong> $50/year</li>
             </ul>
             <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
-              <strong>No permanent address?</strong> We have options for you — see the next question below.
+              <strong>No permanent address?</strong> We have options for you - see the next question below.
             </p>
             <p className="mt-3 text-sm">You can also start online through our <Link to="/account" className="text-lsc-orange hover:underline">Account page</Link>.</p>
           </div>
@@ -75,9 +75,9 @@ export const faqCategories: FAQCategory[] = [
             </p>
             <p className="font-medium mt-4">Options for proof of address:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Shelter address</strong> — if you're staying at a shelter, we accept their address</li>
-              <li><strong>Social service agency letter</strong> — a letter from a social worker, case manager, or outreach worker</li>
-              <li><strong>Use the library's address</strong> — we can use our address for your card</li>
+              <li><strong>Shelter address</strong> - if you're staying at a shelter, we accept their address</li>
+              <li><strong>Social service agency letter</strong> - a letter from a social worker, case manager, or outreach worker</li>
+              <li><strong>Use the library's address</strong> - we can use our address for your card</li>
             </ul>
             <p className="font-medium mt-4">What about ID?</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
@@ -105,8 +105,8 @@ export const faqCategories: FAQCategory[] = [
           <div className="space-y-3">
             <p><strong>Yes!</strong> Non-residents have two options:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Pay $50/year</strong> — gives full access to everything</li>
-              <li><strong>Free card</strong> — if you live in Elmdale or Thornbury (we have a sharing agreement with these communities)</li>
+              <li><strong>Pay $50/year</strong> - gives full access to everything</li>
+              <li><strong>Free card</strong> - if you live in Elmdale or Thornbury (we have a sharing agreement with these communities)</li>
             </ul>
           </div>
         ),
@@ -311,9 +311,9 @@ export const faqCategories: FAQCategory[] = [
           <div className="space-y-3">
             <p className="font-medium">Two great options:</p>
             <ol className="list-decimal list-inside space-y-2 ml-2">
-              <li>Download the <strong>Hoopla</strong> app (free) — newer titles, audiobooks, movies, music</li>
-              <li>Visit <strong>Project Gutenberg</strong> — 70,000+ free classic eBooks, no account needed</li>
-              <li>Browse our <strong>Indie Author</strong> catalog — staff-vetted independent writers</li>
+              <li>Download the <strong>Hoopla</strong> app (free) - newer titles, audiobooks, movies, music</li>
+              <li>Visit <strong>Project Gutenberg</strong> - 70,000+ free classic eBooks, no account needed</li>
+              <li>Browse our <strong>Indie Author</strong> catalog - staff-vetted independent writers</li>
             </ol>
             <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
               <strong>Hoopla limit:</strong> Up to 10 items per month, always available instantly
@@ -328,25 +328,25 @@ export const faqCategories: FAQCategory[] = [
           <div className="space-y-3">
             <div className="grid gap-2 text-sm">
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Hoopla</strong> — eBooks, audiobooks, movies, music, comics
+                <strong>Hoopla</strong> - eBooks, audiobooks, movies, music, comics
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Project Gutenberg</strong> — 70,000+ free classic eBooks
+                <strong>Project Gutenberg</strong> - 70,000+ free classic eBooks
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Indie Authors</strong> — Staff-vetted independent writers
+                <strong>Indie Authors</strong> - Staff-vetted independent writers
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>LinkedIn Learning</strong> — Professional courses
+                <strong>LinkedIn Learning</strong> - Professional courses
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Mango Languages</strong> — Learn 70+ languages
+                <strong>Mango Languages</strong> - Learn 70+ languages
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Consumer Reports</strong> — Product reviews
+                <strong>Consumer Reports</strong> - Product reviews
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Ancestry Library Edition</strong> — Genealogy (in-library only)
+                <strong>Ancestry Library Edition</strong> - Genealogy (in-library only)
               </div>
             </div>
             <p className="text-sm mt-3">See the full list on our <Link to="/digital" className="text-lsc-orange hover:underline">Digital Resources page</Link>.</p>
@@ -376,8 +376,8 @@ export const faqCategories: FAQCategory[] = [
             <p className="font-medium">Common reasons:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><strong>Publisher didn't make it available</strong> to libraries</li>
-              <li><strong>There's a waitlist</strong> — you can place a hold</li>
-              <li><strong>We don't own it yet</strong> — you can request a purchase</li>
+              <li><strong>There's a waitlist</strong> - you can place a hold</li>
+              <li><strong>We don't own it yet</strong> - you can request a purchase</li>
             </ul>
             <p className="mt-4 text-sm">Digital books work differently than physical ones. Publishers often limit how many copies libraries can lend.</p>
           </div>
@@ -398,7 +398,7 @@ export const faqCategories: FAQCategory[] = [
             <ol className="list-decimal list-inside space-y-1 ml-2">
               <li>Find book on gutenberg.org</li>
               <li>Download EPUB (most e-readers) or Kindle format</li>
-              <li>Transfer to your device — it's yours to keep forever</li>
+              <li>Transfer to your device - it's yours to keep forever</li>
             </ol>
             <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
               <strong>Need help?</strong> We offer free one-on-one tutorials!
@@ -453,19 +453,19 @@ export const faqCategories: FAQCategory[] = [
             <p><strong>Yes!</strong> Programs for every age:</p>
             <div className="grid gap-2 text-sm mt-2">
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Baby Bounce</strong> — Ages 0-18 months
+                <strong>Baby Bounce</strong> - Ages 0-18 months
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Toddler Time</strong> — Ages 18 months - 3 years
+                <strong>Toddler Time</strong> - Ages 18 months - 3 years
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Preschool Story Time</strong> — Ages 3-5 years
+                <strong>Preschool Story Time</strong> - Ages 3-5 years
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Kids' Crafternoons</strong> — School-age
+                <strong>Kids' Crafternoons</strong> - School-age
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Summer Reading Club</strong> — All ages
+                <strong>Summer Reading Club</strong> - All ages
               </div>
             </div>
             <p className="text-sm mt-3">Check our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link> for the current schedule.</p>
@@ -487,7 +487,7 @@ export const faqCategories: FAQCategory[] = [
               <li>Job search help</li>
             </ul>
             <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-              <strong>Popular:</strong> Tech Tuesday — learn about smartphones and computers
+              <strong>Popular:</strong> Tech Tuesday - learn about smartphones and computers
             </p>
           </div>
         ),
@@ -664,14 +664,14 @@ export const faqCategories: FAQCategory[] = [
           <div className="space-y-3">
             <p className="font-medium">Drinks:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li><strong>Covered drinks</strong> (water bottles, travel mugs) — allowed everywhere</li>
-              <li><strong>Open drinks</strong> — only in the café area</li>
+              <li><strong>Covered drinks</strong> (water bottles, travel mugs) - allowed everywhere</li>
+              <li><strong>Open drinks</strong> - only in the café area</li>
             </ul>
             <p className="font-medium mt-4">Food:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li><strong>Café area</strong> — food is welcome</li>
-              <li><strong>Study rooms</strong> — snacks allowed</li>
-              <li><strong>Main library floor</strong> — no food please</li>
+              <li><strong>Café area</strong> - food is welcome</li>
+              <li><strong>Study rooms</strong> - snacks allowed</li>
+              <li><strong>Main library floor</strong> - no food please</li>
             </ul>
             <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
               <strong>Medical needs:</strong> If you need to eat for medical reasons (diabetes, etc.), please do so! Your health comes first. Let staff know if you need a quiet spot.
@@ -686,8 +686,8 @@ export const faqCategories: FAQCategory[] = [
           <div className="space-y-3">
             <p><strong>Yes!</strong> You're welcome to stay for the entire day.</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>No purchase required</strong> — this isn't a coffee shop</li>
-              <li><strong>No judgment</strong> — whether you're job hunting, studying, or just need a warm place</li>
+              <li><strong>No purchase required</strong> - this isn't a coffee shop</li>
+              <li><strong>No judgment</strong> - whether you're job hunting, studying, or just need a warm place</li>
               <li><strong>Free WiFi</strong> all day</li>
               <li><strong>Washrooms</strong> always available</li>
             </ul>
@@ -708,12 +708,12 @@ export const faqCategories: FAQCategory[] = [
             <p><strong>Yes!</strong> We know how important it is to stay connected.</p>
             <p className="font-medium mt-4">Charging options:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Charging stations</strong> — near the computer area (USB and outlets)</li>
-              <li><strong>Charging cables</strong> — borrow at the desk (iPhone, Android, USB-C)</li>
-              <li><strong>Portable chargers</strong> — available to borrow with your library card</li>
-              <li><strong>Outlets throughout</strong> — feel free to use any open outlet</li>
+              <li><strong>Charging stations</strong> - near the computer area (USB and outlets)</li>
+              <li><strong>Charging cables</strong> - borrow at the desk (iPhone, Android, USB-C)</li>
+              <li><strong>Portable chargers</strong> - available to borrow with your library card</li>
+              <li><strong>Outlets throughout</strong> - feel free to use any open outlet</li>
             </ul>
-            <p className="mt-4 text-sm">Leave your phone to charge while you browse — we have lockers available for valuables.</p>
+            <p className="mt-4 text-sm">Leave your phone to charge while you browse - we have lockers available for valuables.</p>
           </div>
         ),
       },
@@ -725,9 +725,9 @@ export const faqCategories: FAQCategory[] = [
             <p><strong>Yes!</strong></p>
             <p className="font-medium mt-3">Locations:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Main floor</strong> — near the elevator</li>
-              <li><strong>Second floor</strong> — near the study rooms</li>
-              <li><strong>Elmdale branch</strong> — near the entrance</li>
+              <li><strong>Main floor</strong> - near the elevator</li>
+              <li><strong>Second floor</strong> - near the study rooms</li>
+              <li><strong>Elmdale branch</strong> - near the entrance</li>
             </ul>
             <p className="mt-4 text-sm">All are single-stall, fully private, and wheelchair accessible.</p>
           </div>
@@ -741,13 +741,13 @@ export const faqCategories: FAQCategory[] = [
             <p><strong>You are welcome to nurse or bottle-feed anywhere in the library.</strong></p>
             <p className="font-medium mt-4">If you prefer privacy:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Family room</strong> — near the children's area</li>
+              <li><strong>Family room</strong> - near the children's area</li>
               <li>Comfortable seating</li>
               <li>Outlet for pumping</li>
               <li>Changing table</li>
               <li>Lockable door</li>
             </ul>
-            <p className="mt-4 text-sm">No need to book — just ask at the children's desk if someone is using it.</p>
+            <p className="mt-4 text-sm">No need to book - just ask at the children's desk if someone is using it.</p>
           </div>
         ),
       },
@@ -804,7 +804,7 @@ export const faqCategories: FAQCategory[] = [
               <li><strong>Audiobooks</strong></li>
               <li><strong>DAISY format materials</strong></li>
               <li><strong>Magnifying glasses</strong> (for in-library use)</li>
-              <li><strong>BARD service</strong> — free access to thousands of audiobooks</li>
+              <li><strong>BARD service</strong> - free access to thousands of audiobooks</li>
               <li><strong>Screen readers</strong> on select computers</li>
             </ul>
           </div>
@@ -872,9 +872,9 @@ export const faqCategories: FAQCategory[] = [
             </p>
             <p className="font-medium mt-4">Quiet spaces:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Quiet Reading Room</strong> — always available, no talking/phones</li>
-              <li><strong>Study rooms</strong> — can be booked for private, quiet work</li>
-              <li><strong>Second floor</strong> — generally quieter than main floor</li>
+              <li><strong>Quiet Reading Room</strong> - always available, no talking/phones</li>
+              <li><strong>Study rooms</strong> - can be booked for private, quiet work</li>
+              <li><strong>Second floor</strong> - generally quieter than main floor</li>
             </ul>
             <p className="font-medium mt-4">Sensory-friendly hours:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
@@ -901,12 +901,12 @@ export const faqCategories: FAQCategory[] = [
             <p><strong>Yes!</strong> Reading should be accessible to everyone.</p>
             <p className="font-medium mt-4">Available resources:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Dyslexia-friendly books</strong> — special fonts, spacing, and paper color</li>
-              <li><strong>Audiobooks</strong> — physical CDs and digital through Hoopla</li>
-              <li><strong>Text-to-speech software</strong> — on select computers</li>
-              <li><strong>Reading guides/rulers</strong> — to borrow or keep</li>
-              <li><strong>Large print books</strong> — easier on the eyes</li>
-              <li><strong>Bookshare access</strong> — for people with documented disabilities</li>
+              <li><strong>Dyslexia-friendly books</strong> - special fonts, spacing, and paper color</li>
+              <li><strong>Audiobooks</strong> - physical CDs and digital through Hoopla</li>
+              <li><strong>Text-to-speech software</strong> - on select computers</li>
+              <li><strong>Reading guides/rulers</strong> - to borrow or keep</li>
+              <li><strong>Large print books</strong> - easier on the eyes</li>
+              <li><strong>Bookshare access</strong> - for people with documented disabilities</li>
             </ul>
             <p className="font-medium mt-4">Technology help:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
@@ -943,7 +943,7 @@ export const faqCategories: FAQCategory[] = [
             </ul>
             <p className="font-medium mt-4">Language learning:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li><strong>Mango Languages</strong> — free app with 70+ languages</li>
+              <li><strong>Mango Languages</strong> - free app with 70+ languages</li>
               <li>ESL (English as a Second Language) materials</li>
               <li>Citizenship test prep materials</li>
             </ul>
@@ -966,10 +966,10 @@ export const faqCategories: FAQCategory[] = [
             </p>
             <p className="font-medium mt-4">Settlement resources:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Newcomer welcome kits</strong> — free at the circulation desk</li>
-              <li><strong>Settlement agency referrals</strong> — we can connect you with local services</li>
-              <li><strong>Help with forms</strong> — staff can assist with government paperwork</li>
-              <li><strong>Job search help</strong> — resume writing, interview prep</li>
+              <li><strong>Newcomer welcome kits</strong> - free at the circulation desk</li>
+              <li><strong>Settlement agency referrals</strong> - we can connect you with local services</li>
+              <li><strong>Help with forms</strong> - staff can assist with government paperwork</li>
+              <li><strong>Job search help</strong> - resume writing, interview prep</li>
             </ul>
             <p className="font-medium mt-4">Citizenship preparation:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
@@ -1010,9 +1010,9 @@ export const faqCategories: FAQCategory[] = [
             <p className="font-medium mt-4">Safe space features:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><strong>Gender-neutral washrooms</strong> available</li>
-              <li><strong>Chosen name policy</strong> — we'll use your chosen name on your card</li>
-              <li><strong>Private rooms</strong> — for confidential conversations or calls</li>
-              <li><strong>Staff training</strong> — all staff trained in inclusivity</li>
+              <li><strong>Chosen name policy</strong> - we'll use your chosen name on your card</li>
+              <li><strong>Private rooms</strong> - for confidential conversations or calls</li>
+              <li><strong>Staff training</strong> - all staff trained in inclusivity</li>
             </ul>
             <p className="font-medium mt-4">If you feel unsafe:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
@@ -1033,10 +1033,10 @@ export const faqCategories: FAQCategory[] = [
             </p>
             <p className="font-medium mt-4">What we protect:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Borrowing history</strong> — deleted after items returned (unless you opt in to keep it)</li>
-              <li><strong>Computer browsing</strong> — automatically cleared after each session</li>
-              <li><strong>Search history</strong> — not tracked or stored</li>
-              <li><strong>Personal information</strong> — never sold or shared</li>
+              <li><strong>Borrowing history</strong> - deleted after items returned (unless you opt in to keep it)</li>
+              <li><strong>Computer browsing</strong> - automatically cleared after each session</li>
+              <li><strong>Search history</strong> - not tracked or stored</li>
+              <li><strong>Personal information</strong> - never sold or shared</li>
             </ul>
             <p className="font-medium mt-4">Your rights:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
@@ -1115,16 +1115,16 @@ export const faqCategories: FAQCategory[] = [
             <p className="font-medium mt-4">Examples of badges:</p>
             <div className="grid grid-cols-2 gap-2 text-sm mt-2">
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Bookworm</strong> — Read for 100 minutes
+                <strong>Bookworm</strong> - Read for 100 minutes
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Dragon Slayer</strong> — Finish 5 books
+                <strong>Dragon Slayer</strong> - Finish 5 books
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Reading Champion</strong> — 30-day streak
+                <strong>Reading Champion</strong> - 30-day streak
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Genre Explorer</strong> — Read from 5 genres
+                <strong>Genre Explorer</strong> - Read from 5 genres
               </div>
             </div>
             <p className="text-sm mt-3">View your badges in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> dashboard.</p>
@@ -1139,9 +1139,9 @@ export const faqCategories: FAQCategory[] = [
             <p><strong>Reading streaks</strong> track consecutive days of reading.</p>
             <p className="font-medium mt-4">Streak milestones:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>3-day streak</strong> — Getting started!</li>
-              <li><strong>7-day streak</strong> — One week strong!</li>
-              <li><strong>30-day streak</strong> — Reading Champion badge</li>
+              <li><strong>3-day streak</strong> - Getting started!</li>
+              <li><strong>7-day streak</strong> - One week strong!</li>
+              <li><strong>30-day streak</strong> - Reading Champion badge</li>
             </ul>
             <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
               <strong>Keep your streak alive!</strong> Log at least a few minutes of reading each day to maintain your streak.
@@ -1157,10 +1157,10 @@ export const faqCategories: FAQCategory[] = [
             <p><strong>Summer Reading</strong> is our annual reading challenge running June through August.</p>
             <p className="font-medium mt-4">What you get:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Free registration</strong> — sign up online or in person</li>
-              <li><strong>Reading goals</strong> — track your progress</li>
-              <li><strong>Prizes</strong> — earn rewards for reaching milestones</li>
-              <li><strong>Special events</strong> — programs just for participants</li>
+              <li><strong>Free registration</strong> - sign up online or in person</li>
+              <li><strong>Reading goals</strong> - track your progress</li>
+              <li><strong>Prizes</strong> - earn rewards for reaching milestones</li>
+              <li><strong>Special events</strong> - programs just for participants</li>
             </ul>
             <p className="font-medium mt-4">Programs for:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
@@ -1209,13 +1209,13 @@ export const faqCategories: FAQCategory[] = [
             <p>We offer several free AI tools to help you:</p>
             <div className="grid gap-2 text-sm mt-2">
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Ernie</strong> — General library assistant
+                <strong>Ernie</strong> - General library assistant
               </div>
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Reader Advisory</strong> — Get personalized book recommendations
+                <strong>Reader Advisory</strong> - Get personalized book recommendations
               </div>
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>Writing Assistant</strong> — Help with writing projects
+                <strong>Writing Assistant</strong> - Help with writing projects
               </div>
             </div>
             <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
@@ -1231,10 +1231,10 @@ export const faqCategories: FAQCategory[] = [
           <div className="space-y-3">
             <p className="font-medium">Ways to get recommendations:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Reader Advisory AI</strong> — Tell it what you like and get personalized suggestions</li>
-              <li><strong>Ask a Librarian</strong> — Our staff love recommending books!</li>
-              <li><strong>Read-Alikes</strong> — Find similar books in our catalog</li>
-              <li><strong>Staff Picks</strong> — Browse curated recommendations</li>
+              <li><strong>Reader Advisory AI</strong> - Tell it what you like and get personalized suggestions</li>
+              <li><strong>Ask a Librarian</strong> - Our staff love recommending books!</li>
+              <li><strong>Read-Alikes</strong> - Find similar books in our catalog</li>
+              <li><strong>Staff Picks</strong> - Browse curated recommendations</li>
             </ul>
             <p className="mt-4 text-sm">
               Visit our <Link to="/help" className="text-lsc-orange hover:underline">Knowledge Base</Link> for Read-Alikes and more.
@@ -1292,7 +1292,7 @@ export const faqCategories: FAQCategory[] = [
             <p><strong>Reading lists</strong> help you organize books you want to read.</p>
             <p className="font-medium mt-4">What you can do:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Create multiple lists</strong> — "Summer Reads," "Book Club," etc.</li>
+              <li><strong>Create multiple lists</strong> - "Summer Reads," "Book Club," etc.</li>
               <li><strong>Add items</strong> from the catalog</li>
               <li><strong>Share lists</strong> with friends (optional)</li>
               <li><strong>Track progress</strong> on what you've read</li>
@@ -1330,9 +1330,9 @@ export const faqCategories: FAQCategory[] = [
           <div className="space-y-3">
             <p className="font-medium">Notifications you can customize:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><strong>Due date reminders</strong> — choose how many days before</li>
-              <li><strong>Hold ready</strong> — when your hold is available</li>
-              <li><strong>Hold expiring</strong> — reminder to pick up holds</li>
+              <li><strong>Due date reminders</strong> - choose how many days before</li>
+              <li><strong>Hold ready</strong> - when your hold is available</li>
+              <li><strong>Hold expiring</strong> - reminder to pick up holds</li>
               <li><strong>Overdue notices</strong></li>
               <li><strong>Fine notices</strong></li>
               <li><strong>New releases</strong> from followed authors</li>
@@ -1395,8 +1395,8 @@ export const faqCategories: FAQCategory[] = [
             </ul>
             <p className="font-medium mt-4">Also available:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
-              <li><strong>LinkedIn Learning</strong> — thousands of professional courses</li>
-              <li><strong>Mango Languages</strong> — learn 70+ languages</li>
+              <li><strong>LinkedIn Learning</strong> - thousands of professional courses</li>
+              <li><strong>Mango Languages</strong> - learn 70+ languages</li>
             </ul>
             <p className="text-sm mt-3">
               Visit our <Link to="/learn" className="text-lsc-orange hover:underline">Learn page</Link> to browse courses.
@@ -1429,16 +1429,16 @@ export const faqCategories: FAQCategory[] = [
             <p>Our <strong>AI Labs</strong> are interactive learning experiences:</p>
             <div className="grid gap-2 text-sm mt-2">
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>"AI Said What"</strong> — Learn how AI generates text
+                <strong>"AI Said What"</strong> - Learn how AI generates text
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>"Who Wrote This"</strong> — Guess if text is AI or human
+                <strong>"Who Wrote This"</strong> - Guess if text is AI or human
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>"Real or Fake"</strong> — Spot misinformation
+                <strong>"Real or Fake"</strong> - Spot misinformation
               </div>
               <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-                <strong>"Fix This Prompt"</strong> — Learn prompt engineering
+                <strong>"Fix This Prompt"</strong> - Learn prompt engineering
               </div>
             </div>
             <p className="text-sm mt-3">
@@ -1476,14 +1476,14 @@ export const faqCategories: FAQCategory[] = [
       },
       {
         question: 'How do I access indie eBooks?',
-        quickAnswer: 'Browse the Indie Catalog on our website — free with your library card!',
+        quickAnswer: 'Browse the Indie Catalog on our website - free with your library card!',
         answer: (
           <div className="space-y-3">
             <p className="font-medium">To read indie eBooks:</p>
             <ol className="list-decimal list-inside space-y-2 ml-2">
               <li>Visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog</Link></li>
               <li>Browse or search for books</li>
-              <li>Click to read — no app needed!</li>
+              <li>Click to read - no app needed!</li>
             </ol>
             <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
               <strong>Free!</strong> All indie eBooks are available at no cost with your library card.
@@ -1543,7 +1543,7 @@ export const faqCategories: FAQCategory[] = [
       },
       {
         question: 'What does "System Status" mean?',
-        quickAnswer: 'It shows real-time health of all our services — whether things are working or broken.',
+        quickAnswer: 'It shows real-time health of all our services - whether things are working or broken.',
         answer: (
           <div className="space-y-3">
             <p>Our System Status page tells you the instant health of the library system without needing technical knowledge.</p>
@@ -1552,7 +1552,7 @@ export const faqCategories: FAQCategory[] = [
               <li><strong>"Operational":</strong> Everything is working normally</li>
               <li><strong>"Degraded":</strong> Some services aren't working</li>
               <li><strong>Database status:</strong> Shows if we can reach our data storage</li>
-              <li><strong>Each API:</strong> Catalog, checkout, user accounts, etc. — shows which ones are up or down</li>
+              <li><strong>Each API:</strong> Catalog, checkout, user accounts, etc. - shows which ones are up or down</li>
             </ul>
             <p className="mt-4">This is the same thing major companies (GitHub, Stripe, AWS) use to show their customers if they're up or down.</p>
           </div>

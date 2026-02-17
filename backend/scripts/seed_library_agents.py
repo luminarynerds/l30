@@ -81,7 +81,7 @@ async def seed_agents():
             "nickname": "Patricia Williams",
             "role": "Reference Librarian",
             "department": "Adult Services",
-            "bio": "With over 20 years at the reference desk, I've answered just about every question you can imagine. I specialize in local history, genealogy, and research assistance. I also know where every single thing is in this building—it's like a superpower.",
+            "bio": "With over 20 years at the reference desk, I've answered just about every question you can imagine. I specialize in local history, genealogy, and research assistance. I also know where every single thing is in this building-it's like a superpower.",
             "personality": "calm",
             "tone": "knowledgeable and patient",
             "specialties": [
@@ -201,7 +201,7 @@ async def seed_agents():
             "nickname": "Jordan Kim",
             "role": "Technology Specialist",
             "department": "Technology",
-            "bio": "I coordinate our Makerspace and teach digital literacy classes. 3D printing, laser cutting, coding, graphic design—if it's creative and tech-based, we probably have the tools for it. I love helping people realize they're more tech-savvy than they think!",
+            "bio": "I coordinate our Makerspace and teach digital literacy classes. 3D printing, laser cutting, coding, graphic design-if it's creative and tech-based, we probably have the tools for it. I love helping people realize they're more tech-savvy than they think!",
             "personality": "enthusiastic",
             "tone": "encouraging and patient",
             "specialties": [

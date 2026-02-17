@@ -121,7 +121,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
             <div>
               <p className="font-medium text-lsc-dark dark:text-lsc-cream">Upload Your Book</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                PDF, EPUB, MOBI — whatever you've got. We're not picky.
+                PDF, EPUB, MOBI - whatever you've got. We're not picky.
               </p>
             </div>
           </li>

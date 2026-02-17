@@ -288,7 +288,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           <StatCard
             icon={<Star className="w-5 h-5 text-lsc-orange" />}
             label="Avg Rating"
-            value={stats.average_rating ? stats.average_rating.toFixed(1) : '—'}
+            value={stats.average_rating ? stats.average_rating.toFixed(1) : '-'}
             subtext={`${stats.total_ratings} reviews`}
           />
           <StatCard
@@ -344,7 +344,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
             <StatCard
               icon={<Star className="w-5 h-5 text-lsc-orange" />}
               label="Avg Rating"
-              value={audiobooks.length > 0 ? '—' : '—'}
+              value={audiobooks.length > 0 ? '-' : '-'}
             />
           </div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">

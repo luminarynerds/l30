@@ -496,8 +496,8 @@ export default function EditPurchaseOrderModal({
                     ) : (
                       <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
                         <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{item.title}</td>
-                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || '—'}</td>
-                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.isbn || '—'}</td>
+                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || '-'}</td>
+                        <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.isbn || '-'}</td>
                         <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">{item.quantity}</td>
                         <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">${item.unit_price.toFixed(2)}</td>
                         <td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">

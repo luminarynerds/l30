@@ -148,7 +148,7 @@
     "copyright": "© 2026 Little Schitt Creek Regional Library, Somewhere North",
     "stayUpdated": "Stay Updated",
     "newsletterDesc": "Get library news, event updates, and reading recommendations in your inbox.",
-    "newsletterOptional": "No pressure — unsubscribe anytime",
+    "newsletterOptional": "No pressure - unsubscribe anytime",
     "newsletterWhatHappens": "You'll receive a confirmation email, then occasional updates (about 1-2 per month)",
     "emailPlaceholder": "Enter your email",
     "subscribe": "Subscribe",
@@ -1152,7 +1152,7 @@
   "home": {
     "hero": {
       "title": "Welcome to Little Schitt Creek Regional Library",
-      "subtitle": "Books, movies, free wifi, a quiet place to work, help with something—we're here for it all. Everything's free with a library card.",
+      "subtitle": "Books, movies, free wifi, a quiet place to work, help with something-we're here for it all. Everything's free with a library card.",
       "searchPlaceholder": "Try searching for a book title, author, or topic...",
       "searchButton": "Search",
       "searchLabel": "Search catalog",

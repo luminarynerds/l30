@@ -165,9 +165,9 @@ export default function CompletePage(): React.ReactElement {
               Reading Goal
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              {status.reading_goal === 'casual' && 'Casual reader — 1-2 books per month'}
-              {status.reading_goal === 'regular' && 'Regular reader — 3-4 books per month'}
-              {status.reading_goal === 'avid' && 'Avid reader — 5+ books per month'}
+              {status.reading_goal === 'casual' && 'Casual reader - 1-2 books per month'}
+              {status.reading_goal === 'regular' && 'Regular reader - 3-4 books per month'}
+              {status.reading_goal === 'avid' && 'Avid reader - 5+ books per month'}
             </p>
             <div className="mt-3 w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full">
               <div className="h-2 bg-lsc-orange rounded-full w-0" />
@@ -190,7 +190,7 @@ export default function CompletePage(): React.ReactElement {
         </div>
 
         {/* Progress dots */}
-        <div className="flex items-center justify-center gap-2" aria-label="Step 5 of 5 — Complete">
+        <div className="flex items-center justify-center gap-2" aria-label="Step 5 of 5 - Complete">
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />

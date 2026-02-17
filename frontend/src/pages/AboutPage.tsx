@@ -188,12 +188,12 @@ const libraryStats: Stat[] = [
 ];
 
 const values = [
-  'Free access to information for everyone—no barriers, no exceptions',
+  'Free access to information for everyone-no barriers, no exceptions',
   'Programs for every age, interest, and ability level',
   'A judgment-free zone where curiosity is celebrated and all questions are welcome',
-  'Both timeless wisdom and emerging knowledge—think books AND AI literacy',
+  'Both timeless wisdom and emerging knowledge-think books AND AI literacy',
   'A cozy, welcoming atmosphere where everyone feels at home',
-  'Free WiFi, comfortable seating, and yes—you can drink your coffee here',
+  'Free WiFi, comfortable seating, and yes-you can drink your coffee here',
 ];
 
 const challenges = [
@@ -249,7 +249,7 @@ export default function AboutPage(): React.ReactElement {
                     Those early volunteers could never have imagined what their little lending library would become: a hub of learning, connection, and community spanning multiple locations and serving thousands of patrons each year.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                    We've come a long way from that first storefront—but we've never forgotten our roots. We're still a place where everyone belongs, where questions are always welcome, and where the love of reading brings us all together.
+                    We've come a long way from that first storefront-but we've never forgotten our roots. We're still a place where everyone belongs, where questions are always welcome, and where the love of reading brings us all together.
                   </p>
                 </div>
               </div>
@@ -416,7 +416,7 @@ export default function AboutPage(): React.ReactElement {
                     Since 1952, our library has been a home for over 67,000 items: from hardcovers to streaming films, from audiobooks to ukuleles (yes, really!). But what matters more than our collection is how we use it.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    Our collection philosophy is simple: <strong>something for everyone</strong>. We balance classics with contemporary voices, bestsellers with hidden gems, and popular demand with diverse perspectives. We believe libraries should challenge, comfort, educate, and entertain—sometimes all at once.
+                    Our collection philosophy is simple: <strong>something for everyone</strong>. We balance classics with contemporary voices, bestsellers with hidden gems, and popular demand with diverse perspectives. We believe libraries should challenge, comfort, educate, and entertain-sometimes all at once.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
                     If you can't find what you're looking for, just ask! We love a good book hunt, and if we don't have it, we can probably get it through interlibrary loan. (We've made some weird requests. Try us.)
@@ -460,7 +460,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <p className="text-earth-600 dark:text-earth-400 mb-8">
-            Every year brings new adventures (and new challenges). Here's what we're working on—and what we've already conquered.
+            Every year brings new adventures (and new challenges). Here's what we're working on-and what we've already conquered.
           </p>
 
           <div className="space-y-6">

@@ -461,7 +461,7 @@ async def get_cached_with_lock(
         # Check if we should proactively refresh (early refresh)
         ttl_threshold = int(ttl_seconds * early_refresh_fraction)
         if remaining_ttl is not None and remaining_ttl <= ttl_threshold and remaining_ttl > 0:
-            # Trigger background refresh — don't block the current request
+            # Trigger background refresh - don't block the current request
             _lock_metrics.early_refreshes += 1
             asyncio.ensure_future(
                 _background_refresh(key, fetch_func, ttl_seconds, lock_timeout,
@@ -469,13 +469,13 @@ async def get_cached_with_lock(
             )
         return cached_value
 
-    # --- Cache miss — try to acquire lock for rebuild ---
+    # --- Cache miss - try to acquire lock for rebuild ---
     client = await get_redis()
     lock_key = f"{key}:lock"
     token = await _acquire_lock(client, lock_key, lock_timeout)
 
     if token is not None:
-        # We won the lock — we are the single rebuilder
+        # We won the lock - we are the single rebuilder
         _lock_metrics.locks_acquired += 1
         try:
             data = await fetch_func()
@@ -517,7 +517,7 @@ async def get_cached_with_lock(
                     extra={"error_type": type(e).__name__},
                 )
     else:
-        # Another process holds the lock — wait for cache or serve stale
+        # Another process holds the lock - wait for cache or serve stale
         _lock_metrics.locks_waited += 1
         logger.debug(f"Lock not acquired for {key}, waiting for cache population")
 
@@ -528,14 +528,14 @@ async def get_cached_with_lock(
                 _lock_metrics.stale_serves += 1
                 return stale
 
-        # No stale available — poll for the fresh value
+        # No stale available - poll for the fresh value
         for _ in range(lock_max_retries):
             await asyncio.sleep(lock_retry_delay)
             cached = await get_cached(key)
             if cached is not None:
                 return cached
 
-        # Timed out waiting — generate data ourselves as fallback
+        # Timed out waiting - generate data ourselves as fallback
         _lock_metrics.locks_timed_out += 1
         logger.warning(f"Cache still empty after waiting for {key}, generating data")
         try:

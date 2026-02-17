@@ -158,7 +158,7 @@ export default function AdminAudiobooksPage() {
               <StatCard
                 icon={<Award className="w-5 h-5 text-lsc-orange" />}
                 label="Avg Rating"
-                value={stats.avg_rating?.toFixed(1) || '—'}
+                value={stats.avg_rating?.toFixed(1) || '-'}
                 subtext="Community feedback"
               />
             </div>
@@ -259,7 +259,7 @@ export default function AdminAudiobooksPage() {
                       {audiobook.total_borrows}
                     </td>
                     <td className="py-4 px-4 text-lsc-dark dark:text-lsc-cream text-sm">
-                      {audiobook.average_rating ? audiobook.average_rating.toFixed(1) : '—'} ({audiobook.rating_count})
+                      {audiobook.average_rating ? audiobook.average_rating.toFixed(1) : '-'} ({audiobook.rating_count})
                     </td>
                     <td className="py-4 px-4">
                       <a href={`/admin/audiobooks/${audiobook.id}`} className="text-lsc-orange hover:underline text-sm font-medium">

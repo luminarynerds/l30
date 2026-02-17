@@ -100,7 +100,7 @@ const SENSORY_WARNINGS: Record<string, string[]> = {
   game: ['This game has visual movement and changes', 'You may need to react quickly or work within time limits'],
   cd: ['Best enjoyed with headphones for full experience'],
   vinyl: ['You\'ll need a record player to listen'],
-  audiobook: ['Narrated experience—different narrators have different pacing and styles'],
+  audiobook: ['Narrated experience-different narrators have different pacing and styles'],
 }
 
 // Calculate reading time estimate
@@ -144,7 +144,7 @@ function getGentleResultsMessage(total: number, hasFilters: boolean): string {
   if (total === 0) {
     return hasFilters
       ? "Nothing matched those filters this time. Want to try something different?"
-      : "We didn't find anything yet. Take your time—try a different search."
+      : "We didn't find anything yet. Take your time-try a different search."
   }
   if (total === 1) {
     return "Perfect! We found exactly one for you. Take your time."
@@ -155,7 +155,7 @@ function getGentleResultsMessage(total: number, hasFilters: boolean): string {
   if (total <= 20) {
     return `Great! We found ${total} options. Browse at whatever pace feels good.`
   }
-  return `Lots of wonderful options to discover. No rush—take your time.`
+  return `Lots of wonderful options to discover.\nNo rush.`
 }
 
 // Text-to-Speech utility
@@ -891,7 +891,7 @@ export default function CatalogPage(): React.ReactElement {
           Let's Find Something Together
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-2xl mx-auto">
-          Browse books, audiobooks, movies, and more at your own pace. Take your time—we're here for you.
+          Browse books, audiobooks, movies, and more at your own pace. Take your time-we're here for you.
         </p>
 
         {/* Keyboard shortcuts hint - subtle and optional */}
@@ -1451,7 +1451,7 @@ export default function CatalogPage(): React.ReactElement {
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-2 text-lg">Ready when you are</p>
-          <p className="text-sm">Start by searching for a title or author, or use the filters to explore by type. No pressure—take your time.</p>
+          <p className="text-sm">Start by searching for a title or author, or use the filters to explore by type.</p>
         </div>
       )}
     </div>

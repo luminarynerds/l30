@@ -505,7 +505,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
                                 </div>
                               </div>
                             </td>
-                            <td className="px-4 py-3 font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{release.book.isbn_13 || "—"}</td>
+                            <td className="px-4 py-3 font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{release.book.isbn_13 || "-"}</td>
                             <td className="px-4 py-3">
                               <span className={"px-2 py-0.5 text-xs font-medium rounded capitalize " + (release.book.age_rating === "child" ? "bg-green-100 text-green-700" : release.book.age_rating === "teen" ? "bg-blue-100 text-blue-700" : "bg-earth-100 text-earth-700")}>
                                 {release.book.age_rating}
@@ -522,11 +522,11 @@ export default function StaffAcquisitionPage(): React.ReactElement {
                                   <TrendingUp aria-hidden="true" className="w-3 h-3" />{release.demand_score}
                                 </span>
                               ) : (
-                                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">—</span>
+                                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
                               )}
                             </td>
                             <td className="px-4 py-3 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                              {release.book.list_price ? formatMoney(release.book.list_price) : "—"}
+                              {release.book.list_price ? formatMoney(release.book.list_price) : "-"}
                             </td>
                           </tr>
                         ))}
