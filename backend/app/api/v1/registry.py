@@ -321,6 +321,13 @@ def register_ai_routers(app: FastAPI) -> None:
     app.include_router(library_agents.router, prefix="/api/v1")
 
 
+def register_book_challenge_routers(app: FastAPI) -> None:
+    """Register book challenge and intellectual freedom routers."""
+    book_challenges = _lazy_import('app.api.v1.book_challenges')
+    app.include_router(book_challenges.router, prefix="/api/v1")
+    app.include_router(book_challenges.resources_router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -375,3 +382,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_legal_routers(app)
     # AI and agent routers
     register_ai_routers(app)
+    # Book challenges and intellectual freedom
+    register_book_challenge_routers(app)
