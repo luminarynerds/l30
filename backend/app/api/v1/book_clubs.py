@@ -473,16 +473,6 @@ async def get_kit_hold_queue(
     )
 
 
-@router.delete("/holds/{hold_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def cancel_group_hold(
-    hold_id: int,
-    db: AsyncSession = Depends(get_db),
-):
-    """Cancel a group hold."""
-    await book_club_service.cancel_group_hold(hold_id, db)
-    await db.commit()
-
-
 # ======================== POPULAR PICKS ENDPOINTS ========================
 
 
