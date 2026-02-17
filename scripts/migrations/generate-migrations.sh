@@ -163,8 +163,14 @@ review_migration() {
     read -p "Does this migration look correct? (yes/no): " -r
     if [[ ! $REPLY =~ ^[Yy][Ee][Ss]$ ]]; then
         log_warning "Migration rejected by user"
+
+        # Create backup before deletion for recovery
+        local backup_file="${migration_file}.rejected.backup"
+        cp "$migration_file" "$backup_file"
+        log_info "Migration file backed up to: $backup_file"
+
         rm -f "$migration_file"
-        log_info "Migration file deleted"
+        log_info "Migration file deleted (backup saved for recovery)"
         return 1
     fi
 
