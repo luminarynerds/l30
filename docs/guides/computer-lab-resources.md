@@ -39,7 +39,7 @@ Every computer has:
 | **Accessibility** | Screen magnifier, high-contrast modes, on-screen keyboard |
 | **AI Writing Help** | Our local AI assistant (see below) |
 
-**About Our Office Software:** We've switched to LibreOffice, a free and open source office suite, due to rising licensing costs and concerns about proprietary AI practices. LibreOffice is fully compatible with Microsoft Office—you can open, edit, and save .docx, .xlsx, and .pptx files without any issues. All the features you need for writing, spreadsheets, and presentations are there.
+**About Our Office Software:** We've switched to LibreOffice, a free and open source office suite, due to rising licensing costs and concerns about proprietary AI practices. LibreOffice is fully compatible with Microsoft Office-you can open, edit, and save .docx, .xlsx, and .pptx files without any issues. All the features you need for writing, spreadsheets, and presentations are there.
 
 ### What You Can Do
 
@@ -89,7 +89,7 @@ Need help with accessibility features? Just ask. No judgment, no explanations re
 
 ## AI Writing Assistant
 
-We have a local AI writing assistant on all public computers. It runs on our own servers—your words never leave the building.
+We have a local AI writing assistant on all public computers. It runs on our own servers-your words never leave the building.
 
 ### What It's Good For
 
@@ -188,7 +188,7 @@ We lend **WiFi hotspots** you can take home:
 - Check out for 3 weeks with your library card
 - Unlimited data
 - Works anywhere with cell signal
-- No setup—just turn it on
+- No setup-just turn it on
 
 **To borrow one:** Ask at the front desk. There's often a waitlist.
 
@@ -311,7 +311,7 @@ All classes are **free** and held in the Computer Lab unless noted.
 ### Drop-In Tech Help
 - **When:** Monday, Wednesday, Friday, 2pm-4pm
 - **Where:** Reference Desk
-- **What:** Any tech question—phone, computer, tablet, apps, whatever
+- **What:** Any tech question-phone, computer, tablet, apps, whatever
 - **How long:** Usually 10-15 minutes per question
 
 ### Tech Appointments
@@ -379,7 +379,7 @@ Yes, as long as no one is waiting. We'll let you know if we need the station.
 ### "My file is too big to email. What do I do?"
 - Use a USB drive
 - Upload to Google Drive/Dropbox (free accounts hold plenty)
-- Ask at the desk—we can sometimes help with large files
+- Ask at the desk-we can sometimes help with large files
 
 ### "I don't know how to do [basic computer task]. Will you judge me?"
 No. Absolutely not. Everyone starts somewhere. Our job is to help you get where you're going, not to evaluate how you got here.
@@ -388,7 +388,7 @@ No. Absolutely not. Everyone starts somewhere. Our job is to help you get where 
 Sometimes. We can walk you through the official recovery process. We can't call tech support for you or reset passwords on our end. Bring any info you have about the account.
 
 ### "Is it safe to do banking on the library computers?"
-We take security seriously—computers reset daily, we use encrypted connections, and we filter malicious sites. That said:
+We take security seriously-computers reset daily, we use encrypted connections, and we filter malicious sites. That said:
 - Always log out when you're done
 - Don't check "remember me" boxes
 - Don't save passwords on public computers

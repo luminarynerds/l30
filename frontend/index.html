@@ -23,7 +23,7 @@
               document.documentElement.classList.add('dark');
             }
           } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            // No stored prefs yet — default is 'system', so respect OS preference
+            // No stored prefs yet - default is 'system', so respect OS preference
             document.documentElement.classList.add('dark');
           }
         } catch (e) {}

@@ -199,7 +199,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
           />
           <div>
             <p className="text-sm font-medium text-earth-700">Gradual inbox return</p>
-            <p className="text-xs text-earth-600">Return refreshed, not buried—messages trickle in over 3 days</p>
+            <p className="text-xs text-earth-600">Return refreshed, not buried-messages trickle in over 3 days</p>
           </div>
         </label>
       </div>

@@ -10,22 +10,22 @@ Helps libraries manage books, patrons, and operations in one system.
 ## Features
 
 ### For Patrons
-- **Patron Management** — Create accounts, save favorites, track reading history
-- **Catalog Search** — Find books with filtering by type, author, subject
-- **Borrowing** — Check out books, place holds, renew items, return books
-- **Learning** — Take courses, complete reading programs, earn certificates
+- **Patron Management** - Create accounts, save favorites, track reading history
+- **Catalog Search** - Find books with filtering by type, author, subject
+- **Borrowing** - Check out books, place holds, renew items, return books
+- **Learning** - Take courses, complete reading programs, earn certificates
 
 ### For Staff
-- **Staff Dashboard** — View system health and key metrics
-- **Inventory Management** — Track books and materials
-- **Patron Management** — Manage patron accounts and settings
-- **Analytics** — View circulation stats and financial reports
+- **Staff Dashboard** - View system health and key metrics
+- **Inventory Management** - Track books and materials
+- **Patron Management** - Manage patron accounts and settings
+- **Analytics** - View circulation stats and financial reports
 
 ### For Leadership
-- **Board Governance** — Schedule meetings, record minutes, track votes
-- **Fine Management** — Set fees, track payments, manage overdue items
-- **Reporting** — Generate financial and operational reports
-- **Compliance** — Meet WCAG 2.1 AA accessibility standards
+- **Board Governance** - Schedule meetings, record minutes, track votes
+- **Fine Management** - Set fees, track payments, manage overdue items
+- **Reporting** - Generate financial and operational reports
+- **Compliance** - Meet WCAG 2.1 AA accessibility standards
 
 ---
 
@@ -36,26 +36,26 @@ All documentation is in the `/docs/` directory.
 ### Start Here (Pick Your Role)
 
 **I'm new to the project:**
-1. [Getting Started Guide](/docs/guides/getting-started.md) — Set up your computer
-2. [Quick Reference](/docs/guides/quick-reference.md) — Common commands
-3. [Architecture Overview](/docs/architecture/overview.md) — How the system works
+1. [Getting Started Guide](/docs/guides/getting-started.md) - Set up your computer
+2. [Quick Reference](/docs/guides/quick-reference.md) - Common commands
+3. [Architecture Overview](/docs/architecture/overview.md) - How the system works
 
 **I'm a developer:**
-- [Development Setup](/docs/development/setup.md) — Environment setup
-- [Backend Architecture](/docs/architecture/backend.md) — API structure
-- [Frontend Architecture](/docs/architecture/frontend.md) — React patterns
-- [Testing Guide](/docs/development/testing.md) — Writing tests
-- [Learning Journeys Walkthrough](/docs/guides/LEARNING_JOURNEYS_WALKTHROUGH.md) — Understand the system through patron personas
+- [Development Setup](/docs/development/setup.md) - Environment setup
+- [Backend Architecture](/docs/architecture/backend.md) - API structure
+- [Frontend Architecture](/docs/architecture/frontend.md) - React patterns
+- [Testing Guide](/docs/development/testing.md) - Writing tests
+- [Learning Journeys Walkthrough](/docs/guides/LEARNING_JOURNEYS_WALKTHROUGH.md) - Understand the system through patron personas
 
 **I'm running this in production:**
-- [Deployment Guide](/docs/operations/DEPLOYMENT.md) — Deploy to production
-- [Runbooks](/docs/operations/RUNBOOKS.md) — Fix problems fast
-- [Monitoring](/docs/operations/monitoring/) — Watch system health
-- [Backup & Recovery](/docs/operations/backup/) — Protect your data
+- [Deployment Guide](/docs/operations/DEPLOYMENT.md) - Deploy to production
+- [Runbooks](/docs/operations/RUNBOOKS.md) - Fix problems fast
+- [Monitoring](/docs/operations/monitoring/) - Watch system health
+- [Backup & Recovery](/docs/operations/backup/) - Protect your data
 
 **I handle security:**
-- [Security Overview](/docs/security/overview.md) — Security architecture
-- [Incident Response](/docs/security/incident-response.md) — Handle security issues
+- [Security Overview](/docs/security/overview.md) - Security architecture
+- [Incident Response](/docs/security/incident-response.md) - Handle security issues
 
 ### See Everything
 
@@ -156,22 +156,22 @@ npm run dev
 ## Tech Stack
 
 ### Backend
-- FastAPI — Web server
-- PostgreSQL — Database
-- SQLAlchemy — Database connector
-- Redis — Caching
-- Pydantic — Data validation
+- FastAPI - Web server
+- PostgreSQL - Database
+- SQLAlchemy - Database connector
+- Redis - Caching
+- Pydantic - Data validation
 
 ### Frontend
-- React — User interface
-- Vite — Build tool
-- Tailwind CSS — Styling
-- React Router — Page navigation
+- React - User interface
+- Vite - Build tool
+- Tailwind CSS - Styling
+- React Router - Page navigation
 
 ### Infrastructure
-- Docker — Containerization
-- Nginx — Reverse proxy
-- GitHub Actions — Automated testing
+- Docker - Containerization
+- Nginx - Reverse proxy
+- GitHub Actions - Automated testing
 
 ---
 

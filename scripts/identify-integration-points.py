@@ -331,7 +331,7 @@ def find_error_fallback_mocks():
             results.append((ts_file.name, funcs))
             print(f"  {RED}●{RESET} {BOLD}{ts_file.name}{RESET}")
             for fname, line in funcs:
-                print(f"    L{line:>4}  {fname}() — catches errors and returns mock data")
+                print(f"    L{line:>4}  {fname}() - catches errors and returns mock data")
             print()
 
     if not results:
@@ -387,7 +387,7 @@ def find_stub_functions():
             results.append((ts_file.name, stubs))
             print(f"  {YELLOW}●{RESET} {BOLD}{ts_file.name}{RESET}")
             for fname, line in stubs[:8]:
-                print(f"    L{line:>4}  {fname}() — no API call found in body")
+                print(f"    L{line:>4}  {fname}() - no API call found in body")
             if len(stubs) > 8:
                 print(f"    ... and {len(stubs) - 8} more")
             print()
@@ -429,7 +429,7 @@ def find_hardcoded_data_files():
 # ─── 10. SUMMARY ──────────────────────────────────────────────────
 def print_summary(mock_results, unmatched_fe, unmatched_be, disconnected_pages,
                   fallback_mocks, stubs, data_files):
-    section("SUMMARY — INTEGRATION POINTS REQUIRING ATTENTION")
+    section("SUMMARY - INTEGRATION POINTS REQUIRING ATTENTION")
 
     items = [
         ("Services with mock/placeholder data", len(mock_results), RED),
@@ -452,23 +452,23 @@ def print_summary(mock_results, unmatched_fe, unmatched_be, disconnected_pages,
     # Priority recommendations
     subsection("PRIORITY ACTIONS")
     print(f"""
-  {RED}HIGH{RESET} — Services returning mock data on error (Section 7)
+  {RED}HIGH{RESET} - Services returning mock data on error (Section 7)
        These silently hide real API failures. Wire them to real endpoints
        or propagate errors properly.
 
-  {RED}HIGH{RESET} — Pages with data patterns but no API imports (Section 6)
+  {RED}HIGH{RESET} - Pages with data patterns but no API imports (Section 6)
        These pages display data-like content but aren't connected to
        the backend. They need API integration.
 
-  {YELLOW}MEDIUM{RESET} — Stub API functions (Section 8)
+  {YELLOW}MEDIUM{RESET} - Stub API functions (Section 8)
        Exported functions that don't actually call the backend. Either
        implement the real API call or remove them.
 
-  {YELLOW}MEDIUM{RESET} — Backend routes without frontend services (Section 5)
+  {YELLOW}MEDIUM{RESET} - Backend routes without frontend services (Section 5)
        The backend exposes these endpoints but no frontend code calls them.
        Create frontend service functions if these features are needed.
 
-  {YELLOW}LOW{RESET} — Hardcoded data files (Section 9)
+  {YELLOW}LOW{RESET} - Hardcoded data files (Section 9)
        Static data that could be managed dynamically via the backend.
        Consider migrating to API endpoints for easier maintenance.
 """)

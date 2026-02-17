@@ -1,7 +1,7 @@
 """
 Repository interfaces for aggregate persistence.
 
-Repositories abstract the data storage mechanism — the domain layer
+Repositories abstract the data storage mechanism - the domain layer
 never knows about databases, ORMs, or SQL.
 """
 

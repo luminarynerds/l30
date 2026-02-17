@@ -162,7 +162,7 @@ async def test_message_queuing_under_load():
 
     assert manager.active_connections == 0
 
-    # Send notifications to disconnected users — should be queued
+    # Send notifications to disconnected users - should be queued
     queue_start = time.perf_counter()
     for i in range(num_users):
         await manager.notify_user(
@@ -259,7 +259,7 @@ async def test_channel_isolation():
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("WebSocket Load Test — 1,000 Concurrent Connections")
+    print("WebSocket Load Test - 1,000 Concurrent Connections")
     print("=" * 60)
 
     async def run_all():

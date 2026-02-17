@@ -1,6 +1,6 @@
 # 40 Opus 4.6 Prompts to 100x the LSC Library System
 
-Targeted prompts based on deep analysis of the LSC codebase — its architecture,
+Targeted prompts based on deep analysis of the LSC codebase - its architecture,
 pain points, duplication patterns, and untapped potential.
 
 ---
@@ -12,7 +12,7 @@ Scan every file in app/api/v1/ for the pattern where we query the database for
 a single record by ID and raise HTTPException(404) if not found. There are 529+
 instances across 71 route files. Create a single generic helper function
 `get_or_404(db: AsyncSession, model: Type[T], id: UUID, detail: str) -> T` in
-app/core/shortcuts.py. Then refactor ALL 71 route files to use it — do not skip
+app/core/shortcuts.py. Then refactor ALL 71 route files to use it - do not skip
 any. Run the test suite after each batch of 10 files to catch regressions. Show
 me a final count of lines removed.
 ```
@@ -58,7 +58,7 @@ For each mega-component:
    forms, filters, bulk actions)
 2. Extract each section into a focused sub-component in a co-located folder
    (e.g., staff-patrons/PatronTable.tsx, staff-patrons/PatronFilters.tsx)
-3. Use composition — the parent page becomes a thin orchestrator under 200 lines
+3. Use composition - the parent page becomes a thin orchestrator under 200 lines
 4. Move data-fetching logic into custom hooks using TanStack React Query
 5. Ensure all existing Vitest and Playwright tests still pass
 6. Add at least one unit test per extracted component
@@ -90,7 +90,7 @@ find all notification-related services and identify their overlap. Then:
 6. Ensure all notification-related tests pass and add integration tests for the
    new dispatch pipeline
 
-Preserve every existing notification behavior — this is a refactor, not a
+Preserve every existing notification behavior - this is a refactor, not a
 feature change.
 ```
 
@@ -155,7 +155,7 @@ gets caching, multiple export formats, and progress tracking for free.
 
 ---
 
-## Prompt 7: Optimize Frontend API Layer — Collapse 113 Files into Domain Modules
+## Prompt 7: Optimize Frontend API Layer - Collapse 113 Files into Domain Modules
 
 ```
 The frontend has 113 separate API client files. Reorganize into a clean,
@@ -205,7 +205,7 @@ Elasticsearch. PostgreSQL 16 has powerful built-in search. Implement:
 4. Add a search suggestion endpoint using trigram similarity
 5. Benchmark against current search: measure p50/p95 latency on 100k records
 6. Update the frontend SearchBar component to use suggestions and show facets
-7. Make Elasticsearch fully optional (env flag) — Postgres search is the default
+7. Make Elasticsearch fully optional (env flag) - Postgres search is the default
 
 This removes an infrastructure dependency while improving search quality.
 ```
@@ -240,7 +240,7 @@ patron-facing updates. Implement a real-time notification and dashboard system:
 5. Add WebSocket connection health to the staff system status dashboard
 6. Load test with 1,000 concurrent WebSocket connections
 
-Build on the existing event sourcing infrastructure — don't create a parallel
+Build on the existing event sourcing infrastructure - don't create a parallel
 system.
 ```
 
@@ -264,7 +264,7 @@ performance regressions. Build a performance testing pipeline:
      500k catalog items, 1M circulation records)
 2. Create a seed script (tests/performance/seed_data.py) that generates
    realistic test data using Faker
-3. Add database query count assertions — fail if an endpoint executes more
+3. Add database query count assertions - fail if an endpoint executes more
    than N queries (catch N+1 regressions)
 4. Create a GitHub Actions workflow that:
    - Runs performance tests on every PR that touches app/api/ or app/services/
@@ -304,7 +304,7 @@ endpoints. Most of the 126 API route files have no rate limiting at all.
 2. Create a decorator factory in app/core/rate_limit.py:
    `@rate_limit(category="critical")` that maps to the correct limit
 3. Apply the decorator to ALL endpoints in ALL 126 route files based on their
-   category — do not skip any file
+   category - do not skip any file
 4. Ensure rate limit responses include a `Retry-After` header and use the
    existing RateLimitError from app/core/exceptions.py (not a generic 429)
 5. Add Redis-backed distributed rate limiting so limits apply across multiple
@@ -314,7 +314,7 @@ endpoints. Most of the 126 API route files have no rate limiting at all.
 7. Write tests that verify rate limiting triggers correctly for each category
 8. Run the full test suite to ensure no endpoints broke
 
-This closes a significant security gap — without rate limiting, auth endpoints
+This closes a significant security gap - without rate limiting, auth endpoints
 are vulnerable to brute force and search endpoints to scraping.
 ```
 
@@ -328,7 +328,7 @@ Consistent rate limiting is table-stakes security for a public-facing system.
 ```
 The codebase has 70+ error codes in app/core/exceptions.py with a well-designed
 ErrorCode enum and hierarchical exception classes. But endpoints inconsistently
-use them — some raise custom APIError exceptions, others raise raw
+use them - some raise custom APIError exceptions, others raise raw
 HTTPException(status_code=404, detail="Not found"), and a few raise bare
 Exception.
 
@@ -340,7 +340,7 @@ Exception.
    - HTTPException(403) → ForbiddenError(code=ErrorCode.FORBIDDEN)
    - HTTPException(409) → ConflictError(code=ErrorCode.CONFLICT)
    - HTTPException(422) → ValidationError with field-level details
-3. Eliminate ALL bare Exception raises — replace with specific domain errors
+3. Eliminate ALL bare Exception raises - replace with specific domain errors
 4. Ensure every error response includes:
    - A machine-readable error code from the ErrorCode enum
    - A human-readable message
@@ -348,7 +348,7 @@ Exception.
    - Optional field-level details for validation errors
 5. Verify exception_handlers.py registers handlers for ALL custom exceptions
 6. Update frontend error handling to parse the standardized format
-7. Run tests — every error path should return the new format
+7. Run tests - every error path should return the new format
 
 Target: zero HTTPException or bare Exception raises in app/api/v1/.
 ```
@@ -384,7 +384,7 @@ APIs (SendGrid, Stripe), this is a gap in observability.
 7. Add a docker-compose.observability.yml with Jaeger for local trace viewing
 8. Document how to enable/disable tracing via environment variables
 
-Do NOT require tracing in production — make it opt-in with zero overhead when
+Do NOT require tracing in production - make it opt-in with zero overhead when
 disabled.
 ```
 
@@ -419,7 +419,7 @@ English strings.
 6. For each of the other 6 languages (es, fr, de, zh, ar, ru), add placeholder
    translations marked with [NEEDS_TRANSLATION] prefix so missing translations
    are visible to translators
-7. Fix RTL layout issues — add Tailwind `rtl:` variants to all directional
+7. Fix RTL layout issues - add Tailwind `rtl:` variants to all directional
    styles (margins, padding, text-align, flex-direction)
 8. Add locale-aware date/number formatting using Intl.DateTimeFormat and
    Intl.NumberFormat throughout
@@ -437,7 +437,7 @@ RTL support for Arabic.
 ## Prompt 15: Standardize Pagination, Sorting, and Filtering Across All Endpoints
 
 ```
-API endpoints use inconsistent patterns — some use skip/limit, others use
+API endpoints use inconsistent patterns - some use skip/limit, others use
 page/per_page. Sorting parameters aren't validated. Filter syntax varies by
 endpoint.
 
@@ -457,7 +457,7 @@ endpoint.
 4. Create a generic `paginate(query, params) -> PaginatedResponse` helper that
    applies pagination, sorting, and builds the response envelope
 5. Refactor ALL list/search endpoints to use these standard dependencies
-6. Validate sort_by against an explicit allowlist per endpoint — reject unknown
+6. Validate sort_by against an explicit allowlist per endpoint - reject unknown
    column names (prevent SQL injection through sort parameters)
 7. Update the frontend to use the consistent response format
 8. Run all tests
@@ -472,7 +472,7 @@ on the frontend.
 
 ---
 
-## Prompt 16: Fix Frontend State Management — Eliminate Prop Drilling and Add Error Boundaries
+## Prompt 16: Fix Frontend State Management - Eliminate Prop Drilling and Add Error Boundaries
 
 ```
 The frontend uses 4+ context providers (Auth, Preferences, OrganizationFeatures,
@@ -512,7 +512,7 @@ the code predictable.
 
 ---
 
-## Prompt 17: Harden CI/CD Pipeline — Add Caching, Coverage Gates, and Migration Testing
+## Prompt 17: Harden CI/CD Pipeline - Add Caching, Coverage Gates, and Migration Testing
 
 ```
 The 12 GitHub Actions workflows have gaps: no pip caching, non-blocking lint,
@@ -542,7 +542,7 @@ no coverage thresholds, and no migration safety testing.
    - Backend: pytest-xdist with 4 workers
    - Frontend: Vitest already supports parallel by default
 7. Add a build time budget: fail if any workflow takes longer than 15 minutes
-8. Remove all `|| true` and `continue-on-error` from security scan workflows —
+8. Remove all `|| true` and `continue-on-error` from security scan workflows -
    security failures should block merges
 
 Target: CI catches real bugs, runs fast, and never silently passes failures.
@@ -596,7 +596,7 @@ of production load spikes.
 
 ---
 
-## Prompt 19: Accessibility Audit and Fix — Full WCAG 2.1 AA Compliance
+## Prompt 19: Accessibility Audit and Fix - Full WCAG 2.1 AA Compliance
 
 ```
 The project targets WCAG 2.1 AA but coverage is inconsistent: some components
@@ -636,7 +636,7 @@ Target: zero critical/serious axe-core violations across all 60+ pages.
 
 **Why it matters:** Public libraries are legally required to be accessible (ADA
 Section 508). Beyond compliance, 15-20% of patrons have some form of disability.
-Accessibility isn't optional — it's the mission.
+Accessibility isn't optional - it's the mission.
 
 ---
 
@@ -647,15 +647,15 @@ The project has 700k+ lines of code but developer onboarding and day-to-day
 productivity tooling has gaps. Fix the developer experience:
 
 1. Create a Makefile with common commands:
-   - `make dev` — start full Docker Compose dev stack
-   - `make test` — run backend + frontend tests in parallel
-   - `make test-backend` / `make test-frontend` — run individually
-   - `make lint` — run all linters (ruff, eslint, typecheck)
-   - `make db-migrate` — run Alembic migrations
-   - `make db-seed` — seed development database
-   - `make db-reset` — drop, recreate, migrate, seed
-   - `make openapi` — regenerate frontend types from backend OpenAPI spec
-   - `make coverage` — run tests with coverage report
+   - `make dev` - start full Docker Compose dev stack
+   - `make test` - run backend + frontend tests in parallel
+   - `make test-backend` / `make test-frontend` - run individually
+   - `make lint` - run all linters (ruff, eslint, typecheck)
+   - `make db-migrate` - run Alembic migrations
+   - `make db-seed` - seed development database
+   - `make db-reset` - drop, recreate, migrate, seed
+   - `make openapi` - regenerate frontend types from backend OpenAPI spec
+   - `make coverage` - run tests with coverage report
 2. Add pytest fixtures that eliminate per-test database seeding:
    - Use pytest-asyncio with a transaction-per-test pattern (rollback after
      each test instead of re-seeding)
@@ -695,10 +695,10 @@ developer. A 5-minute onboarding means contributors ship on day one.
 
 ### Running these prompts
 
-Each prompt is designed to be self-contained — paste it directly into Claude Code
+Each prompt is designed to be self-contained - paste it directly into Claude Code
 (Opus 4.6) in this repository. They are ordered roughly by impact-to-effort ratio:
 
-**Phase 1 — Foundation (Prompts 1, 2, 12, 15)**
+**Phase 1 - Foundation (Prompts 1, 2, 12, 15)**
 Clean up duplication, standardize errors and pagination. Every subsequent prompt
 benefits from this foundation.
 
@@ -709,7 +709,7 @@ benefits from this foundation.
 | 3 | #12 Error Standardization | Low | High |
 | 4 | #15 Pagination/Sorting | Medium | High |
 
-**Phase 2 — Architecture (Prompts 7, 3, 4, 6, 16)**
+**Phase 2 - Architecture (Prompts 7, 3, 4, 6, 16)**
 Restructure frontend API layer, split mega-components, consolidate services.
 
 | Priority | Prompt | Effort | Impact |
@@ -720,7 +720,7 @@ Restructure frontend API layer, split mega-components, consolidate services.
 | 8 | #6 Reports | Medium | Medium |
 | 9 | #16 State Management | Medium | High |
 
-**Phase 3 — Security and Quality (Prompts 11, 17, 19)**
+**Phase 3 - Security and Quality (Prompts 11, 17, 19)**
 Lock down rate limiting, harden CI, achieve accessibility compliance.
 
 | Priority | Prompt | Effort | Impact |
@@ -729,7 +729,7 @@ Lock down rate limiting, harden CI, achieve accessibility compliance.
 | 11 | #17 CI/CD Hardening | Medium | High |
 | 12 | #19 Accessibility | High | High |
 
-**Phase 4 — Features and Observability (Prompts 8, 9, 13, 14, 18)**
+**Phase 4 - Features and Observability (Prompts 8, 9, 13, 14, 18)**
 Add search, real-time updates, tracing, i18n, caching improvements.
 
 | Priority | Prompt | Effort | Impact |
@@ -740,7 +740,7 @@ Add search, real-time updates, tracing, i18n, caching improvements.
 | 16 | #9 WebSocket Dashboard | High | High |
 | 17 | #14 Full i18n | High | High |
 
-**Phase 5 — Measurement (Prompts 10, 20)**
+**Phase 5 - Measurement (Prompts 10, 20)**
 Establish performance baselines and developer tooling after all improvements.
 
 | Priority | Prompt | Effort | Impact |
@@ -750,15 +750,15 @@ Establish performance baselines and developer tooling after all improvements.
 
 ---
 
-# Prompts 21–30: UI/UX — Design System, Components, and User Experience
+# Prompts 21–30: UI/UX - Design System, Components, and User Experience
 
 ---
 
-## Prompt 21: Build a Real Component Library — Replace Hollow Passthrough Components
+## Prompt 21: Build a Real Component Library - Replace Hollow Passthrough Components
 
 ```
 The UI component library in src/components/ui/ has Card, Table, and other
-components that are empty passthroughs — they accept className but apply no
+components that are empty passthroughs - they accept className but apply no
 default styling. Every page invents its own card/table styles, creating visual
 chaos across 60+ pages.
 
@@ -796,7 +796,7 @@ chaos across 60+ pages.
    - Disabled state with reduced opacity
 
 3. Use clsx or cn() utility to merge default styles with consumer className
-   overrides — defaults always apply unless explicitly overridden
+   overrides - defaults always apply unless explicitly overridden
 4. Grep every .tsx file in src/pages/ and src/components/ for inline card
    styling patterns (bg-white.*rounded.*shadow) and replace them with the
    Card component import
@@ -817,7 +817,7 @@ everywhere, changed in one place.
 ## Prompt 22: Create a Reusable DataTable Component with Sort, Filter, and Pagination
 
 ```
-Tables are implemented differently on every page — some use raw <table> with
+Tables are implemented differently on every page - some use raw <table> with
 custom borders, others use the passthrough Table component, and none share
 sorting/filtering/pagination logic. There are 3+ separate table implementations.
 
@@ -869,7 +869,7 @@ page files.
 ```
 
 **Why it matters:** Every table in the app needs sorting, pagination, and loading
-states. Building these features once means every table gets them for free — and
+states. Building these features once means every table gets them for free - and
 they all work the same way for users.
 
 ---
@@ -925,7 +925,7 @@ consistent validation timing, error display, or submit handling.
    - Auto-focus first error field on failed submission
    - Preserve form state on navigation with useFormPersist
 
-6. Run all tests — form submission flows must still work
+6. Run all tests - form submission flows must still work
 
 Target: every form with 3+ fields uses react-hook-form + Zod. Zero manual
 useState-based form management for complex forms.
@@ -952,7 +952,7 @@ and animation vary per modal.
 
 2. Create a unified modal system in src/components/Modal/:
 
-   Modal.tsx (base — rebuild from ConfirmDialog's best patterns):
+   Modal.tsx (base - rebuild from ConfirmDialog's best patterns):
    - Focus trap (reuse existing FocusTrap library)
    - Scroll lock on body
    - Close on Escape, close on overlay click (configurable)
@@ -995,7 +995,7 @@ Target: every modal uses the same base component. Zero custom overlay divs
 in page files.
 ```
 
-**Why it matters:** Users expect modals to behave consistently — same close
+**Why it matters:** Users expect modals to behave consistently - same close
 behavior, same animation, same button placement. 20 different patterns means
 20 different user experiences in the same app.
 
@@ -1062,7 +1062,7 @@ A shared widget system creates visual coherence and cuts code.
 
 ---
 
-## Prompt 26: Fix Visual Inconsistencies — Enforce Design Tokens Across All 60+ Pages
+## Prompt 26: Fix Visual Inconsistencies - Enforce Design Tokens Across All 60+ Pages
 
 ```
 Pages use inconsistent spacing, border radius, shadows, and colors despite
@@ -1073,10 +1073,10 @@ shadow-sm to shadow-xl without a pattern.
 1. Define explicit design tokens as Tailwind @apply rules in index.css:
 
    Spacing scale (already in Tailwind, but document the choices):
-   - Tight: gap-2 (8px) — between inline elements
-   - Default: gap-4 (16px) — between cards, sections
-   - Loose: gap-6 (24px) — between major sections
-   - Page: gap-8 (32px) — between page-level blocks
+   - Tight: gap-2 (8px) - between inline elements
+   - Default: gap-4 (16px) - between cards, sections
+   - Loose: gap-6 (24px) - between major sections
+   - Page: gap-8 (32px) - between page-level blocks
 
    Border radius:
    - Small: rounded-lg (buttons, inputs, badges)
@@ -1089,7 +1089,7 @@ shadow-sm to shadow-xl without a pattern.
    - Elevated: shadow-lg (modals, dropdowns)
    - Prominent: shadow-xl (only for modals/popovers)
 
-   Colors — REMOVE all gray-* usage, replace with earth-* palette:
+   Colors - REMOVE all gray-* usage, replace with earth-* palette:
    - gray-100 → earth-100
    - gray-200 → earth-200
    - gray-700 → earth-700
@@ -1120,11 +1120,11 @@ scale. The app feels like ONE cohesive product.
 
 **Why it matters:** Design consistency is what separates "professional app" from
 "collection of pages." Users unconsciously notice when cards have different
-shadows on different pages — it erodes trust.
+shadows on different pages - it erodes trust.
 
 ---
 
-## Prompt 27: Build a Page Shell System — Eliminate Layout Duplication
+## Prompt 27: Build a Page Shell System - Eliminate Layout Duplication
 
 ```
 Pages duplicate layout boilerplate: page title, breadcrumbs, action buttons,
@@ -1166,7 +1166,7 @@ sidebar navigation instead of using the shared Layout.
 3. Create src/components/layout/StaffShell.tsx:
    - Extends PageShell with the staff sidebar navigation
    - Sidebar: collapsible, uses the navigation items from Layout.tsx
-     (don't duplicate — import from a shared navItems config)
+     (don't duplicate - import from a shared navItems config)
    - Responsive: sidebar becomes bottom nav on mobile
 
 4. Create src/components/layout/AdminShell.tsx:
@@ -1176,7 +1176,7 @@ sidebar navigation instead of using the shared Layout.
    - Public pages → PageShell
    - Staff pages → StaffShell
    - Admin pages → AdminShell
-6. Each page file should only contain page-specific content — no layout
+6. Each page file should only contain page-specific content - no layout
    boilerplate
 7. Run all tests
 
@@ -1232,7 +1232,7 @@ micro-interactions. Pages appear instantly with no visual continuity.
 5. Ensure ALL animations respect prefers-reduced-motion:
    - Wrap every animation in motion-safe: or check the media query
    - Test with reduced-motion enabled
-6. Run all tests — animations should not break functionality
+6. Run all tests - animations should not break functionality
 
 Target: the app feels alive and responsive without being distracting. Every
 state change has visual feedback.
@@ -1293,7 +1293,7 @@ can be elevated.
    - Browser back/forward navigable
 6. Run all tests
 
-Target: search feels like a modern e-commerce site — instant results,
+Target: search feels like a modern e-commerce site - instant results,
 faceted filters, multiple views, and helpful suggestions.
 ```
 
@@ -1366,7 +1366,7 @@ search, renew, and show their library card without pinching or zooming.
 
 **Why it matters:** 60%+ of public library web traffic comes from mobile devices.
 A patron checking if their hold is ready shouldn't need to navigate a desktop
-layout on their phone. Mobile-first isn't a nice-to-have — it's where your
+layout on their phone. Mobile-first isn't a nice-to-have - it's where your
 users are.
 
 ---
@@ -1375,10 +1375,10 @@ users are.
 
 ### Running these prompts
 
-Each prompt is designed to be self-contained — paste it directly into Claude Code
+Each prompt is designed to be self-contained - paste it directly into Claude Code
 (Opus 4.6) in this repository. They are ordered roughly by impact-to-effort ratio:
 
-**Phase 1 — Foundation (Prompts 1, 2, 12, 15)**
+**Phase 1 - Foundation (Prompts 1, 2, 12, 15)**
 Clean up duplication, standardize errors and pagination. Every subsequent prompt
 benefits from this foundation.
 
@@ -1389,7 +1389,7 @@ benefits from this foundation.
 | 3 | #12 Error Standardization | Low | High |
 | 4 | #15 Pagination/Sorting | Medium | High |
 
-**Phase 2 — Architecture (Prompts 7, 3, 4, 6, 16)**
+**Phase 2 - Architecture (Prompts 7, 3, 4, 6, 16)**
 Restructure frontend API layer, split mega-components, consolidate services.
 
 | Priority | Prompt | Effort | Impact |
@@ -1400,7 +1400,7 @@ Restructure frontend API layer, split mega-components, consolidate services.
 | 8 | #6 Reports | Medium | Medium |
 | 9 | #16 State Management | Medium | High |
 
-**Phase 3 — UI Design System (Prompts 21, 26, 22, 24, 25)**
+**Phase 3 - UI Design System (Prompts 21, 26, 22, 24, 25)**
 Build the component library, enforce design tokens, create reusable widgets.
 
 | Priority | Prompt | Effort | Impact |
@@ -1411,7 +1411,7 @@ Build the component library, enforce design tokens, create reusable widgets.
 | 13 | #24 Modal System | Medium | High |
 | 14 | #25 Dashboard Widgets | Medium | Medium |
 
-**Phase 4 — UI Experience (Prompts 23, 27, 28, 29, 30)**
+**Phase 4 - UI Experience (Prompts 23, 27, 28, 29, 30)**
 Forms, page shells, animations, search, and mobile experience.
 
 | Priority | Prompt | Effort | Impact |
@@ -1422,7 +1422,7 @@ Forms, page shells, animations, search, and mobile experience.
 | 18 | #29 Search UX | High | High |
 | 19 | #30 Mobile-First | High | High |
 
-**Phase 5 — Security and Quality (Prompts 11, 17, 19)**
+**Phase 5 - Security and Quality (Prompts 11, 17, 19)**
 Lock down rate limiting, harden CI, achieve accessibility compliance.
 
 | Priority | Prompt | Effort | Impact |
@@ -1431,7 +1431,7 @@ Lock down rate limiting, harden CI, achieve accessibility compliance.
 | 21 | #17 CI/CD Hardening | Medium | High |
 | 22 | #19 Accessibility | High | High |
 
-**Phase 6 — Features and Observability (Prompts 8, 9, 13, 14, 18)**
+**Phase 6 - Features and Observability (Prompts 8, 9, 13, 14, 18)**
 Add search, real-time updates, tracing, i18n, caching improvements.
 
 | Priority | Prompt | Effort | Impact |
@@ -1442,7 +1442,7 @@ Add search, real-time updates, tracing, i18n, caching improvements.
 | 26 | #9 WebSocket Dashboard | High | High |
 | 27 | #14 Full i18n | High | High |
 
-**Phase 7 — Measurement (Prompts 5, 10, 20)**
+**Phase 7 - Measurement (Prompts 5, 10, 20)**
 Integration tests, performance baselines, and developer tooling.
 
 | Priority | Prompt | Effort | Impact |
@@ -1467,24 +1467,24 @@ start) and no diversity injection (recommendations are all the same genre).
 
 1. Enhance the recommendation pipeline in app/services/recommendation_service.py:
 
-   Layer 1 — Collaborative Filtering (existing, keep):
+   Layer 1 - Collaborative Filtering (existing, keep):
    - "Patrons who borrowed X also borrowed Y"
    - Weight by recency (recent borrows count more)
 
-   Layer 2 — Content-Based Filtering (NEW):
+   Layer 2 - Content-Based Filtering (NEW):
    - Use pgvector embeddings to find semantically similar items
    - Similarity based on: title embedding, subject headings, description
    - Create embeddings for all catalog items that don't have them yet
      (batch job using the existing embedding infrastructure)
 
-   Layer 3 — Serendipity Injection (NEW):
+   Layer 3 - Serendipity Injection (NEW):
    - Reserve 20% of recommendation slots for items outside the patron's
      usual genres/subjects
    - Use "adjacent genre" mapping (if patron reads Mystery → suggest
      Thriller, True Crime, Legal Drama)
    - Weight by community popularity (trending items get serendipity boost)
 
-   Layer 4 — Cold Start (NEW):
+   Layer 4 - Cold Start (NEW):
    - New patrons with < 5 borrows: show popularity-based recommendations
      filtered by age group and branch
    - After patron answers optional "What do you enjoy?" questionnaire
@@ -1602,7 +1602,7 @@ help. This makes it self-service.
 
 ```
 The system has a weeding model and usage statistics but no automated
-intelligence for collection development — the core job of acquisitions
+intelligence for collection development - the core job of acquisitions
 librarians.
 
 1. Create app/services/collection_intelligence_service.py:
@@ -1741,30 +1741,30 @@ and gets books to patrons faster.
 
 ```
 The staff onboarding system is sophisticated (pre-arrival checklists, training
-modules, probation tracking) but patrons get no onboarding at all — they're
+modules, probation tracking) but patrons get no onboarding at all - they're
 dropped into the full complex interface on first visit.
 
 1. Create the onboarding flow in the frontend:
 
-   Step 1 — Welcome (src/pages/onboarding/WelcomePage.tsx):
+   Step 1 - Welcome (src/pages/onboarding/WelcomePage.tsx):
    - "Welcome to [Library Name]!" with library hero image
    - Brief value proposition: "Search, hold, borrow, and discover"
    - "Let's set up your experience" CTA
 
-   Step 2 — Reading Preferences (src/pages/onboarding/PreferencesPage.tsx):
-   - "What do you enjoy reading?" — pick 3+ genres from visual cards
+   Step 2 - Reading Preferences (src/pages/onboarding/PreferencesPage.tsx):
+   - "What do you enjoy reading?" - pick 3+ genres from visual cards
      (Fiction, Mystery, Sci-Fi, Romance, Biography, History, etc.)
-   - "How do you prefer to read?" — Book, eBook, Audiobook, Magazine
-   - "What's your reading goal?" — Casual (1-2/month), Regular (3-4),
+   - "How do you prefer to read?" - Book, eBook, Audiobook, Magazine
+   - "What's your reading goal?" - Casual (1-2/month), Regular (3-4),
      Avid (5+)
    - Store in patron preferences for recommendations (prompt 31)
 
-   Step 3 — Home Branch (src/pages/onboarding/BranchPage.tsx):
-   - "Which branch is closest to you?" — map view or list with distances
+   Step 3 - Home Branch (src/pages/onboarding/BranchPage.tsx):
+   - "Which branch is closest to you?" - map view or list with distances
    - Set as default pickup location for holds
    - Show branch hours and upcoming events
 
-   Step 4 — Quick Tour (src/pages/onboarding/TourPage.tsx):
+   Step 4 - Quick Tour (src/pages/onboarding/TourPage.tsx):
    - 4-panel interactive tour highlighting:
      1. Search: "Find anything in our catalog" (point to search bar)
      2. Holds: "Reserve items and pick up at your branch"
@@ -1772,16 +1772,16 @@ dropped into the full complex interface on first visit.
      4. Events: "Discover programs and events"
    - Each panel has a "Try it" button that navigates to the feature
 
-   Step 5 — All Set (src/pages/onboarding/CompletePage.tsx):
+   Step 5 - All Set (src/pages/onboarding/CompletePage.tsx):
    - Personalized recommendations based on Step 2 preferences
    - "Your library card is ready" with digital card preview
    - Checklist: "Things to try" (search, place a hold, join a program)
    - "Skip to homepage" always available
 
 2. Create backend support:
-   - PATCH /api/v1/patrons/me/preferences — save genre/format/goal
-   - PATCH /api/v1/patrons/me/home-branch — set default branch
-   - GET /api/v1/patrons/me/onboarding-status — track completion
+   - PATCH /api/v1/patrons/me/preferences - save genre/format/goal
+   - PATCH /api/v1/patrons/me/home-branch - set default branch
+   - GET /api/v1/patrons/me/onboarding-status - track completion
    - Store onboarding_completed_at on patron record
 
 3. Trigger logic:
@@ -1905,7 +1905,7 @@ workflows frees staff to help patrons instead of processing paperwork.
 
 ```
 The system can export patron data (GDPR) and MARC records, but there's no way
-to bulk import patrons, items, or holdings — critical for new library
+to bulk import patrons, items, or holdings - critical for new library
 deployments and ILS migrations.
 
 1. Create app/services/import_service.py with a pipeline architecture:
@@ -1932,13 +1932,13 @@ deployments and ILS migrations.
    6. Rollback → if errors exceed threshold, undo all changes from this job
 
 2. Create import endpoints:
-   - POST /api/v1/import/upload — upload file, start validation
-   - GET /api/v1/import/{job_id}/status — check progress
-   - GET /api/v1/import/{job_id}/preview — see validated rows
-   - POST /api/v1/import/{job_id}/dry-run — simulate
-   - POST /api/v1/import/{job_id}/execute — run for real
-   - POST /api/v1/import/{job_id}/rollback — undo
-   - GET /api/v1/import/history — list past imports
+   - POST /api/v1/import/upload - upload file, start validation
+   - GET /api/v1/import/{job_id}/status - check progress
+   - GET /api/v1/import/{job_id}/preview - see validated rows
+   - POST /api/v1/import/{job_id}/dry-run - simulate
+   - POST /api/v1/import/{job_id}/execute - run for real
+   - POST /api/v1/import/{job_id}/rollback - undo
+   - GET /api/v1/import/history - list past imports
 
 3. Support these formats:
    - Patrons: CSV with columns (name, email, barcode, phone, address,
@@ -2051,7 +2051,7 @@ templates without developer help. Every notification is tracked.
 ```
 
 **Why it matters:** Unwanted notifications are the #1 reason patrons disable
-all communications — then they miss hold-ready alerts and fines pile up.
+all communications - then they miss hold-ready alerts and fines pile up.
 Granular preferences mean patrons stay informed on their terms.
 
 ---
@@ -2060,7 +2060,7 @@ Granular preferences mean patrons stay informed on their terms.
 
 ```
 The system has service worker hooks and an offline mode detector, but no actual
-offline functionality — when the network is down, the app is dead. Library
+offline functionality - when the network is down, the app is dead. Library
 patrons on buses, in basements, and in rural areas with spotty connectivity
 need basic features to work offline.
 
@@ -2201,11 +2201,11 @@ use third-party software that doesn't integrate with LSC's features.
    - "Check out now" for holds at this branch
 
 3. Create backend kiosk API:
-   - POST /api/v1/kiosk/authenticate — validate terminal API key
-   - POST /api/v1/kiosk/patron/scan — authenticate patron by barcode/RFID
-   - POST /api/v1/kiosk/checkout — process checkout
-   - POST /api/v1/kiosk/return — process return
-   - POST /api/v1/kiosk/receipt — generate receipt (print/email)
+   - POST /api/v1/kiosk/authenticate - validate terminal API key
+   - POST /api/v1/kiosk/patron/scan - authenticate patron by barcode/RFID
+   - POST /api/v1/kiosk/checkout - process checkout
+   - POST /api/v1/kiosk/return - process return
+   - POST /api/v1/kiosk/receipt - generate receipt (print/email)
    - Integrate with existing SIP2 service for hardware communication
    - Integrate with existing RFID service for scanner events
 
@@ -2239,10 +2239,10 @@ kiosk mode saves money and provides a seamless patron experience.
 
 ### Running these prompts
 
-Each prompt is designed to be self-contained — paste it directly into Claude Code
+Each prompt is designed to be self-contained - paste it directly into Claude Code
 (Opus 4.6) in this repository. They are ordered roughly by impact-to-effort ratio:
 
-**Phase 1 — Foundation (Prompts 1, 2, 12, 15)**
+**Phase 1 - Foundation (Prompts 1, 2, 12, 15)**
 Clean up duplication, standardize errors and pagination. Every subsequent prompt
 benefits from this foundation.
 
@@ -2253,7 +2253,7 @@ benefits from this foundation.
 | 3 | #12 Error Standardization | Low | High |
 | 4 | #15 Pagination/Sorting | Medium | High |
 
-**Phase 2 — Architecture (Prompts 7, 3, 4, 6, 16)**
+**Phase 2 - Architecture (Prompts 7, 3, 4, 6, 16)**
 Restructure frontend API layer, split mega-components, consolidate services.
 
 | Priority | Prompt | Effort | Impact |
@@ -2264,7 +2264,7 @@ Restructure frontend API layer, split mega-components, consolidate services.
 | 8 | #6 Reports | Medium | Medium |
 | 9 | #16 State Management | Medium | High |
 
-**Phase 3 — UI Design System (Prompts 21, 26, 22, 24, 25)**
+**Phase 3 - UI Design System (Prompts 21, 26, 22, 24, 25)**
 Build the component library, enforce design tokens, create reusable widgets.
 
 | Priority | Prompt | Effort | Impact |
@@ -2275,7 +2275,7 @@ Build the component library, enforce design tokens, create reusable widgets.
 | 13 | #24 Modal System | Medium | High |
 | 14 | #25 Dashboard Widgets | Medium | Medium |
 
-**Phase 4 — UI Experience (Prompts 23, 27, 28, 29, 30)**
+**Phase 4 - UI Experience (Prompts 23, 27, 28, 29, 30)**
 Forms, page shells, animations, search, and mobile experience.
 
 | Priority | Prompt | Effort | Impact |
@@ -2286,7 +2286,7 @@ Forms, page shells, animations, search, and mobile experience.
 | 18 | #29 Search UX | High | High |
 | 19 | #30 Mobile-First | High | High |
 
-**Phase 5 — Security and Quality (Prompts 11, 17, 19)**
+**Phase 5 - Security and Quality (Prompts 11, 17, 19)**
 Lock down rate limiting, harden CI, achieve accessibility compliance.
 
 | Priority | Prompt | Effort | Impact |
@@ -2295,7 +2295,7 @@ Lock down rate limiting, harden CI, achieve accessibility compliance.
 | 21 | #17 CI/CD Hardening | Medium | High |
 | 22 | #19 Accessibility | High | High |
 
-**Phase 6 — Features and Observability (Prompts 8, 9, 13, 14, 18)**
+**Phase 6 - Features and Observability (Prompts 8, 9, 13, 14, 18)**
 Add search, real-time updates, tracing, i18n, caching improvements.
 
 | Priority | Prompt | Effort | Impact |
@@ -2306,7 +2306,7 @@ Add search, real-time updates, tracing, i18n, caching improvements.
 | 26 | #9 WebSocket Dashboard | High | High |
 | 27 | #14 Full i18n | High | High |
 
-**Phase 7 — Library Intelligence (Prompts 31, 33, 34, 32)**
+**Phase 7 - Library Intelligence (Prompts 31, 33, 34, 32)**
 AI recommendations, collection analytics, floating rules, reading programs.
 
 | Priority | Prompt | Effort | Impact |
@@ -2316,7 +2316,7 @@ AI recommendations, collection analytics, floating rules, reading programs.
 | 30 | #34 Item Floating | Medium | High |
 | 31 | #32 Reading Challenges | High | High |
 
-**Phase 8 — Patron & Staff Experience (Prompts 35, 36, 38, 37, 39, 40)**
+**Phase 8 - Patron & Staff Experience (Prompts 35, 36, 38, 37, 39, 40)**
 Onboarding, workflows, communications, import/export, offline, kiosk.
 
 | Priority | Prompt | Effort | Impact |
@@ -2328,7 +2328,7 @@ Onboarding, workflows, communications, import/export, offline, kiosk.
 | 36 | #39 Offline PWA | High | High |
 | 37 | #40 Self-Service Kiosk | High | High |
 
-**Phase 9 — Measurement (Prompts 5, 10, 20)**
+**Phase 9 - Measurement (Prompts 5, 10, 20)**
 Integration tests, performance baselines, and developer tooling.
 
 | Priority | Prompt | Effort | Impact |
@@ -2339,12 +2339,12 @@ Integration tests, performance baselines, and developer tooling.
 
 ### Tips for best results
 
-- **Run prompts in phase order** — each phase builds on the previous
+- **Run prompts in phase order** - each phase builds on the previous
 - **Run the test suite between each prompt** to catch regressions early
-- **Prompts 1, 2, 12 are quick wins** — do them in a single session
-- **Do prompt 21 before 22-25** — the component library is the foundation for all other UI prompts
-- **Do prompt 26 before 27-28** — design tokens must exist before enforcing them in page shells
-- **Do prompt 31 before 32, 35** — recommendations feed into challenges and onboarding
-- **Prompt 36 (workflow engine) is the most complex** — save for when the foundation is solid
-- **Prompts 39 and 40 are standalone** — can be done independently of other prompts
-- **Prompt 20 creates the CLAUDE.md** — future prompts will benefit from it
+- **Prompts 1, 2, 12 are quick wins** - do them in a single session
+- **Do prompt 21 before 22-25** - the component library is the foundation for all other UI prompts
+- **Do prompt 26 before 27-28** - design tokens must exist before enforcing them in page shells
+- **Do prompt 31 before 32, 35** - recommendations feed into challenges and onboarding
+- **Prompt 36 (workflow engine) is the most complex** - save for when the foundation is solid
+- **Prompts 39 and 40 are standalone** - can be done independently of other prompts
+- **Prompt 20 creates the CLAUDE.md** - future prompts will benefit from it

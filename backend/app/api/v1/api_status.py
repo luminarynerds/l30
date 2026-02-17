@@ -753,7 +753,7 @@ async def get_status_dashboard_html():
                     <div style="font-size: 24px; font-weight: 700; color: #333;" id="status-text">Checking...</div>
                 </div>
                 <div style="font-size: 14px; color: #666; margin-bottom: 8px;" id="status-detail">Loading system status...</div>
-                <div style="font-size: 12px; color: #999;" id="status-time">Last checked: —</div>
+                <div style="font-size: 12px; color: #999;" id="status-time">Last checked: -</div>
             </div>
 
             <!-- IF PROBLEMS - Show first, then details -->
@@ -766,11 +766,11 @@ async def get_status_dashboard_html():
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px;">
                 <div style="background: white; border: 1px solid #e0e0e0; padding: 16px; border-radius: 6px; text-align: center;">
                     <div style="font-size: 12px; color: #999; margin-bottom: 8px; text-transform: uppercase;">Online</div>
-                    <div style="font-size: 28px; font-weight: 700; color: #28a745;" id="online-count">—</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #28a745;" id="online-count">-</div>
                 </div>
                 <div style="background: white; border: 1px solid #e0e0e0; padding: 16px; border-radius: 6px; text-align: center;">
                     <div style="font-size: 12px; color: #999; margin-bottom: 8px; text-transform: uppercase;">Database</div>
-                    <div style="font-size: 28px; font-weight: 700; color: #333;" id="db-status">—</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #333;" id="db-status">-</div>
                 </div>
                 <div style="background: white; border: 1px solid #e0e0e0; padding: 16px; border-radius: 6px; text-align: center;">
                     <div style="font-size: 12px; color: #999; margin-bottom: 8px; text-transform: uppercase;">Total APIs</div>

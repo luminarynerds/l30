@@ -105,7 +105,7 @@ interface OnboardingContextType extends OnboardingState {
   // Full reset
   resetAllOnboarding: () => void;
 
-  // Patron onboarding flow — should the wizard redirect be triggered?
+  // Patron onboarding flow - should the wizard redirect be triggered?
   shouldShowPatronOnboarding: boolean;
 
   // Loading state

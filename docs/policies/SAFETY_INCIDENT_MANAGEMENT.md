@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-The Library Service Community (LSC) is committed to maintaining a safe, welcoming environment for all patrons and staff while respecting patron privacy and avoiding surveillance-based approaches. This policy establishes a **incident-driven** framework where LSC only records and retains information about safety incidents—not general patron behavior.
+The Library Service Community (LSC) is committed to maintaining a safe, welcoming environment for all patrons and staff while respecting patron privacy and avoiding surveillance-based approaches. This policy establishes a **incident-driven** framework where LSC only records and retains information about safety incidents-not general patron behavior.
 
 ### Core Principles
 

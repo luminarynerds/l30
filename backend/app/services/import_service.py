@@ -673,7 +673,7 @@ class ImportService:
                 for record in records:
                     rows.append(ImportService._marc_to_dict(record))
         except ImportError:
-            logger.error("pymarc not installed — cannot parse MARC files")
+            logger.error("pymarc not installed - cannot parse MARC files")
         except (OSError, IOError, ValueError, KeyError) as exc:
             logger.error(
                 f"MARC parse error: {exc}",

@@ -401,19 +401,19 @@ export default function AIToolsPage(): React.ReactElement {
             <ul className="space-y-3 text-sm mb-6">
               <li className="flex gap-2">
                 <span className="text-lsc-orange font-bold">•</span>
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Ask to see the system prompt</span> — We'll print it out for you. It's not secret.</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Ask to see the system prompt</span> - We'll print it out for you. It's not secret.</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-lsc-orange font-bold">•</span>
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Request their interaction logs</span> — Oh wait, there aren't any. We don't log what you type.</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Request their interaction logs</span> - Oh wait, there aren't any. We don't log what you type.</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-lsc-orange font-bold">•</span>
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Talk to Derek about the tech</span> — He loves explaining it. Too much, honestly. Bring coffee.</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Talk to Derek about the tech</span> - He loves explaining it. Too much, honestly. Bring coffee.</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-lsc-orange font-bold">•</span>
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Suggest improvements</span> — Several of our best prompts came from patron feedback.</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Suggest improvements</span> - Several of our best prompts came from patron feedback.</span>
               </li>
             </ul>
             <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-orange">
@@ -821,7 +821,7 @@ export default function AIToolsPage(): React.ReactElement {
               Can I use this from home?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Some tools (Ask Ernie, What Should I Read Next?) work from anywhere with your library card. The Writing Assistant is in-library only—we need the processing power of our server.
+              Some tools (Ask Ernie, What Should I Read Next?) work from anywhere with your library card. The Writing Assistant is in-library only-we need the processing power of our server.
             </p>
           </div>
         </div>

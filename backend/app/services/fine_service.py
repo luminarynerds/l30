@@ -172,7 +172,7 @@ async def check_and_create_overdue_fine(
     )
     existing_fine = existing_fine_result.scalar_one_or_none()
 
-    # new_amount is Decimal (dollars) — suitable for the Fine model's Numeric column.
+    # new_amount is Decimal (dollars) - suitable for the Fine model's Numeric column.
     # If sourcing from a domain event with cent amounts, use cents_to_dollars() instead.
     new_amount = OVERDUE_FINE_PER_DAY * overdue_days
 
