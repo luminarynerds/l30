@@ -199,7 +199,7 @@ class ComplianceRequirement(Base):
     Example: CIPA → "Must filter internet for minors" → "ContentFilter v3.2 active"
              → "Automated scan verifies filter is running"
     """
-    __tablename__ = "compliance_requirements"
+    __tablename__ = "unified_compliance_requirements"
 
     id = Column(Integer, primary_key=True, index=True)
     organization_id = Column(Integer, nullable=False, index=True)
