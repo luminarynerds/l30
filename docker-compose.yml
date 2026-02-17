@@ -164,10 +164,10 @@ services:
       resources:
         limits:
           cpus: '2'
-          memory: 1G
+          memory: 3G
         reservations:
           cpus: '1'
-          memory: 512M
+          memory: 2G
     security_opt:
       - no-new-privileges:true
     cap_drop:
