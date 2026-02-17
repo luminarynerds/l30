@@ -237,6 +237,12 @@ async def db(test_db):
 
 
 @pytest.fixture
+async def db_session(test_db):
+    """Alias for test_db fixture - used by strategic planning and other tests."""
+    return test_db
+
+
+@pytest.fixture
 def test_user_data():
     return {
         "email": "testuser@example.com",
