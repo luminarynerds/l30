@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
+import type { CheckInPeriod } from '@/services/staff-api';
 import {
   Loader2,
   Plus,
@@ -63,12 +64,14 @@ interface ApiError {
 interface CheckInMeetingFormProps {
   onboardingId: number;
   meetings: CheckInMeeting[];
+  availablePeriods?: CheckInPeriod[];
   onSuccess?: () => void;
 }
 
 export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   onboardingId,
   meetings,
+  availablePeriods = [],
   onSuccess,
 }) => {
   const { toast } = useToast();
@@ -76,7 +79,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   const [editingMeetingId, setEditingMeetingId] = useState<number | null>(null);
 
   const [formData, setFormData] = useState({
-    period: '30_day',
+    period: 'thirty_day',
     scheduled_date: '',
     scheduled_time: '',
     scheduled_with_id: '',
@@ -89,14 +92,6 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
     feedback_from_manager: '',
     action_items: '',
   });
-
-  const periods = [
-    { value: 'first_day', label: 'First Day' },
-    { value: 'one_week', label: 'One Week' },
-    { value: 'thirty_day', label: '30 Day' },
-    { value: 'sixty_day', label: '60 Day' },
-    { value: 'ninety_day', label: '90 Day' },
-  ];
 
   const scheduleMutation = useMutation({
     mutationFn: (data: ScheduleMeetingData) =>
@@ -225,11 +220,17 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                   className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 >
-                  {periods.map((p) => (
-                    <option key={p.value} value={p.value}>
-                      {p.label}
+                  {availablePeriods.length > 0 ? (
+                    availablePeriods.map((p) => (
+                      <option key={p.key} value={p.key}>
+                        {p.label}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="" disabled>
+                      No periods available
                     </option>
-                  ))}
+                  )}
                 </select>
               </div>
 
