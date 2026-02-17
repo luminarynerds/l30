@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import and_, func, select, extract
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.board.report import BoardReport, BoardReportTemplate, ReportSchedule
+from ..models.board.report import BoardReport, BoardReportTemplate, BoardReportSchedule
 from ..models.circulation import Checkout, Hold
 from ..models.fine import Fine, FineStatus
 from ..models.user import User
@@ -473,7 +473,7 @@ class BoardReportService:
 
     async def get_schedule_next_run(self, schedule_id: int) -> Optional[datetime]:
         """Calculate next run time for schedule."""
-        query = select(ReportSchedule).where(ReportSchedule.id == schedule_id)
+        query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
         result = await self.db.execute(query)
         schedule = result.scalars().first()
 

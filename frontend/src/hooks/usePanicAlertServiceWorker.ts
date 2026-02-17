@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 
 /**
- * Hook to register the panic alert service worker
+ * Hook to set up panic alert handling via the main service worker
  *
- * The service worker ensures panic alerts can be sent even if the main thread is frozen.
+ * Panic alert functionality is integrated into the main service worker (sw.js)
+ * to avoid scope conflicts. This hook sets up the message listener for
+ * confirmation that alerts have been sent.
  */
 export const usePanicAlertServiceWorker = () => {
   useEffect(() => {
@@ -12,55 +14,36 @@ export const usePanicAlertServiceWorker = () => {
       return
     }
 
-    const registerServiceWorker = async () => {
-      try {
-        const registration = await navigator.serviceWorker.register(
-          '/panic-alert-sw.js',
-          {
-            scope: '/',
-          },
-        )
-
-        console.log('[PanicAlert] Service Worker registered successfully:', registration)
-
-        // Request periodic sync for pending alerts if supported
-        if ('periodicSync' in registration) {
-          try {
-            await (registration as any).periodicSync.register('sync-panic-alerts', {
-              minInterval: 24 * 60 * 60 * 1000, // 24 hours
-            })
-          } catch (error: unknown) {
-            if (error instanceof Error && error.name === 'NotAllowedError') {
-              console.log('[PanicAlert] Periodic sync permission denied')
-            } else {
-              console.error('[PanicAlert] Error registering periodic sync:', error)
-            }
-          }
-        }
-
-        // Listen for updates
-        registration.addEventListener('updatefound', () => {
-          const newWorker = registration.installing
-          if (newWorker) {
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                console.log('[PanicAlert] Service Worker updated')
-              }
-            })
-          }
-        })
-
-        // Listen for messages from service worker
-        navigator.serviceWorker.addEventListener('message', (event) => {
-          if (event.data.type === 'PANIC_ALERT_SENT') {
-            console.log('[PanicAlert] Alert confirmed sent:', event.data.alertId)
-          }
-        })
-      } catch (error: unknown) {
-        console.error('[PanicAlert] Service Worker registration failed:', error)
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data.type === 'PANIC_ALERT_SENT') {
+        console.log('[PanicAlert] Alert confirmed sent:', event.data.alertId)
       }
     }
 
-    registerServiceWorker()
+    navigator.serviceWorker.addEventListener('message', handleMessage)
+
+    // Request periodic sync for pending alerts if supported
+    const setupPeriodicSync = async () => {
+      try {
+        const registration = await navigator.serviceWorker.ready
+        if ('periodicSync' in registration) {
+          await (registration as any).periodicSync.register('sync-panic-alerts', {
+            minInterval: 24 * 60 * 60 * 1000, // 24 hours
+          })
+        }
+      } catch (error: unknown) {
+        if (error instanceof Error && error.name === 'NotAllowedError') {
+          console.log('[PanicAlert] Periodic sync permission denied')
+        } else {
+          console.error('[PanicAlert] Error registering periodic sync:', error)
+        }
+      }
+    }
+
+    setupPeriodicSync()
+
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', handleMessage)
+    }
   }, [])
 }

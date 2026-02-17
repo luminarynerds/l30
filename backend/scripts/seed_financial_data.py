@@ -444,9 +444,11 @@ async def seed_payment_history(db, fines, patrons, staff):
                 notes=f"Full payment received via {method.value}",
                 receipt_number=receipt_num("PAY", created + 1),
                 processed_by_id=staff_user.id,
-                created_at=fine.paid_at or days_ago(10),
             )
             db.add(payment)
+            await db.flush()
+            # Set created_at after creation
+            payment.created_at = fine.paid_at or days_ago(10)
             created += 1
 
         elif fine.status == FineStatus.partial:
@@ -464,9 +466,11 @@ async def seed_payment_history(db, fines, patrons, staff):
                     notes=f"Partial payment {payment_num}",
                     receipt_number=receipt_num("PAY", created + 1),
                     processed_by_id=staff_user.id,
-                    created_at=days_ago(30 - payment_num * 5),
                 )
                 db.add(payment)
+                await db.flush()
+                # Set created_at after creation
+                payment.created_at = days_ago(30 - payment_num * 5)
                 created += 1
                 remaining -= chunk
 
@@ -521,9 +525,11 @@ async def seed_payment_history(db, fines, patrons, staff):
             notes=ref_data["notes"],
             receipt_number=receipt_num("REF", i + 1),
             processed_by_id=staff[i % len(staff)].id,
-            created_at=days_ago(ref_data["days"]),
         )
         db.add(refund)
+        await db.flush()
+        # Set created_at after creation
+        refund.created_at = days_ago(ref_data["days"])
         refund_count += 1
 
     print(f"  + {refund_count} refund records")
@@ -813,7 +819,7 @@ async def seed_funds(db):
             allocated_amount=fund_data["allocated"],
             encumbered_amount=fund_data["encumbered"],
             spent_amount=fund_data["spent"],
-            status=fund_data["status"],
+            status=fund_data["status"].value if isinstance(fund_data["status"], FundStatus) else fund_data["status"],
         )
         db.add(fund)
         created_funds.append(fund)

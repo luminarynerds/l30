@@ -80,6 +80,7 @@ class NotificationQueueService:
                     related_loan_id=related_loan_id,
                     related_hold_id=related_hold_id,
                     related_fine_id=related_fine_id,
+                    related_item_title=related_item_title,
                     action_url=action_url,
                     action_label=action_label,
                 )
