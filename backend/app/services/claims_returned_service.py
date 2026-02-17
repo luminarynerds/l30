@@ -13,6 +13,7 @@ that the library shows as still checked out. Includes:
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+import logging
 from typing import List, Optional, Tuple
 
 from sqlalchemy import and_, func, select, extract
@@ -30,9 +31,11 @@ from ..models.lost_damaged import (
     LostItemRecord, LostItemStatus, LostItemType,
     LostDamagedSettings
 )
-from ..models.user import User
+from ..models.user import User, UserRole
+from ..services.unified_notification_service import UnifiedNotificationService, NotificationType
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 
 @dataclass
