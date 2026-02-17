@@ -6,7 +6,8 @@
 ```bash
 cd /opt/lsc
 git pull origin main
-./rebuild-no-cache.sh
+docker compose build --no-cache --pull
+docker compose up -d
 ```
 
 ### Option 2: Development Mode (For testing/debugging)
@@ -27,10 +28,7 @@ git pull origin main
 
 ### 2. Rebuild Without Cache
 ```bash
-# Quick method (recommended)
-./rebuild-no-cache.sh
-
-# Manual method
+# Rebuild containers
 docker compose build --no-cache --pull
 docker compose up -d
 ```
