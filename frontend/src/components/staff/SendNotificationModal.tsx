@@ -116,7 +116,7 @@ export default function SendNotificationModal({
   }
 
   // Filter templates by notification type
-  const availableTemplates = NOTIFICATION_TEMPLATES.filter(t =>
+  const filteredTemplates = NOTIFICATION_TEMPLATES.filter(t =>
     t.notification_types.includes(notificationType)
   )
 
@@ -200,7 +200,7 @@ export default function SendNotificationModal({
                   onChange={(e) => setSelectedTemplate(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
-                  {availableTemplates.map((template) => (
+                  {filteredTemplates.map((template) => (
                     <option key={template.id} value={template.id}>
                       {template.name}
                     </option>
