@@ -271,7 +271,7 @@ docker-compose -f docker-compose.prod.yml up -d
 
 ```bash
 git pull origin main
-./scripts/deploy.sh .env.production
+./deploy.sh
 ```
 
 **Database Migration**:
