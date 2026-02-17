@@ -104,36 +104,6 @@ async def undo_return(
     return result.to_dict()
 
 
-@router.post("/hold/{hold_id}")
-async def undo_hold(
-    hold_id: int = Path(..., gt=0),
-    reason: str = Query("User requested cancellation", max_length=200),
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Undo a hold placement within 30 minutes.
-
-    Args:
-        hold_id: ID of hold to cancel
-        reason: Reason for cancellation
-    """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Staff role required")
-
-    service = EnhancedReversalService(db)
-    result = await service.undo_hold_placement(hold_id, current_user, reason)
-    await db.commit()
-
-    if not result.success:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=result.message,
-        )
-
-    return result.to_dict()
-
-
 @router.post("/renewal/{checkout_id}")
 async def undo_renewal(
     checkout_id: int = Path(..., gt=0),
