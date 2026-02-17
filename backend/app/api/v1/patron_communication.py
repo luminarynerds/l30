@@ -663,87 +663,6 @@ async def get_note_audit_trail(
 # =============================================================================
 
 
-@router.get("/note-templates", response_model=List[NoteTemplateResponse])
-async def list_note_templates(
-    category: Optional[NoteCategory] = None,
-    skip: int = Query(0, ge=0),
-    limit: int = Query(50, ge=1, le=100),
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Get available note templates for quick note creation.
-
-    Templates can be filtered by category. Shows most popular templates first.
-    """
-    query = select(NoteTemplate).where(NoteTemplate.is_active == True)
-
-    if category:
-        query = query.where(NoteTemplate.category == category)
-
-    query = (
-        query.order_by(NoteTemplate.usage_count.desc(), NoteTemplate.created_at.desc())
-        .offset(skip)
-        .limit(limit)
-    )
-    result = await db.execute(query)
-    templates = result.scalars().all()
-
-    return [
-        NoteTemplateResponse(
-            id=t.id,
-            title=t.title,
-            description=t.description,
-            content_template=t.content_template,
-            category=t.category.value,
-            priority=t.priority.value,
-            usage_count=t.usage_count,
-            is_active=t.is_active,
-            created_at=t.created_at,
-        )
-        for t in templates
-    ]
-
-
-@router.post("/note-templates", response_model=NoteTemplateResponse, status_code=201)
-async def create_note_template(
-    template_in: NoteTemplateCreate,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Create a new note template for frequently used notes.
-
-    Admin only - templates help standardize notes for common situations.
-    """
-    if staff_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Only admins can create templates")
-
-    template = NoteTemplate(
-        title=template_in.title,
-        description=template_in.description,
-        content_template=template_in.content_template,
-        category=template_in.category,
-        priority=template_in.priority,
-        created_by_id=staff_user.id,
-    )
-    db.add(template)
-    await db.commit()
-    await db.refresh(template)
-
-    return NoteTemplateResponse(
-        id=template.id,
-        title=template.title,
-        description=template.description,
-        content_template=template.content_template,
-        category=template.category.value,
-        priority=template.priority.value,
-        usage_count=template.usage_count,
-        is_active=template.is_active,
-        created_at=template.created_at,
-    )
-
-
 # =============================================================================
 # Patron Preference Endpoints
 # =============================================================================
@@ -858,26 +777,6 @@ async def update_patron_preferences(
 # =============================================================================
 # Message Endpoints
 # =============================================================================
-
-
-@router.get("/messages/templates", response_model=List[MessageTemplateResponse])
-async def get_message_templates(
-    staff_user: User = Depends(require_staff),
-):
-    """
-    Get available message templates.
-
-    Staff only.
-    """
-    return [
-        MessageTemplateResponse(
-            id=msg_type.value,
-            name=template["name"],
-            subject=template["subject"],
-            body=template["body"],
-        )
-        for msg_type, template in MESSAGE_TEMPLATES.items()
-    ]
 
 
 @router.get("/{patron_id}/messages", response_model=PatronMessageListResponse)
