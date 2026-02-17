@@ -214,7 +214,7 @@ export const VolunteerDashboard: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="shifts" className="space-y-4">
-          <ShiftsTab />
+          <ShiftsTab availableRoles={volunteerRoles || []} />
         </TabsContent>
 
         <TabsContent value="hours" className="space-y-4">
@@ -226,7 +226,7 @@ export const VolunteerDashboard: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="skills" className="space-y-4">
-          <SkillsTab />
+          <SkillsTab availableSkillLevels={skillLevels || []} />
         </TabsContent>
 
         <TabsContent value="recognition" className="space-y-4">
@@ -303,7 +303,11 @@ const OverviewTab: React.FC<{ profile: VolunteerProfile }> = ({ profile }) => {
 // Shifts Tab
 // ============================================================================
 
-const ShiftsTab: React.FC = () => {
+interface ShiftsTabProps {
+  availableRoles?: VolunteerRoleOption[];
+}
+
+const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
   const [showSignupDialog, setShowSignupDialog] = useState(false);
   const { data: shifts, isLoading } = useQuery({
     queryKey: ['volunteer', 'shifts', 'available'],
@@ -347,7 +351,7 @@ const ShiftsTab: React.FC = () => {
         </Card>
       )}
 
-      <ShiftSignupDialog open={showSignupDialog} onOpenChange={setShowSignupDialog} />
+      <ShiftSignupDialog open={showSignupDialog} onOpenChange={setShowSignupDialog} availableRoles={availableRoles} />
     </div>
   );
 };
@@ -382,9 +386,16 @@ const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
   );
 };
 
-const ShiftSignupDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({
+interface ShiftSignupDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  availableRoles?: VolunteerRoleOption[];
+}
+
+const ShiftSignupDialog: React.FC<ShiftSignupDialogProps> = ({
   open,
   onOpenChange,
+  availableRoles = [],
 }) => {
   const [roleFilter, setRoleFilter] = useState('');
 
@@ -599,7 +610,11 @@ const TrainingTab: React.FC = () => {
 // Skills Tab
 // ============================================================================
 
-const SkillsTab: React.FC = () => {
+interface SkillsTabProps {
+  availableSkillLevels?: SkillLevelOption[];
+}
+
+const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
   const [showSkillDialog, setShowSkillDialog] = useState(false);
 
   const { data: skills } = useQuery({
@@ -657,14 +672,21 @@ const SkillsTab: React.FC = () => {
         </Card>
       )}
 
-      <AddSkillDialog open={showSkillDialog} onOpenChange={setShowSkillDialog} />
+      <AddSkillDialog open={showSkillDialog} onOpenChange={setShowSkillDialog} availableSkillLevels={availableSkillLevels} />
     </div>
   );
 };
 
-const AddSkillDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({
+interface AddSkillDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  availableSkillLevels?: SkillLevelOption[];
+}
+
+const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
   open,
   onOpenChange,
+  availableSkillLevels = [],
 }) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
