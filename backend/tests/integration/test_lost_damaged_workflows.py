@@ -79,22 +79,11 @@ async def test_workflow_settings(test_db):
     """Create LostDamagedSettings with notify_staff_on_claims enabled."""
     from app.models.lost_damaged import LostDamagedSettings
 
-    # Check if settings already exist
-    result = await test_db.execute(select(LostDamagedSettings).limit(1))
-    settings = result.scalar_one_or_none()
-
-    if settings is None:
-        # Create new settings
-        settings = LostDamagedSettings(
-            notify_staff_on_claims=True,
-            auto_resolve_found_items=True,
-            claims_review_period_days=30,
-        )
-        test_db.add(settings)
-    else:
-        # Update existing settings
-        settings.notify_staff_on_claims = True
-
+    # Create new settings with notify_staff_on_claims=True
+    settings = LostDamagedSettings(
+        notify_staff_on_claims=True,
+    )
+    test_db.add(settings)
     await test_db.commit()
     await test_db.refresh(settings)
     return settings
