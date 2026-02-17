@@ -1,11 +1,14 @@
+import logging
 import os
 
+from sqlalchemy import exc as sa_exc
 from sqlalchemy.ext.asyncio import (AsyncSession, async_sessionmaker,
                                     create_async_engine)
 from sqlalchemy.orm import DeclarativeBase
 
 from .config import get_settings
 
+logger = logging.getLogger(__name__)
 settings = get_settings()
 
 # Build engine kwargs based on database type
@@ -64,7 +67,11 @@ async def get_db() -> AsyncSession:
         try:
             yield session
             await session.commit()
-        except Exception:
+        except sa_exc.SQLAlchemyError as e:
+            logger.error(
+                "Database error in get_db session",
+                extra={"error_type": type(e).__name__, "error": str(e)},
+            )
             await session.rollback()
             raise
         finally:
@@ -88,7 +95,11 @@ async def get_async_session() -> AsyncSession:
     session = AsyncSessionLocal()
     try:
         yield session
-    except Exception:
+    except sa_exc.SQLAlchemyError as e:
+        logger.error(
+            "Database error in get_async_session",
+            extra={"error_type": type(e).__name__, "error": str(e)},
+        )
         await session.rollback()
         raise
     finally:

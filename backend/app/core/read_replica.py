@@ -149,7 +149,16 @@ async def get_replica_db() -> AsyncGenerator[AsyncSession, None]:
         try:
             yield session
             await session.commit()
-        except Exception:
+        except sa_exc.SQLAlchemyError as e:
+            replica_url = _replica_url or "primary"
+            logger.error(
+                "Database error in replica session",
+                extra={
+                    "error_type": type(e).__name__,
+                    "error": str(e),
+                    "replica_url": replica_url,
+                },
+            )
             await session.rollback()
             raise
         finally:

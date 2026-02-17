@@ -32,6 +32,10 @@ from .glossary import router as glossary_router
 from .calculators import router as calculators_router
 from .emergency import router as emergency_router
 from .collections import router as collections_router
+from .documents import router as documents_router
+from .compliance import router as compliance_router
+from .reviews import router as reviews_router
+from .reporting import router as reporting_router
 
 # Create the main router
 router = APIRouter(prefix="/legal", tags=["legal-resources"])
@@ -48,5 +52,9 @@ router.include_router(glossary_router)
 router.include_router(calculators_router)
 router.include_router(emergency_router)
 router.include_router(collections_router)
+router.include_router(documents_router)
+router.include_router(compliance_router)
+router.include_router(reviews_router)
+router.include_router(reporting_router)
 
 __all__ = ["router"]
