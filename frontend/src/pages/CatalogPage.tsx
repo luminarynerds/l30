@@ -155,7 +155,7 @@ function getGentleResultsMessage(total: number, hasFilters: boolean): string {
   if (total <= 20) {
     return `Great! We found ${total} options. Browse at whatever pace feels good.`
   }
-  return `Lots of wonderful options to discover. No rush-take your time.`
+  return `Lots of wonderful options to discover.\nNo rush.`
 }
 
 // Text-to-Speech utility
@@ -1451,7 +1451,7 @@ export default function CatalogPage(): React.ReactElement {
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-2 text-lg">Ready when you are</p>
-          <p className="text-sm">Start by searching for a title or author, or use the filters to explore by type. No pressure-take your time.</p>
+          <p className="text-sm">Start by searching for a title or author, or use the filters to explore by type.</p>
         </div>
       )}
     </div>
