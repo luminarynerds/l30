@@ -287,6 +287,63 @@ from .learning_path import (
     # Enums
     PathStatus, EnrollmentStatus
 )
+from .legal_compliance import (
+    LegalDocument, DocumentVersion, LegalComplianceRequirement,
+    ComplianceDocumentLink, ComplianceChecklistItem, DocumentReviewCycle,
+    DocumentReview, DocumentAuditLog, ComplianceDashboardMetric,
+    ComplianceAlert, RegulatoryChange, PolicyEnforcementTracking,
+    # Enums
+    DocumentType as LegalDocumentType, DocumentCategory, DocumentStatus as LegalDocumentStatus,
+    ComplianceStatus, RequirementType, ReviewFrequency, ReviewStatus,
+    AlertSeverity as LegalAlertSeverity, AlertStatus, ChangeType,
+    EnforcementAction, AuditEventType
+)
+from .learning_platform_enhanced import (
+    # Phase 1: Progress Tracking
+    Milestone, UserMilestone, LearningObjective,
+    # Phase 2: Engagement Features
+    LearningStreak, StudySession, ProgressCheckpoint, UserCheckpoint,
+    # Phase 3: Assessments & Recognition
+    Assessment, AssessmentQuestion, AssessmentAttempt, Badge, UserBadge,
+    # Phase 4: Personalization & Recommendations
+    CourseRecommendation, LearningPathRecommendation, UserInterest,
+    # Phase 5: Analytics & Reporting
+    PlatformMetric, CourseAnalytics, UserLearningReport, EngagementEvent,
+    # Enums
+    MilestoneType, ObjectiveStatus, CheckpointType, AssessmentType, QuestionType,
+    BadgeType, BadgeRarity, RecommendationType, RecommendationSource, InterestLevel,
+    MetricType, AnalyticsPeriod, EventType
+)
+from .indie_analytics import (
+    # Phase 1: Dashboard & Metrics
+    AuthorDashboard, AuthorMetrics, BookAnalytics,
+    # Phase 2: Performance & Audience
+    ContentPerformance, AudienceDemographics, GenreAnalysis,
+    # Phase 3: Reporting & Recommendations
+    AnalyticsReport, RecommendationEngine, ExportJob,
+    # Enums
+    MetricPeriod, PerformanceTrend, DemographicType,
+    ReportFormat, ReportStatus, RecommendationType, ComparisonScope
+)
+from .strategic import (
+    # Core models
+    StrategicPlan, StrategicGoal, StrategicMilestone, StrategicComment,
+    StrategicNotification, StrategicAttachment, StrategicMetric,
+    StrategicMetricHistory, StrategicGoalTemplate, StrategicAuditLog,
+    # Phase 1: Strategic Initiatives
+    StrategicInitiative, InitiativeMilestone, BoardDecisionLink,
+    # Phase 2: KPIs
+    StrategicKPI, KPIValue, KPIDashboard, KPIAlert,
+    # Phase 3: Budgets
+    StrategicBudget, BudgetItem, BudgetAllocation, BudgetTransaction,
+    # Phase 4: Risks
+    StrategicRisk, RiskAssessment, RiskMitigationStrategy, RiskReview,
+    # Phase 5: Executive Dashboards
+    ExecutiveDashboard, DashboardWidget, ExecutiveReport, ReportSchedule,
+    # Enums
+    PlanStatus, GoalStatus, InitiativeStatus, RiskLevel, RiskStatus,
+    KPIFrequency, AlertSeverity, BudgetStatus, TransactionType, ReportFrequency
+)
 
 __all__ = [
     # Base
@@ -593,4 +650,54 @@ __all__ = [
     # Learning Paths
     'LearningPath', 'PathCourse', 'PathEnrollment',
     'PathStatus', 'EnrollmentStatus',
+    # Learning Platform Enhanced - Phase 1
+    'Milestone', 'UserMilestone', 'LearningObjective',
+    # Learning Platform Enhanced - Phase 2
+    'LearningStreak', 'StudySession', 'ProgressCheckpoint', 'UserCheckpoint',
+    # Learning Platform Enhanced - Phase 3
+    'Assessment', 'AssessmentQuestion', 'AssessmentAttempt', 'Badge', 'UserBadge',
+    # Learning Platform Enhanced - Phase 4
+    'CourseRecommendation', 'LearningPathRecommendation', 'UserInterest',
+    # Learning Platform Enhanced - Phase 5
+    'PlatformMetric', 'CourseAnalytics', 'UserLearningReport', 'EngagementEvent',
+    # Learning Platform Enhanced - Enums
+    'MilestoneType', 'ObjectiveStatus', 'CheckpointType', 'AssessmentType', 'QuestionType',
+    'BadgeType', 'BadgeRarity', 'RecommendationType', 'RecommendationSource', 'InterestLevel',
+    'MetricType', 'AnalyticsPeriod', 'EventType',
+    # Indie Analytics - Phase 1
+    'AuthorDashboard', 'AuthorMetrics', 'BookAnalytics',
+    # Indie Analytics - Phase 2
+    'ContentPerformance', 'AudienceDemographics', 'GenreAnalysis',
+    # Indie Analytics - Phase 3
+    'AnalyticsReport', 'RecommendationEngine', 'ExportJob',
+    # Indie Analytics - Enums
+    'MetricPeriod', 'PerformanceTrend', 'DemographicType',
+    'ReportFormat', 'ReportStatus', 'RecommendationType', 'ComparisonScope',
+    # Strategic Leadership - Core
+    'StrategicPlan', 'StrategicGoal', 'StrategicMilestone', 'StrategicComment',
+    'StrategicNotification', 'StrategicAttachment', 'StrategicMetric',
+    'StrategicMetricHistory', 'StrategicGoalTemplate', 'StrategicAuditLog',
+    # Strategic Leadership - Phase 1
+    'StrategicInitiative', 'InitiativeMilestone', 'BoardDecisionLink',
+    # Strategic Leadership - Phase 2
+    'StrategicKPI', 'KPIValue', 'KPIDashboard', 'KPIAlert',
+    # Strategic Leadership - Phase 3
+    'StrategicBudget', 'BudgetItem', 'BudgetAllocation', 'BudgetTransaction',
+    # Strategic Leadership - Phase 4
+    'StrategicRisk', 'RiskAssessment', 'RiskMitigationStrategy', 'RiskReview',
+    # Strategic Leadership - Phase 5
+    'ExecutiveDashboard', 'DashboardWidget', 'ExecutiveReport', 'ReportSchedule',
+    # Strategic Leadership - Enums
+    'PlanStatus', 'GoalStatus', 'InitiativeStatus', 'RiskLevel', 'RiskStatus',
+    'KPIFrequency', 'AlertSeverity', 'BudgetStatus', 'TransactionType', 'ReportFrequency',
+    # Legal Compliance
+    'LegalDocument', 'DocumentVersion', 'LegalComplianceRequirement',
+    'ComplianceDocumentLink', 'ComplianceChecklistItem', 'DocumentReviewCycle',
+    'DocumentReview', 'DocumentAuditLog', 'ComplianceDashboardMetric',
+    'ComplianceAlert', 'RegulatoryChange', 'PolicyEnforcementTracking',
+    # Legal Compliance - Enums
+    'LegalDocumentType', 'DocumentCategory', 'LegalDocumentStatus',
+    'ComplianceStatus', 'RequirementType', 'ReviewFrequency', 'ReviewStatus',
+    'LegalAlertSeverity', 'AlertStatus', 'ChangeType',
+    'EnforcementAction', 'AuditEventType',
 ]
