@@ -169,6 +169,16 @@ class LearningPathService:
         await db.refresh(path_course)
         return path_course
 
+    @staticmethod
+    async def get_path_course(
+        db: AsyncSession, path_course_id: int
+    ) -> Optional[PathCourse]:
+        """Get a course in a path by ID."""
+        result = await db.execute(
+            select(PathCourse).where(PathCourse.id == path_course_id)
+        )
+        return result.scalar_one_or_none()
+
     # ===== Enrollment Management =====
 
     @staticmethod
