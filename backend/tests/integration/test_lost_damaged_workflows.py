@@ -74,6 +74,32 @@ async def test_damaged_item_copy(test_db, test_catalog_item):
     return copy
 
 
+@pytest.fixture
+async def test_workflow_settings(test_db):
+    """Create LostDamagedSettings with notify_staff_on_claims enabled."""
+    from app.models.lost_damaged import LostDamagedSettings
+
+    # Check if settings already exist
+    result = await test_db.execute(select(LostDamagedSettings).limit(1))
+    settings = result.scalar_one_or_none()
+
+    if settings is None:
+        # Create new settings
+        settings = LostDamagedSettings(
+            notify_staff_on_claims=True,
+            auto_resolve_found_items=True,
+            claims_review_period_days=30,
+        )
+        test_db.add(settings)
+    else:
+        # Update existing settings
+        settings.notify_staff_on_claims = True
+
+    await test_db.commit()
+    await test_db.refresh(settings)
+    return settings
+
+
 # ============================================================================
 # Lost Item Workflow Tests
 # ============================================================================
@@ -614,7 +640,7 @@ class TestClaimsReturnedWorkflow:
         assert updated_history.pending_claims >= 1
 
     @pytest.mark.asyncio
-    async def test_file_claim_sends_unified_notification(self, test_db, test_overdue_checkout, test_staff):
+    async def test_file_claim_sends_unified_notification(self, test_db, test_overdue_checkout, test_staff, test_workflow_settings):
         """Test that filing a claim sends notifications via UnifiedNotificationService."""
         from unittest.mock import AsyncMock, patch
         from app.services.claims_returned_service import ClaimsReturnedService
