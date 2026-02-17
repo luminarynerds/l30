@@ -150,7 +150,7 @@
     "terms": "Términos de servicio",
     "stayUpdated": "Mantente informado",
     "newsletterDesc": "Recibe noticias de la biblioteca, eventos y recomendaciones de lectura.",
-    "newsletterOptional": "Sin presión — cancela cuando quieras",
+    "newsletterOptional": "Sin presión - cancela cuando quieras",
     "newsletterWhatHappens": "Recibirás un correo de confirmación y luego actualizaciones ocasionales (1-2 al mes)",
     "emailPlaceholder": "Ingresa tu correo electrónico",
     "subscribe": "Suscribirse",
@@ -471,7 +471,7 @@
   "home": {
     "hero": {
       "title": "Bienvenido a la Biblioteca Regional de Little Schitt Creek",
-      "subtitle": "Libros, películas, wifi gratis, un lugar tranquilo para trabajar, ayuda con lo que necesites—estamos aquí para todo. Todo es gratis con una tarjeta de biblioteca.",
+      "subtitle": "Libros, películas, wifi gratis, un lugar tranquilo para trabajar, ayuda con lo que necesites-estamos aquí para todo. Todo es gratis con una tarjeta de biblioteca.",
       "searchPlaceholder": "Intenta buscar un título de libro, autor o tema...",
       "searchButton": "Buscar",
       "searchLabel": "Buscar en el catálogo",

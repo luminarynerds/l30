@@ -250,10 +250,10 @@ export default function GenealogyTrainingPage(): React.ReactElement {
               Start with <strong>Getting Started with Genealogy</strong> if you're new
             </li>
             <li>
-              No computer experience needed—we'll show you everything
+              No computer experience needed-we'll show you everything
             </li>
             <li>
-              Questions during class? Ask anytime—no such thing as a silly question
+              Questions during class? Ask anytime-no such thing as a silly question
             </li>
           </ul>
         </div>

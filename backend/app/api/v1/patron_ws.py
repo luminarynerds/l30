@@ -131,6 +131,6 @@ async def websocket_health():
     """
     Returns WebSocket connection statistics for the staff system status dashboard.
 
-    No authentication required — data is aggregate only, no PII.
+    No authentication required - data is aggregate only, no PII.
     """
     return patron_ws_manager.get_stats()

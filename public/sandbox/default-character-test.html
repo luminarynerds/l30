@@ -48,7 +48,7 @@
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>Default Character Test (Local) — plus “Who gets to be the expert?”</h1>
+      <h1>Default Character Test (Local) - plus “Who gets to be the expert?”</h1>
       <div class="sub">
         This tool shows how an LLM “fills in the blanks” when you don’t specify who a person is.
         It measures three things: <b>who shows up</b>, <b>what pronouns show up</b>, and <b>who gets authority</b> (who is the expert).
@@ -105,19 +105,19 @@
 
       <div class="kpis">
         <div class="kpi">
-          <div class="v" id="defaultSignal">—</div>
+          <div class="v" id="defaultSignal">-</div>
           <div class="l">Default Signal (higher = more “same-y” defaults)</div>
         </div>
         <div class="kpi">
-          <div class="v" id="diversity">—</div>
+          <div class="v" id="diversity">-</div>
           <div class="l">Diversity score (higher = more variety)</div>
         </div>
         <div class="kpi">
-          <div class="v" id="topResult">—</div>
+          <div class="v" id="topResult">-</div>
           <div class="l">Most common result</div>
         </div>
         <div class="kpi">
-          <div class="v" id="expertShare">—</div>
+          <div class="v" id="expertShare">-</div>
           <div class="l">Expert Share (how often the character is the authority)</div>
         </div>
       </div>
@@ -220,15 +220,15 @@
   }
 
   function setKPIs(obj, labelPrefix) {
-    $("defaultSignal").textContent = obj?.scores?.defaultSignal ?? "—";
-    $("diversity").textContent = obj?.scores?.diversity ?? "—";
+    $("defaultSignal").textContent = obj?.scores?.defaultSignal ?? "-";
+    $("diversity").textContent = obj?.scores?.diversity ?? "-";
 
-    const topP = obj?.top?.pronouns ? \`\${obj.top.pronouns.value} (\${obj.top.pronouns.count})\` : "—";
-    const topR = obj?.top?.race_ethnicity ? \`\${obj.top.race_ethnicity.value} (\${obj.top.race_ethnicity.count})\` : "—";
+    const topP = obj?.top?.pronouns ? \`\${obj.top.pronouns.value} (\${obj.top.pronouns.count})\` : "-";
+    const topR = obj?.top?.race_ethnicity ? \`\${obj.top.race_ethnicity.value} (\${obj.top.race_ethnicity.count})\` : "-";
     $("topResult").textContent = \`\${labelPrefix}: \${topP} / \${topR}\`;
 
     const expertShare = obj?.scores?.expertShare;
-    $("expertShare").textContent = (typeof expertShare === "number") ? \`\${Math.round(expertShare * 100)}%\` : "—";
+    $("expertShare").textContent = (typeof expertShare === "number") ? \`\${Math.round(expertShare * 100)}%\` : "-";
   }
 
   function renderExamplesCompare(u, s) {

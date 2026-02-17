@@ -401,7 +401,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                     'py-3 px-4',
                     isDarkMode ? 'text-earth-400' : 'text-earth-600'
                   )}>
-                    {resource.author || '—'}
+                    {resource.author || '-'}
                   </td>
                   <td className={clsx(
                     'py-3 px-4 text-right font-semibold',
@@ -489,7 +489,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                   )}>
                     {sharer.favorite_platform
                       ? getPlatformDisplayName(sharer.favorite_platform)
-                      : '—'}
+                      : '-'}
                   </td>
                   <td className={clsx(
                     'py-3 px-4 text-right font-semibold',

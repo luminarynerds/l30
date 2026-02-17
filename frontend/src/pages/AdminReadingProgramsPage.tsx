@@ -307,7 +307,7 @@ function ProgramsTable({
                       {program.reading_goal_value} {program.reading_goal_type}
                     </>
                   ) : (
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">—</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
                   )}
                 </td>
                 <td className="px-6 py-4 text-center text-sm text-lsc-dark dark:text-lsc-cream font-medium">
@@ -319,7 +319,7 @@ function ProgramsTable({
                       {program.total_minutes_read} min, {program.total_books_read} books
                     </span>
                   ) : (
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">—</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
                   )}
                 </td>
                 <td className="px-6 py-4 text-right">

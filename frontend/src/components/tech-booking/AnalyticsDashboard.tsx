@@ -116,14 +116,14 @@ export function AnalyticsDashboard({
                 data.avgConfidence.reduce((a: number, b: number) => a + b, 0) /
                 data.avgConfidence.length
               ).toFixed(1)
-            : '—',
+            : '-',
         avgRating:
           data.satisfaction.length > 0
             ? (
                 data.satisfaction.reduce((a: number, b: number) => a + b, 0) /
                 data.satisfaction.length
               ).toFixed(1)
-            : '—',
+            : '-',
       }))
       .sort((a, b) => b.sessions - a.sessions)
 
@@ -226,7 +226,7 @@ export function AnalyticsDashboard({
           </CardHeader>
           <CardContent>
             <div className="text-sm font-bold text-purple-600 truncate">
-              {stats.topicsData[0]?.name || '—'}
+              {stats.topicsData[0]?.name || '-'}
             </div>
             <p className="text-xs text-earth-500 mt-1">
               {stats.topicsData[0]?.value || 0} sessions

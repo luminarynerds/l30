@@ -309,7 +309,7 @@ export default function AskGenealogyPage(): React.ReactElement {
                 value={formData.currentChallenges}
                 onChange={handleChange}
                 rows={3}
-                placeholder="Help Patricia understand what's been difficult—this helps her give better advice."
+                placeholder="Help Patricia understand what's been difficult-this helps her give better advice."
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
               />
             </div>

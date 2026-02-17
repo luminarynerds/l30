@@ -189,7 +189,7 @@ EXTERNAL_RESOURCES = [
     },
     {
         "title": "Online Privacy for Nonprofits: A Guide to Better Practices",
-        "description": "A resource to help nonprofits adopt smarter privacy practices online — from collecting less data to choosing tools that protect supporters' information.",
+        "description": "A resource to help nonprofits adopt smarter privacy practices online - from collecting less data to choosing tools that protect supporters' information.",
         "source_url": "https://data.org/resources/online-privacy-for-nonprofits-a-guide-to-better-practices-2/",
         "thumbnail_url": "https://data.org/wp-content/uploads/2025/10/online-privacy-1200x800.jpg",
         "provider": "data.org",
@@ -201,7 +201,7 @@ EXTERNAL_RESOURCES = [
         "source_organization": "Electronic Frontier Foundation",
     },
     {
-        "title": "What AI Says About Your Nonprofit Online—And What You Can Do About It",
+        "title": "What AI Says About Your Nonprofit Online-And What You Can Do About It",
         "description": "A helpful guide on how generative AI may misrepresent nonprofits and practical steps organizations can take to improve accuracy and build trust.",
         "source_url": "https://data.org/resources/what-ai-says-about-your-nonprofit-online-and-what-you-can-do-about-it/",
         "thumbnail_url": "https://data.org/wp-content/uploads/2025/10/ai-nonprofits-online-kate-073025-1200x657.png",

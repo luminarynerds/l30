@@ -6,11 +6,11 @@ Quick reference for common operational tasks.
 
 ## Top 5 Most Common Tasks
 
-1. **Quick Health Check** (30 sec) — `docker-compose ps && curl http://localhost:8000/health`
-2. **Service Down** (5 min) — `docker-compose logs && docker-compose restart SERVICE_NAME`
-3. **Backup Database** (3 min) — `docker exec database pg_dump -U lsc lsc_library > backup.sql`
-4. **High Memory** (5 min) — `docker stats --no-stream && docker exec redis redis-cli FLUSHDB`
-5. **View Errors** (2 min) — `docker-compose logs --since=1h | grep ERROR`
+1. **Quick Health Check** (30 sec) - `docker-compose ps && curl http://localhost:8000/health`
+2. **Service Down** (5 min) - `docker-compose logs && docker-compose restart SERVICE_NAME`
+3. **Backup Database** (3 min) - `docker exec database pg_dump -U lsc lsc_library > backup.sql`
+4. **High Memory** (5 min) - `docker stats --no-stream && docker exec redis redis-cli FLUSHDB`
+5. **View Errors** (2 min) - `docker-compose logs --since=1h | grep ERROR`
 
 ---
 

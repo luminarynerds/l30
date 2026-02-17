@@ -292,7 +292,7 @@ async def find_similar_items(
     Returns items from across all collections that are semantically
     similar to the specified item.
 
-    **Example:** `/search/similar/local/123` — find books like item 123
+    **Example:** `/search/similar/local/123` - find books like item 123
     """
     service = get_semantic_search_service(db)
 
@@ -330,7 +330,7 @@ async def get_hidden_gems(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Discover hidden gem books — underrated titles with high subject similarity.
+    Discover hidden gem books - underrated titles with high subject similarity.
 
     A hidden gem has high semantic similarity to popular books but low
     circulation counts. These are books patrons would probably love but
@@ -339,8 +339,8 @@ async def get_hidden_gems(
     **Scoring:** gem_score = avg_similarity_to_popular / (1 + log(circulation + 1))
 
     **Examples:**
-    - `/search/hidden-gems?subject=science+fiction` — sci-fi hidden gems
-    - `/search/hidden-gems?source=gutenberg` — overlooked public domain books
+    - `/search/hidden-gems?subject=science+fiction` - sci-fi hidden gems
+    - `/search/hidden-gems?source=gutenberg` - overlooked public domain books
     """
     service = get_discovery_service(db)
 
@@ -459,9 +459,9 @@ async def generate_embeddings(
     Uses batch API calls for efficiency (~100 embeddings per API call).
 
     **Entity Types:**
-    - `catalog_item_combined` — Title + author + description + subjects
-    - `catalog_item_title` — Title only
-    - `gutenberg_combined` — Gutenberg book metadata
+    - `catalog_item_combined` - Title + author + description + subjects
+    - `catalog_item_title` - Title only
+    - `gutenberg_combined` - Gutenberg book metadata
 
     **Cost:** ~$0.02 per 1M tokens with text-embedding-3-small
     """

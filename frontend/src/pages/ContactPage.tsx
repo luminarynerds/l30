@@ -45,11 +45,11 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'Is the system down? How do I check the status?',
-    answer: 'Check our System Status page anytime to see if the library system is working. You\'ll see the overall status, database health, and which services are online or offline. No login needed — it\'s available to everyone.',
+    answer: 'Check our System Status page anytime to see if the library system is working. You\'ll see the overall status, database health, and which services are online or offline. No login needed - it\'s available to everyone.',
   },
   {
     question: 'Something seems broken. Where do I report it?',
-    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 123-4567 or email howdy@littleschitt.com. Please describe what you were trying to do — that helps us fix it faster.',
+    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 123-4567 or email howdy@littleschitt.com. Please describe what you were trying to do - that helps us fix it faster.',
   },
 ]
 

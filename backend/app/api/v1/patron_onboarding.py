@@ -2,14 +2,14 @@
 Patron Onboarding API Endpoints
 
 Provides:
-- GET  /patrons/me/onboarding-status   — Get current onboarding progress
-- PATCH /patrons/me/preferences        — Save reading preferences (Step 2)
-- PATCH /patrons/me/home-branch        — Set default branch (Step 3)
-- POST /patrons/me/onboarding/step     — Mark a step completed
-- POST /patrons/me/onboarding/skip     — Skip onboarding
-- POST /patrons/me/onboarding/reset    — Reset onboarding (redo setup)
-- POST /patrons/me/onboarding/analytics — Log analytics event
-- GET  /admin/onboarding/analytics     — Admin analytics summary
+- GET  /patrons/me/onboarding-status   - Get current onboarding progress
+- PATCH /patrons/me/preferences        - Save reading preferences (Step 2)
+- PATCH /patrons/me/home-branch        - Set default branch (Step 3)
+- POST /patrons/me/onboarding/step     - Mark a step completed
+- POST /patrons/me/onboarding/skip     - Skip onboarding
+- POST /patrons/me/onboarding/reset    - Reset onboarding (redo setup)
+- POST /patrons/me/onboarding/analytics - Log analytics event
+- GET  /admin/onboarding/analytics     - Admin analytics summary
 """
 import json
 import logging

@@ -73,7 +73,7 @@ export default function LabsPage() {
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
             Quick, fun games that teach you how AI really works.
-            No lectures, no quizzes—just play and learn.
+            No lectures, no quizzes-just play and learn.
           </p>
         </div>
 
@@ -151,7 +151,7 @@ export default function LabsPage() {
         {/* Bottom Message */}
         <div className="mt-12 text-center">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            Each lab takes about 5 minutes. Play one, play all—no pressure.
+            Each lab takes about 5 minutes. Play one, play all-no pressure.
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
             Earn the <span className="font-medium">Lab Rat</span> badge when you complete your first lab!

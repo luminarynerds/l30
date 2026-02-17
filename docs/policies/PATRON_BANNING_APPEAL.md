@@ -429,7 +429,7 @@ LSC publishes annual transparency report including:
 - Ban durations
 - Appeal rates and outcomes
 - Reinstatement rates
-- Demographics of banned patrons (if tracking—see ADA section)
+- Demographics of banned patrons (if tracking-see ADA section)
 - Any systemic issues identified
 
 **Report is public** and available on library website. Report does not identify individual patrons.

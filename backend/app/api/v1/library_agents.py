@@ -357,8 +357,8 @@ async def generate_agent_response(
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
         responses = {
             "Marlene": "Great question! Our main branch is open Mon-Thu 9am-8pm, Fri 9am-6pm, Sat 10am-5pm, Sun 1pm-5pm. The Elmdale branch runs Mon-Fri 10am-6pm, Sat 10am-4pm. We also have the Jeff Chicken Community Annex with more limited hours. Planning a visit?",
-            "Derek": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up—our website has a live chat feature during open hours too!",
-            "Donna Fay": "Well, my Elmdale branch is open Mon-Fri 10am-6pm and Sat 10am-4pm. We're smaller than the main branch but mighty! The main branch on Oak Street has longer hours—open until 8pm most weeknights. When were you thinking of stopping by?",
+            "Derek": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up-our website has a live chat feature during open hours too!",
+            "Donna Fay": "Well, my Elmdale branch is open Mon-Fri 10am-6pm and Sat 10am-4pm. We're smaller than the main branch but mighty! The main branch on Oak Street has longer hours-open until 8pm most weeknights. When were you thinking of stopping by?",
         }
         response = responses.get(agent.name,
             "Our main branch is open Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. The Elmdale branch has slightly different hours. What location are you interested in?")
@@ -386,7 +386,7 @@ async def generate_agent_response(
     # Programs and events
     if any(word in message_lower for word in ["event", "program", "class", "workshop", "story time"]):
         if agent.name == "Sophie":
-            response = "Story time is my favorite! We have Toddler Time on Tuesdays at 10am, Preschool Story Time on Thursdays at 10:30am, and Baby Bounce on Fridays at 11am. Plus we do special themed story times once a month—next one is dinosaurs!"
+            response = "Story time is my favorite! We have Toddler Time on Tuesdays at 10am, Preschool Story Time on Thursdays at 10:30am, and Baby Bounce on Fridays at 11am. Plus we do special themed story times once a month-next one is dinosaurs!"
         elif agent.name == "Jordan":
             response = "The Makerspace is where it's at! We have Intro to 3D Printing workshops every other Saturday, a teen coding club on Wednesdays, and drop-in hours for creative projects. Want me to sign you up for something?"
         elif agent.name == "Twyla":
@@ -398,7 +398,7 @@ async def generate_agent_response(
     # Digital resources
     if any(word in message_lower for word in ["ebook", "e-book", "audiobook", "audio book", "digital", "online", "app"]):
         if agent.name == "Derek":
-            response = "YES! We've got you covered digitally. Download the Libby app (my favorite!), sign in with your library card, and boom—thousands of ebooks and audiobooks. We also have hoopla for movies and music, and Kanopy for thoughtful films. Need help setting it up? I can walk you through it!"
+            response = "YES! We've got you covered digitally. Download the Libby app (my favorite!), sign in with your library card, and boom-thousands of ebooks and audiobooks. We also have hoopla for movies and music, and Kanopy for thoughtful films. Need help setting it up? I can walk you through it!"
         else:
             response = "We offer digital collections through Libby/OverDrive, hoopla, and Kanopy! Use your library card number to access thousands of e-books, audiobooks, movies, and music. Derek or Jordan can help you get set up if you need it."
         return get_personality_response(agent, response), "digital_resources"
@@ -408,7 +408,7 @@ async def generate_agent_response(
         if agent.name == "Jordan":
             response = "The Makerspace is my baby! We've got 3D printers, laser cutters, vinyl cutters, button makers, and tons more. Some equipment needs training first (free workshops every other week!), but lots of stuff is drop-in friendly. What did you want to make?"
         elif agent.name == "Derek":
-            response = "Our Makerspace is AMAZING. Jordan runs it and they're seriously talented. We've got all the toys—3D printers, laser cutters, the works. Equipment training is required for some stuff but it's quick and free. Jordan will get you creating in no time!"
+            response = "Our Makerspace is AMAZING. Jordan runs it and they're seriously talented. We've got all the toys-3D printers, laser cutters, the works. Equipment training is required for some stuff but it's quick and free. Jordan will get you creating in no time!"
         else:
             response = "Our Makerspace has 3D printers, laser cutters, vinyl cutters, button makers, sewing machines, and more! Jordan coordinates all Makerspace activities and can help you with training and reservations."
         return get_personality_response(agent, response), "makerspace"
