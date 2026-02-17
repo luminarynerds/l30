@@ -1065,61 +1065,116 @@ async def get_user_external_resource_enrollments(
     ]
 
 
-@router.get("/courses/{course_id}/enroll")
+@router.get("/courses/{course_id}/enroll", response_model=EnrollmentResponse)
 async def get_courses__course_id__enroll(
     course_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /courses/{course_id}/enroll information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get current user's enrollment info for a course."""
+    result = await db.execute(
+        select(Enrollment).where(
+            Enrollment.user_id == current_user.id, Enrollment.course_id == course_id
+        )
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        raise HTTPException(status_code=404, detail="Not enrolled in this course")
+
+    return enrollment
 
 
 
-@router.get("/courses/{course_id}/modules")
+@router.get("/courses/{course_id}/modules", response_model=List[ModuleResponse])
 async def get_courses__course_id__modules(
     course_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /courses/{course_id}/modules information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get all modules for a course."""
+    course_result = await db.execute(select(Course).where(Course.id == course_id))
+    course = course_result.scalar_one_or_none()
+
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    if not course.is_published and not is_admin(current_user):
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    modules_result = await db.execute(
+        select(Module)
+        .options(selectinload(Module.lessons))
+        .where(Module.course_id == course_id)
+        .order_by(Module.sort_order)
+    )
+    modules = modules_result.scalars().all()
+
+    return modules
 
 
 
-@router.get("/external-resources/{resource_id}/click")
+@router.get("/external-resources/{resource_id}/click", response_model=ExternalResourceEnrollmentResponse)
 async def get_external_resources__resource_id__click(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /external-resources/{resource_id}/click information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get click tracking info for an external resource."""
+    result = await db.execute(
+        select(ExternalResourceEnrollment).where(
+            ExternalResourceEnrollment.user_id == current_user.id,
+            ExternalResourceEnrollment.external_resource_id == resource_id
+        )
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        raise HTTPException(status_code=404, detail="No click tracking found for this resource")
+
+    return enrollment
 
 
 
-@router.get("/external-resources/{resource_id}/complete")
+@router.get("/external-resources/{resource_id}/complete", response_model=ExternalResourceEnrollmentResponse)
 async def get_external_resources__resource_id__complete(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /external-resources/{resource_id}/complete information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get completion status for an external resource."""
+    result = await db.execute(
+        select(ExternalResourceEnrollment).where(
+            ExternalResourceEnrollment.user_id == current_user.id,
+            ExternalResourceEnrollment.external_resource_id == resource_id
+        )
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment:
+        raise HTTPException(status_code=404, detail="No completion record found for this resource")
+
+    return enrollment
 
 
 
-@router.get("/external-resources/{resource_id}/rate")
+@router.get("/external-resources/{resource_id}/rate", response_model=ExternalResourceEnrollmentResponse)
 async def get_external_resources__resource_id__rate(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /external-resources/{resource_id}/rate information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get rating info for an external resource."""
+    result = await db.execute(
+        select(ExternalResourceEnrollment).where(
+            ExternalResourceEnrollment.user_id == current_user.id,
+            ExternalResourceEnrollment.external_resource_id == resource_id
+        )
+    )
+    enrollment = result.scalar_one_or_none()
+
+    if not enrollment or not enrollment.rating:
+        raise HTTPException(status_code=404, detail="No rating found for this resource")
+
+    return enrollment
 
