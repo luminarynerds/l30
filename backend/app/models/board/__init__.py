@@ -12,7 +12,7 @@ from .committee import (
 )
 from .motion import BoardMotion, MotionType, MotionStatus, BoardResolution, ResolutionStatus
 from .public_comment import PublicComment, PublicCommentPeriod, CommentType, CommentStatus
-from .report import BoardReport, BoardReportTemplate, ReportSchedule, ReportStatus, ReportFormat, ReportFrequency
+from .report import BoardReport, BoardReportTemplate, BoardReportSchedule, ReportStatus, ReportFormat, ReportFrequency
 
 __all__ = [
     "BoardMember",
@@ -54,7 +54,7 @@ __all__ = [
     "CommentStatus",
     "BoardReport",
     "BoardReportTemplate",
-    "ReportSchedule",
+    "BoardReportSchedule",
     "ReportStatus",
     "ReportFormat",
     "ReportFrequency",
