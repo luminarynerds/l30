@@ -22,7 +22,7 @@ pytest.importorskip("redis")
 
 
 # ============================================================================
-# Distributed Locking — Owned Locks
+# Distributed Locking - Owned Locks
 # ============================================================================
 
 class TestOwnedLockAcquisition:

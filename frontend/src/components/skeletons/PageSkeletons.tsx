@@ -15,7 +15,7 @@ function ShimmerBlock({ className }: { className: string }) {
 }
 
 /**
- * Generic page skeleton — header + text lines + card grid.
+ * Generic page skeleton - header + text lines + card grid.
  * Used as the default Suspense fallback for unknown route shapes.
  */
 export function GenericPageSkeleton() {
@@ -39,7 +39,7 @@ export function GenericPageSkeleton() {
 }
 
 /**
- * Catalog / search results page skeleton — search bar + grid of item cards.
+ * Catalog / search results page skeleton - search bar + grid of item cards.
  */
 export function CatalogPageSkeleton() {
   const { t } = useTranslation()
@@ -71,7 +71,7 @@ export function CatalogPageSkeleton() {
 }
 
 /**
- * Detail page skeleton — hero image + title + content blocks.
+ * Detail page skeleton - hero image + title + content blocks.
  */
 export function DetailPageSkeleton() {
   const { t } = useTranslation()
@@ -105,7 +105,7 @@ export function DetailPageSkeleton() {
 }
 
 /**
- * Dashboard skeleton — stat cards + table rows.
+ * Dashboard skeleton - stat cards + table rows.
  */
 export function DashboardPageSkeleton() {
   const { t } = useTranslation()
@@ -140,7 +140,7 @@ export function DashboardPageSkeleton() {
 }
 
 /**
- * Form page skeleton — title + form fields.
+ * Form page skeleton - title + form fields.
  */
 export function FormPageSkeleton() {
   const { t } = useTranslation()

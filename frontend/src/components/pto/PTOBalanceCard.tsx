@@ -94,7 +94,7 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
             <div>
               <p className="text-sm font-medium text-amber-900">Use Your Time Off</p>
               <p className="text-xs text-amber-700 mt-0.5">
-                Only {available.toFixed(1)} days remaining. Taking time off refreshes you—don't let it expire!
+                Only {available.toFixed(1)} days remaining. Taking time off refreshes you-don't let it expire!
               </p>
             </div>
           </div>

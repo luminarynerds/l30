@@ -471,7 +471,7 @@ input:-webkit-autofill:active {
 /* Primary CTA Button - Pill shape with rounded curves */
 .btn-primary {
   @apply rounded-[2.5rem] px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed;
-  /* Only animate when motion is safe — interactive press feedback */
+  /* Only animate when motion is safe - interactive press feedback */
   @apply motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.97];
 }
 
@@ -508,7 +508,7 @@ input:-webkit-autofill:active {
   @apply shadow-xl;
 }
 
-/* Card hover lift — subtle elevation on hover (motion-safe only) */
+/* Card hover lift - subtle elevation on hover (motion-safe only) */
 @media (prefers-reduced-motion: no-preference) {
   .card {
     transition: transform var(--transition-fast) var(--ease-out),
@@ -1037,7 +1037,7 @@ textarea,
 /* ===============================================
    PAGE TRANSITION ANIMATIONS
    Fade + slide-up entrance for route changes.
-   Motion-safe only — no animation when reduced.
+   Motion-safe only - no animation when reduced.
    =============================================== */
 
 @keyframes page-fade-in {
@@ -1072,7 +1072,7 @@ textarea,
    All gated behind motion-safe / prefers-reduced-motion.
    =============================================== */
 
-/* Button press feedback — subtle scale-down on active */
+/* Button press feedback - subtle scale-down on active */
 @media (prefers-reduced-motion: no-preference) {
   .interactive-press {
     transition: transform var(--transition-fast) var(--ease-standard);
@@ -1082,7 +1082,7 @@ textarea,
   }
 }
 
-/* Card hover lift — subtle elevation on hover */
+/* Card hover lift - subtle elevation on hover */
 @media (prefers-reduced-motion: no-preference) {
   .hover-lift {
     transition: transform var(--transition-fast) var(--ease-out),
@@ -1097,7 +1097,7 @@ textarea,
   }
 }
 
-/* Focus ring glow — animated ring expansion on focus */
+/* Focus ring glow - animated ring expansion on focus */
 @keyframes focus-ring-appear {
   from {
     box-shadow: 0 0 0 0px rgba(158, 90, 45, 0.4);
@@ -1148,7 +1148,7 @@ textarea,
   transform: none !important;
 }
 
-/* Skeleton shimmer — directional loading animation (replaces plain pulse) */
+/* Skeleton shimmer - directional loading animation (replaces plain pulse) */
 @keyframes skeleton-shimmer {
   0% {
     background-position: -200% 0;
@@ -1181,7 +1181,7 @@ textarea,
   }
 }
 
-/* Fallback for reduced motion — static skeleton */
+/* Fallback for reduced motion - static skeleton */
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer {
     background: rgb(234 228 219 / 0.7);

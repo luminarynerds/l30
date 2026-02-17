@@ -420,7 +420,7 @@ class TestPerformanceBenchmarks:
 @pytest.mark.asyncio
 class TestQueryCountAssertions:
     """
-    Isolated query count tests — one per endpoint category.
+    Isolated query count tests - one per endpoint category.
 
     These fail individually in CI so developers see exactly which
     endpoint introduced an N+1 regression.

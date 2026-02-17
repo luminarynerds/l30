@@ -27,7 +27,7 @@ This policy describes exactly what LSC monitors, why, how long we keep it, who c
 
 **Locations with Cameras**:
 - Main facility entrances (all entries/exits)
-- Restrooms (EXTERNAL ONLY—camera films hallway entrance, not inside)
+- Restrooms (EXTERNAL ONLY-camera films hallway entrance, not inside)
 - Common/public areas (circulation desk, computer area, study areas)
 - Parking areas (if LSC-managed)
 
@@ -95,7 +95,7 @@ This policy describes exactly what LSC monitors, why, how long we keep it, who c
 
 **Access**:
 - IT staff only (for system management)
-- Director (for facility usage analysis—anonymized)
+- Director (for facility usage analysis-anonymized)
 - **NOT accessible** to circulation/public staff
 
 **Retention**: 90 days (IT needs for security purposes)

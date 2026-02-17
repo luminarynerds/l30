@@ -3,7 +3,7 @@ Contract tests for circulation API endpoints.
 
 These tests validate that every circulation endpoint returns responses
 matching the stored JSON Schema snapshots. If a Pydantic model changes
-without updating the snapshot, these tests fail — catching accidental
+without updating the snapshot, these tests fail - catching accidental
 breaking changes to the API contract.
 
 Run snapshot update:

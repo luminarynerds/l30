@@ -6,9 +6,9 @@ invalidation, and cache warming for the library's 200+ business
 domains across 39+ PostgreSQL tables.
 
 Key Design Principles:
-- Short TTL for volatile data (checkouts, holds, fines) — 30-60s
-- Medium TTL for semi-stable data (catalog, patron profiles) — 5-15min
-- Long TTL for reference data (branches, policies, schedules) — 1-24hr
+- Short TTL for volatile data (checkouts, holds, fines) - 30-60s
+- Medium TTL for semi-stable data (catalog, patron profiles) - 5-15min
+- Long TTL for reference data (branches, policies, schedules) - 1-24hr
 - Write-through invalidation on mutations
 - Cascade invalidation via dependency graph
 - Stampede protection via distributed locks (existing in cache.py)
@@ -41,11 +41,11 @@ logger = logging.getLogger("app.cache_strategies")
 class CacheTTL(int, Enum):
     """Cache TTL tiers aligned with data volatility."""
 
-    # Highly volatile — active circulation state
+    # Highly volatile - active circulation state
     REALTIME = 15          # 15 seconds: hold positions, availability counts
     VOLATILE = 30          # 30 seconds: active checkouts, fine balances
     SHORT = 60             # 1 minute: patron activity feeds
-    # Moderately volatile — catalog and patron data
+    # Moderately volatile - catalog and patron data
     MEDIUM = 300           # 5 minutes: search results, catalog listings
     STANDARD = 600         # 10 minutes: patron profiles, reading lists
     WARM = 900             # 15 minutes: recommendations, discovery feeds

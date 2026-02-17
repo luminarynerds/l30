@@ -8,7 +8,7 @@ Identified by scanning all source files in the project and analyzing code comple
 
 **Key issues:**
 - **CRITICAL: Duplicate file** exists at `frontend/src/api/domains/staff/staff-api.ts` with diverging content
-- God-module pattern — 15+ feature domains in a single file
+- God-module pattern - 15+ feature domains in a single file
 - 100+ type definitions mixed in with API functions
 - No logical grouping of functions
 
@@ -25,7 +25,7 @@ Identified by scanning all source files in the project and analyzing code comple
 **What it does:** Consolidated notification service handling 7 business domains with 50+ notification types, including email templating, SMS, queue management, and preference handling.
 
 **Key issues:**
-- God-class pattern — 7 unrelated domains in one service
+- God-class pattern - 7 unrelated domains in one service
 - Inline HTML email templates throughout the file
 - Mixed abstraction levels (orchestration + formatting)
 - Duplicated template patterns across notification types
@@ -40,12 +40,12 @@ Identified by scanning all source files in the project and analyzing code comple
 
 ## 3. `backend/app/api/v1/strategic.py` (2,326 lines)
 
-**What it does:** API router for strategic planning — goals, plans, milestones, templates, comments, notifications, attachments, analytics, and board reporting.
+**What it does:** API router for strategic planning - goals, plans, milestones, templates, comments, notifications, attachments, analytics, and board reporting.
 
 **Key issues:**
 - Fat controller with 46 route handlers
 - Business logic (especially analytics) embedded in route handlers
-- Inconsistent separation of concerns — some logic delegated to services, some not
+- Inconsistent separation of concerns - some logic delegated to services, some not
 - Duplicated validation patterns across endpoints
 
 **Refactoring strategy:**
@@ -57,7 +57,7 @@ Identified by scanning all source files in the project and analyzing code comple
 
 ## 4. `backend/app/api/v1/board/main.py` (2,260 lines)
 
-**What it does:** Board governance API — meetings, members, agendas, minutes, votes, documents, attendance, action items, public notices, compliance tracking, and PDF generation.
+**What it does:** Board governance API - meetings, members, agendas, minutes, votes, documents, attendance, action items, public notices, compliance tracking, and PDF generation.
 
 **Key issues:**
 - 65 route handlers in one file
@@ -75,7 +75,7 @@ Identified by scanning all source files in the project and analyzing code comple
 
 ## 5. `backend/app/api/v1/legal.py` (2,120 lines)
 
-**What it does:** Legal resource center API — forms, guides, clinics, court info, service providers, wizards, glossary, deadlines, emergency resources, fee waivers, and expungement checks.
+**What it does:** Legal resource center API - forms, guides, clinics, court info, service providers, wizards, glossary, deadlines, emergency resources, fee waivers, and expungement checks.
 
 **Key issues:**
 - 70 route handlers across 15+ feature areas
@@ -94,10 +94,10 @@ Identified by scanning all source files in the project and analyzing code comple
 ## Common Patterns and Recommendations
 
 **Recurring anti-patterns:**
-1. Single Responsibility Principle violations — files handle many unrelated domains
-2. Fat controller — business logic in HTTP handlers instead of services
+1. Single Responsibility Principle violations - files handle many unrelated domains
+2. Fat controller - business logic in HTTP handlers instead of services
 3. Duplicated CRUD/filter/search patterns within each file
-4. Mixed abstraction levels — orchestration alongside low-level formatting
+4. Mixed abstraction levels - orchestration alongside low-level formatting
 
 **Recommended approach:**
 - Split along domain boundaries into focused modules (200-500 lines each)

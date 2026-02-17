@@ -7,14 +7,14 @@
 
 ## Executive Summary
 
-The database has **702 model classes** across **125 files** totaling **41,777 lines** of model code. The recent outage (4 consecutive "Fix critical..." commits on Feb 9) was caused by cascading import failures across 25+ model files — syntax errors, missing enums, broken imports, and orphaned references that brought the entire application down with 502s.
+The database has **702 model classes** across **125 files** totaling **41,777 lines** of model code. The recent outage (4 consecutive "Fix critical..." commits on Feb 9) was caused by cascading import failures across 25+ model files - syntax errors, missing enums, broken imports, and orphaned references that brought the entire application down with 502s.
 
 The root causes are:
 
-1. **Extreme model sprawl** — 56% of models (392) are completely orphaned with zero usage
-2. **No migration strategy** — Alembic migrations were deleted and replaced with `create_all()`, meaning there is no way to evolve the schema safely
-3. **Fragile import chain** — all 702 models must import successfully or the entire app fails
-4. **No CI validation** — model syntax/import errors ship to production undetected
+1. **Extreme model sprawl** - 56% of models (392) are completely orphaned with zero usage
+2. **No migration strategy** - Alembic migrations were deleted and replaced with `create_all()`, meaning there is no way to evolve the schema safely
+3. **Fragile import chain** - all 702 models must import successfully or the entire app fails
+4. **No CI validation** - model syntax/import errors ship to production undetected
 
 ---
 
@@ -24,10 +24,10 @@ The root causes are:
 
 | Commit | Time | What Happened |
 |--------|------|---------------|
-| `f540030` | 02:43 | "Fix critical database initialization issues" — **deleted all 16 Alembic migrations**, switched to `create_all()` |
-| `fb3c6f8` | 03:27 | "Fix critical model import and enum errors" — added 134 missing exports, 91 enum values, fixed syntax |
+| `f540030` | 02:43 | "Fix critical database initialization issues" - **deleted all 16 Alembic migrations**, switched to `create_all()` |
+| `fb3c6f8` | 03:27 | "Fix critical model import and enum errors" - added 134 missing exports, 91 enum values, fixed syntax |
 | `a41d7b8` | later | Another round of the same fixes |
-| `f6fe4b7` | 16:28 | "Fix critical model import errors" — fixed **80+ syntax errors** across 25 model files, added missing models, restored from backup |
+| `f6fe4b7` | 16:28 | "Fix critical model import errors" - fixed **80+ syntax errors** across 25 model files, added missing models, restored from backup |
 
 ### Root Cause Analysis
 
@@ -35,7 +35,7 @@ The root causes are:
 
 2. **No automated validation**: There are no tests or CI checks that verify model imports succeed. The `check_imports.py` script was only created *after* the outage.
 
-3. **Accumulated rot**: With 392 orphaned models, changes to shared enums/base classes ripple through hundreds of unused files. Nobody notices because nobody uses those models — until the import fails.
+3. **Accumulated rot**: With 392 orphaned models, changes to shared enums/base classes ripple through hundreds of unused files. Nobody notices because nobody uses those models - until the import fails.
 
 4. **Migration deletion**: The decision to delete all Alembic migrations and use `create_all()` means the schema is now defined purely by whatever models happen to import successfully. If a model fails to import, its tables silently don't get created.
 
@@ -76,11 +76,11 @@ Most of the largest files have zero API exposure.
 - **Alembic versions directory**: Empty (all migrations were deleted on Feb 9)
 - **Current approach**: `Base.metadata.create_all()` on startup
 - **Consequence**: Cannot add columns, rename tables, add constraints, or make any schema change without dropping and recreating the database
-- **Production risk**: CRITICAL — any schema evolution requires downtime and data loss
+- **Production risk**: CRITICAL - any schema evolution requires downtime and data loss
 
 ### Import Chain Issues
 
-- **DisposalMethod collision**: Imported from both `weeding.py` and `found_items.py` — the second silently overwrites the first
+- **DisposalMethod collision**: Imported from both `weeding.py` and `found_items.py` - the second silently overwrites the first
 - **30+ model classes** defined but not exported from `__init__.py`
 - **Duplicate enums**: `CatalogingStatus`, `NotificationType` defined in multiple files (currently aliased, but fragile)
 
@@ -114,7 +114,7 @@ This prevents querying/filtering on the nested data and breaks referential integ
 
 ### 3.4 Type Errors in Schema
 
-- `patron_activity.py:76`: `fine_amount = Column(String(20))` — a monetary amount stored as a string
+- `patron_activity.py:76`: `fine_amount = Column(String(20))` - a monetary amount stored as a string
 
 ### 3.5 Missing Cascade Deletes
 
@@ -222,7 +222,7 @@ Generate a migration that adds indexes to all unindexed FK columns. This is a no
 
 #### 4B. Normalize JSONB Columns
 
-Start with `annual_report.py` — break the 90-column table into:
+Start with `annual_report.py` - break the 90-column table into:
 - `annual_reports` (core metadata)
 - `annual_report_circulation_stats`
 - `annual_report_patron_stats`

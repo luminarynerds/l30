@@ -10,10 +10,10 @@
 
 The MODULE_REVIEW_STUBS_AND_TODOS.md document lists 4 circulation endpoints as "501 Not Implemented":
 
-1. **Process Expired Holds** — `/circulation/holds/process-expired`
-2. **Get Hold Details** — `/circulation/holds/{hold_id}`
-3. **Process Expired Holds Job** — `/circulation/jobs/process-expired-holds`
-4. **Process Overdue Fines Job** — `/circulation/jobs/process-overdue-fines`
+1. **Process Expired Holds** - `/circulation/holds/process-expired`
+2. **Get Hold Details** - `/circulation/holds/{hold_id}`
+3. **Process Expired Holds Job** - `/circulation/jobs/process-expired-holds`
+4. **Process Overdue Fines Job** - `/circulation/jobs/process-overdue-fines`
 
 **FINDING:** All 4 endpoints are **fully implemented** with production-ready logic. The module review document is outdated.
 

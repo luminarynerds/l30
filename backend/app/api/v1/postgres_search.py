@@ -122,11 +122,11 @@ async def postgres_search(
     - Hybrid mode: Merges FTS + pgvector semantic results via reciprocal rank fusion
 
     **Examples:**
-    - `/search/pg?q=harry+potter` — full-text search
-    - `/search/pg?q=hary+poter` — trigram fuzzy match (typo tolerant)
-    - `/search/pg?q=space+exploration&hybrid=true` — hybrid FTS + semantic
-    - `/search/pg?q=mystery&item_type=book&available_only=true` — with facets
-    - `/search/pg?q=science&year_min=2020&year_max=2025` — year range filter
+    - `/search/pg?q=harry+potter` - full-text search
+    - `/search/pg?q=hary+poter` - trigram fuzzy match (typo tolerant)
+    - `/search/pg?q=space+exploration&hybrid=true` - hybrid FTS + semantic
+    - `/search/pg?q=mystery&item_type=book&available_only=true` - with facets
+    - `/search/pg?q=science&year_min=2020&year_max=2025` - year range filter
     """
     service = get_search_service(db)
 
@@ -163,8 +163,8 @@ async def search_suggestions(
     Handles typos: "hary poter" will suggest "Harry Potter".
 
     **Examples:**
-    - `/search/pg/suggestions?q=tolk` — suggests "J.R.R. Tolkien"
-    - `/search/pg/suggestions?q=hary` — suggests "Harry Potter" titles
+    - `/search/pg/suggestions?q=tolk` - suggests "J.R.R. Tolkien"
+    - `/search/pg/suggestions?q=hary` - suggests "Harry Potter" titles
     """
     import time
     start = time.time()

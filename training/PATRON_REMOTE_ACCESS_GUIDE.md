@@ -43,7 +43,7 @@ You can sign up for a free library card:
 
 ## Accessing eBooks and Audiobooks
 
-We've switched to free, open source alternatives for ebooks and audiobooks. No subscription needed—these services are free for everyone!
+We've switched to free, open source alternatives for ebooks and audiobooks. No subscription needed-these services are free for everyone!
 
 ### Using Open Library for eBooks
 
@@ -54,7 +54,7 @@ We've switched to free, open source alternatives for ebooks and audiobooks. No s
 1. Go to **openlibrary.org**
 2. Search for a book
 3. Click **"Read"** or **"Borrow"** (for available titles)
-4. Start reading immediately—no library card needed!
+4. Start reading immediately-no library card needed!
 
 **Optional: Create a free account** to track your reading and create a personal library.
 
@@ -75,7 +75,7 @@ We've switched to free, open source alternatives for ebooks and audiobooks. No s
 1. Go to **librivox.org**
 2. Search for a title or browse by category
 3. Listen online or download for offline listening
-4. No account needed—completely free!
+4. No account needed-completely free!
 
 #### LibriVox Features
 

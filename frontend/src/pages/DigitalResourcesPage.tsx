@@ -61,7 +61,7 @@ const startHereResources: Resource[] = [
   },
   {
     name: 'AI Writing Assistant',
-    description: 'Local AI-powered writing help. Runs privately on library computers—your words stay yours.',
+    description: 'Local AI-powered writing help. Runs privately on library computers-your words stay yours.',
     icon: Sparkles,
     badge: 'In-library only',
     badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
@@ -188,11 +188,11 @@ const faqs = [
   },
   {
     question: 'Is the library using AI to pick my books?',
-    answer: 'We aren\'t. One of the reasons we dropped OverDrive was their push toward AI — AI-narrated audiobooks, AI recommendation chatbots, and unclear data practices. Our Indie Author catalog is curated by real library staff. Hoopla does include some AI-narrated audiobooks from publishers. We try to filter them out because we believe human art deserves human voices, but some slip through. Always check the "Narrator" field before you download.',
+    answer: 'We aren\'t. One of the reasons we dropped OverDrive was their push toward AI - AI-narrated audiobooks, AI recommendation chatbots, and unclear data practices. Our Indie Author catalog is curated by real library staff. Hoopla does include some AI-narrated audiobooks from publishers. We try to filter them out because we believe human art deserves human voices, but some slip through. Always check the "Narrator" field before you download.',
   },
   {
     question: 'Do these apps track me? What about their AI?',
-    answer: 'Honestly? We don\'t fully know. These are third-party companies with their own privacy policies that we didn\'t write and can\'t control. Most of them probably use algorithms to recommend stuff—whether that counts as "AI" depends on who you ask. We genuinely don\'t have visibility into what they do with your reading or viewing history. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. Your cover letter stays your cover letter. For everything else, we link to each service\'s privacy policy. You can usually turn off personalized recommendations in settings. And if you want us to dig into a specific service, ask—we\'re curious too.',
+    answer: 'Honestly? We don\'t fully know. These are third-party companies with their own privacy policies that we didn\'t write and can\'t control. Most of them probably use algorithms to recommend stuff-whether that counts as "AI" depends on who you ask. We genuinely don\'t have visibility into what they do with your reading or viewing history. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. Your cover letter stays your cover letter. For everything else, we link to each service\'s privacy policy. You can usually turn off personalized recommendations in settings. And if you want us to dig into a specific service, ask-we\'re curious too.',
   },
 ]
 
@@ -347,7 +347,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
                       >
                         Tell us
                       </a>
-                      —we negotiate with vendors on your behalf and want to know what matters to you.
+                      -we negotiate with vendors on your behalf and want to know what matters to you.
                     </p>
                   </div>
                 </div>
@@ -412,7 +412,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               OverDrive (Libby) Has Been Canceled
             </h2>
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-              We ended our OverDrive contract. The costs were unsustainable — we were spending more each year and receiving less value, a classic enshittification pattern driven by private equity ownership. As good stewards of your tax dollars, we decided to reinvest in our community instead.
+              We ended our OverDrive contract. The costs were unsustainable - we were spending more each year and receiving less value, a classic enshittification pattern driven by private equity ownership. As good stewards of your tax dollars, we decided to reinvest in our community instead.
             </p>
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
               <strong>What to use instead:</strong> Hoopla for newer titles, audiobooks, movies, and music (no waitlists). Project Gutenberg for 70,000+ free classics. Our Indie Author catalog for staff-vetted independent writers. And the savings are funding MakerSpace 3.0.
@@ -451,7 +451,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             </h2>
             <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
               <p>
-                <strong>AI-narrated audiobooks exist in these collections.</strong> Hoopla includes audiobooks read by synthetic "Digital Voices" instead of human narrators. Publishers don't always clearly label these. We try to filter them out, but some slip through. Before downloading an audiobook, check the narrator field—names like "Synthesized Voice," "Digital Voice," or "AI Narrator" indicate machine narration.
+                <strong>AI-narrated audiobooks exist in these collections.</strong> Hoopla includes audiobooks read by synthetic "Digital Voices" instead of human narrators. Publishers don't always clearly label these. We try to filter them out, but some slip through. Before downloading an audiobook, check the narrator field-names like "Synthesized Voice," "Digital Voice," or "AI Narrator" indicate machine narration.
               </p>
               <p>
                 <strong>We don't control what's in these collections.</strong> These are third-party services with their own curation decisions. Hoopla in particular uses a pay-per-use model where we pay for access to a broad catalog we didn't individually select. This means content may appear that doesn't meet our usual collection standards, including AI-generated or AI-narrated materials.
@@ -460,7 +460,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                 <strong>Our position:</strong> We believe human creativity deserves human voices. We advocate for clear labeling from vendors and try to prioritize human-narrated content. But transparency starts with being honest with you: we don't have full visibility into what our vendors include, and the lines around AI-generated content are still being drawn industry-wide.
               </p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-2 border-t border-amber-200 dark:border-amber-800">
-                <strong>How to spot AI narration:</strong> Check the narrator field in Hoopla before borrowing. Names like "Digital Voice," "Synthesized Voice," or "AI Narrator" indicate machine narration. When in doubt, ask us—we're happy to help you find human-narrated alternatives.
+                <strong>How to spot AI narration:</strong> Check the narrator field in Hoopla before borrowing. Names like "Digital Voice," "Synthesized Voice," or "AI Narrator" indicate machine narration. When in doubt, ask us-we're happy to help you find human-narrated alternatives.
               </p>
             </div>
           </div>

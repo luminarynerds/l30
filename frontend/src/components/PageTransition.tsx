@@ -2,7 +2,7 @@
  * PageTransition Component
  *
  * Wraps route content with a fade + subtle slide-up entrance animation.
- * Respects motion-safe preferences — renders instantly when motion is reduced.
+ * Respects motion-safe preferences - renders instantly when motion is reduced.
  * Uses the project's timing tokens (--transition-normal, --ease-out).
  *
  * Zero-dependency: CSS-only animation triggered on mount via key change.

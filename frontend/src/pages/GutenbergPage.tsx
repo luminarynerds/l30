@@ -103,7 +103,7 @@ const faqs: FAQ[] = [
   },
   {
     question: 'What happened to Libby / OverDrive?',
-    answer: 'We canceled our OverDrive contract. The costs were unsustainable — we were spending more every year and getting less value, a classic enshittification pattern driven by private equity ownership. As a library system, we decided to reinvest those dollars in our community through MakerSpace 3.0 and free resources like Project Gutenberg. For newer digital titles, check out Hoopla.',
+    answer: 'We canceled our OverDrive contract. The costs were unsustainable - we were spending more every year and getting less value, a classic enshittification pattern driven by private equity ownership. As a library system, we decided to reinvest those dollars in our community through MakerSpace 3.0 and free resources like Project Gutenberg. For newer digital titles, check out Hoopla.',
   },
   {
     question: 'Can I use these for school projects?',
@@ -267,7 +267,7 @@ export default function GutenbergPage(): React.ReactElement {
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Unsustainable Costs</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                It's impossible to keep up. Each year we spend more and receive less value — the
+                It's impossible to keep up. Each year we spend more and receive less value - the
                 costs are climbing at a pace we simply cannot sustain. It's stressful on staff,
                 stressful on patrons, and the math doesn't work.
               </p>
@@ -304,7 +304,7 @@ export default function GutenbergPage(): React.ReactElement {
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reinvesting in Ourselves</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                 As a system, a board, and a community, we decided to reinvest those dollars in
-                ourselves — <strong>MakerSpace 3.0</strong>, our <strong>Indie Author</strong> program,
+                ourselves - <strong>MakerSpace 3.0</strong>, our <strong>Indie Author</strong> program,
                 and free resources like Project Gutenberg.
               </p>
             </div>
@@ -542,13 +542,13 @@ export default function GutenbergPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed">
                   Instead of sending your tax dollars to a private equity firm for digital content we
                   don't own, we're building something better. Our Indie Author program gives
-                  independent writers a platform — and gives you access to fresh, diverse voices
+                  independent writers a platform - and gives you access to fresh, diverse voices
                   that no algorithm at a corporate publisher would greenlight.
                 </p>
                 <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed mt-3">
                   Every title is reviewed by library staff before it enters the collection. Between
                   Gutenberg's 70,000 classics, our growing indie catalog, and more resources
-                  coming online shortly — we're building a digital collection that actually
+                  coming online shortly - we're building a digital collection that actually
                   serves <em>you</em>, not shareholders.
                 </p>
               </div>
@@ -604,7 +604,7 @@ export default function GutenbergPage(): React.ReactElement {
               Life After OverDrive: Where to Find What You Need
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-              With OverDrive ending, here's how to keep reading digitally — without the enshittification.
+              With OverDrive ending, here's how to keep reading digitally - without the enshittification.
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
@@ -669,7 +669,7 @@ export default function GutenbergPage(): React.ReactElement {
                   </li>
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>No waitlists — instant borrowing</span>
+                    <span>No waitlists - instant borrowing</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -746,7 +746,7 @@ export default function GutenbergPage(): React.ReactElement {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 italic">
             "A library, to modify the famous metaphor of Socrates, should be the delivery room for the birth of ideas."
             <br />
-            — Norman Cousins
+            - Norman Cousins
           </p>
         </section>
       </div>

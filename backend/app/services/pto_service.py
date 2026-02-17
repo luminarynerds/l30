@@ -215,7 +215,7 @@ class PTOService:
             else:
                 message = "Consider planning vacation time to restore your well-being."
         elif reminder_type == "upcoming_expiry":
-            message = f"Only {available_days:.1f} days remaining this year. Taking time off refreshes you—don't let it expire!"
+            message = f"Only {available_days:.1f} days remaining this year. Taking time off refreshes you-don't let it expire!"
         elif reminder_type == "encouragement":
             message = "Time off isn't weakness. You deserve rest. Plan some vacation time to come back refreshed!"
         else:
