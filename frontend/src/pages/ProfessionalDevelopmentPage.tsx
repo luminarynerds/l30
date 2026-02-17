@@ -1,0 +1,641 @@
+import { useState, useEffect } from 'react'
+import { useTranslation } from '../i18n/I18nContext'
+import toast from 'react-hot-toast'
+
+interface TrainingModule {
+  id: string
+  title: string
+  category: string
+  level: string
+  duration: number
+  description: string
+  objectives: string[]
+  content: string
+  quizItems?: Array<{
+    id: string
+    question: string
+    options: string[]
+    correctAnswer: string
+  }>
+}
+
+interface ModuleCompletion {
+  moduleId: string
+  moduleName: string
+  status: 'not_started' | 'in_progress' | 'completed'
+  completedDate?: string
+  assessmentScore?: number
+  certificateId?: string
+}
+
+interface Certificate {
+  id: string
+  teacherName: string
+  moduleName: string
+  dateAwarded: string
+  certificateLevel: string
+}
+
+const CATEGORY_COLORS: { [key: string]: string } = {
+  'reading-strategies': 'bg-blue-100 text-blue-900',
+  'engagement': 'bg-green-100 text-green-900',
+  'assessment': 'bg-purple-100 text-purple-900',
+  'technology': 'bg-orange-100 text-orange-900',
+}
+
+export default function ProfessionalDevelopmentPage() {
+  const { t } = useTranslation()
+  const [loading, setLoading] = useState(true)
+  const [modules, setModules] = useState<TrainingModule[]>([])
+  const [completions, setCompletions] = useState<ModuleCompletion[]>([])
+  const [certificates, setCertificates] = useState<Certificate[]>([])
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
+  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
+  const [selectedModule, setSelectedModule] = useState<TrainingModule | null>(null)
+  const [showModuleModal, setShowModuleModal] = useState(false)
+  const [currentQuestion, setCurrentQuestion] = useState(0)
+  const [quizAnswers, setQuizAnswers] = useState<string[]>([])
+  const [quizSubmitted, setQuizSubmitted] = useState(false)
+  const [quizScore, setQuizScore] = useState(0)
+  const [view, setView] = useState<'browse' | 'progress' | 'certificates'>('browse')
+
+  useEffect(() => {
+    fetchSchools()
+  }, [])
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchModules()
+      fetchCompletions()
+      fetchCertificates()
+    }
+  }, [selectedSchoolId])
+
+  const fetchSchools = async () => {
+    try {
+      const response = await fetch('/api/v1/school-partnerships/schools')
+      if (response.ok) {
+        const data = await response.json()
+        setSchools(data.schools || [])
+        if (data.schools && data.schools.length > 0) {
+          setSelectedSchoolId(data.schools[0].id)
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching schools:', error)
+      toast.error('Failed to load schools')
+    }
+  }
+
+  const fetchModules = async () => {
+    if (!selectedSchoolId) return
+    setLoading(true)
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/training-modules/${selectedSchoolId}`)
+      if (response.ok) {
+        const data = await response.json()
+        setModules(data.modules || [])
+      }
+    } catch (error) {
+      console.error('Error fetching modules:', error)
+      toast.error('Failed to load training modules')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchCompletions = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/training-modules/${selectedSchoolId}/completions`)
+      if (response.ok) {
+        const data = await response.json()
+        setCompletions(data.completions || [])
+      }
+    } catch (error) {
+      console.error('Error fetching completions:', error)
+    }
+  }
+
+  const fetchCertificates = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/training-modules/${selectedSchoolId}/certificates`)
+      if (response.ok) {
+        const data = await response.json()
+        setCertificates(data.certificates || [])
+      }
+    } catch (error) {
+      console.error('Error fetching certificates:', error)
+    }
+  }
+
+  const handleStartModule = async (module: TrainingModule) => {
+    if (!selectedSchoolId) return
+
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/training-modules/${module.id}/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ partnerId: selectedSchoolId }),
+      })
+
+      if (response.ok) {
+        setSelectedModule(module)
+        setShowModuleModal(true)
+        if (module.quizItems) {
+          setQuizAnswers(new Array(module.quizItems.length).fill(''))
+        }
+        toast.success(`Started: ${module.title}`)
+      }
+    } catch (error) {
+      console.error('Error starting module:', error)
+      toast.error('Failed to start module')
+    }
+  }
+
+  const handleSubmitQuiz = async () => {
+    if (!selectedModule || !selectedSchoolId) return
+
+    // Calculate score
+    let score = 0
+    if (selectedModule.quizItems) {
+      selectedModule.quizItems.forEach((item, idx) => {
+        if (quizAnswers[idx] === item.correctAnswer) {
+          score += 1
+        }
+      })
+    }
+    const finalScore = (score / (selectedModule.quizItems?.length || 1)) * 100
+
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/training-modules/${selectedModule.id}/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          partnerId: selectedSchoolId,
+          assessmentScore: finalScore,
+          answers: quizAnswers,
+        }),
+      })
+
+      if (response.ok) {
+        setQuizScore(finalScore)
+        setQuizSubmitted(true)
+        toast.success(`Module completed with score: ${finalScore.toFixed(1)}%`)
+        setTimeout(() => {
+          setShowModuleModal(false)
+          setQuizSubmitted(false)
+          setCurrentQuestion(0)
+          fetchCompletions()
+          fetchCertificates()
+        }, 2000)
+      }
+    } catch (error) {
+      console.error('Error submitting quiz:', error)
+      toast.error('Failed to submit module')
+    }
+  }
+
+  const getCompletionStatus = (moduleId: string) => {
+    const completion = completions.find((c) => c.moduleId === moduleId)
+    return completion?.status || 'not_started'
+  }
+
+  const getCompletionScore = (moduleId: string) => {
+    const completion = completions.find((c) => c.moduleId === moduleId)
+    return completion?.assessmentScore
+  }
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            Professional Development
+          </h1>
+          <p className="text-earth-600 dark:text-earth-400">
+            Training modules for teachers and librarians
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                Select School
+              </label>
+              <select
+                value={selectedSchoolId}
+                onChange={(e) => setSelectedSchoolId(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- Choose a school --</option>
+                {schools.map((school) => (
+                  <option key={school.id} value={school.id}>
+                    {school.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-end gap-4">
+              <button
+                onClick={() => setView('browse')}
+                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                  view === 'browse'
+                    ? 'bg-earth-600 text-white'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200'
+                }`}
+              >
+                Browse Modules
+              </button>
+              <button
+                onClick={() => setView('progress')}
+                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                  view === 'progress'
+                    ? 'bg-earth-600 text-white'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200'
+                }`}
+              >
+                My Progress
+              </button>
+              <button
+                onClick={() => setView('certificates')}
+                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                  view === 'certificates'
+                    ? 'bg-earth-600 text-white'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200'
+                }`}
+              >
+                Certificates
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Browse Modules */}
+        {view === 'browse' && (
+          <div className="space-y-6">
+            {loading ? (
+              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+                Loading modules...
+              </div>
+            ) : modules.length === 0 ? (
+              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                <p className="text-earth-600 dark:text-earth-400">
+                  No training modules available for this school.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {modules.map((module) => {
+                  const status = getCompletionStatus(module.id)
+                  const score = getCompletionScore(module.id)
+
+                  return (
+                    <div
+                      key={module.id}
+                      className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                    >
+                      <div className="flex items-start justify-between mb-4">
+                        <div>
+                          <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-2">
+                            {module.title}
+                          </h3>
+                          <div className="flex gap-2 mb-3">
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                CATEGORY_COLORS[module.category] || 'bg-gray-100 text-gray-900'
+                              }`}
+                            >
+                              {module.category}
+                            </span>
+                            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50">
+                              {module.level}
+                            </span>
+                          </div>
+                        </div>
+                        <div
+                          className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                            status === 'completed'
+                              ? 'bg-green-100 text-green-900'
+                              : status === 'in_progress'
+                                ? 'bg-yellow-100 text-yellow-900'
+                                : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                          }`}
+                        >
+                          {status === 'completed' ? '✓ Completed' : status === 'in_progress' ? 'In Progress' : 'Not Started'}
+                        </div>
+                      </div>
+
+                      <p className="text-earth-600 dark:text-earth-400 text-sm mb-4">
+                        {module.description}
+                      </p>
+
+                      <div className="mb-4">
+                        <p className="text-sm text-earth-700 dark:text-earth-300 mb-2">
+                          Duration: {module.duration} minutes
+                        </p>
+                      </div>
+
+                      {status === 'completed' && score !== undefined && (
+                        <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                          <p className="text-sm font-semibold text-green-900 dark:text-green-100">
+                            Score: {score.toFixed(1)}%
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleStartModule(module)}
+                          disabled={status === 'completed'}
+                          className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                            status === 'completed'
+                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-400 dark:text-earth-500 cursor-not-allowed'
+                              : 'bg-earth-600 text-white hover:bg-earth-700'
+                          }`}
+                        >
+                          {status === 'completed' ? 'Completed' : 'Start Module'}
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* My Progress */}
+        {view === 'progress' && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+            {completions.length === 0 ? (
+              <div className="p-12 text-center text-earth-600 dark:text-earth-400">
+                No modules started yet. Start a module to track your progress!
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Module
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Score
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Completed Date
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
+                    {completions.map((completion) => (
+                      <tr
+                        key={completion.moduleId}
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                      >
+                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">
+                          {completion.moduleName}
+                        </td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                              completion.status === 'completed'
+                                ? 'bg-green-100 text-green-900'
+                                : completion.status === 'in_progress'
+                                  ? 'bg-yellow-100 text-yellow-900'
+                                  : 'bg-earth-100 text-earth-900'
+                            }`}
+                          >
+                            {completion.status.charAt(0).toUpperCase() +
+                              completion.status.slice(1).replace('_', ' ')}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          {completion.assessmentScore !== undefined ? (
+                            <span className="font-semibold text-earth-900 dark:text-earth-50">
+                              {completion.assessmentScore.toFixed(1)}%
+                            </span>
+                          ) : (
+                            <span className="text-earth-600 dark:text-earth-400">--</span>
+                          )}
+                        </td>
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                          {completion.completedDate
+                            ? new Date(completion.completedDate).toLocaleDateString()
+                            : '--'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Certificates */}
+        {view === 'certificates' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {certificates.length === 0 ? (
+              <div className="col-span-full bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                <p className="text-earth-600 dark:text-earth-400">
+                  No certificates earned yet. Complete training modules to earn certificates!
+                </p>
+              </div>
+            ) : (
+              certificates.map((cert) => (
+                <div
+                  key={cert.id}
+                  className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 border-4 border-yellow-400"
+                >
+                  <div className="text-center">
+                    <h3 className="text-2xl font-bold text-yellow-700 mb-4">Certificate of Completion</h3>
+                    <p className="text-lg text-earth-900 dark:text-earth-50 font-semibold mb-2">
+                      This certifies that
+                    </p>
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+                      {cert.teacherName}
+                    </p>
+                    <p className="text-earth-600 dark:text-earth-400 mb-4">
+                      has successfully completed the course
+                    </p>
+                    <p className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-6">
+                      {cert.moduleName}
+                    </p>
+                    <div className="border-t-2 border-earth-300 dark:border-earth-600 pt-4">
+                      <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+                        Date: {new Date(cert.dateAwarded).toLocaleDateString()}
+                      </p>
+                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                        Level: {cert.certificateLevel}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Module Modal */}
+        {showModuleModal && selectedModule && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-2xl w-full p-8 my-8">
+              <h2 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+                {selectedModule.title}
+              </h2>
+
+              {!quizSubmitted ? (
+                <div>
+                  {currentQuestion === 0 && !quizSubmitted && (
+                    <div className="space-y-6 mb-8">
+                      <div>
+                        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
+                          Overview
+                        </h3>
+                        <p className="text-earth-700 dark:text-earth-400 mb-4">
+                          {selectedModule.description}
+                        </p>
+                      </div>
+
+                      <div>
+                        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
+                          Learning Objectives
+                        </h3>
+                        <ul className="space-y-2">
+                          {selectedModule.objectives.map((obj, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start text-earth-700 dark:text-earth-400"
+                            >
+                              <span className="mr-3">✓</span>
+                              <span>{obj}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div>
+                        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
+                          Content
+                        </h3>
+                        <p className="text-earth-700 dark:text-earth-400 whitespace-pre-wrap">
+                          {selectedModule.content}
+                        </p>
+                      </div>
+
+                      <button
+                        onClick={() => setCurrentQuestion(1)}
+                        className="w-full px-4 py-3 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-semibold"
+                      >
+                        Start Assessment
+                      </button>
+                    </div>
+                  )}
+
+                  {currentQuestion > 0 && selectedModule.quizItems && (
+                    <div className="space-y-6">
+                      <div>
+                        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
+                          Question {currentQuestion} of {selectedModule.quizItems.length}
+                        </h3>
+                        <p className="text-earth-700 dark:text-earth-400 font-semibold mb-4">
+                          {selectedModule.quizItems[currentQuestion - 1].question}
+                        </p>
+                      </div>
+
+                      <div className="space-y-3">
+                        {selectedModule.quizItems[currentQuestion - 1].options.map((option, idx) => (
+                          <label
+                            key={idx}
+                            className="flex items-center p-3 border border-earth-300 dark:border-earth-600 rounded-lg cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                          >
+                            <input
+                              type="radio"
+                              name="answer"
+                              value={option}
+                              checked={quizAnswers[currentQuestion - 1] === option}
+                              onChange={(e) => {
+                                const newAnswers = [...quizAnswers]
+                                newAnswers[currentQuestion - 1] = e.target.value
+                                setQuizAnswers(newAnswers)
+                              }}
+                              className="mr-3"
+                            />
+                            <span className="text-earth-900 dark:text-earth-50">{option}</span>
+                          </label>
+                        ))}
+                      </div>
+
+                      <div className="flex gap-4">
+                        <button
+                          onClick={() => setCurrentQuestion(Math.max(1, currentQuestion - 1))}
+                          disabled={currentQuestion === 1}
+                          className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg disabled:opacity-50 transition"
+                        >
+                          Previous
+                        </button>
+                        {currentQuestion < (selectedModule.quizItems?.length || 0) ? (
+                          <button
+                            onClick={() => setCurrentQuestion(currentQuestion + 1)}
+                            className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition"
+                          >
+                            Next
+                          </button>
+                        ) : (
+                          <button
+                            onClick={handleSubmitQuiz}
+                            className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+                          >
+                            Submit Quiz
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center space-y-6">
+                  <div className="text-5xl font-bold text-green-600 mb-4">✓</div>
+                  <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50">
+                    Module Completed!
+                  </h3>
+                  <p className="text-xl text-earth-700 dark:text-earth-400">
+                    Your Score: <span className="font-bold">{quizScore.toFixed(1)}%</span>
+                  </p>
+                  <p className="text-earth-600 dark:text-earth-400">
+                    Certificate has been generated and added to your profile.
+                  </p>
+                </div>
+              )}
+
+              {!quizSubmitted && (
+                <div className="mt-6 pt-6 border-t border-earth-300 dark:border-earth-600">
+                  <button
+                    onClick={() => {
+                      setShowModuleModal(false)
+                      setCurrentQuestion(0)
+                      setQuizAnswers([])
+                    }}
+                    className="w-full px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                  >
+                    Close
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

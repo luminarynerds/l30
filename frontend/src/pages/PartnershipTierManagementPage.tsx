@@ -1,0 +1,458 @@
+import { useState, useEffect } from 'react'
+import { useTranslation } from '../i18n/I18nContext'
+import toast from 'react-hot-toast'
+
+interface PartnershipTier {
+  name: string
+  level: number
+  benefits: string[]
+  description: string
+  pricing?: string
+}
+
+interface SchoolTier {
+  schoolId: string
+  schoolName: string
+  currentTier: string
+  tierLevel: number
+  joinedAt: string
+  benefits: string[]
+}
+
+interface UpgradeRequest {
+  schoolId: string
+  schoolName: string
+  requestedTier: string
+  status: 'pending' | 'approved' | 'rejected'
+  requestDate: string
+}
+
+const TIER_COLORS: { [key: string]: string } = {
+  BRONZE: 'bg-amber-100 border-amber-300',
+  SILVER: 'bg-slate-100 border-slate-300',
+  GOLD: 'bg-yellow-100 border-yellow-300',
+  PLATINUM: 'bg-purple-100 border-purple-300',
+}
+
+const TIER_DESCRIPTIONS: { [key: string]: string } = {
+  BRONZE: 'Basic partnership with standard library services',
+  SILVER: 'Enhanced services with dedicated programs',
+  GOLD: 'Premium services with librarian consultations',
+  PLATINUM: 'VIP services with dedicated staff liaison',
+}
+
+export default function PartnershipTierManagementPage() {
+  const { t } = useTranslation()
+  const [loading, setLoading] = useState(true)
+  const [tiers, setTiers] = useState<PartnershipTier[]>([])
+  const [schools, setSchools] = useState<SchoolTier[]>([])
+  const [upgradeRequests, setUpgradeRequests] = useState<UpgradeRequest[]>([])
+  const [selectedSchool, setSelectedSchool] = useState<SchoolTier | null>(null)
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [selectedNewTier, setSelectedNewTier] = useState('')
+  const [view, setView] = useState<'tiers' | 'schools' | 'requests'>('tiers')
+
+  useEffect(() => {
+    fetchTiers()
+    fetchSchools()
+    fetchUpgradeRequests()
+  }, [])
+
+  const fetchTiers = async () => {
+    try {
+      const response = await fetch('/api/v1/partnership-tiers')
+      if (response.ok) {
+        const data = await response.json()
+        setTiers(data.tiers || [])
+      }
+    } catch (error) {
+      console.error('Error fetching tiers:', error)
+      toast.error('Failed to load partnership tiers')
+    }
+  }
+
+  const fetchSchools = async () => {
+    try {
+      const response = await fetch('/api/v1/school-partnerships/schools')
+      if (response.ok) {
+        const data = await response.json()
+        setSchools(data.schools || [])
+      }
+    } catch (error) {
+      console.error('Error fetching schools:', error)
+      toast.error('Failed to load schools')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchUpgradeRequests = async () => {
+    try {
+      const response = await fetch('/api/v1/school-partnerships/schools/upgrade-requests')
+      if (response.ok) {
+        const data = await response.json()
+        setUpgradeRequests(data.requests || [])
+      }
+    } catch (error) {
+      console.error('Error fetching upgrade requests:', error)
+    }
+  }
+
+  const handleUpgradeTier = async () => {
+    if (!selectedSchool || !selectedNewTier) return
+
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/schools/${selectedSchool.schoolId}/upgrade-tier/${selectedNewTier}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        }
+      )
+
+      if (response.ok) {
+        toast.success(`Successfully upgraded ${selectedSchool.schoolName} to ${selectedNewTier}`)
+        setShowUpgradeModal(false)
+        setSelectedSchool(null)
+        setSelectedNewTier('')
+        fetchSchools()
+      } else {
+        toast.error('Failed to upgrade partnership tier')
+      }
+    } catch (error) {
+      console.error('Error upgrading tier:', error)
+      toast.error('Error updating partnership tier')
+    }
+  }
+
+  const handleApproveRequest = async (request: UpgradeRequest) => {
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'approved' }),
+        }
+      )
+
+      if (response.ok) {
+        toast.success(`Approved upgrade request for ${request.schoolName}`)
+        fetchUpgradeRequests()
+        fetchSchools()
+      }
+    } catch (error) {
+      console.error('Error approving request:', error)
+      toast.error('Failed to approve request')
+    }
+  }
+
+  const handleRejectRequest = async (request: UpgradeRequest) => {
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'rejected' }),
+        }
+      )
+
+      if (response.ok) {
+        toast.success(`Rejected upgrade request for ${request.schoolName}`)
+        fetchUpgradeRequests()
+      }
+    } catch (error) {
+      console.error('Error rejecting request:', error)
+      toast.error('Failed to reject request')
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            Partnership Tier Management
+          </h1>
+          <p className="text-earth-600 dark:text-earth-400">
+            Manage school partnership tiers and benefits
+          </p>
+        </div>
+
+        {/* View Tabs */}
+        <div className="flex gap-4 mb-8">
+          <button
+            onClick={() => setView('tiers')}
+            className={`px-6 py-3 rounded-lg font-medium transition ${
+              view === 'tiers'
+                ? 'bg-earth-600 text-white'
+                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+            }`}
+          >
+            Partnership Tiers
+          </button>
+          <button
+            onClick={() => setView('schools')}
+            className={`px-6 py-3 rounded-lg font-medium transition ${
+              view === 'schools'
+                ? 'bg-earth-600 text-white'
+                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+            }`}
+          >
+            Schools & Tiers
+          </button>
+          <button
+            onClick={() => setView('requests')}
+            className={`px-6 py-3 rounded-lg font-medium transition relative ${
+              view === 'requests'
+                ? 'bg-earth-600 text-white'
+                : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 hover:bg-earth-100 dark:hover:bg-earth-700'
+            }`}
+          >
+            Upgrade Requests
+            {upgradeRequests.filter((r) => r.status === 'pending').length > 0 && (
+              <span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                {upgradeRequests.filter((r) => r.status === 'pending').length}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Partnership Tiers View */}
+        {view === 'tiers' && (
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              {tiers.map((tier) => (
+                <div
+                  key={tier.name}
+                  className={`rounded-xl shadow-lg p-6 border-2 ${TIER_COLORS[tier.name]}`}
+                >
+                  <h3 className="text-2xl font-bold text-earth-900 mb-2">{tier.name}</h3>
+                  <p className="text-sm text-earth-700 mb-4">{tier.description}</p>
+                  {tier.pricing && (
+                    <p className="text-lg font-semibold text-earth-900 mb-4">{tier.pricing}</p>
+                  )}
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-earth-900 mb-3">Benefits:</h4>
+                    <ul className="space-y-1">
+                      {tier.benefits.map((benefit, idx) => (
+                        <li key={idx} className="text-sm text-earth-700 flex items-start">
+                          <span className="mr-2">✓</span>
+                          <span>{benefit}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Schools & Tiers View */}
+        {view === 'schools' && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+            {loading ? (
+              <div className="p-8 text-center text-earth-600 dark:text-earth-400">Loading schools...</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        School Name
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Current Tier
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Joined
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Benefits
+                      </th>
+                      <th className="px-6 py-3 text-right text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
+                    {schools.map((school) => (
+                      <tr
+                        key={school.schoolId}
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                      >
+                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{school.schoolName}</td>
+                        <td className="px-6 py-4">
+                          <span className={`px-3 py-1 rounded-full text-sm font-semibold ${TIER_COLORS[school.currentTier]}`}>
+                            {school.currentTier}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                          {new Date(school.joinedAt).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">
+                          {school.benefits.length} benefits
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <button
+                            onClick={() => {
+                              setSelectedSchool(school)
+                              setShowUpgradeModal(true)
+                            }}
+                            className="px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition text-sm"
+                          >
+                            Manage Tier
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Upgrade Requests View */}
+        {view === 'requests' && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+            {upgradeRequests.length === 0 ? (
+              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
+                No upgrade requests at this time
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        School
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Requested Tier
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Date
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-right text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
+                    {upgradeRequests.map((request) => (
+                      <tr
+                        key={request.schoolId}
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                      >
+                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{request.schoolName}</td>
+                        <td className="px-6 py-4">
+                          <span className={`px-3 py-1 rounded-full text-sm font-semibold ${TIER_COLORS[request.requestedTier]}`}>
+                            {request.requestedTier}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                          {new Date(request.requestDate).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                              request.status === 'pending'
+                                ? 'bg-yellow-200 text-yellow-900'
+                                : request.status === 'approved'
+                                  ? 'bg-green-200 text-green-900'
+                                  : 'bg-red-200 text-red-900'
+                            }`}
+                          >
+                            {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right space-x-2">
+                          {request.status === 'pending' && (
+                            <>
+                              <button
+                                onClick={() => handleApproveRequest(request)}
+                                className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                onClick={() => handleRejectRequest(request)}
+                                className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm"
+                              >
+                                Reject
+                              </button>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Upgrade Modal */}
+        {showUpgradeModal && selectedSchool && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+                Upgrade Tier for {selectedSchool.schoolName}
+              </h2>
+
+              <p className="text-earth-600 dark:text-earth-400 mb-6">
+                Current tier: <span className="font-semibold">{selectedSchool.currentTier}</span>
+              </p>
+
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+                  Select New Tier
+                </label>
+                <select
+                  value={selectedNewTier}
+                  onChange={(e) => setSelectedNewTier(e.target.value)}
+                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                >
+                  <option value="">-- Choose a tier --</option>
+                  {tiers.map((tier) => (
+                    <option key={tier.name} value={tier.name}>
+                      {tier.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => {
+                    setShowUpgradeModal(false)
+                    setSelectedSchool(null)
+                    setSelectedNewTier('')
+                  }}
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleUpgradeTier}
+                  disabled={!selectedNewTier}
+                  className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 disabled:bg-earth-400 transition"
+                >
+                  Update Tier
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
