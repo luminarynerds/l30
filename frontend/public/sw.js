@@ -18,7 +18,7 @@
  */
 
 // Cache version - increment to force cache refresh
-const CACHE_VERSION = 'v1.0.1';
+const CACHE_VERSION = 'v1.1.0';
 
 // Cache names
 const STATIC_CACHE = `lsc-static-${CACHE_VERSION}`;
@@ -247,6 +247,13 @@ self.addEventListener('message', (event) => {
       });
       break;
 
+    // Panic alert handling (integrated from panic-alert-sw.js)
+    case 'PANIC_ALERT':
+      handlePanicAlert(event.data).then(() => {
+        console.log('[SW] Panic alert processed');
+      });
+      break;
+
     default:
       console.log('[SW] Unknown message type:', type);
   }
@@ -259,6 +266,8 @@ self.addEventListener('sync', (event) => {
 
   if (event.tag === 'circulation-sync') {
     event.waitUntil(syncOfflineQueue());
+  } else if (event.tag === 'sync-panic-alerts') {
+    event.waitUntil(syncPendingPanicAlerts());
   }
 });
 
@@ -938,6 +947,159 @@ async function clearOfflineQueue() {
     });
   } catch (error) {
     console.error('[SW] Failed to clear offline queue:', error);
+  }
+}
+
+// ==================== Panic Alert Support ====================
+
+/**
+ * Handle incoming panic alert
+ * Stores locally and ensures it's sent to backend
+ */
+async function handlePanicAlert(alertData) {
+  try {
+    await storePanicAlertLocally(alertData);
+
+    if (navigator.onLine) {
+      await sendPanicAlertToBackend(alertData);
+    } else {
+      self.addEventListener('online', () => {
+        sendPanicAlertToBackend(alertData);
+      }, { once: true });
+    }
+  } catch (error) {
+    console.error('[SW] Error handling panic alert:', error);
+  }
+}
+
+/**
+ * Store panic alert locally for recovery
+ */
+async function storePanicAlertLocally(alertData) {
+  try {
+    const db = await openPanicAlertDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('panicAlerts', 'readwrite');
+      const store = tx.objectStore('panicAlerts');
+      store.add({
+        ...alertData,
+        storedAt: new Date().toISOString(),
+        status: 'pending',
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (error) {
+    console.error('[SW] Error storing panic alert locally:', error);
+  }
+}
+
+/**
+ * Send panic alert to backend
+ */
+async function sendPanicAlertToBackend(alertData) {
+  try {
+    const response = await fetch('/api/v1/panic-alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        activation_source: alertData.activation_source || 'hidden_ui_button',
+        situation_notes: alertData.situation_notes,
+        metadata: {
+          ...alertData.metadata,
+          sentViaServiceWorker: true,
+          timestamp: new Date().toISOString(),
+        },
+      }),
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      console.log('[SW] Panic alert sent successfully:', data.id);
+
+      await markPanicAlertAsSent(alertData.alertId);
+
+      const clients = await self.clients.matchAll();
+      clients.forEach((client) => {
+        client.postMessage({
+          type: 'PANIC_ALERT_SENT',
+          alertId: data.id,
+        });
+      });
+      return true;
+    } else {
+      console.error('[SW] Failed to send panic alert:', response.status);
+      return false;
+    }
+  } catch (error) {
+    console.error('[SW] Error sending panic alert to backend:', error);
+    return false;
+  }
+}
+
+/**
+ * Mark panic alert as sent in IndexedDB
+ */
+async function markPanicAlertAsSent(alertId) {
+  try {
+    const db = await openPanicAlertDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('panicAlerts', 'readwrite');
+      const store = tx.objectStore('panicAlerts');
+      const request = store.getAll();
+      request.onsuccess = () => {
+        const records = request.result || [];
+        const record = records.find((r) => r.alertId === alertId);
+        if (record) {
+          record.status = 'sent';
+          store.put(record);
+        }
+        resolve();
+      };
+      request.onerror = () => reject(request.error);
+    });
+  } catch (error) {
+    console.error('[SW] Error marking panic alert as sent:', error);
+  }
+}
+
+/**
+ * Open IndexedDB for panic alerts
+ */
+function openPanicAlertDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('PanicAlerts', 1);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains('panicAlerts')) {
+        db.createObjectStore('panicAlerts', { keyPath: 'id', autoIncrement: true });
+      }
+    };
+  });
+}
+
+/**
+ * Sync any pending panic alerts that haven't been sent yet
+ */
+async function syncPendingPanicAlerts() {
+  try {
+    const db = await openPanicAlertDatabase();
+    const alerts = await new Promise((resolve, reject) => {
+      const tx = db.transaction('panicAlerts', 'readonly');
+      const store = tx.objectStore('panicAlerts');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+
+    const pending = alerts.filter((a) => a.status === 'pending');
+    for (const alert of pending) {
+      await sendPanicAlertToBackend(alert);
+    }
+  } catch (error) {
+    console.error('[SW] Error syncing pending panic alerts:', error);
   }
 }
 
