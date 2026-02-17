@@ -468,13 +468,19 @@ async def remove_course_from_path(
         )
 
 
-@router.get("/courses/{path_course_id}")
+@router.get("/courses/{path_course_id}", response_model=PathCourseResponse)
 async def get_courses__path_course_id_(
     path_course_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /courses/{path_course_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get PathCourse information."""
+    path_course = await LearningPathService.get_path_course(db, path_course_id)
+
+    if not path_course:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Path course not found"
+        )
+
+    return PathCourseResponse.from_orm(path_course)
 
