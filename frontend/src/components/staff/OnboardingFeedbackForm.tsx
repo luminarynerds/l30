@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
+import type { FeedbackType } from '@/services/staff-api';
 import { Loader2, MessageCircle, Star } from 'lucide-react';
 
 interface FeedbackItem {
@@ -38,12 +39,14 @@ interface ApiError {
 interface OnboardingFeedbackFormProps {
   onboardingId: number;
   feedback: FeedbackItem[];
+  availableTypes?: FeedbackType[];
   onSuccess?: () => void;
 }
 
 export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
   onboardingId,
   feedback,
+  availableTypes = [],
   onSuccess,
 }) => {
   const { toast } = useToast();
@@ -54,14 +57,6 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
     rating: '3',
     comments: '',
   });
-
-  const feedbackTypes = [
-    { value: 'training', label: 'Training Quality' },
-    { value: 'orientation', label: 'Orientation' },
-    { value: 'buddy_mentor', label: 'Buddy/Mentor Support' },
-    { value: 'system_access', label: 'System Access' },
-    { value: 'general', label: 'General Feedback' },
-  ];
 
   const submitMutation = useMutation({
     mutationFn: (data: SubmitFeedbackData) =>
@@ -157,11 +152,17 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                   }
                   className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {feedbackTypes.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
+                  {availableTypes.length > 0 ? (
+                    availableTypes.map((t) => (
+                      <option key={t.key} value={t.key}>
+                        {t.label}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="" disabled>
+                      No feedback types available
                     </option>
-                  ))}
+                  )}
                 </select>
               </div>
 
