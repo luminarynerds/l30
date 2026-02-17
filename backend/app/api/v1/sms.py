@@ -110,16 +110,6 @@ class BulkSMSRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=480)
 
 
-class SMSTemplateUpdate(BaseModel):
-    """Update an SMS template"""
-    template_body: str = Field(..., min_length=1, max_length=480)
-    max_chars: int = Field(default=160, ge=1, le=480)
-    allow_multipart: bool = True
-    max_segments: int = Field(default=3, ge=1, le=10)
-    description: Optional[str] = None
-    is_active: bool = True
-
-
 # ============================================================================
 # Phone Verification Endpoints
 # ============================================================================
@@ -908,117 +898,6 @@ async def get_patron_sms_history(
             }
             for m in messages
         ],
-    }
-
-
-# ============================================================================
-# Template Management (Admin)
-# ============================================================================
-
-@router.get("/admin/templates")
-async def get_sms_templates(
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get all SMS templates (staff only)."""
-    result = await db.execute(select(SMSTemplate))
-    templates = result.scalars().all()
-
-    return {
-        "templates": [
-            {
-                "id": t.id,
-                "notification_type": t.notification_type.value,
-                "template_body": t.template_body,
-                "max_chars": t.max_chars,
-                "allow_multipart": t.allow_multipart,
-                "max_segments": t.max_segments,
-                "description": t.description,
-                "is_active": t.is_active,
-                "updated_at": t.updated_at.isoformat() if t.updated_at else None,
-            }
-            for t in templates
-        ]
-    }
-
-
-@router.get("/admin/templates/{notification_type}")
-async def get_sms_template(
-    notification_type: str,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get an SMS template (admin only)."""
-    # Check admin role
-    if staff_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
-        raise HTTPException(status_code=403, detail="Admin access required")
-
-    try:
-        type_enum = SMSNotificationType(notification_type)
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid notification type")
-
-    t = await get_or_404(db, SMSTemplate, type_enum, "SMS template not found")
-
-    return {
-        "notification_type": t.notification_type.value,
-        "template_body": t.template_body,
-        "max_chars": t.max_chars,
-        "allow_multipart": t.allow_multipart,
-        "max_segments": t.max_segments,
-        "description": t.description,
-        "is_active": t.is_active,
-        "created_at": t.created_at,
-        "updated_at": t.updated_at,
-    }
-
-
-@router.put("/admin/templates/{notification_type}")
-async def update_sms_template(
-    notification_type: str,
-    template: SMSTemplateUpdate,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Update an SMS template (admin only)."""
-    # Check admin role
-    if staff_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
-        raise HTTPException(status_code=403, detail="Admin access required")
-
-    try:
-        type_enum = SMSNotificationType(notification_type)
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid notification type")
-
-    result = await db.execute(
-        select(SMSTemplate).where(SMSTemplate.notification_type == type_enum)
-    )
-    t = result.scalar_one_or_none()
-
-    if not t:
-        t = SMSTemplate(notification_type=type_enum)
-        t.created_by_user_id = staff_user.id
-        db.add(t)
-
-    t.template_body = template.template_body
-    t.max_chars = template.max_chars
-    t.allow_multipart = template.allow_multipart
-    t.max_segments = template.max_segments
-    t.description = template.description
-    t.is_active = template.is_active
-    t.updated_by_user_id = staff_user.id
-
-    await db.commit()
-    await db.refresh(t)
-
-    return {
-        "ok": True,
-        "message": "Template updated",
-        "template": {
-            "id": t.id,
-            "notification_type": t.notification_type.value,
-            "template_body": t.template_body,
-        }
     }
 
 
