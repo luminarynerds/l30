@@ -686,7 +686,7 @@ async def send_hold_expiration_reminders() -> None:
                         )
                         continue
 
-                    if not hold.user.email:
+                    if not hold.user or not hold.user.email:
                         logger.warning(
                             f"Skipping hold {hold.id}: user has no email",
                             extra={"hold_id": hold.id, "user_id": hold.user_id},

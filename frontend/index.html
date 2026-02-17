@@ -79,44 +79,6 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 
-    <!-- Service Worker Registration for Offline Capability -->
-    <script>
-      // Register service worker for offline capability
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/sw.js', { scope: '/' })
-            .then(function(registration) {
-              console.log('[App] Service Worker registered with scope:', registration.scope);
-
-              // Check for updates on page load
-              registration.update();
-
-              // Listen for updates
-              registration.addEventListener('updatefound', function() {
-                var newWorker = registration.installing;
-                if (newWorker) {
-                  newWorker.addEventListener('statechange', function() {
-                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                      // New content is available, notify the user
-                      console.log('[App] New content available, please refresh');
-                    }
-                  });
-                }
-              });
-            })
-            .catch(function(error) {
-              console.error('[App] Service Worker registration failed:', error);
-            });
-
-          // Handle controller change (new SW activated)
-          var refreshing = false;
-          navigator.serviceWorker.addEventListener('controllerchange', function() {
-            if (refreshing) return;
-            // Optionally auto-refresh, but we let the React hook handle this
-            console.log('[App] Service Worker controller changed');
-          });
-        });
-      }
-    </script>
+    <!-- Service Worker registration is handled by useServiceWorker hook in React -->
   </body>
 </html>
