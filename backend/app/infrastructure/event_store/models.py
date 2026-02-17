@@ -16,7 +16,7 @@ class StoredEvent(Base):
     Append-only event log table.
     Each row is an immutable record of a domain event.
 
-    The (aggregate_id, version) pair is unique — this provides
+    The (aggregate_id, version) pair is unique - this provides
     optimistic concurrency control for event sourcing.
     """
 

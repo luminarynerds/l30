@@ -3,7 +3,7 @@ SIP2 Protocol Anti-Corruption Layer
 
 Translates between the SIP2 self-checkout kiosk protocol and our
 domain model. SIP2 uses fixed-field message formats with 2-digit
-command codes — this layer shields the domain from those details.
+command codes - this layer shields the domain from those details.
 
 SIP2 message flow (simplified):
   SC (self-checkout) → ACS (automated circulation system)

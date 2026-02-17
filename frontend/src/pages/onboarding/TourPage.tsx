@@ -43,7 +43,7 @@ const TOUR_PANELS = [
     title: 'Events',
     headline: 'Discover programs and events',
     description:
-      'From book clubs to maker workshops, storytimes to tech classes — find programs for all ages at your local branch.',
+      'From book clubs to maker workshops, storytimes to tech classes - find programs for all ages at your local branch.',
     tryItLabel: 'See events',
     tryItRoute: '/events',
   },

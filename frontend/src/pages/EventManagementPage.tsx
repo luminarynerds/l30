@@ -306,7 +306,7 @@ export default function EventManagementPage(): React.ReactElement {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                          {event.category || '—'}
+                          {event.category || '-'}
                         </td>
                         <td className="px-4 py-3">
                           <span

@@ -331,7 +331,7 @@ function DegradationSection({ degradation }: { degradation: { degraded_features:
                 <li key={f}>
                   {f}
                   {degradation.alternatives[f] && (
-                    <span className="text-orange-600"> — Alternative: {degradation.alternatives[f]}</span>
+                    <span className="text-orange-600"> - Alternative: {degradation.alternatives[f]}</span>
                   )}
                 </li>
               ))}
@@ -609,13 +609,13 @@ function OfflineModeSection({
           </div>
           <p className="text-sm text-amber-700 mt-1">
             Started: {offlineStatus.started_at && new Date(offlineStatus.started_at).toLocaleString()}
-            {offlineStatus.reason && ` — ${offlineStatus.reason}`}
+            {offlineStatus.reason && ` - ${offlineStatus.reason}`}
           </p>
           <button
             className="mt-3 px-4 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700"
             onClick={() => endMutation.mutate()}
           >
-            End Offline Mode — Systems Back Online
+            End Offline Mode - Systems Back Online
           </button>
         </div>
       ) : (

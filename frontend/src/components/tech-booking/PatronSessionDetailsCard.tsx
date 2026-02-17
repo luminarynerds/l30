@@ -82,7 +82,7 @@ export function PatronSessionDetailsCard({
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">
-                {impact.satisfaction_rating || '—'}
+                {impact.satisfaction_rating || '-'}
               </div>
               <div className="text-xs text-green-700">Satisfaction</div>
             </div>
@@ -250,13 +250,13 @@ export function PatronSessionDetailsCard({
                   <div>
                     <div className="text-earth-600">Before</div>
                     <div className="text-lg font-bold text-indigo-600">
-                      {impact.confidence_before || '—'}/5
+                      {impact.confidence_before || '-'}/5
                     </div>
                   </div>
                   <div>
                     <div className="text-earth-600">After</div>
                     <div className="text-lg font-bold text-green-600">
-                      {impact.confidence_after || '—'}/5
+                      {impact.confidence_after || '-'}/5
                     </div>
                   </div>
                 </div>

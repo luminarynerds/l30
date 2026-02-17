@@ -77,7 +77,7 @@ export default function Layout(): React.ReactElement {
   // - Cognitive load reduced from 7/10 → 4/10
   // ─────────────────────────────────────────────────────────
 
-  // 1. "Events & Programs" mega-menu — Time-based activities and learning
+  // 1. "Events & Programs" mega-menu - Time-based activities and learning
   const eventsProgramsSections = useMemo(
     () => [
       {
@@ -99,7 +99,7 @@ export default function Layout(): React.ReactElement {
     [t]
   )
 
-  // 2. "Resources" mega-menu — Curated collections and digital access
+  // 2. "Resources" mega-menu - Curated collections and digital access
   const resourcesSections = useMemo(
     () => [
       {
@@ -177,7 +177,7 @@ export default function Layout(): React.ReactElement {
         />
       )}
 
-      {/* Skip links for accessibility — includes skip to navigation */}
+      {/* Skip links for accessibility - includes skip to navigation */}
       <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-4 focus-within:left-4 focus-within:z-[60] focus-within:flex focus-within:gap-2">
         <a
           href="#main-navigation"
@@ -247,12 +247,12 @@ export default function Layout(): React.ReactElement {
                 className="hidden lg:flex items-center gap-1 flex-1 justify-center"
                 aria-label={t('navigation.mainNavigation')}
               >
-                {/* Catalog — primary action, always prominent */}
+                {/* Catalog - primary action, always prominent */}
                 <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
                   {t('navigation.catalog')}
                 </NavLink>
 
-                {/* Events & Programs — time-based activities and learning */}
+                {/* Events & Programs - time-based activities and learning */}
                 <NavDropdown
                   label={t('navigation.eventsAndPrograms')}
                   icon={Calendar}
@@ -261,7 +261,7 @@ export default function Layout(): React.ReactElement {
                   align="left"
                 />
 
-                {/* Resources — curated collections and digital access */}
+                {/* Resources - curated collections and digital access */}
                 <NavDropdown
                   label={t('navigation.resources')}
                   icon={Compass}
@@ -270,7 +270,7 @@ export default function Layout(): React.ReactElement {
                   align="center"
                 />
 
-                {/* Get Help — direct link for maximum accessibility (no dropdown!) */}
+                {/* Get Help - direct link for maximum accessibility (no dropdown!) */}
                 <NavLink
                   to="/ask-librarian"
                   isActive={isActive('/ask-librarian')}
@@ -527,7 +527,7 @@ export default function Layout(): React.ReactElement {
                 />
               </div>
 
-              {/* Mobile: Search and Notifications only — account access via bottom nav More menu */}
+              {/* Mobile: Search and Notifications only - account access via bottom nav More menu */}
               <div className="flex lg:hidden items-center gap-1">
                 <HeaderSearch />
                 {isAuthenticated && <NotificationsDropdown />}

@@ -1,8 +1,8 @@
 # UI/UX Accessibility & Neurodivergent-First Audit
 
 **Date:** 2026-02-06
-**Scope:** Full frontend codebase audit — accessibility, neurodivergent design, WCAG compliance, general UX
-**Overall Rating:** 8.5/10 — Excellent, with minor fixes needed
+**Scope:** Full frontend codebase audit - accessibility, neurodivergent design, WCAG compliance, general UX
+**Overall Rating:** 8.5/10 - Excellent, with minor fixes needed
 
 ---
 
@@ -19,7 +19,7 @@
 
 ## Executive Summary
 
-This is a React 18 + Vite + Tailwind CSS integrated library system with one of the most comprehensive accessibility implementations available. The codebase contains 60+ dedicated accessibility files, a full neurodivergent settings system, and strong WCAG 2.1 AA compliance. The foundation is exceptional — the findings below focus on closing the remaining gaps.
+This is a React 18 + Vite + Tailwind CSS integrated library system with one of the most comprehensive accessibility implementations available. The codebase contains 60+ dedicated accessibility files, a full neurodivergent settings system, and strong WCAG 2.1 AA compliance. The foundation is exceptional - the findings below focus on closing the remaining gaps.
 
 **Tech Stack:**
 - Frontend: React 18.2, TypeScript, Vite 7.3, Tailwind CSS 3.4
@@ -62,7 +62,7 @@ Supports all 4 major types:
 Uses SVG filters with CSS fallbacks and pattern-based indicators (diagonal lines, circles) as supplementary cues beyond color.
 
 #### Typography
-- **Primary font:** Atkinson Hyperlegible — designed for low-vision and dyslexia readability
+- **Primary font:** Atkinson Hyperlegible - designed for low-vision and dyslexia readability
 - Configurable letter spacing: normal (0), wide (0.025em), wider (0.05em)
 - Configurable line spacing: normal (1.5), relaxed (1.75), loose (2.0)
 - Font size scaling: normal, large, xlarge
@@ -101,7 +101,7 @@ Uses SVG filters with CSS fallbacks and pattern-based indicators (diagonal lines
 **File:** `frontend/src/components/ErrorBoundary.tsx`
 
 Neurodivergent-friendly error handling:
-- Supportive language: "Don't worry — this happens sometimes"
+- Supportive language: "Don't worry - this happens sometimes"
 - Green "Your data is safe" reassurance box
 - Numbered recovery steps (clear, actionable)
 - Common causes section
@@ -192,12 +192,12 @@ Extensive and correct throughout:
 |----------|-------|--------|
 | High | Modal focus trapping not verified everywhere | `focus-trap-react` is installed and used in `AccessibleModal.tsx`, but `CheckoutModal.tsx` and other modals may not use it |
 | High | Some forms don't use `AccessibleFormField` | `ProgramFilters.tsx` search input lacks `aria-label`; some circulation forms have custom inputs |
-| Medium | `onKeyPress` usage (deprecated) | `ShiftSwapBoardView.tsx` uses `onKeyPress` — should migrate to `onKeyDown` |
+| Medium | `onKeyPress` usage (deprecated) | `ShiftSwapBoardView.tsx` uses `onKeyPress` - should migrate to `onKeyDown` |
 | Medium | Dropdown menus lack arrow-key navigation | `NavDropdown` components should support ArrowUp/ArrowDown for WAI-ARIA menu pattern |
 | Medium | Dynamic content not always announced | Search results loading, filter application need more `aria-live` regions |
-| Low | `<html lang>` attribute dynamic update | Should change with language selection — needs verification |
+| Low | `<html lang>` attribute dynamic update | Should change with language selection - needs verification |
 
-### WCAG Level A (Minimum) — All Met
+### WCAG Level A (Minimum) - All Met
 - 1.1.1 Non-text Content ✅
 - 1.3.1 Info and Relationships ✅
 - 1.4.1 Use of Color ✅
@@ -208,7 +208,7 @@ Extensive and correct throughout:
 - 3.3.2 Labels or Instructions ✅
 - 4.1.2 Name, Role, Value ✅
 
-### WCAG Level AA (Enhanced) — Mostly Met
+### WCAG Level AA (Enhanced) - Mostly Met
 - 1.4.3 Contrast (Minimum) ✅ (with caveats on opacity-reduced text)
 - 1.4.5 Images of Text ✅
 - 2.4.3 Focus Order ✅
@@ -218,7 +218,7 @@ Extensive and correct throughout:
 - 1.4.4 Resize Text ⚠️ (font scaling provided, verify 200% works)
 - 1.4.10 Reflow ⚠️ (needs zoom testing)
 
-### WCAG Level AAA (Advanced) — Strong Support
+### WCAG Level AAA (Advanced) - Strong Support
 - 1.4.6 Contrast (Enhanced) ✅ (high contrast mode available)
 - 1.4.8 Visual Presentation ✅ (extensive controls)
 - 3.3.5 Help ✅ (accessibility documentation)
@@ -237,7 +237,7 @@ Extensive and correct throughout:
 
 #### Design System Consistency
 - Unified `Button` component (4 variants: primary, secondary, tertiary, danger; 3 sizes)
-- `IconButton` requires `ariaLabel` prop — enforces accessibility at API level
+- `IconButton` requires `ariaLabel` prop - enforces accessibility at API level
 - Consistent color palette with WCAG AA contrast documented in Tailwind config
 - Dark mode via class-based strategy with separate optimized color tokens
 
@@ -258,7 +258,7 @@ Extensive and correct throughout:
 Excellent neurodivergent-friendly copy throughout:
 - Search results: "Found exactly what you might be looking for!"
 - Empty states: "Browse the catalog to find something to read, watch, or listen to."
-- Errors: "Don't worry — this happens sometimes, and we're here to help you get back on track."
+- Errors: "Don't worry - this happens sometimes, and we're here to help you get back on track."
 - Loading: Contextual messages ("Saving...", "Submitting...")
 
 #### Navigation
@@ -280,9 +280,9 @@ Excellent neurodivergent-friendly copy throughout:
 | Priority | Issue | File | Recommendation |
 |----------|-------|------|----------------|
 | Medium | No Suspense boundaries on routes | `AppRoutes.tsx` | Wrap lazy-loaded routes with `<Suspense>` + loading fallback |
-| Medium | Calendar horizontal scroll on mobile | `EventCalendarView.tsx` | Uses `min-w-[480px]` — needs viewport-aware adaptation |
-| Low | Unused toast libraries | `package.json` | `sonner` and `react-hot-toast` in dependencies but no usage — remove or implement |
-| Low | Inconsistent link underlines | Various files | Some links rely on color alone — add `hover:underline` consistently |
+| Medium | Calendar horizontal scroll on mobile | `EventCalendarView.tsx` | Uses `min-w-[480px]` - needs viewport-aware adaptation |
+| Low | Unused toast libraries | `package.json` | `sonner` and `react-hot-toast` in dependencies but no usage - remove or implement |
+| Low | Inconsistent link underlines | Various files | Some links rely on color alone - add `hover:underline` consistently |
 
 ---
 
@@ -308,9 +308,9 @@ Excellent neurodivergent-friendly copy throughout:
 ## Priority Action Items
 
 ### Immediate (Critical)
-1. **Guard all unguarded `animate-*` classes with `motion-safe:`** — 4 files identified (DiscretePanicButton, ProblemResolutionAlert, EnhancedStatsPanel, CreateOnboardingForm)
-2. **Verify modal focus trapping across all modals** — not just `AccessibleModal.tsx`
-3. **Audit opacity-reduced text for WCAG AA contrast** — check all `text-*/70`, `text-*/40` classes
+1. **Guard all unguarded `animate-*` classes with `motion-safe:`** - 4 files identified (DiscretePanicButton, ProblemResolutionAlert, EnhancedStatsPanel, CreateOnboardingForm)
+2. **Verify modal focus trapping across all modals** - not just `AccessibleModal.tsx`
+3. **Audit opacity-reduced text for WCAG AA contrast** - check all `text-*/70`, `text-*/40` classes
 
 ### Short-term (High Priority)
 4. Add `aria-label` to form inputs not wrapped in `AccessibleFormField`

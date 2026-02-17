@@ -233,7 +233,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               className="flex-1 overflow-y-auto px-4 py-4 space-y-6"
               aria-label={t('navigation.mobileNavigation')}
             >
-              {/* Auth section — sign-in prompt for unauthenticated users */}
+              {/* Auth section - sign-in prompt for unauthenticated users */}
               {!isAuthenticated && (
                 <div className="space-y-2 pb-2">
                   <button
@@ -310,7 +310,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 ))}
               </div>
 
-              {/* Staff — only visible to staff/admin users */}
+              {/* Staff - only visible to staff/admin users */}
               {isStaffUser && (
                 <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-4">
                   <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider px-3 mb-1">
@@ -383,7 +383,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               </div>
             </nav>
 
-            {/* Sign out — pinned to bottom for authenticated users */}
+            {/* Sign out - pinned to bottom for authenticated users */}
             {isAuthenticated && (
               <div
                 className="px-4 py-3 border-t border-lsc-border dark:border-lsc-dark/30"

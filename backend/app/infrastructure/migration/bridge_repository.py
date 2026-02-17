@@ -105,13 +105,13 @@ class BridgeLoanRepository(LoanRepository):
         aggregate.clear_events()
 
     async def get_events(self, aggregate_id: str) -> list:
-        """Bridge doesn't use event sourcing — return empty list."""
+        """Bridge doesn't use event sourcing - return empty list."""
         return []
 
     async def append_events(
         self, aggregate_id: str, events: list, expected_version: int
     ) -> None:
-        """Bridge doesn't use event sourcing — no-op."""
+        """Bridge doesn't use event sourcing - no-op."""
         pass
 
     async def find_active_by_patron(self, patron_id: str) -> list[Loan]:

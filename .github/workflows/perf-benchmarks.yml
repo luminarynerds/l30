@@ -88,7 +88,7 @@ jobs:
         python scripts/seed_test_accounts.py
 
     # -------------------------------------------------------------------
-    # Seed performance test data (scaled down for CI — 1k/5k/10k)
+    # Seed performance test data (scaled down for CI - 1k/5k/10k)
     # -------------------------------------------------------------------
     - name: Seed performance test data
       run: |

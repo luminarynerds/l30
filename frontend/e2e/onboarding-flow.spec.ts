@@ -4,11 +4,11 @@ import { test, expect, Page } from '@playwright/test'
  * Patron Onboarding E2E Tests
  *
  * Tests the full 5-step onboarding wizard:
- * 1. Welcome — greeting and CTA
- * 2. Preferences — genre, format, reading goal selection
- * 3. Branch — home branch selection
- * 4. Tour — interactive feature tour
- * 5. Complete — personalized summary and checklist
+ * 1. Welcome - greeting and CTA
+ * 2. Preferences - genre, format, reading goal selection
+ * 3. Branch - home branch selection
+ * 4. Tour - interactive feature tour
+ * 5. Complete - personalized summary and checklist
  *
  * Also tests: skip flow, re-run from settings, homepage personalization
  */
@@ -37,7 +37,7 @@ async function loginAsFreshPatron(page: Page) {
 }
 
 test.describe('Onboarding Flow', () => {
-  test.describe('Step 1 — Welcome Page', () => {
+  test.describe('Step 1 - Welcome Page', () => {
     test('renders welcome page with library branding', async ({ page }) => {
       await page.goto('/onboarding/welcome')
       // Should redirect to login if not authenticated
@@ -52,28 +52,28 @@ test.describe('Onboarding Flow', () => {
     })
   })
 
-  test.describe('Step 2 — Preferences Page', () => {
+  test.describe('Step 2 - Preferences Page', () => {
     test('preferences page loads', async ({ page }) => {
       await page.goto('/onboarding/preferences')
       await expect(page).toHaveURL(/login|preferences/)
     })
   })
 
-  test.describe('Step 3 — Branch Page', () => {
+  test.describe('Step 3 - Branch Page', () => {
     test('branch page loads', async ({ page }) => {
       await page.goto('/onboarding/branch')
       await expect(page).toHaveURL(/login|branch/)
     })
   })
 
-  test.describe('Step 4 — Tour Page', () => {
+  test.describe('Step 4 - Tour Page', () => {
     test('tour page loads', async ({ page }) => {
       await page.goto('/onboarding/tour')
       await expect(page).toHaveURL(/login|tour/)
     })
   })
 
-  test.describe('Step 5 — Complete Page', () => {
+  test.describe('Step 5 - Complete Page', () => {
     test('complete page loads', async ({ page }) => {
       await page.goto('/onboarding/complete')
       await expect(page).toHaveURL(/login|complete/)

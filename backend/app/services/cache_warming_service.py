@@ -58,7 +58,7 @@ class WarmingPriority(IntEnum):
 
     Lower numeric value = higher priority = executed first.
     """
-    CRITICAL = 0   # Infrastructure (Redis, DB pool) — must succeed
+    CRITICAL = 0   # Infrastructure (Redis, DB pool) - must succeed
     HIGH = 10       # Frequently accessed data (popular items, settings)
     NORMAL = 20     # Regular data (authors, search suggestions)
     LOW = 30        # Optional/slow data (recommendations, analytics)
@@ -263,20 +263,20 @@ def _build_default_pipeline() -> CacheWarmingPipeline:
     """
     pipeline = CacheWarmingPipeline(max_concurrency=4)
 
-    # CRITICAL — infrastructure
+    # CRITICAL - infrastructure
     pipeline.register("redis_connection", lambda: _warm_redis_connection(), WarmingPriority.CRITICAL)
     pipeline.register("database_pool", lambda: _warm_database_pool(), WarmingPriority.CRITICAL)
 
-    # HIGH — frequently accessed config
+    # HIGH - frequently accessed config
     pipeline.register("system_settings", lambda: _warm_system_settings(), WarmingPriority.HIGH)
     pipeline.register("branding_config", lambda: _warm_branding_config(), WarmingPriority.HIGH)
 
-    # NORMAL — catalog data
+    # NORMAL - catalog data
     pipeline.register("popular_catalog_items", lambda: _warm_popular_catalog_items(), WarmingPriority.NORMAL)
     pipeline.register("popular_authors", lambda: _warm_popular_authors(), WarmingPriority.NORMAL)
     pipeline.register("search_suggestions", lambda: _warm_catalog_search_suggestions(), WarmingPriority.NORMAL)
 
-    # LOW — optional/slow
+    # LOW - optional/slow
     pipeline.register("recommendations", lambda: _warm_recommendation_service(), WarmingPriority.LOW)
 
     return pipeline

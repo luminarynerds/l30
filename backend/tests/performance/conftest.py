@@ -48,7 +48,7 @@ SLOW_QUERY_THRESHOLD_MS = 100  # Log queries slower than this
 
 
 # ---------------------------------------------------------------------------
-# Query counter — tracks queries per request for N+1 detection
+# Query counter - tracks queries per request for N+1 detection
 # ---------------------------------------------------------------------------
 
 @dataclass

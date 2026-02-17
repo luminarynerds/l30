@@ -1131,20 +1131,20 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                           {item.author_pen_name}
                         </td>
                         <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                          {item.genre || '—'}
+                          {item.genre || '-'}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {item.has_lcsh ? (
                             <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
                           ) : (
-                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">—</span>
+                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">-</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {item.has_call_number ? (
                             <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
                           ) : (
-                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">—</span>
+                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">-</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
