@@ -275,11 +275,6 @@ class ClaimsReturnedService:
         notification_sent = False
         if send_notification and workflow_settings.notify_staff_on_claims:
             try:
-                import logging
-                from ..models.notification import Notification, NotificationType
-
-                logger_notif = logging.getLogger(__name__)
-
                 # Get staff users with appropriate permissions to handle disputes
                 staff_result = await self.db.execute(
                     select(User).where(
@@ -289,43 +284,61 @@ class ClaimsReturnedService:
                 )
                 staff_users = staff_result.scalars().all()
 
-                # Create in-app notifications for each staff member
+                # Prepare notification context data
                 item_title = checkout.item.title if checkout.item else "Unknown Item"
                 patron_name = patron.full_name
+                dispute_url = f"{settings.frontend_url}/staff/disputes/claims-returned/{dispute.id}"
 
+                context_data = {
+                    "dispute_id": dispute.id,
+                    "patron_id": patron.id,
+                    "patron_name": patron_name,
+                    "item_title": item_title,
+                    "checkout_id": checkout.id,
+                    "dispute_url": dispute_url,
+                    "patron_statement": patron_statement,
+                }
+
+                # Initialize notification service
+                notification_service = UnifiedNotificationService()
+
+                # Send email notification to each staff member
+                sent_count = 0
                 for staff_user in staff_users:
-                    notification = Notification(
-                        user_id=staff_user.id,
-                        notification_type=NotificationType.PANIC_ALERT,
-                        subject=f"New Claims Returned Dispute - {patron_name}",
-                        message=f"""
-Claims Returned Dispute Filed
+                    if staff_user.email:
+                        try:
+                            await notification_service.send_templated(
+                                notification_type=NotificationType.CLAIMS_RETURNED,
+                                recipient_email=staff_user.email,
+                                context_data=context_data,
+                                user_id=staff_user.id,
+                                db=self.db,
+                            )
+                            sent_count += 1
+                        except Exception as e:
+                            logger.error(
+                                f"Failed to send claims-returned notification to {staff_user.email}: {e}",
+                                extra={
+                                    "dispute_id": dispute.id,
+                                    "patron_id": patron.id,
+                                    "staff_user_id": staff_user.id,
+                                },
+                                exc_info=True
+                            )
+                            # Continue sending to other staff members
 
-Patron: {patron_name} (ID: {patron.id})
-Item: {item_title}
-Dispute ID: {dispute.id}
-
-This dispute requires staff review and investigation.
-                        """.strip(),
-                        context_data={
-                            "dispute_id": dispute.id,
-                            "patron_id": patron.id,
-                            "patron_name": patron_name,
-                            "item_title": item_title,
-                            "checkout_id": checkout.id,
-                        }
+                # Mark as sent if at least one notification was successful
+                if sent_count > 0:
+                    notification_sent = True
+                    logger.info(
+                        f"Claims-returned email notifications sent to {sent_count} staff members",
+                        extra={"dispute_id": dispute.id, "patron_id": patron.id}
                     )
-                    self.db.add(notification)
-
-                # Flush to ensure notifications are created before committing
-                await self.db.flush()
-
-                # Only mark as sent after successful notification creation
-                notification_sent = True
-                logger_notif.info(
-                    f"Claims-returned notifications created for {len(staff_users)} staff members",
-                    extra={"dispute_id": dispute.id, "patron_id": patron.id}
-                )
+                else:
+                    logger.warning(
+                        f"No claims-returned notifications were sent successfully",
+                        extra={"dispute_id": dispute.id, "patron_id": patron.id}
+                    )
             except Exception as e:
                 logger.error(
                     f"Failed to send claims-returned staff notifications: {e}",
