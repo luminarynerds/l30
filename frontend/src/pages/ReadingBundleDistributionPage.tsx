@@ -1,0 +1,472 @@
+import { useState, useEffect } from 'react'
+import { useTranslation } from '../i18n/I18nContext'
+import toast from 'react-hot-toast'
+
+interface ReadingBundle {
+  id: string
+  title: string
+  description: string
+  themeOrGradeLevel: string
+  numberOfBooks: number
+  readingLevels: string[]
+  totalCopiesAvailable: number
+  copiesTomorrow: number
+  bundles: string[]
+}
+
+interface BundleDistribution {
+  id: string
+  bundleId: string
+  bundleTitle: string
+  studentName: string
+  className: string
+  distributedDate: string
+  returnedDate?: string
+  status: 'distributed' | 'returned' | 'pending'
+  feedback?: string
+}
+
+export default function ReadingBundleDistributionPage() {
+  const { t } = useTranslation()
+  const [loading, setLoading] = useState(true)
+  const [bundles, setBundles] = useState<ReadingBundle[]>([])
+  const [distributions, setDistributions] = useState<BundleDistribution[]>([])
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
+  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
+  const [selectedBundle, setSelectedBundle] = useState<ReadingBundle | null>(null)
+  const [showDistributionModal, setShowDistributionModal] = useState(false)
+  const [studentName, setStudentName] = useState('')
+  const [className, setClassName] = useState('')
+  const [view, setView] = useState<'bundles' | 'distributions'>('bundles')
+  const [filterTheme, setFilterTheme] = useState('')
+
+  useEffect(() => {
+    fetchSchools()
+  }, [])
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchBundles()
+      fetchDistributions()
+    }
+  }, [selectedSchoolId])
+
+  const fetchSchools = async () => {
+    try {
+      const response = await fetch('/api/v1/school-partnerships/schools')
+      if (response.ok) {
+        const data = await response.json()
+        setSchools(data.schools || [])
+        if (data.schools && data.schools.length > 0) {
+          setSelectedSchoolId(data.schools[0].id)
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching schools:', error)
+      toast.error('Failed to load schools')
+    }
+  }
+
+  const fetchBundles = async () => {
+    if (!selectedSchoolId) return
+    setLoading(true)
+    try {
+      const response = await fetch(`/api/v1/school-partnerships/take-home-bundles/${selectedSchoolId}`)
+      if (response.ok) {
+        const data = await response.json()
+        setBundles(data.bundles || [])
+      }
+    } catch (error) {
+      console.error('Error fetching bundles:', error)
+      toast.error('Failed to load reading bundles')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchDistributions = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/take-home-bundles/${selectedSchoolId}/distributions`
+      )
+      if (response.ok) {
+        const data = await response.json()
+        setDistributions(data.distributions || [])
+      }
+    } catch (error) {
+      console.error('Error fetching distributions:', error)
+    }
+  }
+
+  const handleDistributeBundle = async () => {
+    if (!selectedBundle || !selectedSchoolId || !studentName || !className) {
+      toast.error('Please fill in all required fields')
+      return
+    }
+
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/take-home-bundles/${selectedBundle.id}/distribute`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            schoolId: selectedSchoolId,
+            studentName,
+            className,
+          }),
+        }
+      )
+
+      if (response.ok) {
+        toast.success('Bundle distributed successfully!')
+        setShowDistributionModal(false)
+        setSelectedBundle(null)
+        setStudentName('')
+        setClassName('')
+        fetchBundles()
+        fetchDistributions()
+      }
+    } catch (error) {
+      console.error('Error distributing bundle:', error)
+      toast.error('Failed to distribute bundle')
+    }
+  }
+
+  const handleReturnBundle = async (distributionId: string, feedback?: string) => {
+    try {
+      const response = await fetch(
+        `/api/v1/school-partnerships/take-home-bundles/distributions/${distributionId}/return`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ feedback }),
+        }
+      )
+
+      if (response.ok) {
+        toast.success('Bundle return recorded')
+        fetchDistributions()
+        fetchBundles()
+      }
+    } catch (error) {
+      console.error('Error returning bundle:', error)
+      toast.error('Failed to record bundle return')
+    }
+  }
+
+  const themes = [...new Set(bundles.map((b) => b.themeOrGradeLevel))]
+  const filteredBundles = bundles.filter((bundle) => {
+    return filterTheme === '' || bundle.themeOrGradeLevel === filterTheme
+  })
+
+  return (
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+            Take-Home Reading Bundles
+          </h1>
+          <p className="text-earth-600 dark:text-earth-400">
+            Manage reading bundle distributions to students and families
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                School
+              </label>
+              <select
+                value={selectedSchoolId}
+                onChange={(e) => setSelectedSchoolId(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- Choose a school --</option>
+                {schools.map((school) => (
+                  <option key={school.id} value={school.id}>
+                    {school.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                Theme/Grade
+              </label>
+              <select
+                value={filterTheme}
+                onChange={(e) => setFilterTheme(e.target.value)}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+              >
+                <option value="">-- All Themes --</option>
+                {themes.map((theme) => (
+                  <option key={theme} value={theme}>
+                    {theme}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-end">
+              <button
+                onClick={() => setView('bundles')}
+                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                  view === 'bundles'
+                    ? 'bg-earth-600 text-white'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                }`}
+              >
+                Available Bundles
+              </button>
+            </div>
+
+            <div className="flex items-end">
+              <button
+                onClick={() => setView('distributions')}
+                className={`flex-1 px-4 py-2 rounded-lg font-medium transition relative ${
+                  view === 'distributions'
+                    ? 'bg-earth-600 text-white'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                }`}
+              >
+                Distributions
+                {distributions.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {distributions.filter((d) => d.status === 'distributed').length}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Available Bundles */}
+        {view === 'bundles' && (
+          <div className="space-y-6">
+            {loading ? (
+              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+                Loading bundles...
+              </div>
+            ) : filteredBundles.length === 0 ? (
+              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                <p className="text-earth-600 dark:text-earth-400">No reading bundles available.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {filteredBundles.map((bundle) => (
+                  <div
+                    key={bundle.id}
+                    className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                  >
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
+                          {bundle.title}
+                        </h3>
+                        <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
+                          {bundle.description}
+                        </p>
+                      </div>
+                      <span className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100">
+                        {bundle.themeOrGradeLevel}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2 mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-earth-600 dark:text-earth-400">Books:</span>
+                        <span className="font-semibold text-earth-900 dark:text-earth-50">
+                          {bundle.numberOfBooks}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-earth-600 dark:text-earth-400">Available:</span>
+                        <span className="font-semibold text-earth-900 dark:text-earth-50">
+                          {bundle.totalCopiesAvailable} copies
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-earth-600 dark:text-earth-400">Ready Tomorrow:</span>
+                        <span className="font-semibold text-green-600">
+                          {bundle.copiesTomorrow} copies
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mb-4">
+                      <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">Reading Levels:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {bundle.readingLevels.map((level) => (
+                          <span
+                            key={level}
+                            className="px-2 py-1 text-xs rounded-full bg-green-100 dark:bg-green-900 text-green-900 dark:text-green-100"
+                          >
+                            {level}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setSelectedBundle(bundle)
+                        setShowDistributionModal(true)
+                      }}
+                      className="w-full px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-medium"
+                    >
+                      Distribute Bundle
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Distributions */}
+        {view === 'distributions' && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+            {distributions.length === 0 ? (
+              <div className="p-12 text-center text-earth-600 dark:text-earth-400">
+                No bundles distributed yet.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Bundle
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Student
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Class
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Distributed
+                      </th>
+                      <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-right text-sm font-semibold text-earth-900 dark:text-earth-50">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
+                    {distributions.map((dist) => (
+                      <tr key={dist.id} className="hover:bg-earth-50 dark:hover:bg-earth-700 transition">
+                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50 font-medium">
+                          {dist.bundleTitle}
+                        </td>
+                        <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{dist.studentName}</td>
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400">{dist.className}</td>
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                          {new Date(dist.distributedDate).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                              dist.status === 'returned'
+                                ? 'bg-green-100 text-green-900'
+                                : dist.status === 'distributed'
+                                  ? 'bg-blue-100 text-blue-900'
+                                  : 'bg-yellow-100 text-yellow-900'
+                            }`}
+                          >
+                            {dist.status.charAt(0).toUpperCase() + dist.status.slice(1)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          {dist.status === 'distributed' && (
+                            <button
+                              onClick={() => handleReturnBundle(dist.id)}
+                              className="px-3 py-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition text-sm"
+                            >
+                              Mark Returned
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Distribution Modal */}
+        {showDistributionModal && selectedBundle && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+                Distribute Bundle
+              </h2>
+
+              <p className="text-earth-700 dark:text-earth-400 mb-6">
+                <span className="font-semibold">{selectedBundle.title}</span>
+              </p>
+
+              <div className="space-y-4 mb-6">
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                    Student Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={studentName}
+                    onChange={(e) => setStudentName(e.target.value)}
+                    placeholder="Enter student name"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                    Class/Grade *
+                  </label>
+                  <input
+                    type="text"
+                    value={className}
+                    onChange={(e) => setClassName(e.target.value)}
+                    placeholder="e.g., 3rd Grade A"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => {
+                    setShowDistributionModal(false)
+                    setSelectedBundle(null)
+                    setStudentName('')
+                    setClassName('')
+                  }}
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleDistributeBundle}
+                  className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-medium"
+                >
+                  Distribute
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
