@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, func, desc, or_
 from sqlalchemy.orm import Session, joinedload
 
@@ -30,7 +30,7 @@ from app.models.learning_platform_enhanced import (
     AssessmentType, BadgeType, BadgeRarity,
     # Phase 4
     CourseRecommendation, LearningPathRecommendation, UserInterest,
-    RecommendationType, RecommendationSource, InterestLevel,
+    RecommendationSource, InterestLevel,
     # Phase 5
     PlatformMetric, CourseAnalytics, UserLearningReport, EngagementEvent,
     MetricType, EventType
@@ -46,6 +46,8 @@ router = APIRouter(prefix="/learning-platform", tags=["Learning Platform"])
 
 # Phase 1 Schemas
 class MilestoneResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     title: str
     description: Optional[str]
@@ -54,9 +56,6 @@ class MilestoneResponse(BaseModel):
     progress_percentage: Optional[int] = 0
     is_completed: Optional[bool] = False
     icon_url: Optional[str]
-
-    class Config:
-        from_attributes = True
 
 
 class ObjectiveCreate(BaseModel):
@@ -76,6 +75,8 @@ class ObjectiveUpdate(BaseModel):
 
 
 class ObjectiveResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     title: str
     description: Optional[str]
@@ -85,20 +86,16 @@ class ObjectiveResponse(BaseModel):
     created_at: datetime
     completed_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
-
 
 # Phase 2 Schemas
 class StreakResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     current_streak: int
     longest_streak: int
     last_activity_date: Optional[date]
     freeze_count: int
     total_active_days: int
-
-    class Config:
-        from_attributes = True
 
 
 class SessionCreate(BaseModel):
@@ -132,7 +129,7 @@ class AssessmentCreate(BaseModel):
 class QuestionCreate(BaseModel):
     question_text: str
     question_type: str
-    options: Optional[dict] = None
+    options: Optional[List[dict]] = None
     correct_answer: Optional[dict] = None
     points: float = 1.0
     explanation: Optional[str] = None
@@ -147,6 +144,8 @@ class AssessmentAttemptSubmit(BaseModel):
 
 
 class BadgeResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str
     description: Optional[str]
@@ -155,22 +154,17 @@ class BadgeResponse(BaseModel):
     icon_url: Optional[str]
     earned_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
-
 
 # Phase 4 Schemas
 class RecommendationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
-    course_id: Optional[int] = None
-    learning_path_id: Optional[int] = None
+    course_id: int
     recommendation_source: str
     relevance_score: float
     reason: Optional[str]
     is_viewed: bool
-
-    class Config:
-        from_attributes = True
 
 
 class InterestCreate(BaseModel):
@@ -188,6 +182,8 @@ class AnalyticsSummary(BaseModel):
 
 
 class UserReportResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     report_date: date
     report_type: str
     total_time_minutes: int
@@ -197,8 +193,55 @@ class UserReportResponse(BaseModel):
     badges_earned: int
     current_streak: int
 
-    class Config:
-        from_attributes = True
+
+# Response schemas for endpoints that were missing them
+class MilestoneDetailResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    milestone: MilestoneResponse
+    user_progress: Optional[dict] = None
+    requirements: Optional[dict] = None
+
+
+class SessionStartResponse(BaseModel):
+    session_id: int
+    started_at: datetime
+
+
+class SessionEndResponse(BaseModel):
+    duration_minutes: int
+    xp_earned: int
+    streak_updated: bool = True
+
+
+class StudySessionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    session_date: date
+    started_at: datetime
+    ended_at: Optional[datetime] = None
+    duration_minutes: int = 0
+    course_id: Optional[int] = None
+    lessons_completed: int = 0
+    quizzes_taken: int = 0
+    xp_earned: int = 0
+    focus_mode_enabled: bool = False
+
+
+class AssessmentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    description: Optional[str] = None
+    assessment_type: str
+    course_id: Optional[int] = None
+    time_limit_minutes: Optional[int] = None
+    passing_score: float = 70.0
+    max_attempts: int = 3
+    is_published: bool = False
+    xp_reward: int = 0
 
 
 # ============================================================================
@@ -216,7 +259,7 @@ def get_available_milestones(
     return service.get_user_milestones(current_user.id, include_hidden)
 
 
-@router.get("/milestones/{milestone_id}")
+@router.get("/milestones/{milestone_id}", response_model=MilestoneDetailResponse)
 def get_milestone_detail(
     milestone_id: int,
     db: Session = Depends(get_db),
@@ -249,7 +292,7 @@ def create_learning_objective(
 ):
     """Create a new learning objective"""
     service = LearningPlatformService(db)
-    return service.create_objective(current_user.id, objective.dict())
+    return service.create_objective(current_user.id, objective.model_dump())
 
 
 @router.get("/objectives", response_model=List[ObjectiveResponse])
@@ -288,7 +331,7 @@ def update_learning_objective(
         raise HTTPException(status_code=404, detail="Objective not found")
 
     service = LearningPlatformService(db)
-    return service.update_objective(objective_id, update.dict(exclude_unset=True))
+    return service.update_objective(objective_id, update.model_dump(exclude_unset=True))
 
 
 # ============================================================================
@@ -321,7 +364,7 @@ def use_streak_freeze(
     return {"message": "Streak freeze activated", "freezes_remaining": result}
 
 
-@router.post("/sessions/start")
+@router.post("/sessions/start", response_model=SessionStartResponse)
 def start_study_session(
     session_data: SessionCreate,
     db: Session = Depends(get_db),
@@ -337,7 +380,7 @@ def start_study_session(
     return {"session_id": session.id, "started_at": session.started_at}
 
 
-@router.post("/sessions/{session_id}/end")
+@router.post("/sessions/{session_id}/end", response_model=SessionEndResponse)
 def end_study_session(
     session_id: int,
     session_end: SessionEnd,
@@ -349,7 +392,7 @@ def end_study_session(
     session = service.end_study_session(
         session_id,
         current_user.id,
-        session_end.dict()
+        session_end.model_dump()
     )
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -361,7 +404,7 @@ def end_study_session(
     }
 
 
-@router.get("/sessions/history")
+@router.get("/sessions/history", response_model=List[StudySessionResponse])
 def get_study_sessions(
     days: int = Query(30, ge=1, le=365),
     db: Session = Depends(get_db),
@@ -410,10 +453,10 @@ def create_assessment(
 ):
     """Create a new assessment (staff only)"""
     service = LearningPlatformService(db)
-    return service.create_assessment(assessment.dict())
+    return service.create_assessment(assessment.model_dump())
 
 
-@router.get("/assessments")
+@router.get("/assessments", response_model=List[AssessmentResponse])
 def get_available_assessments(
     course_id: Optional[int] = None,
     db: Session = Depends(get_db),
@@ -660,7 +703,7 @@ def get_course_analytics(
 
 @router.get("/reports/my-learning", response_model=List[UserReportResponse])
 def get_my_learning_reports(
-    report_type: str = Query("weekly", regex="^(daily|weekly|monthly)$"),
+    report_type: str = Query("weekly", pattern="^(daily|weekly|monthly)$"),
     limit: int = Query(10, ge=1, le=52),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
@@ -676,7 +719,7 @@ def get_my_learning_reports(
     return reports
 
 
-@router.get("/reports/latest")
+@router.get("/reports/latest", response_model=UserReportResponse)
 def get_latest_report(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
@@ -695,7 +738,7 @@ def get_latest_report(
 @router.post("/events/track")
 def track_engagement_event(
     event_type: str,
-    event_data: dict = {},
+    event_data: Optional[dict] = None,
     course_id: Optional[int] = None,
     lesson_id: Optional[int] = None,
     db: Session = Depends(get_db),
@@ -706,7 +749,7 @@ def track_engagement_event(
     service.track_event(
         current_user.id,
         event_type,
-        event_data,
+        event_data or {},
         course_id,
         lesson_id
     )
