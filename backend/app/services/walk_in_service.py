@@ -403,6 +403,113 @@ async def _process_queue_next(
     return queue_entry
 
 
+async def notify_queue_patrons(
+    db: AsyncSession,
+    room_id: int,
+) -> int:
+    """
+    Notify next queued patron that their room is ready via SMSService.
+
+    Args:
+        db: Database session
+        room_id: ID of the room
+
+    Returns:
+        Count of notifications sent (0 or 1)
+    """
+    from ..models.sms import SMSNotificationType
+    from ..services.sms_service import SMSService
+
+    # Get next queued entry ordered by position
+    query = (
+        select(RoomQueue)
+        .where(RoomQueue.room_id == room_id)
+        .where(RoomQueue.notified_at == None)
+        .order_by(RoomQueue.position)
+        .limit(1)
+    )
+
+    result = await db.execute(query)
+    queue_entry = result.scalar_one_or_none()
+
+    if not queue_entry:
+        return 0
+
+    # Get patron and room info
+    patron = await db.get(User, queue_entry.patron_id)
+    room = await db.get(Room, room_id)
+
+    if not patron or not room:
+        logger.error(
+            "Failed to get patron or room for queue notification",
+            extra={
+                "room_id": room_id,
+                "patron_id": queue_entry.patron_id if queue_entry else None,
+            }
+        )
+        return 0
+
+    # Check if patron has phone number
+    if not patron.phone:
+        logger.warning(
+            "Patron has no phone number for walk-in notification",
+            extra={
+                "patron_id": patron.id,
+                "room_id": room_id,
+            }
+        )
+        return 0
+
+    # Construct SMS message
+    message = (
+        f"Your {room.name} reservation is ready! "
+        f"You have {QUEUE_NOTIFICATION_TIMEOUT_MINUTES} minutes to accept."
+    )
+
+    # Prepare context data
+    context_data = {
+        "room_id": room.id,
+        "room_name": room.name,
+        "queue_position": queue_entry.position,
+    }
+
+    try:
+        # Send SMS via SMSService
+        await SMSService.queue_sms(
+            user_id=patron.id,
+            phone_number=patron.phone,
+            notification_type=SMSNotificationType.WALK_IN_ALERT,
+            message=message,
+            context_data=context_data,
+            check_opt_out=False,  # Emergency notification, bypass opt-out
+            check_dnd=False,      # Emergency notification, bypass DND
+            db=db,
+        )
+
+        logger.info(
+            "Walk-in SMS notification queued",
+            extra={
+                "patron_id": patron.id,
+                "room_id": room_id,
+                "phone": patron.phone[-4:] if patron.phone else None,
+            }
+        )
+
+        return 1
+
+    except Exception as e:
+        logger.error(
+            "Failed to queue walk-in SMS notification",
+            extra={
+                "patron_id": patron.id,
+                "room_id": room_id,
+                "phone": patron.phone[-4:] if patron.phone else None,
+                "error": str(e),
+            }
+        )
+        return 0
+
+
 async def _send_text_notification(
     patron: User,
     message: str,

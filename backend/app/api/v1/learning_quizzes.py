@@ -238,6 +238,7 @@ async def start_quiz_attempt(
     }
 
 
+<<<<<<< HEAD
 @router.post("/lessons/{lesson_id}/quiz/attempt")
 async def submit_quiz_attempt(
     lesson_id: int,
@@ -478,6 +479,8 @@ async def get_lessons__lesson_id__quiz_attempt(
     }
 
 
+=======
+>>>>>>> 7e153b39 (🤖 Auto-backup before Claude changes)
 
 @router.get("/lessons/{lesson_id}/quiz/start", response_model=dict)
 async def get_lessons__lesson_id__quiz_start_status(

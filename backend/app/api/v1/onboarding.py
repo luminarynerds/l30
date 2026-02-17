@@ -643,6 +643,13 @@ class ChecklistCategoryOption(BaseModel):
     label: str
 
 
+class FollowUpPeriodOption(BaseModel):
+    """Follow-up period option for check-in meeting scheduling."""
+    key: str
+    label: str
+    days_offset: int
+
+
 @router.get("/config/checklist-categories", response_model=list[ChecklistCategoryOption])
 async def get_checklist_categories(
     current_user: User = Depends(require_authenticated),
@@ -660,3 +667,36 @@ async def get_checklist_categories(
         ChecklistCategoryOption(key="other", label="Other"),
     ]
     return categories
+
+
+@router.get("/config/follow-up-periods", response_model=list[FollowUpPeriodOption])
+async def get_follow_up_periods(
+    current_user: User = Depends(require_authenticated),
+):
+    """Get available follow-up period options for check-in meetings.
+
+    Returns the standard time periods for scheduling follow-up check-in meetings
+    with new staff members during their onboarding.
+    """
+    return [
+        FollowUpPeriodOption(
+            key="one_week",
+            label="1 Week",
+            days_offset=7,
+        ),
+        FollowUpPeriodOption(
+            key="two_weeks",
+            label="2 Weeks",
+            days_offset=14,
+        ),
+        FollowUpPeriodOption(
+            key="one_month",
+            label="1 Month",
+            days_offset=30,
+        ),
+        FollowUpPeriodOption(
+            key="thirty_days",
+            label="30 Days",
+            days_offset=30,
+        ),
+    ]
