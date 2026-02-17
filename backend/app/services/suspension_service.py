@@ -536,7 +536,9 @@ async def process_expired_suspensions(db: AsyncSession) -> int:
                 exc_info=True
             )
 
+    # Commit the changes to persist lifted suspensions
     if lifted_count > 0:
+        await db.commit()
         logger.info(
             f"Auto-lifted {lifted_count} expired suspension(s)",
             extra={"lifted_count": lifted_count}

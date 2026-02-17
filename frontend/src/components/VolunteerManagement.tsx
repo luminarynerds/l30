@@ -29,6 +29,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calendar, Clock, Award, Heart, FileText, Users, CheckCircle2, AlertCircle, TrendingUp, Gift } from 'lucide-react';
 import { volunteerApi } from '@/api/volunteerApi';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getVolunteerRoles, getSkillLevels } from '@/services/staff-api/volunteers';
+import type { VolunteerRoleOption, SkillLevelOption } from '@/services/staff-api/volunteers';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -127,6 +129,20 @@ export const VolunteerDashboard: React.FC = () => {
     queryFn: () => volunteerApi.getHoursSummary(),
   });
 
+  // Fetch volunteer roles configuration
+  const { data: volunteerRoles } = useQuery({
+    queryKey: ['volunteer', 'config', 'roles'],
+    queryFn: () => getVolunteerRoles(''),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Fetch skill levels configuration
+  const { data: skillLevels } = useQuery({
+    queryKey: ['volunteer', 'config', 'skill-levels'],
+    queryFn: () => getSkillLevels(''),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   if (profileLoading) {
     return <div>Loading volunteer profile...</div>;
   }
@@ -198,7 +214,7 @@ export const VolunteerDashboard: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="shifts" className="space-y-4">
-          <ShiftsTab />
+          <ShiftsTab availableRoles={volunteerRoles || []} />
         </TabsContent>
 
         <TabsContent value="hours" className="space-y-4">
@@ -210,7 +226,7 @@ export const VolunteerDashboard: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="skills" className="space-y-4">
-          <SkillsTab />
+          <SkillsTab availableSkillLevels={skillLevels || []} />
         </TabsContent>
 
         <TabsContent value="recognition" className="space-y-4">
@@ -287,7 +303,11 @@ const OverviewTab: React.FC<{ profile: VolunteerProfile }> = ({ profile }) => {
 // Shifts Tab
 // ============================================================================
 
-const ShiftsTab: React.FC = () => {
+interface ShiftsTabProps {
+  availableRoles?: VolunteerRoleOption[];
+}
+
+const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
   const [showSignupDialog, setShowSignupDialog] = useState(false);
   const { data: shifts, isLoading } = useQuery({
     queryKey: ['volunteer', 'shifts', 'available'],
@@ -331,7 +351,7 @@ const ShiftsTab: React.FC = () => {
         </Card>
       )}
 
-      <ShiftSignupDialog open={showSignupDialog} onOpenChange={setShowSignupDialog} />
+      <ShiftSignupDialog open={showSignupDialog} onOpenChange={setShowSignupDialog} availableRoles={availableRoles} />
     </div>
   );
 };
@@ -366,9 +386,16 @@ const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
   );
 };
 
-const ShiftSignupDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({
+interface ShiftSignupDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  availableRoles?: VolunteerRoleOption[];
+}
+
+const ShiftSignupDialog: React.FC<ShiftSignupDialogProps> = ({
   open,
   onOpenChange,
+  availableRoles = [],
 }) => {
   const [roleFilter, setRoleFilter] = useState('');
 
@@ -384,11 +411,21 @@ const ShiftSignupDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean)
               <SelectValue placeholder="Filter by role..." />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="delivery">Delivery</SelectItem>
-              <SelectItem value="programming">Programming</SelectItem>
-              <SelectItem value="shelving">Shelving</SelectItem>
-              <SelectItem value="reader_advisory">Reader Advisory</SelectItem>
-              <SelectItem value="administrative">Administrative</SelectItem>
+              {availableRoles.length > 0 ? (
+                availableRoles.map((role) => (
+                  <SelectItem key={role.key} value={role.key}>
+                    {role.label}
+                  </SelectItem>
+                ))
+              ) : (
+                <>
+                  <SelectItem value="delivery">Delivery</SelectItem>
+                  <SelectItem value="programming">Programming</SelectItem>
+                  <SelectItem value="shelving">Shelving</SelectItem>
+                  <SelectItem value="reader_advisory">Reader Advisory</SelectItem>
+                  <SelectItem value="administrative">Administrative</SelectItem>
+                </>
+              )}
             </SelectContent>
           </Select>
           <Button className="w-full">Search Shifts</Button>
@@ -583,7 +620,11 @@ const TrainingTab: React.FC = () => {
 // Skills Tab
 // ============================================================================
 
-const SkillsTab: React.FC = () => {
+interface SkillsTabProps {
+  availableSkillLevels?: SkillLevelOption[];
+}
+
+const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
   const [showSkillDialog, setShowSkillDialog] = useState(false);
 
   const { data: skills } = useQuery({
@@ -641,14 +682,21 @@ const SkillsTab: React.FC = () => {
         </Card>
       )}
 
-      <AddSkillDialog open={showSkillDialog} onOpenChange={setShowSkillDialog} />
+      <AddSkillDialog open={showSkillDialog} onOpenChange={setShowSkillDialog} availableSkillLevels={availableSkillLevels} />
     </div>
   );
 };
 
-const AddSkillDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({
+interface AddSkillDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  availableSkillLevels?: SkillLevelOption[];
+}
+
+const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
   open,
   onOpenChange,
+  availableSkillLevels = [],
 }) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -663,10 +711,20 @@ const AddSkillDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) =>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="beginner">Beginner</SelectItem>
-              <SelectItem value="intermediate">Intermediate</SelectItem>
-              <SelectItem value="advanced">Advanced</SelectItem>
-              <SelectItem value="expert">Expert</SelectItem>
+              {availableSkillLevels.length > 0 ? (
+                availableSkillLevels.map((level) => (
+                  <SelectItem key={level.key} value={level.key}>
+                    {level.label}
+                  </SelectItem>
+                ))
+              ) : (
+                <>
+                  <SelectItem value="beginner">Beginner</SelectItem>
+                  <SelectItem value="intermediate">Intermediate</SelectItem>
+                  <SelectItem value="advanced">Advanced</SelectItem>
+                  <SelectItem value="expert">Expert</SelectItem>
+                </>
+              )}
             </SelectContent>
           </Select>
           <Textarea placeholder="Describe your experience..." />

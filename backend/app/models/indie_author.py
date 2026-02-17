@@ -158,6 +158,17 @@ class IndieAuthor(Base):
     verified_by = relationship("User", foreign_keys=[verified_by_id])
     ebooks = relationship("IndieEbook", back_populates="author", cascade="all, delete-orphan")
 
+    # Analytics relationships (from indie_analytics module)
+    dashboard = relationship("AuthorDashboard", back_populates="author", uselist=False, cascade="all, delete-orphan")
+    metrics = relationship("AuthorMetrics", back_populates="author", cascade="all, delete-orphan")
+    book_analytics = relationship("BookAnalytics", back_populates="author", cascade="all, delete-orphan")
+    content_performance = relationship("ContentPerformance", back_populates="author", cascade="all, delete-orphan")
+    audience_demographics = relationship("AudienceDemographics", back_populates="author", cascade="all, delete-orphan")
+    genre_analysis = relationship("GenreAnalysis", back_populates="author", cascade="all, delete-orphan")
+    analytics_reports = relationship("AnalyticsReport", back_populates="author", cascade="all, delete-orphan")
+    recommendations = relationship("RecommendationEngine", back_populates="author", cascade="all, delete-orphan")
+    export_jobs = relationship("ExportJob", back_populates="author", cascade="all, delete-orphan")
+
 
 class IndieEbook(Base):
     """
@@ -266,6 +277,12 @@ class IndieEbook(Base):
     cataloged_by = relationship("User", foreign_keys=[cataloged_by_id])
     reviews = relationship("EbookSubmissionReview", back_populates="ebook", cascade="all, delete-orphan")
     borrows = relationship("IndieEbookBorrow", back_populates="ebook", cascade="all, delete-orphan")
+
+    # Analytics relationships (from indie_analytics module)
+    analytics = relationship("BookAnalytics", back_populates="ebook", cascade="all, delete-orphan")
+    performance = relationship("ContentPerformance", back_populates="ebook", cascade="all, delete-orphan")
+    demographics = relationship("AudienceDemographics", back_populates="ebook", cascade="all, delete-orphan")
+    recommendations = relationship("RecommendationEngine", back_populates="ebook", cascade="all, delete-orphan")
     versions = relationship("IndieEbookVersion", back_populates="ebook", cascade="all, delete-orphan", order_by="IndieEbookVersion.version_number.desc()")
 
     @property

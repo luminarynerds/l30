@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { onboardingApi } from '@/api/onboarding-api';
+import type { ChecklistCategory } from '@/services/staff-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface ChecklistItem {
@@ -59,24 +60,36 @@ interface PreArrivalChecklistFormProps {
   onboardingId: number;
   items: ChecklistItem[];
   onSuccess?: () => void;
+  availableCategories?: ChecklistCategory[];
 }
 
 export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = ({
   onboardingId,
   items,
   onSuccess,
+  availableCategories = [],
 }) => {
   const { toast } = useToast();
   const [showNewForm, setShowNewForm] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
-    category: 'office',
+    category: availableCategories.length > 0 ? availableCategories[0].key : 'office',
     description: '',
     assigned_to_id: '',
     notes: '',
   });
 
-  const categories = ['office', 'equipment', 'accounts', 'keys', 'paperwork', 'other'];
+  // Fallback to default categories if none provided
+  const categories = availableCategories.length > 0
+    ? availableCategories
+    : [
+        { key: 'office', label: 'Office' },
+        { key: 'equipment', label: 'Equipment' },
+        { key: 'accounts', label: 'Accounts' },
+        { key: 'keys', label: 'Keys' },
+        { key: 'paperwork', label: 'Paperwork' },
+        { key: 'other', label: 'Other' },
+      ];
 
   const createMutation = useMutation({
     mutationFn: (data: CreateChecklistData) =>
@@ -88,7 +101,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
       });
       setFormData({
         title: '',
-        category: 'office',
+        category: availableCategories.length > 0 ? availableCategories[0].key : 'office',
         description: '',
         assigned_to_id: '',
         notes: '',
@@ -207,8 +220,11 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((cat) => (
-                      <SelectItem key={cat} value={cat}>
-                        {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                      <SelectItem
+                        key={'key' in cat ? cat.key : cat}
+                        value={'key' in cat ? cat.key : cat}
+                      >
+                        {'label' in cat ? cat.label : cat.charAt(0).toUpperCase() + cat.slice(1)}
                       </SelectItem>
                     ))}
                   </SelectContent>

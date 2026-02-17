@@ -214,39 +214,6 @@ async def log_out_of_scope_request(
     }
 
 
-@router.get("/staff/boundary-templates")
-async def get_boundary_templates(
-    boundary_type: Optional[BoundaryType] = Query(None),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
-):
-    """Get pre-built boundary templates for consistent communication (staff only)"""
-    query = select(BoundaryTemplate).where(
-        BoundaryTemplate.organization_id == current_user.organization_id
-    )
-
-    if boundary_type:
-        query = query.where(BoundaryTemplate.boundary_type == boundary_type)
-
-    result = await db.execute(query)
-    templates = result.scalars().all()
-
-    return {
-        "templates": [
-            {
-                "id": t.id,
-                "name": t.name,
-                "boundary_type": t.boundary_type,
-                "script_content": t.script_content,
-                "when_to_use": t.when_to_use,
-                "tone_guidance": t.tone_guidance,
-                "usage_count": t.usage_count,
-            }
-            for t in templates
-        ]
-    }
-
-
 @router.post("/staff/unreasonable-demands")
 async def log_unreasonable_demand(
     patron_id: int,

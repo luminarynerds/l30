@@ -56,26 +56,26 @@ def upgrade() -> None:
 
     # First name trigram index (e.g., searching for "john")
     op.execute(text("""
-        CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_user_first_name_trgm
-        ON "user" USING gin (first_name gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS ix_user_first_name_trgm
+        ON users USING gin (first_name gin_trgm_ops);
     """))
 
     # Last name trigram index (e.g., searching for "smith")
     op.execute(text("""
-        CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_user_last_name_trgm
-        ON "user" USING gin (last_name gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS ix_user_last_name_trgm
+        ON users USING gin (last_name gin_trgm_ops);
     """))
 
     # Email trigram index (e.g., searching for email patterns)
     op.execute(text("""
-        CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_user_email_trgm
-        ON "user" USING gin (email gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS ix_user_email_trgm
+        ON users USING gin (email gin_trgm_ops);
     """))
 
     # Library card trigram index (e.g., searching for card numbers)
     op.execute(text("""
-        CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_user_library_card_trgm
-        ON "user" USING gin (library_card gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS ix_user_library_card_trgm
+        ON users USING gin (library_card gin_trgm_ops);
     """))
 
     # ===========================================================================
@@ -87,8 +87,8 @@ def upgrade() -> None:
     # Composite index for role + is_active filtering
     # Used by list_patrons when filtering patrons by role and active status
     op.execute(text("""
-        CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_user_role_active
-        ON "user" (role, is_active);
+        CREATE INDEX IF NOT EXISTS ix_user_role_active
+        ON users (role, is_active);
     """))
 
     # ===========================================================================
@@ -99,29 +99,29 @@ def upgrade() -> None:
 
     # Index for checkout queries filtered by user_id and status
     op.execute(text("""
-        CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_checkout_user_status
-        ON checkout (user_id, status);
+        CREATE INDEX IF NOT EXISTS ix_checkout_user_status
+        ON checkouts (user_id, status);
     """))
 
     # Index for hold queries filtered by user_id and status
     op.execute(text("""
-        CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_hold_user_status
-        ON hold (user_id, status);
+        CREATE INDEX IF NOT EXISTS ix_hold_user_status
+        ON holds (user_id, status);
     """))
 
     # Index for fine queries filtered by user_id and status
     op.execute(text("""
-        CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_fine_user_status
-        ON fine (user_id, status);
+        CREATE INDEX IF NOT EXISTS ix_fine_user_status
+        ON fines (user_id, status);
     """))
 
     # ===========================================================================
     # Analyze tables to update statistics for query planner
     # ===========================================================================
-    op.execute(text("ANALYZE \"user\";"))
-    op.execute(text("ANALYZE checkout;"))
-    op.execute(text("ANALYZE hold;"))
-    op.execute(text("ANALYZE fine;"))
+    op.execute(text("ANALYZE users;"))
+    op.execute(text("ANALYZE checkouts;"))
+    op.execute(text("ANALYZE holds;"))
+    op.execute(text("ANALYZE fines;"))
 
 
 def downgrade() -> None:

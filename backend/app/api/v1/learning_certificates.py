@@ -323,13 +323,29 @@ async def download_certificate_pdf(
     )
 
 
-@router.get("/courses/{course_id}/certificate")
+@router.get("/courses/{course_id}/certificate", response_model=CertificateResponse)
 async def get_courses__course_id__certificate(
     course_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /courses/{course_id}/certificate information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get certificate info for a completed course."""
+    result = await db.execute(
+        select(Certificate)
+        .options(selectinload(Certificate.course))
+        .where(Certificate.user_id == current_user.id, Certificate.course_id == course_id)
+    )
+    certificate = result.scalar_one_or_none()
+
+    if not certificate:
+        raise HTTPException(status_code=404, detail="No certificate earned for this course")
+
+    return CertificateResponse(
+        id=certificate.id,
+        user_id=certificate.user_id,
+        course_id=certificate.course_id,
+        certificate_number=certificate.certificate_number,
+        issued_at=certificate.issued_at,
+        course_title=certificate.course.title,
+    )
 
