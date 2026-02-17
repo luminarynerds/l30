@@ -191,6 +191,25 @@ export const CHALLENGE_REASON_LABELS: Record<ChallengeReason, string> = {
   OTHER: 'Other',
 }
 
+// ==================== Public Reconsideration Request ====================
+
+export interface ReconsiderationRequest {
+  title: string
+  author?: string | null
+  isbn?: string | null
+  primary_reason: ChallengeReason
+  challenger_complaint: string
+  challenger_name: string
+  challenger_contact?: string | null
+  has_read_material: boolean
+}
+
+export interface ReconsiderationResponse {
+  message: string
+  reference_id: number
+  expected_response_days: number
+}
+
 // ==================== Public API Functions ====================
 
 export async function getPublicChallenges(limit = 50): Promise<BookChallengePublic[]> {
@@ -215,6 +234,22 @@ export async function getPublicStats(): Promise<BookChallengeStats> {
   }
 }
 
+export async function submitReconsiderationRequest(
+  data: ReconsiderationRequest
+): Promise<ReconsiderationResponse> {
+  try {
+    return await fetchApi<ReconsiderationResponse>('/book-challenges/public/request', {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to submit reconsideration request')
+    }
+    throw error
+  }
+}
+
 export async function getIntellectualFreedomResources(
   resourceType?: string
 ): Promise<IntellectualFreedomResource[]> {
@@ -233,17 +268,26 @@ export async function getIntellectualFreedomResources(
 
 // ==================== Staff API Functions ====================
 
+export interface ChallengeListParams {
+  page?: number
+  perPage?: number
+  status?: ChallengeStatus
+  outcome?: ChallengeOutcome
+  reason?: ChallengeReason
+  search?: string
+}
+
 export async function getChallenges(
   token: string,
-  page = 1,
-  perPage = 20,
-  status?: ChallengeStatus
+  params: ChallengeListParams = {}
 ): Promise<PaginatedBookChallenges> {
   try {
+    const { page = 1, perPage = 20, status, outcome, reason, search } = params
     let url = `/book-challenges?page=${page}&per_page=${perPage}`
-    if (status) {
-      url += `&status=${status}`
-    }
+    if (status) url += `&status=${status}`
+    if (outcome) url += `&outcome=${outcome}`
+    if (reason) url += `&reason=${reason}`
+    if (search) url += `&search=${encodeURIComponent(search)}`
     return await fetchApi<PaginatedBookChallenges>(url, { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
@@ -384,4 +428,31 @@ export async function deleteResource(token: string, resourceId: number): Promise
     }
     throw error
   }
+}
+
+// ==================== Challenge Management (Staff) ====================
+
+export async function deleteChallenge(token: string, challengeId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/book-challenges/${challengeId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete challenge')
+    }
+    throw error
+  }
+}
+
+export function getExportChallengesUrl(
+  token: string,
+  params: { status?: ChallengeStatus; outcome?: ChallengeOutcome } = {}
+): string {
+  let url = '/book-challenges/export?'
+  if (params.status) url += `status=${params.status}&`
+  if (params.outcome) url += `outcome=${params.outcome}&`
+  return url.replace(/[&?]$/, '')
 }

@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import List
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 # ============================================================================
@@ -22,10 +22,49 @@ class BookChallengeBase(BaseModel):
 
 
 class BookChallengeCreate(BookChallengeBase):
-    """Schema for creating a new book challenge."""
+    """Schema for creating a new book challenge (staff-initiated)."""
     challenger_name: str | None = Field(None, max_length=255)
     challenger_is_patron: bool = True
     challenger_contact: str | None = Field(None, max_length=255)
+
+
+class PublicReconsiderationRequest(BaseModel):
+    """Schema for a public patron reconsideration form submission."""
+    title: str = Field(..., min_length=1, max_length=500, description="Title of the material")
+    author: str | None = Field(None, max_length=255, description="Author of the material")
+    isbn: str | None = Field(None, max_length=20)
+    primary_reason: str = Field(..., description="Primary reason for the challenge")
+    challenger_complaint: str = Field(
+        ..., min_length=10, max_length=5000,
+        description="Describe your specific concerns about this material"
+    )
+    challenger_name: str = Field(..., min_length=1, max_length=255, description="Your full name")
+    challenger_contact: str | None = Field(
+        None, max_length=255,
+        description="Email or phone for follow-up (optional)"
+    )
+    has_read_material: bool = Field(
+        ..., description="Confirm you have read/viewed the material in its entirety"
+    )
+
+    @field_validator("primary_reason")
+    @classmethod
+    def validate_reason(cls, v: str) -> str:
+        valid = {
+            "SEXUAL_CONTENT", "LGBTQ_CONTENT", "VIOLENCE", "LANGUAGE",
+            "RELIGIOUS_VIEWPOINT", "POLITICAL_VIEWPOINT", "AGE_INAPPROPRIATE",
+            "RACISM", "DRUGS_ALCOHOL", "ANTI_FAMILY", "OCCULT_SUPERNATURAL", "OTHER",
+        }
+        if v not in valid:
+            raise ValueError(f"Invalid reason. Must be one of: {', '.join(sorted(valid))}")
+        return v
+
+
+class PublicReconsiderationResponse(BaseModel):
+    """Acknowledgement response for a public reconsideration request."""
+    message: str
+    reference_id: int
+    expected_response_days: int = 30
 
 
 class BookChallengeUpdate(BaseModel):

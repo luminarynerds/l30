@@ -102,7 +102,7 @@ class PaymentPlanFrequency(str, Enum):
     monthly = "monthly"
 
 
-class FinePaymentHistory(Base):
+class FinePaymentHistory(Base, TimestampMixin):
     """Records all payments made toward fines."""
     __tablename__ = "fine_payment_history"
 
@@ -134,7 +134,7 @@ class FinePaymentHistory(Base):
     processed_by = relationship("User", foreign_keys=[processed_by_id])
 
 
-class PaymentPlan(Base):
+class PaymentPlan(Base, TimestampMixin):
     """Payment plans for patrons with large fine balances."""
     __tablename__ = "payment_plans"
 
@@ -193,7 +193,7 @@ class PaymentPlan(Base):
         return float((self.amount_paid / self.total_amount) * 100)
 
 
-class FinePolicy(Base):
+class FinePolicy(Base, TimestampMixin):
     """Configuration policies for fine calculation based on item type and user role.
 
     Supports multiple policy types:
