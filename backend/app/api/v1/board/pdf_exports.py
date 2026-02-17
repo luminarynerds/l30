@@ -19,7 +19,7 @@ from ....models.board import (
     BoardVoteCast,
     MeetingActionItem,
 )
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....services.board_pdf import (
     generate_meeting_agenda_pdf,
     generate_meeting_minutes_pdf,
@@ -257,8 +257,15 @@ async def export_board_packet_pdf(
     Includes agenda, board directory, previous minutes, pending votes,
     action items, and meeting brief. Requires authentication.
     """
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "BOARD_MEMBER"]:
-        raise HTTPException(status_code=403, detail="Staff or board member access required")
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        # Check if user is a current board member
+        member_result = await db.execute(
+            select(BoardMember).where(
+                BoardMember.user_id == current_user.id, BoardMember.is_current == True
+            )
+        )
+        if not member_result.scalar_one_or_none():
+            raise HTTPException(status_code=403, detail="Staff or board member access required")
 
     # Get meeting with all related data
     result = await db.execute(

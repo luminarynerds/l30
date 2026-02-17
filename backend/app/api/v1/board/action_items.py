@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardMeeting, BoardMember, MeetingActionItem
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.board import (
     ActionItemCreate,
     ActionItemResponse,
@@ -42,7 +42,7 @@ async def get_meeting_action_items(
     db: AsyncSession = Depends(get_db),
 ):
     """Get action items for a meeting (staff/admin/board members)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
@@ -70,7 +70,7 @@ async def create_action_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Create an action item for a meeting (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
@@ -106,7 +106,7 @@ async def get_all_action_items(
     db: AsyncSession = Depends(get_db),
 ):
     """Get all action items across meetings (staff/admin/board members)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
@@ -149,7 +149,7 @@ async def update_action_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Update an action item (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_action = await get_or_404(db, MeetingActionItem, action_item_id, "Action item not found")
@@ -186,7 +186,7 @@ async def update_action_item_status(
 
     # Check permissions - staff/admin or assignee can update status
     is_assignee = db_action.assigned_to_id == current_user.id
-    is_staff = current_user.role in ["STAFF", "ADMIN", "SUPER_ADMIN"]
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
     if not is_assignee and not is_staff:
         raise HTTPException(
             status_code=403, detail="Only staff or the assignee can update status"
@@ -225,7 +225,7 @@ async def delete_action_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete an action item (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_action = await get_or_404(db, MeetingActionItem, action_item_id, "Action item not found")

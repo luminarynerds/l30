@@ -18,7 +18,7 @@ from ....models.board import (
     BoardMeetingBrief,
 )
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.board import (
     AgendaItemBase,
     AgendaItemResponse,
@@ -88,7 +88,7 @@ async def create_meeting_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new board meeting (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     from ....services.board_service import create_meeting as create_meeting_svc
@@ -104,7 +104,7 @@ async def update_meeting(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a meeting (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
@@ -126,7 +126,7 @@ async def cancel_meeting(
     db: AsyncSession = Depends(get_db),
 ):
     """Cancel a meeting (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
@@ -165,7 +165,7 @@ async def delete_meeting(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a meeting (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
@@ -183,7 +183,7 @@ async def add_agenda_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Add an agenda item to a meeting (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
@@ -212,7 +212,7 @@ async def generate_meeting_brief(
     db: AsyncSession = Depends(get_db),
 ):
     """Generate an AI brief for a meeting (staff/admin/board members)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         # Check if user is a board member
         result = await db.execute(
             select(BoardMember).where(
@@ -251,7 +251,7 @@ async def get_meeting_brief(
     db: AsyncSession = Depends(get_db),
 ):
     """Get the AI brief for a meeting if one exists."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
@@ -274,7 +274,7 @@ async def get_meeting_checklist(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a pre-meeting checklist for board members."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
@@ -297,7 +297,7 @@ async def delete_meeting_brief(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a meeting brief to allow regeneration (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     brief = await get_or_404(db, BoardMeetingBrief, meeting_id, "Brief not found")
@@ -317,7 +317,7 @@ async def get_meeting_attendance(
     db: AsyncSession = Depends(get_db),
 ):
     """Get attendance records for a meeting (staff/admin/board members)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
@@ -345,7 +345,7 @@ async def add_attendance_record(
     db: AsyncSession = Depends(get_db),
 ):
     """Add an attendance record for a meeting (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
@@ -390,7 +390,7 @@ async def check_in_attendee(
     db: AsyncSession = Depends(get_db),
 ):
     """Check in an attendee (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     result = await db.execute(
@@ -428,7 +428,7 @@ async def check_out_attendee(
     db: AsyncSession = Depends(get_db),
 ):
     """Check out an attendee (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     result = await db.execute(
@@ -470,7 +470,7 @@ async def mark_absent(
     db: AsyncSession = Depends(get_db),
 ):
     """Mark an attendee as absent (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     result = await db.execute(
@@ -502,7 +502,7 @@ async def check_meeting_quorum(
     db: AsyncSession = Depends(get_db),
 ):
     """Check if meeting has quorum based on attendance (staff/admin/board members)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
