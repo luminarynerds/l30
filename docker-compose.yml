@@ -66,10 +66,10 @@ services:
       resources:
         limits:
           cpus: '2'
-          memory: 2G
+          memory: 4G
         reservations:
           cpus: '1'
-          memory: 1G
+          memory: 2G
     security_opt:
       - no-new-privileges:true
     logging:
@@ -81,7 +81,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: lsc-redis
-    command: redis-server --appendonly yes --maxmemory 1gb --maxmemory-policy allkeys-lru --requirepass GK4nrsdbSjltmi7p1gXgF7+HNPO4wvqcCNhomYCCcys=
+    command: redis-server --appendonly yes --maxmemory 2gb --maxmemory-policy allkeys-lru --requirepass GK4nrsdbSjltmi7p1gXgF7+HNPO4wvqcCNhomYCCcys=
     volumes:
       - lsc_redis_data_prod:/data
     ports:
@@ -99,10 +99,10 @@ services:
       resources:
         limits:
           cpus: '1'
-          memory: 512M
+          memory: 2G
         reservations:
           cpus: '0.5'
-          memory: 256M
+          memory: 1G
     security_opt:
       - no-new-privileges:true
     logging:
@@ -164,10 +164,10 @@ services:
       resources:
         limits:
           cpus: '2'
-          memory: 3G
+          memory: 5G
         reservations:
           cpus: '1'
-          memory: 2G
+          memory: 3G
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -202,10 +202,10 @@ services:
       resources:
         limits:
           cpus: '1'
-          memory: 512M
+          memory: 1G
         reservations:
           cpus: '0.5'
-          memory: 256M
+          memory: 512M
     security_opt:
       - no-new-privileges:true
     logging:
@@ -246,10 +246,10 @@ services:
       resources:
         limits:
           cpus: '1'
-          memory: 512M
+          memory: 1G
         reservations:
           cpus: '0.5'
-          memory: 256M
+          memory: 512M
     security_opt:
       - no-new-privileges:true
     logging:
