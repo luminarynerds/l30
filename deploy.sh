@@ -532,7 +532,7 @@ setup_background_jobs() {
 0 2 * * 0 cd $BACKEND_DIR && $BACKEND_DIR/venv/bin/python -m app.services.data_retention_service cleanup >> /var/log/lsc/retention.log 2>&1
 
 # Database backup - runs daily at 3 AM
-0 3 * * * $SCRIPT_DIR/scripts/backup_database.sh >> /var/log/lsc/backups.log 2>&1
+0 3 * * * $SCRIPT_DIR/backup.sh >> /var/log/lsc/backups.log 2>&1
 EOF
 
         # Install cron jobs

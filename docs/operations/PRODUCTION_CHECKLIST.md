@@ -523,7 +523,7 @@ Complete checklist for deploying to production safely and successfully.
 
 - [ ] 🔴 Execute deployment
       ```bash
-      ./scripts/deploy.sh
+      ./deploy.sh
       ```
 
 - [ ] 🔴 Monitor deployment logs in real-time
