@@ -1,0 +1,778 @@
+import { useState, useEffect, useCallback } from 'react'
+import {
+  Dna, Plus, Loader, X, Check, Users, AlertCircle, Info,
+  ChevronDown, ChevronUp, ExternalLink, Search, RefreshCw,
+  TrendingUp, Database
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  dnaApi,
+  personsApi,
+  externalRefsApi,
+  type DNAProfile,
+  type DNAMatch,
+  type PersonSummary,
+  type ExternalReference,
+} from '@/api/genealogy-research-api'
+
+interface GenealogyDNAPageProps {
+  projectId: number
+}
+
+const TEST_TYPES = [
+  { value: 'autosomal', label: 'Autosomal DNA (atDNA)', desc: 'Tests all chromosomes; matches with relatives up to ~7 generations' },
+  { value: 'y_dna', label: 'Y-DNA', desc: 'Tests the Y chromosome; traces direct paternal line' },
+  { value: 'mtdna', label: 'Mitochondrial DNA (mtDNA)', desc: 'Traces direct maternal line' },
+  { value: 'x_dna', label: 'X-DNA', desc: 'Specialized X-chromosome analysis' },
+]
+
+const TESTING_COMPANIES = [
+  'AncestryDNA', '23andMe', 'MyHeritage DNA', 'FamilyTreeDNA', 'LivingDNA',
+  'Nebula Genomics', 'Dante Labs', 'Other'
+]
+
+const RELATIONSHIP_RANGES: Record<string, { cm: string; desc: string; color: string }> = {
+  'Parent/Child': { cm: '~3,400–3,900 cM', desc: 'Parent, child, or identical twin', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' },
+  'Full Sibling': { cm: '~2,300–3,900 cM', desc: 'Full sibling', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' },
+  '1st Cousin': { cm: '~550–1,200 cM', desc: 'First cousin or grandparent/grandchild', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' },
+  '2nd Cousin': { cm: '~200–650 cM', desc: 'Second cousin or great-grandparent', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
+  '3rd Cousin': { cm: '~50–200 cM', desc: 'Third cousin or more distant', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' },
+  'Distant': { cm: '<50 cM', desc: 'Fourth cousin or more distant', color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400' },
+}
+
+export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
+  const [profiles, setProfiles] = useState<DNAProfile[]>([])
+  const [persons, setPersons] = useState<PersonSummary[]>([])
+  const [loading, setLoading] = useState(true)
+  const [selectedProfile, setSelectedProfile] = useState<DNAProfile | null>(null)
+  const [profileMatches, setProfileMatches] = useState<DNAMatch[]>([])
+  const [matchesLoading, setMatchesLoading] = useState(false)
+  const [showAddProfile, setShowAddProfile] = useState(false)
+  const [showAddMatch, setShowAddMatch] = useState(false)
+  const [activeTab, setActiveTab] = useState<'profiles' | 'matches' | 'guidance'>('profiles')
+
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true)
+      const [profilesData, personsData] = await Promise.all([
+        dnaApi.listProfiles(projectId),
+        personsApi.list(projectId),
+      ])
+      setProfiles(profilesData as DNAProfile[])
+      setPersons(personsData as PersonSummary[])
+    } catch {
+      toast.error('Failed to load DNA profiles')
+    } finally {
+      setLoading(false)
+    }
+  }, [projectId])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  async function loadMatches(profileId: number) {
+    try {
+      setMatchesLoading(true)
+      const matches = await dnaApi.getMatches(projectId, profileId)
+      setProfileMatches(matches as DNAMatch[])
+    } catch {
+      toast.error('Failed to load DNA matches')
+    } finally {
+      setMatchesLoading(false)
+    }
+  }
+
+  async function selectProfile(profile: DNAProfile) {
+    setSelectedProfile(profile)
+    setActiveTab('matches')
+    await loadMatches(profile.id)
+  }
+
+  function getPersonName(personId: number | null) {
+    if (!personId) return 'Unknown'
+    const p = persons.find(x => x.id === personId)
+    return p ? `${p.given_names} ${p.surname || ''}`.trim() : `Person #${personId}`
+  }
+
+  function getMatchStrength(cM: number | null): { label: string; color: string } {
+    if (!cM) return { label: 'Unknown', color: 'text-earth-500' }
+    if (cM >= 2000) return { label: 'Very Close', color: 'text-purple-600 dark:text-purple-400' }
+    if (cM >= 900) return { label: 'Close', color: 'text-blue-600 dark:text-blue-400' }
+    if (cM >= 400) return { label: 'Moderate', color: 'text-green-600 dark:text-green-400' }
+    if (cM >= 100) return { label: 'Distant', color: 'text-amber-600 dark:text-amber-400' }
+    return { label: 'Very Distant', color: 'text-red-600 dark:text-red-400' }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader className="w-8 h-8 animate-spin text-amber-600" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white flex items-center gap-2">
+            <Dna className="w-5 h-5 text-purple-500" />
+            DNA Analysis
+          </h2>
+          <p className="text-sm text-earth-500 mt-1">
+            {profiles.length} DNA profile{profiles.length !== 1 ? 's' : ''} &bull; {profileMatches.length} matches loaded
+          </p>
+        </div>
+        <button
+          onClick={() => setShowAddProfile(true)}
+          className="flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
+        >
+          <Plus className="w-4 h-4" />
+          Add DNA Profile
+        </button>
+      </div>
+
+      {/* Info Banner */}
+      <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4 flex gap-3">
+        <Info className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-purple-800 dark:text-purple-300">
+          <strong>DNA Research Hub.</strong> Track DNA test results, record genetic matches, and use centimorgans (cM) data
+          to estimate relationships. This interface integrates with external services like AncestryDNA, 23andMe,
+          and FamilyTreeDNA as reference data.
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="border-b border-earth-200 dark:border-earth-700">
+        <nav className="flex gap-1 -mb-px">
+          {([
+            { id: 'profiles', label: 'DNA Profiles', count: profiles.length },
+            { id: 'matches', label: 'Matches', count: selectedProfile ? profileMatches.length : null },
+            { id: 'guidance', label: 'Research Guidance' },
+          ] as { id: typeof activeTab; label: string; count?: number | null }[]).map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === tab.id
+                  ? 'border-purple-500 text-purple-600 dark:text-purple-400'
+                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-300'
+              }`}
+            >
+              {tab.label}
+              {tab.count !== null && tab.count !== undefined && (
+                <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400">
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Tab: Profiles */}
+      {activeTab === 'profiles' && (
+        <div className="space-y-4">
+          {profiles.length === 0 ? (
+            <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+              <Dna className="w-14 h-14 mx-auto text-earth-300 mb-4" />
+              <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">No DNA Profiles Yet</h3>
+              <p className="text-earth-500 text-sm mb-5 max-w-sm mx-auto">
+                Add DNA test results for family members to track genetic connections and analyze matches across testing platforms.
+              </p>
+              <button onClick={() => setShowAddProfile(true)}
+                className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                Add First Profile
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {profiles.map(profile => {
+                const person = persons.find(p => p.id === profile.person_id)
+                const testType = TEST_TYPES.find(t => t.value === profile.test_type)
+                return (
+                  <div
+                    key={profile.id}
+                    className={`bg-white dark:bg-earth-800 rounded-xl border p-5 cursor-pointer transition-all hover:shadow-md ${
+                      selectedProfile?.id === profile.id
+                        ? 'border-purple-400 ring-2 ring-purple-200 dark:ring-purple-800'
+                        : 'border-earth-200 dark:border-earth-700'
+                    }`}
+                    onClick={() => selectProfile(profile)}
+                  >
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
+                        <Dna className="w-5 h-5 text-purple-500" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-earth-900 dark:text-white">
+                          {person ? `${person.given_names} ${person.surname || ''}`.trim() : `Person #${profile.person_id}`}
+                        </p>
+                        <p className="text-sm text-purple-600 dark:text-purple-400">
+                          {testType?.label || profile.test_type.replace(/_/g, ' ').toUpperCase()}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs text-earth-600 dark:text-earth-400">
+                      {profile.testing_company && (
+                        <div>
+                          <span className="text-earth-400">Company:</span> {profile.testing_company}
+                        </div>
+                      )}
+                      {profile.kit_number && (
+                        <div>
+                          <span className="text-earth-400">Kit:</span> {profile.kit_number}
+                        </div>
+                      )}
+                      {profile.haplogroup && (
+                        <div>
+                          <span className="text-earth-400">Haplogroup:</span>
+                          <span className="font-mono ml-1 text-purple-600 dark:text-purple-400">{profile.haplogroup}</span>
+                        </div>
+                      )}
+                      {profile.test_date && (
+                        <div>
+                          <span className="text-earth-400">Tested:</span> {profile.test_date}
+                        </div>
+                      )}
+                    </div>
+                    {profile.ethnicity_estimate && (
+                      <div className="mt-3 pt-3 border-t border-earth-100 dark:border-earth-700">
+                        <p className="text-xs text-earth-400 mb-1">Ethnicity Estimate</p>
+                        <p className="text-xs text-earth-700 dark:text-earth-300">{profile.ethnicity_estimate}</p>
+                      </div>
+                    )}
+                    <div className="mt-3 pt-3 border-t border-earth-100 dark:border-earth-700 flex items-center justify-between">
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${
+                        profile.consent_given
+                          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                          : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+                      }`}>
+                        {profile.consent_given ? 'Consent Given' : 'No Consent'}
+                      </span>
+                      <span className="text-xs text-purple-600 dark:text-purple-400 font-medium">
+                        View Matches →
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab: Matches */}
+      {activeTab === 'matches' && (
+        <div className="space-y-4">
+          {!selectedProfile ? (
+            <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+              <Dna className="w-12 h-12 mx-auto text-earth-300 mb-3" />
+              <p className="text-earth-500">Select a DNA profile from the Profiles tab to view matches.</p>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-semibold text-earth-900 dark:text-white">
+                    Matches for {getPersonName(selectedProfile.person_id)}
+                  </h3>
+                  <p className="text-sm text-earth-500">
+                    {selectedProfile.testing_company} &bull; {selectedProfile.test_type.replace(/_/g, ' ').toUpperCase()}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowAddMatch(true)}
+                  className="flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
+                >
+                  <Plus className="w-4 h-4" />
+                  Record Match
+                </button>
+              </div>
+
+              {matchesLoading ? (
+                <div className="flex justify-center py-12">
+                  <Loader className="w-6 h-6 animate-spin text-purple-500" />
+                </div>
+              ) : profileMatches.length === 0 ? (
+                <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+                  <Users className="w-12 h-12 mx-auto text-earth-300 mb-3" />
+                  <h3 className="font-semibold text-earth-600 dark:text-earth-400 mb-2">No Matches Recorded</h3>
+                  <p className="text-earth-500 text-sm mb-4 max-w-sm mx-auto">
+                    Record DNA matches from your testing platform's results. Enter shared centimorgans (cM) and segment data for relationship analysis.
+                  </p>
+                  <button onClick={() => setShowAddMatch(true)}
+                    className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                    Record First Match
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {profileMatches
+                    .sort((a, b) => (b.shared_centimorgans || 0) - (a.shared_centimorgans || 0))
+                    .map(match => {
+                      const strength = getMatchStrength(match.shared_centimorgans)
+                      const otherProfileId = match.profile1_id === selectedProfile.id
+                        ? match.profile2_id : match.profile1_id
+
+                      return (
+                        <div key={match.id} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+                          <div className="flex items-start gap-4 justify-between">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-3 mb-2">
+                                <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                                  <Users className="w-4 h-4 text-purple-500" />
+                                </div>
+                                <div>
+                                  <p className="font-medium text-sm text-earth-900 dark:text-white">
+                                    Profile #{otherProfileId}
+                                  </p>
+                                  {match.predicted_relationship && (
+                                    <p className="text-xs text-purple-600 dark:text-purple-400">
+                                      {match.predicted_relationship}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-3 gap-3 text-xs">
+                                {match.shared_centimorgans !== null && match.shared_centimorgans !== undefined && (
+                                  <div>
+                                    <p className="text-earth-400">Shared cM</p>
+                                    <p className={`font-semibold text-sm ${strength.color}`}>
+                                      {match.shared_centimorgans.toFixed(1)} cM
+                                    </p>
+                                    <p className={`text-[10px] ${strength.color}`}>{strength.label}</p>
+                                  </div>
+                                )}
+                                {match.shared_segments !== null && match.shared_segments !== undefined && (
+                                  <div>
+                                    <p className="text-earth-400">Segments</p>
+                                    <p className="font-medium text-earth-900 dark:text-white">{match.shared_segments}</p>
+                                  </div>
+                                )}
+                                {match.longest_segment !== null && match.longest_segment !== undefined && (
+                                  <div>
+                                    <p className="text-earth-400">Longest</p>
+                                    <p className="font-medium text-earth-900 dark:text-white">{match.longest_segment.toFixed(1)} cM</p>
+                                  </div>
+                                )}
+                              </div>
+                              {match.confidence_level !== null && match.confidence_level !== undefined && (
+                                <div className="mt-2">
+                                  <div className="flex items-center gap-2">
+                                    <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
+                                      <div className="h-full bg-purple-500 rounded-full" style={{ width: `${match.confidence_level * 100}%` }} />
+                                    </div>
+                                    <span className="text-[10px] text-earth-400">
+                                      {Math.round(match.confidence_level * 100)}% confidence
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+                              {match.notes && (
+                                <p className="text-xs text-earth-500 mt-2 italic">{match.notes}</p>
+                              )}
+                            </div>
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ${
+                              match.status === 'confirmed' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
+                              match.status === 'disputed' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
+                              'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400'
+                            }`}>
+                              {match.status}
+                            </span>
+                          </div>
+                        </div>
+                      )
+                    })
+                  }
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Tab: Research Guidance */}
+      {activeTab === 'guidance' && (
+        <DNAResearchGuidance persons={persons} profiles={profiles} />
+      )}
+
+      {/* Modals */}
+      {showAddProfile && (
+        <AddDNAProfileModal
+          projectId={projectId}
+          persons={persons}
+          onClose={() => setShowAddProfile(false)}
+          onCreated={() => { setShowAddProfile(false); loadData() }}
+        />
+      )}
+      {showAddMatch && selectedProfile && (
+        <AddDNAMatchModal
+          profileId={selectedProfile.id}
+          projectId={projectId}
+          profiles={profiles}
+          onClose={() => setShowAddMatch(false)}
+          onCreated={() => { setShowAddMatch(false); loadMatches(selectedProfile.id) }}
+        />
+      )}
+    </div>
+  )
+}
+
+// ============================================================================
+// DNA Research Guidance Component
+// ============================================================================
+
+function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; profiles: DNAProfile[] }) {
+  return (
+    <div className="space-y-6">
+      {/* cM Reference Chart */}
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+        <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-purple-500" />
+          Shared DNA Reference Chart
+        </h3>
+        <p className="text-xs text-earth-500 mb-4">
+          Use shared centimorgans (cM) to estimate relationships. Ranges overlap — use in combination with family tree information.
+        </p>
+        <div className="space-y-2">
+          {Object.entries(RELATIONSHIP_RANGES).map(([rel, data]) => (
+            <div key={rel} className="flex items-center gap-3">
+              <div className="w-28 flex-shrink-0">
+                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${data.color}`}>{rel}</span>
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono text-earth-700 dark:text-earth-300">{data.cm}</span>
+                  <span className="text-xs text-earth-400">{data.desc}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Test Type Guide */}
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+        <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+          <Dna className="w-4 h-4 text-purple-500" />
+          DNA Test Type Guide
+        </h3>
+        <div className="space-y-3">
+          {TEST_TYPES.map(type => (
+            <div key={type.value} className="p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50">
+              <p className="font-medium text-sm text-earth-900 dark:text-white">{type.label}</p>
+              <p className="text-xs text-earth-500 mt-0.5">{type.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* External Databases */}
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+        <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+          <Database className="w-4 h-4 text-blue-500" />
+          Recommended DNA Databases
+        </h3>
+        <div className="space-y-3">
+          {[
+            { name: 'GEDmatch', url: 'https://gedmatch.com', desc: 'Upload raw DNA from any provider; compare with matches from multiple companies' },
+            { name: 'DNA Painter', url: 'https://dnapainter.com', desc: 'Map chromosome segments and visualize shared DNA with matches' },
+            { name: 'The WATO Tool', url: 'https://dnapainter.com/tools/wato', desc: 'What Are The Odds? - Test relationship hypotheses using cM data' },
+            { name: 'Shared cM Project', url: 'https://dnapainter.com/tools/sharedcmv4', desc: 'Calculate probability of various relationships from cM amounts' },
+            { name: 'FamilyTreeDNA', url: 'https://familytreedna.com', desc: 'Best for Y-DNA and mtDNA deep ancestry testing' },
+          ].map(db => (
+            <a
+              key={db.name}
+              href={db.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="font-medium text-sm text-blue-600 dark:text-blue-400">{db.name}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-earth-400" />
+              </div>
+              <p className="text-xs text-earth-500">{db.desc}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* Profile Summary */}
+      {profiles.length > 0 && (
+        <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
+          <h3 className="font-semibold text-purple-900 dark:text-purple-300 mb-3 text-sm">Your Project's DNA Coverage</h3>
+          <div className="space-y-2">
+            {profiles.map(p => {
+              const person = persons.find(x => x.id === p.person_id)
+              return (
+                <div key={p.id} className="flex items-center justify-between text-sm">
+                  <span className="text-purple-800 dark:text-purple-300">
+                    {person ? `${person.given_names} ${person.surname || ''}`.trim() : `Person #${p.person_id}`}
+                  </span>
+                  <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-300 rounded-full">
+                    {p.test_type.replace(/_/g, ' ').toUpperCase()} &bull; {p.testing_company || 'Unknown'}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ============================================================================
+// Add DNA Profile Modal
+// ============================================================================
+
+function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
+  projectId: number
+  persons: PersonSummary[]
+  onClose: () => void
+  onCreated: () => void
+}) {
+  const [formData, setFormData] = useState({
+    person_id: '',
+    test_type: 'autosomal',
+    testing_company: '',
+    kit_number: '',
+    test_date: '',
+    haplogroup: '',
+    ethnicity_estimate: '',
+    consent_given: true,
+    consent_scope: '',
+  })
+  const [saving, setSaving] = useState(false)
+
+  async function handleSubmit() {
+    if (!formData.person_id) return
+    try {
+      setSaving(true)
+      await dnaApi.createProfile(projectId, {
+        person_id: Number(formData.person_id),
+        project_id: projectId,
+        test_type: formData.test_type,
+        testing_company: formData.testing_company || undefined,
+        kit_number: formData.kit_number || undefined,
+        test_date: formData.test_date || undefined,
+        haplogroup: formData.haplogroup || undefined,
+        ethnicity_estimate: formData.ethnicity_estimate || undefined,
+        consent_given: formData.consent_given,
+        consent_scope: formData.consent_scope || undefined,
+      } as Partial<DNAProfile>)
+      toast.success('DNA profile added')
+      onCreated()
+    } catch {
+      toast.error('Failed to add DNA profile')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white flex items-center gap-2">
+          <Dna className="w-5 h-5 text-purple-500" />
+          Add DNA Profile
+        </h2>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Person *</label>
+            <select value={formData.person_id} onChange={e => setFormData(p => ({ ...p, person_id: e.target.value }))}
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              <option value="">Select a person...</option>
+              {persons.map(p => (
+                <option key={p.id} value={p.id}>{p.given_names} {p.surname || ''}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Test Type</label>
+            <select value={formData.test_type} onChange={e => setFormData(p => ({ ...p, test_type: e.target.value }))}
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              {TEST_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Testing Company</label>
+              <select value={formData.testing_company} onChange={e => setFormData(p => ({ ...p, testing_company: e.target.value }))}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm">
+                <option value="">Select...</option>
+                {TESTING_COMPANIES.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Kit Number</label>
+              <input type="text" value={formData.kit_number} onChange={e => setFormData(p => ({ ...p, kit_number: e.target.value }))}
+                placeholder="e.g., A123456"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Test Date</label>
+              <input type="date" value={formData.test_date} onChange={e => setFormData(p => ({ ...p, test_date: e.target.value }))}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Haplogroup</label>
+              <input type="text" value={formData.haplogroup} onChange={e => setFormData(p => ({ ...p, haplogroup: e.target.value }))}
+                placeholder="e.g., R-M269 or H1a"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm font-mono" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Ethnicity Estimate</label>
+            <textarea value={formData.ethnicity_estimate} onChange={e => setFormData(p => ({ ...p, ethnicity_estimate: e.target.value }))}
+              rows={2} placeholder="e.g., Ireland 45%, Scotland 30%, England/Wales 25%"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+          </div>
+          <label className="flex items-start gap-3 p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 cursor-pointer">
+            <input type="checkbox" checked={formData.consent_given} onChange={e => setFormData(p => ({ ...p, consent_given: e.target.checked }))} className="mt-0.5 accent-purple-500" />
+            <div>
+              <p className="text-sm font-medium text-earth-900 dark:text-white">Privacy Consent Given</p>
+              <p className="text-xs text-earth-500 mt-0.5">The person whose DNA was tested has consented to its inclusion in this research project.</p>
+            </div>
+          </label>
+        </div>
+        <div className="flex justify-end gap-3 mt-6">
+          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-400 hover:text-earth-800">Cancel</button>
+          <button onClick={handleSubmit} disabled={!formData.person_id || saving}
+            className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 font-medium">
+            {saving ? 'Adding...' : 'Add Profile'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ============================================================================
+// Add DNA Match Modal
+// ============================================================================
+
+function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }: {
+  profileId: number
+  projectId: number
+  profiles: DNAProfile[]
+  onClose: () => void
+  onCreated: () => void
+}) {
+  const [formData, setFormData] = useState({
+    profile2_id: '',
+    shared_centimorgans: '',
+    shared_segments: '',
+    longest_segment: '',
+    predicted_relationship: '',
+    confidence_level: '0.8',
+    notes: '',
+  })
+  const [saving, setSaving] = useState(false)
+
+  async function handleSubmit() {
+    if (!formData.profile2_id) return
+    try {
+      setSaving(true)
+      await dnaApi.createMatch(projectId, {
+        profile1_id: profileId,
+        profile2_id: Number(formData.profile2_id),
+        shared_centimorgans: formData.shared_centimorgans ? Number(formData.shared_centimorgans) : undefined,
+        shared_segments: formData.shared_segments ? Number(formData.shared_segments) : undefined,
+        longest_segment: formData.longest_segment ? Number(formData.longest_segment) : undefined,
+        predicted_relationship: formData.predicted_relationship || undefined,
+        confidence_level: Number(formData.confidence_level),
+        notes: formData.notes || undefined,
+        status: 'pending',
+      } as Partial<DNAMatch>)
+      toast.success('DNA match recorded')
+      onCreated()
+    } catch {
+      toast.error('Failed to record match')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const otherProfiles = profiles.filter(p => p.id !== profileId)
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Record DNA Match</h2>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Matching Profile *</label>
+            <select value={formData.profile2_id} onChange={e => setFormData(p => ({ ...p, profile2_id: e.target.value }))}
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              <option value="">Select a profile...</option>
+              {otherProfiles.map(p => (
+                <option key={p.id} value={p.id}>Profile #{p.id} – {p.test_type.replace(/_/g, ' ')} ({p.testing_company || 'Unknown'})</option>
+              ))}
+            </select>
+            {otherProfiles.length === 0 && (
+              <p className="text-xs text-amber-600 mt-1">Add at least 2 DNA profiles to record matches between them.</p>
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Shared cM</label>
+              <input type="number" min="0" step="0.1" value={formData.shared_centimorgans}
+                onChange={e => setFormData(p => ({ ...p, shared_centimorgans: e.target.value }))}
+                placeholder="e.g., 847.2"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Segments</label>
+              <input type="number" min="0" value={formData.shared_segments}
+                onChange={e => setFormData(p => ({ ...p, shared_segments: e.target.value }))}
+                placeholder="e.g., 24"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Longest (cM)</label>
+              <input type="number" min="0" step="0.1" value={formData.longest_segment}
+                onChange={e => setFormData(p => ({ ...p, longest_segment: e.target.value }))}
+                placeholder="e.g., 64.5"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Predicted Relationship</label>
+            <input type="text" value={formData.predicted_relationship}
+              onChange={e => setFormData(p => ({ ...p, predicted_relationship: e.target.value }))}
+              placeholder="e.g., 2nd Cousin, Grandparent/Grandchild"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">
+              Confidence ({Math.round(Number(formData.confidence_level) * 100)}%)
+            </label>
+            <input type="range" min="0" max="1" step="0.05" value={formData.confidence_level}
+              onChange={e => setFormData(p => ({ ...p, confidence_level: e.target.value }))}
+              className="w-full accent-purple-500" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Notes</label>
+            <textarea value={formData.notes} onChange={e => setFormData(p => ({ ...p, notes: e.target.value }))}
+              rows={2} placeholder="Additional observations about this match..."
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+          </div>
+        </div>
+        <div className="flex justify-end gap-3 mt-6">
+          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-400 hover:text-earth-800">Cancel</button>
+          <button onClick={handleSubmit} disabled={!formData.profile2_id || saving || otherProfiles.length === 0}
+            className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 font-medium">
+            {saving ? 'Recording...' : 'Record Match'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
