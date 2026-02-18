@@ -444,8 +444,16 @@ async def seed_reservations(db):
     ]
 
     for res_data in reservations_data:
-        patron = patrons[res_data["patron_idx"]]
-        resource = resources[res_data["resource_idx"]]
+        patron_idx = res_data["patron_idx"]
+        resource_idx = res_data["resource_idx"]
+        if patron_idx >= len(patrons):
+            print(f"  ⚠️  Patron index {patron_idx} out of range ({len(patrons)} patrons), skipping")
+            continue
+        if resource_idx >= len(resources):
+            print(f"  ⚠️  Resource index {resource_idx} out of range ({len(resources)} resources), skipping")
+            continue
+        patron = patrons[patron_idx]
+        resource = resources[resource_idx]
 
         try:
             # Calculate times

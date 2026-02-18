@@ -35,6 +35,11 @@ class BoardMeeting(Base):
     is_cancelled = Column(Boolean, default=False)
     cancellation_reason = Column(Text)
 
+    notice_status = Column(String(50), default="draft")
+    public_comment_enabled = Column(Boolean, default=False)
+    public_comment_instructions = Column(Text)
+    accessibility_info = Column(Text)
+
     quorum_met = Column(Boolean)
 
     minutes_approved = Column(Boolean, default=False)
