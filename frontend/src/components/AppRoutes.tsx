@@ -14,6 +14,7 @@ import HomePage from '../pages/HomePage'
 
 // Lazy-loaded page components for code splitting
 const CatalogPage = lazy(() => import('../pages/CatalogPage'))
+const BibframeCatalogPage = lazy(() => import('../pages/BibframeCatalogPage'))
 const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
 const SemanticSearchPage = lazy(() => import('../pages/SemanticSearchPage'))
 const EventsPage = lazy(() => import('../pages/EventsPage'))
@@ -187,7 +188,9 @@ const PublicReadingListsPage = lazy(() => import('../pages/PublicReadingListsPag
 const DatabasesPage = lazy(() => import('../pages/DatabasesPage'))
 const AdminDatabasesPage = lazy(() => import('../pages/AdminDatabasesPage'))
 // Genealogy pages
+const GenealogyPage = lazy(() => import('../pages/GenealogyPage'))
 const GenealogyTrainingPage = lazy(() => import('../pages/GenealogyTrainingPage'))
+const GenealogyInquiryPage = lazy(() => import('../pages/GenealogyInquiryPage'))
 const AskGenealogyPage = lazy(() => import('../pages/AskGenealogyPage'))
 const CommunityArchivesPage = lazy(() => import('../pages/CommunityArchivesPage'))
 const ArchiveSubmissionFormPage = lazy(() => import('../pages/ArchiveSubmissionFormPage'))
@@ -338,6 +341,7 @@ export default function AppRoutes(): React.ReactElement {
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="catalog" element={<CatalogPage />} />
+              <Route path="catalog/bibframe" element={<BibframeCatalogPage />} />
               <Route path="catalog/search" element={<SemanticSearchPage />} />
               <Route path="catalog/:id" element={<CatalogItemPage />} />
               <Route path="events" element={<EventsPage />} />
@@ -349,7 +353,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="digital" element={<DigitalResourcesPage />} />
               <Route path="streaming" element={<StreamingPage />} />
               <Route path="databases" element={<DatabasesPage />} />
+              <Route path="genealogy" element={<GenealogyPage />} />
               <Route path="genealogy/training" element={<GenealogyTrainingPage />} />
+              <Route path="genealogy/inquiry" element={<GenealogyInquiryPage />} />
               <Route path="genealogy/ask-genealogist" element={<AskGenealogyPage />} />
               <Route path="genealogy/archives" element={<CommunityArchivesPage />} />
               <Route path="genealogy/archives/submit" element={<ArchiveSubmissionFormPage />} />
@@ -596,16 +602,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/shift-swap" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ShiftSwapBoard /></RequireAuth>} />
               {/* Workflow Automation */}
               <Route path="staff/workflows" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffWorkflowsPage /></RequireAuth>} />
-<<<<<<< HEAD
               <Route path="staff/end-of-day" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><EndOfDayPage /></RequireAuth>} />
-              {/* Youth API pages */}
-              <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
-              <Route path="youth/coding-tracks" element={<YouthCodingTracksPage />} />
-              <Route path="youth/teen-mentors" element={<YouthTeenMentorsPage />} />
-              <Route path="youth/makerspace" element={<YouthMakerspacePage />} />
-              <Route path="youth/archives" element={<YouthCommunityArchivesPage />} />
-=======
->>>>>>> claude/audit-youth-api-ui-Ak2kO
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
