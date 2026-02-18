@@ -18,6 +18,7 @@ from ..models.signage_advanced import (
     SignageContentOptimization,
     OccupancyLevel,
 )
+from ..models import SignageAnalytics
 
 
 class WeatherIntegrationService:
@@ -341,8 +342,26 @@ class ContentOptimizationService:
             self.db.add(optimization)
             await self.db.flush()
 
-        # Analyze engagement - TODO: integrate with SignageAnalyticsService
-        engagement_score = 75.0  # Placeholder value
+        # Analyze engagement using real analytics data
+        analytics_stmt = select(SignageAnalytics).where(
+            SignageAnalytics.content_id == content_id
+        )
+        analytics_result = await self.db.execute(analytics_stmt)
+        analytics_records = analytics_result.scalars().all()
+
+        if analytics_records:
+            total_views = sum(r.view_count for r in analytics_records)
+            total_interactions = sum(r.interaction_count for r in analytics_records)
+            total_display_time = sum(r.total_display_time_seconds for r in analytics_records)
+            # Base score from interaction rate (0-50 points)
+            interaction_rate = (total_interactions / total_views * 100) if total_views > 0 else 0
+            interaction_component = min(interaction_rate * 5, 50)
+            # Bonus from display time per view (0-50 points), cap at 60s avg
+            avg_display_time = (total_display_time / total_views) if total_views > 0 else 0
+            time_component = min(avg_display_time / 60 * 50, 50)
+            engagement_score = round(interaction_component + time_component, 2)
+        else:
+            engagement_score = 0.0
         optimization.engagement_score = engagement_score
 
         # Generate recommendations

@@ -20,8 +20,8 @@ from app.models.legal_compliance import (
     RegulatoryChange, PolicyEnforcementTracking,
     ComplianceDashboardMetric, DocumentAuditLog,
     DocumentType, DocumentCategory, DocumentStatus,
-    RequirementType, ComplianceStatus, ReviewStatus,
-    AlertSeverity, AlertStatus
+    RequirementType, ComplianceStatus, ReviewFrequency, ReviewStatus,
+    AlertSeverity, AlertStatus, ChangeType
 )
 from app.models.user import User
 

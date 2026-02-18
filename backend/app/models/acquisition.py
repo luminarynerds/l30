@@ -11,7 +11,7 @@ from decimal import Decimal
 from sqlalchemy import Boolean, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, validates
 from sqlalchemy.sql import func
 
 from app.core.database import Base
@@ -72,6 +72,37 @@ class Fund(Base, TimestampMixin):
 
     # Relationships
     purchase_orders = relationship("PurchaseOrder", back_populates="fund")
+
+    @validates("status")
+    def validate_status_transition(self, key, value):
+        """Prevent reopening closed funds."""
+        # Only validate on existing objects (not during initial construction)
+        if hasattr(self, "_sa_instance_state") and self._sa_instance_state.has_identity:
+            if self.status == FundStatus.CLOSED and value != FundStatus.CLOSED:
+                raise ValueError(
+                    f"Cannot reopen closed fund '{self.code}'. Closed funds are final."
+                )
+        return value
+
+    @validates("encumbered_amount")
+    def validate_encumbered_amount(self, key, value):
+        """Prevent modifying encumbered amount on closed funds."""
+        if hasattr(self, "_sa_instance_state") and self._sa_instance_state.has_identity:
+            if self.status == FundStatus.CLOSED:
+                raise ValueError(
+                    f"Cannot modify encumbered amount on closed fund '{self.code}'"
+                )
+        return value
+
+    @validates("spent_amount")
+    def validate_spent_amount(self, key, value):
+        """Prevent modifying spent amount on closed funds."""
+        if hasattr(self, "_sa_instance_state") and self._sa_instance_state.has_identity:
+            if self.status == FundStatus.CLOSED:
+                raise ValueError(
+                    f"Cannot modify spent amount on closed fund '{self.code}'"
+                )
+        return value
 
     @property
     def available_amount(self) -> Decimal:

@@ -19,7 +19,10 @@ import {
   BookMarked,
   GraduationCap,
   Feather,
-  Activity
+  Activity,
+  Users,
+  Scale,
+  Leaf
 } from 'lucide-react'
 
 export interface FAQItem {
@@ -658,6 +661,58 @@ export const faqCategories: FAQCategory[] = [
         ),
       },
       {
+        question: 'Do I need training to use Makerspace equipment?',
+        quickAnswer: 'Some equipment requires a free orientation. 3D printers and laser cutters need certification.',
+        answer: (
+          <div className="space-y-3">
+            <p>Certain pieces of equipment require a brief free orientation before you can use them independently.</p>
+            <p className="font-medium mt-4">Certification required:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li><strong>3D printers</strong> – orientation covering file prep and machine setup</li>
+              <li><strong>Laser cutters</strong> – safety and software training</li>
+              <li><strong>Cricut & vinyl cutters</strong> – software walkthrough</li>
+            </ul>
+            <p className="font-medium mt-4">No certification needed:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Sewing machines</li>
+              <li>General craft tools</li>
+            </ul>
+            <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm space-y-1">
+              <p><strong>Free orientations:</strong> Every Saturday at 10 AM</p>
+              <p><strong>Private sessions:</strong> Book at the Makerspace desk</p>
+              <p><strong>Certification validity:</strong> One year from completion</p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        question: 'How do I submit a 3D printing job?',
+        quickAnswer: 'Bring your file on a USB drive or email it. Staff queue it for you and notify you when ready.',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">Accepted file formats:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li><strong>STL</strong> – most common, recommended</li>
+              <li><strong>OBJ</strong></li>
+              <li><strong>GCODE</strong> – if you've already sliced your model</li>
+            </ul>
+            <p className="font-medium mt-4">How to submit:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li>Bring your file on a USB drive, or email it to <a href="mailto:makerspace@littleschitt.com" className="text-lsc-orange hover:underline">makerspace@littleschitt.com</a></li>
+              <li>Staff review your file and add it to the print queue</li>
+              <li>You'll be notified when your print is ready for pickup</li>
+            </ol>
+            <p className="font-medium mt-4">Good to know:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Large or complex prints may take several hours</li>
+              <li>Filament is provided — you don't need to supply your own</li>
+              <li>A small material fee may apply for large prints</li>
+              <li>You must be 3D printer certified to submit jobs</li>
+            </ul>
+          </div>
+        ),
+      },
+      {
         question: 'Can I eat or drink in the library?',
         quickAnswer: 'Covered drinks OK everywhere. Food OK in designated areas only.',
         answer: (
@@ -1172,6 +1227,49 @@ export const faqCategories: FAQCategory[] = [
           </div>
         ),
       },
+      {
+        question: 'What counts toward my reading log?',
+        quickAnswer: 'Everything — physical books, eBooks, audiobooks, magazines, and more!',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>All types of reading count!</strong> We want to encourage reading in whatever form works for you.</p>
+            <div className="grid gap-2 text-sm mt-2">
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Physical books</strong></div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>eBooks</strong> – Hoopla, Indie Catalog, Project Gutenberg</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Audiobooks</strong> – log your listening time</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Magazines and newspapers</strong></div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Books from home</strong> or any source</div>
+            </div>
+            <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+              <strong>Honor system:</strong> We trust you to log your reading honestly. Even a few minutes a day adds up!
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'What are Family Reading Challenges?',
+        quickAnswer: 'School-partnered challenges for families with kids 3–18. Read together and earn prizes!',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Family Reading Challenges</strong> are reading programs run in partnership with local schools for families with children ages 3–18.</p>
+            <p className="font-medium mt-4">How it works:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li>Select your child's school on the Programs page</li>
+              <li>Register with your family name and your child's age</li>
+              <li>Read together and log reading minutes and books</li>
+              <li>Track your family's progress toward the goal</li>
+              <li>Earn prizes when you hit milestones!</li>
+            </ol>
+            <p className="font-medium mt-4">What's tracked:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Total reading minutes toward the family goal</li>
+              <li>Number of books completed</li>
+              <li>Overall progress percentage</li>
+            </ul>
+            <p className="text-sm mt-3">Check the <Link to="/programs" className="text-lsc-orange hover:underline">Programs page</Link> for active challenges and school partnerships.</p>
+          </div>
+        ),
+      },
     ],
   },
   {
@@ -1515,6 +1613,50 @@ export const faqCategories: FAQCategory[] = [
           </div>
         ),
       },
+      {
+        question: 'What file formats can I submit for the Indie Catalog?',
+        quickAnswer: 'PDF, EPUB, or MOBI. EPUB is preferred for the best reading experience.',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">Accepted formats:</p>
+            <div className="grid gap-2 text-sm mt-2">
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>EPUB</strong> – preferred; works on all e-readers and devices
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>MOBI</strong> – Kindle-compatible format
+              </div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+                <strong>PDF</strong> – accepted but may not reflow well on small screens
+              </div>
+            </div>
+            <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+              <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> to express interest.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'What happens after I submit my book?',
+        quickAnswer: 'Staff review in 1–2 days, then a quality check, then it goes live.',
+        answer: (
+          <div className="space-y-3">
+            <p className="font-medium">Submission stages:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li><strong>Profile review</strong> – staff verify your author profile (usually 1–2 business days)</li>
+              <li><strong>File upload</strong> – submit your book file (PDF, EPUB, or MOBI)</li>
+              <li><strong>Quality check</strong> – automated review plus a human check for spam/scams</li>
+              <li><strong>Approved</strong> – your book goes live and is visible to patrons!</li>
+            </ol>
+            <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+              <strong>If changes are needed:</strong> You'll receive clear feedback on exactly what to revise before resubmitting.
+            </p>
+            <p className="mt-4 text-sm">
+              Questions? Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> or visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog page</Link>.
+            </p>
+          </div>
+        ),
+      },
     ],
   },
   {
@@ -1575,6 +1717,210 @@ export const faqCategories: FAQCategory[] = [
             <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
               <strong>Describe what happened</strong> and what you were trying to do. That helps us fix it faster.
             </p>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'youth-resources',
+    title: 'Youth & Homework Help',
+    icon: <Users className="w-5 h-5" />,
+    description: 'Homework resources, live tutoring, and coding programs for young people',
+    items: [
+      {
+        question: 'What is the Homework Hub?',
+        quickAnswer: 'Free subject-based resources — worksheets, videos, and guides for all grade levels.',
+        answer: (
+          <div className="space-y-3">
+            <p>The <strong>Homework Hub</strong> is our free online collection of educational resources for students of all ages.</p>
+            <p className="font-medium mt-4">Subjects covered:</p>
+            <div className="grid grid-cols-2 gap-2 text-sm mt-2">
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Math (245 resources)</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">English (198 resources)</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Science (187 resources)</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">History (156 resources)</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Languages (132 resources)</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Arts (98 resources)</div>
+            </div>
+            <p className="font-medium mt-4">Resource types:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Worksheets</li>
+              <li>Video lessons</li>
+              <li>Study guides</li>
+              <li>Practice problems</li>
+            </ul>
+            <p className="text-sm mt-3">Filter by grade level and difficulty to find exactly what you need.</p>
+          </div>
+        ),
+      },
+      {
+        question: 'Is there live homework help available?',
+        quickAnswer: 'Yes! Certified tutors are available Tuesdays & Thursdays, 4–6 PM.',
+        answer: (
+          <div className="space-y-3">
+            <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+              <strong>Yes!</strong> We offer free live homework help sessions with certified tutors.
+            </p>
+            <p className="font-medium mt-4">Session details:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li><strong>When:</strong> Tuesdays & Thursdays, 4–6 PM</li>
+              <li><strong>Who:</strong> Certified tutors cover all major subjects</li>
+              <li><strong>Cost:</strong> Free with your library card</li>
+              <li><strong>How to join:</strong> Sign up through the Homework Hub page</li>
+            </ul>
+            <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+              <strong>Tip:</strong> Sessions can fill up — sign up early to secure your spot!
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'Are there coding programs for youth?',
+        quickAnswer: 'Yes! Youth coding tracks guide beginners through to advanced programming skills.',
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Yes!</strong> Our Youth Coding Tracks are progressive programs that teach programming skills from scratch.</p>
+            <p className="font-medium mt-4">What's included:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li>Beginner to advanced skill levels</li>
+              <li>Hands-on projects at each stage</li>
+              <li>Multiple programming languages covered</li>
+              <li>Completion badges and certificates</li>
+            </ul>
+            <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+              <strong>Free:</strong> All youth coding programs are available at no cost with a library card.
+            </p>
+            <p className="text-sm mt-3">Ask staff or check the <Link to="/programs" className="text-lsc-orange hover:underline">Programs page</Link> for current availability.</p>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'intellectual-freedom',
+    title: 'Intellectual Freedom & Book Challenges',
+    icon: <Scale className="w-5 h-5" />,
+    description: 'Our stance on challenged books and how the review process works',
+    items: [
+      {
+        question: "What is the library's policy on challenged books?",
+        quickAnswer: 'We support free access to all viewpoints. Challenged materials stay available while under review.',
+        answer: (
+          <div className="space-y-3">
+            <p className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-800 dark:text-purple-200">
+              <strong>We are committed to intellectual freedom.</strong> Our collection represents a wide range of ideas, perspectives, and viewpoints.
+            </p>
+            <p className="font-medium mt-4">Our principles:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li>We follow the <strong>ALA Library Bill of Rights</strong></li>
+              <li>Challenged materials <strong>remain available</strong> during the review process</li>
+              <li>Every challenge is reviewed by a <strong>Materials Review Committee</strong></li>
+              <li>Decisions are made based on professional library standards</li>
+            </ul>
+            <p className="mt-4 text-sm">We celebrate <strong>Banned Books Week</strong> every year during the last week of September to highlight the importance of free access to ideas.</p>
+          </div>
+        ),
+      },
+      {
+        question: 'How do I submit a concern about a specific book?',
+        quickAnswer: "Fill out a 'Request for Reconsideration' form at the circulation desk.",
+        answer: (
+          <div className="space-y-3">
+            <p>We welcome community feedback on our collection through our formal <strong>Request for Reconsideration</strong> process.</p>
+            <p className="font-medium mt-4">Steps:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li><strong>Read or view</strong> the material in its entirety first</li>
+              <li><strong>Pick up the form</strong> at the circulation desk</li>
+              <li><strong>Complete and return</strong> the form to the Library Director</li>
+              <li>The <strong>Materials Review Committee</strong> reviews the material</li>
+              <li>You'll receive a <strong>written response within 30 days</strong></li>
+            </ol>
+            <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+              <strong>Note:</strong> The challenged material remains on shelves and available throughout the review period.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'Where can I find challenged or banned books?',
+        quickAnswer: "We keep them on our shelves! Ask staff or check our Banned Books display.",
+        answer: (
+          <div className="space-y-3">
+            <p><strong>Challenged and banned books are available in our regular collection.</strong> We do not remove books simply because they have been challenged elsewhere.</p>
+            <p className="font-medium mt-4">How to find them:</p>
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li>Search our <Link to="/catalog" className="text-lsc-orange hover:underline">catalog</Link> as usual</li>
+              <li>Look for our <strong>Banned Books display</strong> (especially prominent in September)</li>
+              <li>Ask any staff member for recommendations</li>
+            </ul>
+            <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+              <strong>Want to learn more?</strong> Our collection includes educational resources on censorship and intellectual freedom from the American Library Association.
+            </p>
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'cannabis-education',
+    title: 'Cannabis Education Collection',
+    icon: <Leaf className="w-5 h-5" />,
+    description: 'Our 21+ educational resource on cannabis information',
+    items: [
+      {
+        question: 'What is the Cannabis Education Collection?',
+        quickAnswer: '500+ educational strain profiles, guides, and community discussions. For adults 21+ only.',
+        answer: (
+          <div className="space-y-3">
+            <p>Our <strong>Cannabis Education Collection</strong> is a library resource that provides factual, educational information about cannabis — including strain profiles, terpene guides, and responsible use information.</p>
+            <p className="font-medium mt-4">What's included:</p>
+            <div className="grid gap-2 text-sm mt-2">
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg"><strong>500+</strong> strain profiles (Indica, Sativa, Hybrid)</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg"><strong>100+</strong> educational articles on cannabis topics</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Terpene guides and cannabinoid information</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Responsible use guidelines</div>
+              <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Community discussions (1,000+ members)</div>
+            </div>
+            <p className="mt-4 p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg text-yellow-800 dark:text-yellow-200 text-sm">
+              <strong>Age restriction:</strong> You must be 21 or older to access this collection. One-time age verification is required.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'Why do I need to verify my age to access it?',
+        quickAnswer: 'The collection contains adult content. We require a one-time date-of-birth verification for 21+ access.',
+        answer: (
+          <div className="space-y-3">
+            <p>Like other adult-only resources, the Cannabis Education Collection is restricted to patrons <strong>21 years of age or older</strong>.</p>
+            <p className="font-medium mt-4">How verification works:</p>
+            <ol className="list-decimal list-inside space-y-2 ml-2">
+              <li>Enter your date of birth when prompted</li>
+              <li>Accept the terms and privacy policy</li>
+              <li>Access is granted — this is a one-time step</li>
+            </ol>
+            <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+              <strong>Privacy:</strong> Your date of birth is used only for age verification and is handled in accordance with our <Link to="/privacy" className="text-lsc-orange hover:underline">Privacy Policy</Link>.
+            </p>
+          </div>
+        ),
+      },
+      {
+        question: 'Does the library sell cannabis or cannabis products?',
+        quickAnswer: 'No. This is an educational resource only. No products are sold or distributed.',
+        answer: (
+          <div className="space-y-3">
+            <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+              <strong>No.</strong> The library does not sell, distribute, or endorse cannabis products of any kind.
+            </p>
+            <p className="mt-4">The Cannabis Education Collection is an <strong>educational resource only</strong> — the same way we offer books about cooking without selling food, or books about investing without selling stocks.</p>
+            <p className="font-medium mt-4">Our purpose:</p>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Provide factual, unbiased information</li>
+              <li>Support informed decision-making for adults</li>
+              <li>Reduce harm through education</li>
+            </ul>
           </div>
         ),
       },

@@ -1,20 +1,39 @@
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useQuery, useMutation } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import {
   BookOpen, Shield, Scale, ExternalLink, FileText,
-  AlertTriangle, CheckCircle, XCircle, Clock, TrendingUp
+  AlertTriangle, CheckCircle, XCircle, Clock, TrendingUp,
+  Send, Loader2, ChevronDown, ChevronUp
 } from 'lucide-react'
 import {
   getPublicChallenges,
   getPublicStats,
   getIntellectualFreedomResources,
+  submitReconsiderationRequest,
   CHALLENGE_OUTCOME_LABELS,
   CHALLENGE_REASON_LABELS,
   type BookChallengePublic,
   type ChallengeOutcome,
   type ChallengeReason,
+  type ReconsiderationRequest,
 } from '../api/api'
 
+const INITIAL_FORM: ReconsiderationRequest = {
+  title: '',
+  author: null,
+  isbn: null,
+  primary_reason: 'OTHER',
+  challenger_complaint: '',
+  challenger_name: '',
+  challenger_contact: null,
+  has_read_material: false,
+}
+
 export default function BannedBooksPage() {
+  const [showForm, setShowForm] = useState(false)
+  const [form, setForm] = useState<ReconsiderationRequest>({ ...INITIAL_FORM })
+
   const { data: challenges, isLoading: challengesLoading } = useQuery({
     queryKey: ['publicChallenges'],
     queryFn: () => getPublicChallenges(20),
@@ -29,6 +48,39 @@ export default function BannedBooksPage() {
     queryKey: ['intellectualFreedomResources'],
     queryFn: () => getIntellectualFreedomResources(),
   })
+
+  const submitMutation = useMutation({
+    mutationFn: (data: ReconsiderationRequest) => submitReconsiderationRequest(data),
+    onSuccess: (response) => {
+      toast.success(response.message)
+      setForm({ ...INITIAL_FORM })
+      setShowForm(false)
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to submit request')
+    },
+  })
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!form.title.trim()) {
+      toast.error('Please enter the title of the material')
+      return
+    }
+    if (!form.challenger_name.trim()) {
+      toast.error('Please enter your name')
+      return
+    }
+    if (!form.challenger_complaint.trim()) {
+      toast.error('Please describe your concern')
+      return
+    }
+    if (!form.has_read_material) {
+      toast.error('You must confirm that you have read or viewed the material in its entirety')
+      return
+    }
+    submitMutation.mutate(form)
+  }
 
   const getOutcomeIcon = (outcome: ChallengeOutcome) => {
     switch (outcome) {
@@ -322,7 +374,7 @@ export default function BannedBooksPage() {
         )}
       </section>
 
-      {/* How to Submit a Challenge */}
+      {/* Request for Reconsideration */}
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
           <FileText className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
@@ -334,18 +386,170 @@ export default function BannedBooksPage() {
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">
             If you have concerns about a library material, we encourage you to speak with a
             librarian first. If you would like to submit a formal request for reconsideration,
-            please follow these steps:
+            you may use the form below or pick up a paper form at the circulation desk.
           </p>
-          <ol className="list-decimal list-inside space-y-2 text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">
-            <li>Read or view the material in its entirety</li>
-            <li>Pick up a Request for Reconsideration form at the circulation desk</li>
-            <li>Complete the form and return it to the Library Director</li>
-            <li>The material will be reviewed by our Materials Review Committee</li>
-            <li>You will receive a written response within 30 days</li>
-          </ol>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
             During the review process, the challenged material will remain available to all patrons.
+            You will receive a written response within 30 days.
           </p>
+
+          <button
+            type="button"
+            onClick={() => setShowForm(!showForm)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+          >
+            <FileText className="w-4 h-4" />
+            Submit a Request Online
+            {showForm ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+
+          {showForm && (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5 border-t border-lsc-border dark:border-earth-700 pt-6">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="rc-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Title of Material <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="rc-title"
+                    type="text"
+                    required
+                    value={form.title}
+                    onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    placeholder="e.g. The Catcher in the Rye"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="rc-author" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Author
+                  </label>
+                  <input
+                    id="rc-author"
+                    type="text"
+                    value={form.author || ''}
+                    onChange={e => setForm(f => ({ ...f, author: e.target.value || null }))}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    placeholder="e.g. J.D. Salinger"
+                  />
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="rc-isbn" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    ISBN (if known)
+                  </label>
+                  <input
+                    id="rc-isbn"
+                    type="text"
+                    value={form.isbn || ''}
+                    onChange={e => setForm(f => ({ ...f, isbn: e.target.value || null }))}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    placeholder="e.g. 978-0-316-76948-0"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="rc-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Primary Reason for Concern <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="rc-reason"
+                    required
+                    value={form.primary_reason}
+                    onChange={e => setForm(f => ({ ...f, primary_reason: e.target.value as ChallengeReason }))}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                  >
+                    {(Object.entries(CHALLENGE_REASON_LABELS) as [ChallengeReason, string][]).map(
+                      ([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      )
+                    )}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="rc-complaint" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  Describe Your Concern <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  id="rc-complaint"
+                  required
+                  rows={4}
+                  value={form.challenger_complaint}
+                  onChange={e => setForm(f => ({ ...f, challenger_complaint: e.target.value }))}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                  placeholder="Please describe your specific concerns about this material..."
+                />
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="rc-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Your Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="rc-name"
+                    type="text"
+                    required
+                    value={form.challenger_name}
+                    onChange={e => setForm(f => ({ ...f, challenger_name: e.target.value }))}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    placeholder="Your full name"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="rc-contact" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Contact Information (email or phone)
+                  </label>
+                  <input
+                    id="rc-contact"
+                    type="text"
+                    value={form.challenger_contact || ''}
+                    onChange={e => setForm(f => ({ ...f, challenger_contact: e.target.value || null }))}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    placeholder="How can we reach you with our response?"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <input
+                  id="rc-read"
+                  type="checkbox"
+                  checked={form.has_read_material}
+                  onChange={e => setForm(f => ({ ...f, has_read_material: e.target.checked }))}
+                  className="mt-1 h-4 w-4 text-lsc-orange border-lsc-border rounded focus:ring-lsc-orange"
+                />
+                <label htmlFor="rc-read" className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
+                  I confirm that I have read or viewed the material in its entirety. <span className="text-red-500">*</span>
+                </label>
+              </div>
+
+              <div className="flex items-center gap-3 pt-2">
+                <button
+                  type="submit"
+                  disabled={submitMutation.isPending}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {submitMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                  {submitMutation.isPending ? 'Submitting...' : 'Submit Request'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setShowForm(false); setForm({ ...INITIAL_FORM }) }}
+                  className="px-4 py-2.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </section>
 

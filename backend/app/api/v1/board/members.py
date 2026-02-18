@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import BoardMember
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.board import (
     BoardMemberCreate,
     BoardMemberResponse,
@@ -60,7 +60,7 @@ async def create_board_member_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new board member (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     # Delegate to service layer
@@ -76,7 +76,7 @@ async def update_board_member_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a board member (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     # Delegate to service layer
@@ -91,7 +91,7 @@ async def delete_board_member_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a board member (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     db_member = await get_or_404(db, BoardMember, member_id, "Board member not found")
