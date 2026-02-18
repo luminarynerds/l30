@@ -836,6 +836,5 @@ async def get_generate_proxy_url(
     current_user: User = Depends(get_current_user),
 ):
     """Get /generate-proxy-url information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 

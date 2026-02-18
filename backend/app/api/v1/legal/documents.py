@@ -350,7 +350,7 @@ async def create_document_version(
         parts = version_number.split(".")
         major_version = int(parts[0])
         minor_version = int(parts[1]) if len(parts) > 1 else 0
-    except:
+    except (ValueError, IndexError):
         raise HTTPException(status_code=400, detail="Invalid version number format")
 
     # Mark previous versions as not current

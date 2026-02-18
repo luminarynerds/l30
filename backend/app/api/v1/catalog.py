@@ -1749,6 +1749,5 @@ async def get_covers_populate(
     current_user: User = Depends(get_current_user),
 ):
     """Get /covers/populate information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 
