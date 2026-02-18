@@ -442,14 +442,14 @@ class WorkflowEngine:
     ) -> Dict[str, Any]:
         """Execute an action step with retry on failure."""
         last_result: Dict[str, Any] = {}
-        for attempt in range(1, MAX_STEP_RETRIES + 1):
+        for attempt in range(MAX_STEP_RETRIES + 1):  # 0 = initial attempt, 1..N = retries
             last_result = await execute_action(step, context, self.db)
             if last_result.get("success"):
                 return last_result
             if attempt < MAX_STEP_RETRIES:
                 logger.info(
                     "Step %s attempt %d failed, retrying...",
-                    step.id, attempt,
+                    step.id, attempt + 1,
                 )
         return last_result
 
@@ -466,13 +466,13 @@ class WorkflowEngine:
 
     @staticmethod
     def _find_step_index(steps: List[WorkflowStep], target: str) -> Optional[int]:
-        """Find the index of a step by its id (as string)."""
+        """Find the index of a step by its order number (as string)."""
         try:
             target_id = int(target)
         except (ValueError, TypeError):
             return None
         for i, s in enumerate(steps):
-            if s.id == target_id:
+            if s.order == target_id:
                 return i
         return None
 
