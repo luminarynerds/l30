@@ -900,6 +900,70 @@ export async function deleteDocument(documentId: number): Promise<void> {
   }
 }
 
+// ==================== Document Version Functions ====================
+
+/**
+ * List all versions for a document
+ */
+export async function listDocumentVersions(documentId: number): Promise<DocumentVersion[]> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<DocumentVersion[]>(`/board/documents/${documentId}/versions`, {
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch document versions')
+    }
+    throw error
+  }
+}
+
+/**
+ * Create a new version for a document (staff/admin)
+ */
+export async function createDocumentVersion(
+  documentId: number,
+  data: DocumentVersionCreate
+): Promise<DocumentVersion> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<DocumentVersion>(`/board/documents/${documentId}/versions`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create document version')
+    }
+    throw error
+  }
+}
+
+/**
+ * Get a specific version of a document by version number
+ */
+export async function getDocumentVersion(
+  documentId: number,
+  versionNumber: number
+): Promise<DocumentVersion> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<DocumentVersion>(
+      `/board/documents/${documentId}/versions/${versionNumber}`,
+      {
+        ...(token ? { token } : {}),
+      }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch document version')
+    }
+    throw error
+  }
+}
+
 // ==================== Meeting Brief Functions ====================
 
 /**
