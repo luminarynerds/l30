@@ -495,6 +495,52 @@ export default function HomeboundManagementPage() {
                 </button>
               </div>
             </div>
+
+            {/* Links to dedicated pages */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-semibold mb-4">Dedicated Management Pages</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Link
+                  to="/staff/homebound/deliveries"
+                  className="flex items-center justify-between p-4 border border-earth-200 rounded-lg hover:bg-earth-50 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Truck className="w-5 h-5 text-amber-600" />
+                    <div>
+                      <p className="font-medium text-earth-900">Delivery Management</p>
+                      <p className="text-xs text-earth-500">Day schedule, routes, tracking</p>
+                    </div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-earth-400" />
+                </Link>
+                <Link
+                  to="/staff/homebound/volunteers"
+                  className="flex items-center justify-between p-4 border border-earth-200 rounded-lg hover:bg-earth-50 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Heart className="w-5 h-5 text-amber-600" />
+                    <div>
+                      <p className="font-medium text-earth-900">Volunteer Coordination</p>
+                      <p className="text-xs text-earth-500">Roster, schedules, hours</p>
+                    </div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-earth-400" />
+                </Link>
+                <Link
+                  to="/staff/homebound/reports"
+                  className="flex items-center justify-between p-4 border border-earth-200 rounded-lg hover:bg-earth-50 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <BarChart3 className="w-5 h-5 text-amber-600" />
+                    <div>
+                      <p className="font-medium text-earth-900">Reports & Analytics</p>
+                      <p className="text-xs text-earth-500">Stats, satisfaction, exports</p>
+                    </div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-earth-400" />
+                </Link>
+              </div>
+            </div>
           </div>
         )}
 
