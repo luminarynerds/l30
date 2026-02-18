@@ -212,6 +212,9 @@ const ScamRecognitionGuide = lazy(() => import('../pages/guides/ScamRecognitionG
 const CheckPrintJobsGuide = lazy(() => import('../pages/guides/CheckPrintJobsGuide'))
 // Seed Library (Cannabis)
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
+// Cannabis Information Resource (full patron + admin pages)
+const CannabisPage = lazy(() => import('../pages/CannabisPage'))
+const AdminCannabisPage = lazy(() => import('../pages/AdminCannabisPage'))
 // Careers page
 const CareersPage = lazy(() => import('../pages/CareersPage'))
 // System Status page
@@ -600,6 +603,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
               {/* Seed Library (Cannabis - 21+ age verified) */}
               <Route path="seed-library" element={<RequireFeature feature="seed_library_enabled"><SeedLibraryPage /></RequireFeature>} />
+              {/* Cannabis Information Resource - strain catalog, education, terpenes, events (21+ age verified inline) */}
+              <Route path="cannabis" element={<CannabisPage />} />
               {/* Banned Books / Intellectual Freedom */}
               <Route path="banned-books" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
               <Route path="intellectual-freedom" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
@@ -626,6 +631,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/cache" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCacheMetricsPage /></RequireAuth>} />
               <Route path="admin/link-health" element={<RequireAuth requiredRoles={['ADMIN']}><AdminLinkHealthPage /></RequireAuth>} />
               <Route path="admin/seed-library" element={<RequireFeature feature="seed_library_enabled"><RequireAuth requiredRoles={['ADMIN']}><AdminSeedLibraryPage /></RequireAuth></RequireFeature>} />
+              {/* Cannabis Information Resource Administration - strain management, moderation, analytics */}
+              <Route path="admin/cannabis" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminCannabisPage /></RequireAuth>} />
               <Route path="admin/consortium" element={<RequireAuth requiredRoles={['ADMIN']}><ConsortiumManagementPage /></RequireAuth>} />
               <Route path="admin/treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
               <Route path="admin/board-treasurer" element={<RequireAuth requiredRoles={['ADMIN']}><BoardTreasurerDashboardPage /></RequireAuth>} />

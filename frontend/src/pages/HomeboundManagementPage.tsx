@@ -930,11 +930,203 @@ export default function HomeboundManagementPage() {
           </div>
         )}
 
+        {/* Patron Preferences Tab */}
+        {activeTab === 'preferences' && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-lg shadow p-4">
+              <h3 className="text-lg font-semibold mb-2">Patron Reading Preferences &amp; Contact Info</h3>
+              <p className="text-sm text-earth-500 mb-4">
+                Select an enrolled patron to view and manage their reading preferences and delivery contact information.
+              </p>
+              <div className="flex items-center gap-4">
+                <label className="text-sm font-medium text-earth-700">Select Patron:</label>
+                <select
+                  onChange={(e) => {
+                    const id = Number(e.target.value);
+                    const enrollment = enrollments.find((en) => en.id === id);
+                    if (enrollment) handleLoadPreferences(enrollment);
+                  }}
+                  className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  <option value="">-- Select patron --</option>
+                  {enrollments.filter((en) => en.status === 'active').map((en) => (
+                    <option key={en.id} value={en.id}>{en.patron_name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {selectedEnrollmentForPrefs && (
+              <div className="grid md:grid-cols-2 gap-4">
+                {/* Contact information */}
+                <div className="bg-white rounded-lg shadow p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="font-semibold text-earth-900">Contact &amp; Delivery Info</h4>
+                    {!editingContactInfo ? (
+                      <button
+                        onClick={() => setEditingContactInfo(true)}
+                        className="text-sm text-amber-600 hover:text-amber-800"
+                      >
+                        Edit
+                      </button>
+                    ) : (
+                      <div className="flex gap-2">
+                        <button
+                          onClick={handleSaveContactInfo}
+                          className="text-sm text-green-600 hover:text-green-800 font-medium"
+                        >
+                          Save
+                        </button>
+                        <button
+                          onClick={() => setEditingContactInfo(false)}
+                          className="text-sm text-earth-500 hover:text-earth-700"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs text-earth-500 mb-1">Phone Number</label>
+                      {editingContactInfo ? (
+                        <input
+                          type="tel"
+                          value={editPhone}
+                          onChange={(e) => setEditPhone(e.target.value)}
+                          className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        />
+                      ) : (
+                        <p className="text-earth-900">{selectedEnrollmentForPrefs.contact_phone || '—'}</p>
+                      )}
+                    </div>
+                    <div>
+                      <label className="block text-xs text-earth-500 mb-1">Delivery Instructions</label>
+                      {editingContactInfo ? (
+                        <textarea
+                          value={editInstructions}
+                          onChange={(e) => setEditInstructions(e.target.value)}
+                          rows={3}
+                          className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          placeholder="e.g., Leave at back door, ring twice..."
+                        />
+                      ) : (
+                        <p className="text-earth-700 text-sm">{selectedEnrollmentForPrefs.delivery_instructions || 'None specified'}</p>
+                      )}
+                    </div>
+                    <div>
+                      <label className="block text-xs text-earth-500 mb-1">Delivery Frequency</label>
+                      <p className="text-earth-900 capitalize">{selectedEnrollmentForPrefs.delivery_frequency.replace('_', ' ')}</p>
+                    </div>
+                    {selectedEnrollmentForPrefs.alternate_contact_name && (
+                      <div>
+                        <label className="block text-xs text-earth-500 mb-1">Emergency / Alternate Contact</label>
+                        <p className="text-earth-900">{selectedEnrollmentForPrefs.alternate_contact_name}</p>
+                        <p className="text-sm text-earth-500">{selectedEnrollmentForPrefs.alternate_contact_phone}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Reading preferences */}
+                <div className="bg-white rounded-lg shadow p-6">
+                  <h4 className="font-semibold text-earth-900 mb-4">Reading Preferences</h4>
+                  {prefsLoading ? (
+                    <div className="flex items-center justify-center py-4">
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin text-amber-600" />
+                    </div>
+                  ) : readingPrefs ? (
+                    <div className="space-y-3 text-sm">
+                      {readingPrefs.preferred_genres.length > 0 && (
+                        <div>
+                          <p className="text-xs text-earth-500 mb-1">Preferred Genres</p>
+                          <div className="flex flex-wrap gap-1">
+                            {readingPrefs.preferred_genres.map((g) => (
+                              <span key={g} className="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs">{g}</span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {readingPrefs.excluded_genres.length > 0 && (
+                        <div>
+                          <p className="text-xs text-earth-500 mb-1">Excluded Genres</p>
+                          <div className="flex flex-wrap gap-1">
+                            {readingPrefs.excluded_genres.map((g) => (
+                              <span key={g} className="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs">{g}</span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {readingPrefs.favorite_authors.length > 0 && (
+                        <div>
+                          <p className="text-xs text-earth-500 mb-1">Favorite Authors</p>
+                          <p className="text-earth-700">{readingPrefs.favorite_authors.join(', ')}</p>
+                        </div>
+                      )}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <p className="text-xs text-earth-500 mb-1">Format Preferences</p>
+                          <p className="text-earth-700">{readingPrefs.format_preferences.join(', ') || '—'}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-earth-500 mb-1">Content Rating</p>
+                          <p className="text-earth-700 capitalize">{readingPrefs.content_rating}</p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {readingPrefs.prefers_large_print && (
+                          <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs">Large Print</span>
+                        )}
+                        {readingPrefs.prefers_audiobooks && (
+                          <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs">Audiobooks</span>
+                        )}
+                        {readingPrefs.prefers_short_books && (
+                          <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs">Short Books</span>
+                        )}
+                      </div>
+                      {readingPrefs.current_series.length > 0 && (
+                        <div>
+                          <p className="text-xs text-earth-500 mb-1">Current Series</p>
+                          {readingPrefs.current_series.map((s, i) => (
+                            <div key={i} className="text-xs text-earth-700">
+                              <span className="font-medium">{s.series_name}</span>
+                              {s.last_read_book && <span className="text-earth-500"> — last read: {s.last_read_book}</span>}
+                              {s.next_book && <span className="text-green-700"> → next: {s.next_book}</span>}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {readingPrefs.notes && (
+                        <div>
+                          <p className="text-xs text-earth-500 mb-1">Notes</p>
+                          <p className="text-earth-700 italic">{readingPrefs.notes}</p>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-earth-500">No reading preferences set for this patron.</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Reports Tab */}
         {activeTab === 'reports' && (
           <div className="bg-white rounded-lg shadow p-6">
             <h3 className="text-lg font-semibold mb-4">Homebound Service Reports</h3>
-            <p className="text-earth-500">Detailed reports and analytics coming soon.</p>
+            <p className="text-earth-500 mb-4">
+              View detailed analytics, satisfaction metrics, and data exports on the dedicated reports page.
+            </p>
+            <Link
+              to="/staff/homebound/reports"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
+            >
+              <BarChart3 className="w-4 h-4" />
+              Open Full Reports Dashboard
+              <ExternalLink className="w-4 h-4" />
+            </Link>
           </div>
         )}
       </div>

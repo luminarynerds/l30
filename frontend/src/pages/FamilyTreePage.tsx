@@ -425,7 +425,7 @@ function computeGenerations(nodes: FamilyTreeNode[], _relationships: Relationshi
 
   const maxGen = Math.max(...Array.from(adjusted.values()))
   const result: number[][] = Array.from({ length: maxGen + 1 }, () => [])
-  adjusted.forEach((gen, id) => result[gen].push(id))
+  adjusted.forEach((gen, id) => (result[gen] ?? []).push(id))
 
   return result
 }
