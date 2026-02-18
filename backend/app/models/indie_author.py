@@ -144,6 +144,14 @@ class IndieAuthor(Base):
     # Trust Level (increases with successful publications)
     trust_level = Column(Integer, default=0, nullable=False)  # 0=new, 1=established, 2=trusted
 
+    # Tax Compliance
+    tax_id_type = Column(String(20), nullable=True)  # 'ssn', 'ein', 'itin', 'foreign'
+    tax_id_hash = Column(String(64), nullable=True)  # SHA256 hash of tax ID
+    tax_id_verified_at = Column(DateTime(timezone=True), nullable=True)
+    w9_signed_at = Column(DateTime(timezone=True), nullable=True)
+    w9_valid_until = Column(DateTime(timezone=True), nullable=True)
+    is_backup_withholding_applicable = Column(Boolean, default=False, nullable=False)
+
     # Stripe Connect (Zero-knowledge banking: only IDs stored, not banking data)
     stripe_account_id = Column(String(255), nullable=True, unique=True, index=True)  # Stripe's account ID
     stripe_connected_at = Column(DateTime(timezone=True), nullable=True)  # When they connected
@@ -633,3 +641,42 @@ class AuthorPayoutSettings(Base):
 
     # Relationships
     author = relationship("IndieAuthor")
+
+
+class RoyaltyAuditLog(Base):
+    """Audit log for royalty-related changes including withholdings."""
+    __tablename__ = "royalty_audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
+    change_type = Column(String(50), nullable=False, index=True)  # 'withheld', 'adjusted', etc.
+    old_value = Column(Float, nullable=True)
+    new_value = Column(Float, nullable=True)
+    withholding_type = Column(String(50), nullable=True)  # 'backup', 'fatca', 'state', 'other'
+    withholding_amount = Column(Float, nullable=True)
+    reason = Column(Text, nullable=True)
+    changed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    # Relationships
+    author = relationship("IndieAuthor")
+
+
+class RoyaltyDispute(Base):
+    """Track disputed royalty transactions."""
+    __tablename__ = "royalty_disputes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    transaction_id = Column(Integer, ForeignKey("royalty_transactions.id", ondelete="CASCADE"), nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
+    dispute_reason = Column(Text, nullable=False)
+    amount_disputed = Column(Float, nullable=False)
+    holdback_amount = Column(Float, nullable=True)
+    status = Column(String(50), default="open", nullable=False, index=True)  # 'open', 'resolved', 'rejected'
+    resolution_notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    resolved_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Relationships
+    author = relationship("IndieAuthor")
+    transaction = relationship("RoyaltyTransaction")
