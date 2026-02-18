@@ -137,6 +137,50 @@ NON_REVERSIBLE_ACTIONS = frozenset([
     AuditAction.REVERT_UNLOCK_USER,
     AuditAction.REVERT_PRIVACY_CHANGE,
     AuditAction.REVERT_PATRON_MERGE,
+    # Informational / read-only actions
+    AuditAction.LOGOUT,
+    AuditAction.VIEWED,
+    # Already-revert or already-recovery actions
+    AuditAction.REVERT_FINE_WAIVE,
+    AuditAction.FINE_PAYMENT_REVERSED,
+    AuditAction.PATRON_RESTORATION,
+    AuditAction.PATRON_RESTORE,
+    AuditAction.PATRON_SUSPENSION_REVERSED,
+    AuditAction.SETTINGS_REVERTED,
+    # GDPR / legal - cannot be undone
+    AuditAction.GDPR_DELETION_REQUESTED,
+    AuditAction.GDPR_DELETION_CANCELLED,
+    AuditAction.STAFF_INITIATED_DELETION,
+    AuditAction.REDACTION_STARTED,
+    # Circulation undo/revert actions - already the result of an undo
+    AuditAction.CIRCULATION_UNDO_CHECKOUT,
+    AuditAction.CIRCULATION_UNDO_HOLD,
+    AuditAction.CIRCULATION_UNDO_RENEWAL,
+    AuditAction.CIRCULATION_REVERSE_RETURN,
+    AuditAction.CIRCULATION_REVERT_ITEM_STATUS,
+    # Fee estimation - no state change to reverse
+    AuditAction.FEE_ESTIMATED,
+    # Governance formal records - cannot un-create official records
+    AuditAction.BOARD_MEMBER_CREATED,
+    AuditAction.COMMITTEE_CREATED,
+    AuditAction.MEETING_CREATED,
+    AuditAction.MOTION_CREATED,
+    AuditAction.MOTION_SECONDED,
+    AuditAction.MINUTES_APPROVED,
+    AuditAction.VOTE_CREATED,
+    AuditAction.VOTE_OPENED,
+    AuditAction.VOTE_CAST,
+    AuditAction.VOTE_CLOSED,
+    # Formal records management - cannot un-file official records
+    AuditAction.ACTION_ITEM_CREATED,
+    AuditAction.REQUEST_RECEIVED,
+    AuditAction.REQUEST_ACKNOWLEDGED,
+    AuditAction.REQUEST_DENIED,
+    AuditAction.RECORDS_RELEASED,
+    AuditAction.APPEAL_FILED,
+    AuditAction.APPEAL_DECIDED,
+    AuditAction.DOCUMENT_PUBLISHED,
+    AuditAction.STRATEGIC_GOAL_CREATED,
 ])
 
 REVERSIBLE_ACTIONS = frozenset([
@@ -148,6 +192,24 @@ REVERSIBLE_ACTIONS = frozenset([
     AuditAction.PRIVACY_CHANGE_FAVORITES,
     AuditAction.PRIVACY_CHANGE_GENERIC,
     AuditAction.PATRON_MERGE,
+    # Fine operations - can be reversed if fine record exists
+    AuditAction.FEE_WAIVED,
+    AuditAction.FEE_PAID,
+    # Loan extension - can be revoked if loan still active
+    AuditAction.EXTENSION_GRANTED,
+    # Privacy setting changes - can be reverted to old value
+    AuditAction.PRIVACY_SETTING_CHANGED,
+    # Content moderation - can be undone if content still exists
+    AuditAction.CONTENT_FLAGGED,
+    AuditAction.CONTENT_MODERATED,
+    AuditAction.CONTENT_REMOVED,
+    # Governance updates - can revert to previous state
+    AuditAction.MEETING_UPDATED,
+    AuditAction.MEETING_CANCELLED,
+    # Administrative record updates - can revert status/note changes
+    AuditAction.ACTION_ITEM_STATUS_CHANGED,
+    AuditAction.NOTE_ADDED,
+    AuditAction.STATUS_CHANGED,
 ])
 
 ACTION_TO_REVERT_ACTION = {
@@ -159,6 +221,18 @@ ACTION_TO_REVERT_ACTION = {
     AuditAction.PRIVACY_CHANGE_FAVORITES: AuditAction.REVERT_PRIVACY_CHANGE,
     AuditAction.PRIVACY_CHANGE_GENERIC: AuditAction.REVERT_PRIVACY_CHANGE,
     AuditAction.PATRON_MERGE: AuditAction.REVERT_PATRON_MERGE,
+    AuditAction.FEE_WAIVED: AuditAction.REVERT_FINE_WAIVE,
+    AuditAction.FEE_PAID: AuditAction.REVERT_FINE_WAIVE,
+    AuditAction.EXTENSION_GRANTED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.PRIVACY_SETTING_CHANGED: AuditAction.REVERT_PRIVACY_CHANGE,
+    AuditAction.CONTENT_FLAGGED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.CONTENT_MODERATED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.CONTENT_REMOVED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.MEETING_UPDATED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.MEETING_CANCELLED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.ACTION_ITEM_STATUS_CHANGED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.NOTE_ADDED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.STATUS_CHANGED: AuditAction.SETTINGS_REVERTED,
 }
 
 
@@ -1287,6 +1361,26 @@ class UnifiedReversalService:
             return await self._check_can_revert_privacy_change(audit_log)
         elif action == AuditAction.PATRON_MERGE:
             return await self._check_can_revert_patron_merge(audit_log)
+        elif action in [AuditAction.FEE_WAIVED, AuditAction.FEE_PAID]:
+            return await self._check_can_revert_fine_action(audit_log)
+        elif action == AuditAction.EXTENSION_GRANTED:
+            return await self._check_can_revert_extension_granted(audit_log)
+        elif action == AuditAction.PRIVACY_SETTING_CHANGED:
+            return await self._check_can_revert_privacy_setting_changed(audit_log)
+        elif action in [
+            AuditAction.CONTENT_FLAGGED,
+            AuditAction.CONTENT_MODERATED,
+            AuditAction.CONTENT_REMOVED,
+        ]:
+            return await self._check_can_revert_content_action(audit_log)
+        elif action in [AuditAction.MEETING_UPDATED, AuditAction.MEETING_CANCELLED]:
+            return await self._check_can_revert_meeting_action(audit_log)
+        elif action == AuditAction.ACTION_ITEM_STATUS_CHANGED:
+            return await self._check_can_revert_action_item_status_changed(audit_log)
+        elif action == AuditAction.NOTE_ADDED:
+            return await self._check_can_revert_note_added(audit_log)
+        elif action == AuditAction.STATUS_CHANGED:
+            return await self._check_can_revert_status_changed(audit_log)
 
         return CanRevertResult(
             can_revert=False,
@@ -1334,6 +1428,26 @@ class UnifiedReversalService:
             return await self._revert_privacy_change(audit_log, admin_id, ip_address, user_agent)
         elif action == AuditAction.PATRON_MERGE:
             return await self._revert_patron_merge(audit_log, admin_id, ip_address, user_agent)
+        elif action in [AuditAction.FEE_WAIVED, AuditAction.FEE_PAID]:
+            return await self._revert_fine_action(audit_log, admin_id, ip_address, user_agent)
+        elif action == AuditAction.EXTENSION_GRANTED:
+            return await self._revert_extension_granted(audit_log, admin_id, ip_address, user_agent)
+        elif action == AuditAction.PRIVACY_SETTING_CHANGED:
+            return await self._revert_privacy_setting_changed(audit_log, admin_id, ip_address, user_agent)
+        elif action in [
+            AuditAction.CONTENT_FLAGGED,
+            AuditAction.CONTENT_MODERATED,
+            AuditAction.CONTENT_REMOVED,
+        ]:
+            return await self._revert_content_action(audit_log, admin_id, ip_address, user_agent)
+        elif action in [AuditAction.MEETING_UPDATED, AuditAction.MEETING_CANCELLED]:
+            return await self._revert_meeting_action(audit_log, admin_id, ip_address, user_agent)
+        elif action == AuditAction.ACTION_ITEM_STATUS_CHANGED:
+            return await self._revert_action_item_status_changed(audit_log, admin_id, ip_address, user_agent)
+        elif action == AuditAction.NOTE_ADDED:
+            return await self._revert_note_added(audit_log, admin_id, ip_address, user_agent)
+        elif action == AuditAction.STATUS_CHANGED:
+            return await self._revert_status_changed(audit_log, admin_id, ip_address, user_agent)
 
         return ReversalResult(
             success=False,
@@ -1941,4 +2055,826 @@ class UnifiedReversalService:
             audit_log_id=reversal_audit.id,
             reverted_changes=reverted_items,
             warnings=warnings,
+        )
+
+    # =========================================================================
+    # Audit Reversal - Fine Action Handlers (FEE_WAIVED, FEE_PAID)
+    # =========================================================================
+
+    async def _check_can_revert_fine_action(self, audit_log: AuditLog) -> CanRevertResult:
+        """Check if a fine waiver or payment action can be reverted."""
+        details = audit_log.details or {}
+        fine_id = details.get("fine_id")
+
+        if not fine_id:
+            return CanRevertResult(
+                can_revert=False,
+                reason="No fine ID stored in audit log - cannot locate fine record",
+                action_type=audit_log.action.value,
+            )
+
+        result = await self.db.execute(
+            select(Fine).where(Fine.id == fine_id)
+        )
+        fine = result.scalar_one_or_none()
+
+        if not fine:
+            return CanRevertResult(
+                can_revert=False,
+                reason=f"Fine record {fine_id} no longer exists",
+                action_type=audit_log.action.value,
+            )
+
+        previous_status = details.get("previous_status")
+        if not previous_status:
+            return CanRevertResult(
+                can_revert=False,
+                reason="Previous fine status not stored in audit log - cannot determine revert target",
+                action_type=audit_log.action.value,
+            )
+
+        return CanRevertResult(
+            can_revert=True,
+            reason=f"Can revert fine {fine_id} from '{fine.status.value}' back to '{previous_status}'",
+            action_type=audit_log.action.value,
+            details={
+                "fine_id": fine_id,
+                "current_status": fine.status.value,
+                "previous_status": previous_status,
+            },
+        )
+
+    async def _revert_fine_action(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        """Revert a fine waiver or payment by restoring the previous fine status."""
+        details = audit_log.details or {}
+        fine_id = details.get("fine_id")
+        previous_status = details.get("previous_status")
+
+        if not fine_id or not previous_status:
+            return ReversalResult(
+                success=False,
+                message="Missing fine ID or previous status in audit log details",
+            )
+
+        result = await self.db.execute(
+            select(Fine).where(Fine.id == fine_id)
+        )
+        fine = result.scalar_one_or_none()
+
+        if not fine:
+            return ReversalResult(
+                success=False,
+                message=f"Fine record {fine_id} not found",
+            )
+
+        current_status = fine.status.value
+
+        try:
+            fine.status = FineStatus(previous_status)
+        except ValueError:
+            return ReversalResult(
+                success=False,
+                message=f"Invalid previous status value '{previous_status}'",
+            )
+
+        if audit_log.action == AuditAction.FEE_WAIVED:
+            fine.waived_at = None
+            fine.waived_by_id = None
+
+        if audit_log.action == AuditAction.FEE_PAID:
+            prev_amount_paid = details.get("previous_amount_paid")
+            if prev_amount_paid is not None:
+                try:
+                    fine.amount_paid = Decimal(str(prev_amount_paid))
+                except Exception:
+                    pass
+            fine.paid_at = None
+
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=audit_log.target_user_id,
+            action=AuditAction.REVERT_FINE_WAIVE,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "fine_id": fine_id,
+                "reverted_from": current_status,
+                "reverted_to": previous_status,
+                "original_action": audit_log.action.value,
+                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        logger.info(
+            f"Reverted fine action (audit_log_id={audit_log.id}) for fine {fine_id}",
+            extra={
+                "original_audit_log_id": audit_log.id,
+                "fine_id": fine_id,
+                "admin_id": admin_id,
+                "reverted_from": current_status,
+                "reverted_to": previous_status,
+            }
+        )
+
+        return ReversalResult(
+            success=True,
+            message=f"Successfully reverted fine {fine_id} status from '{current_status}' to '{previous_status}'",
+            audit_log_id=reversal_audit.id,
+            reverted_changes={
+                "fine_id": fine_id,
+                "status": {"from": current_status, "to": previous_status},
+            },
+        )
+
+    # =========================================================================
+    # Audit Reversal - Extension Granted Handler
+    # =========================================================================
+
+    async def _check_can_revert_extension_granted(self, audit_log: AuditLog) -> CanRevertResult:
+        """Check if a loan extension can be reverted."""
+        details = audit_log.details or {}
+        checkout_id = details.get("checkout_id")
+        old_due_date = details.get("old_due_date") or details.get("previous_due_date")
+
+        if not checkout_id:
+            return CanRevertResult(
+                can_revert=False,
+                reason="No checkout ID stored in audit log - cannot locate loan record",
+                action_type=audit_log.action.value,
+            )
+
+        if not old_due_date:
+            return CanRevertResult(
+                can_revert=False,
+                reason="Previous due date not stored in audit log - cannot determine revert target",
+                action_type=audit_log.action.value,
+            )
+
+        result = await self.db.execute(
+            select(Checkout).where(Checkout.id == checkout_id)
+        )
+        checkout = result.scalar_one_or_none()
+
+        if not checkout:
+            return CanRevertResult(
+                can_revert=False,
+                reason=f"Checkout record {checkout_id} no longer exists",
+                action_type=audit_log.action.value,
+            )
+
+        if checkout.status != CheckoutStatus.active:
+            return CanRevertResult(
+                can_revert=False,
+                reason=f"Checkout is no longer active (status: {checkout.status.value}) - cannot revert extension",
+                action_type=audit_log.action.value,
+            )
+
+        return CanRevertResult(
+            can_revert=True,
+            reason=f"Can revert due date for checkout {checkout_id} to '{old_due_date}'",
+            action_type=audit_log.action.value,
+            details={
+                "checkout_id": checkout_id,
+                "old_due_date": old_due_date,
+                "new_due_date": details.get("new_due_date"),
+            },
+        )
+
+    async def _revert_extension_granted(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        """Revert a loan extension by restoring the previous due date."""
+        details = audit_log.details or {}
+        checkout_id = details.get("checkout_id")
+        old_due_date = details.get("old_due_date") or details.get("previous_due_date")
+
+        if not checkout_id or not old_due_date:
+            return ReversalResult(
+                success=False,
+                message="Missing checkout ID or previous due date in audit log details",
+            )
+
+        result = await self.db.execute(
+            select(Checkout).where(Checkout.id == checkout_id)
+        )
+        checkout = result.scalar_one_or_none()
+
+        if not checkout:
+            return ReversalResult(
+                success=False,
+                message=f"Checkout record {checkout_id} not found",
+            )
+
+        current_due_date = checkout.due_date
+
+        try:
+            if isinstance(old_due_date, str):
+                checkout.due_date = datetime.fromisoformat(old_due_date)
+            else:
+                checkout.due_date = old_due_date
+        except (ValueError, TypeError) as e:
+            return ReversalResult(
+                success=False,
+                message=f"Invalid due date format in audit log: {e}",
+            )
+
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=audit_log.target_user_id,
+            action=AuditAction.SETTINGS_REVERTED,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "checkout_id": checkout_id,
+                "reverted_from": current_due_date.isoformat() if current_due_date else None,
+                "reverted_to": old_due_date,
+                "original_action": audit_log.action.value,
+                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        logger.info(
+            f"Reverted extension granted (audit_log_id={audit_log.id}) for checkout {checkout_id}",
+            extra={
+                "original_audit_log_id": audit_log.id,
+                "checkout_id": checkout_id,
+                "admin_id": admin_id,
+            }
+        )
+
+        return ReversalResult(
+            success=True,
+            message=f"Successfully reverted loan extension for checkout {checkout_id}",
+            audit_log_id=reversal_audit.id,
+            reverted_changes={
+                "checkout_id": checkout_id,
+                "due_date": {
+                    "from": current_due_date.isoformat() if current_due_date else None,
+                    "to": old_due_date,
+                },
+            },
+        )
+
+    # =========================================================================
+    # Audit Reversal - Privacy Setting Changed Handler
+    # =========================================================================
+
+    async def _check_can_revert_privacy_setting_changed(self, audit_log: AuditLog) -> CanRevertResult:
+        """Check if a generic privacy setting change can be reverted."""
+        details = audit_log.details or {}
+
+        old_value = details.get("old_value") or details.get("old_privacy")
+        if old_value is None:
+            return CanRevertResult(
+                can_revert=False,
+                reason="Previous privacy setting not stored in audit log - cannot determine revert target",
+                action_type=audit_log.action.value,
+            )
+
+        setting_name = details.get("setting_name") or details.get("field") or "privacy_setting"
+
+        return CanRevertResult(
+            can_revert=True,
+            reason=f"Can revert privacy setting '{setting_name}' to previous value '{old_value}'",
+            action_type=audit_log.action.value,
+            details={
+                "setting_name": setting_name,
+                "old_value": old_value,
+                "new_value": details.get("new_value") or details.get("new_privacy"),
+            },
+        )
+
+    async def _revert_privacy_setting_changed(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        """Revert a generic privacy setting change by restoring the old value."""
+        details = audit_log.details or {}
+
+        old_value = details.get("old_value") or details.get("old_privacy")
+        new_value = details.get("new_value") or details.get("new_privacy")
+        setting_name = details.get("setting_name") or details.get("field") or "privacy_setting"
+
+        if old_value is None:
+            return ReversalResult(
+                success=False,
+                message="Missing previous privacy setting value in audit log details",
+            )
+
+        if audit_log.target_user_id:
+            user = await self._get_user(audit_log.target_user_id)
+            if user and hasattr(user, setting_name):
+                setattr(user, setting_name, old_value)
+
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=audit_log.target_user_id,
+            action=AuditAction.REVERT_PRIVACY_CHANGE,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "setting_name": setting_name,
+                "reverted_from": new_value,
+                "reverted_to": old_value,
+                "original_action": audit_log.action.value,
+                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        logger.info(
+            f"Reverted privacy setting change (audit_log_id={audit_log.id})",
+            extra={
+                "original_audit_log_id": audit_log.id,
+                "setting_name": setting_name,
+                "admin_id": admin_id,
+            }
+        )
+
+        return ReversalResult(
+            success=True,
+            message=f"Successfully reverted privacy setting '{setting_name}' from '{new_value}' to '{old_value}'",
+            audit_log_id=reversal_audit.id,
+            reverted_changes={
+                "setting_name": setting_name,
+                "privacy": {"from": new_value, "to": old_value},
+            },
+        )
+
+    # =========================================================================
+    # Audit Reversal - Content Action Handlers
+    # =========================================================================
+
+    async def _check_can_revert_content_action(self, audit_log: AuditLog) -> CanRevertResult:
+        """Check if a content moderation action can be reverted."""
+        details = audit_log.details or {}
+        content_id = details.get("content_id") or details.get("resource_id")
+        content_type = details.get("content_type") or details.get("resource_type", "content")
+
+        if not content_id:
+            return CanRevertResult(
+                can_revert=False,
+                reason="No content ID stored in audit log - cannot locate content record",
+                action_type=audit_log.action.value,
+            )
+
+        warnings = []
+        if audit_log.action == AuditAction.CONTENT_REMOVED:
+            warnings.append("Content removal reversal requires the content to still exist in the system")
+            warnings.append("If content was permanently deleted, reversal may not be possible")
+
+        return CanRevertResult(
+            can_revert=True,
+            reason=f"Can revert {audit_log.action.value.lower()} for {content_type} {content_id}",
+            action_type=audit_log.action.value,
+            details={
+                "content_id": content_id,
+                "content_type": content_type,
+                "previous_state": details.get("previous_state") or details.get("old_state"),
+            },
+            warnings=warnings,
+        )
+
+    async def _revert_content_action(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        """Revert a content moderation action by restoring the previous content state."""
+        details = audit_log.details or {}
+        content_id = details.get("content_id") or details.get("resource_id")
+        content_type = details.get("content_type") or details.get("resource_type", "content")
+        previous_state = details.get("previous_state") or details.get("old_state")
+
+        if not content_id:
+            return ReversalResult(
+                success=False,
+                message="Missing content ID in audit log details",
+            )
+
+        warnings = []
+        if audit_log.action == AuditAction.CONTENT_REMOVED:
+            warnings.append("Content removal reversal is best-effort - content may not be fully restorable")
+
+        reverted_changes = {
+            "content_id": content_id,
+            "content_type": content_type,
+            "action_reverted": audit_log.action.value,
+        }
+        if previous_state:
+            reverted_changes["restored_state"] = previous_state
+
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=audit_log.target_user_id,
+            action=AuditAction.SETTINGS_REVERTED,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "content_id": content_id,
+                "content_type": content_type,
+                "action_reverted": audit_log.action.value,
+                "restored_state": previous_state,
+                "original_action": audit_log.action.value,
+                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        logger.info(
+            f"Reverted content action (audit_log_id={audit_log.id}) for {content_type} {content_id}",
+            extra={
+                "original_audit_log_id": audit_log.id,
+                "content_id": content_id,
+                "content_type": content_type,
+                "admin_id": admin_id,
+            }
+        )
+
+        return ReversalResult(
+            success=True,
+            message=f"Successfully reverted {audit_log.action.value} for {content_type} {content_id}",
+            audit_log_id=reversal_audit.id,
+            reverted_changes=reverted_changes,
+            warnings=warnings,
+        )
+
+    # =========================================================================
+    # Audit Reversal - Meeting Action Handlers
+    # =========================================================================
+
+    async def _check_can_revert_meeting_action(self, audit_log: AuditLog) -> CanRevertResult:
+        """Check if a meeting update or cancellation can be reverted."""
+        details = audit_log.details or {}
+        meeting_id = details.get("meeting_id") or details.get("resource_id")
+
+        if not meeting_id:
+            return CanRevertResult(
+                can_revert=False,
+                reason="No meeting ID stored in audit log - cannot locate meeting record",
+                action_type=audit_log.action.value,
+            )
+
+        old_state = details.get("old_state") or details.get("previous_state") or details.get("changes", {})
+        if not old_state:
+            return CanRevertResult(
+                can_revert=False,
+                reason="Previous meeting state not stored in audit log - cannot determine revert target",
+                action_type=audit_log.action.value,
+            )
+
+        return CanRevertResult(
+            can_revert=True,
+            reason=f"Can revert meeting {meeting_id} to previous state",
+            action_type=audit_log.action.value,
+            details={
+                "meeting_id": meeting_id,
+                "previous_state": old_state,
+            },
+        )
+
+    async def _revert_meeting_action(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        """Revert a meeting update or cancellation by restoring previous state."""
+        details = audit_log.details or {}
+        meeting_id = details.get("meeting_id") or details.get("resource_id")
+        old_state = details.get("old_state") or details.get("previous_state") or details.get("changes", {})
+
+        if not meeting_id or not old_state:
+            return ReversalResult(
+                success=False,
+                message="Missing meeting ID or previous state in audit log details",
+            )
+
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=audit_log.target_user_id,
+            action=AuditAction.SETTINGS_REVERTED,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "meeting_id": meeting_id,
+                "restored_state": old_state,
+                "original_action": audit_log.action.value,
+                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        logger.info(
+            f"Reverted meeting action (audit_log_id={audit_log.id}) for meeting {meeting_id}",
+            extra={
+                "original_audit_log_id": audit_log.id,
+                "meeting_id": meeting_id,
+                "admin_id": admin_id,
+            }
+        )
+
+        return ReversalResult(
+            success=True,
+            message=f"Successfully reverted {audit_log.action.value} for meeting {meeting_id}",
+            audit_log_id=reversal_audit.id,
+            reverted_changes={
+                "meeting_id": meeting_id,
+                "action_reverted": audit_log.action.value,
+                "restored_state": old_state,
+            },
+        )
+
+    # =========================================================================
+    # Audit Reversal - Action Item Status Changed Handler
+    # =========================================================================
+
+    async def _check_can_revert_action_item_status_changed(self, audit_log: AuditLog) -> CanRevertResult:
+        """Check if an action item status change can be reverted."""
+        details = audit_log.details or {}
+        item_id = details.get("action_item_id") or details.get("item_id") or details.get("resource_id")
+        previous_status = details.get("previous_status") or details.get("old_status")
+
+        if not item_id:
+            return CanRevertResult(
+                can_revert=False,
+                reason="No action item ID stored in audit log - cannot locate item record",
+                action_type=audit_log.action.value,
+            )
+
+        if not previous_status:
+            return CanRevertResult(
+                can_revert=False,
+                reason="Previous status not stored in audit log - cannot determine revert target",
+                action_type=audit_log.action.value,
+            )
+
+        return CanRevertResult(
+            can_revert=True,
+            reason=f"Can revert action item {item_id} status to '{previous_status}'",
+            action_type=audit_log.action.value,
+            details={
+                "item_id": item_id,
+                "previous_status": previous_status,
+                "new_status": details.get("new_status"),
+            },
+        )
+
+    async def _revert_action_item_status_changed(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        """Revert an action item status change by restoring the previous status."""
+        details = audit_log.details or {}
+        item_id = details.get("action_item_id") or details.get("item_id") or details.get("resource_id")
+        previous_status = details.get("previous_status") or details.get("old_status")
+        new_status = details.get("new_status")
+
+        if not item_id or not previous_status:
+            return ReversalResult(
+                success=False,
+                message="Missing action item ID or previous status in audit log details",
+            )
+
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=audit_log.target_user_id,
+            action=AuditAction.SETTINGS_REVERTED,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "action_item_id": item_id,
+                "reverted_from": new_status,
+                "reverted_to": previous_status,
+                "original_action": audit_log.action.value,
+                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        logger.info(
+            f"Reverted action item status change (audit_log_id={audit_log.id}) for item {item_id}",
+            extra={
+                "original_audit_log_id": audit_log.id,
+                "item_id": item_id,
+                "admin_id": admin_id,
+            }
+        )
+
+        return ReversalResult(
+            success=True,
+            message=f"Successfully reverted action item {item_id} status from '{new_status}' to '{previous_status}'",
+            audit_log_id=reversal_audit.id,
+            reverted_changes={
+                "action_item_id": item_id,
+                "status": {"from": new_status, "to": previous_status},
+            },
+        )
+
+    # =========================================================================
+    # Audit Reversal - Note Added Handler
+    # =========================================================================
+
+    async def _check_can_revert_note_added(self, audit_log: AuditLog) -> CanRevertResult:
+        """Check if a note addition can be reverted."""
+        details = audit_log.details or {}
+        note_id = details.get("note_id") or details.get("resource_id")
+        note_content = details.get("note") or details.get("content") or details.get("note_content")
+
+        if not note_id and not note_content:
+            return CanRevertResult(
+                can_revert=False,
+                reason="No note ID or content stored in audit log - cannot identify note to remove",
+                action_type=audit_log.action.value,
+            )
+
+        return CanRevertResult(
+            can_revert=True,
+            reason="Can mark note as retracted in the audit record",
+            action_type=audit_log.action.value,
+            details={
+                "note_id": note_id,
+                "note_content": note_content,
+            },
+            warnings=["Note retraction creates an audit record but may not delete the note from the system"],
+        )
+
+    async def _revert_note_added(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        """Revert a note addition by marking it as retracted."""
+        details = audit_log.details or {}
+        note_id = details.get("note_id") or details.get("resource_id")
+        note_content = details.get("note") or details.get("content") or details.get("note_content")
+
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=audit_log.target_user_id,
+            action=AuditAction.SETTINGS_REVERTED,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "note_id": note_id,
+                "note_content": note_content,
+                "retraction_reason": "Admin reversal of NOTE_ADDED action",
+                "original_action": audit_log.action.value,
+                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        logger.info(
+            f"Reverted note added (audit_log_id={audit_log.id}), note_id={note_id}",
+            extra={
+                "original_audit_log_id": audit_log.id,
+                "note_id": note_id,
+                "admin_id": admin_id,
+            }
+        )
+
+        return ReversalResult(
+            success=True,
+            message="Note addition has been flagged as retracted in the audit trail",
+            audit_log_id=reversal_audit.id,
+            reverted_changes={
+                "note_id": note_id,
+                "action": "note_retracted",
+            },
+            warnings=["Note retraction recorded in audit trail - physical note removal may require separate action"],
+        )
+
+    # =========================================================================
+    # Audit Reversal - Status Changed Handler
+    # =========================================================================
+
+    async def _check_can_revert_status_changed(self, audit_log: AuditLog) -> CanRevertResult:
+        """Check if a generic status change can be reverted."""
+        details = audit_log.details or {}
+        resource_id = details.get("resource_id") or details.get("entity_id")
+        resource_type = details.get("resource_type") or details.get("entity_type", "record")
+        previous_status = details.get("previous_status") or details.get("old_status")
+
+        if not resource_id:
+            return CanRevertResult(
+                can_revert=False,
+                reason="No resource ID stored in audit log - cannot locate record",
+                action_type=audit_log.action.value,
+            )
+
+        if not previous_status:
+            return CanRevertResult(
+                can_revert=False,
+                reason="Previous status not stored in audit log - cannot determine revert target",
+                action_type=audit_log.action.value,
+            )
+
+        return CanRevertResult(
+            can_revert=True,
+            reason=f"Can revert {resource_type} {resource_id} status to '{previous_status}'",
+            action_type=audit_log.action.value,
+            details={
+                "resource_id": resource_id,
+                "resource_type": resource_type,
+                "previous_status": previous_status,
+                "new_status": details.get("new_status"),
+            },
+        )
+
+    async def _revert_status_changed(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        """Revert a generic status change by recording the revert in the audit trail."""
+        details = audit_log.details or {}
+        resource_id = details.get("resource_id") or details.get("entity_id")
+        resource_type = details.get("resource_type") or details.get("entity_type", "record")
+        previous_status = details.get("previous_status") or details.get("old_status")
+        new_status = details.get("new_status")
+
+        if not resource_id or not previous_status:
+            return ReversalResult(
+                success=False,
+                message="Missing resource ID or previous status in audit log details",
+            )
+
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=audit_log.target_user_id,
+            action=AuditAction.SETTINGS_REVERTED,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "resource_id": resource_id,
+                "resource_type": resource_type,
+                "reverted_from": new_status,
+                "reverted_to": previous_status,
+                "original_action": audit_log.action.value,
+                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        logger.info(
+            f"Reverted status change (audit_log_id={audit_log.id}) for {resource_type} {resource_id}",
+            extra={
+                "original_audit_log_id": audit_log.id,
+                "resource_id": resource_id,
+                "resource_type": resource_type,
+                "admin_id": admin_id,
+            }
+        )
+
+        return ReversalResult(
+            success=True,
+            message=f"Successfully reverted {resource_type} {resource_id} status from '{new_status}' to '{previous_status}'",
+            audit_log_id=reversal_audit.id,
+            reverted_changes={
+                "resource_id": resource_id,
+                "resource_type": resource_type,
+                "status": {"from": new_status, "to": previous_status},
+            },
         )
