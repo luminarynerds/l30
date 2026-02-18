@@ -858,7 +858,10 @@ async def get_closure_status(
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get comprehensive status of a closure including all notifications and integrations."""
-    return await service.get_closure_status(closure_id)
+    try:
+        return await service.get_closure_status(closure_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
 @router.get("/{branch_id}/closures/{closure_id}/completion", response_model=ClosureCompletionStatus)
@@ -868,7 +871,10 @@ async def get_closure_completion(
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get summary of closure completion status."""
-    return await service.get_closure_completion_status(closure_id)
+    try:
+        return await service.get_closure_completion_status(closure_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
 @router.get("/{branch_id}/closures/{closure_id}/affected-patrons", response_model=list[PatronWithHolds])
@@ -878,7 +884,10 @@ async def get_patrons_with_holds(
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get list of patrons with holds ready for pickup during closure."""
-    return await service.get_patrons_with_holds(closure_id)
+    try:
+        return await service.get_patrons_with_holds(closure_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
 @router.get("/{branch_id}/closures/{closure_id}/affected-events", response_model=list[AffectedEvent])
@@ -888,7 +897,10 @@ async def get_affected_events(
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get list of events that fall during the closure period."""
-    return await service.get_affected_events(closure_id)
+    try:
+        return await service.get_affected_events(closure_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
 @router.get("/{branch_id}/closures/{closure_id}/staff-notifications", response_model=list[StaffMember])
@@ -898,7 +910,10 @@ async def get_staff_notification_list(
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get list of staff who need to be notified about the closure."""
-    return await service.get_staff_notification_list(closure_id)
+    try:
+        return await service.get_staff_notification_list(closure_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
 @router.patch("/{branch_id}/closures/{closure_id}/external-services", response_model=BranchClosureResponse)

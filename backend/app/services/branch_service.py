@@ -211,13 +211,32 @@ class BranchService:
             .options(
                 joinedload(Branch.library_system),
                 joinedload(Branch.region),
-                selectinload(Branch.hours),
-                selectinload(Branch.closures),
-                joinedload(Branch.settings),
             )
             .where(Branch.id == branch_id)
         )
-        return result.unique().scalar_one_or_none()
+        branch = result.unique().scalar_one_or_none()
+        if not branch:
+            return None
+
+        # Load hours manually (relationship is disabled on the model)
+        hours_result = await self.db.execute(
+            select(BranchHours).where(BranchHours.branch_id == branch_id)
+        )
+        branch.hours = list(hours_result.scalars().all())
+
+        # Load closures manually
+        closures_result = await self.db.execute(
+            select(BranchClosure).where(BranchClosure.branch_id == branch_id)
+        )
+        branch.closures = list(closures_result.scalars().all())
+
+        # Load settings manually
+        settings_result = await self.db.execute(
+            select(BranchSettings).where(BranchSettings.branch_id == branch_id)
+        )
+        branch.settings = settings_result.scalar_one_or_none()
+
+        return branch
 
     async def get_branch_by_code(
         self,
