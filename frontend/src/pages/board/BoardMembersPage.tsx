@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { LayoutGrid, List } from "lucide-react";
 import api from "../../api/api";
+import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 
 interface BoardMember {
   id: number;
@@ -31,10 +33,20 @@ const positionLabels: Record<string, string> = {
   member: "Trustee",
 };
 
+function formatDate(dateString: string): string {
+  return new Date(dateString).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+  });
+}
+
+type ViewMode = "gallery" | "list";
+
 export default function BoardMembersPage() {
   const [members, setMembers] = useState<BoardMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>("gallery");
 
   useEffect(() => {
     const fetchMembers = async () => {
@@ -55,13 +67,6 @@ export default function BoardMembersPage() {
     fetchMembers();
   }, []);
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-    });
-  };
-
   if (loading) {
     return (
       <div className="container mx-auto py-8 px-4">
@@ -79,13 +84,50 @@ export default function BoardMembersPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
-        <p className="text-earth-600 dark:text-earth-200 mt-2">
-          The Little Schitt Creek Library is governed by a Board of Trustees who
-          volunteer their time to oversee library operations and ensure the
-          library serves our community effectively.
-        </p>
+      {/* Page header */}
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
+          <p className="text-earth-600 dark:text-earth-200 mt-2 max-w-2xl">
+            The Little Schitt Creek Library is governed by a Board of Trustees who
+            volunteer their time to oversee library operations and ensure the
+            library serves our community effectively.
+          </p>
+        </div>
+
+        {/* View toggle */}
+        {members.length > 0 && (
+          <div
+            className="flex items-center gap-1 p-1 bg-lsc-cream dark:bg-earth-700 rounded-lg self-start flex-shrink-0"
+            role="group"
+            aria-label="View mode"
+          >
+            <button
+              onClick={() => setViewMode("gallery")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                viewMode === "gallery"
+                  ? "bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              }`}
+              aria-pressed={viewMode === "gallery"}
+            >
+              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+              Gallery
+            </button>
+            <button
+              onClick={() => setViewMode("list")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                viewMode === "list"
+                  ? "bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              }`}
+              aria-pressed={viewMode === "list"}
+            >
+              <List className="w-4 h-4" aria-hidden="true" />
+              List
+            </button>
+          </div>
+        )}
       </div>
 
       {error ? (
@@ -98,10 +140,13 @@ export default function BoardMembersPage() {
             Board member information will be available soon.
           </p>
         </div>
+      ) : viewMode === "gallery" ? (
+        <BoardMemberGallery members={members} />
       ) : (
+        /* List view — original table-style layout */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {members.map((member) => (
-            <div key={member.id} className="bg-white rounded-xl shadow-md overflow-hidden">
+            <div key={member.id} className="bg-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden border border-lsc-200 dark:border-earth-700">
               <div className="p-6">
                 {member.photo_url && (
                   <img
@@ -110,13 +155,13 @@ export default function BoardMembersPage() {
                     className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
                   />
                 )}
-                <h3 className="text-lg font-semibold text-center text-earth-900">{member.full_name}</h3>
+                <h3 className="text-lg font-semibold text-center text-lsc-dark dark:text-lsc-cream">{member.full_name}</h3>
                 <div className="text-center mt-1">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
                     {positionLabels[member.position] || member.position}
                   </span>
                 </div>
-                <div className="mt-4 text-sm text-earth-600 space-y-2">
+                <div className="mt-4 text-sm text-earth-600 dark:text-earth-200 space-y-2">
                   {member.bio && <p>{member.bio}</p>}
                   <p>
                     <span className="font-medium">Term:</span>{" "}
@@ -147,9 +192,10 @@ export default function BoardMembersPage() {
         </div>
       )}
 
-      <div className="mt-12 bg-lsc-cream rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-earth-900">About the Board</h2>
-        <p className="text-earth-600 mb-4">
+      {/* About the Board */}
+      <div className="mt-12 bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About the Board</h2>
+        <p className="text-earth-600 dark:text-earth-200 mb-4">
           Board meetings are open to the public and typically held on the second
           Tuesday of each month. Check our{" "}
           <a href="/board/meetings" className="text-lsc-orange hover:underline">
@@ -157,7 +203,7 @@ export default function BoardMembersPage() {
           </a>{" "}
           for upcoming dates and agendas.
         </p>
-        <p className="text-earth-600">
+        <p className="text-earth-600 dark:text-earth-200">
           If you have questions or would like to contact the board, please email{" "}
           <a
             href="mailto:board@littleschitt.com"

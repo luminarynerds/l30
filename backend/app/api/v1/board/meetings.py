@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import and_, select
+from sqlalchemy import and_, or_, select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -17,6 +17,7 @@ from ....models.board import (
     MeetingAttendance,
     BoardMeetingBrief,
 )
+from ....models.board.minutes import BoardMinutes
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
 from ....schemas.board import (
@@ -30,6 +31,7 @@ from ....schemas.board import (
     BoardMeetingResponse,
     BoardMeetingUpdate,
     BriefResponse,
+    MeetingSearchResponse,
 )
 from ....services.meeting_prep_service import (
     MeetingPrepService,
@@ -41,6 +43,129 @@ router = APIRouter(prefix="/board/meetings", tags=["meetings"])
 
 
 # ============ Public Endpoints ============
+
+
+@router.get("/search", response_model=MeetingSearchResponse)
+async def search_meetings(
+    q: Optional[str] = Query(None, description="Full-text search across title, description, location, agenda items"),
+    meeting_type: Optional[str] = Query(None, description="Filter by meeting type"),
+    status: Optional[str] = Query(None, description="Filter by status: scheduled, completed, cancelled"),
+    date_from: Optional[str] = Query(None, description="Meetings on or after this date (YYYY-MM-DD)"),
+    date_to: Optional[str] = Query(None, description="Meetings on or before this date (YYYY-MM-DD)"),
+    has_recording: Optional[bool] = Query(None, description="Only meetings with a recording URL"),
+    committee_id: Optional[int] = Query(None, description="Filter by committee ID"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Full-text search across board meetings.
+
+    Searches title, description, location, and agenda item titles/descriptions.
+    Supports filtering by meeting type, status, date range, recording availability,
+    and committee. Returns paginated results.
+    """
+    # Build the base query — use a subquery approach so we can distinct on meetings
+    # that match agenda item text without duplicating rows.
+    base_query = select(BoardMeeting)
+
+    filters = []
+
+    # Full-text search across meeting fields and agenda items
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        # Subquery: meeting IDs where an agenda item matches
+        agenda_match_subquery = (
+            select(AgendaItem.meeting_id)
+            .where(
+                or_(
+                    AgendaItem.title.ilike(pattern),
+                    AgendaItem.description.ilike(pattern),
+                )
+            )
+            .scalar_subquery()
+        )
+        text_filter = or_(
+            BoardMeeting.title.ilike(pattern),
+            BoardMeeting.description.ilike(pattern),
+            BoardMeeting.location.ilike(pattern),
+            BoardMeeting.id.in_(agenda_match_subquery),
+        )
+        filters.append(text_filter)
+
+    # Meeting type filter
+    if meeting_type:
+        filters.append(BoardMeeting.meeting_type == meeting_type)
+
+    # Status filter
+    if status == "cancelled":
+        filters.append(BoardMeeting.is_cancelled == True)
+    elif status == "scheduled":
+        filters.append(BoardMeeting.is_cancelled == False)
+        filters.append(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
+    elif status == "completed":
+        filters.append(BoardMeeting.is_cancelled == False)
+        filters.append(BoardMeeting.scheduled_date < datetime.now(timezone.utc))
+
+    # Date range filters
+    if date_from:
+        try:
+            from datetime import date
+            dt_from = datetime.strptime(date_from, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            filters.append(BoardMeeting.scheduled_date >= dt_from)
+        except ValueError:
+            pass
+
+    if date_to:
+        try:
+            from datetime import date, timedelta
+            dt_to = datetime.strptime(date_to, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            # Include the full day
+            dt_to = dt_to.replace(hour=23, minute=59, second=59)
+            filters.append(BoardMeeting.scheduled_date <= dt_to)
+        except ValueError:
+            pass
+
+    # Committee filter
+    if committee_id is not None:
+        filters.append(BoardMeeting.committee_id == committee_id)
+
+    # Has recording filter — recording_url lives on BoardMinutes
+    if has_recording is not None:
+        meetings_with_recording = (
+            select(BoardMinutes.meeting_id)
+            .where(BoardMinutes.recording_url.isnot(None))
+            .scalar_subquery()
+        )
+        if has_recording:
+            filters.append(BoardMeeting.id.in_(meetings_with_recording))
+        else:
+            filters.append(BoardMeeting.id.notin_(meetings_with_recording))
+
+    if filters:
+        base_query = base_query.where(and_(*filters))
+
+    # Count total matching rows
+    count_query = select(func.count()).select_from(base_query.subquery())
+    total_result = await db.execute(count_query)
+    total = total_result.scalar_one()
+
+    # Apply ordering and pagination
+    paginated_query = (
+        base_query
+        .order_by(BoardMeeting.scheduled_date.desc())
+        .offset(skip)
+        .limit(limit)
+    )
+    result = await db.execute(paginated_query)
+    meetings = result.scalars().all()
+
+    return MeetingSearchResponse(
+        results=meetings,
+        total=total,
+        skip=skip,
+        limit=limit,
+    )
 
 
 @router.get("", response_model=List[BoardMeetingResponse])

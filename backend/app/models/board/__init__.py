@@ -3,6 +3,7 @@ from .meeting import BoardMeeting, MeetingType
 from .agenda import AgendaItem
 from .minutes import BoardMinutes, MinutesStatus
 from .document import BoardDocument, DocumentType, DocumentStatus
+from .document_version import DocumentVersion
 from .vote import BoardVote, BoardVoteCast, VoteType, VoteStatus, VoteChoice
 from .action_item import MeetingActionItem, ActionItemStatus, ActionItemPriority
 from .brief import BoardMeetingBrief, BriefStatus
@@ -25,6 +26,7 @@ __all__ = [
     "BoardDocument",
     "DocumentType",
     "DocumentStatus",
+    "DocumentVersion",
     "BoardVote",
     "BoardVoteCast",
     "VoteType",
