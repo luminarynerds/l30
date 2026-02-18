@@ -634,7 +634,8 @@ class CaregiverContact(Base):
     last_contact_date = Column(Date, nullable=True)
 
     __table_args__ = (
-        Index("ix_caregiver_contacts_email", "email"),
+        # Note: email column already has unique=True, index=True
+        # which creates an implicit unique index
     )
 
 

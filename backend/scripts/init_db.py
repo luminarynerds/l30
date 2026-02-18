@@ -5,6 +5,10 @@ Database initialization script.
 Initializes the database schema from SQLAlchemy models.
 Used by CI/CD pipelines and Docker entrypoint.
 
+Supports both PostgreSQL (production) and SQLite (local development).
+For SQLite, automatically converts PostgreSQL-specific types (JSONB, ARRAY, BYTEA)
+to SQLite-compatible equivalents.
+
 Usage:
     python scripts/init_db.py
     python scripts/init_db.py --drop  # Drop tables first (dangerous)
@@ -18,56 +22,38 @@ from pathlib import Path
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
-from sqlalchemy.ext.asyncio import create_async_engine
-
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@localhost:5432/lsc_library")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:password@localhost:5432/lsc_library")
 
 
 async def init_database(drop_first: bool = False):
     """Initialize database schema from SQLAlchemy models."""
-    # Import Base and all models to register them
-    import app.models  # noqa: F401
-    from app.core.database import Base
+    from tests.database_setup import initialize_test_database, drop_all_tables
 
-    engine = create_async_engine(DATABASE_URL)
+    if drop_first:
+        print("Dropping all tables...")
+        await drop_all_tables(DATABASE_URL)
 
-    try:
-        async with engine.begin() as conn:
-            if drop_first:
-                print("⚠️  Dropping all tables...")
-                await conn.run_sync(Base.metadata.drop_all)
-                print("✅ Tables dropped")
-
-            print("🗄️  Creating database schema...")
-            try:
-                await conn.run_sync(Base.metadata.create_all)
-                print("✅ Database schema initialized")
-            except Exception as create_error:
-                # If error is about duplicate indexes/tables, schema likely already exists
-                error_str = str(create_error).lower()
-                if "already exists" in error_str or "duplicate" in error_str:
-                    print("ℹ️  Database schema already exists, skipping creation")
-                else:
-                    raise
-
-    except Exception as e:
-        print(f"❌ Error initializing database: {e}")
-        raise
-    finally:
-        await engine.dispose()
+    print(f"Initializing database ({DATABASE_URL.split('://')[0]})...")
+    success = await initialize_test_database(DATABASE_URL, use_alembic=False)
+    if success:
+        import app.models  # noqa: F401
+        from app.core.database import Base
+        print(f"Schema ready with {len(Base.metadata.tables)} table definitions.")
+    return success
 
 
 async def main():
     drop_first = "--drop" in sys.argv
 
-    if drop_first:
+    if drop_first and sys.stdin.isatty():
         print("WARNING: This will DROP all existing tables!")
         response = input("Type 'YES' to confirm: ")
         if response != "YES":
             print("Cancelled.")
             return
 
-    await init_database(drop_first=drop_first)
+    success = await init_database(drop_first=drop_first)
+    sys.exit(0 if success else 1)
 
 
 if __name__ == "__main__":
