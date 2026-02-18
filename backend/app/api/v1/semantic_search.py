@@ -554,18 +554,25 @@ async def embedding_stats(db: AsyncSession = Depends(get_db)):
 @router.get("/embeddings/health")
 async def embedding_health(db: AsyncSession = Depends(get_db)):
     """Health check for semantic search system."""
-    from sqlalchemy import select, func
-    from ...models.embeddings import TextEmbedding
+    from sqlalchemy import select, func, text
 
-    stmt = select(func.count(TextEmbedding.id)).where(TextEmbedding.is_generated == True)
-    embedding_count = (await db.execute(stmt)).scalar() or 0
+    embedding_count = 0
+    table_exists = False
+    try:
+        from ...models.embeddings import TextEmbedding
+        stmt = select(func.count(TextEmbedding.id)).where(TextEmbedding.is_generated == True)
+        embedding_count = (await db.execute(stmt)).scalar() or 0
+        table_exists = True
+    except Exception:
+        pass
 
-    ready = embedding_count > 100
+    ready = table_exists and embedding_count > 100
 
     return {
         "status": "healthy" if ready else "initializing",
         "semantic_search_ready": ready,
         "embeddings_available": embedding_count,
+        "table_exists": table_exists,
         "minimum_embeddings_required": 100,
         "features": {
             "semantic_search": ready,
@@ -578,6 +585,7 @@ async def embedding_health(db: AsyncSession = Depends(get_db)):
         },
         "message": (
             "All semantic search features operational" if ready
+            else "text_embeddings table not created yet" if not table_exists
             else f"Semantic search initializing ({embedding_count}/100 embeddings)"
         ),
     }
