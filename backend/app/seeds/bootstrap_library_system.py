@@ -126,6 +126,7 @@ class LibrarySystemBootstrap:
         )
 
         self.session.add(system)
+        await self.session.flush()  # Flush to get auto-generated ID
         self.created_count["systems"] += 1
 
         if self.verbose:
@@ -238,6 +239,7 @@ class LibrarySystemBootstrap:
             )
 
             self.session.add(region)
+            await self.session.flush()  # Flush to get auto-generated ID
             regions[region_data["code"]] = region
             self.created_count["regions"] += 1
 
@@ -431,6 +433,7 @@ class LibrarySystemBootstrap:
             )
 
             self.session.add(branch)
+            await self.session.flush()  # Flush to get auto-generated ID
             branches[branch_data["code"]] = branch
             self.created_count["branches"] += 1
 
