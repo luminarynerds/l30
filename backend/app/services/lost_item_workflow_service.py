@@ -132,6 +132,10 @@ class LostItemWorkflowService:
         if item_copy and item_copy.replacement_cost:
             item_price = Decimal(str(item_copy.replacement_cost))
             source = "item_copy"
+        # Try CatalogItem price (from purchase order acquisition cost)
+        elif item_copy and item_copy.purchase_order_item and item_copy.purchase_order_item.unit_price:
+            item_price = Decimal(str(item_copy.purchase_order_item.unit_price))
+            source = "catalog_item"
         # Fall back to default
         else:
             item_price = default_cost

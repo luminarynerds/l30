@@ -33,8 +33,8 @@ OVERDUE_NOTICE_ESCALATION: Dict[str, Any] = {
     "name": "Overdue Notice Escalation",
     "description": (
         "Automatically escalates overdue notices over 30 days: "
-        "email reminders at 3 and 7 days, SMS + email at 14 days, "
-        "final notice + account flag at 21 days, and collections referral at 30 days."
+        "email reminder at 3 days, SMS + email at 10 days, "
+        "final notice + account flag at 24 days, and collections referral at 30 days."
     ),
     "trigger": TriggerType.event,
     "trigger_config": {
@@ -111,7 +111,7 @@ OVERDUE_NOTICE_ESCALATION: Dict[str, Any] = {
         },
         {
             "order": 7,
-            "name": "Wait 30 days total",
+            "name": "Wait 6 more days",
             "step_type": StepType.delay,
             "delay_duration": 6,
             "delay_unit": "days",
