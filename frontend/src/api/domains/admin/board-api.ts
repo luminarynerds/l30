@@ -287,6 +287,27 @@ export interface BoardDocumentCreate {
   meeting_id?: number | null
 }
 
+// ==================== Document Version Types ====================
+
+export interface DocumentVersion {
+  id: number
+  document_id: number
+  version_number: number
+  file_url: string
+  file_size: number | null
+  file_type: string | null
+  change_notes: string | null
+  created_by_id: number | null
+  created_at: string
+}
+
+export interface DocumentVersionCreate {
+  file_url: string
+  file_size?: number | null
+  file_type?: string | null
+  change_notes?: string | null
+}
+
 // ==================== Meeting Brief Types ====================
 
 export interface MeetingBrief {
@@ -440,6 +461,27 @@ export interface NoticePublishResult {
   notice_posted_at: string
 }
 
+// ==================== Meeting Search Types ====================
+
+export interface MeetingSearchParams {
+  q?: string
+  meeting_type?: string
+  status?: string
+  date_from?: string
+  date_to?: string
+  has_recording?: boolean
+  committee_id?: number
+  skip?: number
+  limit?: number
+}
+
+export interface MeetingSearchResponse {
+  results: BoardMeeting[]
+  total: number
+  skip: number
+  limit: number
+}
+
 // ==================== Board Member Functions ====================
 
 /**
@@ -583,6 +625,34 @@ export async function deleteMeeting(meetingId: number): Promise<void> {
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to delete meeting')
+    }
+    throw error
+  }
+}
+
+/**
+ * Search board meetings with full-text and filter support (public)
+ */
+export async function searchMeetings(
+  params: MeetingSearchParams = {}
+): Promise<MeetingSearchResponse> {
+  const query = new URLSearchParams()
+  if (params.q) query.set('q', params.q)
+  if (params.meeting_type) query.set('meeting_type', params.meeting_type)
+  if (params.status) query.set('status', params.status)
+  if (params.date_from) query.set('date_from', params.date_from)
+  if (params.date_to) query.set('date_to', params.date_to)
+  if (params.has_recording !== undefined) query.set('has_recording', String(params.has_recording))
+  if (params.committee_id !== undefined) query.set('committee_id', String(params.committee_id))
+  if (params.skip !== undefined) query.set('skip', String(params.skip))
+  if (params.limit !== undefined) query.set('limit', String(params.limit))
+
+  const qs = query.toString()
+  try {
+    return await fetchApi<MeetingSearchResponse>(`/board/meetings/search${qs ? `?${qs}` : ''}`)
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to search meetings')
     }
     throw error
   }
