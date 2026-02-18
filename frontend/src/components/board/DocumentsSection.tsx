@@ -10,9 +10,11 @@ import {
   Search,
   CheckCircle,
   X,
+  History,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
+import DocumentVersionHistory from './DocumentVersionHistory'
 import api from '../../api/api'
 
 export interface BoardDocument {
@@ -73,6 +75,7 @@ export default function DocumentsSection({
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null)
   const [publishConfirm, setPublishConfirm] = useState<{ id: number; title: string } | null>(null)
   const [archiveConfirm, setArchiveConfirm] = useState<{ id: number; title: string } | null>(null)
+  const [versionHistory, setVersionHistory] = useState<{ id: number; title: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [showForm, setShowForm] = useState(false)
 
@@ -380,6 +383,14 @@ export default function DocumentsSection({
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
+                          onClick={() => setVersionHistory({ id: doc.id, title: doc.title })}
+                          className="p-2 hover:bg-purple-100 dark:hover:bg-purple-900/30 rounded-lg transition-colors"
+                          aria-label={`View version history for ${doc.title}`}
+                          title="Version History"
+                        >
+                          <History className="w-4 h-4 text-purple-600 dark:text-purple-400" aria-hidden="true" />
+                        </button>
+                        <button
                           onClick={() => handleDownloadDocument(doc)}
                           className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                           aria-label={`Download ${doc.title}`}
@@ -469,6 +480,16 @@ export default function DocumentsSection({
         onCancel={() => setDeleteConfirm(null)}
         loading={submitting}
       />
+
+      {/* Version History Modal */}
+      {versionHistory && (
+        <DocumentVersionHistory
+          documentId={versionHistory.id}
+          documentTitle={versionHistory.title}
+          canCreate={canCreate}
+          onClose={() => setVersionHistory(null)}
+        />
+      )}
     </div>
   )
 }
