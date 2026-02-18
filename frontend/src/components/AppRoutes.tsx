@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useTranslation } from '../i18n/I18nContext'
 import ErrorBoundary from './ErrorBoundary'
@@ -195,6 +195,11 @@ const GenealogyInquiryPage = lazy(() => import('../pages/GenealogyInquiryPage'))
 const AskGenealogyPage = lazy(() => import('../pages/AskGenealogyPage'))
 const CommunityArchivesPage = lazy(() => import('../pages/CommunityArchivesPage'))
 const ArchiveSubmissionFormPage = lazy(() => import('../pages/ArchiveSubmissionFormPage'))
+// Genealogy Research Platform pages (DNA, family tree, documents)
+const GenealogyResearchPage = lazy(() => import('../pages/GenealogyResearchPage'))
+const FamilyTreePage = lazy(() => import('../pages/FamilyTreePage'))
+const GenealogyDocumentsPage = lazy(() => import('../pages/GenealogyDocumentsPage'))
+const GenealogyDNAPage = lazy(() => import('../pages/GenealogyDNAPage'))
 // Self-serve tech support guides
 const SelfServiceTechSupportHub = lazy(() => import('../pages/SelfServiceTechSupportHub'))
 const WirelessPrintingGuide = lazy(() => import('../pages/guides/WirelessPrintingGuide'))
@@ -296,6 +301,28 @@ const LibraryVisitSchedulingPage = lazy(() => import('../pages/LibraryVisitSched
 const LibraryAgentsPage = lazy(() => import('../pages/LibraryAgentsPage'))
 const AdminLibraryAgentsPage = lazy(() => import('../pages/AdminLibraryAgentsPage'))
 
+// ============================================================================
+// Wrapper components for genealogy research sub-pages (extract projectId from URL)
+// ============================================================================
+
+function FamilyTreePageWrapper() {
+  const { projectId } = useParams<{ projectId: string }>()
+  const FamilyTreePage = lazy(() => import('../pages/FamilyTreePage'))
+  return <Suspense fallback={<RouteLoadingFallback />}><FamilyTreePage projectId={Number(projectId)} /></Suspense>
+}
+
+function GenealogyDocumentsPageWrapper() {
+  const { projectId } = useParams<{ projectId: string }>()
+  const GenealogyDocumentsPage = lazy(() => import('../pages/GenealogyDocumentsPage'))
+  return <Suspense fallback={<RouteLoadingFallback />}><GenealogyDocumentsPage projectId={Number(projectId)} /></Suspense>
+}
+
+function GenealogyDNAPageWrapper() {
+  const { projectId } = useParams<{ projectId: string }>()
+  const GenealogyDNAPage = lazy(() => import('../pages/GenealogyDNAPage'))
+  return <Suspense fallback={<RouteLoadingFallback />}><GenealogyDNAPage projectId={Number(projectId)} /></Suspense>
+}
+
 // Skeleton-based loading fallback for code-split routes
 // Uses a stable layout to minimize CLS (Cumulative Layout Shift)
 function RouteLoadingFallback() {
@@ -364,6 +391,11 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="genealogy/ask-genealogist" element={<AskGenealogyPage />} />
               <Route path="genealogy/archives" element={<CommunityArchivesPage />} />
               <Route path="genealogy/archives/submit" element={<ArchiveSubmissionFormPage />} />
+              {/* Genealogy Research Platform */}
+              <Route path="genealogy/research" element={<RequireAuth><GenealogyResearchPage /></RequireAuth>} />
+              <Route path="genealogy/research/projects/:projectId/tree" element={<RequireAuth><FamilyTreePageWrapper /></RequireAuth>} />
+              <Route path="genealogy/research/projects/:projectId/documents" element={<RequireAuth><GenealogyDocumentsPageWrapper /></RequireAuth>} />
+              <Route path="genealogy/research/projects/:projectId/dna" element={<RequireAuth><GenealogyDNAPageWrapper /></RequireAuth>} />
               <Route path="gutenberg" element={<GutenbergPage />} />
               <Route path="ai" element={<AIToolsPage />} />
               <Route path="ai/agents" element={<LibraryAgentsPage />} />
