@@ -14,17 +14,11 @@ import {
   Zap,
   Globe,
   ArrowRight,
-  ChevronDown,
-  ChevronUp,
   X,
   Info,
-  TrendingUp,
   Star,
   AlertCircle,
-  RefreshCw,
   Settings,
-  ToggleLeft,
-  ToggleRight,
 } from 'lucide-react'
 import {
   semanticSearch,
