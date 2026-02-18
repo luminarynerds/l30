@@ -387,7 +387,6 @@ class DamagedItemWorkflowService:
                 await self.db.flush()
                 damage_record.fine_id = fine.id
                 damage_record.charge_amount = amount
-                damage_record.status = DamagedItemStatus.CHARGED
 
                 # Send notification to patron
                 if send_notification and damage_record.patron and damage_record.patron.email:
