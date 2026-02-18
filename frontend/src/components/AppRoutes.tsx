@@ -596,7 +596,6 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/shift-swap" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><ShiftSwapBoard /></RequireAuth>} />
               {/* Workflow Automation */}
               <Route path="staff/workflows" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffWorkflowsPage /></RequireAuth>} />
-<<<<<<< HEAD
               <Route path="staff/end-of-day" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><EndOfDayPage /></RequireAuth>} />
               {/* Youth API pages */}
               <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
@@ -604,8 +603,6 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="youth/teen-mentors" element={<YouthTeenMentorsPage />} />
               <Route path="youth/makerspace" element={<YouthMakerspacePage />} />
               <Route path="youth/archives" element={<YouthCommunityArchivesPage />} />
-=======
->>>>>>> claude/audit-youth-api-ui-Ak2kO
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
