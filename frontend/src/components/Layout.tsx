@@ -45,7 +45,7 @@ const NavLink = memo(function NavLink({
       )}
       aria-current={isActive ? 'page' : undefined}
     >
-      <Icon aria-hidden="true" className="w-5 h-5" />
+      <Icon aria-hidden="true" className="w-6 h-6" />
       {children}
     </Link>
   )
@@ -292,9 +292,9 @@ export default function Layout(): React.ReactElement {
                   aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
                 >
                   {isDark ? (
-                    <Sun aria-hidden="true" className="w-5 h-5" />
+                    <Sun aria-hidden="true" className="w-6 h-6" />
                   ) : (
-                    <Moon aria-hidden="true" className="w-5 h-5" />
+                    <Moon aria-hidden="true" className="w-6 h-6" />
                   )}
                 </button>
 
@@ -304,7 +304,7 @@ export default function Layout(): React.ReactElement {
                     onClick={handleOpenRegister}
                     className="hidden xl:flex items-center gap-2 px-4 py-2.5 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   >
-                    <CreditCard aria-hidden="true" className="w-4 h-4" />
+                    <CreditCard aria-hidden="true" className="w-5 h-5" />
                     {t('home.quickLinks.libraryCard.title')}
                   </button>
                 )}
