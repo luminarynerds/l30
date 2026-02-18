@@ -26,8 +26,9 @@ def get_url():
     if not url:
         # Fallback for development - but this should be set in .env
         url = "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library"
-    # Replace asyncpg with standard postgresql (uses psycopg2) for migrations
+    # Replace async drivers with sync equivalents for migrations
     url = url.replace("postgresql+asyncpg://", "postgresql://")
+    url = url.replace("sqlite+aiosqlite:///", "sqlite:///")
     # Remove query parameters that psycopg2 doesn't understand
     if "?" in url:
         url = url.split("?")[0]
