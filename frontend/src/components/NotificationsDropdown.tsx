@@ -251,7 +251,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
         aria-haspopup="menu"
         aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
       >
-        <Bell aria-hidden className="w-5 h-5" />
+        <Bell aria-hidden className="w-6 h-6" />
         {unreadCount > 0 && (
           <>
             {/* Ping animation for new notifications */}
