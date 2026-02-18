@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
-from ....models.board import BoardDocument, BoardMeeting, DocumentStatus, DocumentVersion
+from ....models.board import BoardDocument, BoardMeeting, DocumentStatus, BoardDocumentVersion
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
 from ....schemas.board import (
@@ -292,9 +292,9 @@ async def list_document_versions(
     await get_or_404(db, BoardDocument, document_id, "Document not found")
 
     query = (
-        select(DocumentVersion)
-        .where(DocumentVersion.document_id == document_id)
-        .order_by(DocumentVersion.version_number.asc())
+        select(BoardDocumentVersion)
+        .where(BoardDocumentVersion.document_id == document_id)
+        .order_by(BoardDocumentVersion.version_number.asc())
     )
     result = await db.execute(query)
     return result.scalars().all()
@@ -317,12 +317,12 @@ async def create_document_version(
     await get_or_404(db, BoardDocument, document_id, "Document not found")
 
     # Determine the next version number
-    count_query = select(DocumentVersion).where(DocumentVersion.document_id == document_id)
+    count_query = select(BoardDocumentVersion).where(BoardDocumentVersion.document_id == document_id)
     result = await db.execute(count_query)
     existing = result.scalars().all()
     next_version = len(existing) + 1
 
-    db_version = DocumentVersion(
+    db_version = BoardDocumentVersion(
         document_id=document_id,
         version_number=next_version,
         created_by_id=current_user.id,
@@ -343,10 +343,10 @@ async def get_document_version(
     """Get a specific version of a document by version number."""
     await get_or_404(db, BoardDocument, document_id, "Document not found")
 
-    query = select(DocumentVersion).where(
+    query = select(BoardDocumentVersion).where(
         and_(
-            DocumentVersion.document_id == document_id,
-            DocumentVersion.version_number == version_number,
+            BoardDocumentVersion.document_id == document_id,
+            BoardDocumentVersion.version_number == version_number,
         )
     )
     result = await db.execute(query)

@@ -402,7 +402,7 @@ class ComplianceViolation(Base):
     # Link to requirement
     requirement_id = Column(
         Integer,
-        ForeignKey("compliance_requirements.id", ondelete="CASCADE"),
+        ForeignKey("unified_compliance_requirements.id", ondelete="CASCADE"),
         nullable=False, index=True
     )
 
