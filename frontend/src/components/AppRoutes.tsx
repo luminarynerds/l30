@@ -28,6 +28,9 @@ const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
 const AccountPage = lazy(() => import('../pages/AccountPage'))
 const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'))
 const LegalResourcesPage = lazy(() => import('../pages/LegalResourcesPage'))
+const AdminLegalPage = lazy(() => import('../pages/AdminLegalPage'))
+const LegalDocumentWizardPage = lazy(() => import('../pages/LegalDocumentWizardPage'))
+const LegalCalculatorsPage = lazy(() => import('../pages/LegalCalculatorsPage'))
 const CommunityResourcesPage = lazy(() => import('../pages/CommunityResourcesPage'))
 const AboutUsPage = lazy(() => import('../pages/AboutUsPage'))
 const AccessibilityPage = lazy(() => import('../pages/AccessibilityPage'))
@@ -260,6 +263,9 @@ const ConsortiumManagementPage = lazy(() => import('../pages/ConsortiumManagemen
 const TreasurerDashboardPage = lazy(() => import('../pages/TreasurerDashboardPage'))
 const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDashboardPage'))
 const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
+const HomeboundDeliveryPage = lazy(() => import('../pages/HomeboundDeliveryPage'))
+const HomeboundVolunteersPage = lazy(() => import('../pages/HomeboundVolunteersPage'))
+const HomeboundReportsPage = lazy(() => import('../pages/HomeboundReportsPage'))
 const LostDamagedReportsPage = lazy(() => import('../pages/LostDamagedReportsPage'))
 const MakerspaceReportsPage = lazy(() => import('../pages/MakerspaceReportsPage'))
 const MarketingCampaignsPage = lazy(() => import('../pages/MarketingCampaignsPage'))
@@ -597,6 +603,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/selection-list" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><SelectionListPage /></RequireAuth>} />
               <Route path="staff/cohorts" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><TrainingCohortsPage /></RequireAuth>} />
               <Route path="staff/homebound" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundManagementPage /></RequireAuth>} />
+              <Route path="staff/homebound/deliveries" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundDeliveryPage /></RequireAuth>} />
+              <Route path="staff/homebound/volunteers" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundVolunteersPage /></RequireAuth>} />
+              <Route path="staff/homebound/reports" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundReportsPage /></RequireAuth>} />
               <Route path="reading-challenge" element={<ReadingGamificationPage />} />
               <Route path="certificates" element={<CertificateVerificationPage />} />
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />
