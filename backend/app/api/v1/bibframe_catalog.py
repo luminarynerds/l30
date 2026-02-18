@@ -193,7 +193,67 @@ async def search_bibframe_catalog(
     }
 
     # Cache the result
-    await set_cached(cache_key, response, ttl=3600)  # Cache for 1 hour
+    await set_cached(cache_key, response, ttl_seconds=3600)  # Cache for 1 hour
+
+    return response
+
+
+@router.get("/")
+@limiter.limit("120/minute")
+async def list_bibframe_works(
+    request: Request,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all BIBFRAME works with pagination"""
+    # Cache key
+    cache_key = make_cache_key("bibframe:list", page=page, per_page=per_page)
+    cached_result = await get_cached(cache_key)
+    if cached_result:
+        return cached_result
+
+    # Get total count
+    total_result = await db.execute(select(func.count(BibframeWork.id)))
+    total = total_result.scalar() or 0
+
+    # Get works
+    offset = (page - 1) * per_page
+    query = select(BibframeWork).order_by(BibframeWork.title).offset(offset).limit(per_page)
+    result = await db.execute(query)
+    works = result.scalars().all()
+
+    # Build response
+    items = []
+    for work in works:
+        instance_count_result = await db.execute(
+            select(func.count(BibframeInstance.id)).where(BibframeInstance.work_id == work.id)
+        )
+        instance_count = instance_count_result.scalar() or 0
+
+        items.append({
+            "id": work.id,
+            "title": work.title,
+            "subtitle": work.subtitle,
+            "summary": work.summary,
+            "genre_form": work.genre_form,
+            "language": work.language,
+            "origin_date": work.origin_date,
+            "dewey_classification": work.dewey_classification,
+            "instance_count": instance_count,
+        })
+
+    pages = (total + per_page - 1) // per_page
+    response = {
+        "items": items,
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": pages,
+    }
+
+    # Cache result
+    await set_cached(cache_key, response, ttl_seconds=3600)
 
     return response
 
@@ -265,66 +325,6 @@ async def get_bibframe_work(
     }
 
     # Cache result
-    await set_cached(cache_key, response, ttl=3600)
-
-    return response
-
-
-@router.get("/")
-@limiter.limit("120/minute")
-async def list_bibframe_works(
-    request: Request,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_db),
-):
-    """List all BIBFRAME works with pagination"""
-    # Cache key
-    cache_key = make_cache_key("bibframe:list", page=page, per_page=per_page)
-    cached_result = await get_cached(cache_key)
-    if cached_result:
-        return cached_result
-
-    # Get total count
-    total_result = await db.execute(select(func.count(BibframeWork.id)))
-    total = total_result.scalar() or 0
-
-    # Get works
-    offset = (page - 1) * per_page
-    query = select(BibframeWork).order_by(BibframeWork.title).offset(offset).limit(per_page)
-    result = await db.execute(query)
-    works = result.scalars().all()
-
-    # Build response
-    items = []
-    for work in works:
-        instance_count_result = await db.execute(
-            select(func.count(BibframeInstance.id)).where(BibframeInstance.work_id == work.id)
-        )
-        instance_count = instance_count_result.scalar() or 0
-
-        items.append({
-            "id": work.id,
-            "title": work.title,
-            "subtitle": work.subtitle,
-            "summary": work.summary,
-            "genre_form": work.genre_form,
-            "language": work.language,
-            "origin_date": work.origin_date,
-            "dewey_classification": work.dewey_classification,
-            "instance_count": instance_count,
-        })
-
-    pages = (total + per_page - 1) // per_page
-    response = {
-        "items": items,
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": pages,
-    }
-
-    # Cache result
-    await set_cached(cache_key, response, ttl=3600)
+    await set_cached(cache_key, response, ttl_seconds=3600)
 
     return response

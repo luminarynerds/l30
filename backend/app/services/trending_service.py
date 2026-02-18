@@ -204,7 +204,7 @@ class TrendingService:
             select(IndieEbook)
             .where(
                 and_(
-                    IndieEbook.submission_status == EbookSubmissionStatus.approved,
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                     IndieEbook.lending_enabled == True
                 )
             )
@@ -355,7 +355,7 @@ class TrendingService:
             select(IndieEbook)
             .where(
                 and_(
-                    IndieEbook.submission_status == EbookSubmissionStatus.approved,
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                     IndieEbook.lending_enabled == True
                 )
             )
