@@ -441,15 +441,15 @@ function StrainsTab({
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
-                        <span className={`inline-block w-2 h-2 rounded-full ${strain.is_verified ? 'bg-green-500' : 'bg-yellow-500'}`} />
+                        <span className={`inline-block w-2 h-2 rounded-full ${'is_verified' in strain && (strain as any).is_verified ? 'bg-green-500' : 'bg-yellow-500'}`} />
                         <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                          {strain.is_verified ? 'Verified' : 'Pending'}
+                          {'is_verified' in strain && (strain as any).is_verified ? 'Verified' : 'Pending'}
                         </span>
                       </div>
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center justify-end gap-1">
-                        {!strain.is_verified && (
+                        {!('is_verified' in strain && (strain as any).is_verified) && (
                           <button
                             onClick={() => onVerify(strain.id)}
                             className="p-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
