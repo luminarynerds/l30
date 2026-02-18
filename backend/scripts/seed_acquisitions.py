@@ -16,6 +16,7 @@ This data is essential for:
 - EDI integration validation
 """
 
+import asyncio
 import sys
 import os
 from pathlib import Path
@@ -719,8 +720,6 @@ async def main():
 
 
 if __name__ == "__main__":
-    exit_code = asyncio.run(main()) if __name__ == "__main__" else None
-
-    import asyncio
+    exit_code = asyncio.run(main())
     if exit_code is not None:
         sys.exit(exit_code)

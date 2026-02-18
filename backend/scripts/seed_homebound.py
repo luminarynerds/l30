@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import selectinload
 
 from app.core.database import AsyncSessionLocal
 from app.models.user import User, UserRole, PatronStatus, NoticePreference
@@ -317,7 +318,7 @@ async def seed_routes_and_deliveries(db):
     print("=" * 70 + "\n")
 
     # Get volunteers and enrollments
-    result = await db.execute(select(DeliveryVolunteer))
+    result = await db.execute(select(DeliveryVolunteer).options(selectinload(DeliveryVolunteer.user)))
     volunteers = result.scalars().all()
 
     result = await db.execute(select(HomeboundEnrollment))
@@ -388,7 +389,7 @@ async def seed_volunteer_hours(db):
     print("SEEDING VOLUNTEER HOUR LOGS")
     print("=" * 70 + "\n")
 
-    result = await db.execute(select(DeliveryVolunteer))
+    result = await db.execute(select(DeliveryVolunteer).options(selectinload(DeliveryVolunteer.user)))
     volunteers = result.scalars().all()
 
     if not volunteers:

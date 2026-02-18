@@ -42,10 +42,6 @@ def get_board_meetings():
             "is_virtual": True,
             "virtual_meeting_url": "https://zoom.us/j/example",
             "is_cancelled": False,
-            "notice_status": "published",
-            "public_comment_enabled": True,
-            "public_comment_instructions": "Public comment period at the start of the meeting. Sign up at the door or via email to board.secretary@lsclibrary.org by 5pm day of meeting.",
-            "accessibility_info": "The Community Room is wheelchair accessible. ASL interpretation available with 48-hour advance request.",
         },
         {
             "meeting_type": "regular",
@@ -58,10 +54,6 @@ def get_board_meetings():
             "is_virtual": True,
             "virtual_meeting_url": "https://zoom.us/j/example",
             "is_cancelled": False,
-            "notice_status": "published",
-            "public_comment_enabled": True,
-            "public_comment_instructions": "Public comment period at the start of the meeting. Sign up at the door or via email to board.secretary@lsclibrary.org by 5pm day of meeting.",
-            "accessibility_info": "The Community Room is wheelchair accessible. ASL interpretation available with 48-hour advance request.",
         },
         # Upcoming meetings
         {
@@ -75,10 +67,6 @@ def get_board_meetings():
             "is_virtual": True,
             "virtual_meeting_url": "https://zoom.us/j/example",
             "is_cancelled": False,
-            "notice_status": "posted",
-            "public_comment_enabled": True,
-            "public_comment_instructions": "Public comment period at the start of the meeting. Sign up at the door or via email to board.secretary@lsclibrary.org by 5pm day of meeting.",
-            "accessibility_info": "The Community Room is wheelchair accessible. ASL interpretation available with 48-hour advance request.",
         },
         {
             "meeting_type": "regular",
@@ -91,10 +79,6 @@ def get_board_meetings():
             "is_virtual": True,
             "virtual_meeting_url": "https://zoom.us/j/example",
             "is_cancelled": False,
-            "notice_status": "draft",
-            "public_comment_enabled": True,
-            "public_comment_instructions": "Public comment period at the start of the meeting. Sign up at the door or via email to board.secretary@lsclibrary.org by 5pm day of meeting.",
-            "accessibility_info": "The Community Room is wheelchair accessible. ASL interpretation available with 48-hour advance request.",
         },
         # Special meetings
         {
@@ -108,10 +92,6 @@ def get_board_meetings():
             "is_virtual": True,
             "virtual_meeting_url": "https://zoom.us/j/example",
             "is_cancelled": False,
-            "notice_status": "posted",
-            "public_comment_enabled": True,
-            "public_comment_instructions": "Extended public comment period for this strategic planning session. All community members encouraged to participate.",
-            "accessibility_info": "The Community Room is wheelchair accessible. ASL interpretation available with 48-hour advance request.",
         },
         {
             "meeting_type": "committee",
@@ -124,10 +104,6 @@ def get_board_meetings():
             "is_virtual": False,
             "virtual_meeting_url": None,
             "is_cancelled": False,
-            "notice_status": "posted",
-            "public_comment_enabled": False,
-            "public_comment_instructions": None,
-            "accessibility_info": "Conference Room A is wheelchair accessible.",
         },
         {
             "meeting_type": "workshop",
@@ -140,10 +116,6 @@ def get_board_meetings():
             "is_virtual": True,
             "virtual_meeting_url": "https://zoom.us/j/example",
             "is_cancelled": False,
-            "notice_status": "posted",
-            "public_comment_enabled": True,
-            "public_comment_instructions": "Community members welcome to observe and provide feedback during designated discussion periods.",
-            "accessibility_info": "Elmdale Branch Meeting Room is wheelchair accessible. Hearing loop available.",
         },
         # Cancelled meeting example
         {
@@ -158,10 +130,6 @@ def get_board_meetings():
             "virtual_meeting_url": "https://zoom.us/j/example",
             "is_cancelled": True,
             "cancellation_reason": "Cancelled due to inclement weather. Rescheduled items added to December meeting agenda.",
-            "notice_status": "published",
-            "public_comment_enabled": True,
-            "public_comment_instructions": None,
-            "accessibility_info": None,
         },
     ]
 
@@ -223,13 +191,11 @@ async def seed_board_meetings():
                         INSERT INTO board_meetings
                         (meeting_type, title, description, scheduled_date, start_time, end_time,
                          location, is_virtual, virtual_meeting_url, is_cancelled, cancellation_reason,
-                         notice_status, public_comment_enabled, public_comment_instructions,
-                         accessibility_info, created_by_id)
+                         created_by_id)
                         VALUES
                         (:meeting_type, :title, :description, :scheduled_date, :start_time, :end_time,
                          :location, :is_virtual, :virtual_meeting_url, :is_cancelled, :cancellation_reason,
-                         :notice_status, :public_comment_enabled, :public_comment_instructions,
-                         :accessibility_info, :created_by_id)
+                         :created_by_id)
                     """),
                     {
                         "meeting_type": meeting["meeting_type"],
@@ -243,10 +209,6 @@ async def seed_board_meetings():
                         "virtual_meeting_url": meeting.get("virtual_meeting_url"),
                         "is_cancelled": meeting["is_cancelled"],
                         "cancellation_reason": meeting.get("cancellation_reason"),
-                        "notice_status": meeting["notice_status"],
-                        "public_comment_enabled": meeting["public_comment_enabled"],
-                        "public_comment_instructions": meeting.get("public_comment_instructions"),
-                        "accessibility_info": meeting.get("accessibility_info"),
                         "created_by_id": created_by_id,
                     }
                 )
