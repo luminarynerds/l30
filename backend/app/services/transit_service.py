@@ -93,8 +93,6 @@ class TransitService:
             select(TransitRequest)
             .options(
                 joinedload(TransitRequest.item_copy),
-                joinedload(TransitRequest.from_branch),
-                joinedload(TransitRequest.to_branch),
                 joinedload(TransitRequest.hold),
             )
             .where(TransitRequest.id == request_id)
@@ -141,8 +139,6 @@ class TransitService:
             select(TransitRequest)
             .options(
                 joinedload(TransitRequest.item_copy),
-                joinedload(TransitRequest.from_branch),
-                joinedload(TransitRequest.to_branch),
             )
         )
 

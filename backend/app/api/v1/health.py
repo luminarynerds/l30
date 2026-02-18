@@ -199,7 +199,7 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
         "status": "healthy",
         "service": "lsc-library",
         "version": "1.0.0",
-        "environment": settings.ENVIRONMENT,
+        "environment": settings.environment,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "uptime": None,  # Could add application start time tracking
         "checks": {}

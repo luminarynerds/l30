@@ -1813,7 +1813,9 @@ class LegalCollection(Base):
     is_featured = Column(Boolean, default=False, nullable=False)
     display_order = Column(Integer, default=0)
 
-    # Audit, server_default=func.now())
+    # Audit
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     __table_args__ = (

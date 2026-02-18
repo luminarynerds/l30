@@ -61,7 +61,9 @@ class BookClub(Base):
     is_public = Column(Boolean, default=True, nullable=False)
     meeting_frequency = Column(String(100), nullable=True)  # e.g., "monthly", "weekly"
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

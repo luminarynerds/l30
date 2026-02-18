@@ -277,7 +277,9 @@ class IndieEbook(Base):
     last_overlay_at = Column(DateTime(timezone=True), nullable=True)
     overlay_history = Column(JSON, default=list)  # List of all overlay operations
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     author = relationship("IndieAuthor", back_populates="ebooks")
