@@ -3,16 +3,19 @@ import {
   GitBranch, FileText, Clock, Users, Search, Plus, ChevronRight,
   Lightbulb, Link2, Dna, FolderOpen, Settings, Eye, Edit3,
   Trash2, Check, X, AlertTriangle, Star, MessageSquare, Loader,
-  Globe, BookOpen, ArrowRight, UserPlus, Shield
+  Globe, BookOpen, ArrowRight, UserPlus, Shield, Filter, RefreshCw,
+  Pin, CheckCircle, Circle
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   researchProjectsApi,
   collaboratorsApi,
+  genealogySearchApi,
   type ResearchProject,
   type ProjectDashboard,
   type ProjectCollaborator,
+  type SearchResult,
 } from '@/api/genealogy-research-api'
 
 type TabId = 'dashboard' | 'tree' | 'documents' | 'timeline' | 'notes' | 'record-links' | 'dna' | 'guidance' | 'settings'
