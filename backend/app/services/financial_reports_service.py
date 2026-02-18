@@ -953,13 +953,149 @@ class FinancialReportsService:
             raise
 
     def _generate_monthly_report_pdf(self, report_data: Dict[str, Any]) -> bytes:
-        """Generate PDF version of monthly report.
+        """Generate PDF version of monthly report using ReportLab."""
+        from reportlab.lib.pagesizes import letter
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.units import inch
+        from reportlab.lib import colors
+        from reportlab.platypus import (
+            SimpleDocTemplate,
+            Paragraph,
+            Spacer,
+            Table,
+            TableStyle,
+        )
 
-        Placeholder - would implement actual PDF generation with ReportLab.
-        """
-        # This is a stub that returns a simple PDF-like structure
-        # In production, would use ReportLab to generate proper PDF
-        return b"%PDF-1.4\n%placeholder monthly financial report PDF"
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(
+            buffer,
+            pagesize=letter,
+            rightMargin=0.75 * inch,
+            leftMargin=0.75 * inch,
+            topMargin=0.75 * inch,
+            bottomMargin=0.75 * inch,
+        )
+
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            "ReportTitle",
+            parent=styles["Title"],
+            fontSize=18,
+            spaceAfter=6,
+        )
+        heading_style = ParagraphStyle(
+            "SectionHeading",
+            parent=styles["Heading2"],
+            fontSize=13,
+            spaceBefore=12,
+            spaceAfter=4,
+            textColor=colors.HexColor("#2c4a7c"),
+        )
+        normal_style = styles["Normal"]
+
+        month_num = report_data.get("month", 0)
+        year = report_data.get("year", "")
+        try:
+            month_name = datetime(int(year), int(month_num), 1).strftime("%B")
+        except (ValueError, TypeError):
+            month_name = str(month_num)
+        generated_date = report_data.get("generated_date", "")
+
+        story = []
+
+        # Title
+        story.append(Paragraph("Monthly Financial Report", title_style))
+        story.append(Paragraph(f"{month_name} {year}", styles["Heading2"]))
+        story.append(Paragraph(f"Generated: {generated_date}", normal_style))
+        story.append(Spacer(1, 0.2 * inch))
+
+        table_style_base = TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c4a7c")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 10),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+            ("TOPPADDING", (0, 0), (-1, 0), 6),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f0f4fb")]),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cccccc")),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 9),
+            ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ])
+
+        # Revenue Summary
+        revenue = report_data.get("revenue_summary", {})
+        story.append(Paragraph("Revenue Summary", heading_style))
+        rev_data = [
+            ["Metric", "Value"],
+            ["Total Revenue", f"${revenue.get('total_revenue', 0):,.2f}"],
+            ["Transaction Count", str(revenue.get("count", 0))],
+        ]
+        rev_table = Table(rev_data, colWidths=[3.5 * inch, 2 * inch])
+        rev_table.setStyle(table_style_base)
+        story.append(rev_table)
+        story.append(Spacer(1, 0.15 * inch))
+
+        # Fine Collection Trends
+        trends = report_data.get("fine_trends", {})
+        story.append(Paragraph("Fine Collection Trends", heading_style))
+        collection_rate = trends.get("collection_rate", 0)
+        try:
+            collection_rate_pct = f"{float(collection_rate) * 100:.1f}%"
+        except (TypeError, ValueError):
+            collection_rate_pct = str(collection_rate)
+        trend_data = [
+            ["Metric", "Value"],
+            ["Total Collected", f"${trends.get('total_collected', 0):,.2f}"],
+            ["Total Outstanding", f"${trends.get('total_outstanding', 0):,.2f}"],
+            ["Collection Rate", collection_rate_pct],
+        ]
+        trend_table = Table(trend_data, colWidths=[3.5 * inch, 2 * inch])
+        trend_table.setStyle(table_style_base)
+        story.append(trend_table)
+        story.append(Spacer(1, 0.15 * inch))
+
+        # Payment Methods
+        methods = report_data.get("payment_methods", {})
+        method_list = methods.get("methods", [])
+        if method_list:
+            story.append(Paragraph("Payment Methods", heading_style))
+            pm_data = [["Method", "Count", "Amount"]]
+            for m in method_list:
+                pm_data.append([
+                    str(m.get("method", "")),
+                    str(m.get("count", 0)),
+                    f"${m.get('amount', 0):,.2f}",
+                ])
+            pm_table = Table(pm_data, colWidths=[2.5 * inch, 1.5 * inch, 1.5 * inch])
+            pm_table.setStyle(table_style_base)
+            story.append(pm_table)
+            story.append(Spacer(1, 0.15 * inch))
+
+        # Financial Health
+        health = report_data.get("financial_health", {})
+        story.append(Paragraph("Financial Health", heading_style))
+        effectiveness = health.get("collection_effectiveness", {})
+        try:
+            eff_rate = f"{float(effectiveness.get('rate', 0)):.1f}%"
+        except (TypeError, ValueError):
+            eff_rate = str(effectiveness.get("rate", 0))
+        eff_status = effectiveness.get("status", "Unknown")
+        health_data = [
+            ["Metric", "Value"],
+            ["Collection Effectiveness", f"{eff_rate} ({eff_status})"],
+            ["Days Sales Outstanding", str(health.get("days_sales_outstanding", 0))],
+            ["Overall Health Score", f"{health.get('overall_health_score', 0):.1f}/100"],
+        ]
+        health_table = Table(health_data, colWidths=[3.5 * inch, 2 * inch])
+        health_table.setStyle(table_style_base)
+        story.append(health_table)
+
+        doc.build(story)
+        return buffer.getvalue()
 
     def _generate_monthly_report_csv(self, report_data: Dict[str, Any]) -> str:
         """Generate CSV version of monthly report."""

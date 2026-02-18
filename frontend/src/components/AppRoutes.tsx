@@ -664,6 +664,12 @@ export default function AppRoutes(): React.ReactElement {
               {/* Workflow Automation */}
               <Route path="staff/workflows" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffWorkflowsPage /></RequireAuth>} />
               <Route path="staff/end-of-day" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><EndOfDayPage /></RequireAuth>} />
+              {/* Youth API pages */}
+              <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
+              <Route path="youth/coding-tracks" element={<YouthCodingTracksPage />} />
+              <Route path="youth/teen-mentors" element={<YouthTeenMentorsPage />} />
+              <Route path="youth/makerspace" element={<YouthMakerspacePage />} />
+              <Route path="youth/archives" element={<YouthCommunityArchivesPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

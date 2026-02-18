@@ -18,11 +18,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 from app.core.database import async_session_maker
 from app.models.legal_compliance import (
-    LegalDocument, DocumentVersion, ComplianceRequirement,
+    LegalDocument, DocumentVersion, LegalComplianceRequirement,
     ComplianceDocumentLink, ComplianceChecklistItem, DocumentReviewCycle,
     DocumentReview, ComplianceAlert, RegulatoryChange,
     PolicyEnforcementTracking, ComplianceDashboardMetric,
@@ -366,7 +366,7 @@ async def seed_compliance_requirements(db: AsyncSession, owner: User, documents:
 
     requirements = []
     for i, req_data in enumerate(requirements_data):
-        req = ComplianceRequirement(
+        req = LegalComplianceRequirement(
             requirement_code=f"REQ-{req_data['requirement_type'].value.upper()[:3]}-{i+1:05d}",
             title=req_data["title"],
             requirement_type=req_data["requirement_type"],
@@ -672,7 +672,7 @@ async def verify_seed_data(db: AsyncSession):
     print(f"Document Versions: {version_count}")
 
     # Count requirements
-    result = await db.execute(select(func.count(ComplianceRequirement.id)))
+    result = await db.execute(select(func.count(LegalComplianceRequirement.id)))
     req_count = result.scalar()
     print(f"Compliance Requirements: {req_count}")
 

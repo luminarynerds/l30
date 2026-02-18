@@ -10,10 +10,16 @@ from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
-from ....models.board import BoardDocument, BoardMeeting, DocumentStatus
+from ....models.board import BoardDocument, BoardMeeting, DocumentStatus, DocumentVersion
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
-from ....schemas.board import BoardDocumentCreate, BoardDocumentResponse, BoardDocumentUpdate
+from ....schemas.board import (
+    BoardDocumentCreate,
+    BoardDocumentResponse,
+    BoardDocumentUpdate,
+    DocumentVersionCreate,
+    DocumentVersionResponse,
+)
 from ..auth import get_current_user
 
 router = APIRouter(prefix="/board/documents", tags=["board-documents"])
@@ -21,7 +27,7 @@ router = APIRouter(prefix="/board/documents", tags=["board-documents"])
 
 def _check_director_or_staff(current_user: User):
     """Helper to verify DIRECTOR or STAFF/ADMIN access."""
-    valid_roles = [UserRole.DIRECTOR, "DIRECTOR", "STAFF", "ADMIN", "SUPER_ADMIN"]
+    valid_roles = [UserRole.DIRECTOR, UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
     if current_user.role not in valid_roles:
         raise HTTPException(status_code=403, detail="Director or staff access required")
 
@@ -264,7 +270,7 @@ async def delete_document(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a board document (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
@@ -272,3 +278,79 @@ async def delete_document(
     await db.delete(db_doc)
     await db.commit()
     return {"message": "Document deleted"}
+
+
+# ============ Document Version Endpoints ============
+
+
+@router.get("/{document_id}/versions", response_model=List[DocumentVersionResponse])
+async def list_document_versions(
+    document_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List all versions for a document."""
+    await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    query = (
+        select(DocumentVersion)
+        .where(DocumentVersion.document_id == document_id)
+        .order_by(DocumentVersion.version_number.asc())
+    )
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+@router.post(
+    "/{document_id}/versions",
+    response_model=DocumentVersionResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_document_version(
+    document_id: int,
+    version_data: DocumentVersionCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new version for a document (staff/admin)."""
+    _check_director_or_staff(current_user)
+
+    await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    # Determine the next version number
+    count_query = select(DocumentVersion).where(DocumentVersion.document_id == document_id)
+    result = await db.execute(count_query)
+    existing = result.scalars().all()
+    next_version = len(existing) + 1
+
+    db_version = DocumentVersion(
+        document_id=document_id,
+        version_number=next_version,
+        created_by_id=current_user.id,
+        **version_data.model_dump(),
+    )
+    db.add(db_version)
+    await db.commit()
+    await db.refresh(db_version)
+    return db_version
+
+
+@router.get("/{document_id}/versions/{version_number}", response_model=DocumentVersionResponse)
+async def get_document_version(
+    document_id: int,
+    version_number: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a specific version of a document by version number."""
+    await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    query = select(DocumentVersion).where(
+        and_(
+            DocumentVersion.document_id == document_id,
+            DocumentVersion.version_number == version_number,
+        )
+    )
+    result = await db.execute(query)
+    version = result.scalar_one_or_none()
+    if not version:
+        raise HTTPException(status_code=404, detail="Version not found")
+    return version

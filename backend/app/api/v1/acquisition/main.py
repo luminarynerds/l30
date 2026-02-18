@@ -140,15 +140,12 @@ async def update_fund(
 
     fund = await get_or_404(db, Fund, fund_id, "Fund not found")
 
-    # Prevent modifications to closed funds (except reopening by explicitly setting status)
+    # Prevent all modifications to closed funds - closed funds are final
     if fund.status == FundStatus.CLOSED:
-        update_data = fund_in.model_dump(exclude_unset=True)
-        # Only allow changing status (to reopen) on a closed fund
-        if "status" not in update_data or len(update_data) > 1:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot modify a closed fund. Only the status can be changed to reopen it."
-            )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot modify a closed fund. Closed funds are final and cannot be reopened."
+        )
 
     for field, value in fund_in.model_dump(exclude_unset=True).items():
         setattr(fund, field, value)
@@ -187,7 +184,8 @@ async def rollover_funds(
             Fund.fiscal_year == request.target_fiscal_year
         )
     )
-    if existing_target.scalar() or 0 > 0:
+    existing_count = existing_target.scalar() or 0
+    if existing_count > 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Funds already exist for fiscal year {request.target_fiscal_year}. "
@@ -223,15 +221,15 @@ async def rollover_funds(
         created_funds = []
         for source in source_funds:
             # Calculate new allocation
-            new_allocation = source.allocated_amount
             if request.carry_forward_unspent:
                 # Use true unspent (allocated - spent), not available_amount
-                # available_amount = allocated - encumbered - spent
+                # available_amount = allocated - encumbered - spent (loses encumbered)
                 # true unspent = allocated - spent (encumbered should be 0 if all POs processed)
                 true_unspent = source.allocated_amount - (source.spent_amount or Decimal("0.00"))
-                # Only carry forward positive unspent amounts
-                if true_unspent > 0:
-                    new_allocation = new_allocation + true_unspent
+                # Only carry forward positive unspent amounts; cap at 0 for overspent funds
+                new_allocation = max(Decimal("0.00"), true_unspent)
+            else:
+                new_allocation = source.allocated_amount
 
             # Create new fund with clean code (remove any existing -FY suffix)
             base_code = source.code.split("-FY")[0] if "-FY" in source.code else source.code
