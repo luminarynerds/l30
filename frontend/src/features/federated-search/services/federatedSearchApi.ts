@@ -81,7 +81,7 @@ export async function executeFederatedSearch(
     }
 
     const response = await Promise.race([
-      fetchApi<FederatedSearchResponse>(`${API_BASE_PATH}/search?${params}`, ...(token ? { token } : {})),
+      fetchApi<FederatedSearchResponse>(`${API_BASE_PATH}/search?${params}`, token ? { token } : {}),
       new Promise<never>((_, reject) =>
         setTimeout(
           () => reject(createFederatedSearchError('timeout', 'Search request timed out')),
@@ -124,7 +124,7 @@ export async function executeFederatedSearch(
  */
 export async function getAvailableSources(token?: string): Promise<SearchSourceConfig[]> {
   try {
-    return await fetchApi<SearchSourceConfig[]>(`${API_BASE_PATH}/sources`, ...(token ? { token } : {}))
+    return await fetchApi<SearchSourceConfig[]>(`${API_BASE_PATH}/sources`, token ? { token } : {})
   } catch (error: unknown) {
     if (isApiError(error) && error.status === 404) {
       return getDefaultSources()
@@ -145,7 +145,7 @@ export async function getAvailableSources(token?: string): Promise<SearchSourceC
  */
 export async function getSourceConfig(source: SearchSource, token?: string): Promise<SearchSourceConfig> {
   try {
-    return await fetchApi<SearchSourceConfig>(`${API_BASE_PATH}/sources/${source}`, ...(token ? { token } : {}))
+    return await fetchApi<SearchSourceConfig>(`${API_BASE_PATH}/sources/${source}`, token ? { token } : {})
   } catch (error: unknown) {
     throw createFederatedSearchError('network', `Failed to fetch configuration for source: ${source}`)
   }
@@ -168,7 +168,7 @@ export async function testSourceHealth(
 ): Promise<{ source: SearchSource; status: 'healthy' | 'degraded' | 'unhealthy'; responseTimeMs: number }> {
   try {
     const start = performance.now()
-    await fetchApi(`${API_BASE_PATH}/sources/${source}/health`, ...(token ? { token } : {}))
+    await fetchApi(`${API_BASE_PATH}/sources/${source}/health`, token ? { token } : {})
     const responseTimeMs = Math.round(performance.now() - start)
 
     return { source, status: 'healthy', responseTimeMs }
@@ -190,7 +190,7 @@ export async function testSourceHealth(
 export async function getPopularSearches(limit = 10, token?: string): Promise<string[]> {
   try {
     const result = await fetchApi<{ searches: string[] }>(
-      `${API_BASE_PATH}/popular?limit=${limit}`, ...(token ? { token } : {}))
+      `${API_BASE_PATH}/popular?limit=${limit}`, token ? { token } : {})
     return result.searches
   } catch (error: unknown) {
     return []
@@ -221,7 +221,7 @@ export async function getSearchSuggestions(
     }
 
     const result = await fetchApi<{ suggestions: string[] }>(
-      `${API_BASE_PATH}/suggestions?${params}`, ...(token ? { token } : {}))
+      `${API_BASE_PATH}/suggestions?${params}`, token ? { token } : {})
     return result.suggestions
   } catch (error: unknown) {
     return []
@@ -253,7 +253,7 @@ export async function getSearchFilters(
     }
 
     return await fetchApi(
-      `${API_BASE_PATH}/filters?${params}`, ...(token ? { token } : {}))
+      `${API_BASE_PATH}/filters?${params}`, token ? { token } : {})
   } catch (error: unknown) {
     return {
       years: { min: 1900, max: new Date().getFullYear() },
