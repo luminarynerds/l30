@@ -876,8 +876,7 @@ async def get_dashboard_config(
     current_user: User = Depends(get_current_user),
 ):
     """Get /dashboard/config information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 
 
 
@@ -887,6 +886,5 @@ async def get_initialize_defaults(
     current_user: User = Depends(get_current_user),
 ):
     """Get /initialize-defaults information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 
