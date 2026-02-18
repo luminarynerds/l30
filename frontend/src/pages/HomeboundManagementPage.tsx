@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
   listApplications,
@@ -14,6 +14,9 @@ import {
   createDelivery,
   createRoute,
   updateDeliveryStatus,
+  updateEnrollment,
+  updateReadingPreferences,
+  getReadingPreferences,
   HomeboundApplication,
   HomeboundEnrollment,
   DeliveryVolunteer,
@@ -22,6 +25,7 @@ import {
   HomeboundReportSummary,
   HomeboundApplicationStatus,
   DeliveryStatus,
+  ReadingPreferenceProfile,
 } from '../api/homeboundApi';
 import {
   Home,
@@ -45,10 +49,12 @@ import {
   Phone,
   UserCheck,
   Heart,
+  BookOpen,
+  ExternalLink,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'deliveries' | 'routes' | 'reports';
+type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'deliveries' | 'routes' | 'preferences' | 'reports';
 
 export default function HomeboundManagementPage() {
   const { user } = useAuth();
@@ -78,6 +84,14 @@ export default function HomeboundManagementPage() {
 
   // Search
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Patron preferences
+  const [selectedEnrollmentForPrefs, setSelectedEnrollmentForPrefs] = useState<HomeboundEnrollment | null>(null);
+  const [readingPrefs, setReadingPrefs] = useState<ReadingPreferenceProfile | null>(null);
+  const [prefsLoading, setPrefsLoading] = useState(false);
+  const [editingContactInfo, setEditingContactInfo] = useState(false);
+  const [editPhone, setEditPhone] = useState('');
+  const [editInstructions, setEditInstructions] = useState('');
 
   // Modals
   const [showReviewModal, setShowReviewModal] = useState(false);
@@ -216,6 +230,37 @@ export default function HomeboundManagementPage() {
     }
   };
 
+  const handleLoadPreferences = async (enrollment: HomeboundEnrollment) => {
+    setSelectedEnrollmentForPrefs(enrollment);
+    setEditPhone(enrollment.contact_phone || '');
+    setEditInstructions(enrollment.delivery_instructions || '');
+    setPrefsLoading(true);
+    try {
+      const prefs = await getReadingPreferences(enrollment.id);
+      setReadingPrefs(prefs);
+    } catch {
+      setReadingPrefs(null);
+    } finally {
+      setPrefsLoading(false);
+    }
+  };
+
+  const handleSaveContactInfo = async () => {
+    if (!selectedEnrollmentForPrefs) return;
+    try {
+      await updateEnrollment(selectedEnrollmentForPrefs.id, {
+        contact_phone: editPhone,
+        delivery_instructions: editInstructions,
+      });
+      toast.success('Contact info updated');
+      setEditingContactInfo(false);
+      loadData();
+    } catch (error: unknown) {
+      console.error('Failed to update contact info:', error);
+      toast.error('Failed to update contact info');
+    }
+  };
+
   const handleUpdateDeliveryStatus = async (delivery: Delivery, status: DeliveryStatus) => {
     try {
       await updateDeliveryStatus(delivery.id, { status });
@@ -258,6 +303,7 @@ export default function HomeboundManagementPage() {
     { id: 'volunteers' as Tab, label: 'Volunteers', icon: Heart },
     { id: 'deliveries' as Tab, label: 'Deliveries', icon: Truck },
     { id: 'routes' as Tab, label: 'Routes', icon: MapPin },
+    { id: 'preferences' as Tab, label: 'Patron Prefs', icon: BookOpen },
     { id: 'reports' as Tab, label: 'Reports', icon: BarChart3 },
   ];
 
