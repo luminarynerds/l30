@@ -1457,8 +1457,7 @@ async def get_contributors(
     current_user: User = Depends(get_current_user),
 ):
     """Get /contributors information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 
 
 
@@ -1468,8 +1467,7 @@ async def get_convert_marc_to_bibframe(
     current_user: User = Depends(get_current_user),
 ):
     """Get /convert/marc-to-bibframe information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 
 
 
@@ -1479,8 +1477,7 @@ async def get_export_rdf(
     current_user: User = Depends(get_current_user),
 ):
     """Get /export/rdf information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 
 
 
@@ -1490,8 +1487,7 @@ async def get_import_loc(
     current_user: User = Depends(get_current_user),
 ):
     """Get /import/loc information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 
 
 
@@ -1501,6 +1497,5 @@ async def get_import_loc_search(
     current_user: User = Depends(get_current_user),
 ):
     """Get /import/loc/search information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=501, detail="Not implemented")
 
