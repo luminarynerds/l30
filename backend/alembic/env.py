@@ -1,8 +1,11 @@
+import logging
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 from alembic import context
 import os
 import sys
+
+logger = logging.getLogger("alembic.env")
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -46,35 +49,35 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 def run_migrations_online() -> None:
-    print("DEBUG: Starting run_migrations_online")
+    logger.debug("Starting run_migrations_online")
     configuration = config.get_section(config.config_ini_section)
     configuration["sqlalchemy.url"] = get_url()
-    print(f"DEBUG: URL configured: {get_url()[:50]}...")
+    logger.debug("URL configured: %s...", get_url()[:50])
 
-    print("DEBUG: Creating engine")
+    logger.debug("Creating engine")
     connectable = engine_from_config(
         configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-    print("DEBUG: Engine created")
+    logger.debug("Engine created")
 
-    print("DEBUG: Connecting")
+    logger.debug("Connecting")
     with connectable.connect() as connection:
-        print("DEBUG: Connected, configuring context")
+        logger.debug("Connected, configuring context")
         context.configure(
             connection=connection,
             target_metadata=target_metadata
         )
-        print("DEBUG: Context configured, beginning transaction")
+        logger.debug("Context configured, beginning transaction")
         with context.begin_transaction():
-            print("DEBUG: Running migrations")
+            logger.debug("Running migrations")
             context.run_migrations()
-            print("DEBUG: Migrations complete")
+            logger.debug("Migrations complete")
 
-    print("DEBUG: Disposing engine")
+    logger.debug("Disposing engine")
     connectable.dispose()
-    print("DEBUG: Done")
+    logger.debug("Done")
 
 if context.is_offline_mode():
     run_migrations_offline()
