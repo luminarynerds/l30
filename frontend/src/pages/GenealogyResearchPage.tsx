@@ -3,19 +3,22 @@ import {
   GitBranch, FileText, Clock, Users, Search, Plus, ChevronRight,
   Lightbulb, Link2, Dna, FolderOpen, Settings, Eye, Edit3,
   Trash2, Check, X, AlertTriangle, Star, MessageSquare, Loader,
-  Globe, BookOpen, ArrowRight, UserPlus, Shield
+  Globe, BookOpen, ArrowRight, UserPlus, Shield, Filter, RefreshCw,
+  Pin, CheckCircle, Circle
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   researchProjectsApi,
   collaboratorsApi,
+  genealogySearchApi,
   type ResearchProject,
   type ProjectDashboard,
   type ProjectCollaborator,
+  type SearchResult,
 } from '@/api/genealogy-research-api'
 
-type TabId = 'dashboard' | 'tree' | 'documents' | 'timeline' | 'notes' | 'record-links' | 'dna' | 'guidance' | 'settings'
+type TabId = 'dashboard' | 'tree' | 'documents' | 'timeline' | 'notes' | 'record-links' | 'dna' | 'guidance' | 'search' | 'settings'
 
 export default function GenealogyResearchPage() {
   const { user } = useAuth()
@@ -62,6 +65,7 @@ export default function GenealogyResearchPage() {
     { id: 'record-links', label: 'Record Links', icon: <Link2 className="w-4 h-4" /> },
     { id: 'dna', label: 'DNA', icon: <Dna className="w-4 h-4" /> },
     { id: 'guidance', label: 'Guidance', icon: <Lightbulb className="w-4 h-4" /> },
+    { id: 'search', label: 'Search', icon: <Search className="w-4 h-4" /> },
     { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4" /> },
   ]
 
@@ -206,6 +210,7 @@ export default function GenealogyResearchPage() {
       {activeTab === 'record-links' && <RecordLinksTab projectId={selectedProject.id} />}
       {activeTab === 'dna' && <DNATab projectId={selectedProject.id} />}
       {activeTab === 'guidance' && <GuidanceTab projectId={selectedProject.id} />}
+      {activeTab === 'search' && <ProjectSearchTab projectId={selectedProject.id} />}
       {activeTab === 'settings' && <ProjectSettingsTab project={selectedProject} onUpdate={p => setSelectedProject(p)} />}
     </div>
   )
@@ -853,27 +858,55 @@ function TimelineTab({ projectId }: { projectId: number }) {
 }
 
 // ============================================================================
-// Research Notes Tab
+// Research Notes Tab (enhanced with creation, resolution, search)
 // ============================================================================
 
 function ResearchNotesTab({ projectId }: { projectId: number }) {
   const [notes, setNotes] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [showAddNote, setShowAddNote] = useState(false)
+  const [typeFilter, setTypeFilter] = useState('')
+  const [unresolvedOnly, setUnresolvedOnly] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     loadNotes()
-  }, [projectId])
+  }, [projectId, typeFilter, unresolvedOnly])
 
   async function loadNotes() {
     try {
       setLoading(true)
       const { researchNotesApi } = await import('@/api/genealogy-research-api')
-      const data = await researchNotesApi.list(projectId)
+      const data = await researchNotesApi.list(projectId, {
+        ...(typeFilter ? { note_type: typeFilter } : {}),
+        ...(unresolvedOnly ? { unresolved_only: true } : {}),
+      })
       setNotes(data)
     } catch {
       toast.error('Failed to load notes')
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleToggleResolved(note: any) {
+    try {
+      const { researchNotesApi } = await import('@/api/genealogy-research-api')
+      await researchNotesApi.update(projectId, note.id, { is_resolved: !note.is_resolved })
+      toast.success(note.is_resolved ? 'Marked as unresolved' : 'Marked as resolved')
+      loadNotes()
+    } catch {
+      toast.error('Failed to update note')
+    }
+  }
+
+  async function handleTogglePinned(note: any) {
+    try {
+      const { researchNotesApi } = await import('@/api/genealogy-research-api')
+      await researchNotesApi.update(projectId, note.id, { is_pinned: !note.is_pinned })
+      loadNotes()
+    } catch {
+      toast.error('Failed to update note')
     }
   }
 
@@ -886,6 +919,24 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
     todo: <Check className="w-4 h-4 text-earth-500" />,
   }
 
+  const noteTypeColors: Record<string, string> = {
+    observation: 'border-l-blue-400',
+    hypothesis: 'border-l-amber-400',
+    brick_wall: 'border-l-red-500',
+    breakthrough: 'border-l-green-500',
+    question: 'border-l-purple-400',
+    todo: 'border-l-earth-400',
+  }
+
+  const filteredNotes = searchQuery
+    ? notes.filter(n =>
+        n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        n.content.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : notes
+
+  const unresolvedCount = notes.filter(n => !n.is_resolved).length
+
   if (loading) {
     return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
   }
@@ -893,38 +944,219 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Research Notes</h2>
+        <div>
+          <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Research Notes</h2>
+          {unresolvedCount > 0 && (
+            <p className="text-sm text-amber-600 dark:text-amber-400 mt-0.5">
+              {unresolvedCount} unresolved note{unresolvedCount !== 1 ? 's' : ''}
+            </p>
+          )}
+        </div>
+        <button
+          onClick={() => setShowAddNote(true)}
+          className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm"
+        >
+          <Plus className="w-4 h-4" />
+          Add Note
+        </button>
       </div>
-      {notes.length === 0 ? (
+
+      {/* Filters */}
+      <div className="flex gap-3 flex-wrap">
+        <div className="relative flex-1 min-w-[180px]">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Filter notes..."
+            className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white"
+          />
+        </div>
+        <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}
+          className="px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white">
+          <option value="">All Types</option>
+          {['observation', 'hypothesis', 'brick_wall', 'breakthrough', 'question', 'todo'].map(t => (
+            <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>
+          ))}
+        </select>
+        <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300 cursor-pointer">
+          <input type="checkbox" checked={unresolvedOnly} onChange={e => setUnresolvedOnly(e.target.checked)} className="rounded accent-amber-500" />
+          Unresolved only
+        </label>
+      </div>
+
+      {filteredNotes.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <MessageSquare className="w-12 h-12 mx-auto text-earth-400 mb-3" />
-          <p className="text-earth-500">No research notes yet. Document your findings, hypotheses, and brick walls.</p>
+          <p className="text-earth-500 mb-4">
+            {notes.length === 0
+              ? 'No research notes yet. Document your findings, hypotheses, and brick walls.'
+              : 'No notes match your current filters.'}
+          </p>
+          {notes.length === 0 && (
+            <button onClick={() => setShowAddNote(true)} className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
+              Add First Note
+            </button>
+          )}
         </div>
       ) : (
         <div className="space-y-3">
-          {notes.map((note: any) => (
-            <div key={note.id} className={`bg-white dark:bg-earth-800 rounded-lg border p-4 ${
-              note.is_pinned ? 'border-amber-300 dark:border-amber-700' : 'border-earth-200 dark:border-earth-700'
-            }`}>
+          {filteredNotes.map((note: any) => (
+            <div key={note.id} className={`bg-white dark:bg-earth-800 rounded-lg border-l-4 border border-earth-200 dark:border-earth-700 p-4 ${
+              note.is_pinned ? 'border-l-amber-400 !border-amber-200 dark:!border-amber-800' : (noteTypeColors[note.note_type] || 'border-l-earth-400')
+            } ${note.is_resolved ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3">
-                {noteTypeIcons[note.note_type] || <MessageSquare className="w-4 h-4 text-earth-400" />}
+                <div className="flex-shrink-0 mt-0.5">
+                  {noteTypeIcons[note.note_type] || <MessageSquare className="w-4 h-4 text-earth-400" />}
+                </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h4 className="font-medium text-sm text-earth-900 dark:text-white">{note.title}</h4>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h4 className={`font-medium text-sm ${note.is_resolved ? 'line-through text-earth-500' : 'text-earth-900 dark:text-white'}`}>
+                      {note.title}
+                    </h4>
                     {note.is_pinned && <Star className="w-3 h-3 text-amber-500" />}
-                    {note.is_resolved && <Check className="w-3 h-3 text-green-500" />}
+                    {note.is_resolved && <span className="text-[10px] px-1.5 py-0.5 bg-green-100 text-green-700 rounded-full">Resolved</span>}
+                    {note.priority > 0 && (
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                        note.priority >= 2 ? 'bg-red-100 text-red-700' :
+                        note.priority >= 1 ? 'bg-amber-100 text-amber-700' : 'bg-earth-100 text-earth-600'
+                      }`}>
+                        {['Low', 'Medium', 'High'][note.priority]} priority
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 line-clamp-2">{note.content}</p>
                   <div className="flex items-center gap-3 mt-2 text-[10px] text-earth-400">
-                    <span>{note.note_type.replace(/_/g, ' ')}</span>
+                    <span className="capitalize">{note.note_type.replace(/_/g, ' ')}</span>
                     <span>{new Date(note.created_at).toLocaleDateString()}</span>
                   </div>
+                </div>
+                <div className="flex gap-1 flex-shrink-0">
+                  <button
+                    onClick={() => handleToggleResolved(note)}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-green-500' : 'text-earth-400'}`}
+                    title={note.is_resolved ? 'Mark unresolved' : 'Mark resolved'}
+                  >
+                    {note.is_resolved ? <CheckCircle className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
+                  </button>
+                  <button
+                    onClick={() => handleTogglePinned(note)}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-amber-500' : 'text-earth-400'}`}
+                    title={note.is_pinned ? 'Unpin' : 'Pin note'}
+                  >
+                    <Star className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </div>
           ))}
         </div>
       )}
+
+      {showAddNote && (
+        <AddNoteModal
+          projectId={projectId}
+          onClose={() => setShowAddNote(false)}
+          onCreated={() => { setShowAddNote(false); loadNotes() }}
+        />
+      )}
+    </div>
+  )
+}
+
+function AddNoteModal({ projectId, onClose, onCreated }: {
+  projectId: number
+  onClose: () => void
+  onCreated: () => void
+}) {
+  const [formData, setFormData] = useState({
+    title: '',
+    content: '',
+    note_type: 'observation',
+    priority: 1,
+    is_pinned: false,
+    sources: '',
+  })
+  const [saving, setSaving] = useState(false)
+
+  async function handleSubmit() {
+    if (!formData.title.trim() || !formData.content.trim()) return
+    try {
+      setSaving(true)
+      const { researchNotesApi } = await import('@/api/genealogy-research-api')
+      await researchNotesApi.create(projectId, {
+        ...formData,
+        project_id: projectId,
+        is_resolved: false,
+      } as any)
+      toast.success('Research note created')
+      onCreated()
+    } catch {
+      toast.error('Failed to create note')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">New Research Note</h2>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Title *</label>
+            <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
+              placeholder="Brief title for this note"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Note Type</label>
+            <select value={formData.note_type} onChange={e => setFormData(p => ({ ...p, note_type: e.target.value }))}
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              {[
+                { value: 'observation', label: 'Observation – What you found' },
+                { value: 'hypothesis', label: 'Hypothesis – Theory to test' },
+                { value: 'brick_wall', label: 'Brick Wall – Research obstacle' },
+                { value: 'breakthrough', label: 'Breakthrough – Key discovery' },
+                { value: 'question', label: 'Question – Open question' },
+                { value: 'todo', label: 'To-Do – Action item' },
+              ].map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Content *</label>
+            <textarea value={formData.content} onChange={e => setFormData(p => ({ ...p, content: e.target.value }))}
+              rows={5} placeholder="Detailed note content, observations, or action items..."
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">
+              Priority: {['Low', 'Medium', 'High'][formData.priority]}
+            </label>
+            <input type="range" min={0} max={2} value={formData.priority}
+              onChange={e => setFormData(p => ({ ...p, priority: Number(e.target.value) }))}
+              className="w-full accent-amber-500" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Sources</label>
+            <input type="text" value={formData.sources} onChange={e => setFormData(p => ({ ...p, sources: e.target.value }))}
+              placeholder="Document IDs, URLs, or citations that support this note"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+          </div>
+          <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300 cursor-pointer">
+            <input type="checkbox" checked={formData.is_pinned} onChange={e => setFormData(p => ({ ...p, is_pinned: e.target.checked }))} className="rounded accent-amber-500" />
+            Pin this note to the top
+          </label>
+        </div>
+        <div className="flex justify-end gap-3 mt-6">
+          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-400 hover:text-earth-800">Cancel</button>
+          <button onClick={handleSubmit} disabled={!formData.title.trim() || !formData.content.trim() || saving}
+            className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
+            {saving ? 'Saving...' : 'Save Note'}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -1268,6 +1500,146 @@ function GuidanceTab({ projectId }: { projectId: number }) {
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+// ============================================================================
+// Search Tab (full-text search across project entities)
+// ============================================================================
+
+function ProjectSearchTab({ projectId }: { projectId: number }) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<SearchResult[]>([])
+  const [loading, setLoading] = useState(false)
+  const [searched, setSearched] = useState(false)
+  const [searchPersons, setSearchPersons] = useState(true)
+  const [searchDocuments, setSearchDocuments] = useState(true)
+  const [searchNotes, setSearchNotes] = useState(true)
+
+  async function handleSearch() {
+    if (!query.trim()) return
+    try {
+      setLoading(true)
+      setSearched(true)
+      const response = await genealogySearchApi.search(projectId, query, {
+        search_persons: searchPersons,
+        search_documents: searchDocuments,
+        search_notes: searchNotes,
+      }) as { query: string; total_results: number; results: SearchResult[] }
+      setResults(response.results || [])
+    } catch {
+      toast.error('Search failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const typeColors: Record<string, string> = {
+    person: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    document: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+    note: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+  }
+  const typeIcons: Record<string, React.ReactNode> = {
+    person: <Users className="w-4 h-4 text-blue-500" />,
+    document: <FileText className="w-4 h-4 text-amber-500" />,
+    note: <MessageSquare className="w-4 h-4 text-purple-500" />,
+  }
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-lg font-semibold text-earth-900 dark:text-white mb-1">Full-Text Search</h2>
+        <p className="text-sm text-earth-500">
+          Search across all persons, documents (including OCR text), and research notes in this project.
+        </p>
+      </div>
+
+      {/* Search Input */}
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+        <div className="flex gap-3 mb-4">
+          <div className="flex-1 relative">
+            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-earth-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleSearch()}
+              placeholder="Search names, dates, places, document text, notes..."
+              className="w-full pl-10 pr-4 py-2.5 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+            />
+          </div>
+          <button
+            onClick={handleSearch}
+            disabled={!query.trim() || loading}
+            className="px-5 py-2.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium flex items-center gap-2"
+          >
+            {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            Search
+          </button>
+        </div>
+
+        {/* Search Scope */}
+        <div className="flex gap-4 text-sm">
+          <label className="flex items-center gap-2 text-earth-700 dark:text-earth-300 cursor-pointer">
+            <input type="checkbox" checked={searchPersons} onChange={e => setSearchPersons(e.target.checked)} className="rounded accent-amber-500" />
+            Persons
+          </label>
+          <label className="flex items-center gap-2 text-earth-700 dark:text-earth-300 cursor-pointer">
+            <input type="checkbox" checked={searchDocuments} onChange={e => setSearchDocuments(e.target.checked)} className="rounded accent-amber-500" />
+            Documents
+          </label>
+          <label className="flex items-center gap-2 text-earth-700 dark:text-earth-300 cursor-pointer">
+            <input type="checkbox" checked={searchNotes} onChange={e => setSearchNotes(e.target.checked)} className="rounded accent-amber-500" />
+            Notes
+          </label>
+        </div>
+      </div>
+
+      {/* Results */}
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader className="w-6 h-6 animate-spin text-amber-500" />
+        </div>
+      ) : searched && results.length === 0 ? (
+        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+          <Search className="w-12 h-12 mx-auto text-earth-300 mb-3" />
+          <p className="text-earth-500">No results found for "{query}"</p>
+          <p className="text-earth-400 text-sm mt-1">Try different search terms or expand the search scope.</p>
+        </div>
+      ) : results.length > 0 ? (
+        <div className="space-y-3">
+          <p className="text-sm text-earth-500">{results.length} result{results.length !== 1 ? 's' : ''} for "{query}"</p>
+          {results.map((result, i) => (
+            <div key={`${result.result_type}-${result.id}-${i}`}
+              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 mt-0.5">
+                  {typeIcons[result.result_type] || <FileText className="w-4 h-4 text-earth-400" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h4 className="font-medium text-sm text-earth-900 dark:text-white">{result.title}</h4>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${typeColors[result.result_type] || 'bg-earth-100 text-earth-600'}`}>
+                      {result.result_type}
+                    </span>
+                    {result.relevance_score > 0 && (
+                      <span className="text-[10px] text-earth-400">
+                        {Math.round(result.relevance_score * 100)}% relevance
+                      </span>
+                    )}
+                  </div>
+                  {result.snippet && (
+                    <p className="text-xs text-earth-600 dark:text-earth-400 leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: result.snippet.replace(/\*\*(.*?)\*\*/g, '<mark class="bg-amber-200 dark:bg-amber-900/50 px-0.5 rounded">$1</mark>') }}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

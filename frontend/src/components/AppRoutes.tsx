@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useTranslation } from '../i18n/I18nContext'
 import ErrorBoundary from './ErrorBoundary'
@@ -14,6 +14,7 @@ import HomePage from '../pages/HomePage'
 
 // Lazy-loaded page components for code splitting
 const CatalogPage = lazy(() => import('../pages/CatalogPage'))
+const BibframeCatalogPage = lazy(() => import('../pages/BibframeCatalogPage'))
 const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
 const SemanticSearchPage = lazy(() => import('../pages/SemanticSearchPage'))
 const EventsPage = lazy(() => import('../pages/EventsPage'))
@@ -27,6 +28,9 @@ const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
 const AccountPage = lazy(() => import('../pages/AccountPage'))
 const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'))
 const LegalResourcesPage = lazy(() => import('../pages/LegalResourcesPage'))
+const AdminLegalPage = lazy(() => import('../pages/AdminLegalPage'))
+const LegalDocumentWizardPage = lazy(() => import('../pages/LegalDocumentWizardPage'))
+const LegalCalculatorsPage = lazy(() => import('../pages/LegalCalculatorsPage'))
 const CommunityResourcesPage = lazy(() => import('../pages/CommunityResourcesPage'))
 const AboutUsPage = lazy(() => import('../pages/AboutUsPage'))
 const AccessibilityPage = lazy(() => import('../pages/AccessibilityPage'))
@@ -62,6 +66,7 @@ const StreamlinedCheckoutPage = lazy(() => import('../pages/StreamlinedCheckoutP
 const StaffHoldShelfPage = lazy(() => import('../pages/StaffHoldShelfPage'))
 const StaffCatalogingPage = lazy(() => import('../pages/StaffCatalogingPage'))
 const StaffMangaCatalogingPage = lazy(() => import('../pages/StaffMangaCatalogingPage'))
+const StaffComicCatalogingPage = lazy(() => import('../pages/StaffComicCatalogingPage'))
 const StaffAcquisitionPage = lazy(() => import('../pages/StaffAcquisitionPage'))
 const StaffInventoryPage = lazy(() => import('../pages/StaffInventoryPage'))
 const CirculationReportsPage = lazy(() => import('../pages/CirculationReportsPage'))
@@ -187,10 +192,17 @@ const PublicReadingListsPage = lazy(() => import('../pages/PublicReadingListsPag
 const DatabasesPage = lazy(() => import('../pages/DatabasesPage'))
 const AdminDatabasesPage = lazy(() => import('../pages/AdminDatabasesPage'))
 // Genealogy pages
+const GenealogyPage = lazy(() => import('../pages/GenealogyPage'))
 const GenealogyTrainingPage = lazy(() => import('../pages/GenealogyTrainingPage'))
+const GenealogyInquiryPage = lazy(() => import('../pages/GenealogyInquiryPage'))
 const AskGenealogyPage = lazy(() => import('../pages/AskGenealogyPage'))
 const CommunityArchivesPage = lazy(() => import('../pages/CommunityArchivesPage'))
 const ArchiveSubmissionFormPage = lazy(() => import('../pages/ArchiveSubmissionFormPage'))
+// Genealogy Research Platform pages (DNA, family tree, documents)
+const GenealogyResearchPage = lazy(() => import('../pages/GenealogyResearchPage'))
+const FamilyTreePage = lazy(() => import('../pages/FamilyTreePage'))
+const GenealogyDocumentsPage = lazy(() => import('../pages/GenealogyDocumentsPage'))
+const GenealogyDNAPage = lazy(() => import('../pages/GenealogyDNAPage'))
 // Self-serve tech support guides
 const SelfServiceTechSupportHub = lazy(() => import('../pages/SelfServiceTechSupportHub'))
 const WirelessPrintingGuide = lazy(() => import('../pages/guides/WirelessPrintingGuide'))
@@ -203,6 +215,9 @@ const ScamRecognitionGuide = lazy(() => import('../pages/guides/ScamRecognitionG
 const CheckPrintJobsGuide = lazy(() => import('../pages/guides/CheckPrintJobsGuide'))
 // Seed Library (Cannabis)
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
+// Cannabis Information Resource (full patron + admin pages)
+const CannabisPage = lazy(() => import('../pages/CannabisPage'))
+const AdminCannabisPage = lazy(() => import('../pages/AdminCannabisPage'))
 // Careers page
 const CareersPage = lazy(() => import('../pages/CareersPage'))
 // System Status page
@@ -232,6 +247,7 @@ const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPag
 const AdminOverDriveSettingsPage = lazy(() => import('../pages/AdminOverDriveSettingsPage'))
 const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
 const AdminRecommendationsPage = lazy(() => import('../pages/AdminRecommendationsPage'))
+const AdminSemanticSearchPage = lazy(() => import('../pages/AdminSemanticSearchPage'))
 const _AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
 const AdminSystemLimitsPage = lazy(() => import('../pages/AdminSystemLimitsPage'))
 // Release Alerts Management
@@ -247,6 +263,9 @@ const ConsortiumManagementPage = lazy(() => import('../pages/ConsortiumManagemen
 const TreasurerDashboardPage = lazy(() => import('../pages/TreasurerDashboardPage'))
 const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDashboardPage'))
 const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
+const HomeboundDeliveryPage = lazy(() => import('../pages/HomeboundDeliveryPage'))
+const HomeboundVolunteersPage = lazy(() => import('../pages/HomeboundVolunteersPage'))
+const HomeboundReportsPage = lazy(() => import('../pages/HomeboundReportsPage'))
 const LostDamagedReportsPage = lazy(() => import('../pages/LostDamagedReportsPage'))
 const MakerspaceReportsPage = lazy(() => import('../pages/MakerspaceReportsPage'))
 const MarketingCampaignsPage = lazy(() => import('../pages/MarketingCampaignsPage'))
@@ -287,6 +306,31 @@ const ReadingAmbassadorPage = lazy(() => import('../pages/ReadingAmbassadorPage'
 const ReadingBundleDistributionPage = lazy(() => import('../pages/ReadingBundleDistributionPage'))
 const FamilyReadingChallengesPage = lazy(() => import('../pages/FamilyReadingChallengesPage'))
 const LibraryVisitSchedulingPage = lazy(() => import('../pages/LibraryVisitSchedulingPage'))
+// Library AI Agents pages
+const LibraryAgentsPage = lazy(() => import('../pages/LibraryAgentsPage'))
+const AdminLibraryAgentsPage = lazy(() => import('../pages/AdminLibraryAgentsPage'))
+
+// ============================================================================
+// Wrapper components for genealogy research sub-pages (extract projectId from URL)
+// ============================================================================
+
+function FamilyTreePageWrapper() {
+  const { projectId } = useParams<{ projectId: string }>()
+  const FamilyTreePage = lazy(() => import('../pages/FamilyTreePage'))
+  return <Suspense fallback={<RouteLoadingFallback />}><FamilyTreePage projectId={Number(projectId)} /></Suspense>
+}
+
+function GenealogyDocumentsPageWrapper() {
+  const { projectId } = useParams<{ projectId: string }>()
+  const GenealogyDocumentsPage = lazy(() => import('../pages/GenealogyDocumentsPage'))
+  return <Suspense fallback={<RouteLoadingFallback />}><GenealogyDocumentsPage projectId={Number(projectId)} /></Suspense>
+}
+
+function GenealogyDNAPageWrapper() {
+  const { projectId } = useParams<{ projectId: string }>()
+  const GenealogyDNAPage = lazy(() => import('../pages/GenealogyDNAPage'))
+  return <Suspense fallback={<RouteLoadingFallback />}><GenealogyDNAPage projectId={Number(projectId)} /></Suspense>
+}
 
 // Skeleton-based loading fallback for code-split routes
 // Uses a stable layout to minimize CLS (Cumulative Layout Shift)
@@ -338,6 +382,7 @@ export default function AppRoutes(): React.ReactElement {
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="catalog" element={<CatalogPage />} />
+              <Route path="catalog/bibframe" element={<BibframeCatalogPage />} />
               <Route path="catalog/search" element={<SemanticSearchPage />} />
               <Route path="catalog/:id" element={<CatalogItemPage />} />
               <Route path="events" element={<EventsPage />} />
@@ -349,12 +394,20 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="digital" element={<DigitalResourcesPage />} />
               <Route path="streaming" element={<StreamingPage />} />
               <Route path="databases" element={<DatabasesPage />} />
+              <Route path="genealogy" element={<GenealogyPage />} />
               <Route path="genealogy/training" element={<GenealogyTrainingPage />} />
+              <Route path="genealogy/inquiry" element={<GenealogyInquiryPage />} />
               <Route path="genealogy/ask-genealogist" element={<AskGenealogyPage />} />
               <Route path="genealogy/archives" element={<CommunityArchivesPage />} />
               <Route path="genealogy/archives/submit" element={<ArchiveSubmissionFormPage />} />
+              {/* Genealogy Research Platform */}
+              <Route path="genealogy/research" element={<RequireAuth><GenealogyResearchPage /></RequireAuth>} />
+              <Route path="genealogy/research/projects/:projectId/tree" element={<RequireAuth><FamilyTreePageWrapper /></RequireAuth>} />
+              <Route path="genealogy/research/projects/:projectId/documents" element={<RequireAuth><GenealogyDocumentsPageWrapper /></RequireAuth>} />
+              <Route path="genealogy/research/projects/:projectId/dna" element={<RequireAuth><GenealogyDNAPageWrapper /></RequireAuth>} />
               <Route path="gutenberg" element={<GutenbergPage />} />
               <Route path="ai" element={<AIToolsPage />} />
+              <Route path="ai/agents" element={<LibraryAgentsPage />} />
               <Route path="accessibility" element={<AccessibilityPage />} />
               <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />
               <Route path="business" element={<BusinessResourcesPage />} />
@@ -410,6 +463,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/holds/shelf" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffHoldShelfPage /></RequireAuth>} />
               <Route path="staff/cataloging" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffCatalogingPage /></RequireAuth>} />
               <Route path="staff/manga-cataloging" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffMangaCatalogingPage /></RequireAuth>} />
+              <Route path="staff/comic-cataloging" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffComicCatalogingPage /></RequireAuth>} />
               <Route path="staff/acquisition" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffAcquisitionPage /></RequireAuth>} />
               <Route path="staff/inventory" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffInventoryPage /></RequireAuth>} />
               <Route path="staff/reports" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><CirculationReportsPage /></RequireAuth>} />
@@ -448,6 +502,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin" element={<RequireAuth requiredRoles={['ADMIN']}><AdminDashboardPage /></RequireAuth>} />
               <Route path="admin/dashboard" element={<RequireAuth requiredRoles={['ADMIN']}><AdminDashboardPage /></RequireAuth>} />
               <Route path="admin/ai" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAISettingsPage /></RequireAuth>} />
+              <Route path="admin/ai/agents" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminLibraryAgentsPage /></RequireAuth>} />
               <Route path="admin/about" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAboutUsPage /></RequireAuth>} />
               <Route path="admin/features" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOrganizationFeaturesPage /></RequireAuth>} />
               <Route path="admin/personalization" element={<RequireAuth requiredRoles={['ADMIN']}><AdminPersonalizationConfigPage /></RequireAuth>} />
@@ -548,16 +603,25 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/selection-list" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><SelectionListPage /></RequireAuth>} />
               <Route path="staff/cohorts" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><TrainingCohortsPage /></RequireAuth>} />
               <Route path="staff/homebound" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundManagementPage /></RequireAuth>} />
+              <Route path="staff/homebound/deliveries" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundDeliveryPage /></RequireAuth>} />
+              <Route path="staff/homebound/volunteers" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundVolunteersPage /></RequireAuth>} />
+              <Route path="staff/homebound/reports" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><HomeboundReportsPage /></RequireAuth>} />
               <Route path="reading-challenge" element={<ReadingGamificationPage />} />
               <Route path="certificates" element={<CertificateVerificationPage />} />
               <Route path="certificates/verify" element={<CertificateVerificationPage />} />
               <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
               {/* Seed Library (Cannabis - 21+ age verified) */}
               <Route path="seed-library" element={<RequireFeature feature="seed_library_enabled"><SeedLibraryPage /></RequireFeature>} />
+              {/* Cannabis Information Resource - strain catalog, education, terpenes, events (21+ age verified inline) */}
+              <Route path="cannabis" element={<CannabisPage />} />
               {/* Banned Books / Intellectual Freedom */}
               <Route path="banned-books" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
               <Route path="intellectual-freedom" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
               <Route path="staff/book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffBookChallengesPage /></RequireAuth></RequireFeature>} />
+              {/* Legal sub-router pages */}
+              <Route path="legal/calculators" element={<LegalCalculatorsPage />} />
+              <Route path="legal/wizard" element={<RequireAuth><LegalDocumentWizardPage /></RequireAuth>} />
+              <Route path="admin/legal" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminLegalPage /></RequireAuth>} />
               {/* Compliance and Legal routes */}
               <Route path="admin/unified-compliance" element={<RequireAuth requiredRoles={['ADMIN']}><UnifiedComplianceAuditPage /></RequireAuth>} />
               <Route path="admin/cipa" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCIPACompliancePage /></RequireAuth>} />
@@ -572,6 +636,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/overdrive/webhooks" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOverDriveWebhooksPage /></RequireAuth>} />
               <Route path="admin/edi" element={<RequireAuth requiredRoles={['ADMIN']}><AdminEDISettingsPage /></RequireAuth>} />
               <Route path="admin/recommendations" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminRecommendationsPage /></RequireAuth>} />
+              <Route path="admin/semantic-search" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminSemanticSearchPage /></RequireAuth>} />
               <Route path="admin/system-limits" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSystemLimitsPage /></RequireAuth>} />
               {/* System Monitoring routes */}
               <Route path="admin/api-status" element={<RequireAuth requiredRoles={['ADMIN']}><AdminAPIStatusPage /></RequireAuth>} />
@@ -579,6 +644,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/cache" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCacheMetricsPage /></RequireAuth>} />
               <Route path="admin/link-health" element={<RequireAuth requiredRoles={['ADMIN']}><AdminLinkHealthPage /></RequireAuth>} />
               <Route path="admin/seed-library" element={<RequireFeature feature="seed_library_enabled"><RequireAuth requiredRoles={['ADMIN']}><AdminSeedLibraryPage /></RequireAuth></RequireFeature>} />
+              {/* Cannabis Information Resource Administration - strain management, moderation, analytics */}
+              <Route path="admin/cannabis" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminCannabisPage /></RequireAuth>} />
               <Route path="admin/consortium" element={<RequireAuth requiredRoles={['ADMIN']}><ConsortiumManagementPage /></RequireAuth>} />
               <Route path="admin/treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
               <Route path="admin/board-treasurer" element={<RequireAuth requiredRoles={['ADMIN']}><BoardTreasurerDashboardPage /></RequireAuth>} />
