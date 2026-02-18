@@ -14,13 +14,14 @@ This script populates:
 import asyncio
 import sys
 from pathlib import Path
-from app.core.datetime_utils import utc_now
 
-# Add parent directory to path for imports
+# Add parent directory to path for imports - must be before app imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from app.core.datetime_utils import utc_now
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.exc import ProgrammingError
 from app.core.database import AsyncSessionLocal
 from app.models.legal import (
     LegalTopic, LegalForm, LegalGuide, LegalServiceProvider,
@@ -992,7 +993,11 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
 
 
 async def seed_clinic_registrations(db: AsyncSession, clinic_ids: list):
-    """Create sample clinic registrations."""
+    """Create sample clinic registrations.
+
+    Gracefully handles the case where the legal_clinic_registrations table
+    does not yet exist (e.g., migration pending from another agent).
+    """
     print("Seeding clinic registrations...")
 
     if not clinic_ids:
@@ -1112,7 +1117,18 @@ async def main():
             await seed_legal_guides(db, topic_map, admin_id)
             await seed_glossary_terms(db, topic_map)
             clinic_ids = await seed_legal_clinics(db, topic_map, admin_id)
-            await seed_clinic_registrations(db, clinic_ids)
+
+            # Clinic registrations may fail if the table doesn't exist yet
+            # (migration may be pending from another agent)
+            try:
+                await seed_clinic_registrations(db, clinic_ids)
+            except ProgrammingError as e:
+                if "does not exist" in str(e):
+                    await db.rollback()
+                    print(f"  SKIPPED clinic registrations: table does not exist yet (migration pending)")
+                    print(f"  Re-run this script after the legal_clinic_registrations migration is applied.")
+                else:
+                    raise
 
             print("\n" + "=" * 60)
             print("Legal resources seeded successfully!")

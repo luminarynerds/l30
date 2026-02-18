@@ -256,15 +256,15 @@ EVENTS = [
 
 ANNOUNCEMENTS = [
     {"title": "New Hours Starting February 1st", "content": "We're expanding! Main branch now open Sundays 12-5pm. Elmdale branch adding Thursday evening hours 6-8pm.",
-     "priority": "URGENT", "is_published": True, "start_date": datetime.now(timezone.utc),
+     "priority": "urgent", "is_published": True, "start_date": datetime.now(timezone.utc),
      "end_date": datetime.now(timezone.utc) + timedelta(days=30)},
 
     {"title": "Seed Library Now Open at Elmdale", "content": "Spring planting season! Borrow seeds, grow plants, save seeds, return. Zone 5b varieties available now.",
-     "priority": "IMPORTANT", "is_published": True, "start_date": datetime.now(timezone.utc),
+     "priority": "important", "is_published": True, "start_date": datetime.now(timezone.utc),
      "end_date": datetime.now(timezone.utc) + timedelta(days=90)},
 
     {"title": "Wi-Fi Upgrade Complete", "content": f"Faster speeds throughout the building! Network name unchanged (LSC-Public), same password (use the password shown on the circulation desk or ask staff).",
-     "priority": "NORMAL", "is_published": True, "start_date": datetime.now(timezone.utc) - timedelta(days=2),
+     "priority": "normal", "is_published": True, "start_date": datetime.now(timezone.utc) - timedelta(days=2),
      "end_date": datetime.now(timezone.utc) + timedelta(days=14)},
 ]
 
@@ -310,8 +310,8 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO catalog_items (title, author, item_type, status, isbn, publisher, publication_year, description, subjects, page_count, dewey_decimal, location, barcode, cataloging_status, share_count) "
-                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b, 'CATALOGED', 0)"
+                    "INSERT INTO catalog_items (title, author, item_type, status, isbn, publisher, publication_year, description, subjects, page_count, dewey_decimal, location, barcode, cataloging_status, share_count, sensitivity_level) "
+                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b, 'CATALOGED', 0, 'public')"
                 ), {
                     "t": item["title"],
                     "a": item.get("author"),
@@ -376,7 +376,7 @@ async def seed_all():
                     "p": ann_data["priority"],
                     "sd": ann_data.get("start_date"),
                     "ed": ann_data.get("end_date"),
-                    "sb": ann_data["priority"] in ["URGENT", "IMPORTANT"]
+                    "sb": ann_data["priority"] in ["urgent", "important"]
                 })
                 added += 1
             await session.commit()

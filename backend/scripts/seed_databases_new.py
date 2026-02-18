@@ -13,6 +13,7 @@ from datetime import date, timedelta
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import AsyncSessionLocal
 from app.models.database_subscription import (
@@ -26,7 +27,16 @@ from app.models.database_subscription import (
 
 
 async def seed_proxy_config(session: AsyncSession):
-    """Create EZproxy configuration."""
+    """Create EZproxy configuration if it doesn't already exist."""
+    # Check if proxy config already exists
+    result = await session.execute(
+        select(ProxyConfiguration).where(ProxyConfiguration.name == "Primary EZproxy").limit(1)
+    )
+    existing = result.scalar_one_or_none()
+    if existing:
+        print("  Proxy configuration already exists, skipping...")
+        return existing.id
+
     proxy_config = ProxyConfiguration(
         name="Primary EZproxy",
         proxy_type=ProxyType.EZPROXY.value,
@@ -43,7 +53,7 @@ async def seed_proxy_config(session: AsyncSession):
 
 
 async def seed_vendors(session: AsyncSession):
-    """Create sample database vendors."""
+    """Create sample database vendors, skipping any that already exist."""
     vendors_data = [
         {
             "name": "Gale/Cengage Learning",
@@ -84,17 +94,29 @@ async def seed_vendors(session: AsyncSession):
     ]
 
     vendors = []
+    created_count = 0
     for vendor_data in vendors_data:
-        vendor = DatabaseVendor(**vendor_data)
-        session.add(vendor)
-        vendors.append(vendor)
+        # Check if vendor already exists by name (unique constraint)
+        result = await session.execute(
+            select(DatabaseVendor).where(DatabaseVendor.name == vendor_data["name"]).limit(1)
+        )
+        existing = result.scalar_one_or_none()
+        if existing:
+            vendors.append(existing)
+            print(f"  Vendor already exists: {vendor_data['name']}")
+        else:
+            vendor = DatabaseVendor(**vendor_data)
+            session.add(vendor)
+            vendors.append(vendor)
+            created_count += 1
 
     await session.flush()
+    print(f"  Created {created_count} new vendors ({len(vendors) - created_count} already existed)")
     return vendors
 
 
 async def seed_databases(session: AsyncSession, proxy_config_id: int, vendors: list):
-    """Create sample database subscriptions."""
+    """Create sample database subscriptions, skipping any that already exist."""
     today = date.today()
     one_year_from_now = today + timedelta(days=365)
 
@@ -246,12 +268,24 @@ async def seed_databases(session: AsyncSession, proxy_config_id: int, vendors: l
     ]
 
     databases = []
+    created_count = 0
     for db_data in databases_data:
-        database = DatabaseSubscription(**db_data)
-        session.add(database)
-        databases.append(database)
+        # Check if database subscription already exists by name
+        result = await session.execute(
+            select(DatabaseSubscription).where(DatabaseSubscription.name == db_data["name"]).limit(1)
+        )
+        existing = result.scalar_one_or_none()
+        if existing:
+            databases.append(existing)
+            print(f"  Database already exists: {db_data['name']}")
+        else:
+            database = DatabaseSubscription(**db_data)
+            session.add(database)
+            databases.append(database)
+            created_count += 1
 
     await session.flush()
+    print(f"  Created {created_count} new databases ({len(databases) - created_count} already existed)")
     return databases
 
 
@@ -266,17 +300,17 @@ async def main():
             # Seed proxy configuration
             print("📡 Setting up proxy configuration...")
             proxy_config_id = await seed_proxy_config(session)
-            print("  ✅ Proxy configuration created\n")
+            print("  ✅ Proxy configuration ready\n")
 
             # Seed vendors
             print("🏢 Seeding database vendors...")
             vendors = await seed_vendors(session)
-            print(f"  ✅ Created {len(vendors)} vendors\n")
+            print(f"  ✅ {len(vendors)} vendors ready\n")
 
             # Seed databases
             print("📚 Seeding databases...")
             databases = await seed_databases(session, proxy_config_id, vendors)
-            print(f"  ✅ Created {len(databases)} databases\n")
+            print(f"  ✅ {len(databases)} databases ready\n")
 
             # Commit
             await session.commit()
@@ -285,8 +319,8 @@ async def main():
             print("✅ Database seeding complete!")
             print("=" * 70)
             print(f"\n📊 Summary:")
-            print(f"   • {len(vendors)} vendors created")
-            print(f"   • {len(databases)} databases created")
+            print(f"   • {len(vendors)} vendors ready")
+            print(f"   • {len(databases)} databases ready")
             print(f"\nAvailable databases:")
             for db in databases:
                 print(f"   • {db.name}")

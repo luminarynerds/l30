@@ -1474,12 +1474,14 @@ async def seed_audit_logs(session, user_id):
         plan_id = plan_row[0] if plan_row else 1
 
         result = await session.execute(
-            text("SELECT id, title FROM strategic_goals WHERE plan_id = :plan_id ORDER BY id")
+            text("SELECT id, title FROM strategic_goals WHERE plan_id = :plan_id ORDER BY id"),
+            {"plan_id": plan_id},
         )
         goals = result.fetchall()
 
         result = await session.execute(
-            text("SELECT id, title FROM strategic_milestones WHERE plan_id = :plan_id ORDER BY id")
+            text("SELECT id, title FROM strategic_milestones WHERE plan_id = :plan_id ORDER BY id"),
+            {"plan_id": plan_id},
         )
         milestones = result.fetchall()
 
