@@ -475,7 +475,7 @@ async def notify_queue_patrons(
 
     try:
         # Send SMS via SMSService
-        await SMSService.queue_sms(
+        sms_queue = await SMSService.queue_sms(
             user_id=patron.id,
             phone_number=patron.phone,
             notification_type=SMSNotificationType.WALK_IN_ALERT,
@@ -486,8 +486,11 @@ async def notify_queue_patrons(
             db=db,
         )
 
+        # Actually deliver the queued SMS immediately
+        await SMSService.send_queued_sms(sms_queue.id, db)
+
         logger.info(
-            "Walk-in SMS notification queued",
+            "Walk-in SMS notification sent",
             extra={
                 "patron_id": patron.id,
                 "room_id": room_id,
