@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import api from "../../api/api";
+import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlayer";
 
 interface BoardMeeting {
   id: number;
@@ -15,6 +16,7 @@ interface BoardMeeting {
   is_virtual: boolean;
   virtual_meeting_url?: string;
   is_cancelled: boolean;
+  recording_url?: string | null;
 }
 
 interface MeetingBrief {
@@ -220,6 +222,11 @@ export default function MeetingDetailPage() {
               </div>
             )}
           </div>
+
+          {/* Meeting Recording Player - only for past meetings with a recording */}
+          {meeting.recording_url && new Date(meeting.scheduled_date) < new Date() && (
+            <MeetingRecordingPlayer recordingUrl={meeting.recording_url} />
+          )}
 
           {/* AI Brief Section - Only for authenticated users */}
           {isAuthenticated && (
