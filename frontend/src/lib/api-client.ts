@@ -100,7 +100,7 @@ async function parseErrorResponse(res: Response): Promise<string | undefined> {
  *
  * @example
  * // GET request
- * const user = await fetchApi<User>('/auth/me', ...(token ? { token } : {}))
+ * const user = await fetchApi<User>('/auth/me', { token })
  *
  * @example
  * // POST request with body
