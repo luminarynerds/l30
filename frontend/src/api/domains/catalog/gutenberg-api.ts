@@ -130,7 +130,7 @@ export async function searchGutenbergBooks(
 
   return fetchApi<GutenbergSearchResponse>(
     `/gutenberg/search?${searchParams.toString()}`,
-    ...(token ? { token } : {})
+    token ? { token } : {}
   )
 }
 
@@ -138,7 +138,7 @@ export async function getGutenbergBook(
   token: string | null,
   bookId: number
 ): Promise<GutenbergBookDetail> {
-  return fetchApi<GutenbergBookDetail>(`/gutenberg/books/${bookId}`, ...(token ? { token } : {}))
+  return fetchApi<GutenbergBookDetail>(`/gutenberg/books/${bookId}`, token ? { token } : {})
 }
 
 export async function getGutenbergBookByGutenbergId(
@@ -147,7 +147,7 @@ export async function getGutenbergBookByGutenbergId(
 ): Promise<GutenbergBookDetail> {
   return fetchApi<GutenbergBookDetail>(
     `/gutenberg/books/gutenberg/${gutenbergId}`,
-    ...(token ? { token } : {})
+    token ? { token } : {}
   )
 }
 
@@ -162,7 +162,7 @@ export async function getPopularBooks(
   const query = searchParams.toString()
   return fetchApi<GutenbergBookSummary[]>(
     `/gutenberg/popular${query ? `?${query}` : ''}`,
-    ...(token ? { token } : {})
+    token ? { token } : {}
   )
 }
 
