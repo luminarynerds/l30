@@ -63,6 +63,7 @@ const StreamlinedCheckoutPage = lazy(() => import('../pages/StreamlinedCheckoutP
 const StaffHoldShelfPage = lazy(() => import('../pages/StaffHoldShelfPage'))
 const StaffCatalogingPage = lazy(() => import('../pages/StaffCatalogingPage'))
 const StaffMangaCatalogingPage = lazy(() => import('../pages/StaffMangaCatalogingPage'))
+const StaffComicCatalogingPage = lazy(() => import('../pages/StaffComicCatalogingPage'))
 const StaffAcquisitionPage = lazy(() => import('../pages/StaffAcquisitionPage'))
 const StaffInventoryPage = lazy(() => import('../pages/StaffInventoryPage'))
 const CirculationReportsPage = lazy(() => import('../pages/CirculationReportsPage'))
@@ -421,6 +422,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/holds/shelf" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffHoldShelfPage /></RequireAuth>} />
               <Route path="staff/cataloging" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffCatalogingPage /></RequireAuth>} />
               <Route path="staff/manga-cataloging" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffMangaCatalogingPage /></RequireAuth>} />
+              <Route path="staff/comic-cataloging" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffComicCatalogingPage /></RequireAuth>} />
               <Route path="staff/acquisition" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffAcquisitionPage /></RequireAuth>} />
               <Route path="staff/inventory" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffInventoryPage /></RequireAuth>} />
               <Route path="staff/reports" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><CirculationReportsPage /></RequireAuth>} />
