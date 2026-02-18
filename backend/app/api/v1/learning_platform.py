@@ -17,7 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, func, desc, or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.api.deps import get_current_user, get_db, require_role
+from app.api.v1.dependencies import get_current_user, get_db
+from app.core.authorization import require_role
 from app.models.user import User, UserRole
 from app.models.learning import Course, Enrollment
 from app.models.learning_platform_enhanced import (
