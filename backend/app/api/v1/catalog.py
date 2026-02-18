@@ -907,7 +907,10 @@ async def get_catalog_item_by_barcode(
     if cached_result:
         return cached_result
 
-    item = await get_or_404(db, CatalogItem, barcode, "Item not found with that barcode")
+    result = await db.execute(select(CatalogItem).where(CatalogItem.barcode == barcode))
+    item = result.scalar_one_or_none()
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found with that barcode")
 
     # Check visibility based on user role and item properties
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (

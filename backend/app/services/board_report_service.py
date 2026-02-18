@@ -132,18 +132,18 @@ class BoardReportService:
             func.count(Checkout.id).label("total_checkouts"),
             func.sum(
                 func.case(
-                    (Checkout.return_date.isnot(None), 1),
+                    (Checkout.returned_at.isnot(None), 1),
                     else_=0
                 )
             ).label("completed_checkouts"),
             func.avg(
-                func.extract("epoch", Checkout.return_date - Checkout.checkout_date)
+                func.extract("epoch", Checkout.returned_at - Checkout.checked_out_at)
                 / 86400
             ).label("avg_checkout_days"),
         ).where(
             and_(
-                Checkout.checkout_date >= start_date,
-                Checkout.checkout_date <= end_date,
+                Checkout.checked_out_at >= start_date,
+                Checkout.checked_out_at <= end_date,
             )
         )
 
@@ -223,8 +223,8 @@ class BoardReportService:
         # Active patrons (those who checked out items)
         active_patrons_query = select(func.count(func.distinct(Checkout.user_id))).where(
             and_(
-                Checkout.checkout_date >= start_date,
-                Checkout.checkout_date <= end_date,
+                Checkout.checked_out_at >= start_date,
+                Checkout.checked_out_at <= end_date,
             )
         )
 

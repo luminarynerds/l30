@@ -279,10 +279,10 @@ async def cache_health_check() -> Dict[str, Any]:
     - Debugging cold-start performance issues
     - Verifying deployment cache warmup completed
     """
-    from app.core.cache import get_cache_health
+    from app.core.cache import get_cache_stats
 
     try:
-        cache_status = await get_cache_health()
+        cache_status = await get_cache_stats()
         return {
             "status": "ok" if cache_status.get("redis_connected") else "degraded",
             "timestamp": datetime.now(timezone.utc).isoformat(),

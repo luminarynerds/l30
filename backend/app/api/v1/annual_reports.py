@@ -72,8 +72,8 @@ class AnnualReportResponse:
     total_checkouts: Optional[int]
     total_registered_patrons: Optional[int]
     total_programs_offered: Optional[int]
-    created_at: str
-    updated_at: str
+    generated_at: str
+    last_modified_at: str
 
 
 # ==========================================
@@ -139,7 +139,7 @@ async def generate_annual_report(
             "total_checkouts": report.total_checkouts,
             "total_registered_patrons": report.total_registered_patrons,
             "total_programs_offered": report.total_programs_offered,
-            "created_at": report.created_at.isoformat(),
+            "generated_at": report.generated_at.isoformat(),
         }
 
     except Exception as e:
@@ -244,8 +244,8 @@ async def get_annual_report(
             "checkout_growth_percent": float(report.checkout_growth_percent) if report.checkout_growth_percent else None,
             "patron_growth_percent": float(report.patron_growth_percent) if report.patron_growth_percent else None,
             "visit_growth_percent": float(report.visit_growth_percent) if report.visit_growth_percent else None,
-            "created_at": report.created_at.isoformat(),
-            "updated_at": report.updated_at.isoformat() if report.updated_at else None,
+            "generated_at": report.generated_at.isoformat(),
+            "last_modified_at": report.last_modified_at.isoformat() if report.last_modified_at else None,
             "submitted_to_state_at": report.submitted_to_state_at.isoformat() if report.submitted_to_state_at else None,
             "submission_status": report.submission_status,
         }
@@ -302,7 +302,7 @@ async def list_annual_reports(
                     "library_name": r.library_name,
                     "status": r.status.value,
                     "is_validated": r.is_validated,
-                    "created_at": r.created_at.isoformat(),
+                    "generated_at": r.generated_at.isoformat(),
                     "submitted_to_state_at": r.submitted_to_state_at.isoformat() if r.submitted_to_state_at else None,
                 }
                 for r in reports

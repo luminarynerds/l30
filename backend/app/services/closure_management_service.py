@@ -160,7 +160,6 @@ class ClosureManagementService:
         result = await self.db.execute(
             select(BranchClosure)
             .options(
-                joinedload(BranchClosure.branch),
                 joinedload(BranchClosure.created_by),
                 joinedload(BranchClosure.updated_by),
             )
@@ -169,6 +168,12 @@ class ClosureManagementService:
         closure = result.scalar_one_or_none()
         if not closure:
             raise ValueError(f"Closure {closure_id} not found")
+
+        # Load branch manually (relationship is disabled on the model)
+        branch_result = await self.db.execute(
+            select(Branch).where(Branch.id == closure.branch_id)
+        )
+        closure.branch = branch_result.scalar_one_or_none()
 
         return {
             "closure": closure,
@@ -336,20 +341,25 @@ class ClosureManagementService:
     async def get_affected_events(self, closure_id: int) -> list[dict[str, Any]]:
         """Get list of events that fall during the closure period."""
         result = await self.db.execute(
-            select(BranchClosure)
-            .options(joinedload(BranchClosure.branch))
-            .where(BranchClosure.id == closure_id)
+            select(BranchClosure).where(BranchClosure.id == closure_id)
         )
         closure = result.scalar_one_or_none()
         if not closure:
             raise ValueError(f"Closure {closure_id} not found")
 
+        # Load branch manually (relationship is disabled on the model)
+        branch_result = await self.db.execute(
+            select(Branch).where(Branch.id == closure.branch_id)
+        )
+        branch = branch_result.scalar_one_or_none()
+
         # Find events within closure date range
+        branch_name = branch.name if branch else ""
         result = await self.db.execute(
             select(Event)
             .where(
                 and_(
-                    Event.location == closure.branch.name,
+                    Event.location == branch_name,
                     Event.start_time >= datetime.combine(closure.start_date, time.min),
                     Event.start_time <= datetime.combine(closure.end_date, time.max),
                 )
@@ -504,31 +514,18 @@ class ClosureManagementService:
         """Get all currently active closures."""
         today = datetime.now(timezone.utc).date()
 
+        conditions = [
+            BranchClosure.start_date <= today,
+            BranchClosure.end_date >= today,
+        ]
         if branch_id:
-            result = await self.db.execute(
-                select(BranchClosure)
-                .options(joinedload(BranchClosure.branch))
-                .where(
-                    and_(
-                        BranchClosure.branch_id == branch_id,
-                        BranchClosure.start_date <= today,
-                        BranchClosure.end_date >= today,
-                    )
-                )
-            )
-        else:
-            result = await self.db.execute(
-                select(BranchClosure)
-                .options(joinedload(BranchClosure.branch))
-                .where(
-                    and_(
-                        BranchClosure.start_date <= today,
-                        BranchClosure.end_date >= today,
-                    )
-                )
-            )
+            conditions.append(BranchClosure.branch_id == branch_id)
 
-        return result.scalars().all()
+        result = await self.db.execute(
+            select(BranchClosure).where(and_(*conditions))
+        )
+
+        return list(result.scalars().all())
 
     async def get_closure_completion_status(
         self, closure_id: int
