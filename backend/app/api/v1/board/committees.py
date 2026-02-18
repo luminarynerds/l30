@@ -11,7 +11,7 @@ from sqlalchemy.orm import selectinload
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....models.board import Committee, CommitteeMember, BoardMember, BoardMeeting, BoardDocument
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.board import (
     CommitteeCreate, CommitteeUpdate, CommitteeResponse,
     CommitteeMemberCreate, CommitteeMemberUpdate, CommitteeMemberRemove, CommitteeMemberResponse,
@@ -93,7 +93,7 @@ async def create_committee(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new committee (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     # Validate parent committee if provided
@@ -122,7 +122,7 @@ async def update_committee(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a committee (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
@@ -145,7 +145,7 @@ async def dissolve_committee(
     db: AsyncSession = Depends(get_db),
 ):
     """Dissolve a committee (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
@@ -182,7 +182,7 @@ async def delete_committee(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a committee (super admin only). Use dissolve for normal cases."""
-    if current_user.role != "SUPER_ADMIN":
+    if current_user.role != UserRole.SUPER_ADMIN:
         raise HTTPException(status_code=403, detail="Super admin access required")
 
     db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
@@ -202,7 +202,7 @@ async def add_committee_member(
     db: AsyncSession = Depends(get_db),
 ):
     """Add a member to a committee (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     # Verify committee exists and is active
@@ -283,7 +283,7 @@ async def update_committee_member(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a committee member (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     result = await db.execute(
@@ -331,7 +331,7 @@ async def remove_committee_member(
     db: AsyncSession = Depends(get_db),
 ):
     """Remove a member from a committee (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     result = await db.execute(

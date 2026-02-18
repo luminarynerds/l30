@@ -21,7 +21,7 @@ router = APIRouter(prefix="/board/documents", tags=["board-documents"])
 
 def _check_director_or_staff(current_user: User):
     """Helper to verify DIRECTOR or STAFF/ADMIN access."""
-    valid_roles = [UserRole.DIRECTOR, "DIRECTOR", "STAFF", "ADMIN", "SUPER_ADMIN"]
+    valid_roles = [UserRole.DIRECTOR, UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
     if current_user.role not in valid_roles:
         raise HTTPException(status_code=403, detail="Director or staff access required")
 
@@ -264,7 +264,7 @@ async def delete_document(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a board document (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
