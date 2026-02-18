@@ -584,7 +584,7 @@ class AnnualReportService:
             # Look for prior year report
             query = select(AnnualReport).where(
                 AnnualReport.fiscal_year == fiscal_year
-            ).order_by(desc(AnnualReport.created_at)).limit(1)
+            ).order_by(desc(AnnualReport.generated_at)).limit(1)
 
             result = await self.db.execute(query)
             prior_report = result.scalar()
@@ -722,6 +722,6 @@ class AnnualReportService:
         if state_code:
             query = query.where(AnnualReport.state_code == state_code)
 
-        query = query.order_by(desc(AnnualReport.created_at))
+        query = query.order_by(desc(AnnualReport.generated_at))
         result = await self.db.execute(query)
         return result.scalars().all()

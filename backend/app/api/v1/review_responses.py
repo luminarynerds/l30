@@ -117,7 +117,7 @@ async def get_event_review_responses(
             EventReviewResponse.moderation_status == ResponseModerationStatus.APPROVED
         )
 
-    query = query.order_by(EventReviewResponse.created_at)
+    query = query.order_by(EventReviewResponse.moderated_at)
     result = await db.execute(query)
     responses = result.scalars().all()
 
@@ -272,7 +272,7 @@ async def get_strain_review_responses(
             StrainReviewResponse.moderation_status == ResponseModerationStatus.APPROVED
         )
 
-    query = query.order_by(StrainReviewResponse.created_at)
+    query = query.order_by(StrainReviewResponse.moderated_at)
     result = await db.execute(query)
     responses = result.scalars().all()
 
@@ -438,7 +438,7 @@ async def get_indie_ebook_review_responses(
             IndieEbookReviewResponse.moderation_status == ResponseModerationStatus.APPROVED
         )
 
-    query = query.order_by(IndieEbookReviewResponse.created_at)
+    query = query.order_by(IndieEbookReviewResponse.moderated_at)
     result = await db.execute(query)
     responses = result.scalars().all()
 

@@ -61,7 +61,7 @@ async def process_expired_suspensions() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .suspension_service import process_expired_suspensions as lift_expired
+            from ..suspension_service import process_expired_suspensions as lift_expired
 
             suspensions_lifted = await lift_expired(db)
             await db.commit()

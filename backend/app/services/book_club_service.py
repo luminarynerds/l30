@@ -309,7 +309,7 @@ async def return_book_club_kit(
     checkout = result.scalar_one_or_none()
 
     if not checkout:
-        raise ResourceNotFoundError("Kit checkout not found")
+        raise ResourceNotFoundError(message="Kit checkout not found")
 
     checkout.status = "returned"
     checkout.returned_at = utc_now()
@@ -339,7 +339,7 @@ async def calculate_kit_availability(
     kit = result.scalar_one_or_none()
 
     if not kit:
-        raise ResourceNotFoundError("Kit not found")
+        raise ResourceNotFoundError(message="Kit not found")
 
     # Count active checkouts
     checkout_result = await db.execute(

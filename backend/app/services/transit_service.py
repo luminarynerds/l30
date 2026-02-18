@@ -374,26 +374,52 @@ class TransitService:
         result = await self.db.execute(
             select(TransitShipment)
             .options(
-                joinedload(TransitShipment.from_branch),
-                joinedload(TransitShipment.to_branch),
                 selectinload(TransitShipment.items).joinedload(TransitShipmentItem.transit_request),
             )
             .where(TransitShipment.id == shipment_id)
         )
-        return result.unique().scalar_one_or_none()
+        shipment = result.unique().scalar_one_or_none()
+        if not shipment:
+            return None
+
+        # Load branches manually (relationships are disabled on the model)
+        from_result = await self.db.execute(
+            select(Branch).where(Branch.id == shipment.from_branch_id)
+        )
+        shipment.from_branch = from_result.scalar_one_or_none()
+
+        to_result = await self.db.execute(
+            select(Branch).where(Branch.id == shipment.to_branch_id)
+        )
+        shipment.to_branch = to_result.scalar_one_or_none()
+
+        return shipment
 
     async def get_shipment_by_number(self, shipment_number: str) -> TransitShipment | None:
         """Get a shipment by its number."""
         result = await self.db.execute(
             select(TransitShipment)
             .options(
-                joinedload(TransitShipment.from_branch),
-                joinedload(TransitShipment.to_branch),
                 selectinload(TransitShipment.items),
             )
             .where(TransitShipment.shipment_number == shipment_number)
         )
-        return result.unique().scalar_one_or_none()
+        shipment = result.unique().scalar_one_or_none()
+        if not shipment:
+            return None
+
+        # Load branches manually (relationships are disabled on the model)
+        from_result = await self.db.execute(
+            select(Branch).where(Branch.id == shipment.from_branch_id)
+        )
+        shipment.from_branch = from_result.scalar_one_or_none()
+
+        to_result = await self.db.execute(
+            select(Branch).where(Branch.id == shipment.to_branch_id)
+        )
+        shipment.to_branch = to_result.scalar_one_or_none()
+
+        return shipment
 
     async def list_shipments(
         self,
@@ -424,11 +450,11 @@ class TransitService:
             else:
                 query = query.where(TransitShipment.received_at.is_(None))
         if from_date:
-            query = query.where(TransitShipment.created_at >= datetime.combine(from_date, datetime.min.time()))
+            query = query.where(TransitShipment.shipped_at >= datetime.combine(from_date, datetime.min.time()))
         if to_date:
-            query = query.where(TransitShipment.created_at <= datetime.combine(to_date, datetime.max.time()))
+            query = query.where(TransitShipment.shipped_at <= datetime.combine(to_date, datetime.max.time()))
 
-        query = query.order_by(TransitShipment.created_at.desc()).offset(offset).limit(limit)
+        query = query.order_by(TransitShipment.id.desc()).offset(offset).limit(limit)
 
         result = await self.db.execute(query)
         return list(result.scalars().all())

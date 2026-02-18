@@ -654,16 +654,17 @@ class BranchReportingService:
         conditions.append(BranchStatistics.period_end <= end_date)
 
         # Get monthly aggregates
+        month_trunc = func.date_trunc('month', BranchStatistics.period_start).label('month')
         query = (
             select(
-                func.date_trunc('month', BranchStatistics.period_start).label('month'),
+                month_trunc,
                 func.sum(BranchStatistics.total_checkouts),
                 func.sum(BranchStatistics.total_holds_filled),
                 func.sum(BranchStatistics.active_patrons),
             )
             .where(and_(*conditions))
-            .group_by(func.date_trunc('month', BranchStatistics.period_start))
-            .order_by(func.date_trunc('month', BranchStatistics.period_start))
+            .group_by(month_trunc)
+            .order_by(month_trunc)
         )
 
         result = await self.db.execute(query)

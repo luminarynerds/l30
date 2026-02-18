@@ -99,7 +99,10 @@ async def get_config(
     """Get a specific AI configuration (admin only)."""
     check_admin_access(current_user)
 
-    config = await get_or_404(db, AIConfiguration, config_key, "Configuration not found")
+    result = await db.execute(select(AIConfiguration).where(AIConfiguration.config_key == config_key))
+    config = result.scalar_one_or_none()
+    if not config:
+        raise HTTPException(status_code=404, detail="Configuration not found")
     return config
 
 
@@ -113,7 +116,10 @@ async def update_config(
     """Update an AI configuration (admin only)."""
     check_admin_access(current_user)
 
-    config = await get_or_404(db, AIConfiguration, config_key, "Configuration not found")
+    result = await db.execute(select(AIConfiguration).where(AIConfiguration.config_key == config_key))
+    config = result.scalar_one_or_none()
+    if not config:
+        raise HTTPException(status_code=404, detail="Configuration not found")
 
     config.config_value = update.config_value
     config.updated_by_id = current_user.id
