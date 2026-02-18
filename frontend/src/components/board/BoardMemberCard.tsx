@@ -1,0 +1,140 @@
+import React, { useState } from 'react'
+import { Mail, Clock } from 'lucide-react'
+
+interface BoardMemberCardProps {
+  id: number
+  full_name: string
+  position: string
+  term_start_date: string
+  term_end_date?: string | null
+  bio?: string | null
+  photo_url?: string | null
+  public_email?: string | null
+  office_hours?: string | null
+}
+
+const positionLabels: Record<string, string> = {
+  president: 'President',
+  vice_president: 'Vice President',
+  secretary: 'Secretary',
+  treasurer: 'Treasurer',
+  member: 'Trustee',
+}
+
+const positionBadgeColors: Record<string, string> = {
+  president: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+  vice_president: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  secretary: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  treasurer: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  member: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
+}
+
+function getInitials(fullName: string): string {
+  return fullName
+    .split(' ')
+    .map((part) => part.charAt(0).toUpperCase())
+    .slice(0, 2)
+    .join('')
+}
+
+function formatDate(dateString: string): string {
+  return new Date(dateString).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+  })
+}
+
+export default function BoardMemberCard({
+  full_name,
+  position,
+  term_start_date,
+  term_end_date,
+  bio,
+  photo_url,
+  public_email,
+  office_hours,
+}: BoardMemberCardProps): React.ReactElement {
+  const [imgError, setImgError] = useState(false)
+
+  const positionLabel = positionLabels[position] || position
+  const badgeColor =
+    positionBadgeColors[position] ||
+    'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
+  const initials = getInitials(full_name)
+  const showPhoto = photo_url && !imgError
+
+  const termLabel = term_end_date
+    ? `${formatDate(term_start_date)} - ${formatDate(term_end_date)}`
+    : `Since ${formatDate(term_start_date)}`
+
+  const bioExcerpt =
+    bio && bio.length > 120 ? bio.slice(0, 117).trimEnd() + '...' : bio
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden flex flex-col h-full border border-lsc-200 dark:border-earth-700 hover:shadow-lg transition-shadow">
+      {/* Photo / Avatar */}
+      <div className="flex justify-center pt-6 pb-4 px-6">
+        {showPhoto ? (
+          <img
+            src={photo_url}
+            alt={`Photo of ${full_name}`}
+            className="w-24 h-24 rounded-full object-cover ring-2 ring-lsc-cream dark:ring-earth-700"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div
+            className="w-24 h-24 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center ring-2 ring-lsc-cream dark:ring-earth-700"
+            aria-hidden="true"
+          >
+            <span className="text-2xl font-bold text-lsc-orange">{initials}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Member info */}
+      <div className="px-6 pb-6 flex flex-col flex-1">
+        <div className="text-center mb-3">
+          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
+            {full_name}
+          </h3>
+          <span
+            className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeColor}`}
+          >
+            {positionLabel}
+          </span>
+        </div>
+
+        <div className="flex-1 space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          {bioExcerpt && (
+            <p className="text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">
+              {bioExcerpt}
+            </p>
+          )}
+
+          <p className="flex items-start gap-1.5">
+            <Clock className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+            <span>{termLabel}</span>
+          </p>
+
+          {public_email && (
+            <p className="flex items-start gap-1.5">
+              <Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+              <a
+                href={`mailto:${public_email}`}
+                className="text-lsc-orange hover:underline break-all"
+              >
+                {public_email}
+              </a>
+            </p>
+          )}
+
+          {office_hours && (
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <span className="font-medium">Office hours:</span> {office_hours}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
