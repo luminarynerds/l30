@@ -189,7 +189,7 @@ class RecommendationService:
                 .options(selectinload(IndieEbook.author))
                 .where(
                     IndieEbook.id == ebook_id,
-                    IndieEbook.submission_status == EbookSubmissionStatus.approved
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
                 )
             )
             target_ebook = result.scalar_one_or_none()
@@ -275,7 +275,7 @@ class RecommendationService:
                 and_(
                     IndieEbookBorrow.user_id.in_(users_who_borrowed_query),
                     IndieEbookBorrow.ebook_id != target_ebook.id,  # Exclude original
-                    IndieEbook.submission_status == EbookSubmissionStatus.approved,
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                     IndieEbook.lending_enabled == True
                 )
             )
@@ -354,7 +354,7 @@ class RecommendationService:
                 and_(
                     IndieEbook.id != target_ebook.id,  # Exclude original
                     genre_filter,
-                    IndieEbook.submission_status == EbookSubmissionStatus.approved,
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                     IndieEbook.lending_enabled == True
                 )
             )
@@ -462,7 +462,7 @@ class RecommendationService:
             .where(
                 and_(
                     IndieEbookBorrow.user_id.in_(similar_users_query),
-                    IndieEbook.submission_status == EbookSubmissionStatus.approved,
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                     IndieEbook.lending_enabled == True
                 )
             )
@@ -534,7 +534,7 @@ class RecommendationService:
             .options(selectinload(IndieEbook.author))
             .where(
                 and_(
-                    IndieEbook.submission_status == EbookSubmissionStatus.approved,
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                     IndieEbook.lending_enabled == True
                 )
             )

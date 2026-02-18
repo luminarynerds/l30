@@ -122,7 +122,9 @@ class GenealogyTrainingCourse(Base):
     is_virtual = Column(Boolean, default=False)
     max_enrollment = Column(Integer, nullable=True)
 
-    # Timestamps - created_at and updated_at handled by TimestampMixin or create manually as needed
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     enrollments = relationship("CourseEnrollment", back_populates="course")
