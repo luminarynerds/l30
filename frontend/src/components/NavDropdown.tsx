@@ -250,7 +250,7 @@ export default function NavDropdown({
         aria-haspopup="menu"
         aria-label={`${label}, ${allItems.length} items`}
       >
-        <Icon aria-hidden="true" className="w-5 h-5" />
+        <Icon aria-hidden="true" className="w-6 h-6" />
         {label}
         <ChevronDown
           aria-hidden="true"
