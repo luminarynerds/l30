@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""Quick catalog seeder - 2026 diverse items"""
+"""Quick catalog seeder - 2026 diverse items using ORM models"""
 import sys, os
 from pathlib import Path
 import asyncio
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.orm import sessionmaker
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library")
-engine = create_async_engine(DATABASE_URL)
-async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+from sqlalchemy import select
+from app.core.database import AsyncSessionLocal
+from app.models.catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 
 ITEMS = [
     {"title": "The Ministry of Time", "author": "Kaliane Bradley", "item_type": "book", "isbn": "9781668049495", "publication_year": 2024, "subjects": "Science Fiction, LGBTQ+", "page_count": 368},
@@ -34,43 +31,47 @@ ITEMS = [
     {"title": "The Poet X", "author": "Elizabeth Acevedo", "item_type": "book", "isbn": "9780062662804", "publication_year": 2018, "subjects": "YA, Poetry, Dominican American", "page_count": 357},
     {"title": "The Marrow Thieves", "author": "Cherie Dimaline", "item_type": "book", "isbn": "9781770864863", "publication_year": 2017, "subjects": "YA, Indigenous, Canadian"},
     {"title": "How to Keep House While Drowning", "author": "KC Davis", "item_type": "book", "isbn": "9781668002841", "publication_year": 2022, "subjects": "Self-Help, Mental Health", "page_count": 176},
-    {"title": "The Carrying", "author": "Ada Limón", "item_type": "book", "isbn": "9781571315199", "publication_year": 2018, "subjects": "Poetry, Nature", "page_count": 112},
+    {"title": "The Carrying", "author": "Ada Limon", "item_type": "book", "isbn": "9781571315199", "publication_year": 2018, "subjects": "Poetry, Nature", "page_count": 112},
     {"title": "The Age of AI", "author": "Henry Kissinger", "item_type": "book", "isbn": "9780316273800", "publication_year": 2021, "subjects": "Technology, AI", "page_count": 272},
     {"title": "Salt, Fat, Acid, Heat", "author": "Samin Nosrat", "item_type": "book", "isbn": "9781476753836", "publication_year": 2017, "subjects": "Cooking", "page_count": 480},
     {"title": "Wingspan", "author": "Elizabeth Hargrave", "item_type": "game", "publication_year": 2019, "subjects": "Board Game, Birds, Strategy"},
 ]
 
 async def seed():
-    print("🌱 Seeding Catalog...")
+    print("Seeding Catalog...")
 
-    async with async_session() as session:
+    async with AsyncSessionLocal() as session:
         added = 0
-        for idx, item in enumerate(ITEMS, 1):
-            r = await session.execute(text("SELECT id FROM catalog_items WHERE title = :t"), {"t": item["title"]})
-            if r.fetchone():
+        for idx, item_data in enumerate(ITEMS, 1):
+            # Check if already exists
+            result = await session.execute(
+                select(CatalogItem).where(CatalogItem.title == item_data["title"])
+            )
+            if result.scalar_one_or_none():
                 continue
 
-            await session.execute(text(
-                "INSERT INTO catalog_items (title, author, item_type, status, isbn, publication_year, subjects, page_count, barcode, location) "
-                "VALUES (:t, :a, :it, 'available', :i, :y, :s, :p, :b, 'Main Stacks')"
-            ), {
-                "t": item["title"],
-                "a": item.get("author"),
-                "it": item["item_type"],
-                "i": item.get("isbn"),
-                "y": item.get("publication_year"),
-                "s": item.get("subjects"),
-                "p": item.get("page_count"),
-                "b": f"LSC{1000 + idx:06d}"
-            })
+            catalog_item = CatalogItem(
+                title=item_data["title"],
+                author=item_data.get("author"),
+                item_type=item_data["item_type"],
+                status=ItemStatus.available,
+                cataloging_status=CatalogingStatus.CATALOGED,
+                isbn=item_data.get("isbn"),
+                publication_year=item_data.get("publication_year"),
+                subjects=item_data.get("subjects"),
+                page_count=item_data.get("page_count"),
+                barcode=f"LSC{1000 + idx:06d}",
+                location="Main Stacks",
+            )
+            session.add(catalog_item)
             added += 1
 
         await session.commit()
-        print(f"✅ Added {added} catalog items!")
+        print(f"Added {added} catalog items!")
 
-    async with async_session() as session:
-        r = await session.execute(text("SELECT COUNT(*) FROM catalog_items"))
-        total = r.fetchone()[0]
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(select(CatalogItem))
+        total = len(result.scalars().all())
         print(f"Total items in catalog: {total}")
 
 if __name__ == "__main__":
