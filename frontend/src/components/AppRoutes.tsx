@@ -618,6 +618,10 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="banned-books" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
               <Route path="intellectual-freedom" element={<RequireFeature feature="banned_books_tracking_enabled"><BannedBooksPage /></RequireFeature>} />
               <Route path="staff/book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><RequireAuth requiredRoles={['STAFF', 'ADMIN']}><StaffBookChallengesPage /></RequireAuth></RequireFeature>} />
+              {/* Legal sub-router pages */}
+              <Route path="legal/calculators" element={<LegalCalculatorsPage />} />
+              <Route path="legal/wizard" element={<RequireAuth><LegalDocumentWizardPage /></RequireAuth>} />
+              <Route path="admin/legal" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminLegalPage /></RequireAuth>} />
               {/* Compliance and Legal routes */}
               <Route path="admin/unified-compliance" element={<RequireAuth requiredRoles={['ADMIN']}><UnifiedComplianceAuditPage /></RequireAuth>} />
               <Route path="admin/cipa" element={<RequireAuth requiredRoles={['ADMIN']}><AdminCIPACompliancePage /></RequireAuth>} />
