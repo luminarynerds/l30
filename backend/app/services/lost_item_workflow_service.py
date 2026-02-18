@@ -132,6 +132,10 @@ class LostItemWorkflowService:
         if item_copy and item_copy.replacement_cost:
             item_price = Decimal(str(item_copy.replacement_cost))
             source = "item_copy"
+        # Try CatalogItem price (from purchase order acquisition cost)
+        elif item_copy and item_copy.purchase_order_item and item_copy.purchase_order_item.unit_price:
+            item_price = Decimal(str(item_copy.purchase_order_item.unit_price))
+            source = "catalog_item"
         # Fall back to default
         else:
             item_price = default_cost
@@ -172,7 +176,7 @@ class LostItemWorkflowService:
             .options(
                 selectinload(Checkout.user),
                 selectinload(Checkout.item),
-                selectinload(Checkout.item_copy)
+                selectinload(Checkout.item_copy).selectinload(ItemCopy.purchase_order_item)
             )
             .where(Checkout.id == checkout_id)
             .with_for_update()
@@ -594,7 +598,7 @@ class LostItemWorkflowService:
             .options(
                 selectinload(Checkout.user),
                 selectinload(Checkout.item),
-                selectinload(Checkout.item_copy)
+                selectinload(Checkout.item_copy).selectinload(ItemCopy.purchase_order_item)
             )
             .where(
                 Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),

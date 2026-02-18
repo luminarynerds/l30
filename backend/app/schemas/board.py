@@ -131,6 +131,33 @@ class BoardMeetingResponse(BoardMeetingBase):
         from_attributes = True
 
 
+# ============ Meeting Search Schemas ============
+
+
+class MeetingSearchParams(BaseModel):
+    """Query parameters for full-text meeting search."""
+    q: Optional[str] = Field(None, description="Full-text search across title, description, location, agenda items")
+    meeting_type: Optional[str] = Field(None, description="Filter by meeting type (regular, special, emergency, etc.)")
+    status: Optional[str] = Field(None, description="Filter by status: scheduled, completed, cancelled")
+    date_from: Optional[str] = Field(None, description="Meetings on or after this date (YYYY-MM-DD)")
+    date_to: Optional[str] = Field(None, description="Meetings on or before this date (YYYY-MM-DD)")
+    has_recording: Optional[bool] = Field(None, description="Only meetings with a recording URL")
+    committee_id: Optional[int] = Field(None, description="Filter by committee ID")
+    skip: int = Field(0, ge=0)
+    limit: int = Field(20, ge=1, le=100)
+
+
+class MeetingSearchResponse(BaseModel):
+    """Paginated search results for meetings."""
+    results: List["BoardMeetingResponse"]
+    total: int
+    skip: int
+    limit: int
+
+    class Config:
+        from_attributes = True
+
+
 # ============ Public Meeting Notice Schemas ============
 
 
@@ -299,6 +326,31 @@ class BoardDocumentResponse(BoardDocumentBase):
     download_count: int = 0
     created_at: datetime
     updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Document Version Schemas ============
+
+
+class DocumentVersionBase(BaseModel):
+    file_url: str = Field(..., max_length=1000)
+    file_size: Optional[int] = None
+    file_type: Optional[str] = Field(None, max_length=100)
+    change_notes: Optional[str] = None
+
+
+class DocumentVersionCreate(DocumentVersionBase):
+    pass
+
+
+class DocumentVersionResponse(DocumentVersionBase):
+    id: int
+    document_id: int
+    version_number: int
+    created_by_id: Optional[int] = None
+    created_at: datetime
 
     class Config:
         from_attributes = True

@@ -30,7 +30,7 @@ async def create_minutes(
     db: AsyncSession = Depends(get_db),
 ):
     """Create or update meeting minutes (staff/admin)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
@@ -130,7 +130,7 @@ async def approve_minutes(
     Minutes approval workflow with transaction support.
     """
     # Verify ADMIN, SUPER_ADMIN, or DIRECTOR role
-    valid_roles = [UserRole.DIRECTOR, "DIRECTOR", "ADMIN", "SUPER_ADMIN"]
+    valid_roles = [UserRole.DIRECTOR, UserRole.ADMIN, UserRole.SUPER_ADMIN]
     if current_user.role not in valid_roles:
         raise HTTPException(status_code=403, detail="Director or admin access required for approval")
 
