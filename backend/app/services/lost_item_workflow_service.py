@@ -176,7 +176,7 @@ class LostItemWorkflowService:
             .options(
                 selectinload(Checkout.user),
                 selectinload(Checkout.item),
-                selectinload(Checkout.item_copy)
+                selectinload(Checkout.item_copy).selectinload(ItemCopy.purchase_order_item)
             )
             .where(Checkout.id == checkout_id)
             .with_for_update()
@@ -598,7 +598,7 @@ class LostItemWorkflowService:
             .options(
                 selectinload(Checkout.user),
                 selectinload(Checkout.item),
-                selectinload(Checkout.item_copy)
+                selectinload(Checkout.item_copy).selectinload(ItemCopy.purchase_order_item)
             )
             .where(
                 Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
