@@ -235,6 +235,7 @@ const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPag
 const AdminOverDriveSettingsPage = lazy(() => import('../pages/AdminOverDriveSettingsPage'))
 const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
 const AdminRecommendationsPage = lazy(() => import('../pages/AdminRecommendationsPage'))
+const AdminSemanticSearchPage = lazy(() => import('../pages/AdminSemanticSearchPage'))
 const _AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
 const AdminSystemLimitsPage = lazy(() => import('../pages/AdminSystemLimitsPage'))
 // Release Alerts Management
@@ -290,6 +291,9 @@ const ReadingAmbassadorPage = lazy(() => import('../pages/ReadingAmbassadorPage'
 const ReadingBundleDistributionPage = lazy(() => import('../pages/ReadingBundleDistributionPage'))
 const FamilyReadingChallengesPage = lazy(() => import('../pages/FamilyReadingChallengesPage'))
 const LibraryVisitSchedulingPage = lazy(() => import('../pages/LibraryVisitSchedulingPage'))
+// Library AI Agents pages
+const LibraryAgentsPage = lazy(() => import('../pages/LibraryAgentsPage'))
+const AdminLibraryAgentsPage = lazy(() => import('../pages/AdminLibraryAgentsPage'))
 
 // Skeleton-based loading fallback for code-split routes
 // Uses a stable layout to minimize CLS (Cumulative Layout Shift)
@@ -361,6 +365,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="genealogy/archives/submit" element={<ArchiveSubmissionFormPage />} />
               <Route path="gutenberg" element={<GutenbergPage />} />
               <Route path="ai" element={<AIToolsPage />} />
+              <Route path="ai/agents" element={<LibraryAgentsPage />} />
               <Route path="accessibility" element={<AccessibilityPage />} />
               <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />
               <Route path="business" element={<BusinessResourcesPage />} />
@@ -454,6 +459,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin" element={<RequireAuth requiredRoles={['ADMIN']}><AdminDashboardPage /></RequireAuth>} />
               <Route path="admin/dashboard" element={<RequireAuth requiredRoles={['ADMIN']}><AdminDashboardPage /></RequireAuth>} />
               <Route path="admin/ai" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAISettingsPage /></RequireAuth>} />
+              <Route path="admin/ai/agents" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminLibraryAgentsPage /></RequireAuth>} />
               <Route path="admin/about" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminAboutUsPage /></RequireAuth>} />
               <Route path="admin/features" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOrganizationFeaturesPage /></RequireAuth>} />
               <Route path="admin/personalization" element={<RequireAuth requiredRoles={['ADMIN']}><AdminPersonalizationConfigPage /></RequireAuth>} />
@@ -578,6 +584,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="admin/overdrive/webhooks" element={<RequireAuth requiredRoles={['ADMIN']}><AdminOverDriveWebhooksPage /></RequireAuth>} />
               <Route path="admin/edi" element={<RequireAuth requiredRoles={['ADMIN']}><AdminEDISettingsPage /></RequireAuth>} />
               <Route path="admin/recommendations" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminRecommendationsPage /></RequireAuth>} />
+              <Route path="admin/semantic-search" element={<RequireAuth requiredRoles={['STAFF', 'ADMIN']}><AdminSemanticSearchPage /></RequireAuth>} />
               <Route path="admin/system-limits" element={<RequireAuth requiredRoles={['ADMIN']}><AdminSystemLimitsPage /></RequireAuth>} />
               {/* System Monitoring routes */}
               <Route path="admin/api-status" element={<RequireAuth requiredRoles={['ADMIN']}><AdminAPIStatusPage /></RequireAuth>} />
