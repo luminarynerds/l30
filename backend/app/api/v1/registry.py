@@ -178,6 +178,11 @@ def register_catalog_extended_routers(app: FastAPI) -> None:
     app.include_router(postgres_search.router, prefix="/api/v1")
     app.include_router(series_management.router, prefix="/api/v1")
     app.include_router(unified_search.router, prefix="/api/v1")
+    try:
+        semantic_search = _lazy_import('app.api.v1.semantic_search')
+        app.include_router(semantic_search.router, prefix="/api/v1")
+    except (ImportError, ModuleNotFoundError):
+        pass  # pgvector not installed, semantic search disabled
 
 
 def register_facilities_routers(app: FastAPI) -> None:
