@@ -4,7 +4,7 @@ from sqlalchemy.orm import relationship
 from ...core.database import Base
 
 
-class DocumentVersion(Base):
+class BoardDocumentVersion(Base):
     __tablename__ = "board_document_versions"
 
     id = Column(Integer, primary_key=True, index=True)

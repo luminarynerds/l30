@@ -68,8 +68,8 @@ class BoardDocument(Base):
     created_by = relationship("User", foreign_keys=[created_by_id])
     published_by = relationship("User", foreign_keys=[published_by_id])
     versions = relationship(
-        "DocumentVersion",
+        "BoardDocumentVersion",
         back_populates="document",
         cascade="all, delete-orphan",
-        order_by="DocumentVersion.version_number",
+        order_by="BoardDocumentVersion.version_number",
     )
