@@ -409,13 +409,13 @@ export default function MakerspacePage(): React.ReactElement {
   }
 
   // Filter resources for job submission (only 3D printers, CNC, etc.)
-  const jobCapableResources = resourcesData?.items.filter(resource =>
+  const jobCapableResources = resourcesData?.items?.filter(resource =>
     resource.resource_type === '3d_printer' || resource.resource_type === 'cnc_router'
   ) || []
 
   // Check if user has certification for a resource
   const hasResourceCertification = (resourceId: number): boolean => {
-    const resource = resourcesData?.items.find(r => r.id === resourceId)
+    const resource = resourcesData?.items?.find(r => r.id === resourceId)
     if (!resource || !resource.requires_certification) return true
     if (!resource.certification_type_id) return false
     return (
