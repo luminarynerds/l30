@@ -1,19 +1,19 @@
 """Strategic planning - Milestone management endpoints."""
 
-from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.core.shortcuts import get_or_404
-from app.models.strategic import StrategicMilestone, StrategicPlan
 from app.models.user import User
 from app.schemas.strategic import (
-    MilestoneCreate, MilestoneResponse, MilestoneUpdate, PaginatedMilestoneResponse,
+    MilestoneCreate,
+    MilestoneResponse,
+    MilestoneUpdate,
+    PaginatedMilestoneResponse,
 )
+from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
 from .common import require_staff, require_admin
 
@@ -30,29 +30,16 @@ async def list_milestones(
     db: AsyncSession = Depends(get_db),
 ):
     """List milestones for a plan with pagination."""
-    query = select(StrategicMilestone).where(StrategicMilestone.plan_id == plan_id)
-    count_query = select(func.count(StrategicMilestone.id)).where(StrategicMilestone.plan_id == plan_id)
-
-    # Only staff/admin can see private milestones
-    if (
-        not include_private
-        or not current_user
-        or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]
-    ):
-        query = query.where(StrategicMilestone.is_public == True)
-        count_query = count_query.where(StrategicMilestone.is_public == True)
-
-    # Get total count
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    # Apply pagination
-    offset = (page - 1) * per_page
-    query = query.order_by(
-        StrategicMilestone.display_order, StrategicMilestone.achieved_date.desc()
-    ).offset(offset).limit(per_page)
-    result = await db.execute(query)
-    milestones = result.scalars().all()
+    is_staff = bool(
+        current_user and current_user.role in ["STAFF", "ADMIN", "SUPER_ADMIN"]
+    )
+    data = await svc.list_milestones(
+        db, plan_id,
+        page=page, per_page=per_page,
+        include_private=include_private, is_staff=is_staff,
+    )
+    milestones = data["milestones"]
+    total = data["total"]
 
     return PaginatedMilestoneResponse(
         items=[MilestoneResponse.model_validate(m) for m in milestones],
@@ -72,19 +59,9 @@ async def create_milestone(
 ):
     """Create a milestone (staff/admin)."""
     require_staff(current_user)
-
-    # Verify plan exists
-    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
-    if not result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
-
-    milestone = StrategicMilestone(
-        plan_id=plan_id, created_by_id=current_user.id, **milestone_data.model_dump()
+    return await svc.create_milestone(
+        milestone_data.model_dump(), plan_id, current_user.id, db
     )
-    db.add(milestone)
-    await db.commit()
-    await db.refresh(milestone)
-    return milestone
 
 
 @router.put("/milestones/{milestone_id}", response_model=MilestoneResponse)
@@ -96,17 +73,9 @@ async def update_milestone(
 ):
     """Update a milestone (staff/admin)."""
     require_staff(current_user)
-
-    milestone = await get_or_404(db, StrategicMilestone, milestone_id, "Milestone not found")
-
-    update_data = milestone_data.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(milestone, field, value)
-
-    milestone.updated_at = datetime.now(timezone.utc)
-    await db.commit()
-    await db.refresh(milestone)
-    return milestone
+    return await svc.update_milestone(
+        milestone_id, milestone_data.model_dump(exclude_unset=True), db
+    )
 
 
 @router.get("/milestones/{milestone_id}")
@@ -118,9 +87,5 @@ async def delete_milestone(
 ):
     """Delete a milestone (admin only)."""
     require_admin(current_user)
-
-    milestone = await get_or_404(db, StrategicMilestone, milestone_id, "Milestone not found")
-
-    await db.delete(milestone)
-    await db.commit()
+    await svc.delete_milestone(milestone_id, db)
     return {"message": "Milestone deleted"}

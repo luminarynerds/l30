@@ -155,7 +155,7 @@ class PaginatedGoalResponse(BaseModel):
 
 class PaginatedMilestoneResponse(BaseModel):
     """Paginated list of milestones."""
-    items: List
+    items: List["MilestoneResponse"]
     total: int
     page: int
     per_page: int
