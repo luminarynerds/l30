@@ -10,9 +10,15 @@ from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import logging
+
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from .dependencies import require_staff, require_admin, get_current_user
 from ...models.user import User
+
+logger = logging.getLogger(__name__)
 from ...models.print import (
     PrintJob, Printer, PrintQuota, PrintRefund, PrinterAlert,
     PrintJobStatus, ColorMode, PrintReleaseStation, ScanToEmail
@@ -161,7 +167,8 @@ async def submit_print_job(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error submitting print job: {str(e)}")
+        logger.exception("Error submitting print job")
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
 
 
 @router.get("/jobs/{job_id}", response_model=PrintJobResponse)
