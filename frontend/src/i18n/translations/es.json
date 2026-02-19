@@ -470,12 +470,18 @@
   },
   "home": {
     "hero": {
-      "title": "Bienvenido a la Biblioteca Regional de Little Schitt Creek",
-      "subtitle": "Libros, películas, wifi gratis, un lugar tranquilo para trabajar, ayuda con lo que necesites-estamos aquí para todo. Todo es gratis con una tarjeta de biblioteca.",
-      "searchPlaceholder": "Intenta buscar un título de libro, autor o tema...",
+      "title": "Lo mejor de Little Schitt Creek es gratis",
+      "subtitle": "En serio — libros, películas, wifi, un makerspace, rincones acogedores para leer y los bibliotecarios más amables de este lado del arroyo. Todo tuyo con una tarjeta de biblioteca.",
+      "searchPlaceholder": "Busca un libro, autor, película o simplemente una idea...",
       "searchButton": "Buscar",
       "searchLabel": "Buscar en el catálogo",
       "tryLabel": "Enlaces rápidos:",
+      "highlights": {
+        "books": "10,000+ títulos",
+        "wifi": "Wifi gratis de alta velocidad",
+        "makerspace": "Impresoras 3D y más",
+        "events": "Eventos semanales"
+      },
       "chips": {
         "digitalResources": "Recursos digitales",
         "upcomingEvents": "Próximos eventos",
