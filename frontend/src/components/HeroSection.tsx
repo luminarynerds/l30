@@ -53,10 +53,20 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif leading-tight">
-        {displayTitle}
+        {displayTitle.split('<br/>').map((line, i) => (
+          <React.Fragment key={i}>
+            {line}
+            {i < displayTitle.split('<br/>').length - 1 && <br />}
+          </React.Fragment>
+        ))}
       </h1>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-lg max-w-xl mx-auto">
-        {displaySubtitle}
+        {displaySubtitle.split('<br/>').map((line, i) => (
+          <React.Fragment key={i}>
+            {line}
+            {i < displaySubtitle.split('<br/>').length - 1 && <br />}
+          </React.Fragment>
+        ))}
       </p>
 
       {/* Feature highlights */}

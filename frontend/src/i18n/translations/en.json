@@ -1151,8 +1151,8 @@
   },
   "home": {
     "hero": {
-      "title": "The best things in Little Schitt Creek are free",
-      "subtitle": "Seriously — books, movies, wifi, a makerspace, cozy reading nooks, and the friendliest librarians this side of the creek. All yours with a library card.",
+      "title": "The best things in<br/>Little Schitt Creek are free",
+      "subtitle": "Seriously — books, movies, wifi, a makerspace, cozy reading nooks, and the friendliest librarians this side of the creek.<br/>All yours with a library card.",
       "searchPlaceholder": "Search for a book, author, movie, or just a vibe...",
       "searchButton": "Search",
       "searchLabel": "Search catalog",
