@@ -13,7 +13,7 @@ Provides flexible search functionality with support for:
 import logging
 from typing import Optional
 
-from sqlalchemy import and_, desc, func, not_, or_, select
+from sqlalchemy import String, and_, desc, func, literal_column, not_, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.catalog import CatalogingStatus, CatalogItem, ItemStatus, ItemType
@@ -301,8 +301,8 @@ class CatalogSearchService:
         """
         Compute facet counts for the given base query.
 
-        Runs GROUP BY counts for each facet dimension (item_type, status,
-        publication_year, location) against the filtered result set.
+        Uses a single UNION ALL query to compute all facet dimensions
+        (item_type, status, publication_year, location) in one DB roundtrip.
 
         Args:
             db: Database session
@@ -311,73 +311,76 @@ class CatalogSearchService:
         Returns:
             SearchFacets with counts for each dimension
         """
-        # Extract the where clause from the base query to apply to facet queries
         base_subquery = base_query.with_only_columns(CatalogItem.id).subquery()
+        in_clause = CatalogItem.id.in_(select(base_subquery.c.id))
 
-        # Item type facet
-        item_type_query = (
-            select(CatalogItem.item_type, func.count(CatalogItem.id))
-            .where(CatalogItem.id.in_(select(base_subquery.c.id)))
-            .group_by(CatalogItem.item_type)
-            .order_by(func.count(CatalogItem.id).desc())
-        )
-        item_type_result = await db.execute(item_type_query)
-        item_type_facets = [
-            FacetValue(value=row[0].value if hasattr(row[0], 'value') else str(row[0]), count=row[1])
-            for row in item_type_result.all()
-        ]
-
-        # Status facet
-        status_query = (
-            select(CatalogItem.status, func.count(CatalogItem.id))
-            .where(CatalogItem.id.in_(select(base_subquery.c.id)))
-            .group_by(CatalogItem.status)
-            .order_by(func.count(CatalogItem.id).desc())
-        )
-        status_result = await db.execute(status_query)
-        status_facets = [
-            FacetValue(value=row[0].value if hasattr(row[0], 'value') else str(row[0]), count=row[1])
-            for row in status_result.all()
-        ]
-
-        # Publication year facet (only non-null, order by year desc, top 20)
-        year_query = (
-            select(CatalogItem.publication_year, func.count(CatalogItem.id))
-            .where(
-                CatalogItem.id.in_(select(base_subquery.c.id)),
-                CatalogItem.publication_year.isnot(None),
+        # Build sub-selects for each facet dimension with a label column
+        item_type_q = (
+            select(
+                literal_column("'item_type'").label("facet"),
+                func.cast(CatalogItem.item_type, String).label("val"),
+                func.count(CatalogItem.id).label("cnt"),
             )
+            .where(in_clause)
+            .group_by(CatalogItem.item_type)
+        )
+
+        status_q = (
+            select(
+                literal_column("'status'").label("facet"),
+                func.cast(CatalogItem.status, String).label("val"),
+                func.count(CatalogItem.id).label("cnt"),
+            )
+            .where(in_clause)
+            .group_by(CatalogItem.status)
+        )
+
+        location_q = (
+            select(
+                literal_column("'location'").label("facet"),
+                CatalogItem.location.label("val"),
+                func.count(CatalogItem.id).label("cnt"),
+            )
+            .where(in_clause, CatalogItem.location.isnot(None))
+            .group_by(CatalogItem.location)
+        )
+
+        # Year facet has LIMIT, so wrap in subquery before UNION ALL
+        year_sub = (
+            select(
+                literal_column("'year'").label("facet"),
+                func.cast(CatalogItem.publication_year, String).label("val"),
+                func.count(CatalogItem.id).label("cnt"),
+            )
+            .where(in_clause, CatalogItem.publication_year.isnot(None))
             .group_by(CatalogItem.publication_year)
             .order_by(desc(CatalogItem.publication_year))
             .limit(20)
-        )
-        year_result = await db.execute(year_query)
-        year_facets = [
-            FacetValue(value=str(row[0]), count=row[1])
-            for row in year_result.all()
-        ]
+        ).subquery()
+        year_q = select(year_sub.c.facet, year_sub.c.val, year_sub.c.cnt)
 
-        # Location facet (only non-null)
-        location_query = (
-            select(CatalogItem.location, func.count(CatalogItem.id))
-            .where(
-                CatalogItem.id.in_(select(base_subquery.c.id)),
-                CatalogItem.location.isnot(None),
-            )
-            .group_by(CatalogItem.location)
-            .order_by(func.count(CatalogItem.id).desc())
-        )
-        location_result = await db.execute(location_query)
-        location_facets = [
-            FacetValue(value=row[0], count=row[1])
-            for row in location_result.all()
-        ]
+        # Single roundtrip for all facets
+        combined = union_all(item_type_q, status_q, location_q, year_q)
+        result = await db.execute(combined)
+
+        # Parse results into facet buckets
+        buckets: dict[str, list[FacetValue]] = {
+            "item_type": [], "status": [], "location": [], "year": [],
+        }
+        for row in result.all():
+            facet_name = row[0]
+            if facet_name in buckets:
+                buckets[facet_name].append(FacetValue(value=str(row[1]), count=row[2]))
+
+        # Sort item_type, status, location by count desc (year already ordered by year desc)
+        for key in ("item_type", "status", "location"):
+            buckets[key].sort(key=lambda f: f.count, reverse=True)
 
         return SearchFacets(
-            item_type=item_type_facets,
-            status=status_facets,
-            publication_year=year_facets,
-            location=location_facets,
+            item_type=buckets["item_type"],
+            status=buckets["status"],
+            publication_year=buckets["year"],
+            location=buckets["location"],
         )
 
     async def get_suggestions(

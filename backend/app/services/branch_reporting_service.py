@@ -644,11 +644,12 @@ class BranchReportingService:
         if branch_id:
             conditions.append(BranchStatistics.branch_id == branch_id)
         elif library_system_id:
-            result = await self.db.execute(
-                select(Branch.id).where(Branch.library_system_id == library_system_id)
+            branch_subquery = (
+                select(Branch.id)
+                .where(Branch.library_system_id == library_system_id)
+                .scalar_subquery()
             )
-            branch_ids = [row[0] for row in result.all()]
-            conditions.append(BranchStatistics.branch_id.in_(branch_ids))
+            conditions.append(BranchStatistics.branch_id.in_(branch_subquery))
 
         conditions.append(BranchStatistics.period_start >= start_date)
         conditions.append(BranchStatistics.period_end <= end_date)

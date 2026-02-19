@@ -3,7 +3,7 @@
 import logging
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # From circulation_config - uses time_config
@@ -103,19 +103,18 @@ async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
     )
     item = item_result.scalar_one_or_none()
 
-    # Update positions for remaining holds with lock to prevent race conditions
-    remaining_holds = await db.execute(
-        select(Hold)
+    # Bulk update positions for remaining holds
+    # PostgreSQL acquires row-level locks during UPDATE, providing
+    # equivalent concurrency safety to SELECT FOR UPDATE + individual decrements
+    await db.execute(
+        update(Hold)
         .where(
             Hold.item_id == hold.item_id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
             Hold.position > hold.position,
         )
-        .order_by(Hold.position)
-        .with_for_update()
+        .values(position=Hold.position - 1)
     )
-    for remaining_hold in remaining_holds.scalars().all():
-        remaining_hold.position -= 1
 
     # Advance next hold in queue with lock to prevent duplicate promotions
     next_hold_result = await db.execute(
