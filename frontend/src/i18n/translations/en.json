@@ -1215,6 +1215,10 @@
       "libraryCard": {
         "title": "Get a Library Card",
         "description": "Free. Always has been."
+      },
+      "bookClubs": {
+        "title": "Book Clubs",
+        "description": "Join a reading community"
       }
     },
     "resourceCenters": {

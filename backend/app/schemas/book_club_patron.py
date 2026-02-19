@@ -1,0 +1,86 @@
+from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime
+
+
+class BookClubListItem(BaseModel):
+    id: int
+    name: str
+    description: Optional[str] = None
+    genre: Optional[str] = None
+    meeting_frequency: Optional[str] = None
+    member_count: int = 0
+    max_members: Optional[int] = None
+    current_book_title: Optional[str] = None
+    current_book_author: Optional[str] = None
+    is_member: bool = False
+    next_meeting_date: Optional[datetime] = None
+
+
+class BookClubDetail(BookClubListItem):
+    created_at: datetime
+    members: List["BookClubMemberInfo"] = []
+    upcoming_meetings: List["BookClubMeetingInfo"] = []
+
+
+class BookClubMemberInfo(BaseModel):
+    id: int
+    user_id: int
+    display_name: str
+    joined_at: datetime
+    role: str = "member"
+
+
+class BookClubMeetingInfo(BaseModel):
+    id: int
+    title: Optional[str] = None
+    scheduled_at: datetime
+    location: Optional[str] = None
+    is_virtual: bool = False
+    discussion_count: int = 0
+
+
+class DiscussionThread(BaseModel):
+    id: int
+    meeting_id: int
+    user_id: int
+    author_name: str
+    title: str
+    content: str
+    created_at: datetime
+    is_pinned: bool = False
+    reply_count: int = 0
+
+
+class DiscussionReply(BaseModel):
+    id: int
+    discussion_id: int
+    user_id: int
+    author_name: str
+    content: str
+    created_at: datetime
+
+
+class ChatMessage(BaseModel):
+    id: int
+    meeting_id: int
+    user_id: int
+    author_name: str
+    content: str
+    created_at: datetime
+
+
+class CreateDiscussionRequest(BaseModel):
+    title: str
+    content: str
+
+
+class CreateReplyRequest(BaseModel):
+    content: str
+
+
+class BookClubListResponse(BaseModel):
+    clubs: List[BookClubListItem] = []
+    total: int = 0
+    page: int = 1
+    per_page: int = 20
