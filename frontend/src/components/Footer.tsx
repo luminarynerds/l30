@@ -105,8 +105,7 @@ export default function Footer() {
     { to: '/digital', label: t('navigation.digitalResources') },
     { to: '/about', label: t('navigation.about') },
     { to: '/faq', label: t('navigation.faq') },
-    { to: '/ask-librarian', label: t('navigation.askLibrarian') },
-    { to: '/donate', label: t('navigation.donate') },
+    { to: '/ask-librarian', label: t('navigation.askLibrarian.title') },
     { to: '/privacy', label: t('footer.privacyPolicy') },
     { to: '/terms', label: t('footer.termsOfService') },
   ]
@@ -114,7 +113,7 @@ export default function Footer() {
   const socialLinks = [
     { href: 'https://facebook.com/lakeshorelibrary', label: t('footer.facebook'), icon: Facebook },
     { href: 'https://instagram.com/lakeshorelibrary', label: t('footer.instagram'), icon: Instagram },
-    { href: 'mailto:info@lakeshorelibrary.org', label: t('footer.emailUs'), icon: Mail },
+    { href: 'mailto:howdy@littleschitt.com', label: t('footer.emailUs'), icon: Mail },
   ]
 
   return (
@@ -157,10 +156,10 @@ export default function Footer() {
 
               {/* Email */}
               <a
-                href="mailto:info@lakeshorelibrary.org"
+                href="mailto:howdy@littleschitt.com"
                 className={`text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors ${focusRingClass}`}
               >
-                info@lakeshorelibrary.org
+                howdy@littleschitt.com
               </a>
             </div>
 
