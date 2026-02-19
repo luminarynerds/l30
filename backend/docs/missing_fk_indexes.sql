@@ -200,7 +200,7 @@ CREATE INDEX IF NOT EXISTS idx_genealogy_research_projects_created_by ON genealo
 CREATE INDEX IF NOT EXISTS idx_genealogy_research_projects_invited_by ON genealogy_research_projects(invited_by); -- References users
 CREATE INDEX IF NOT EXISTS idx_genealogy_research_projects_reviewed_by ON genealogy_research_projects(reviewed_by); -- References users
 CREATE INDEX IF NOT EXISTS idx_genealogy_research_projects_uploaded_by ON genealogy_research_projects(uploaded_by); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_application_id ON homebound_applications(application_id); -- References homebound_applications
+CREATE INDEX IF NOT EXISTS idx_homebound_applications_application_id ON homebound_applications(application_id); -- References home_delivery (table: homebound_applications
 CREATE INDEX IF NOT EXISTS idx_homebound_applications_approved_by_id ON homebound_applications(approved_by_id); -- References users
 CREATE INDEX IF NOT EXISTS idx_homebound_applications_assigned_volunteer_id ON homebound_applications(assigned_volunteer_id); -- References delivery_volunteers
 CREATE INDEX IF NOT EXISTS idx_homebound_applications_checkout_id ON homebound_applications(checkout_id); -- References checkouts

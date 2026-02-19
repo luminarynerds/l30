@@ -64,7 +64,7 @@ def get_role_description(role: UserRole) -> str:
         UserRole.PATRON: "Standard library patron account",
         UserRole.CHILD: "Child patron account with parental controls",
         UserRole.BOOKMOBILE: "Bookmobile service patron",
-        UserRole.HOMEBOND: "Homebound delivery service patron",
+        UserRole.HOMEBOND: "HomeDelivery delivery service patron",
     }
     return descriptions.get(role, "Library system role")
 

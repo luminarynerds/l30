@@ -283,19 +283,19 @@ class Settings(BaseSettings):
     embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
     embedding_dimension: int = Field(default=1536, alias="EMBEDDING_DIMENSION")
 
-    # Mapping API (Route Optimization for Homebound Deliveries)
+    # Mapping API (Route Optimization for HomeDelivery Deliveries)
     mapping_provider: str = Field(default="none", alias="MAPPING_PROVIDER")  # none, google_maps, osrm, mapbox
     google_maps_api_key: str = Field(default="", alias="GOOGLE_MAPS_API_KEY")
     mapbox_api_key: str = Field(default="", alias="MAPBOX_API_KEY")
     osrm_server_url: str = Field(default="https://router.project-osrm.org", alias="OSRM_SERVER_URL")
 
-    # Homebound Delivery Settings (From time_config.homebound)
-    homebound_default_checkout_days: int = Field(default=28, alias="HOMEBOUND_DEFAULT_CHECKOUT_DAYS")
-    homebound_delivery_reminder_days: int = Field(default=1, alias="HOMEBOUND_DELIVERY_REMINDER_DAYS")
-    homebound_feedback_delay_hours: int = Field(default=24, alias="HOMEBOUND_FEEDBACK_DELAY_HOURS")
-    homebound_max_items_per_delivery: int = Field(default=10, alias="HOMEBOUND_MAX_ITEMS_PER_DELIVERY")
-    homebound_service_time_minutes: int = Field(default=10, alias="HOMEBOUND_SERVICE_TIME_MINUTES")
-    homebound_average_speed_mph: float = Field(default=25.0, alias="HOMEBOUND_AVERAGE_SPEED_MPH")
+    # HomeDelivery Delivery Settings (From time_config.home_delivery)
+    home_delivery_default_checkout_days: int = Field(default=28, alias="HOME_DELIVERY_DEFAULT_CHECKOUT_DAYS")
+    home_delivery_reminder_days: int = Field(default=1, alias="HOME_DELIVERY_REMINDER_DAYS")
+    home_delivery_feedback_delay_hours: int = Field(default=24, alias="HOME_DELIVERY_FEEDBACK_DELAY_HOURS")
+    home_delivery_max_items_per_delivery: int = Field(default=10, alias="HOME_DELIVERY_MAX_ITEMS_PER_DELIVERY")
+    home_delivery_service_time_minutes: int = Field(default=10, alias="HOME_DELIVERY_SERVICE_TIME_MINUTES")
+    home_delivery_average_speed_mph: float = Field(default=25.0, alias="HOME_DELIVERY_AVERAGE_SPEED_MPH")
 
     # Feature Flags - External Services
     # These flags allow disabling expensive or unnecessary services while preserving all data

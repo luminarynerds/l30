@@ -9,7 +9,7 @@ Domain-specific services:
 - notifications/circulation.py - Checkout, holds, overdues
 - notifications/emergency.py - 911, security, fire, medical
 - notifications/makerspace.py - Reservations, jobs, workshops, certifications
-- notifications/delivery.py - Homebound deliveries
+- notifications/delivery.py - HomeDelivery deliveries
 - notifications/alerts.py - Privacy, moderation alerts
 - notifications/author.py - Royalty payouts
 - notifications/reviews.py - Review response notifications

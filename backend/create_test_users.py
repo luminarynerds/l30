@@ -137,7 +137,7 @@ test_users = [
         "last_name": "Mobile",
         "role": UserRole.BOOKMOBILE,
     },
-    # HOMEBOND - Homebound delivery
+    # HOMEBOND - HomeDelivery delivery
     {
         "email": "homebond@lsc.org",
         "password": os.getenv("TEST_PASSWORD_HOMEBOND", ""),

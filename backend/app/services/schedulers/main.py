@@ -70,11 +70,11 @@ from .misc_jobs import (
     update_database_subscription_statuses,
 )
 # NOTE: patron_lifecycle_jobs also contains:
-# - send_homebound_delivery_reminders
-# - send_homebound_feedback_requests
+# - send_home_delivery_reminders
+# - send_home_delivery_feedback_requests
 from .patron_lifecycle_jobs import (
-    send_homebound_delivery_reminders,
-    send_homebound_feedback_requests,
+    send_home_delivery_reminders,
+    send_home_delivery_feedback_requests,
 )
 
 settings = get_settings()
@@ -316,12 +316,12 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,
     )
 
-    #     # Homebound delivery reminders at 8 AM (day before deliveries)
+    #     # HomeDelivery delivery reminders at 8 AM (day before deliveries)
     #     scheduler.add_job(
-    #         send_homebound_delivery_reminders,
+    #         send_home_delivery_reminders,
     #         CronTrigger(hour=8, minute=0),
-    #         id="homebound_delivery_reminders",
-    #         name="Homebound Delivery Reminders",
+    #         id="home_delivery_reminders",
+    #         name="HomeDelivery Delivery Reminders",
     #         replace_existing=True,
     #         misfire_grace_time=3600,
     #     )
@@ -346,12 +346,12 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,
     )
 
-    #     # Homebound feedback requests at 10 AM (for deliveries completed 24+ hours ago)
+    #     # HomeDelivery feedback requests at 10 AM (for deliveries completed 24+ hours ago)
     #     scheduler.add_job(
-    #         send_homebound_feedback_requests,
+    #         send_home_delivery_feedback_requests,
     #         CronTrigger(hour=10, minute=0),
-    #         id="homebound_feedback_requests",
-    #         name="Homebound Feedback Requests",
+    #         id="home_delivery_feedback_requests",
+    #         name="HomeDelivery Feedback Requests",
     #         replace_existing=True,
     #         misfire_grace_time=3600,
     #     )

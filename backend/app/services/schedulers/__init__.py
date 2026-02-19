@@ -56,8 +56,8 @@ from .room_jobs import (
 from .patron_lifecycle_jobs import (
     process_expired_suspensions,
     process_child_to_adult_transitions,
-    send_homebound_delivery_reminders,
-    send_homebound_feedback_requests,
+    send_home_delivery_reminders,
+    send_home_delivery_feedback_requests,
     process_expired_institutional_cards_job,
 )
 
@@ -112,8 +112,8 @@ __all__ = [
     # Patron lifecycle jobs
     "process_expired_suspensions",
     "process_child_to_adult_transitions",
-    "send_homebound_delivery_reminders",
-    "send_homebound_feedback_requests",
+    "send_home_delivery_reminders",
+    "send_home_delivery_feedback_requests",
     "process_expired_institutional_cards_job",
     # Outreach jobs
     "process_outreach_overdue_checkouts",

@@ -14,7 +14,7 @@ import {
   listEnrollments,
   listDeliveries,
   listRoutes,
-  getHomeboundSummary,
+  getHomeDeliverySummary,
   reviewApplication,
   createEnrollment,
   updateEnrollmentStatus,
@@ -28,16 +28,16 @@ import {
   getSatisfactionMetrics,
   getVolunteerRecognition,
   listVolunteers,
-  HomeboundApplication,
-  HomeboundApplicationStatus,
-  HomeboundEnrollmentStatus,
+  HomeDeliveryApplication,
+  HomeDeliveryApplicationStatus,
+  HomeDeliveryEnrollmentStatus,
   DeliveryStatus,
   RouteStatus,
-} from "../api/homeboundApi"
+} from "../api/homeDeliveryApi"
 
 type TabId = "applications" | "patrons" | "deliveries" | "routes" | "schedule" | "reports"
 
-export default function StaffHomeboundPage(): React.ReactElement {
+export default function StaffHomeDeliveryPage(): React.ReactElement {
   const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -45,10 +45,10 @@ export default function StaffHomeboundPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState("")
 
   // Filter states
-  const [appStatusFilter, setAppStatusFilter] = useState<HomeboundApplicationStatus | "">("")
+  const [appStatusFilter, setAppStatusFilter] = useState<HomeDeliveryApplicationStatus | "">("")
   const [deliveryStatusFilter, setDeliveryStatusFilter] = useState<DeliveryStatus | "">("")
   const [routeStatusFilter, setRouteStatusFilter] = useState<RouteStatus | "">("")
-  const [enrollmentStatusFilter, setEnrollmentStatusFilter] = useState<HomeboundEnrollmentStatus | "">("")
+  const [enrollmentStatusFilter, setEnrollmentStatusFilter] = useState<HomeDeliveryEnrollmentStatus | "">("")
 
   // Modal states
   const [showApplicationModal, setShowApplicationModal] = useState(false)
@@ -56,7 +56,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
   const [showRouteModal, setShowRouteModal] = useState(false)
 
   // Selected items
-  const [selectedApplication, setSelectedApplication] = useState<HomeboundApplication | null>(null)
+  const [selectedApplication, setSelectedApplication] = useState<HomeDeliveryApplication | null>(null)
 
   // Form states
   const [reviewNotes, setReviewNotes] = useState("")
@@ -76,13 +76,13 @@ export default function StaffHomeboundPage(): React.ReactElement {
 
   // Queries
   const { data: summary, isLoading: summaryLoading, refetch: refetchSummary } = useQuery({
-    queryKey: ["homebound-summary"],
-    queryFn: getHomeboundSummary,
+    queryKey: ["home-delivery-summary"],
+    queryFn: getHomeDeliverySummary,
     enabled: !!token,
   })
 
   const { data: applicationsData, isLoading: applicationsLoading, refetch: refetchApplications } = useQuery({
-    queryKey: ["homebound-applications", appStatusFilter, searchQuery],
+    queryKey: ["home-delivery-applications", appStatusFilter, searchQuery],
     queryFn: () => listApplications({
       ...(appStatusFilter ? { status: appStatusFilter } : {}),
       ...(searchQuery ? { search: searchQuery } : {}),
@@ -92,7 +92,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
   })
 
   const { data: enrollmentsData, isLoading: enrollmentsLoading, refetch: refetchEnrollments } = useQuery({
-    queryKey: ["homebound-enrollments", enrollmentStatusFilter, searchQuery],
+    queryKey: ["home-delivery-enrollments", enrollmentStatusFilter, searchQuery],
     queryFn: () => listEnrollments({
       ...(enrollmentStatusFilter ? { status: enrollmentStatusFilter } : {}),
       ...(searchQuery ? { search: searchQuery } : {}),
@@ -102,7 +102,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
   })
 
   const { data: deliveriesData, isLoading: deliveriesLoading, refetch: refetchDeliveries } = useQuery({
-    queryKey: ["homebound-deliveries", deliveryStatusFilter, searchQuery],
+    queryKey: ["home-delivery-deliveries", deliveryStatusFilter, searchQuery],
     queryFn: () => listDeliveries({
       ...(deliveryStatusFilter ? { status: deliveryStatusFilter } : {}),
       ...(searchQuery ? { search: searchQuery } : {}),
@@ -112,7 +112,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
   })
 
   const { data: routesData, isLoading: routesLoading, refetch: refetchRoutes } = useQuery({
-    queryKey: ["homebound-routes", routeStatusFilter],
+    queryKey: ["home-delivery-routes", routeStatusFilter],
     queryFn: () => listRoutes({
       ...(routeStatusFilter ? { status: routeStatusFilter } : {}),
       limit: 100,
@@ -121,32 +121,32 @@ export default function StaffHomeboundPage(): React.ReactElement {
   })
 
   const { data: volunteersData } = useQuery({
-    queryKey: ["homebound-volunteers"],
+    queryKey: ["home-delivery-volunteers"],
     queryFn: () => listVolunteers({ status: "active", limit: 100 }),
     enabled: !!token,
   })
 
   const { data: feedbackRequiringFollowup } = useQuery({
-    queryKey: ["homebound-feedback-followup"],
+    queryKey: ["home-delivery-feedback-followup"],
     queryFn: getFeedbackRequiringFollowup,
     enabled: !!token && activeTab === "reports",
   })
 
   const { data: satisfactionMetrics } = useQuery({
-    queryKey: ["homebound-satisfaction-metrics"],
+    queryKey: ["home-delivery-satisfaction-metrics"],
     queryFn: getSatisfactionMetrics,
     enabled: !!token && activeTab === "reports",
   })
 
   const { data: volunteerRecognition } = useQuery({
-    queryKey: ["homebound-volunteer-recognition"],
+    queryKey: ["home-delivery-volunteer-recognition"],
     queryFn: getVolunteerRecognition,
     enabled: !!token && activeTab === "reports",
   })
 
   // Mutations
   const reviewApplicationMutation = useMutation({
-    mutationFn: ({ id, status, notes, reason }: { id: number; status: HomeboundApplicationStatus; notes?: string; reason?: string }) =>
+    mutationFn: ({ id, status, notes, reason }: { id: number; status: HomeDeliveryApplicationStatus; notes?: string; reason?: string }) =>
       reviewApplication(id, {
         status,
         ...(notes ? { review_notes: notes } : {}),
@@ -175,7 +175,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
   })
 
   const updateEnrollmentStatusMutation = useMutation({
-    mutationFn: ({ id, status, reason }: { id: number; status: HomeboundEnrollmentStatus; reason?: string }) =>
+    mutationFn: ({ id, status, reason }: { id: number; status: HomeDeliveryEnrollmentStatus; reason?: string }) =>
       updateEnrollmentStatus(id, {
         status,
         ...(reason ? { pause_reason: reason } : {}),
@@ -248,7 +248,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
       completeFeedbackFollowup(id, notes),
     onSuccess: () => {
       toast.success("Follow-up completed")
-      queryClient.invalidateQueries({ queryKey: ["homebound-feedback-followup"] })
+      queryClient.invalidateQueries({ queryKey: ["home-delivery-feedback-followup"] })
     },
     onError: (error: Error) => toast.error(error.message),
   })
@@ -322,7 +322,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="homebound" />
+        <StaffSidebar activeTab="home-delivery" />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -332,7 +332,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
               </div>
               <div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  Homebound Delivery Service
+                  HomeDelivery Delivery Service
                 </h1>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   Manage applications, patrons, and deliveries
@@ -430,7 +430,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   </div>
                   <select
                     value={appStatusFilter}
-                    onChange={(e) => setAppStatusFilter(e.target.value as HomeboundApplicationStatus | "")}
+                    onChange={(e) => setAppStatusFilter(e.target.value as HomeDeliveryApplicationStatus | "")}
                     aria-label="Filter by application status"
                     className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                   >
@@ -536,7 +536,7 @@ export default function StaffHomeboundPage(): React.ReactElement {
                   </div>
                   <select
                     value={enrollmentStatusFilter}
-                    onChange={(e) => setEnrollmentStatusFilter(e.target.value as HomeboundEnrollmentStatus | "")}
+                    onChange={(e) => setEnrollmentStatusFilter(e.target.value as HomeDeliveryEnrollmentStatus | "")}
                     aria-label="Filter by enrollment status"
                     className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
                   >

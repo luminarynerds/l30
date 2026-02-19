@@ -126,7 +126,7 @@ class AnnualReport(Base):
 
     # Patron types (JSONB)
     patrons_by_type = Column(JSONB, nullable=True)
-    # e.g., {"regular": 2500, "student": 300, "homebound": 50, "bookmobile": 100}
+    # e.g., {"regular": 2500, "student": 300, "home-delivery": 50, "bookmobile": 100}
 
     # =======================
     # COLLECTION STATISTICS
