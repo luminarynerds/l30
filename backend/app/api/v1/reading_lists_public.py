@@ -7,6 +7,7 @@ and pagination functionality.
 
 from typing import List, Optional
 from enum import Enum
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, func, or_, select
@@ -14,9 +15,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...models.reading_list import ReadingList, ListItem
 from ...models.user import User
 from ...models.social_sharing import ShareStatistics, ShareableResourceType
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/reading-lists", tags=["reading-lists-public"])
 
@@ -233,7 +238,8 @@ async def browse_public_reading_lists(
         }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Failed to fetch public reading lists")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/public/search/creators")
@@ -278,7 +284,8 @@ async def search_creators(
         }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Failed to search creators")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/public/{list_id}/preview")
@@ -368,7 +375,8 @@ async def get_public_list_preview(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Failed to fetch public reading list preview")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/public/stats/trending")
@@ -429,7 +437,8 @@ async def get_trending_lists(
         }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Failed to fetch trending lists")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 async def _get_creator_public_list_count(db: AsyncSession, user_id: int) -> int:

@@ -2,13 +2,18 @@
 
 from datetime import datetime, timezone
 from typing import List, Optional
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.exceptions import InternalServerError
+from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
+
+logger = logging.getLogger(__name__)
 from ....models.board import BoardMeeting, BoardMinutes, MinutesStatus
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
@@ -187,6 +192,7 @@ async def approve_minutes(
         return db_minutes
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to approve minutes: {str(e)}")
+        logger.exception("Failed to approve minutes")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 

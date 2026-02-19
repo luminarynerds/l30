@@ -18,6 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.content_flag import ContentFlag, FlagStatus, FlagAnalysisResult
@@ -205,8 +207,8 @@ async def get_flagged_content(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error fetching flagged content: {e}")
-        raise HTTPException(status_code=500, detail="Failed to fetch flagged content")
+        logger.exception("Error fetching flagged content")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/{flag_id}", response_model=ContentFlagResponse)
@@ -250,8 +252,8 @@ async def get_flag_details(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error fetching flag details: {e}")
-        raise HTTPException(status_code=500, detail="Failed to fetch flag details")
+        logger.exception("Error fetching flag details")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/{flag_id}/resolve", response_model=ContentFlagResponse)
@@ -329,8 +331,8 @@ async def resolve_flag(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error resolving flag: {e}")
-        raise HTTPException(status_code=500, detail="Failed to resolve flag")
+        logger.exception("Error resolving flag")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/{flag_id}/feedback", response_model=ContentFlagResponse)
@@ -383,8 +385,8 @@ async def submit_flag_feedback(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error submitting feedback: {e}")
-        raise HTTPException(status_code=500, detail="Failed to submit feedback")
+        logger.exception("Error submitting feedback")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 # =============================================================================
@@ -489,8 +491,8 @@ async def get_flag_statistics(
         )
 
     except Exception as e:
-        logger.error(f"Error getting statistics: {e}")
-        raise HTTPException(status_code=500, detail="Failed to get statistics")
+        logger.exception("Error getting statistics")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/statistics/by-type", response_model=dict)
@@ -531,8 +533,8 @@ async def get_statistics_by_type(
         }
 
     except Exception as e:
-        logger.error(f"Error getting type statistics: {e}")
-        raise HTTPException(status_code=500, detail="Failed to get type statistics")
+        logger.exception("Error getting type statistics")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/statistics/by-review-type", response_model=dict)
@@ -572,5 +574,5 @@ async def get_statistics_by_review_type(
         }
 
     except Exception as e:
-        logger.error(f"Error getting review type statistics: {e}")
-        raise HTTPException(status_code=500, detail="Failed to get review type statistics")
+        logger.exception("Error getting review type statistics")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
