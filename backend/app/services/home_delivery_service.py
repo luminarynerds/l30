@@ -1,5 +1,5 @@
 """
-Homebound Patron Delivery Service - Business Logic
+HomeDelivery Patron Delivery Service - Business Logic
 
 Provides services for:
 - Application processing and enrollment
@@ -19,11 +19,11 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from ..models.catalog import CatalogItem
 from ..models.circulation import Checkout, CheckoutStatus
-from ..models.homebound import (
+from ..models.home_delivery import (
     Delivery, DeliveryFeedback, DeliveryFrequency, DeliveryItem,
     DeliveryItemStatus, DeliveryRoute, DeliveryStatus, DeliveryVolunteer,
-    HomeboundApplication, HomeboundApplicationStatus, HomeboundEnrollment,
-    HomeboundEnrollmentStatus, HomeboundItemRequest, ReadingPreferenceProfile,
+    HomeDeliveryApplication, HomeDeliveryApplicationStatus, HomeDeliveryEnrollment,
+    HomeDeliveryEnrollmentStatus, HomeDeliveryItemRequest, ReadingPreferenceProfile,
     RouteStatus, VolunteerHourLog, VolunteerSchedule, VolunteerStatus
 )
 from ..models.inventory import ItemCopy
@@ -31,25 +31,25 @@ from ..models.user import User
 from .geocoding_service import GeocodingService
 
 
-class HomeboundApplicationService:
-    """Service for managing homebound applications."""
+class HomeDeliveryApplicationService:
+    """Service for managing home delivery applications."""
 
     @staticmethod
     async def create_application(
         db: AsyncSession,
         patron_id: int,
         data: dict
-    ) -> HomeboundApplication:
-        """Create a new homebound service application."""
+    ) -> HomeDeliveryApplication:
+        """Create a new home delivery service application."""
         # Check if patron already has a pending/approved application
         existing = await db.execute(
-            select(HomeboundApplication)
+            select(HomeDeliveryApplication)
             .where(
-                HomeboundApplication.patron_id == patron_id,
-                HomeboundApplication.status.in_([
-                    HomeboundApplicationStatus.pending,
-                    HomeboundApplicationStatus.under_review,
-                    HomeboundApplicationStatus.approved
+                HomeDeliveryApplication.patron_id == patron_id,
+                HomeDeliveryApplication.status.in_([
+                    HomeDeliveryApplicationStatus.pending,
+                    HomeDeliveryApplicationStatus.under_review,
+                    HomeDeliveryApplicationStatus.approved
                 ])
             )
         )
@@ -58,19 +58,19 @@ class HomeboundApplicationService:
 
         # Check if patron is already enrolled
         enrolled = await db.execute(
-            select(HomeboundEnrollment)
+            select(HomeDeliveryEnrollment)
             .where(
-                HomeboundEnrollment.patron_id == patron_id,
-                HomeboundEnrollment.status.in_([
-                    HomeboundEnrollmentStatus.active,
-                    HomeboundEnrollmentStatus.paused
+                HomeDeliveryEnrollment.patron_id == patron_id,
+                HomeDeliveryEnrollment.status.in_([
+                    HomeDeliveryEnrollmentStatus.active,
+                    HomeDeliveryEnrollmentStatus.paused
                 ])
             )
         )
         if enrolled.scalar_one_or_none():
-            raise ValueError("Patron is already enrolled in homebound service")
+            raise ValueError("Patron is already enrolled in home delivery service")
 
-        application = HomeboundApplication(
+        application = HomeDeliveryApplication(
             patron_id=patron_id,
             **data
         )
@@ -84,23 +84,23 @@ class HomeboundApplicationService:
         db: AsyncSession,
         application_id: int,
         reviewer_id: int,
-        status: HomeboundApplicationStatus,
+        status: HomeDeliveryApplicationStatus,
         review_notes: Optional[str] = None,
         denial_reason: Optional[str] = None
-    ) -> HomeboundApplication:
+    ) -> HomeDeliveryApplication:
         """Review and update application status."""
         result = await db.execute(
-            select(HomeboundApplication)
-            .where(HomeboundApplication.id == application_id)
+            select(HomeDeliveryApplication)
+            .where(HomeDeliveryApplication.id == application_id)
         )
         application = result.scalar_one_or_none()
         if not application:
             raise ValueError("Application not found")
 
         if application.status not in [
-            HomeboundApplicationStatus.pending,
-            HomeboundApplicationStatus.under_review,
-            HomeboundApplicationStatus.waitlisted
+            HomeDeliveryApplicationStatus.pending,
+            HomeDeliveryApplicationStatus.under_review,
+            HomeDeliveryApplicationStatus.waitlisted
         ]:
             raise ValueError(f"Cannot review application in {application.status} status")
 
@@ -115,8 +115,8 @@ class HomeboundApplicationService:
         return application
 
 
-class HomeboundEnrollmentService:
-    """Service for managing homebound enrollments."""
+class HomeDeliveryEnrollmentService:
+    """Service for managing home delivery enrollments."""
 
     @staticmethod
     async def create_enrollment(
@@ -124,23 +124,23 @@ class HomeboundEnrollmentService:
         application_id: int,
         enrolled_by_id: int,
         overrides: Optional[dict] = None
-    ) -> HomeboundEnrollment:
+    ) -> HomeDeliveryEnrollment:
         """Create enrollment from approved application."""
         result = await db.execute(
-            select(HomeboundApplication)
-            .where(HomeboundApplication.id == application_id)
+            select(HomeDeliveryApplication)
+            .where(HomeDeliveryApplication.id == application_id)
         )
         application = result.scalar_one_or_none()
         if not application:
             raise ValueError("Application not found")
 
-        if application.status != HomeboundApplicationStatus.approved:
+        if application.status != HomeDeliveryApplicationStatus.approved:
             raise ValueError("Application must be approved before enrollment")
 
         # Check if enrollment already exists
         existing = await db.execute(
-            select(HomeboundEnrollment)
-            .where(HomeboundEnrollment.patron_id == application.patron_id)
+            select(HomeDeliveryEnrollment)
+            .where(HomeDeliveryEnrollment.patron_id == application.patron_id)
         )
         if existing.scalar_one_or_none():
             raise ValueError("Enrollment already exists for this patron")
@@ -167,7 +167,7 @@ class HomeboundEnrollmentService:
                 if value is not None:
                     enrollment_data[key] = value
 
-        enrollment = HomeboundEnrollment(**enrollment_data)
+        enrollment = HomeDeliveryEnrollment(**enrollment_data)
         db.add(enrollment)
 
         # Create default reading preferences
@@ -226,15 +226,15 @@ class HomeboundEnrollmentService:
     async def update_enrollment_status(
         db: AsyncSession,
         enrollment_id: int,
-        status: HomeboundEnrollmentStatus,
+        status: HomeDeliveryEnrollmentStatus,
         pause_reason: Optional[str] = None,
         pause_until: Optional[date] = None,
         termination_reason: Optional[str] = None
-    ) -> HomeboundEnrollment:
+    ) -> HomeDeliveryEnrollment:
         """Update enrollment status."""
         result = await db.execute(
-            select(HomeboundEnrollment)
-            .where(HomeboundEnrollment.id == enrollment_id)
+            select(HomeDeliveryEnrollment)
+            .where(HomeDeliveryEnrollment.id == enrollment_id)
         )
         enrollment = result.scalar_one_or_none()
         if not enrollment:
@@ -242,14 +242,14 @@ class HomeboundEnrollmentService:
 
         enrollment.status = status
 
-        if status == HomeboundEnrollmentStatus.paused:
+        if status == HomeDeliveryEnrollmentStatus.paused:
             enrollment.paused_at = datetime.now(timezone.utc)
             enrollment.pause_reason = pause_reason
             enrollment.pause_until = pause_until
-        elif status == HomeboundEnrollmentStatus.terminated:
+        elif status == HomeDeliveryEnrollmentStatus.terminated:
             enrollment.terminated_at = datetime.now(timezone.utc)
             enrollment.termination_reason = termination_reason
-        elif status == HomeboundEnrollmentStatus.active:
+        elif status == HomeDeliveryEnrollmentStatus.active:
             enrollment.paused_at = None
             enrollment.pause_reason = None
             enrollment.pause_until = None
@@ -432,14 +432,14 @@ class DeliveryService:
         """Create a new delivery."""
         # Get enrollment
         result = await db.execute(
-            select(HomeboundEnrollment)
-            .where(HomeboundEnrollment.id == enrollment_id)
+            select(HomeDeliveryEnrollment)
+            .where(HomeDeliveryEnrollment.id == enrollment_id)
         )
         enrollment = result.scalar_one_or_none()
         if not enrollment:
             raise ValueError("Enrollment not found")
 
-        if enrollment.status != HomeboundEnrollmentStatus.active:
+        if enrollment.status != HomeDeliveryEnrollmentStatus.active:
             raise ValueError("Cannot create delivery for non-active enrollment")
 
         delivery = Delivery(
@@ -850,7 +850,7 @@ class DeliveryRouteService:
         return route
 
 
-class HomeboundFeedbackService:
+class HomeDeliveryFeedbackService:
     """Service for managing delivery feedback."""
 
     @staticmethod
@@ -918,30 +918,30 @@ class HomeboundFeedbackService:
         return feedback
 
 
-class HomeboundReportService:
-    """Service for generating homebound service reports."""
+class HomeDeliveryReportService:
+    """Service for generating home delivery service reports."""
 
     @staticmethod
     async def get_summary_stats(db: AsyncSession) -> dict:
-        """Get summary statistics for the homebound service."""
+        """Get summary statistics for the home delivery service."""
         now = datetime.now(timezone.utc)
         month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
         # Total enrolled patrons
         total_enrolled = await db.execute(
-            select(func.count(HomeboundEnrollment.id))
+            select(func.count(HomeDeliveryEnrollment.id))
         )
 
         # Active enrolled patrons
         active_enrolled = await db.execute(
-            select(func.count(HomeboundEnrollment.id))
-            .where(HomeboundEnrollment.status == HomeboundEnrollmentStatus.active)
+            select(func.count(HomeDeliveryEnrollment.id))
+            .where(HomeDeliveryEnrollment.status == HomeDeliveryEnrollmentStatus.active)
         )
 
         # Pending applications
         pending_apps = await db.execute(
-            select(func.count(HomeboundApplication.id))
-            .where(HomeboundApplication.status == HomeboundApplicationStatus.pending)
+            select(func.count(HomeDeliveryApplication.id))
+            .where(HomeDeliveryApplication.status == HomeDeliveryApplicationStatus.pending)
         )
 
         # Active volunteers
@@ -1000,13 +1000,13 @@ class HomeboundReportService:
     ) -> list[dict]:
         """Get reports on patrons served."""
         result = await db.execute(
-            select(HomeboundEnrollment)
+            select(HomeDeliveryEnrollment)
             .options(
-                joinedload(HomeboundEnrollment.patron),
-                joinedload(HomeboundEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
+                joinedload(HomeDeliveryEnrollment.patron),
+                joinedload(HomeDeliveryEnrollment.assigned_volunteer).joinedload(DeliveryVolunteer.user)
             )
-            .where(HomeboundEnrollment.status == HomeboundEnrollmentStatus.active)
-            .order_by(HomeboundEnrollment.enrolled_at.desc())
+            .where(HomeDeliveryEnrollment.status == HomeDeliveryEnrollmentStatus.active)
+            .order_by(HomeDeliveryEnrollment.enrolled_at.desc())
             .limit(limit)
             .offset(offset)
         )
@@ -1069,8 +1069,8 @@ class HomeboundReportService:
         for volunteer in volunteers:
             # Get assigned patron count
             patron_count = await db.execute(
-                select(func.count(HomeboundEnrollment.id))
-                .where(HomeboundEnrollment.assigned_volunteer_id == volunteer.id)
+                select(func.count(HomeDeliveryEnrollment.id))
+                .where(HomeDeliveryEnrollment.assigned_volunteer_id == volunteer.id)
             )
 
             # Get average rating from feedback on their deliveries

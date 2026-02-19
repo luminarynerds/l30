@@ -610,12 +610,12 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
-    # Homebound delivery reminders at 8 AM (day before deliveries)
+    # HomeDelivery delivery reminders at 8 AM (day before deliveries)
     scheduler.add_job(
-        send_homebound_delivery_reminders,
+        send_home_delivery_reminders,
         CronTrigger(hour=8, minute=0),
-        id="homebound_delivery_reminders",
-        name="Homebound Delivery Reminders",
+        id="home_delivery_reminders",
+        name="HomeDelivery Delivery Reminders",
         replace_existing=True,
         misfire_grace_time=3600,  # 1 hour grace period
     )
@@ -660,12 +660,12 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
-    # Homebound feedback requests at 10 AM (for deliveries completed 24+ hours ago)
+    # HomeDelivery feedback requests at 10 AM (for deliveries completed 24+ hours ago)
     scheduler.add_job(
-        send_homebound_feedback_requests,
+        send_home_delivery_feedback_requests,
         CronTrigger(hour=10, minute=0),
-        id="homebound_feedback_requests",
-        name="Homebound Feedback Requests",
+        id="home_delivery_feedback_requests",
+        name="HomeDelivery Feedback Requests",
         replace_existing=True,
         misfire_grace_time=3600,  # 1 hour grace period
     )
@@ -833,12 +833,12 @@ def init_scheduler() -> None:
                 "certificate_expiration_check (6:30 AM)",
                 "database_subscription_status_update (1:00 AM)",
                 "database_renewal_notifications (8:00 AM)",
-                "homebound_delivery_reminders (8:00 AM)",
+                "home_delivery_reminders (8:00 AM)",
                 "hold_expiration_reminders (8:00 AM)",
                 "smart_automated_communications (9:00 AM)",
                 "outreach_overdue_checkouts (8:00 AM)",
                 "outreach_visit_reminders (9:00 AM)",
-                "homebound_feedback_requests (10:00 AM)",
+                "home_delivery_feedback_requests (10:00 AM)",
                 "outreach_deposit_warnings (10:00 AM)",
                 "outreach_monthly_statistics (1st of month, 5:00 AM)",
                 "outreach_expired_cards (5:30 AM)",

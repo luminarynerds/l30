@@ -225,7 +225,7 @@ The annual report compliance gap identified in `ANNUAL_REPORT_COMPLIANCE_FIX.md`
 
 **Demographics:** Supported via `ProgramRegistration.demographics_data` JSON field
 - Extensible structure for state-specific requirements
-- Examples: zip_code, special_needs, esl_participant, low_literacy, homebound
+- Examples: zip_code, special_needs, esl_participant, low_literacy, home delivery
 
 ---
 

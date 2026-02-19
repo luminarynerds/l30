@@ -1,5 +1,5 @@
 """
-Homebound Delivery Service - Volunteer Management API Endpoints
+HomeDelivery Delivery Service - Volunteer Management API Endpoints
 
 Provides endpoints for:
 - Volunteer registration and profiles
@@ -17,23 +17,23 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from ...core.database import get_db
-from ...models.homebound import (
-    DeliveryVolunteer, HomeboundEnrollment, VolunteerHourLog,
+from ...models.home_delivery import (
+    DeliveryVolunteer, HomeDeliveryEnrollment, VolunteerHourLog,
     VolunteerSchedule, VolunteerStatus
 )
 from ...models.user import User
-from ...schemas.homebound import (
+from ...schemas.home_delivery import (
     DeliveryVolunteerCreate, DeliveryVolunteerListResponse,
     DeliveryVolunteerResponse, DeliveryVolunteerStatusUpdate,
     DeliveryVolunteerUpdate, VolunteerHourLogCreate,
     VolunteerHourLogListResponse, VolunteerHourLogResponse,
     VolunteerScheduleCreate, VolunteerScheduleResponse
 )
-from ...services.homebound_service import DeliveryVolunteerService
+from ...services.home_delivery_service import DeliveryVolunteerService
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
 
-router = APIRouter(prefix="/homebound/volunteers", tags=["homebound-volunteers"])
+router = APIRouter(prefix="/home-delivery/volunteers", tags=["home-delivery-volunteers"])
 
 
 # ============================================================================
@@ -81,8 +81,8 @@ async def get_my_volunteer_profile(
 
     # Get assigned patrons count
     patron_count = await db.execute(
-        select(func.count(HomeboundEnrollment.id))
-        .where(HomeboundEnrollment.assigned_volunteer_id == volunteer.id)
+        select(func.count(HomeDeliveryEnrollment.id))
+        .where(HomeDeliveryEnrollment.assigned_volunteer_id == volunteer.id)
     )
 
     return _build_volunteer_response(volunteer, current_user, patron_count.scalar() or 0)
@@ -162,8 +162,8 @@ async def list_volunteers(
     volunteer_responses = []
     for volunteer in volunteers:
         patron_count = await db.execute(
-            select(func.count(HomeboundEnrollment.id))
-            .where(HomeboundEnrollment.assigned_volunteer_id == volunteer.id)
+            select(func.count(HomeDeliveryEnrollment.id))
+            .where(HomeDeliveryEnrollment.assigned_volunteer_id == volunteer.id)
         )
         volunteer_responses.append(
             _build_volunteer_response(volunteer, volunteer.user, patron_count.scalar() or 0)
@@ -221,8 +221,8 @@ async def get_volunteer(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer not found")
 
     patron_count = await db.execute(
-        select(func.count(HomeboundEnrollment.id))
-        .where(HomeboundEnrollment.assigned_volunteer_id == volunteer.id)
+        select(func.count(HomeDeliveryEnrollment.id))
+        .where(HomeDeliveryEnrollment.assigned_volunteer_id == volunteer.id)
     )
 
     return _build_volunteer_response(volunteer, volunteer.user, patron_count.scalar() or 0)

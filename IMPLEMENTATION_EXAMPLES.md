@@ -361,7 +361,7 @@ registration = ProgramRegistration(
         "english_learner": False,
         "low_literacy": False,
         "special_needs": False,
-        "homebound": False,
+        "home delivery": False,
     }
 )
 await db.commit()

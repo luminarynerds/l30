@@ -1,5 +1,5 @@
 """
-Route Optimization Service for Homebound Deliveries
+Route Optimization Service for HomeDelivery Deliveries
 
 Provides intelligent route optimization with support for:
 - Geographic clustering of deliveries
@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..core.config import get_settings
-from ..models.homebound import Delivery, DeliveryRoute, DeliveryVolunteer
+from ..models.home_delivery import Delivery, DeliveryRoute, DeliveryVolunteer
 
 logger = logging.getLogger(__name__)
 
@@ -731,7 +731,7 @@ class ClusteringService:
 
         Returns suggested route configurations.
         """
-        from ..models.homebound import DeliveryStatus
+        from ..models.home_delivery import DeliveryStatus
 
         # Get all scheduled deliveries for the date
         result = await db.execute(

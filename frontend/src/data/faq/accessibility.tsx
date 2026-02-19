@@ -62,13 +62,13 @@ export const accessibilityCategory: FAQCategory = {
     },
     {
       question: 'Do you offer home delivery?',
-      quickAnswer: 'Yes! Free "Books by Mail" if you\'re homebound.',
+      quickAnswer: 'Yes! Free "Books by Mail" home delivery service available.',
       answer: (
         <div className="space-y-3">
           <p><strong>Yes!</strong> Our <strong>Books by Mail</strong> service is free.</p>
           <p className="font-medium mt-3">Who qualifies:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Anyone who is homebound due to illness</li>
+            <li>Anyone who cannot visit due to illness</li>
             <li>People with disabilities</li>
             <li>Seniors who have difficulty traveling</li>
           </ul>

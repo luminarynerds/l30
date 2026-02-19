@@ -89,7 +89,7 @@ These are called by active frontend pages but will return 404:
 
 | Backend File | API Prefix Called by Frontend | Frontend Pages Affected |
 |-------------|-------------------------------|------------------------|
-| `homebound_*.py` (4 files) | `/api/v1/homebound/*` | HomeboundManagementPage, StaffHomeboundPage |
+| `home_delivery_*.py` (4 files) | `/api/v1/home-delivery/*` | Home DeliveryManagementPage, StaffHome DeliveryPage |
 | `branches.py` | `/api/v1/branches/*` | BranchesPage, onboarding/BranchPage |
 | `indie_*.py` (18 files) | `/api/v1/indie/*` | IndieCatalogPage, IndieBookDetailPage, IndieAuthorProfilePage, + 10 more |
 | `strategic*.py` (6 files) | `/api/v1/strategic/*` | StrategicPlanPage, StrategicAdminPage, StrategicAnalyticsPage, StaffStrategicPage |
@@ -259,7 +259,7 @@ Both `staff_fines` (flat module) and `staff/main` (domain package) are registere
 ### 5.2 Unused Lazy Imports (prefixed with `_`)
 These components are imported in AppRoutes.tsx but never mounted in a `<Route>`:
 - `_StaffClaimsReturnedPage` (line 138) -- imported but no route
-- `_StaffHomeboundPage` (line 161) -- imported but no route
+- `_StaffHome DeliveryPage` (line 161) -- imported but no route
 - `_AdminMaterialCostsPage` (line 227) -- imported but no route
 - `_StaffPrintNoticesPage` (line 231) -- imported but no route
 
@@ -280,7 +280,7 @@ These components are imported in AppRoutes.tsx but never mounted in a `<Route>`:
 3. **Resolve the `/staff` prefix conflict.** Verify `staff_fines` endpoints don't shadow or
    collide with `staff/main` package endpoints.
 
-4. **Prioritize re-enablement.** The modules with the most frontend investment (homebound, indie,
+4. **Prioritize re-enablement.** The modules with the most frontend investment (home delivery, indie,
    strategic, learning, reading) should be prioritized if the backend is expanded beyond minimal.
 
 5. **Remove truly orphaned backend modules.** The 51 backend-only modules with no frontend

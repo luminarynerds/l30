@@ -100,9 +100,9 @@ These 50+ tables are referenced by existing tables or core services:
 38. **bulk_checkouts** - Institutional lending
 39. **bulk_checkout_items** - Items in bulk checkouts
 40. **institutional_cards** - Multi-user institutional cards
-41. **homebound_applications** - Homebound services
-42. **homebound_enrollments** - Homebound participant tracking
-43. **homebound_item_requests** - Homebound delivery requests
+41. **home_delivery_applications** - Home delivery services
+42. **home delivery_enrollments** - Home Delivery participant tracking
+43. **home delivery_item_requests** - Home Delivery delivery requests
 44. **deliveries** - Delivery routing
 45. **delivery_routes** - Route definitions
 46. **delivery_volunteers** - Volunteer coordinator info

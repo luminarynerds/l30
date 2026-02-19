@@ -135,14 +135,14 @@ TEST_ACCOUNTS = [
         "role": UserRole.BOOKMOBILE,
         "description": "Bookmobile Staff - Mobile library services"
     },
-    # HOMEBOND - Homebound delivery service patron
+    # HOMEBOND - HomeDelivery delivery service patron
     {
-        "email": "homebound@library.test",
-        "password": "Homebound123!",
+        "email": "home.delivery@library.test",
+        "password": "HomeDelivery123!",
         "first_name": "Home",
         "last_name": "Bound",
         "role": UserRole.HOMEBOND,
-        "description": "Homebound Patron - Home delivery services"
+        "description": "HomeDelivery Patron - Home delivery services"
     },
 ]
 

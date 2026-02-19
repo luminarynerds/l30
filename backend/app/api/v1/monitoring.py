@@ -534,7 +534,7 @@ async def get_memory_usage(
         "/api/v1/reports",
         "/api/v1/staff_reports",
         "/api/v1/financial_reports",
-        "/api/v1/homebound_reports",
+        "/api/v1/home_delivery_reports",
         "/api/v1/print_notices",
         "/api/v1/staff",
         "/api/v1/outreach",

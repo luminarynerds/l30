@@ -1,9 +1,9 @@
 """
-Homebound Patron Delivery Service Models
+HomeDelivery Patron Delivery Service Models
 from app.models.mixins import TimestampMixin
 
 Provides models for:
-- Homebound patron enrollment and applications
+- HomeDelivery patron enrollment and applications
 - Delivery volunteers and schedules
 - Reading preference profiles
 - Delivery routes and optimization
@@ -30,8 +30,8 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class HomeboundApplicationStatus(str, Enum):
-    """Status of homebound service application."""
+class HomeDeliveryApplicationStatus(str, Enum):
+    """Status of home delivery service application."""
     pending = "pending"
     under_review = "under_review"
     approved = "approved"
@@ -40,8 +40,8 @@ class HomeboundApplicationStatus(str, Enum):
     withdrawn = "withdrawn"
 
 
-class HomeboundEnrollmentStatus(str, Enum):
-    """Status of homebound patron enrollment."""
+class HomeDeliveryEnrollmentStatus(str, Enum):
+    """Status of home delivery patron enrollment."""
     active = "active"
     paused = "paused"
     suspended = "suspended"
@@ -107,11 +107,11 @@ class RouteStatus(str, Enum):
 
 
 # ============================================================================
-# Homebound Application and Enrollment
+# HomeDelivery Application and Enrollment
 # ============================================================================
 
-class HomeboundApplication(Base):
-    """Application for homebound delivery service."""
+class HomeDeliveryApplication(Base):
+    """Application for home delivery service."""
     __tablename__ = "homebound_applications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -121,8 +121,8 @@ class HomeboundApplication(Base):
 
     # Application details
     status = Column(
-        SQLEnum(HomeboundApplicationStatus, name="homeboundapplicationstatus", create_type=False),
-        default=HomeboundApplicationStatus.pending,
+        SQLEnum(HomeDeliveryApplicationStatus, name="homeboundapplicationstatus", create_type=False),
+        default=HomeDeliveryApplicationStatus.pending,
         nullable=False
     )
 
@@ -167,8 +167,8 @@ class HomeboundApplication(Base):
     )
 
 
-class HomeboundEnrollment(Base):
-    """Active enrollment in homebound delivery service."""
+class HomeDeliveryEnrollment(Base):
+    """Active enrollment in home delivery service."""
     __tablename__ = "homebound_enrollments"
 
     id = Column(Integer, primary_key=True)
@@ -181,8 +181,8 @@ class HomeboundEnrollment(Base):
 
     # Enrollment status
     status = Column(
-        SQLEnum(HomeboundEnrollmentStatus, name="homeboundenrollmentstatus", create_type=False),
-        default=HomeboundEnrollmentStatus.active,
+        SQLEnum(HomeDeliveryEnrollmentStatus, name="homeboundenrollmentstatus", create_type=False),
+        default=HomeDeliveryEnrollmentStatus.active,
         nullable=False
     )
 
@@ -226,7 +226,7 @@ class HomeboundEnrollment(Base):
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="homebound_enrollment")
-    application = relationship("HomeboundApplication", backref="enrollment")
+    application = relationship("HomeDeliveryApplication", backref="enrollment")
     enrolled_by = relationship("User", foreign_keys=[enrolled_by_id])
     assigned_volunteer = relationship("DeliveryVolunteer", backref="assigned_patrons")
     reading_preferences = relationship(
@@ -246,7 +246,7 @@ class HomeboundEnrollment(Base):
 # ============================================================================
 
 class ReadingPreferenceProfile(Base):
-    """Reading preference profile for homebound patrons."""
+    """Reading preference profile for home delivery patrons."""
     __tablename__ = "reading_preference_profiles"
 
     id = Column(Integer, primary_key=True)
@@ -290,7 +290,7 @@ class ReadingPreferenceProfile(Base):
     current_series = Column(JSONB, default=[])  # [{series_name, last_read_book, next_book}], server_default=func.now())
 
     # Relationships
-    enrollment = relationship("HomeboundEnrollment", back_populates="reading_preferences")
+    enrollment = relationship("HomeDeliveryEnrollment", back_populates="reading_preferences")
 
 
 # ============================================================================
@@ -298,7 +298,7 @@ class ReadingPreferenceProfile(Base):
 # ============================================================================
 
 class DeliveryVolunteer(Base):
-    """Volunteer who delivers to homebound patrons."""
+    """Volunteer who delivers to home delivery patrons."""
     __tablename__ = "delivery_volunteers"
 
     id = Column(Integer, primary_key=True)
@@ -502,7 +502,7 @@ class DeliveryRoute(Base):
 # ============================================================================
 
 class Delivery(Base):
-    """A delivery to a homebound patron."""
+    """A delivery to a home delivery patron."""
     __tablename__ = "deliveries"
 
     id = Column(Integer, primary_key=True)
@@ -564,7 +564,7 @@ class Delivery(Base):
     volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer, server_default=func.now())
 
     # Relationships
-    enrollment = relationship("HomeboundEnrollment", backref="deliveries")
+    enrollment = relationship("HomeDeliveryEnrollment", backref="deliveries")
     route = relationship("DeliveryRoute", back_populates="deliveries")
     packed_by = relationship("User", foreign_keys=[packed_by_id])
     items = relationship("DeliveryItem", back_populates="delivery", cascade="all, delete-orphan")
@@ -692,8 +692,8 @@ class DeliveryFeedback(Base):
 # Patron Item Requests
 # ============================================================================
 
-class HomeboundItemRequest(Base):
-    """Item requests from homebound patrons for their next delivery."""
+class HomeDeliveryItemRequest(Base):
+    """Item requests from home delivery patrons for their next delivery."""
     __tablename__ = "homebound_item_requests"
 
     id = Column(Integer, primary_key=True)
@@ -722,7 +722,7 @@ class HomeboundItemRequest(Base):
     staff_notes = Column(Text, nullable=True)
 
     # Relationships
-    enrollment = relationship("HomeboundEnrollment", backref="item_requests")
+    enrollment = relationship("HomeDeliveryEnrollment", backref="item_requests")
     item = relationship("CatalogItem")
     fulfilled_in_delivery = relationship("Delivery")
 

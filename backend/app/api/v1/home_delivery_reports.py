@@ -1,5 +1,5 @@
 """
-Homebound Delivery Service - Reports API Endpoints
+HomeDelivery Delivery Service - Reports API Endpoints
 
 Provides endpoints for:
 - Summary statistics
@@ -17,36 +17,36 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from ...core.database import get_db
-from ...models.homebound import (
+from ...models.home_delivery import (
     Delivery, DeliveryFeedback, DeliveryStatus, DeliveryVolunteer,
-    HomeboundApplication, HomeboundApplicationStatus, HomeboundEnrollment,
-    HomeboundEnrollmentStatus, VolunteerHourLog, VolunteerStatus
+    HomeDeliveryApplication, HomeDeliveryApplicationStatus, HomeDeliveryEnrollment,
+    HomeDeliveryEnrollmentStatus, VolunteerHourLog, VolunteerStatus
 )
 from ...models.user import User
-from ...schemas.homebound import (
+from ...schemas.home_delivery import (
     DeliveryAnalytics, ExportRequest, ExportResponse,
-    HomeboundDeliveryReport, HomeboundPatronReport, HomeboundReportResponse,
-    HomeboundReportSummary, HomeboundVolunteerReport, RouteSuggestion,
+    HomeDeliveryDeliveryReport, HomeDeliveryPatronReport, HomeDeliveryReportResponse,
+    HomeDeliveryReportSummary, HomeDeliveryVolunteerReport, RouteSuggestion,
     RouteSuggestionsResponse, ServiceAnalytics, VolunteerAnalytics
 )
-from ...services.homebound_service import HomeboundReportService
+from ...services.home_delivery_service import HomeDeliveryReportService
 from ...services.route_optimization_service import ClusteringService
 from .dependencies import require_staff
 
-router = APIRouter(prefix="/homebound/reports", tags=["homebound-reports"])
+router = APIRouter(prefix="/home-delivery/reports", tags=["home-delivery-reports"])
 
 
-@router.get("/summary", response_model=HomeboundReportSummary)
+@router.get("/summary", response_model=HomeDeliveryReportSummary)
 async def get_summary_stats(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get summary statistics for homebound service."""
-    stats = await HomeboundReportService.get_summary_stats(db)
-    return HomeboundReportSummary(**stats)
+    """Get summary statistics for home delivery service."""
+    stats = await HomeDeliveryReportService.get_summary_stats(db)
+    return HomeDeliveryReportSummary(**stats)
 
 
-@router.get("/patrons", response_model=list[HomeboundPatronReport])
+@router.get("/patrons", response_model=list[HomeDeliveryPatronReport])
 async def get_patron_reports(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
@@ -54,11 +54,11 @@ async def get_patron_reports(
     db: AsyncSession = Depends(get_db),
 ):
     """Get reports on patrons served."""
-    reports = await HomeboundReportService.get_patron_reports(db, limit, offset)
-    return [HomeboundPatronReport(**r) for r in reports]
+    reports = await HomeDeliveryReportService.get_patron_reports(db, limit, offset)
+    return [HomeDeliveryPatronReport(**r) for r in reports]
 
 
-@router.get("/volunteers", response_model=list[HomeboundVolunteerReport])
+@router.get("/volunteers", response_model=list[HomeDeliveryVolunteerReport])
 async def get_volunteer_reports(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
@@ -66,11 +66,11 @@ async def get_volunteer_reports(
     db: AsyncSession = Depends(get_db),
 ):
     """Get reports on volunteer contributions."""
-    reports = await HomeboundReportService.get_volunteer_reports(db, limit, offset)
-    return [HomeboundVolunteerReport(**r) for r in reports]
+    reports = await HomeDeliveryReportService.get_volunteer_reports(db, limit, offset)
+    return [HomeDeliveryVolunteerReport(**r) for r in reports]
 
 
-@router.get("/deliveries", response_model=list[HomeboundDeliveryReport])
+@router.get("/deliveries", response_model=list[HomeDeliveryDeliveryReport])
 async def get_delivery_reports(
     period_type: str = Query("month", description="Period type: week or month"),
     periods: int = Query(6, ge=1, le=24, description="Number of periods to include"),
@@ -150,7 +150,7 @@ async def get_delivery_reports(
 
         avg_items = items_delivered / completed if completed > 0 else 0
 
-        reports.append(HomeboundDeliveryReport(
+        reports.append(HomeDeliveryDeliveryReport(
             period=period_label,
             total_deliveries=total,
             completed_deliveries=completed,
@@ -164,16 +164,16 @@ async def get_delivery_reports(
     return reports
 
 
-@router.get("/full", response_model=HomeboundReportResponse)
+@router.get("/full", response_model=HomeDeliveryReportResponse)
 async def get_full_report(
     limit: int = Query(20, ge=1, le=100),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get comprehensive homebound service report."""
-    summary = await HomeboundReportService.get_summary_stats(db)
-    patron_reports = await HomeboundReportService.get_patron_reports(db, limit, 0)
-    volunteer_reports = await HomeboundReportService.get_volunteer_reports(db, limit, 0)
+    """Get comprehensive home delivery service report."""
+    summary = await HomeDeliveryReportService.get_summary_stats(db)
+    patron_reports = await HomeDeliveryReportService.get_patron_reports(db, limit, 0)
+    volunteer_reports = await HomeDeliveryReportService.get_volunteer_reports(db, limit, 0)
 
     # Get last 6 months of delivery reports
     delivery_reports = []
@@ -240,7 +240,7 @@ async def get_full_report(
 
         avg_items = items_delivered / completed if completed > 0 else 0
 
-        delivery_reports.append(HomeboundDeliveryReport(
+        delivery_reports.append(HomeDeliveryDeliveryReport(
             period=period_label,
             total_deliveries=total,
             completed_deliveries=completed,
@@ -251,10 +251,10 @@ async def get_full_report(
             average_rating=round(avg_rating, 2) if avg_rating else None
         ))
 
-    return HomeboundReportResponse(
-        summary=HomeboundReportSummary(**summary),
-        patron_reports=[HomeboundPatronReport(**r) for r in patron_reports],
-        volunteer_reports=[HomeboundVolunteerReport(**r) for r in volunteer_reports],
+    return HomeDeliveryReportResponse(
+        summary=HomeDeliveryReportSummary(**summary),
+        patron_reports=[HomeDeliveryPatronReport(**r) for r in patron_reports],
+        volunteer_reports=[HomeDeliveryVolunteerReport(**r) for r in volunteer_reports],
         delivery_reports=delivery_reports,
         generated_at=datetime.now(timezone.utc)
     )
@@ -356,10 +356,10 @@ async def get_application_pipeline(
     # Count by status
     status_counts = await db.execute(
         select(
-            HomeboundApplication.status,
-            func.count(HomeboundApplication.id)
+            HomeDeliveryApplication.status,
+            func.count(HomeDeliveryApplication.id)
         )
-        .group_by(HomeboundApplication.status)
+        .group_by(HomeDeliveryApplication.status)
     )
     by_status = {row[0].value: row[1] for row in status_counts.all()}
 
@@ -367,11 +367,11 @@ async def get_application_pipeline(
     processing_time = await db.execute(
         select(
             func.avg(
-                func.extract('epoch', HomeboundApplication.reviewed_at) -
-                func.extract('epoch', HomeboundApplication.submitted_at)
+                func.extract('epoch', HomeDeliveryApplication.reviewed_at) -
+                func.extract('epoch', HomeDeliveryApplication.submitted_at)
             ) / 86400  # Convert to days
         )
-        .where(HomeboundApplication.reviewed_at.isnot(None))
+        .where(HomeDeliveryApplication.reviewed_at.isnot(None))
     )
     avg_processing_days = processing_time.scalar()
 
@@ -383,19 +383,19 @@ async def get_application_pipeline(
         week_start = week_end - timedelta(days=7)
 
         submitted = await db.execute(
-            select(func.count(HomeboundApplication.id))
+            select(func.count(HomeDeliveryApplication.id))
             .where(
-                HomeboundApplication.submitted_at >= week_start,
-                HomeboundApplication.submitted_at < week_end
+                HomeDeliveryApplication.submitted_at >= week_start,
+                HomeDeliveryApplication.submitted_at < week_end
             )
         )
 
         approved = await db.execute(
-            select(func.count(HomeboundApplication.id))
+            select(func.count(HomeDeliveryApplication.id))
             .where(
-                HomeboundApplication.reviewed_at >= week_start,
-                HomeboundApplication.reviewed_at < week_end,
-                HomeboundApplication.status == HomeboundApplicationStatus.approved
+                HomeDeliveryApplication.reviewed_at >= week_start,
+                HomeDeliveryApplication.reviewed_at < week_end,
+                HomeDeliveryApplication.status == HomeDeliveryApplicationStatus.approved
             )
         )
 
@@ -581,8 +581,8 @@ async def get_delivery_analytics(
 
     # Unique patrons served
     unique_patrons_query = (
-        select(func.count(func.distinct(HomeboundEnrollment.patron_id)))
-        .join(Delivery, Delivery.enrollment_id == HomeboundEnrollment.id)
+        select(func.count(func.distinct(HomeDeliveryEnrollment.patron_id)))
+        .join(Delivery, Delivery.enrollment_id == HomeDeliveryEnrollment.id)
         .where(
             Delivery.scheduled_date >= start_date,
             Delivery.scheduled_date <= end_date,
@@ -730,7 +730,7 @@ async def get_volunteer_analytics(
     # Calculate deliveries made
     deliveries_query = (
         select(func.count(Delivery.id))
-        .join(HomeboundEnrollment, Delivery.enrollment_id == HomeboundEnrollment.id)
+        .join(HomeDeliveryEnrollment, Delivery.enrollment_id == HomeDeliveryEnrollment.id)
         .where(
             Delivery.scheduled_date >= start_date,
             Delivery.scheduled_date <= end_date,
@@ -782,18 +782,18 @@ async def get_service_analytics(
 
     # Patron metrics
     active_patrons = await db.execute(
-        select(func.count(HomeboundEnrollment.id))
-        .where(HomeboundEnrollment.status == HomeboundEnrollmentStatus.active)
+        select(func.count(HomeDeliveryEnrollment.id))
+        .where(HomeDeliveryEnrollment.status == HomeDeliveryEnrollmentStatus.active)
     )
     paused_patrons = await db.execute(
-        select(func.count(HomeboundEnrollment.id))
-        .where(HomeboundEnrollment.status == HomeboundEnrollmentStatus.paused)
+        select(func.count(HomeDeliveryEnrollment.id))
+        .where(HomeDeliveryEnrollment.status == HomeDeliveryEnrollmentStatus.paused)
     )
     new_patrons = await db.execute(
-        select(func.count(HomeboundEnrollment.id))
+        select(func.count(HomeDeliveryEnrollment.id))
         .where(
-            HomeboundEnrollment.enrolled_at >= datetime(start_date.year, start_date.month, start_date.day, tzinfo=timezone.utc),
-            HomeboundEnrollment.enrolled_at <= datetime(end_date.year, end_date.month, end_date.day, 23, 59, 59, tzinfo=timezone.utc)
+            HomeDeliveryEnrollment.enrolled_at >= datetime(start_date.year, start_date.month, start_date.day, tzinfo=timezone.utc),
+            HomeDeliveryEnrollment.enrolled_at <= datetime(end_date.year, end_date.month, end_date.day, 23, 59, 59, tzinfo=timezone.utc)
         )
     )
 
@@ -894,7 +894,7 @@ async def request_export(
         export_id=export_id,
         status="processing",
         download_url=None,
-        file_name=f"homebound_{request.report_type}_{export_id[:8]}.{request.format}",
+        file_name=f"home_delivery_{request.report_type}_{export_id[:8]}.{request.format}",
         record_count=None,
         created_at=datetime.now(timezone.utc),
         expires_at=datetime.now(timezone.utc) + timedelta(hours=24)
@@ -911,8 +911,8 @@ async def get_export_status(
     return ExportResponse(
         export_id=export_id,
         status="completed",
-        download_url=f"/api/v1/homebound/reports/export/{export_id}/download",
-        file_name=f"homebound_export_{export_id[:8]}.csv",
+        download_url=f"/api/v1/home-delivery/reports/export/{export_id}/download",
+        file_name=f"home_delivery_export_{export_id[:8]}.csv",
         record_count=100,
         created_at=datetime.now(timezone.utc) - timedelta(minutes=5),
         expires_at=datetime.now(timezone.utc) + timedelta(hours=24)
@@ -939,7 +939,7 @@ async def download_export(
     # Get recent deliveries for export
     result = await db.execute(
         select(Delivery)
-        .options(joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron))
+        .options(joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron))
         .order_by(Delivery.scheduled_date.desc())
         .limit(100)
     )

@@ -75,10 +75,10 @@ class TestClassifyRoute:
         assert classify_route("/api/v1/learning-paths/recommended") == EndpointCategory.LEARNING
         assert classify_route("/api/v1/rubrics/list") == EndpointCategory.LEARNING
 
-    def test_homebound_routes(self):
-        assert classify_route("/api/v1/homebound/deliveries") == EndpointCategory.HOMEBOUND
-        assert classify_route("/api/v1/homebound/volunteers/signup") == EndpointCategory.HOMEBOUND
-        assert classify_route("/api/v1/scheduling/optimal") == EndpointCategory.HOMEBOUND
+    def test_home_delivery_routes(self):
+        assert classify_route("/api/v1/home-delivery/deliveries") == EndpointCategory.HOME_DELIVERY
+        assert classify_route("/api/v1/home-delivery/volunteers/signup") == EndpointCategory.HOME_DELIVERY
+        assert classify_route("/api/v1/scheduling/optimal") == EndpointCategory.HOME_DELIVERY
 
     def test_compliance_routes(self):
         assert classify_route("/api/v1/compliance/reports") == EndpointCategory.COMPLIANCE
@@ -228,7 +228,7 @@ class TestRouteCategoryMapCompleteness:
 
     KNOWN_PREFIXES = [
         "/auth", "/catalog", "/circulation", "/board", "/staff",
-        "/indie", "/acquisition", "/learning", "/homebound",
+        "/indie", "/acquisition", "/learning", "/home-delivery",
         "/compliance", "/cipa", "/privacy", "/community",
         "/book-clubs", "/reading", "/outreach", "/patron",
         "/admin", "/users", "/roles", "/permissions",
