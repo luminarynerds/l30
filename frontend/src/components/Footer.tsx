@@ -103,11 +103,11 @@ export default function Footer() {
     { to: '/catalog', label: t('navigation.catalog') },
     { to: '/events', label: t('navigation.events') },
     { to: '/digital', label: t('navigation.digitalResources') },
-    { to: '/about', label: t('navigation.about') },
+    { to: '/about', label: t('common.about') },
     { to: '/faq', label: t('navigation.faq') },
-    { to: '/ask-librarian', label: t('navigation.askLibrarian.title') },
-    { to: '/privacy', label: t('footer.privacyPolicy') },
-    { to: '/terms', label: t('footer.termsOfService') },
+    { to: '/ask-librarian', label: t('navigation.askALibrarian') },
+    { to: '/privacy', label: t('footer.privacy') },
+    { to: '/terms', label: t('footer.terms') },
   ]
 
   const socialLinks = [
