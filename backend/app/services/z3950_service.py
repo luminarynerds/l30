@@ -4,22 +4,36 @@ Z39.50 Copy Cataloging Service
 Enables librarians to search and retrieve MARC records from external sources
 like OCLC WorldCat and Library of Congress for copy cataloging.
 
-Note: Requires PyZ3950 library. Install with: pip install PyZ3950
-Alternative: zoom library for modern Z39.50 access
+Supports two search backends:
+1. PyZ3950 (Z39.50 protocol) - if installed
+2. SRU (Search/Retrieve via URL) - HTTP-based fallback, always available
 
 Configuration is loaded from environment variables:
 - Z3950_LOC_HOST, Z3950_LOC_PORT, Z3950_LOC_DATABASE
 - Z3950_OCLC_HOST, Z3950_OCLC_PORT, Z3950_OCLC_DATABASE
 - Z3950_OCLC_REQUIRES_AUTH
+- Z3950_LOC_SRU_URL (SRU endpoint for Library of Congress)
 """
 import json
 import logging
 import os
+import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from io import BytesIO
 from typing import Optional, List, Dict
+from urllib.parse import urlencode
+
+import httpx
+import pymarc
 from pymarc import Record
 
 logger = logging.getLogger(__name__)
+
+
+class Z3950Error(Exception):
+    """Exception raised for Z39.50 search errors."""
+    pass
 
 
 def _load_z3950_sources() -> Dict:
@@ -51,6 +65,10 @@ def _load_z3950_sources() -> Dict:
         "database": os.getenv("Z3950_LOC_DATABASE", "VOYAGER"),
         "syntax": "USMARC",
         "encoding": "UTF-8",
+        "sru_url": os.getenv(
+            "Z3950_LOC_SRU_URL",
+            "https://lx2.loc.gov/sru/lcdb",
+        ),
     }
     sources["loc"] = loc_config
 
@@ -74,22 +92,57 @@ def _load_z3950_sources() -> Dict:
 Z3950_SOURCES = _load_z3950_sources()
 
 
+# SRU XML namespaces
+_SRU_NS = "http://www.loc.gov/zing/srw/"
+_MARC_NS = "http://www.loc.gov/MARC21/slim"
+
+
 class Z3950Service:
-    """Service for Z39.50 copy cataloging"""
+    """Service for Z39.50 copy cataloging.
+
+    Uses SRU (HTTP-based) as the primary search backend, with optional
+    PyZ3950 support for direct Z39.50 protocol access.
+    """
 
     def __init__(self):
-        """Initialize Z39.50 service"""
+        """Initialize Z39.50 service."""
+        self._use_z3950 = False
+        self.zoom = None
+
         try:
             from PyZ3950 import zoom
             self.zoom = zoom
-            self.available = True
+            self._use_z3950 = True
+            logger.info("PyZ3950 available - using Z39.50 protocol")
         except ImportError:
-            logger.warning(
-                "PyZ3950 not installed. Z39.50 copy cataloging unavailable. "
-                "Install with: pip install PyZ3950"
+            logger.info(
+                "PyZ3950 not installed, using SRU (HTTP) for library catalog searches"
             )
-            self.available = False
-            self.zoom = None
+
+        # Service is always available since we have SRU fallback
+        self.available = True
+
+    def get_available_sources(self) -> List[str]:
+        """Return list of available source identifiers."""
+        return list(Z3950_SOURCES.keys())
+
+    def get_source_config(self, source: str) -> Optional[Dict]:
+        """Return configuration for a specific source."""
+        return Z3950_SOURCES.get(source)
+
+    def parse_marc_record(self, marc_record: Record) -> Dict:
+        """
+        Parse a pymarc Record into a dictionary of bibliographic fields.
+
+        This is the public interface for MARC field extraction.
+
+        Args:
+            marc_record: PyMARC Record object
+
+        Returns:
+            Dict with extracted fields
+        """
+        return self._extract_marc_fields(marc_record)
 
     async def search_by_isbn(
         self, isbn: str, source: str = "loc", max_results: int = 5
@@ -105,17 +158,15 @@ class Z3950Service:
         Returns:
             List of dicts containing MARC record data
         """
-        if not self.available:
-            return []
-
         # Clean ISBN (remove dashes and spaces)
         isbn_clean = isbn.replace("-", "").replace(" ", "").strip()
 
         if not isbn_clean:
             return []
 
-        query = f'@attr 1=7 "{isbn_clean}"'  # 1=7 is ISBN attribute
-        return await self._search(query, source, max_results)
+        return await self._search_dispatch(
+            isbn=isbn_clean, source=source, max_results=max_results
+        )
 
     async def search_by_title(
         self, title: str, source: str = "loc", max_results: int = 10
@@ -131,14 +182,12 @@ class Z3950Service:
         Returns:
             List of dicts containing MARC record data
         """
-        if not self.available:
-            return []
-
         if not title or not title.strip():
             return []
 
-        query = f'@attr 1=4 "{title}"'  # 1=4 is title attribute
-        return await self._search(query, source, max_results)
+        return await self._search_dispatch(
+            title=title, source=source, max_results=max_results
+        )
 
     async def search_by_author(
         self, author: str, source: str = "loc", max_results: int = 10
@@ -154,14 +203,12 @@ class Z3950Service:
         Returns:
             List of dicts containing MARC record data
         """
-        if not self.available:
-            return []
-
         if not author or not author.strip():
             return []
 
-        query = f'@attr 1=1003 "{author}"'  # 1=1003 is author attribute
-        return await self._search(query, source, max_results)
+        return await self._search_dispatch(
+            author=author, source=source, max_results=max_results
+        )
 
     async def search_combined(
         self,
@@ -184,62 +231,121 @@ class Z3950Service:
         Returns:
             List of dicts containing MARC record data
         """
-        if not self.available:
-            return []
-
-        # Build combined query
-        query_parts = []
-
+        isbn_clean = None
         if isbn:
             isbn_clean = isbn.replace("-", "").replace(" ", "").strip()
-            if isbn_clean:
-                query_parts.append(f'@attr 1=7 "{isbn_clean}"')
+            if not isbn_clean:
+                isbn_clean = None
 
-        if title and title.strip():
-            query_parts.append(f'@attr 1=4 "{title}"')
+        title_clean = title.strip() if title and title.strip() else None
+        author_clean = author.strip() if author and author.strip() else None
 
-        if author and author.strip():
-            query_parts.append(f'@attr 1=1003 "{author}"')
-
-        if not query_parts:
+        if not isbn_clean and not title_clean and not author_clean:
             return []
 
-        # Combine with AND operator
-        if len(query_parts) == 1:
-            query = query_parts[0]
+        return await self._search_dispatch(
+            isbn=isbn_clean,
+            title=title_clean,
+            author=author_clean,
+            source=source,
+            max_results=max_results,
+        )
+
+    async def get_record_details(
+        self, control_number: str, source: str = "loc"
+    ) -> Optional[Dict]:
+        """
+        Retrieve full record details by control number.
+
+        Args:
+            control_number: MARC control number
+            source: Z39.50 source
+
+        Returns:
+            Dict with full MARC record data
+        """
+        if source not in Z3950_SOURCES:
+            return None
+
+        config = Z3950_SOURCES[source]
+        if config.get("requires_auth"):
+            return None
+
+        if self._use_z3950:
+            query = f'@attr 1=12 "{control_number}"'
+            results = await self._z3950_search(query, source, 1)
         else:
-            query = "@and " + " @and ".join(query_parts)
+            sru_url = config.get("sru_url")
+            if not sru_url:
+                return None
+            cql_query = f'bath.controlNumber = "{_escape_cql(control_number)}"'
+            results = await self._sru_search(sru_url, cql_query, 1, config["name"])
 
-        return await self._search(query, source, max_results)
+        return results[0] if results else None
 
-    async def _search(
+    # =========================================================================
+    # Search Dispatch
+    # =========================================================================
+
+    async def _search_dispatch(
+        self,
+        isbn: Optional[str] = None,
+        title: Optional[str] = None,
+        author: Optional[str] = None,
+        source: str = "loc",
+        max_results: int = 10,
+    ) -> List[Dict]:
+        """Route search to the appropriate backend (Z39.50 or SRU)."""
+        if source not in Z3950_SOURCES:
+            return []
+
+        config = Z3950_SOURCES[source]
+
+        if config.get("requires_auth"):
+            logger.warning(f"{config['name']} requires authentication - skipping")
+            return []
+
+        if self._use_z3950:
+            query = _build_pqf_query(isbn=isbn, title=title, author=author)
+            if not query:
+                return []
+            return await self._z3950_search(query, source, max_results)
+        else:
+            sru_url = config.get("sru_url")
+            if not sru_url:
+                logger.warning(
+                    f"No SRU URL configured for {config['name']} and PyZ3950 unavailable"
+                )
+                return []
+            cql_query = _build_cql_query(isbn=isbn, title=title, author=author)
+            if not cql_query:
+                return []
+            return await self._sru_search(
+                sru_url, cql_query, max_results, config["name"]
+            )
+
+    # =========================================================================
+    # Z39.50 Protocol Search (requires PyZ3950)
+    # =========================================================================
+
+    async def _z3950_search(
         self, query: str, source: str, max_results: int
     ) -> List[Dict]:
         """
-        Internal method to perform Z39.50 search.
+        Perform search using Z39.50 protocol via PyZ3950.
 
         Args:
-            query: Z39.50 query string
+            query: PQF query string
             source: Z39.50 source identifier
             max_results: Maximum number of results
 
         Returns:
             List of dicts containing MARC record data
         """
-        if not self.available or source not in Z3950_SOURCES:
-            return []
-
         config = Z3950_SOURCES[source]
-
-        # Check if authentication is required but not configured
-        if config.get("requires_auth"):
-            logger.warning(f"{config['name']} requires authentication - skipping")
-            return []
-
         results = []
 
         try:
-            # Create connection
             conn = self.zoom.Connection(
                 config["host"],
                 config["port"],
@@ -247,27 +353,20 @@ class Z3950Service:
                 preferredRecordSyntax=config["syntax"],
             )
 
-            # Perform search
             result_set = conn.search(self.zoom.Query("PQF", query))
 
-            # Retrieve records
             for i in range(min(len(result_set), max_results)):
                 try:
                     record_data = result_set[i].data
 
-                    # Parse MARC record
-                    from pymarc import Record as MARCRecord
-
                     if isinstance(record_data, bytes):
-                        marc_record = MARCRecord(data=record_data)
+                        marc_record = Record(data=record_data)
                     else:
-                        marc_record = MARCRecord(data=record_data.encode("utf-8"))
+                        marc_record = Record(data=record_data.encode("utf-8"))
 
-                    # Extract key fields for preview
                     record_dict = self._extract_marc_fields(marc_record)
                     record_dict["source"] = config["name"]
                     record_dict["raw_marc"] = record_data
-
                     results.append(record_dict)
 
                 except Exception as e:
@@ -278,8 +377,100 @@ class Z3950Service:
 
         except Exception as e:
             logger.error(f"Z39.50 search error for {source}: {e}", exc_info=True)
+            raise Z3950Error(f"Z39.50 search failed for {source}: {e}") from e
 
         return results
+
+    # =========================================================================
+    # SRU (HTTP) Search Fallback
+    # =========================================================================
+
+    async def _sru_search(
+        self, sru_url: str, cql_query: str, max_results: int, source_name: str
+    ) -> List[Dict]:
+        """
+        Perform search using SRU (Search/Retrieve via URL) over HTTP.
+
+        Args:
+            sru_url: Base URL of the SRU endpoint
+            cql_query: CQL query string
+            max_results: Maximum number of results
+            source_name: Display name of the source
+
+        Returns:
+            List of dicts containing MARC record data
+        """
+        params = {
+            "operation": "searchRetrieve",
+            "version": "1.1",
+            "query": cql_query,
+            "maximumRecords": max_results,
+            "recordSchema": "marcxml",
+        }
+
+        url = f"{sru_url}?{urlencode(params)}"
+        results = []
+
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.get(url)
+                response.raise_for_status()
+                xml_text = response.text
+
+            root = ET.fromstring(xml_text)
+
+            # Find MARCXML records in the SRU response
+            marc_records = root.findall(
+                f".//{{{_SRU_NS}}}record"
+            ) or root.findall(".//record")
+
+            for record_elem in marc_records:
+                try:
+                    marcxml_elem = record_elem.find(
+                        f".//{{{_MARC_NS}}}record"
+                    )
+                    if marcxml_elem is None:
+                        continue
+
+                    # Convert MARCXML element to pymarc Record
+                    marc_xml_bytes = ET.tostring(marcxml_elem, encoding="unicode")
+                    # Wrap in collection for pymarc parsing
+                    collection_xml = (
+                        f'<?xml version="1.0" encoding="UTF-8"?>'
+                        f'<collection xmlns="{_MARC_NS}">'
+                        f'{marc_xml_bytes}'
+                        f'</collection>'
+                    )
+                    parsed_records = pymarc.parse_xml_to_array(
+                        BytesIO(collection_xml.encode("utf-8"))
+                    )
+
+                    if parsed_records:
+                        marc_record = parsed_records[0]
+                        record_dict = self._extract_marc_fields(marc_record)
+                        record_dict["source"] = source_name
+                        record_dict["raw_marc"] = marc_record.as_marc()
+                        results.append(record_dict)
+
+                except Exception as e:
+                    logger.error(f"Error parsing SRU record: {e}", exc_info=True)
+                    continue
+
+        except httpx.HTTPStatusError as e:
+            logger.error(f"SRU HTTP error: {e}", exc_info=True)
+            raise Z3950Error(f"SRU search failed: HTTP {e.response.status_code}") from e
+        except httpx.RequestError as e:
+            logger.error(f"SRU request error: {e}", exc_info=True)
+            raise Z3950Error(f"SRU search failed: {e}") from e
+        except ET.ParseError as e:
+            logger.error(f"SRU XML parse error: {e}", exc_info=True)
+            raise Z3950Error(f"Failed to parse SRU response: {e}") from e
+
+        return results
+
+    # =========================================================================
+    # MARC Field Extraction
+    # =========================================================================
 
     def _extract_marc_fields(self, marc_record: Record) -> Dict:
         """
@@ -305,67 +496,73 @@ class Z3950Service:
             "control_number": None,
         }
 
+        def _get_field(tag: str):
+            """Safely get a MARC field (pymarc 5.x raises KeyError for missing fields)."""
+            fields = marc_record.get_fields(tag)
+            return fields[0] if fields else None
+
         try:
             # Control number (001)
-            if marc_record["001"]:
-                result["control_number"] = marc_record["001"].data
+            field_001 = _get_field("001")
+            if field_001:
+                result["control_number"] = field_001.data
 
             # ISBN (020$a)
-            if marc_record["020"]:
-                isbn = marc_record["020"]["a"]
+            field_020 = _get_field("020")
+            if field_020:
+                isbn = field_020["a"]
                 if isbn:
-                    # Clean ISBN (remove qualifiers)
                     result["isbn"] = isbn.split()[0].replace("-", "")
 
             # LC Call Number (050$a)
-            if marc_record["050"]:
-                result["lc_call_number"] = marc_record["050"]["a"]
+            field_050 = _get_field("050")
+            if field_050:
+                result["lc_call_number"] = field_050["a"]
 
             # Dewey Decimal (082$a)
-            if marc_record["082"]:
-                result["dewey_decimal"] = marc_record["082"]["a"]
+            field_082 = _get_field("082")
+            if field_082:
+                result["dewey_decimal"] = field_082["a"]
 
             # Author (100$a)
-            if marc_record["100"]:
-                result["author"] = marc_record["100"]["a"]
+            field_100 = _get_field("100")
+            if field_100:
+                result["author"] = field_100["a"]
 
             # Title (245$a and $b)
-            if marc_record["245"]:
+            field_245 = _get_field("245")
+            if field_245:
                 title_parts = []
-                if marc_record["245"]["a"]:
-                    title_parts.append(marc_record["245"]["a"].rstrip(" /:"))
-                if marc_record["245"]["b"]:
-                    title_parts.append(marc_record["245"]["b"].rstrip(" /:"))
+                if field_245["a"]:
+                    title_parts.append(field_245["a"].rstrip(" /:"))
+                if field_245["b"]:
+                    title_parts.append(field_245["b"].rstrip(" /:"))
                 result["title"] = " ".join(title_parts)
 
             # Publisher and publication year (260 or 264)
-            pub_field = marc_record["264"] or marc_record["260"]
+            pub_field = _get_field("264") or _get_field("260")
             if pub_field:
                 if pub_field["b"]:
                     result["publisher"] = pub_field["b"].rstrip(" ,")
                 if pub_field["c"]:
                     year_str = pub_field["c"].strip("[].,")
-                    # Extract 4-digit year
-                    import re
-
                     year_match = re.search(r"\d{4}", year_str)
                     if year_match:
                         result["publication_year"] = int(year_match.group())
 
             # Physical description (300$a - page count)
-            if marc_record["300"]:
-                extent = marc_record["300"]["a"]
+            field_300 = _get_field("300")
+            if field_300:
+                extent = field_300["a"]
                 if extent:
-                    import re
-
-                    # Extract page count
                     page_match = re.search(r"(\d+)\s*p", extent.lower())
                     if page_match:
                         result["page_count"] = int(page_match.group(1))
 
             # Summary/Description (520$a)
-            if marc_record["520"]:
-                result["description"] = marc_record["520"]["a"]
+            field_520 = _get_field("520")
+            if field_520:
+                result["description"] = field_520["a"]
 
             # Subject headings (650$a)
             for field in marc_record.get_fields("650"):
@@ -377,26 +574,9 @@ class Z3950Service:
 
         return result
 
-    async def get_record_details(
-        self, control_number: str, source: str = "loc"
-    ) -> Optional[Dict]:
-        """
-        Retrieve full record details by control number.
-
-        Args:
-            control_number: MARC control number
-            source: Z39.50 source
-
-        Returns:
-            Dict with full MARC record data
-        """
-        if not self.available:
-            return None
-
-        query = f'@attr 1=12 "{control_number}"'  # 1=12 is control number
-        results = await self._search(query, source, 1)
-
-        return results[0] if results else None
+    # =========================================================================
+    # Import Tracking
+    # =========================================================================
 
     def mark_fields_as_imported(self, record_dict: Dict, source: str) -> Dict:
         """
@@ -411,7 +591,6 @@ class Z3950Service:
         """
         field_metadata = {}
 
-        # Mark standard fields as imported
         imported_fields = [
             "title", "author", "isbn", "publisher", "publication_year",
             "description", "subjects", "lc_call_number", "dewey_decimal"
@@ -419,7 +598,6 @@ class Z3950Service:
 
         for field in imported_fields:
             if field in record_dict and record_dict[field]:
-                # Map to MARC field tags
                 field_tag = self._get_marc_field_tag(field)
                 if field_tag:
                     field_metadata[field_tag] = {
@@ -433,7 +611,7 @@ class Z3950Service:
         return field_metadata
 
     def _get_marc_field_tag(self, field_name: str) -> Optional[str]:
-        """Map field name to MARC field tag"""
+        """Map field name to MARC field tag."""
         mapping = {
             "title": "245",
             "author": "100",
@@ -446,6 +624,86 @@ class Z3950Service:
             "dewey_decimal": "082",
         }
         return mapping.get(field_name)
+
+
+# =============================================================================
+# Query Building Helpers
+# =============================================================================
+
+def _escape_cql(text: str) -> str:
+    """Escape special characters in CQL query values."""
+    return text.replace('"', '\\"')
+
+
+def _build_cql_query(
+    isbn: Optional[str] = None,
+    title: Optional[str] = None,
+    author: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Build a CQL query for SRU search.
+
+    Args:
+        isbn: Cleaned ISBN (digits only)
+        title: Title to search for
+        author: Author name to search for
+
+    Returns:
+        CQL query string, or None if no criteria provided
+    """
+    clauses = []
+
+    if isbn:
+        clauses.append(f'bath.isbn = "{_escape_cql(isbn)}"')
+    if title:
+        clauses.append(f'dc.title = "{_escape_cql(title)}"')
+    if author:
+        clauses.append(f'dc.creator = "{_escape_cql(author)}"')
+
+    if not clauses:
+        return None
+
+    return " AND ".join(clauses)
+
+
+def _build_pqf_query(
+    isbn: Optional[str] = None,
+    title: Optional[str] = None,
+    author: Optional[str] = None,
+) -> Optional[str]:
+    """
+    Build a PQF (Prefix Query Format) query for Z39.50 search.
+
+    Args:
+        isbn: Cleaned ISBN (digits only)
+        title: Title to search for
+        author: Author name to search for
+
+    Returns:
+        PQF query string, or None if no criteria provided
+    """
+    parts = []
+
+    if isbn:
+        parts.append(f'@attr 1=7 "{isbn}"')
+    if title:
+        parts.append(f'@attr 1=4 "{title}"')
+    if author:
+        parts.append(f'@attr 1=1003 "{author}"')
+
+    if not parts:
+        return None
+
+    if len(parts) == 1:
+        return parts[0]
+
+    # Build valid PQF prefix notation by nesting @and operators
+    # For [A, B, C]: @and @and A B C
+    query = parts[0]
+    for part in parts[1:]:
+        query = f"@and {query} {part}"
+
+    return query
 
 
 # Singleton instance
