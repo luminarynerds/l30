@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.models.learning import Course, Enrollment
+from app.models.gamification import UserStats
 from app.models.learning_platform_enhanced import (
     # Phase 1
     Milestone, UserMilestone, LearningObjective, MilestoneType, ObjectiveStatus,
@@ -914,14 +915,65 @@ class LearningPlatformService:
     # ========================================================================
 
     def _award_xp(self, user_id: int, xp_amount: int):
-        """Award XP to a user (stub - implement based on your XP system)"""
-        # This would integrate with your existing XP/gamification system
-        pass
+        """Award XP to a user and persist it in the UserStats table."""
+        if xp_amount <= 0:
+            return
+
+        stats = self.db.query(UserStats).filter(
+            UserStats.user_id == user_id
+        ).first()
+
+        if not stats:
+            stats = UserStats(
+                user_id=user_id,
+                total_xp=0,
+                current_streak=0,
+                longest_streak=0,
+                lessons_completed=0,
+                courses_completed=0,
+                labs_completed=0,
+            )
+            self.db.add(stats)
+            self.db.flush()  # Ensure the row is visible before updating
+
+        stats.total_xp += xp_amount
+        self.db.flush()
+
+        # Check if the newly accumulated XP unlocks any XP_THRESHOLD milestones
+        # that have not yet been completed, so badge/XP chains trigger correctly.
+        self._check_xp_milestone_badges(user_id, stats.total_xp)
+
+    def _check_xp_milestone_badges(self, user_id: int, current_xp: int):
+        """Award badges tied to XP thresholds that the user just crossed."""
+        xp_badges = self.db.query(Badge).filter(
+            and_(
+                Badge.badge_type == BadgeType.MILESTONE,
+                Badge.is_active == True
+            )
+        ).all()
+
+        for badge in xp_badges:
+            criteria = badge.criteria or {}
+            min_xp = criteria.get("min_xp")
+            if min_xp and current_xp >= min_xp:
+                # Only award if not already earned
+                already_earned = self.db.query(UserBadge).filter(
+                    and_(
+                        UserBadge.user_id == user_id,
+                        UserBadge.badge_id == badge.id
+                    )
+                ).first()
+                if not already_earned:
+                    self.award_badge(
+                        user_id,
+                        badge.id,
+                        f"Reached {min_xp} XP"
+                    )
 
     def _get_user_xp(self, user_id: int) -> int:
-        """Get user's total XP"""
-        total = self.db.query(func.sum(StudySession.xp_earned)).filter(
-            StudySession.user_id == user_id
-        ).scalar()
+        """Get user's total XP from the canonical UserStats table."""
+        stats = self.db.query(UserStats).filter(
+            UserStats.user_id == user_id
+        ).first()
 
-        return total or 0
+        return stats.total_xp if stats else 0
