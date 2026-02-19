@@ -25,6 +25,17 @@
   --text-muted: #5D5B57;           /* 6.8:1 on off-white */
   --text-muted-light: #6B6762;     /* 4.7:1 on white */
 
+  /* Component tokens */
+  --border-medium: #E2E0DD;
+  --border-subtle: #ECEAE8;
+  --text-heading: #3D3B38;
+  --accent-amber: #A88B50;
+  --bg-subtle: #F8F7F6;
+  --bg-muted: #F0EFED;
+  --dark-card-bg: #2F2E2C;
+  --dark-border: #3D3B38;
+  --dark-text-light: #F8F7F6;
+
   /* Legacy variables for compatibility */
   --focus-bg: #FAFAF9;
   --bg-paper: #F0EFED;
@@ -483,15 +494,15 @@ input:-webkit-autofill:active {
 .btn-secondary {
   border-radius: 2.5rem;
   padding: 0.75rem 2rem;
-  border: 2px solid #E2E0DD;
-  color: #3D3B38;
+  border: 2px solid var(--border-medium);
+  color: var(--text-heading);
   /* Only animate when motion is safe */
   @apply motion-safe:transition-all motion-safe:duration-300;
 }
 
 .btn-secondary:hover {
-  border-color: #A88B50;
-  color: #A88B50;
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
 }
 
 .btn-secondary:focus-visible {
@@ -502,20 +513,20 @@ input:-webkit-autofill:active {
 .btn-tertiary {
   border-radius: 2.5rem;
   padding: 0.75rem 2rem;
-  color: #6B6762;
+  color: var(--text-muted-light);
   /* Only animate when motion is safe */
   @apply motion-safe:transition-all motion-safe:duration-300;
 }
 
 .btn-tertiary:hover {
-  background-color: #F8F7F6;
+  background-color: var(--bg-subtle);
 }
 
 /* Card - Standard container (lighter, less visual weight) */
 .card {
   border-radius: 1rem;
-  background-color: #FFFFFF;
-  border: 1px solid #ECEAE8;
+  background-color: var(--card-white);
+  border: 1px solid var(--border-subtle);
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   padding: 1.5rem;
   /* Only animate when motion is safe */
@@ -540,59 +551,59 @@ input:-webkit-autofill:active {
 
 /* Card - Dark mode */
 .dark .card {
-  background-color: #2F2E2C;
-  border-color: #3D3B38;
+  background-color: var(--dark-card-bg);
+  border-color: var(--dark-border);
 }
 
 .dark .card-elevated {
-  background-color: #2F2E2C;
+  background-color: var(--dark-card-bg);
 }
 
 /* Input field styles */
 .input-field {
   border-radius: 1rem;
-  background-color: #FFFFFF;
-  border: 1px solid #E2E0DD;
+  background-color: var(--card-white);
+  border: 1px solid var(--border-medium);
   padding: 0.75rem 1rem;
-  color: #232221;
+  color: var(--bg-dark);
   /* Only animate when motion is safe */
   @apply motion-safe:transition-colors motion-safe:duration-200;
 }
 
 .input-field:focus {
   outline: none;
-  box-shadow: 0 0 0 2px #A88B50;
+  box-shadow: 0 0 0 2px var(--accent-amber);
   border-color: transparent;
 }
 
 .dark .input-field {
-  background-color: #302F2D;
-  border-color: #3D3B38;
-  color: #F8F7F6;
+  background-color: var(--dark-card-bg);
+  border-color: var(--dark-border);
+  color: var(--dark-text-light);
 }
 
 /* Modal/Dialog */
 .modal {
   border-radius: 1.5rem;
-  background-color: #FFFFFF;
+  background-color: var(--card-white);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }
 
 .dark .modal {
-  background-color: #2F2E2C;
+  background-color: var(--dark-card-bg);
 }
 
 /* Dropdown/Popover */
 .dropdown {
   border-radius: 1rem;
-  background-color: #FFFFFF;
+  background-color: var(--card-white);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  border: 1px solid #ECEAE8;
+  border: 1px solid var(--border-subtle);
 }
 
 .dark .dropdown {
-  background-color: #2F2E2C;
-  border-color: #3D3B38;
+  background-color: var(--dark-card-bg);
+  border-color: var(--dark-border);
 }
 
 /* Badge */
@@ -630,7 +641,7 @@ input:-webkit-autofill:active {
 }
 
 .dark .theme-kids .card {
-  background-color: #2F2E2C;
+  background-color: var(--dark-card-bg);
 }
 
 /* Teen/YA Section - Muted cool */
@@ -649,7 +660,7 @@ input:-webkit-autofill:active {
 }
 
 .dark .theme-teen .card {
-  background-color: #2F2E2C;
+  background-color: var(--dark-card-bg);
 }
 
 /* Staff/Admin Section - Professional, quiet */
@@ -668,7 +679,7 @@ input:-webkit-autofill:active {
 }
 
 .dark .theme-staff .card {
-  background-color: #2F2E2C;
+  background-color: var(--dark-card-bg);
 }
 
 /* Resources/Learning Section - Quiet warmth */
@@ -687,7 +698,7 @@ input:-webkit-autofill:active {
 }
 
 .dark .theme-resources .card {
-  background-color: #2F2E2C;
+  background-color: var(--dark-card-bg);
 }
 
 /* ===============================================
@@ -844,14 +855,14 @@ body.sensory-quiet-mode *:focus-visible {
 /* Keyboard shortcut hints */
 kbd {
   padding: 0.125rem 0.375rem;
-  background-color: #F0EFED;
+  background-color: var(--bg-muted);
   border-radius: 0.25rem;
   font-size: 0.75rem;
   font-family: ui-monospace, monospace;
 }
 
 .dark kbd {
-  background-color: #3D3B38;
+  background-color: var(--dark-border);
 }
 
 /* Text-to-speech button states */
@@ -894,7 +905,7 @@ kbd {
   position: relative;
   overflow: hidden;
   border-radius: 9999px;
-  background-color: #F0EFED;
+  background-color: var(--bg-muted);
 }
 
 .gentle-progress-bar {
@@ -902,7 +913,7 @@ kbd {
 }
 
 .dark .gentle-progress {
-  background-color: #3D3B38;
+  background-color: var(--dark-border);
 }
 
 /* Status descriptions - neurodivergent friendly */
@@ -1248,13 +1259,13 @@ textarea,
    =============================================== */
 
 :root {
-  --focus-ring-color: #7C6545;    /* Muted warm accent */
+  --focus-ring-color: var(--accent-orange);
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
 }
 
 /* Focus ring color variants */
-.focus-ring-orange { --focus-ring-color: #7C6545; }
+.focus-ring-orange { --focus-ring-color: var(--accent-orange); }
 .focus-ring-blue { --focus-ring-color: #3b82f6; }
 .focus-ring-green { --focus-ring-color: #22c55e; }
 .focus-ring-purple { --focus-ring-color: #a855f7; }
