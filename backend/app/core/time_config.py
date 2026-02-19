@@ -205,9 +205,9 @@ class EquipmentTime:
 
 
 @dataclass
-class HomeboundTime:
+class HomeDeliveryTime:
     """
-    Time configuration for homebound/delivery services.
+    Time configuration for home delivery services.
 
     These values support patrons who cannot visit the library:
     - Checkout periods allow extended access for mobility-limited patrons
@@ -215,25 +215,25 @@ class HomeboundTime:
     - Feedback delays prevent collection immediately after delivery
     """
 
-    # Homebound checkout of 28 days - longer than standard to accommodate
+    # HomeDelivery checkout of 28 days - longer than standard to accommodate
     # mobility challenges and delivery logistics
-    homebound_default_checkout_days: int = field(default_factory=lambda: int(
-        os.getenv('HOMEBOUND_DEFAULT_CHECKOUT_DAYS', 28)))
+    home_delivery_default_checkout_days: int = field(default_factory=lambda: int(
+        os.getenv('HOME_DELIVERY_DEFAULT_CHECKOUT_DAYS', 28)))
 
     # Delivery reminder 1 day before - gives patrons advance notice of
     # upcoming delivery window
-    homebound_delivery_reminder_days: int = field(default_factory=lambda: int(
-        os.getenv('HOMEBOUND_DELIVERY_REMINDER_DAYS', 1)))
+    home_delivery_reminder_days: int = field(default_factory=lambda: int(
+        os.getenv('HOME_DELIVERY_DELIVERY_REMINDER_DAYS', 1)))
 
     # 24-hour delay before feedback collection - allows time after delivery
     # for items to be reviewed before requesting feedback
-    homebound_feedback_delay_hours: int = field(default_factory=lambda: int(
-        os.getenv('HOMEBOUND_FEEDBACK_DELAY_HOURS', 24)))
+    home_delivery_feedback_delay_hours: int = field(default_factory=lambda: int(
+        os.getenv('HOME_DELIVERY_FEEDBACK_DELAY_HOURS', 24)))
 
     # Service time estimate of 10 minutes per stop - used for scheduling
     # multiple deliveries in a route
-    homebound_service_time_minutes: int = field(default_factory=lambda: int(
-        os.getenv('HOMEBOUND_SERVICE_TIME_MINUTES', 10)))
+    home_delivery_service_time_minutes: int = field(default_factory=lambda: int(
+        os.getenv('HOME_DELIVERY_SERVICE_TIME_MINUTES', 10)))
 
 
 @dataclass
@@ -343,7 +343,7 @@ class TimeConfig:
         self.auth = AuthenticationTime()
         self.circulation = CirculationTime()
         self.equipment = EquipmentTime()
-        self.homebound = HomeboundTime()
+        self.home_delivery = HomeDeliveryTime()
         self.data_management = DataManagementTime()
         self.sms = SMSConfiguration()
         self.other_services = OtherServicesTime()
@@ -359,7 +359,7 @@ class TimeConfig:
             "authentication": self.auth.__dict__,
             "circulation": self.circulation.__dict__,
             "equipment": self.equipment.__dict__,
-            "homebound": self.homebound.__dict__,
+            "home-delivery": self.home_delivery.__dict__,
             "data_management": self.data_management.__dict__,
             "sms": self.sms.__dict__,
             "other_services": self.other_services.__dict__,

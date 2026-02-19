@@ -7,7 +7,7 @@ import {
   listVolunteers,
   listDeliveries,
   listRoutes,
-  getHomeboundSummary,
+  getHomeDeliverySummary,
   reviewApplication,
   createEnrollment,
   updateVolunteerStatus,
@@ -17,16 +17,16 @@ import {
   updateEnrollment,
   updateReadingPreferences,
   getReadingPreferences,
-  HomeboundApplication,
-  HomeboundEnrollment,
+  HomeDeliveryApplication,
+  HomeDeliveryEnrollment,
   DeliveryVolunteer,
   Delivery,
   DeliveryRoute,
-  HomeboundReportSummary,
-  HomeboundApplicationStatus,
+  HomeDeliveryReportSummary,
+  HomeDeliveryApplicationStatus,
   DeliveryStatus,
   ReadingPreferenceProfile,
-} from '../api/homeboundApi';
+} from '../api/homeDeliveryApi';
 import {
   Home,
   Users,
@@ -56,21 +56,21 @@ import toast from 'react-hot-toast';
 
 type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'deliveries' | 'routes' | 'preferences' | 'reports';
 
-export default function HomeboundManagementPage() {
+export default function HomeDeliveryManagementPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [loading, setLoading] = useState(true);
 
   // Dashboard data
-  const [summary, setSummary] = useState<HomeboundReportSummary | null>(null);
+  const [summary, setSummary] = useState<HomeDeliveryReportSummary | null>(null);
 
   // Applications data
-  const [applications, setApplications] = useState<HomeboundApplication[]>([]);
-  const [appFilter, setAppFilter] = useState<HomeboundApplicationStatus | ''>('');
+  const [applications, setApplications] = useState<HomeDeliveryApplication[]>([]);
+  const [appFilter, setAppFilter] = useState<HomeDeliveryApplicationStatus | ''>('');
 
   // Enrollments data
-  const [enrollments, setEnrollments] = useState<HomeboundEnrollment[]>([]);
+  const [enrollments, setEnrollments] = useState<HomeDeliveryEnrollment[]>([]);
 
   // Volunteers data
   const [volunteers, setVolunteers] = useState<DeliveryVolunteer[]>([]);
@@ -86,7 +86,7 @@ export default function HomeboundManagementPage() {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Patron preferences
-  const [selectedEnrollmentForPrefs, setSelectedEnrollmentForPrefs] = useState<HomeboundEnrollment | null>(null);
+  const [selectedEnrollmentForPrefs, setSelectedEnrollmentForPrefs] = useState<HomeDeliveryEnrollment | null>(null);
   const [readingPrefs, setReadingPrefs] = useState<ReadingPreferenceProfile | null>(null);
   const [prefsLoading, setPrefsLoading] = useState(false);
   const [editingContactInfo, setEditingContactInfo] = useState(false);
@@ -95,7 +95,7 @@ export default function HomeboundManagementPage() {
 
   // Modals
   const [showReviewModal, setShowReviewModal] = useState(false);
-  const [selectedApplication, setSelectedApplication] = useState<HomeboundApplication | null>(null);
+  const [selectedApplication, setSelectedApplication] = useState<HomeDeliveryApplication | null>(null);
   const [reviewNotes, setReviewNotes] = useState('');
   const [denialReason, setDenialReason] = useState('');
 
@@ -112,7 +112,7 @@ export default function HomeboundManagementPage() {
     setLoading(true);
     try {
       const [summaryData, appsData, enrollData, volData, delData, routeData] = await Promise.all([
-        getHomeboundSummary(),
+        getHomeDeliverySummary(),
         listApplications({ limit: 100 }),
         listEnrollments({ limit: 100 }),
         listVolunteers({ limit: 100 }),
@@ -127,8 +127,8 @@ export default function HomeboundManagementPage() {
       setDeliveries(delData.deliveries);
       setRoutes(routeData.routes);
     } catch (error: unknown) {
-      console.error('Failed to load homebound data:', error);
-      toast.error('Failed to load homebound data');
+      console.error('Failed to load home delivery data:', error);
+      toast.error('Failed to load home delivery data');
     } finally {
       setLoading(false);
     }
@@ -138,7 +138,7 @@ export default function HomeboundManagementPage() {
     loadData();
   }, [loadData]);
 
-  const handleReviewApplication = async (status: HomeboundApplicationStatus) => {
+  const handleReviewApplication = async (status: HomeDeliveryApplicationStatus) => {
     if (!selectedApplication) return;
 
     try {
@@ -230,7 +230,7 @@ export default function HomeboundManagementPage() {
     }
   };
 
-  const handleLoadPreferences = async (enrollment: HomeboundEnrollment) => {
+  const handleLoadPreferences = async (enrollment: HomeDeliveryEnrollment) => {
     setSelectedEnrollmentForPrefs(enrollment);
     setEditPhone(enrollment.contact_phone || '');
     setEditInstructions(enrollment.delivery_instructions || '');
@@ -354,7 +354,7 @@ export default function HomeboundManagementPage() {
             <div className="flex items-center gap-3">
               <Home className="w-8 h-8 text-amber-600" />
               <div>
-                <h1 className="text-2xl font-bold text-earth-900">Homebound Delivery Service</h1>
+                <h1 className="text-2xl font-bold text-earth-900">Home Delivery Service</h1>
                 <p className="text-sm text-earth-500">Manage patron applications, volunteers, and deliveries</p>
               </div>
             </div>
@@ -501,7 +501,7 @@ export default function HomeboundManagementPage() {
               <h3 className="text-lg font-semibold mb-4">Dedicated Management Pages</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Link
-                  to="/staff/homebound/deliveries"
+                  to="/staff/home-delivery/deliveries"
                   className="flex items-center justify-between p-4 border border-earth-200 rounded-lg hover:bg-earth-50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
@@ -514,7 +514,7 @@ export default function HomeboundManagementPage() {
                   <ExternalLink className="w-4 h-4 text-earth-400" />
                 </Link>
                 <Link
-                  to="/staff/homebound/volunteers"
+                  to="/staff/home-delivery/volunteers"
                   className="flex items-center justify-between p-4 border border-earth-200 rounded-lg hover:bg-earth-50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
@@ -527,7 +527,7 @@ export default function HomeboundManagementPage() {
                   <ExternalLink className="w-4 h-4 text-earth-400" />
                 </Link>
                 <Link
-                  to="/staff/homebound/reports"
+                  to="/staff/home-delivery/reports"
                   className="flex items-center justify-between p-4 border border-earth-200 rounded-lg hover:bg-earth-50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
@@ -561,7 +561,7 @@ export default function HomeboundManagementPage() {
                 </div>
                 <select
                   value={appFilter}
-                  onChange={(e) => setAppFilter(e.target.value as HomeboundApplicationStatus | '')}
+                  onChange={(e) => setAppFilter(e.target.value as HomeDeliveryApplicationStatus | '')}
                   className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="">All Statuses</option>
@@ -1115,12 +1115,12 @@ export default function HomeboundManagementPage() {
         {/* Reports Tab */}
         {activeTab === 'reports' && (
           <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold mb-4">Homebound Service Reports</h3>
+            <h3 className="text-lg font-semibold mb-4">Home Delivery Service Reports</h3>
             <p className="text-earth-500 mb-4">
               View detailed analytics, satisfaction metrics, and data exports on the dedicated reports page.
             </p>
             <Link
-              to="/staff/homebound/reports"
+              to="/staff/home-delivery/reports"
               className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
             >
               <BarChart3 className="w-4 h-4" />

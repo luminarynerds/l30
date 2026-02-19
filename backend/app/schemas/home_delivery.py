@@ -1,24 +1,24 @@
 """
-Pydantic schemas for homebound patron delivery service.
+Pydantic schemas for home delivery patron delivery service.
 """
 from datetime import date, datetime
 from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from ..models.homebound import (
+from ..models.home_delivery import (
     DeliveryFrequency, DeliveryItemStatus, DeliveryStatus,
-    HomeboundApplicationStatus, HomeboundEnrollmentStatus,
+    HomeDeliveryApplicationStatus, HomeDeliveryEnrollmentStatus,
     RouteStatus, VolunteerStatus
 )
 
 
 # ============================================================================
-# Homebound Application Schemas
+# HomeDelivery Application Schemas
 # ============================================================================
 
-class HomeboundApplicationCreate(BaseModel):
-    """Schema for creating a homebound service application."""
+class HomeDeliveryApplicationCreate(BaseModel):
+    """Schema for creating a home delivery service application."""
     reason: str = Field(..., min_length=10, max_length=2000)
     medical_documentation: bool = False
     delivery_address: str = Field(..., min_length=10, max_length=500)
@@ -32,27 +32,27 @@ class HomeboundApplicationCreate(BaseModel):
     preferred_time_end: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
 
 
-class HomeboundApplicationReview(BaseModel):
-    """Schema for reviewing a homebound application."""
-    status: HomeboundApplicationStatus
+class HomeDeliveryApplicationReview(BaseModel):
+    """Schema for reviewing a home delivery application."""
+    status: HomeDeliveryApplicationStatus
     review_notes: Optional[str] = Field(None, max_length=2000)
     denial_reason: Optional[str] = Field(None, max_length=1000)
 
     @field_validator("status")
     @classmethod
-    def validate_status(cls, v: HomeboundApplicationStatus) -> HomeboundApplicationStatus:
-        if v == HomeboundApplicationStatus.pending:
+    def validate_status(cls, v: HomeDeliveryApplicationStatus) -> HomeDeliveryApplicationStatus:
+        if v == HomeDeliveryApplicationStatus.pending:
             raise ValueError("Cannot set status to pending during review")
         return v
 
 
-class HomeboundApplicationResponse(BaseModel):
-    """Response schema for homebound application."""
+class HomeDeliveryApplicationResponse(BaseModel):
+    """Response schema for home delivery application."""
     id: int
     patron_id: int
     patron_name: Optional[str] = None
     patron_library_card: Optional[str] = None
-    status: HomeboundApplicationStatus
+    status: HomeDeliveryApplicationStatus
     reason: str
     medical_documentation: bool
     delivery_address: str
@@ -75,19 +75,19 @@ class HomeboundApplicationResponse(BaseModel):
         from_attributes = True
 
 
-class HomeboundApplicationListResponse(BaseModel):
-    """Paginated list of homebound applications."""
-    applications: list[HomeboundApplicationResponse]
+class HomeDeliveryApplicationListResponse(BaseModel):
+    """Paginated list of home delivery applications."""
+    applications: list[HomeDeliveryApplicationResponse]
     total: int
     limit: int
     offset: int
 
 
 # ============================================================================
-# Homebound Enrollment Schemas
+# HomeDelivery Enrollment Schemas
 # ============================================================================
 
-class HomeboundEnrollmentCreate(BaseModel):
+class HomeDeliveryEnrollmentCreate(BaseModel):
     """Schema for creating enrollment (from approved application)."""
     application_id: int
     delivery_address: Optional[str] = None  # Override from application if needed
@@ -101,7 +101,7 @@ class HomeboundEnrollmentCreate(BaseModel):
     next_scheduled_delivery: Optional[date] = None
 
 
-class HomeboundEnrollmentUpdate(BaseModel):
+class HomeDeliveryEnrollmentUpdate(BaseModel):
     """Schema for updating enrollment."""
     delivery_address: Optional[str] = Field(None, max_length=500)
     delivery_instructions: Optional[str] = Field(None, max_length=1000)
@@ -116,9 +116,9 @@ class HomeboundEnrollmentUpdate(BaseModel):
     next_scheduled_delivery: Optional[date] = None
 
 
-class HomeboundEnrollmentStatusUpdate(BaseModel):
+class HomeDeliveryEnrollmentStatusUpdate(BaseModel):
     """Schema for updating enrollment status."""
-    status: HomeboundEnrollmentStatus
+    status: HomeDeliveryEnrollmentStatus
     pause_reason: Optional[str] = Field(None, max_length=500)
     pause_until: Optional[date] = None
     termination_reason: Optional[str] = Field(None, max_length=500)
@@ -167,14 +167,14 @@ class ReadingPreferenceProfileResponse(BaseModel):
         from_attributes = True
 
 
-class HomeboundEnrollmentResponse(BaseModel):
-    """Response schema for homebound enrollment."""
+class HomeDeliveryEnrollmentResponse(BaseModel):
+    """Response schema for home delivery enrollment."""
     id: int
     patron_id: int
     patron_name: Optional[str] = None
     patron_library_card: Optional[str] = None
     application_id: Optional[int] = None
-    status: HomeboundEnrollmentStatus
+    status: HomeDeliveryEnrollmentStatus
     delivery_address: str
     delivery_instructions: Optional[str] = None
     contact_phone: str
@@ -199,9 +199,9 @@ class HomeboundEnrollmentResponse(BaseModel):
         from_attributes = True
 
 
-class HomeboundEnrollmentListResponse(BaseModel):
-    """Paginated list of homebound enrollments."""
-    enrollments: list[HomeboundEnrollmentResponse]
+class HomeDeliveryEnrollmentListResponse(BaseModel):
+    """Paginated list of home delivery enrollments."""
+    enrollments: list[HomeDeliveryEnrollmentResponse]
     total: int
     limit: int
     offset: int
@@ -610,7 +610,7 @@ class DeliveryFeedbackFollowUp(BaseModel):
 # Item Request Schemas
 # ============================================================================
 
-class HomeboundItemRequestCreate(BaseModel):
+class HomeDeliveryItemRequestCreate(BaseModel):
     """Schema for creating an item request."""
     request_type: str = Field(..., max_length=50)  # specific_item, author, genre, topic
     title: Optional[str] = Field(None, max_length=500)
@@ -619,7 +619,7 @@ class HomeboundItemRequestCreate(BaseModel):
     item_id: Optional[int] = None
 
 
-class HomeboundItemRequestResponse(BaseModel):
+class HomeDeliveryItemRequestResponse(BaseModel):
     """Response schema for item request."""
     id: int
     enrollment_id: int
@@ -638,9 +638,9 @@ class HomeboundItemRequestResponse(BaseModel):
         from_attributes = True
 
 
-class HomeboundItemRequestListResponse(BaseModel):
+class HomeDeliveryItemRequestListResponse(BaseModel):
     """Paginated list of item requests."""
-    requests: list[HomeboundItemRequestResponse]
+    requests: list[HomeDeliveryItemRequestResponse]
     total: int
     limit: int
     offset: int
@@ -650,8 +650,8 @@ class HomeboundItemRequestListResponse(BaseModel):
 # Report Schemas
 # ============================================================================
 
-class HomeboundReportSummary(BaseModel):
-    """Summary statistics for homebound service."""
+class HomeDeliveryReportSummary(BaseModel):
+    """Summary statistics for home delivery service."""
     total_enrolled_patrons: int
     active_enrolled_patrons: int
     pending_applications: int
@@ -662,7 +662,7 @@ class HomeboundReportSummary(BaseModel):
     total_volunteer_hours_this_month: float
 
 
-class HomeboundPatronReport(BaseModel):
+class HomeDeliveryPatronReport(BaseModel):
     """Report on patrons served."""
     patron_id: int
     patron_name: str
@@ -674,7 +674,7 @@ class HomeboundPatronReport(BaseModel):
     assigned_volunteer: Optional[str] = None
 
 
-class HomeboundVolunteerReport(BaseModel):
+class HomeDeliveryVolunteerReport(BaseModel):
     """Report on volunteer contributions."""
     volunteer_id: int
     volunteer_name: str
@@ -687,7 +687,7 @@ class HomeboundVolunteerReport(BaseModel):
     joined_date: date
 
 
-class HomeboundDeliveryReport(BaseModel):
+class HomeDeliveryDeliveryReport(BaseModel):
     """Report on deliveries."""
     period: str  # "2024-01" or "2024-W01"
     total_deliveries: int
@@ -699,12 +699,12 @@ class HomeboundDeliveryReport(BaseModel):
     average_rating: Optional[float] = None
 
 
-class HomeboundReportResponse(BaseModel):
+class HomeDeliveryReportResponse(BaseModel):
     """Combined report response."""
-    summary: HomeboundReportSummary
-    patron_reports: list[HomeboundPatronReport]
-    volunteer_reports: list[HomeboundVolunteerReport]
-    delivery_reports: list[HomeboundDeliveryReport]
+    summary: HomeDeliveryReportSummary
+    patron_reports: list[HomeDeliveryPatronReport]
+    volunteer_reports: list[HomeDeliveryVolunteerReport]
+    delivery_reports: list[HomeDeliveryDeliveryReport]
     generated_at: datetime
 
 

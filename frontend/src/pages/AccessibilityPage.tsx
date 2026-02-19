@@ -131,7 +131,7 @@ export default function AccessibilityPage(): JSX.Element {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-              Home delivery service for homebound patrons
+              Home delivery service for patrons who cannot visit
             </li>
           </ul>
         </div>

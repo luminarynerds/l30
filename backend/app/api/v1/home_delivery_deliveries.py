@@ -1,5 +1,5 @@
 """
-Homebound Delivery Service - Delivery Management and Tracking API Endpoints
+HomeDelivery Delivery Service - Delivery Management and Tracking API Endpoints
 
 Provides endpoints for:
 - Delivery scheduling and management
@@ -20,14 +20,14 @@ from sqlalchemy.orm import joinedload, selectinload
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem
-from ...models.homebound import (
+from ...models.home_delivery import (
     Delivery, DeliveryFeedback, DeliveryItem, DeliveryItemStatus,
-    DeliveryRoute, DeliveryStatus, DeliveryVolunteer, HomeboundEnrollment,
-    HomeboundEnrollmentStatus, RouteStatus
+    DeliveryRoute, DeliveryStatus, DeliveryVolunteer, HomeDeliveryEnrollment,
+    HomeDeliveryEnrollmentStatus, RouteStatus
 )
 from ...models.inventory import ItemCopy
 from ...models.user import User
-from ...schemas.homebound import (
+from ...schemas.home_delivery import (
     DeliveryCreate, DeliveryDetailResponse, DeliveryFeedbackCreate,
     DeliveryFeedbackFollowUp, DeliveryFeedbackResponse, DeliveryItemAdd,
     DeliveryItemResponse, DeliveryItemUpdate, DeliveryListResponse,
@@ -36,13 +36,13 @@ from ...schemas.homebound import (
     DeliveryRouteResponse, DeliveryRouteStatusUpdate, DeliveryRouteUpdate,
     DeliveryStatusUpdate, DeliveryUpdate
 )
-from ...services.homebound_service import (
-    DeliveryRouteService, DeliveryService, HomeboundFeedbackService
+from ...services.home_delivery_service import (
+    DeliveryRouteService, DeliveryService, HomeDeliveryFeedbackService
 )
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
 
-router = APIRouter(prefix="/homebound", tags=["homebound-deliveries"])
+router = APIRouter(prefix="/home-delivery", tags=["home-delivery-deliveries"])
 
 
 # ============================================================================
@@ -55,7 +55,7 @@ async def create_delivery(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Create a new delivery for a homebound patron."""
+    """Create a new delivery for a home delivery patron."""
     try:
         delivery = await DeliveryService.create_delivery(
             db=db,
@@ -71,7 +71,7 @@ async def create_delivery(
         result = await db.execute(
             select(Delivery)
             .options(
-                joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron),
+                joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
                 joinedload(Delivery.route)
             )
             .where(Delivery.id == delivery.id)
@@ -102,7 +102,7 @@ async def list_deliveries(
     query = (
         select(Delivery)
         .options(
-            joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron),
+            joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
             joinedload(Delivery.route),
             selectinload(Delivery.feedback)
         )
@@ -139,8 +139,8 @@ async def list_deliveries(
 
     if search:
         query = (
-            query.join(HomeboundEnrollment, Delivery.enrollment_id == HomeboundEnrollment.id)
-            .join(User, HomeboundEnrollment.patron_id == User.id)
+            query.join(HomeDeliveryEnrollment, Delivery.enrollment_id == HomeDeliveryEnrollment.id)
+            .join(User, HomeDeliveryEnrollment.patron_id == User.id)
             .where(
                 or_(
                     User.first_name.ilike(f"%{search}%"),
@@ -150,8 +150,8 @@ async def list_deliveries(
             )
         )
         count_query = (
-            count_query.join(HomeboundEnrollment, Delivery.enrollment_id == HomeboundEnrollment.id)
-            .join(User, HomeboundEnrollment.patron_id == User.id)
+            count_query.join(HomeDeliveryEnrollment, Delivery.enrollment_id == HomeDeliveryEnrollment.id)
+            .join(User, HomeDeliveryEnrollment.patron_id == User.id)
             .where(
                 or_(
                     User.first_name.ilike(f"%{search}%"),
@@ -186,7 +186,7 @@ async def get_delivery(
     result = await db.execute(
         select(Delivery)
         .options(
-            joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron),
+            joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
             joinedload(Delivery.route),
             selectinload(Delivery.items),
             selectinload(Delivery.feedback)
@@ -221,7 +221,7 @@ async def update_delivery(
     result = await db.execute(
         select(Delivery)
         .options(
-            joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron),
+            joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
             joinedload(Delivery.route)
         )
         .where(Delivery.id == delivery_id)
@@ -261,7 +261,7 @@ async def update_delivery_status(
         result = await db.execute(
             select(Delivery)
             .options(
-                joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron),
+                joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
                 joinedload(Delivery.route)
             )
             .where(Delivery.id == delivery.id)
@@ -474,7 +474,7 @@ async def get_route(
         select(DeliveryRoute)
         .options(
             joinedload(DeliveryRoute.volunteer).joinedload(DeliveryVolunteer.user),
-            selectinload(DeliveryRoute.deliveries).joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron)
+            selectinload(DeliveryRoute.deliveries).joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron)
         )
         .where(DeliveryRoute.id == route_id)
     )
@@ -636,8 +636,8 @@ async def get_my_deliveries(
     """Get current user's deliveries."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeboundEnrollment)
-        .where(HomeboundEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment)
+        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -711,8 +711,8 @@ async def get_my_delivery(
     """Get a specific delivery (patron-facing)."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeboundEnrollment)
-        .where(HomeboundEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment)
+        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -783,8 +783,8 @@ async def reschedule_my_delivery(
     """Request to reschedule a delivery (patron-facing)."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeboundEnrollment)
-        .where(HomeboundEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment)
+        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -830,7 +830,7 @@ async def reschedule_my_delivery(
     result = await db.execute(
         select(Delivery)
         .options(
-            joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron),
+            joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
             joinedload(Delivery.route)
         )
         .where(Delivery.id == delivery.id)
@@ -849,8 +849,8 @@ async def track_my_delivery(
     """Get mobile-friendly tracking info for a delivery."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeboundEnrollment)
-        .where(HomeboundEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment)
+        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -927,8 +927,8 @@ async def get_my_upcoming_deliveries(
     """Get upcoming deliveries for mobile dashboard."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeboundEnrollment)
-        .where(HomeboundEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment)
+        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -1057,8 +1057,8 @@ async def submit_feedback(
     """Submit feedback for a delivery (patron-facing)."""
     # Verify patron owns this delivery
     enrollment_result = await db.execute(
-        select(HomeboundEnrollment)
-        .where(HomeboundEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment)
+        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -1076,7 +1076,7 @@ async def submit_feedback(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     try:
-        feedback = await HomeboundFeedbackService.submit_feedback(
+        feedback = await HomeDeliveryFeedbackService.submit_feedback(
             db=db,
             delivery_id=delivery_id,
             data=data.model_dump()
@@ -1123,7 +1123,7 @@ async def complete_feedback_followup(
 ):
     """Complete follow-up for feedback."""
     try:
-        feedback = await HomeboundFeedbackService.complete_follow_up(
+        feedback = await HomeDeliveryFeedbackService.complete_follow_up(
             db=db,
             feedback_id=feedback_id,
             staff_id=staff_user.id,

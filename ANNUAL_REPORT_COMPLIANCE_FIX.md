@@ -250,7 +250,7 @@ The `ProgramRegistration.demographics_data` JSON field supports state-specific r
 - Age group breakdowns (required by most states)
 - Residency status (required by some states for per-capita calculations)
 - Zip codes (for geographic service area analysis)
-- Special population tracking (e.g., homebound, ESL, low-literacy)
+- Special population tracking (e.g., home delivery, ESL, low-literacy)
 
 ---
 
@@ -461,7 +461,7 @@ registration = ProgramRegistration(
         "special_needs": True,
         "esl_participant": False,
         "low_literacy": False,
-        "homebound": False,
+        "home delivery": False,
     }
 )
 db.add(registration)

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Seed script for homebound patron delivery services.
+Seed script for home delivery patron delivery services.
 
 Creates:
-- Homebound applications and enrollments
+- HomeDelivery applications and enrollments
 - Reading preference profiles
 - Delivery volunteers
 - Delivery routes and deliveries
@@ -23,9 +23,9 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import AsyncSessionLocal
 from app.models.user import User, UserRole, PatronStatus, NoticePreference
-from app.models.homebound import (
-    HomeboundApplication, HomeboundApplicationStatus,
-    HomeboundEnrollment, HomeboundEnrollmentStatus,
+from app.models.home_delivery import (
+    HomeDeliveryApplication, HomeDeliveryApplicationStatus,
+    HomeDeliveryEnrollment, HomeDeliveryEnrollmentStatus,
     ReadingPreferenceProfile, ReadingFormatPreference,
     DeliveryVolunteer, VolunteerStatus,
     DeliveryRoute, RouteStatus, Delivery, DeliveryStatus,
@@ -34,7 +34,7 @@ from app.models.homebound import (
 
 
 async def get_or_create_test_users(db):
-    """Get test users, creating homebound-specific ones if needed."""
+    """Get test users, creating home-delivery-specific ones if needed."""
     users = {}
 
     # Get existing test users
@@ -52,13 +52,13 @@ async def get_or_create_test_users(db):
         if user:
             users[email] = user
 
-    # Create homebound-specific patrons if needed
-    homebound_patron_emails = [
-        ("homebound.patient@library.test", "Margaret", "Johnson"),
-        ("homebound.senior@library.test", "Robert", "Chen"),
+    # Create home-delivery-specific patrons if needed
+    home_delivery_patron_emails = [
+        ("home.delivery.patient@library.test", "Margaret", "Johnson"),
+        ("home.delivery.senior@library.test", "Robert", "Chen"),
     ]
 
-    for email, first_name, last_name in homebound_patron_emails:
+    for email, first_name, last_name in home_delivery_patron_emails:
         result = await db.execute(
             select(User).where(User.email == email)
         )
@@ -85,15 +85,15 @@ async def get_or_create_test_users(db):
     return users
 
 
-async def seed_homebound_applications(db, users):
-    """Create homebound applications and enrollments."""
+async def seed_home_delivery_applications(db, users):
+    """Create home delivery applications and enrollments."""
     print("\n" + "=" * 70)
-    print("SEEDING HOMEBOUND APPLICATIONS & ENROLLMENTS")
+    print("SEEDING HOME DELIVERY APPLICATIONS & ENROLLMENTS")
     print("=" * 70 + "\n")
 
     applications_data = [
         {
-            "patron_email": "homebound.patient@library.test",
+            "patron_email": "home.delivery.patient@library.test",
             "reason": "Recovering from surgery - mobility restricted for 3 months",
             "delivery_address": "123 Oak Street, Apt 4B",
             "delivery_instructions": "Leave on front porch, cannot climb stairs",
@@ -104,7 +104,7 @@ async def seed_homebound_applications(db, users):
             "preferred_time_end": "12:00",
         },
         {
-            "patron_email": "homebound.senior@library.test",
+            "patron_email": "home.delivery.senior@library.test",
             "reason": "Age-related mobility limitations",
             "delivery_address": "456 Elm Avenue",
             "delivery_instructions": "Ring doorbell three times, I may be slow to answer",
@@ -126,8 +126,8 @@ async def seed_homebound_applications(db, users):
 
         # Check if already has enrollment
         result = await db.execute(
-            select(HomeboundEnrollment).where(
-                HomeboundEnrollment.patron_id == patron.id
+            select(HomeDeliveryEnrollment).where(
+                HomeDeliveryEnrollment.patron_id == patron.id
             )
         )
         if result.scalar_one_or_none():
@@ -136,9 +136,9 @@ async def seed_homebound_applications(db, users):
 
         try:
             # Create application
-            application = HomeboundApplication(
+            application = HomeDeliveryApplication(
                 patron_id=patron.id,
-                status=HomeboundApplicationStatus.approved,
+                status=HomeDeliveryApplicationStatus.approved,
                 reason=app_data["reason"],
                 medical_documentation=True,
                 delivery_address=app_data["delivery_address"],
@@ -154,10 +154,10 @@ async def seed_homebound_applications(db, users):
             await db.flush()
 
             # Create enrollment
-            enrollment = HomeboundEnrollment(
+            enrollment = HomeDeliveryEnrollment(
                 patron_id=patron.id,
                 application_id=application.id,
-                status=HomeboundEnrollmentStatus.active,
+                status=HomeDeliveryEnrollmentStatus.active,
                 delivery_address=app_data["delivery_address"],
                 delivery_instructions=app_data["delivery_instructions"],
                 contact_phone=app_data["contact_phone"],
@@ -321,7 +321,7 @@ async def seed_routes_and_deliveries(db):
     result = await db.execute(select(DeliveryVolunteer).options(selectinload(DeliveryVolunteer.user)))
     volunteers = result.scalars().all()
 
-    result = await db.execute(select(HomeboundEnrollment))
+    result = await db.execute(select(HomeDeliveryEnrollment))
     enrollments = result.scalars().all()
 
     if not volunteers or not enrollments:
@@ -434,7 +434,7 @@ async def main():
     async with AsyncSessionLocal() as db:
         try:
             print("\n" + "=" * 70)
-            print("HOMEBOUND DELIVERY SERVICE SEEDING")
+            print("HOME DELIVERY SERVICE SEEDING")
             print("=" * 70)
 
             # Get/create test users
@@ -442,7 +442,7 @@ async def main():
             await db.commit()
 
             # Seed applications and enrollments
-            app_count = await seed_homebound_applications(db, users)
+            app_count = await seed_home_delivery_applications(db, users)
             await db.commit()
 
             # Seed volunteers

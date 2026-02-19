@@ -2961,32 +2961,32 @@
         {
           "path": "/deliveries/my/tracking/{delivery_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/deliveries/my/{delivery_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/deliveries/my/{delivery_id}/reschedule",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/deliveries/my/{delivery_id}/reschedule",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/deliveries/{delivery_id}/feedback",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/deliveries/{delivery_id}/feedback",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/deposits/{deposit_id}/apply",
@@ -3486,12 +3486,12 @@
         {
           "path": "/export/{export_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_reports.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_reports.py"
         },
         {
           "path": "/export/{export_id}/download",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_reports.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_reports.py"
         },
         {
           "path": "/expungement/check",
@@ -4031,12 +4031,12 @@
         {
           "path": "/hours/{log_id}/verify",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/hours/{log_id}/verify",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/hybrid",
@@ -8306,17 +8306,17 @@
         {
           "path": "/staff/applications/{application_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/applications/{application_id}/review",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/applications/{application_id}/review",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/authors",
@@ -8426,47 +8426,47 @@
         {
           "path": "/staff/deliveries/{delivery_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/deliveries/{delivery_id}",
           "method": "PATCH",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/deliveries/{delivery_id}/items",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/deliveries/{delivery_id}/items",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/deliveries/{delivery_id}/items/{item_id}",
           "method": "PATCH",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/deliveries/{delivery_id}/items/{item_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/deliveries/{delivery_id}/items/{item_id}",
           "method": "DELETE",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/deliveries/{delivery_id}/status",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/deliveries/{delivery_id}/status",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/ebooks/{ebook_id}",
@@ -8501,47 +8501,47 @@
         {
           "path": "/staff/enrollments/{enrollment_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/enrollments/{enrollment_id}",
           "method": "PATCH",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/enrollments/{enrollment_id}/item-requests",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/enrollments/{enrollment_id}/preferences",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/enrollments/{enrollment_id}/preferences",
           "method": "PATCH",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/enrollments/{enrollment_id}/status",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/enrollments/{enrollment_id}/status",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_applications.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_applications.py"
         },
         {
           "path": "/staff/feedback/{feedback_id}/follow-up",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/feedback/{feedback_id}/follow-up",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/focus-time/analytics",
@@ -8721,42 +8721,42 @@
         {
           "path": "/staff/routes/{route_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/routes/{route_id}",
           "method": "PATCH",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/routes/{route_id}/assign-deliveries",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/routes/{route_id}/assign-deliveries",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/routes/{route_id}/optimize",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/routes/{route_id}/optimize",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/routes/{route_id}/status",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/routes/{route_id}/status",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_deliveries.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py"
         },
         {
           "path": "/staff/send",
@@ -11571,12 +11571,12 @@
         {
           "path": "/{volunteer_id}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}",
           "method": "PATCH",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/appreciation",
@@ -11606,12 +11606,12 @@
         {
           "path": "/{volunteer_id}/hours",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/hours",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/hours/log",
@@ -11641,22 +11641,22 @@
         {
           "path": "/{volunteer_id}/schedule",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/schedule",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/schedule/{schedule_date}",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/schedule/{schedule_date}",
           "method": "DELETE",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/skill-matches",
@@ -11671,12 +11671,12 @@
         {
           "path": "/{volunteer_id}/status",
           "method": "GET",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/status",
           "method": "POST",
-          "file": "/opt/lsc/backend/app/api/v1/homebound_volunteers.py"
+          "file": "/opt/lsc/backend/app/api/v1/home_delivery_volunteers.py"
         },
         {
           "path": "/{volunteer_id}/training",

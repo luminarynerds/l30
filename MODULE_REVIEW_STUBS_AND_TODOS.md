@@ -88,7 +88,7 @@ All return placeholder data (`{"status": "ok"}`, `HTTPException(404)`, or `{"eli
 | Staff Picks (dup) | `staff/picks.py` | 3 |
 | Indie Lending | `indie/lending.py` | 3 |
 | Favorites | `favorites.py` | 2 |
-| Homebound Deliveries | `homebound_deliveries.py` | 2 |
+| Home Deliveries | `home_delivery_deliveries.py` | 2 |
 | Equipment | `equipment.py` | 2 |
 | Library Agents | `library_agents.py` | 2 |
 | RFID | `rfid.py` | 2 |
@@ -100,7 +100,7 @@ All return placeholder data (`{"status": "ok"}`, `HTTPException(404)`, or `{"eli
 | Database Subscriptions | `database_subscriptions.py` | 1 |
 | Financial Reports | `financial_reports.py` | 1 |
 | Gutenberg | `gutenberg.py` | 1 |
-| Homebound Volunteers | `homebound_volunteers.py` | 1 |
+| Home Delivery Volunteers | `home_delivery_volunteers.py` | 1 |
 | Learning Certificates | `learning_certificates.py` | 1 |
 | Learning Paths | `learning_paths.py` | 1 |
 | Link Health | `link_health.py` | 1 |

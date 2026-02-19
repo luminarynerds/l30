@@ -46,7 +46,7 @@ Index Strategy Summary (45 new indexes across 17 phases):
 │                     │           │ favorites                      │
 │ Staff/Schedule      │ 4         │ branch+date, weekend, holiday, │
 │                     │           │ swap listings                  │
-│ Other Domains       │ 14        │ board, indie, homebound, room, │
+│ Other Domains       │ 14        │ board, indie, home_delivery, room, │
 │                     │           │ makerspace, audit, notif,      │
 │                     │           │ legal, events                  │
 └─────────────────────┴───────────┴────────────────────────────────┘

@@ -151,7 +151,7 @@ tools, analytics, and management capabilities.
 3. Walk through the sidebar categories:
    - **Daily Operations**: Dashboard, Circulation, Fast Checkout, Patrons, Rooms
    - **Collections**: Cataloging, Acquisitions, Inventory, Lost & Damaged
-   - **Patron Services**: Reading Review, Homebound, Staff Picks, Indie Authors
+   - **Patron Services**: Reading Review, Home Delivery, Staff Picks, Indie Authors
    - **Reports**: Circulation Reports, Analytics, Usage Statistics
 
 ### Scene 2.2 -- Circulation Management
@@ -192,16 +192,16 @@ aggregate counts that are always populated.
 
 ### Scene 2.4 -- Makerspace & Specialized Services
 
-**URLs**: `/staff/makerspace`, `/staff/homebound`
+**URLs**: `/staff/makerspace`, `/staff/home-delivery`
 
 **Talking points**:
 - Makerspace equipment tracking with certification requirements
 - Equipment: 3D printers, laser cutters, CNC routers, soldering stations
-- Homebound delivery services for patrons who can't visit
+- Home Delivery delivery services for patrons who can't visit
 
 **Actions**:
 1. Navigate to `/staff/makerspace` -- show equipment list and patron certifications
-2. Briefly show `/staff/homebound` -- homebound delivery management
+2. Briefly show `/staff/home-delivery` -- home delivery management
 
 ---
 

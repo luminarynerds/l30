@@ -291,16 +291,16 @@ def register_integration_extended_routers(app: FastAPI) -> None:
     app.include_router(emergency_operations.router, prefix="/api/v1")
 
 
-def register_homebound_routers(app: FastAPI) -> None:
-    """Register homebound services routers (ADA compliance)."""
-    homebound_applications = _lazy_import('app.api.v1.homebound_applications')
-    homebound_deliveries = _lazy_import('app.api.v1.homebound_deliveries')
-    homebound_volunteers = _lazy_import('app.api.v1.homebound_volunteers')
-    homebound_reports = _lazy_import('app.api.v1.homebound_reports')
-    app.include_router(homebound_applications.router, prefix="/api/v1")
-    app.include_router(homebound_deliveries.router, prefix="/api/v1")
-    app.include_router(homebound_volunteers.router, prefix="/api/v1")
-    app.include_router(homebound_reports.router, prefix="/api/v1")
+def register_home_delivery_routers(app: FastAPI) -> None:
+    """Register home delivery services routers (ADA compliance)."""
+    home_delivery_applications = _lazy_import('app.api.v1.home_delivery_applications')
+    home_delivery_deliveries = _lazy_import('app.api.v1.home_delivery_deliveries')
+    home_delivery_volunteers = _lazy_import('app.api.v1.home_delivery_volunteers')
+    home_delivery_reports = _lazy_import('app.api.v1.home_delivery_reports')
+    app.include_router(home_delivery_applications.router, prefix="/api/v1")
+    app.include_router(home_delivery_deliveries.router, prefix="/api/v1")
+    app.include_router(home_delivery_volunteers.router, prefix="/api/v1")
+    app.include_router(home_delivery_reports.router, prefix="/api/v1")
 
 
 def register_community_extended_routers(app: FastAPI) -> None:
@@ -390,7 +390,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_additional_staff_routers(app)
     register_reading_extended_routers(app)
     register_integration_extended_routers(app)
-    register_homebound_routers(app)
+    register_home_delivery_routers(app)
     # Batch 1B - Extended routers
     register_community_extended_routers(app)
     register_indie_extended_routers(app)
