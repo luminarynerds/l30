@@ -7,7 +7,7 @@ import api from '@/api/client'
 import {
   BookOpen, Calendar, Monitor, Briefcase,
   CreditCard, ArrowRight, Target,
-  Cpu, Building2, Scale, Users, Laptop, MessageCircle, Handshake
+  Cpu, Building2, Scale, Users, Laptop, MessageCircle, Bookmark
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
@@ -81,7 +81,7 @@ export default function HomePage(): React.ReactElement {
       link: '/events',
     },
     {
-      icon: BookOpen,
+      icon: Bookmark,
       titleKey: 'home.quickLinks.readingPrograms.title',
       descKey: 'home.quickLinks.readingPrograms.description',
       link: '/programs',
@@ -115,12 +115,6 @@ export default function HomePage(): React.ReactElement {
       titleKey: 'home.quickLinks.libraryCard.title',
       descKey: 'home.quickLinks.libraryCard.description',
       link: '/account',
-    },
-    {
-      icon: Handshake,
-      titleKey: 'home.quickLinks.careers.title',
-      descKey: 'home.quickLinks.careers.description',
-      link: '/careers',
     },
     {
       icon: Users,
