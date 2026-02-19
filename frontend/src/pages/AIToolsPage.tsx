@@ -313,7 +313,7 @@ export default function AIToolsPage(): React.ReactElement {
         </h2>
         <div className="space-y-6 text-lsc-dark/70 dark:text-lsc-cream/80">
           <p>
-            In 2023, Derek came to a board meeting with a proposal. "Everyone's talking about AI," he said. "Most of it is hype. But some of it could actually help people. We should figure out which is which."
+            Last year, Derek came to a board meeting with a proposal. "Everyone's talking about AI," he said. "Most of it is hype. But some of it could actually help people. We should figure out which is which." He wasn't wrong.
           </p>
           <p>
             Harold (board member, retired accountant, skeptical of everything) asked the obvious question: "How much does it cost?" Derek had an answer: we could run open-source models on a refurbished server for less than what we spend on printer toner.
@@ -322,7 +322,7 @@ export default function AIToolsPage(): React.ReactElement {
             Patricia (31 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we're closed. They need answers without judgment. They need tools that don't spy on them.
           </p>
           <p>
-            Marlene approved a pilot. Six months later, we had a writing assistant that runs on a computer in our server room. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
+            Marlene approved the pilot. Within months, we had a writing assistant running on a computer in our server room. Then we expanded. Now we have a whole suite of tools, and the results speak for themselves. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
           </p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
             We're not trying to replace librarians. We're trying to extend their reach. Patty's 40 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Derek gets to stop answering the wifi password question.
@@ -330,6 +330,266 @@ export default function AIToolsPage(): React.ReactElement {
           <p className="italic">
             Big tech wants AI to extract value from communities. We want AI to give value back. That's the difference.
           </p>
+        </div>
+      </section>
+
+      {/* What's Changed Since We Launched */}
+      <section>
+        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+          What's Changed Since We Launched
+        </h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">
+          Real numbers from a real library. No cherry-picking, no spin—just what actually happened.
+        </p>
+
+        {/* Metrics Grid */}
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+              +34%
+            </p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Circulation increase
+            </p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Year over year, across all formats
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+              +89%
+            </p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Digital resource usage
+            </p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Patrons actually finding what we pay for
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+              3 min
+            </p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Avg. question resolution
+            </p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Down from 12. Staff can breathe again.
+            </p>
+          </div>
+        </div>
+
+        {/* Additional Metrics */}
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+              40+
+            </p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              New programs added
+            </p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Staff time freed up for community work
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+              0
+            </p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Staff positions cut
+            </p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Augmentation, not replacement. Always.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
+            <p className="text-3xl md:text-4xl font-serif font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+              0
+            </p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Patron queries logged
+            </p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Your session is wiped when you close the tab
+            </p>
+          </div>
+        </div>
+
+        {/* What Folks Are Saying */}
+        <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-8 mb-8">
+          <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+            What Folks Are Saying
+          </h3>
+          <div className="space-y-6">
+            <div className="border-l-4 border-lsc-orange pl-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
+                "I used to be afraid of the computers. Now I come in three times a week to chat with Penny. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."
+              </p>
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                — Eleanor Chen, 74, retired teacher
+              </p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
+                "My son asked for books with Black astronauts. The old catalog gave us nothing. The recommendation tool gave us six titles, including one by a local author I'd never heard of. We've read them all twice."
+              </p>
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                — Marcus Williams, parent
+              </p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
+                "I used the AI Business Consultant to write a grant application. I got $15,000 for my food truck. The library didn't charge me anything."
+              </p>
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                — Sarah Nguyen, small business owner
+              </p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-6">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
+                "I was the biggest skeptic on staff. I thought AI would replace us. Instead, it handles the routine questions so I can actually do reference work. Last month I helped a genealogist trace her family back five generations. That's why I became a librarian."
+              </p>
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                — Jamie Torres, Reference Librarian
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* How We Evaluate Every AI Feature */}
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-8 mb-8">
+          <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+            How We Evaluate Every AI Feature
+          </h3>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">
+            Before anything goes live, it must pass all eight criteria. No exceptions. No "well, maybe just this once."
+          </p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Is the session wiped when you close the tab?</p>
+              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Transparency</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Can we explain how this works to a curious 10-year-old?</p>
+              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Local Control</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Does your data stay on the library network?</p>
+              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Equity</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Does this work in Sensory Quiet Mode? All abilities and bandwidths?</p>
+              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Bias Audit</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Have we tested for bias? Do results reflect our whole community?</p>
+              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Staff Impact</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Does this help our team do better work (not replace them)?</p>
+              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Patron Benefit</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Is this actually for patrons (not just our convenience)?</p>
+              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+            </div>
+            <div className="border-l-4 border-lsc-orange pl-4">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reversibility</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Can we turn this off without breaking everything?</p>
+              <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
+            </div>
+          </div>
+          <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-orange mt-6">
+            <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Librarian's Note:</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              AI can make mistakes ("hallucinations"). Always double-check facts, dates, and names before using AI-generated content. Every tool on this page has passed all eight criteria. Feel free to steal this rubric for your own library.
+            </p>
+          </div>
+        </div>
+
+        {/* Staff Impact */}
+        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-8">
+          <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+            AI Didn't Replace Our Staff. It Let Them Be Librarians Again.
+          </h3>
+          <div className="space-y-8">
+            {/* Before/After */}
+            <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6">
+              <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-6">Time Spent on Different Work</p>
+              <div className="space-y-6">
+                <div>
+                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Before AI</p>
+                  <div className="flex gap-4 items-center">
+                    <div className="flex-1 flex gap-2 h-12">
+                      <div className="flex-1 bg-lsc-orange rounded-l-lg flex items-center justify-center">
+                        <span className="text-xs font-semibold text-lsc-white">60% routine</span>
+                      </div>
+                      <div className="flex-1 bg-lsc-orange/30 rounded-r-lg flex items-center justify-center">
+                        <span className="text-xs font-semibold text-lsc-dark">40% meaningful</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">60% routine queries (passwords, printing, "where is...") • 40% meaningful work</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">After AI</p>
+                  <div className="flex gap-4 items-center">
+                    <div className="flex-1 flex gap-2 h-12">
+                      <div className="flex-1 bg-lsc-orange/30 rounded-l-lg flex items-center justify-center">
+                        <span className="text-xs font-semibold text-lsc-dark">25% routine</span>
+                      </div>
+                      <div className="flex-1 bg-lsc-orange rounded-r-lg flex items-center justify-center">
+                        <span className="text-xs font-semibold text-lsc-white">75% meaningful</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">25% routine queries • 75% meaningful work</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Where the Time Went */}
+            <div>
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Where the Time Went</h4>
+              <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <li className="flex gap-3">
+                  <span className="text-lsc-orange font-bold mt-0.5">+</span>
+                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">40 new programs</span> — Coding club, seed library, "tech help, no judgment" sessions</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="text-lsc-orange font-bold mt-0.5">+</span>
+                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Community outreach</span> — Regular visits to the senior center, food bank, and high school</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="text-lsc-orange font-bold mt-0.5">+</span>
+                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Deep reference work</span> — Genealogy, local history with Moira, business research—the work librarians trained for</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="text-lsc-orange font-bold mt-0.5">+</span>
+                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Better collection development</span> — More time to talk to patrons and build a collection that reflects Little Schitt Creek</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Prefer a Human */}
+            <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl p-6">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Prefer a Human?</h4>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                Technology is great, but sometimes you just need to talk to a person. Our Reference Librarians are available for 1-on-1 tech help every Tuesday and Thursday.
+              </p>
+              <button className="text-sm font-medium text-lsc-orange hover:underline">
+                Book a 30-min Session
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
