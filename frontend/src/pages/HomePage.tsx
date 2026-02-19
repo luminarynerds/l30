@@ -69,7 +69,7 @@ export default function HomePage(): React.ReactElement {
 
   const quickLinks = [
     {
-      icon: BookOpen,
+      icon: null,
       titleKey: 'home.quickLinks.browseCatalog.title',
       descKey: 'home.quickLinks.browseCatalog.description',
       link: '/catalog',
@@ -111,7 +111,7 @@ export default function HomePage(): React.ReactElement {
       link: '/business',
     },
     {
-      icon: CreditCard,
+      icon: null,
       titleKey: 'home.quickLinks.libraryCard.title',
       descKey: 'home.quickLinks.libraryCard.description',
       link: '/account',
@@ -236,9 +236,11 @@ export default function HomePage(): React.ReactElement {
               to={item.link}
               className="group flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange"
             >
-              <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-                <item.icon aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              </div>
+              {item.icon && (
+                <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
+                  <item.icon aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                </div>
+              )}
               <div className="flex-1 min-w-0">
                 <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                   {t(item.titleKey)}
