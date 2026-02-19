@@ -19,6 +19,8 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from .dependencies import require_admin
+from ...models.user import User
 from ...schemas.embeddings import (
     SemanticSearchResponse,
     HybridSearchResponse,
@@ -365,6 +367,7 @@ async def recalculate_gem_scores(
     request: GemScoreRecalcRequest,
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
 ):
     """
     Trigger recalculation of hidden gem scores (background task).
@@ -424,6 +427,7 @@ async def rebuild_author_embeddings(
     request: AuthorEmbeddingRebuildRequest,
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
 ):
     """
     Rebuild all author embeddings from book embeddings (background task).
@@ -451,6 +455,7 @@ async def generate_embeddings(
     request: EmbeddingGenerationRequest,
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
 ):
     """
     Trigger embedding generation for catalog items.
@@ -486,6 +491,7 @@ async def generate_embeddings(
 async def embedding_progress(
     entity_type: str,
     db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
 ):
     """Get progress of embedding generation for an entity type."""
     from ...models.embeddings import EmbeddingMetadata
@@ -513,7 +519,10 @@ async def embedding_progress(
 
 
 @router.get("/embeddings/stats")
-async def embedding_stats(db: AsyncSession = Depends(get_db)):
+async def embedding_stats(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
+):
     """Get overall embedding statistics across all entity types."""
     from sqlalchemy import select, func
     from ...models.embeddings import TextEmbedding, AuthorEmbedding
