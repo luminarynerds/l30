@@ -1741,127 +1741,127 @@
     CREATE INDEX idx_legal_topics_created_by_id ON legal_topics(created_by_id);
     ```
 
-### Table: `homebound_applications` (20 missing indexes)
+### Table: `home_delivery_applications` (20 missing indexes)
 
 - **Column**: `patron_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_patron_id ON homebound_applications(patron_id);
+    CREATE INDEX idx_home_delivery_applications_patron_id ON home_delivery_applications(patron_id);
     ```
 - **Column**: `reviewed_by_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_reviewed_by_id ON homebound_applications(reviewed_by_id);
+    CREATE INDEX idx_home_delivery_applications_reviewed_by_id ON home_delivery_applications(reviewed_by_id);
     ```
 - **Column**: `patron_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_patron_id ON homebound_applications(patron_id);
+    CREATE INDEX idx_home_delivery_applications_patron_id ON home_delivery_applications(patron_id);
     ```
-- **Column**: `application_id` → References: `homebound_applications`
-  - Model: `app/models/homebound.py`
+- **Column**: `application_id` → References: `home_delivery_applications`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_application_id ON homebound_applications(application_id);
+    CREATE INDEX idx_home_delivery_applications_application_id ON home_delivery_applications(application_id);
     ```
 - **Column**: `assigned_volunteer_id` → References: `delivery_volunteers`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_assigned_volunteer_id ON homebound_applications(assigned_volunteer_id);
+    CREATE INDEX idx_home_delivery_applications_assigned_volunteer_id ON home_delivery_applications(assigned_volunteer_id);
     ```
 - **Column**: `enrolled_by_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_enrolled_by_id ON homebound_applications(enrolled_by_id);
+    CREATE INDEX idx_home_delivery_applications_enrolled_by_id ON home_delivery_applications(enrolled_by_id);
     ```
 - **Column**: `user_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_user_id ON homebound_applications(user_id);
+    CREATE INDEX idx_home_delivery_applications_user_id ON home_delivery_applications(user_id);
     ```
 - **Column**: `approved_by_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_approved_by_id ON homebound_applications(approved_by_id);
+    CREATE INDEX idx_home_delivery_applications_approved_by_id ON home_delivery_applications(approved_by_id);
     ```
 - **Column**: `delivery_route_id` → References: `delivery_routes`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_delivery_route_id ON homebound_applications(delivery_route_id);
+    CREATE INDEX idx_home_delivery_applications_delivery_route_id ON home_delivery_applications(delivery_route_id);
     ```
 - **Column**: `verified_by_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_verified_by_id ON homebound_applications(verified_by_id);
+    CREATE INDEX idx_home_delivery_applications_verified_by_id ON home_delivery_applications(verified_by_id);
     ```
 - **Column**: `created_by_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_created_by_id ON homebound_applications(created_by_id);
+    CREATE INDEX idx_home_delivery_applications_created_by_id ON home_delivery_applications(created_by_id);
     ```
 - **Column**: `route_id` → References: `delivery_routes`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_route_id ON homebound_applications(route_id);
+    CREATE INDEX idx_home_delivery_applications_route_id ON home_delivery_applications(route_id);
     ```
 - **Column**: `packed_by_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_packed_by_id ON homebound_applications(packed_by_id);
+    CREATE INDEX idx_home_delivery_applications_packed_by_id ON home_delivery_applications(packed_by_id);
     ```
 - **Column**: `item_id` → References: `catalog_items`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_item_id ON homebound_applications(item_id);
+    CREATE INDEX idx_home_delivery_applications_item_id ON home_delivery_applications(item_id);
     ```
 - **Column**: `item_copy_id` → References: `item_copies`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_item_copy_id ON homebound_applications(item_copy_id);
+    CREATE INDEX idx_home_delivery_applications_item_copy_id ON home_delivery_applications(item_copy_id);
     ```
 - **Column**: `checkout_id` → References: `checkouts`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_checkout_id ON homebound_applications(checkout_id);
+    CREATE INDEX idx_home_delivery_applications_checkout_id ON home_delivery_applications(checkout_id);
     ```
 - **Column**: `selected_by_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_selected_by_id ON homebound_applications(selected_by_id);
+    CREATE INDEX idx_home_delivery_applications_selected_by_id ON home_delivery_applications(selected_by_id);
     ```
 - **Column**: `follow_up_by_id` → References: `users`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_follow_up_by_id ON homebound_applications(follow_up_by_id);
+    CREATE INDEX idx_home_delivery_applications_follow_up_by_id ON home_delivery_applications(follow_up_by_id);
     ```
 - **Column**: `item_id` → References: `catalog_items`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_item_id ON homebound_applications(item_id);
+    CREATE INDEX idx_home_delivery_applications_item_id ON home_delivery_applications(item_id);
     ```
 - **Column**: `fulfilled_in_delivery_id` → References: `deliveries`
-  - Model: `app/models/homebound.py`
+  - Model: `app/models/home-delivery.py`
   - **Recommended SQL**:
     ```sql
-    CREATE INDEX idx_homebound_applications_fulfilled_in_delivery_id ON homebound_applications(fulfilled_in_delivery_id);
+    CREATE INDEX idx_home_delivery_applications_fulfilled_in_delivery_id ON home_delivery_applications(fulfilled_in_delivery_id);
     ```
 
 ### Table: `courses` (20 missing indexes)
@@ -2929,26 +2929,26 @@
 | `genealogy_research_projects` | `invited_by` | `users` | app/models/genealogy_research.py | `idx_genealogy_research_projects_invited_by` |
 | `genealogy_research_projects` | `reviewed_by` | `users` | app/models/genealogy_research.py | `idx_genealogy_research_projects_reviewed_by` |
 | `genealogy_research_projects` | `uploaded_by` | `users` | app/models/genealogy_research.py | `idx_genealogy_research_projects_uploaded_by` |
-| `homebound_applications` | `application_id` | `homebound_applications` | app/models/homebound.py | `idx_homebound_applications_application_id` |
-| `homebound_applications` | `approved_by_id` | `users` | app/models/homebound.py | `idx_homebound_applications_approved_by_id` |
-| `homebound_applications` | `assigned_volunteer_id` | `delivery_volunteers` | app/models/homebound.py | `idx_homebound_applications_assigned_volunteer_id` |
-| `homebound_applications` | `checkout_id` | `checkouts` | app/models/homebound.py | `idx_homebound_applications_checkout_id` |
-| `homebound_applications` | `created_by_id` | `users` | app/models/homebound.py | `idx_homebound_applications_created_by_id` |
-| `homebound_applications` | `delivery_route_id` | `delivery_routes` | app/models/homebound.py | `idx_homebound_applications_delivery_route_id` |
-| `homebound_applications` | `enrolled_by_id` | `users` | app/models/homebound.py | `idx_homebound_applications_enrolled_by_id` |
-| `homebound_applications` | `follow_up_by_id` | `users` | app/models/homebound.py | `idx_homebound_applications_follow_up_by_id` |
-| `homebound_applications` | `fulfilled_in_delivery_id` | `deliveries` | app/models/homebound.py | `idx_homebound_applications_fulfilled_in_delivery_id` |
-| `homebound_applications` | `item_copy_id` | `item_copies` | app/models/homebound.py | `idx_homebound_applications_item_copy_id` |
-| `homebound_applications` | `item_id` | `catalog_items` | app/models/homebound.py | `idx_homebound_applications_item_id` |
-| `homebound_applications` | `item_id` | `catalog_items` | app/models/homebound.py | `idx_homebound_applications_item_id` |
-| `homebound_applications` | `packed_by_id` | `users` | app/models/homebound.py | `idx_homebound_applications_packed_by_id` |
-| `homebound_applications` | `patron_id` | `users` | app/models/homebound.py | `idx_homebound_applications_patron_id` |
-| `homebound_applications` | `patron_id` | `users` | app/models/homebound.py | `idx_homebound_applications_patron_id` |
-| `homebound_applications` | `reviewed_by_id` | `users` | app/models/homebound.py | `idx_homebound_applications_reviewed_by_id` |
-| `homebound_applications` | `route_id` | `delivery_routes` | app/models/homebound.py | `idx_homebound_applications_route_id` |
-| `homebound_applications` | `selected_by_id` | `users` | app/models/homebound.py | `idx_homebound_applications_selected_by_id` |
-| `homebound_applications` | `user_id` | `users` | app/models/homebound.py | `idx_homebound_applications_user_id` |
-| `homebound_applications` | `verified_by_id` | `users` | app/models/homebound.py | `idx_homebound_applications_verified_by_id` |
+| `home_delivery_applications` | `application_id` | `home_delivery_applications` | app/models/home-delivery.py | `idx_home_delivery_applications_application_id` |
+| `home_delivery_applications` | `approved_by_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_approved_by_id` |
+| `home_delivery_applications` | `assigned_volunteer_id` | `delivery_volunteers` | app/models/home-delivery.py | `idx_home_delivery_applications_assigned_volunteer_id` |
+| `home_delivery_applications` | `checkout_id` | `checkouts` | app/models/home-delivery.py | `idx_home_delivery_applications_checkout_id` |
+| `home_delivery_applications` | `created_by_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_created_by_id` |
+| `home_delivery_applications` | `delivery_route_id` | `delivery_routes` | app/models/home-delivery.py | `idx_home_delivery_applications_delivery_route_id` |
+| `home_delivery_applications` | `enrolled_by_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_enrolled_by_id` |
+| `home_delivery_applications` | `follow_up_by_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_follow_up_by_id` |
+| `home_delivery_applications` | `fulfilled_in_delivery_id` | `deliveries` | app/models/home-delivery.py | `idx_home_delivery_applications_fulfilled_in_delivery_id` |
+| `home_delivery_applications` | `item_copy_id` | `item_copies` | app/models/home-delivery.py | `idx_home_delivery_applications_item_copy_id` |
+| `home_delivery_applications` | `item_id` | `catalog_items` | app/models/home-delivery.py | `idx_home_delivery_applications_item_id` |
+| `home_delivery_applications` | `item_id` | `catalog_items` | app/models/home-delivery.py | `idx_home_delivery_applications_item_id` |
+| `home_delivery_applications` | `packed_by_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_packed_by_id` |
+| `home_delivery_applications` | `patron_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_patron_id` |
+| `home_delivery_applications` | `patron_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_patron_id` |
+| `home_delivery_applications` | `reviewed_by_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_reviewed_by_id` |
+| `home_delivery_applications` | `route_id` | `delivery_routes` | app/models/home-delivery.py | `idx_home_delivery_applications_route_id` |
+| `home_delivery_applications` | `selected_by_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_selected_by_id` |
+| `home_delivery_applications` | `user_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_user_id` |
+| `home_delivery_applications` | `verified_by_id` | `users` | app/models/home-delivery.py | `idx_home_delivery_applications_verified_by_id` |
 | `indie_authors` | `cataloged_by_id` | `users` | app/models/indie_author.py | `idx_indie_authors_cataloged_by_id` |
 | `indie_authors` | `review_deleted_by_id` | `users` | app/models/indie_author.py | `idx_indie_authors_review_deleted_by_id` |
 | `indie_authors` | `reviewer_id` | `users` | app/models/indie_author.py | `idx_indie_authors_reviewer_id` |
@@ -3783,24 +3783,24 @@ CREATE INDEX IF NOT EXISTS idx_genealogy_research_projects_created_by ON genealo
 CREATE INDEX IF NOT EXISTS idx_genealogy_research_projects_invited_by ON genealogy_research_projects(invited_by); -- References users
 CREATE INDEX IF NOT EXISTS idx_genealogy_research_projects_reviewed_by ON genealogy_research_projects(reviewed_by); -- References users
 CREATE INDEX IF NOT EXISTS idx_genealogy_research_projects_uploaded_by ON genealogy_research_projects(uploaded_by); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_application_id ON homebound_applications(application_id); -- References homebound_applications
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_approved_by_id ON homebound_applications(approved_by_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_assigned_volunteer_id ON homebound_applications(assigned_volunteer_id); -- References delivery_volunteers
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_checkout_id ON homebound_applications(checkout_id); -- References checkouts
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_created_by_id ON homebound_applications(created_by_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_delivery_route_id ON homebound_applications(delivery_route_id); -- References delivery_routes
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_enrolled_by_id ON homebound_applications(enrolled_by_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_follow_up_by_id ON homebound_applications(follow_up_by_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_fulfilled_in_delivery_id ON homebound_applications(fulfilled_in_delivery_id); -- References deliveries
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_item_copy_id ON homebound_applications(item_copy_id); -- References item_copies
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_item_id ON homebound_applications(item_id); -- References catalog_items
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_packed_by_id ON homebound_applications(packed_by_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_patron_id ON homebound_applications(patron_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_reviewed_by_id ON homebound_applications(reviewed_by_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_route_id ON homebound_applications(route_id); -- References delivery_routes
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_selected_by_id ON homebound_applications(selected_by_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_user_id ON homebound_applications(user_id); -- References users
-CREATE INDEX IF NOT EXISTS idx_homebound_applications_verified_by_id ON homebound_applications(verified_by_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_application_id ON home_delivery_applications(application_id); -- References home_delivery_applications
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_approved_by_id ON home_delivery_applications(approved_by_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_assigned_volunteer_id ON home_delivery_applications(assigned_volunteer_id); -- References delivery_volunteers
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_checkout_id ON home_delivery_applications(checkout_id); -- References checkouts
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_created_by_id ON home_delivery_applications(created_by_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_delivery_route_id ON home_delivery_applications(delivery_route_id); -- References delivery_routes
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_enrolled_by_id ON home_delivery_applications(enrolled_by_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_follow_up_by_id ON home_delivery_applications(follow_up_by_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_fulfilled_in_delivery_id ON home_delivery_applications(fulfilled_in_delivery_id); -- References deliveries
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_item_copy_id ON home_delivery_applications(item_copy_id); -- References item_copies
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_item_id ON home_delivery_applications(item_id); -- References catalog_items
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_packed_by_id ON home_delivery_applications(packed_by_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_patron_id ON home_delivery_applications(patron_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_reviewed_by_id ON home_delivery_applications(reviewed_by_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_route_id ON home_delivery_applications(route_id); -- References delivery_routes
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_selected_by_id ON home_delivery_applications(selected_by_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_user_id ON home_delivery_applications(user_id); -- References users
+CREATE INDEX IF NOT EXISTS idx_home_delivery_applications_verified_by_id ON home_delivery_applications(verified_by_id); -- References users
 CREATE INDEX IF NOT EXISTS idx_indie_authors_cataloged_by_id ON indie_authors(cataloged_by_id); -- References users
 CREATE INDEX IF NOT EXISTS idx_indie_authors_review_deleted_by_id ON indie_authors(review_deleted_by_id); -- References users
 CREATE INDEX IF NOT EXISTS idx_indie_authors_reviewer_id ON indie_authors(reviewer_id); -- References users

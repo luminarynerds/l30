@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
-  getHomeboundSummary,
+  getHomeDeliverySummary,
   getDeliveryAnalytics,
   getVolunteerAnalytics,
   getServiceAnalytics,
@@ -34,10 +34,10 @@ import {
   getVolunteerRecognition,
   getApplicationPipeline,
   requestExport,
-  HomeboundDeliveryReport,
-  HomeboundPatronReport,
-  HomeboundVolunteerReport,
-} from '../api/homeboundApi';
+  HomeDeliveryDeliveryReport,
+  HomeDeliveryPatronReport,
+  HomeDeliveryVolunteerReport,
+} from '../api/homeDeliveryApi';
 
 type Tab = 'overview' | 'deliveries' | 'patrons' | 'volunteers' | 'satisfaction' | 'export';
 
@@ -107,7 +107,7 @@ function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export default function HomeboundReportsPage(): React.ReactElement {
+export default function HomeDeliveryReportsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [analyticsStart, setAnalyticsStart] = useState(
@@ -123,55 +123,55 @@ export default function HomeboundReportsPage(): React.ReactElement {
 
   // Queries
   const { data: summary, isLoading: summaryLoading, refetch: refetchAll } = useQuery({
-    queryKey: ['homebound-summary'],
-    queryFn: getHomeboundSummary,
+    queryKey: ['home-delivery-summary'],
+    queryFn: getHomeDeliverySummary,
     enabled: !!token,
   });
 
   const { data: serviceAnalytics, isLoading: serviceLoading } = useQuery({
-    queryKey: ['homebound-service-analytics', analyticsStart, analyticsEnd],
+    queryKey: ['home-delivery-service-analytics', analyticsStart, analyticsEnd],
     queryFn: () => getServiceAnalytics({ start_date: analyticsStart, end_date: analyticsEnd }),
     enabled: !!token && activeTab === 'overview',
   });
 
   const { data: deliveryReports, isLoading: deliveryReportsLoading } = useQuery({
-    queryKey: ['homebound-delivery-reports'],
+    queryKey: ['home-delivery-delivery-reports'],
     queryFn: () => getDeliveryReports({ period_type: 'month', periods: 6 }),
     enabled: !!token && activeTab === 'deliveries',
   });
 
   const { data: patronReports, isLoading: patronReportsLoading } = useQuery({
-    queryKey: ['homebound-patron-reports'],
+    queryKey: ['home-delivery-patron-reports'],
     queryFn: () => getPatronReports({ limit: 50 }),
     enabled: !!token && activeTab === 'patrons',
   });
 
   const { data: volunteerReports, isLoading: volunteerReportsLoading } = useQuery({
-    queryKey: ['homebound-volunteer-reports'],
+    queryKey: ['home-delivery-volunteer-reports'],
     queryFn: () => getVolunteerReports({ limit: 50 }),
     enabled: !!token && activeTab === 'volunteers',
   });
 
   const { data: satisfactionData, isLoading: satisfactionLoading } = useQuery({
-    queryKey: ['homebound-satisfaction-metrics'],
+    queryKey: ['home-delivery-satisfaction-metrics'],
     queryFn: getSatisfactionMetrics,
     enabled: !!token && activeTab === 'satisfaction',
   });
 
   const { data: volunteerRecognition } = useQuery({
-    queryKey: ['homebound-volunteer-recognition'],
+    queryKey: ['home-delivery-volunteer-recognition'],
     queryFn: getVolunteerRecognition,
     enabled: !!token && activeTab === 'volunteers',
   });
 
   const { data: applicationPipeline } = useQuery({
-    queryKey: ['homebound-application-pipeline'],
+    queryKey: ['home-delivery-application-pipeline'],
     queryFn: getApplicationPipeline,
     enabled: !!token && activeTab === 'overview',
   });
 
   const { data: deliveryAnalytics } = useQuery({
-    queryKey: ['homebound-delivery-analytics', analyticsStart, analyticsEnd],
+    queryKey: ['home-delivery-delivery-analytics', analyticsStart, analyticsEnd],
     queryFn: () => getDeliveryAnalytics({ start_date: analyticsStart, end_date: analyticsEnd }),
     enabled: !!token && activeTab === 'deliveries',
   });
@@ -216,7 +216,7 @@ export default function HomeboundReportsPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="homebound" />
+        <StaffSidebar activeTab="home-delivery" />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -229,7 +229,7 @@ export default function HomeboundReportsPage(): React.ReactElement {
                   Service Reports
                 </h1>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  Analytics, statistics, and data exports for homebound services
+                  Analytics, statistics, and data exports for home delivery services
                 </p>
               </div>
             </div>
@@ -952,7 +952,7 @@ export default function HomeboundReportsPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Export Report Data</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-                  Download homebound service data in your preferred format for external analysis or record-keeping.
+                  Download home delivery service data in your preferred format for external analysis or record-keeping.
                 </p>
 
                 <div className="space-y-4">

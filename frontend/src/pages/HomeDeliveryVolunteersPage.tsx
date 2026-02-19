@@ -40,7 +40,7 @@ import {
   VolunteerStatus,
   VolunteerHourLog,
   VolunteerSchedule,
-} from '../api/homeboundApi';
+} from '../api/homeDeliveryApi';
 
 type Tab = 'roster' | 'availability' | 'hours';
 
@@ -86,7 +86,7 @@ function RecognitionBadge({ level }: { level: string }) {
   );
 }
 
-export default function HomeboundVolunteersPage(): React.ReactElement {
+export default function HomeDeliveryVolunteersPage(): React.ReactElement {
   const { user, token, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>('roster');
@@ -127,7 +127,7 @@ export default function HomeboundVolunteersPage(): React.ReactElement {
 
   // Queries
   const { data: volunteersData, isLoading: volunteersLoading, refetch } = useQuery({
-    queryKey: ['homebound-volunteers', statusFilter, searchQuery, availableOnDate],
+    queryKey: ['home-delivery-volunteers', statusFilter, searchQuery, availableOnDate],
     queryFn: () => listVolunteers({
       ...(statusFilter ? { status: statusFilter } : {}),
       ...(searchQuery ? { search: searchQuery } : {}),
@@ -138,19 +138,19 @@ export default function HomeboundVolunteersPage(): React.ReactElement {
   });
 
   const { data: volunteerDetail } = useQuery({
-    queryKey: ['homebound-volunteer-detail', selectedVolunteer?.id],
+    queryKey: ['home-delivery-volunteer-detail', selectedVolunteer?.id],
     queryFn: () => getVolunteer(selectedVolunteer!.id),
     enabled: !!selectedVolunteer?.id && showVolunteerDetail,
   });
 
   const { data: hoursData } = useQuery({
-    queryKey: ['homebound-volunteer-hours', hoursVolunteerId],
+    queryKey: ['home-delivery-volunteer-hours', hoursVolunteerId],
     queryFn: () => getVolunteerHours(hoursVolunteerId!),
     enabled: !!hoursVolunteerId,
   });
 
   const { data: scheduleData } = useQuery({
-    queryKey: ['homebound-volunteer-schedule', scheduleVolunteerId],
+    queryKey: ['home-delivery-volunteer-schedule', scheduleVolunteerId],
     queryFn: () => getVolunteerSchedule(scheduleVolunteerId!, {
       start_date: new Date().toISOString().split('T')[0],
       end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -170,7 +170,7 @@ export default function HomeboundVolunteersPage(): React.ReactElement {
     }),
     onSuccess: () => {
       toast.success('Volunteer status updated');
-      queryClient.invalidateQueries({ queryKey: ['homebound-volunteers'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteers'] });
       setShowStatusModal(false);
     },
     onError: (err: Error) => toast.error(err.message),
@@ -185,7 +185,7 @@ export default function HomeboundVolunteersPage(): React.ReactElement {
     }),
     onSuccess: () => {
       toast.success('Hours logged successfully');
-      queryClient.invalidateQueries({ queryKey: ['homebound-volunteer-hours', hoursVolunteerId] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteer-hours', hoursVolunteerId] });
       setHoursDate('');
       setHoursCount('');
       setHoursNotes('');
@@ -197,7 +197,7 @@ export default function HomeboundVolunteersPage(): React.ReactElement {
     mutationFn: (logId: number) => verifyVolunteerHours(logId),
     onSuccess: () => {
       toast.success('Hours verified');
-      queryClient.invalidateQueries({ queryKey: ['homebound-volunteer-hours'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteer-hours'] });
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -212,7 +212,7 @@ export default function HomeboundVolunteersPage(): React.ReactElement {
     }),
     onSuccess: () => {
       toast.success('Schedule entry created');
-      queryClient.invalidateQueries({ queryKey: ['homebound-volunteer-schedule'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteer-schedule'] });
       setScheduleDate('');
     },
     onError: (err: Error) => toast.error(err.message),
@@ -223,7 +223,7 @@ export default function HomeboundVolunteersPage(): React.ReactElement {
       deleteScheduleEntry(volunteerId, date),
     onSuccess: () => {
       toast.success('Schedule entry removed');
-      queryClient.invalidateQueries({ queryKey: ['homebound-volunteer-schedule'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteer-schedule'] });
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -270,7 +270,7 @@ export default function HomeboundVolunteersPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="homebound" />
+        <StaffSidebar activeTab="home-delivery" />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">

@@ -149,12 +149,12 @@ Total Backend Endpoints:    2,662 (100%)
 |------|------------|
 | `/api/v1/consortiums/` | 22 |
 | `/api/v1/consortiums/members/` | 18 |
-| `/api/v1/homebound/volunteers/` | 16 |
+| `/api/v1/home-delivery/volunteers/` | 16 |
 | `/api/v1/board/meetings/` | 15 |
 | `/api/v1/branches/` | 14 |
-| `/api/v1/homebound/staff/deliveries/` | 14 |
+| `/api/v1/home-delivery/staff/deliveries/` | 14 |
 | `/api/v1/reports/at-risk-patrons` | 13 |
-| `/api/v1/homebound/staff/enrollments/` | 12 |
+| `/api/v1/home-delivery/staff/enrollments/` | 12 |
 | `/api/v1/staff/statistics/dashboard` | 12 |
 | `/api/v1/organization-features` | 11 |
 

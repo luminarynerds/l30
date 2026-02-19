@@ -294,7 +294,7 @@ async def create_branches(db, system_id, regions):
             "type": BranchType.OUTREACH,
             "region_code": None,
             "address_line1": "Community Center, 75 Park Avenue",
-            "address_line2": "Homebound Services Office",
+            "address_line2": "HomeDelivery Services Office",
             "city": "Schitt Creek",
             "state": "ON",
             "zip_code": "K1A 0B3",

@@ -14,7 +14,7 @@ VERIFICATION CHECKLIST:
 ✓ PATRON accounts (variety of statuses)
 ✓ CHILD account with guardian linkage
 ✓ BOOKMOBILE staff account
-✓ HOMEBOUND staff account
+✓ HOME DELIVERY staff account
 
 For each role:
 - Verify user can login with known credentials
@@ -180,10 +180,10 @@ TEST_USERS_BY_ROLE = {
         {
             "email": "homebond@lsc.org",
             "password_env": "TEST_PASSWORD_HOMEBOND",
-            "password_default": "Homebound123!",
+            "password_default": "HomeDelivery123!",
             "first_name": "Home",
             "last_name": "Bond",
-            "description": "Homebound delivery service patron",
+            "description": "HomeDelivery delivery service patron",
         },
     ],
 }

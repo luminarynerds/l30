@@ -90,7 +90,7 @@ LSC ARCHITECTURE OVERVIEW
 │  │  ├─ auth/             ├─ board/                                     │   │
 │  │  ├─ catalog/          ├─ acquisition/                               │   │
 │  │  ├─ circulation/       ├─ indie_*/                                  │   │
-│  │  ├─ learning/         ├─ homebound_*/                               │   │
+│  │  ├─ learning/         ├─ home_delivery_*/                               │   │
 │  │  ├─ staff/            ├─ sip2/                                      │   │
 │  │  └─ admin/            ├─ rfid/                                      │   │
 │  │                       ├─ streaming/                                 │   │

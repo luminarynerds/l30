@@ -51,7 +51,7 @@ class NotificationType(str, Enum):
     CERTIFICATION_EXPIRING = "certification_expiring"
     CERTIFICATION_COMPLETED = "certification_completed"
 
-    # Homebound Delivery
+    # HomeDelivery Delivery
     DELIVERY_REMINDER = "delivery_reminder"
     DELIVERY_SCHEDULED = "delivery_scheduled"
     DELIVERY_RESCHEDULED = "delivery_rescheduled"
@@ -117,7 +117,7 @@ class MakerspaceNotificationType(str, Enum):
 
 
 class DeliveryNotificationType(str, Enum):
-    """Notification types for homebound delivery."""
+    """Notification types for home delivery."""
     DELIVERY_REMINDER = "delivery_reminder"
     DELIVERY_SCHEDULED = "delivery_scheduled"
     DELIVERY_RESCHEDULED = "delivery_rescheduled"
@@ -246,7 +246,7 @@ class NotificationConfig:
     sms_enabled: bool = False
     push_enabled: bool = False
     email_from: str = "library@example.com"
-    email_from_name: str = "Library Homebound Services"
+    email_from_name: str = "Library HomeDelivery Services"
     sms_provider: Optional[str] = None
     sms_from_number: Optional[str] = None
     reminder_days_before: int = 1

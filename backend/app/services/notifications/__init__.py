@@ -11,7 +11,7 @@ The package is organized into specialized modules:
 - circulation.py: Library patron circulation notifications
 - emergency.py: Emergency/panic alert notifications
 - makerspace.py: Makerspace reservation/job/workshop notifications
-- delivery.py: Homebound delivery notifications
+- delivery.py: HomeDelivery delivery notifications
 - alerts.py: Privacy/moderation alert notifications
 - author.py: Author royalty payout notifications
 - reviews.py: Review response notifications
