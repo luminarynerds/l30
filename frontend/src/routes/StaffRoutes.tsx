@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
+import RequireFeature from '../components/RequireFeature'
 
 const StaffDashboardPage = lazy(() => import('../pages/StaffDashboardPage'))
 const StaffCirculationPage = lazy(() => import('../pages/StaffCirculationPage'))
@@ -131,7 +132,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="workflows" element={<Auth><StaffWorkflowsPage /></Auth>} />
       <Route path="end-of-day" element={<Auth><EndOfDayPage /></Auth>} />
       <Route path="audiobooks/review" element={<Auth><StaffAudiobookReviewPage /></Auth>} />
-      <Route path="book-challenges" element={<Auth><StaffBookChallengesPage /></Auth>} />
+      <Route path="book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><Auth><StaffBookChallengesPage /></Auth></RequireFeature>} />
     </Routes>
   )
 }
