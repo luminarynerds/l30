@@ -46,3 +46,7 @@ test-results.json
 
 # Bundle analysis
 bundle-stats.html
+
+# Local audit artifacts
+reports/ui-api-coverage.json
+reports/ui-api-coverage.md

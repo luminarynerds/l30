@@ -26,7 +26,8 @@
     "validate:translations": "node ../scripts/validate-translations.js",
     "validate:translations:verbose": "node ../scripts/validate-translations.js --verbose",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "audit:ui-api-coverage": "node scripts/check-ui-api-coverage.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.21",
