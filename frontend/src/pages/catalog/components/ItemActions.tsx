@@ -1,4 +1,3 @@
-import { useRef, useCallback, useEffect } from 'react'
 import {
   Heart,
   Loader2,

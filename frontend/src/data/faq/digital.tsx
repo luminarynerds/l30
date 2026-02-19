@@ -1,0 +1,117 @@
+/**
+ * FAQ Category: Digital Resources
+ */
+import { Link } from 'react-router-dom'
+import { Smartphone } from 'lucide-react'
+import type { FAQCategory } from './types'
+
+export const digitalCategory: FAQCategory = {
+  id: 'digital',
+  title: 'Digital Resources',
+  icon: <Smartphone className="w-5 h-5" />,
+  description: 'eBooks, audiobooks, and online databases',
+  items: [
+    {
+      question: 'How do I access eBooks and audiobooks?',
+      quickAnswer: 'Use Hoopla (instant borrowing) or browse Project Gutenberg for free classics.',
+      answer: (
+        <div className="space-y-3">
+          <p className="font-medium">Two great options:</p>
+          <ol className="list-decimal list-inside space-y-2 ml-2">
+            <li>Download the <strong>Hoopla</strong> app (free) - newer titles, audiobooks, movies, music</li>
+            <li>Visit <strong>Project Gutenberg</strong> - 70,000+ free classic eBooks, no account needed</li>
+            <li>Browse our <strong>Indie Author</strong> catalog - staff-vetted independent writers</li>
+          </ol>
+          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+            <strong>Hoopla limit:</strong> Up to 10 items per month, always available instantly
+          </p>
+        </div>
+      ),
+    },
+    {
+      question: 'What digital resources are available?',
+      quickAnswer: 'eBooks, movies, courses, languages, research databases, and more.',
+      answer: (
+        <div className="space-y-3">
+          <div className="grid gap-2 text-sm">
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Hoopla</strong> - eBooks, audiobooks, movies, music, comics
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Project Gutenberg</strong> - 70,000+ free classic eBooks
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Indie Authors</strong> - Staff-vetted independent writers
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>LinkedIn Learning</strong> - Professional courses
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Mango Languages</strong> - Learn 70+ languages
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Consumer Reports</strong> - Product reviews
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Ancestry Library Edition</strong> - Genealogy (in-library only)
+            </div>
+          </div>
+          <p className="text-sm mt-3">See the full list on our <Link to="/digital" className="text-lsc-orange hover:underline">Digital Resources page</Link>.</p>
+        </div>
+      ),
+    },
+    {
+      question: 'Can I use digital resources from home?',
+      quickAnswer: 'Most yes! Some (like Ancestry) are in-library only.',
+      answer: (
+        <div className="space-y-3">
+          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card.</p>
+          <p className="font-medium mt-3">In-library only:</p>
+          <ul className="list-disc list-inside space-y-1 ml-2">
+            <li>Ancestry Library Edition</li>
+            <li>Some specialized research databases</li>
+          </ul>
+          <p className="text-sm mt-3">(These have licensing rules that require in-person use.)</p>
+        </div>
+      ),
+    },
+    {
+      question: "Why can't I find a specific eBook?",
+      quickAnswer: "Digital licensing is limited. You can request we buy it or join the waitlist.",
+      answer: (
+        <div className="space-y-3">
+          <p className="font-medium">Common reasons:</p>
+          <ul className="list-disc list-inside space-y-2 ml-2">
+            <li><strong>Publisher didn't make it available</strong> to libraries</li>
+            <li><strong>There's a waitlist</strong> - you can place a hold</li>
+            <li><strong>We don't own it yet</strong> - you can request a purchase</li>
+          </ul>
+          <p className="mt-4 text-sm">Digital books work differently than physical ones. Publishers often limit how many copies libraries can lend.</p>
+        </div>
+      ),
+    },
+    {
+      question: 'How do I download eBooks to my e-reader?',
+      quickAnswer: 'Hoopla: send to Kindle or download ePub. Gutenberg: download any format directly.',
+      answer: (
+        <div className="space-y-3">
+          <p className="font-medium">From Hoopla:</p>
+          <ol className="list-decimal list-inside space-y-1 ml-2">
+            <li>Find book in Hoopla app</li>
+            <li>Borrow and download for offline reading</li>
+            <li>Returns automatically when lending period ends</li>
+          </ol>
+          <p className="font-medium mt-4">From Project Gutenberg:</p>
+          <ol className="list-decimal list-inside space-y-1 ml-2">
+            <li>Find book on gutenberg.org</li>
+            <li>Download EPUB (most e-readers) or Kindle format</li>
+            <li>Transfer to your device - it's yours to keep forever</li>
+          </ol>
+          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+            <strong>Need help?</strong> We offer free one-on-one tutorials!
+          </p>
+        </div>
+      ),
+    },
+  ],
+}
