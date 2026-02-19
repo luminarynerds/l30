@@ -37,73 +37,73 @@ export interface ChartColorPalette {
  * Get a color from an array by index, wrapping if needed
  */
 export function getColor(colors: readonly string[], index: number): string {
-  return colors[index % colors.length] ?? colors[0] ?? '#E07A3A'
+  return colors[index % colors.length] ?? colors[0] ?? '#7C6545'
 }
 
 // Light mode colors
 const LIGHT_COLORS: ChartColorPalette = {
   primary: [
-    '#E07A3A', // lsc-orange
-    '#6A4C3B', // lsc-brown
-    '#2C2520', // lsc-dark
-    '#86C5C1', // teal
-    '#F4A261', // sandy
-    '#E76F51', // coral
-    '#2A9D8F', // dark teal
-    '#264653', // dark blue
+    '#7C6545', // lsc-orange
+    '#3A3835', // lsc-brown
+    '#2D2D2A', // lsc-dark
+    '#6E8A80', // muted teal
+    '#A88B50', // amber-600
+    '#C97B5A', // kids default
+    '#4A6B5A', // staff default
+    '#5270A0', // teen dark
   ] as const,
-  grid: '#e5e7eb',
-  axis: '#6b7280',
+  grid: '#ECEAE8',
+  axis: '#6B6762',
   tooltip: {
-    background: '#ffffff',
-    border: '#e5e7eb',
-    text: '#1f2937',
+    background: '#FAFAF8',
+    border: '#EDECEB',
+    text: '#2D2D2A',
   },
   status: {
-    success: '#22c55e',
-    warning: '#eab308',
-    danger: '#ef4444',
-    info: '#3b82f6',
+    success: '#3A5A48',
+    warning: '#A88B50',
+    danger: '#A86040',
+    info: '#5270A0',
   },
-  orange: '#E07A3A',
-  brown: '#6A4C3B',
-  teal: '#86C5C1',
-  coral: '#E76F51',
-  darkTeal: '#2A9D8F',
-  darkBlue: '#264653',
+  orange: '#7C6545',
+  brown: '#3A3835',
+  teal: '#6E8A80',
+  coral: '#C97B5A',
+  darkTeal: '#4A6B5A',
+  darkBlue: '#5270A0',
 }
 
 // Dark mode colors - adjusted for better visibility
 const DARK_COLORS: ChartColorPalette = {
   primary: [
-    '#F59E0B', // brighter orange
-    '#D4A574', // lighter brown
-    '#E8D5C4', // light cream
-    '#6EE7E7', // bright teal
-    '#FCD34D', // bright sandy
-    '#FB923C', // bright coral
-    '#5EEAD4', // bright dark teal
-    '#7DD3FC', // bright blue
+    '#BFA67D', // dark-mode accent orange
+    '#A08A60', // warm muted brown
+    '#F8F7F6', // light cream
+    '#8AA79E', // softened teal
+    '#D4A84E', // muted sandy
+    '#D28C6D', // softened coral
+    '#6E8A80', // softened dark teal
+    '#7C96BC', // softened blue
   ] as const,
-  grid: '#374151',
-  axis: '#9CA3AF',
+  grid: '#3D3B38',
+  axis: '#C5C2BD',
   tooltip: {
-    background: '#1F2937',
-    border: '#374151',
-    text: '#F3F4F6',
+    background: '#2F2E2C',
+    border: '#3D3B38',
+    text: '#F8F7F6',
   },
   status: {
-    success: '#4ade80',
-    warning: '#fbbf24',
-    danger: '#f87171',
-    info: '#60a5fa',
+    success: '#6E8A80',
+    warning: '#D4A84E',
+    danger: '#D28C6D',
+    info: '#7C96BC',
   },
-  orange: '#F59E0B',
-  brown: '#D4A574',
-  teal: '#6EE7E7',
-  coral: '#FB923C',
-  darkTeal: '#5EEAD4',
-  darkBlue: '#7DD3FC',
+  orange: '#BFA67D',
+  brown: '#A08A60',
+  teal: '#8AA79E',
+  coral: '#D28C6D',
+  darkTeal: '#6E8A80',
+  darkBlue: '#7C96BC',
 }
 
 /**
@@ -150,9 +150,9 @@ export function useLostDamagedColors(): readonly [string, string, string, string
 
   return useMemo(() => {
     if (isDark) {
-      return ['#F59E0B', '#D4A574', '#FB7185', '#E8D5C4', '#FCD34D', '#FDBA74'] as const
+      return ['#BFA67D', '#A08A60', '#D28C6D', '#F8F7F6', '#D4A84E', '#C9A86E'] as const
     }
-    return ['#E07A2B', '#8B4513', '#D2691E', '#CD853F', '#DEB887', '#F4A460'] as const
+    return ['#7C6545', '#634F30', '#A86040', '#A08A60', '#C9A86E', '#D4A84E'] as const
   }, [isDark])
 }
 
@@ -186,8 +186,8 @@ export function useRoomReservationColors(): {
         warning: '#FBBF24',
         purple: '#A78BFA',
         pink: '#F472B6',
-        grid: '#374151',
-        axis: '#9CA3AF',
+        grid: '#3D3B38',
+        axis: '#C5C2BD',
         tooltipBg: '#1F2937',
         tooltipBorder: '#374151',
       }
@@ -265,15 +265,15 @@ export function useUsageStatisticsColors(): {
       return {
         primary: '#F59E0B',
         secondary: '#A78BFA',
-        grid: '#374151',
-        axis: '#9CA3AF',
+        grid: '#3D3B38',
+        axis: '#C5C2BD',
       }
     }
     return {
       primary: '#E97D30',
       secondary: '#8884d8',
-      grid: '#e5e7eb',
-      axis: '#6b7280',
+      grid: '#ECEAE8',
+      axis: '#6B6762',
     }
   }, [isDark])
 }

@@ -103,7 +103,9 @@ export default {
       },
       fontFamily: {
         'sans': ['Atkinson Hyperlegible', 'system-ui', 'sans-serif'],
-        'serif': ['Lora', 'Georgia', 'serif'],
+        // Keep serif mapped to a readable fallback stack for legacy components,
+        // while preserving the ND-first typography baseline.
+        'serif': ['Atkinson Hyperlegible', 'Georgia', 'serif'],
       },
       backgroundColor: {
         // Semantic dark mode helpers - cooler, less brown
