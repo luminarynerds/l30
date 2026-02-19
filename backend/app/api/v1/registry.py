@@ -53,6 +53,7 @@ def register_admin_routers(app: FastAPI) -> None:
     ai_settings = _lazy_import('app.api.v1.ai_settings')
     audiobooks = _lazy_import('app.api.v1.audiobooks')
     content_flags = _lazy_import('app.api.v1.content_flags')
+    database_subscriptions = _lazy_import('app.api.v1.database_subscriptions')
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(roles.router, prefix="/api/v1")
@@ -61,6 +62,7 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(ai_settings.router, prefix="/api/v1")
     app.include_router(audiobooks.router, prefix="/api/v1")
     app.include_router(content_flags.router, prefix="/api/v1")
+    app.include_router(database_subscriptions.router, prefix="/api/v1")
 
 
 def register_core_content_routers(app: FastAPI) -> None:
@@ -108,12 +110,12 @@ def register_learning_routers(app: FastAPI) -> None:
 def register_staff_routers(app: FastAPI) -> None:
     """Register staff operations routers."""
     staff_catalog = _lazy_import('app.api.v1.staff_catalog')
-    # staff_dashboard = _lazy_import('app.api.v1.staff.dashboard')  # DISABLED: module not found
+    staff_dashboard = _lazy_import('app.api.v1.staff.dashboard')
     staff_lost_damaged = _lazy_import('app.api.v1.staff_lost_damaged')
     staff_makerspace = _lazy_import('app.api.v1.staff_makerspace')
     staff_tech_booking = _lazy_import('app.api.v1.staff_tech_booking')
     app.include_router(staff_catalog.router, prefix="/api/v1")
-    # app.include_router(staff_dashboard.router, prefix="/api/v1")  # DISABLED: module not found
+    app.include_router(staff_dashboard.router, prefix="/api/v1")
     app.include_router(staff_lost_damaged.router, prefix="/api/v1")
     app.include_router(staff_makerspace.router, prefix="/api/v1")
     app.include_router(staff_tech_booking.router, prefix="/api/v1")
