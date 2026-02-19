@@ -159,7 +159,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
 
   return (
     <aside className="w-full lg:w-64 lg:flex-shrink-0">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm overflow-hidden">
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6" /></div>
@@ -175,7 +175,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 <button
                   onClick={() => toggleCategory(category.id)}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors ${
-                    hasActiveItem ? "bg-lsc-cream/50 dark:bg-lsc-brown/20" : "hover:bg-lsc-cream/30 dark:hover:bg-lsc-brown/30"
+                    hasActiveItem ? "bg-lsc-orange/10 dark:bg-lsc-orange/15" : "hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
                   }`}
                 >
                   <span className="flex items-center gap-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -188,24 +188,26 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                     <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                   )}
                 </button>
-                {isExpanded && (
-                  <div className="ml-2 mt-1 space-y-0.5">
-                    {category.items.map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => navigate(item.path)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                          activeTab === item.id
-                            ? "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light"
-                            : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
-                        }`}
-                      >
-                        {item.icon}
-                        <span className="font-medium text-sm">{item.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div
+                  className={`ml-2 mt-1 space-y-0.5 overflow-hidden motion-safe:transition-all motion-safe:duration-200 ${
+                    isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
+                >
+                  {category.items.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => navigate(item.path)}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                        activeTab === item.id
+                          ? "bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light"
+                          : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
+                      }`}
+                    >
+                      {item.icon}
+                      <span className="font-medium text-sm">{item.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )
           })}

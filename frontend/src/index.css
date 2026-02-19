@@ -25,6 +25,10 @@
   --text-muted: #5D5B57;           /* 6.8:1 on off-white */
   --text-muted-light: #6B6762;     /* 4.7:1 on white */
 
+  /* Header & navigation */
+  --header-blur: 12px;
+  --shadow-soft: 0 10px 15px -3px rgba(45, 45, 42, 0.06), 0 4px 6px -4px rgba(45, 45, 42, 0.03);
+
   /* Component tokens */
   --border-medium: #E2E0DD;
   --border-subtle: #ECEAE8;
@@ -137,6 +141,15 @@ textarea:focus-visible,
   overflow: visible;
   clip: auto;
   white-space: normal;
+}
+
+/* Global smooth transitions for interactive elements (motion-safe only) */
+@media (prefers-reduced-motion: no-preference) {
+  a, button, [role="button"] {
+    transition: color var(--transition-fast, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+                background-color var(--transition-fast, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+                box-shadow var(--transition-fast, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+  }
 }
 
 /* Ensure minimum touch target size for mobile accessibility */
