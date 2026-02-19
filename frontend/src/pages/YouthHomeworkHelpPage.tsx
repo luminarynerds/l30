@@ -1,38 +1,36 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
   Search,
   Filter,
-  Star,
-  Download,
   ExternalLink,
   Clock,
-  Bookmark,
   AlertCircle,
-  Zap,
+  Loader2,
 } from 'lucide-react'
 
-type SubjectId = 'math' | 'english' | 'science' | 'history' | 'languages' | 'arts'
+interface ExternalResource {
+  id: number
+  title: string
+  description: string
+  source_url: string
+  thumbnail_url?: string
+  provider: string
+  resource_type: string
+  difficulty: 'beginner' | 'intermediate' | 'advanced'
+  topics: string[]
+  estimated_minutes?: number
+  source_organization?: string
+  is_featured: boolean
+}
 
 interface Subject {
-  id: SubjectId
+  id: string
   name: string
   description: string
   icon: React.ReactNode
-  resourceCount: number
-}
-
-interface HomeworkResource {
-  id: string
-  title: string
-  type: 'worksheet' | 'video' | 'guide' | 'practice'
-  subject: SubjectId
-  gradeLevel: string
-  difficulty: 'beginner' | 'intermediate' | 'advanced'
-  rating: number
-  downloads: number
-  description: string
-  url?: string
+  topicKeyword: string
 }
 
 const subjects: Subject[] = [
@@ -40,132 +38,130 @@ const subjects: Subject[] = [
     id: 'math',
     name: 'Math',
     description: 'Algebra, geometry, calculus, and more',
-    icon: <Zap aria-hidden="true" className="w-6 h-6" />,
-    resourceCount: 245,
+    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+    topicKeyword: 'Math',
   },
   {
     id: 'english',
     name: 'English',
     description: 'Literature, writing, grammar, and comprehension',
     icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
-    resourceCount: 198,
+    topicKeyword: 'Writing',
   },
   {
     id: 'science',
     name: 'Science',
     description: 'Biology, chemistry, physics, and earth science',
-    icon: <ExternalLink aria-hidden="true" className="w-6 h-6" />,
-    resourceCount: 187,
+    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+    topicKeyword: 'Science',
   },
   {
     id: 'history',
     name: 'History',
     description: 'World history, civics, and social studies',
     icon: <Clock aria-hidden="true" className="w-6 h-6" />,
-    resourceCount: 156,
+    topicKeyword: 'History',
   },
   {
     id: 'languages',
     name: 'Languages',
     description: 'Spanish, French, Chinese, and more',
     icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
-    resourceCount: 132,
+    topicKeyword: 'Languages',
   },
   {
     id: 'arts',
     name: 'Arts',
     description: 'Visual arts, music, and creative projects',
-    icon: <Zap aria-hidden="true" className="w-6 h-6" />,
-    resourceCount: 98,
+    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+    topicKeyword: 'Arts',
   },
 ]
 
-const mockResources: HomeworkResource[] = [
-  {
-    id: '1',
-    title: 'Algebra Fundamentals Worksheet',
-    type: 'worksheet',
-    subject: 'math',
-    gradeLevel: '7-8',
-    difficulty: 'beginner',
-    rating: 4.8,
-    downloads: 1240,
-    description: 'Practice basic algebra concepts with step-by-step solutions',
-  },
-  {
-    id: '2',
-    title: 'Photosynthesis Explained',
-    type: 'video',
-    subject: 'science',
-    gradeLevel: '9-10',
-    difficulty: 'intermediate',
-    rating: 4.9,
-    downloads: 856,
-    description: 'Visual guide to photosynthesis with animations',
-  },
-  {
-    id: '3',
-    title: 'Essay Writing Guide',
-    type: 'guide',
-    subject: 'english',
-    gradeLevel: '8-12',
-    difficulty: 'intermediate',
-    rating: 4.7,
-    downloads: 2103,
-    description: 'Comprehensive guide to writing effective essays',
-  },
-  {
-    id: '4',
-    title: 'Calculus Practice Problems',
-    type: 'practice',
-    subject: 'math',
-    gradeLevel: '11-12',
-    difficulty: 'advanced',
-    rating: 4.6,
-    downloads: 543,
-    description: 'Advanced calculus problems with detailed solutions',
-  },
-]
-
-function getDifficultyColor(difficulty: HomeworkResource['difficulty']): string {
+function getDifficultyColor(difficulty: string): string {
   switch (difficulty) {
     case 'beginner':
       return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
     case 'intermediate':
-      return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
+      return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
     case 'advanced':
       return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
+    default:
+      return 'bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-300'
   }
 }
 
-function getResourceTypeIcon(type: HomeworkResource['type']): React.ReactNode {
+function getResourceTypeIcon(type: string): React.ReactNode {
   switch (type) {
-    case 'worksheet':
+    case 'article':
       return <BookOpen aria-hidden="true" className="w-4 h-4" />
     case 'video':
       return <ExternalLink aria-hidden="true" className="w-4 h-4" />
-    case 'guide':
+    case 'course':
       return <BookOpen aria-hidden="true" className="w-4 h-4" />
-    case 'practice':
-      return <Zap aria-hidden="true" className="w-4 h-4" />
+    case 'toolkit':
+      return <BookOpen aria-hidden="true" className="w-4 h-4" />
+    default:
+      return <BookOpen aria-hidden="true" className="w-4 h-4" />
   }
 }
 
 export default function YouthHomeworkHelpPage(): React.ReactElement {
-  const [selectedSubject, setSelectedSubject] = useState<SubjectId | null>(null)
+  const [selectedSubject, setSelectedSubject] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [difficultyFilter, setDifficultyFilter] = useState<'' | 'beginner' | 'intermediate' | 'advanced'>('')
-  const [savedResources, setSavedResources] = useState<string[]>([])
+  const [sortBy, setSortBy] = useState<'beginner' | 'intermediate' | 'advanced' | ''>('')
+  const [savedResources, setSavedResources] = useState<number[]>([])
 
-  const filteredResources = mockResources.filter((resource) => {
-    if (selectedSubject && resource.subject !== selectedSubject) return false
-    if (searchQuery && !resource.title.toLowerCase().includes(searchQuery.toLowerCase())) return false
-    if (difficultyFilter && resource.difficulty !== difficultyFilter) return false
+  // Build topic filter from selected subject
+  const topicFilter = selectedSubject
+    ? subjects.find(s => s.id === selectedSubject)?.topicKeyword
+    : undefined
+
+  // Fetch external resources from API
+  const { data: resources = [], isLoading, error } = useQuery({
+    queryKey: ['external-resources', sortBy, topicFilter],
+    queryFn: async () => {
+      const params = new URLSearchParams()
+      if (sortBy && sortBy !== '') {
+        params.append('difficulty', sortBy)
+      }
+      if (topicFilter) {
+        params.append('topic', topicFilter)
+      }
+      params.append('limit', '50')
+
+      const response = await fetch(`/api/v1/learning/external-resources?${params.toString()}`)
+      if (!response.ok) {
+        throw new Error('Failed to fetch resources')
+      }
+      return response.json()
+    },
+  })
+
+  // Client-side search filter
+  const filteredResources = resources.filter((resource: ExternalResource) => {
+    if (searchQuery && !resource.title.toLowerCase().includes(searchQuery.toLowerCase())) {
+      return false
+    }
     return true
   })
 
-  const toggleSaveResource = (id: string) => {
-    setSavedResources((prev) => (prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]))
+  // Calculate live resource counts for each subject
+  const getSubjectResourceCount = (subjectId: string): number => {
+    const keyword = subjects.find(s => s.id === subjectId)?.topicKeyword
+    if (!keyword) return 0
+    return resources.filter((r: ExternalResource) => r.topics.includes(keyword)).length
+  }
+
+  const toggleSaveResource = (id: number) => {
+    setSavedResources((prev) =>
+      prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]
+    )
+  }
+
+  const handleResourceClick = (resource: ExternalResource) => {
+    toggleSaveResource(resource.id)
+    window.open(resource.source_url, '_blank')
   }
 
   return (
@@ -182,7 +178,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                 Homework Help Hub
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                Access worksheets, videos, and guides for all subjects
+                Access curated learning resources for all subjects
               </p>
             </div>
           </div>
@@ -210,7 +206,8 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
               <input
                 type="text"
-                placeholder="Search resources..." aria-label="Search homework resources"
+                placeholder="Search resources..."
+                aria-label="Search homework resources"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -222,9 +219,9 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
               {(['beginner', 'intermediate', 'advanced'] as const).map((level) => (
                 <button
                   key={level}
-                  onClick={() => setDifficultyFilter(difficultyFilter === level ? '' : level)}
+                  onClick={() => setSortBy(sortBy === level ? '' : level)}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                    difficultyFilter === level
+                    sortBy === level
                       ? 'bg-lsc-orange text-white'
                       : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-400'
                   }`}
@@ -236,7 +233,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
           </div>
         </div>
 
-        {/* Subjects Grid */}
+        {/* Subjects Grid with Live Resource Counts */}
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-6">Browse by Subject</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
           {subjects.map((subject) => (
@@ -253,9 +250,13 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                 <div className={selectedSubject === subject.id ? 'text-white' : 'text-lsc-orange dark:text-lsc-orange-light'}>
                   {subject.icon}
                 </div>
-                <span className={`text-sm font-semibold ${selectedSubject === subject.id ? 'text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
-                  {subject.resourceCount}
-                </span>
+                {isLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+                ) : (
+                  <span className={`text-sm font-semibold ${selectedSubject === subject.id ? 'text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+                    {getSubjectResourceCount(subject.id)}
+                  </span>
+                )}
               </div>
               <h3 className="font-semibold text-lg mb-1">{subject.name}</h3>
               <p className={`text-sm ${selectedSubject === subject.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
@@ -266,16 +267,50 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
         </div>
 
         {/* Resources */}
+        {error && (
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
+            <div className="flex gap-3">
+              <AlertCircle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-red-900 dark:text-red-100 mb-1">Error Loading Resources</h3>
+                <p className="text-red-800 dark:text-red-300 text-sm">
+                  We encountered an error loading the resources. Please try again.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
             {selectedSubject ? `${subjects.find((s) => s.id === selectedSubject)?.name} Resources` : 'All Resources'}
           </h2>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{filteredResources.length} results</span>
+          {isLoading ? (
+            <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <span className="text-sm">Loading...</span>
+            </div>
+          ) : (
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{filteredResources.length} results</span>
+          )}
         </div>
 
-        {filteredResources.length > 0 ? (
+        {isLoading ? (
           <div className="space-y-4">
-            {filteredResources.map((resource) => (
+            {[...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 animate-pulse"
+              >
+                <div className="h-6 bg-lsc-border dark:bg-earth-700 rounded w-1/2 mb-4" />
+                <div className="h-4 bg-lsc-border dark:bg-earth-700 rounded w-3/4 mb-4" />
+                <div className="h-4 bg-lsc-border dark:bg-earth-700 rounded w-full" />
+              </div>
+            ))}
+          </div>
+        ) : filteredResources.length > 0 ? (
+          <div className="space-y-4">
+            {filteredResources.map((resource: ExternalResource) => (
               <div
                 key={resource.id}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
@@ -284,12 +319,12 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                   <div className="flex-1">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="p-2 bg-lsc-cream dark:bg-earth-800/50 rounded-lg text-lsc-orange dark:text-lsc-orange-light">
-                        {getResourceTypeIcon(resource.type)}
+                        {getResourceTypeIcon(resource.resource_type)}
                       </div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{resource.title}</h3>
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                          Grade {resource.gradeLevel} • {resource.type.charAt(0).toUpperCase() + resource.type.slice(1)}
+                          {resource.source_organization || resource.provider} • {resource.resource_type.charAt(0).toUpperCase() + resource.resource_type.slice(1)}
                         </p>
                       </div>
                     </div>
@@ -298,34 +333,43 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                       <span className={`px-3 py-1 rounded-full font-medium ${getDifficultyColor(resource.difficulty)}`}>
                         {resource.difficulty.charAt(0).toUpperCase() + resource.difficulty.slice(1)}
                       </span>
-                      <div className="flex items-center gap-1 text-yellow-600 dark:text-yellow-400">
-                        <Star aria-hidden="true" className="w-4 h-4 fill-current" />
-                        <span>{resource.rating}</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/80">
-                        <Download aria-hidden="true" className="w-4 h-4" />
-                        <span>{resource.downloads.toLocaleString()}</span>
-                      </div>
+                      {resource.estimated_minutes && (
+                        <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <Clock aria-hidden="true" className="w-4 h-4" />
+                          <span>{resource.estimated_minutes} min</span>
+                        </div>
+                      )}
+                      {resource.is_featured && (
+                        <span className="px-3 py-1 rounded-full font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300">
+                          Featured
+                        </span>
+                      )}
                     </div>
+                    {resource.topics && resource.topics.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-4">
+                        {resource.topics.map((topic) => (
+                          <span
+                            key={topic}
+                            className="px-2 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80"
+                          >
+                            {topic}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex gap-3 md:flex-col">
-                    <button
-                      onClick={() => toggleSaveResource(resource.id)}
-                      className={`flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors ${
-                        savedResources.includes(resource.id)
-                          ? 'bg-lsc-orange text-white'
-                          : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream'
-                      }`}
-                    >
-                      <Bookmark aria-hidden="true" className="w-4 h-4" />
-                      <span className="text-sm">Save</span>
-                    </button>
-                    <button className="flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-medium transition-colors">
-                      <Download aria-hidden="true" className="w-4 h-4" />
-                      <span className="text-sm">Get</span>
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => handleResourceClick(resource)}
+                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap ${
+                      savedResources.includes(resource.id)
+                        ? 'bg-lsc-orange text-white'
+                        : 'bg-lsc-orange hover:bg-lsc-600 text-white'
+                    }`}
+                  >
+                    <ExternalLink aria-hidden="true" className="w-4 h-4" />
+                    <span className="text-sm">Open</span>
+                  </button>
                 </div>
               </div>
             ))}

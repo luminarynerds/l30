@@ -1,0 +1,136 @@
+'use client';
+
+import { useState } from 'react';
+import { usePreferences } from '../../contexts/PreferencesContext';
+import { SettingsSection } from './SettingsSection';
+import { SettingsToggle } from './SettingsToggle';
+import { SaveBar } from './SaveBar';
+
+export function NotificationSettings() {
+  const { preferences, updatePreferences } = usePreferences();
+  const [draft, setDraft] = useState(preferences);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isDirty =
+    draft.email_digests_enabled !== preferences.email_digests_enabled ||
+    draft.digest_frequency !== preferences.digest_frequency ||
+    draft.quiet_hours_start !== preferences.quiet_hours_start ||
+    draft.quiet_hours_end !== preferences.quiet_hours_end;
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await updatePreferences(draft);
+      setDraft(draft);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDiscard = () => {
+    setDraft(preferences);
+  };
+
+  return (
+    <div className="space-y-6 pb-20">
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">
+        Notifications
+      </h2>
+
+      <SettingsSection title="Email Digests">
+        <SettingsToggle
+          label="Email digests"
+          description="Receive periodic email digests of activity and updates"
+          checked={draft.email_digests_enabled}
+          onChange={(checked) =>
+            setDraft({ ...draft, email_digests_enabled: checked })
+          }
+        />
+
+        {draft.email_digests_enabled && (
+          <div className="mt-6 ml-8 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-600">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+              Digest frequency
+            </label>
+            <select
+              value={draft.digest_frequency}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  digest_frequency: e.target.value as
+                    | 'daily'
+                    | 'weekly'
+                    | 'monthly',
+                })
+              }
+              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+        )}
+      </SettingsSection>
+
+      <div className="border-t border-earth-200 dark:border-earth-700 pt-6">
+        <SettingsSection
+          title="Quiet Hours"
+          description="Pause notifications during your specified hours"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                Start time
+              </label>
+              <input
+                type="time"
+                value={draft.quiet_hours_start || ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setDraft({
+                    ...draft,
+                    ...(value && { quiet_hours_start: value }),
+                  });
+                }}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                End time
+              </label>
+              <input
+                type="time"
+                value={draft.quiet_hours_end || ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setDraft({
+                    ...draft,
+                    ...(value && { quiet_hours_end: value }),
+                  });
+                }}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+          {draft.quiet_hours_start && draft.quiet_hours_end && (
+            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg">
+              <p className="text-sm text-blue-800 dark:text-blue-100">
+                Notifications will be silenced from {draft.quiet_hours_start} to{' '}
+                {draft.quiet_hours_end} daily.
+              </p>
+            </div>
+          )}
+        </SettingsSection>
+      </div>
+
+      <SaveBar
+        isDirty={isDirty}
+        isSaving={isSaving}
+        onSave={handleSave}
+        onDiscard={handleDiscard}
+      />
+    </div>
+  );
+}

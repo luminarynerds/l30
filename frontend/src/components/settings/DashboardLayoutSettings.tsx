@@ -1,0 +1,146 @@
+'use client';
+
+import { useState } from 'react';
+import { useDashboardLayout } from '../../hooks/useDashboardLayout';
+import { SettingsSection } from './SettingsSection';
+import { SaveBar } from './SaveBar';
+
+export function DashboardLayoutSettings() {
+  const { layout, updateLayout } = useDashboardLayout();
+  const [draft, setDraft] = useState(layout);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isDirty = JSON.stringify(draft) !== JSON.stringify(layout);
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      if (updateLayout) {
+        await updateLayout(draft);
+        setDraft(draft);
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDiscard = () => {
+    setDraft(layout);
+  };
+
+  const handleRemoveWidget = (widgetId: string) => {
+    setDraft((prev: any[]) => prev.filter((w) => w.id !== widgetId));
+  };
+
+  const handleReorderWidget = (fromIndex: number, toIndex: number) => {
+    const newLayout = [...draft];
+    const [item] = newLayout.splice(fromIndex, 1);
+    newLayout.splice(toIndex, 0, item);
+    setDraft(newLayout);
+  };
+
+  return (
+    <div className="space-y-6 pb-20">
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">
+        Dashboard Layout
+      </h2>
+
+      <div className="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
+        <p className="text-blue-800 dark:text-blue-100 text-sm">
+          Manage your dashboard widgets here. Reorder them by dragging or remove
+          widgets you don't use.
+        </p>
+      </div>
+
+      <SettingsSection title="Your Widgets">
+        {draft.length === 0 ? (
+          <p className="text-earth-500 dark:text-earth-400 py-8 text-center">
+            No widgets configured yet. Visit your dashboard to add widgets.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {draft.map((widget: any, index: number) => (
+              <div
+                key={widget.id}
+                className="flex items-center justify-between bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-lg p-4 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors group"
+              >
+                <div className="flex items-center gap-4 flex-1">
+                  <div className="text-earth-400 dark:text-earth-500">
+                    <svg
+                      className="w-5 h-5 cursor-grab group-active:cursor-grabbing"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                    </svg>
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-medium text-earth-900 dark:text-white">
+                      {widget.type || widget.name || 'Widget'}
+                    </h4>
+                    <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                      ID: {widget.id}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    {index > 0 && (
+                      <button
+                        onClick={() => handleReorderWidget(index, index - 1)}
+                        className="p-2 text-earth-500 hover:text-earth-900 dark:text-earth-400 dark:hover:text-white rounded hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                        title="Move up"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </button>
+                    )}
+                    {index < draft.length - 1 && (
+                      <button
+                        onClick={() => handleReorderWidget(index, index + 1)}
+                        className="p-2 text-earth-500 hover:text-earth-900 dark:text-earth-400 dark:hover:text-white rounded hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                        title="Move down"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleRemoveWidget(widget.id)}
+                  className="ml-4 px-3 py-1 text-sm bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-100 rounded hover:bg-red-200 dark:hover:bg-red-800 transition-colors"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </SettingsSection>
+
+      <SaveBar
+        isDirty={isDirty}
+        isSaving={isSaving}
+        onSave={handleSave}
+        onDiscard={handleDiscard}
+      />
+    </div>
+  );
+}
