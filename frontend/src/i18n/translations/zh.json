@@ -85,7 +85,13 @@
   "auth": {
     "login": "登录",
     "email": "电子邮箱",
-    "password": "密码"
+    "password": "密码",
+    "magicLink": "魔法链接",
+    "sendingLink": "正在发送链接...",
+    "sendMagicLink": "发送魔法链接",
+    "magicLinkSent": "请检查您的收件箱以获取魔法登录链接",
+    "magicLinkDescription": "我们会向您发送一个一次性登录链接。如果您想重置密码，这也适用。",
+    "loginMethods": "选择登录方式"
   },
   "accessibility": {
     "title": "辅助功能设置",

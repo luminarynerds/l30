@@ -337,7 +337,13 @@
     "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
     "invalidEmail": "Por favor ingrese un correo electrónico válido",
     "accountLocked": "Su cuenta ha sido bloqueada. Contacte a la biblioteca.",
-    "sessionExpired": "Su sesión ha expirado. Por favor inicie sesión nuevamente."
+    "sessionExpired": "Su sesión ha expirado. Por favor inicie sesión nuevamente.",
+    "magicLink": "Enlace mágico",
+    "sendingLink": "Enviando enlace...",
+    "sendMagicLink": "Enviar enlace mágico",
+    "magicLinkSent": "Revise su bandeja de entrada para obtener un enlace de inicio de sesión mágico",
+    "magicLinkDescription": "Le enviaremos un enlace de inicio de sesión de un solo uso. Si estaba intentando restablecer su contraseña, esto también funciona para eso.",
+    "loginMethods": "Seleccione el método de inicio de sesión"
   },
   "forms": {
     "requiredField": "Este campo es obligatorio",
