@@ -300,14 +300,18 @@ export default function PublicCommentsSection({
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(comment.status)}`}>
-                          {getStatusIcon(comment.status)}
-                          {comment.status.replace('_', ' ')}
-                        </span>
-                        <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-                          {getCommentTypeIcon(comment.comment_type)}
-                          {comment.comment_type.replace('_', ' ')}
-                        </span>
+                        {comment.status && (
+                          <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(comment.status)}`}>
+                            {getStatusIcon(comment.status)}
+                            {comment.status.replace('_', ' ')}
+                          </span>
+                        )}
+                        {comment.comment_type && (
+                          <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                            {getCommentTypeIcon(comment.comment_type)}
+                            {comment.comment_type.replace('_', ' ')}
+                          </span>
+                        )}
                         {comment.meeting_title && (
                           <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                             {comment.meeting_title}

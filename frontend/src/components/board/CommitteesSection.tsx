@@ -312,9 +312,11 @@ export default function CommitteesSection({
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(committee.status)}`}>
                         {committee.status}
                       </span>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getTypeColor(committee.committee_type)}`}>
-                        {committee.committee_type.replace('_', ' ')}
-                      </span>
+                      {committee.committee_type && (
+                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getTypeColor(committee.committee_type)}`}>
+                          {committee.committee_type.replace('_', ' ')}
+                        </span>
+                      )}
                     </div>
 
                     {committee.description && (
@@ -412,9 +414,11 @@ export default function CommitteesSection({
                             <span className="text-lsc-dark dark:text-lsc-cream font-medium">
                               {member.board_member_name || `Member #${member.board_member_id}`}
                             </span>
-                            <span className={`px-2 py-0.5 rounded text-xs font-medium ${getRoleBadge(member.role)}`}>
-                              {member.role.replace('_', ' ')}
-                            </span>
+                            {member.role && (
+                              <span className={`px-2 py-0.5 rounded text-xs font-medium ${getRoleBadge(member.role)}`}>
+                                {member.role.replace('_', ' ')}
+                              </span>
+                            )}
                           </div>
                           <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
                             Since {new Date(member.appointed_date).toLocaleDateString()}
