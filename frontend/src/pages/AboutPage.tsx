@@ -12,6 +12,8 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronRight,
+  Lock,
+  Users,
 } from 'lucide-react';
 
 interface TimelineEvent {
@@ -73,6 +75,11 @@ const timelineEvents: TimelineEvent[] = [
     year: '2020',
     title: 'Pandemic Pivot',
     description: 'Curbside pickup, virtual story times, and WiFi hotspot lending keep us connected when we can\'t be together.',
+  },
+  {
+    year: '2023',
+    title: 'AI Initiative Launch',
+    description: 'We launch our community-designed AI library system—privacy-first, transparency-focused, and built entirely on library property.',
   },
   {
     year: '2024',
@@ -362,6 +369,164 @@ export default function AboutPage(): React.ReactElement {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Building the Library of the Future */}
+      <section className="py-16 bg-gradient-to-br from-sage-50 to-lsc-cream dark:from-earth-700 dark:to-lsc-dark">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="mb-12">
+            <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+              Building the Library of the Future
+            </h2>
+            <p className="text-earth-600 dark:text-earth-400 max-w-2xl">
+              How we created an AI-powered library that puts community values first
+            </p>
+          </div>
+
+          {/* The Challenge */}
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600 mb-6">
+            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Target className="w-5 h-5 text-lsc-orange" />
+              The Problem We Faced (2023)
+            </h3>
+            <div className="grid md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+                  Our patrons were struggling. Searches in our catalog returned confusing results. Digital resources—databases, ebooks, streaming—lived in seven different places with seven different logins. Our reference librarians spent more time troubleshooting passwords than doing actual research.
+                </p>
+                <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+                  Seniors felt left behind by technology. Parents couldn't find books reflecting their families' stories without already knowing exactly what to search for. And our staff was drowning—simple questions took 12 minutes to answer.
+                </p>
+              </div>
+              <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-lg p-6">
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-start gap-3">
+                    <span className="text-lsc-orange font-bold">67%</span>
+                    <span className="text-earth-600 dark:text-earth-400">of catalog searches ended without a checkout</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="text-lsc-orange font-bold">12 min</span>
+                    <span className="text-earth-600 dark:text-earth-400">average time to resolve a "simple" question</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="text-lsc-orange font-bold">23%</span>
+                    <span className="text-earth-600 dark:text-earth-400">of cardholders had ever used digital resources</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Our Approach */}
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600 mb-6">
+            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-lsc-orange" />
+              What We Built: AI on Our Terms
+            </h3>
+            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
+              We knew big tech's solutions weren't for us. No cloud storage of patron data. No training on your reading history. No mysterious black boxes we couldn't explain. So over 18 months, with a dedicated server in our back closet, we built our own AI system guided by community input and library values.
+            </p>
+
+            <div className="grid md:grid-cols-3 gap-4 mb-6">
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
+                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                  <Heart className="w-4 h-4 text-lsc-orange" />
+                  Community-Shaped
+                </h4>
+                <p className="text-sm text-earth-600 dark:text-earth-400">Listening sessions with seniors, parents, staff, and teens informed every decision—from how our AI assistant talks to what biases we test for.</p>
+              </div>
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
+                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-lsc-orange" />
+                  Privacy First
+                </h4>
+                <p className="text-sm text-earth-600 dark:text-earth-400">Sessions are wiped when you close the tab. No logging of searches. No profiles built from reading history. Your data never leaves the library network.</p>
+              </div>
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
+                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                  <Lightbulb className="w-4 h-4 text-lsc-orange" />
+                  Completely Transparent
+                </h4>
+                <p className="text-sm text-earth-600 dark:text-earth-400">Every feature includes plain-language explanations. We publish our AI Evaluation Scorecard so others can hold us accountable.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* The Results */}
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600 mb-6">
+            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-lsc-orange" />
+              What Happened Next
+            </h3>
+            <div className="grid md:grid-cols-3 gap-4 mb-6 text-center">
+              <div>
+                <div className="text-3xl font-bold text-lsc-orange mb-1">+34%</div>
+                <p className="text-sm text-earth-600 dark:text-earth-400">Increase in circulation</p>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-lsc-orange mb-1">+89%</div>
+                <p className="text-sm text-earth-600 dark:text-earth-400">Digital resource usage</p>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-lsc-orange mb-1">3 min</div>
+                <p className="text-sm text-earth-600 dark:text-earth-400">Average question resolution (down from 12)</p>
+              </div>
+            </div>
+
+            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
+              But numbers don't tell the whole story. Here's what actually changed for real people:
+            </p>
+
+            <div className="space-y-4">
+              <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
+                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Eleanor Chen, 74</p>
+                <p className="text-earth-700 dark:text-earth-300 text-sm italic">"I used to be afraid of computers. Now I come in three times a week. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."</p>
+              </div>
+
+              <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
+                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Marcus Williams, Parent</p>
+                <p className="text-earth-700 dark:text-earth-300 text-sm italic">"My son asked for books with Black astronauts. The old system gave us nothing. The new recommendation tool gave us six titles, including one by a local author. We've read them all twice."</p>
+              </div>
+
+              <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
+                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Jamie Torres, Reference Librarian</p>
+                <p className="text-earth-700 dark:text-earth-300 text-sm italic">"I was the biggest skeptic on staff. I thought AI would replace us. Instead, it handles the routine questions so I can actually do reference work. Last month I helped someone trace their family back five generations."</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Staff Impact */}
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
+            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Users className="w-5 h-5 text-lsc-orange" />
+              AI Didn't Replace Our Staff—It Let Them Be Librarians Again
+            </h3>
+            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
+              Here's something we want to be absolutely clear about: <strong>we haven't cut a single position.</strong> Before AI, staff spent roughly 60% of their time on routine queries—password resets, catalog navigation, basic tech support. Now that number is closer to 25%.
+            </p>
+            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
+              The time they got back? It went into the work that matters:
+            </p>
+            <ul className="space-y-3">
+              <li className="flex gap-3">
+                <span className="text-lsc-orange font-bold">→</span>
+                <span className="text-earth-700 dark:text-earth-300"><strong>Programming:</strong> We added 40+ new programs last year, including coding clubs and tech help for seniors.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="text-lsc-orange font-bold">→</span>
+                <span className="text-earth-700 dark:text-earth-300"><strong>Outreach:</strong> Staff now visit the senior center, food bank, and high school regularly.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="text-lsc-orange font-bold">→</span>
+                <span className="text-earth-700 dark:text-earth-300"><strong>Deep Research:</strong> Librarians are doing actual research assistance again—genealogy, local history—instead of just pointing at computers.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="text-lsc-orange font-bold">→</span>
+                <span className="text-earth-700 dark:text-earth-300"><strong>Collection Development:</strong> More time to read reviews and build a collection that reflects our actual community.</span>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
