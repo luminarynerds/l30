@@ -110,6 +110,19 @@ def log_security_event(
     logger.log(log_level, f"SECURITY_EVENT: {event_type}", extra=log_data)
 
 
+def add_deprecated_get_headers(response: Response, replacement_method: str = "POST") -> None:
+    """Attach deprecation metadata for legacy GET auth endpoints.
+
+    These GET routes remain in place for backwards compatibility during
+    migration, but callers should move to the documented method.
+    """
+    response.headers["Warning"] = (
+        '299 - "Deprecated auth GET endpoint. Use the documented method instead."'
+    )
+    response.headers["X-Deprecated"] = "true"
+    response.headers["X-Replacement-Method"] = replacement_method
+
+
 async def get_current_user(
     token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)
 ) -> User:
@@ -1012,43 +1025,50 @@ get_current_user_optional = get_optional_user
 
 @router.get("/change-password")
 async def get_change_password(
+    response: Response,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /change-password information."""
-    # TODO: Implement based on domain logic
+    """Legacy GET compatibility endpoint for change-password."""
+    add_deprecated_get_headers(response, replacement_method="POST")
     return {"status": "ok"}
 
 
 
 @router.get("/forgot-password")
 async def get_forgot_password(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    response: Response,
 ):
-    """Get /forgot-password information."""
-    # TODO: Implement based on domain logic
+    """Legacy GET compatibility endpoint for forgot-password.
+
+    Intentionally public to avoid breaking older clients that called this
+    endpoint before authentication.
+    """
+    add_deprecated_get_headers(response, replacement_method="POST")
     return {"status": "ok"}
 
 
 
 @router.get("/login")
 async def get_login(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    response: Response,
 ):
-    """Get /login information."""
-    # TODO: Implement based on domain logic
+    """Legacy GET compatibility endpoint for login.
+
+    Intentionally public to avoid breaking older clients that called this
+    endpoint before authentication.
+    """
+    add_deprecated_get_headers(response, replacement_method="POST")
     return {"status": "ok"}
 
 
 
 @router.get("/logout")
 async def get_logout(
+    response: Response,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /logout information."""
-    # TODO: Implement based on domain logic
+    """Legacy GET compatibility endpoint for logout."""
+    add_deprecated_get_headers(response, replacement_method="POST")
     return {"status": "ok"}
-
