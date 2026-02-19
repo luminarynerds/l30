@@ -450,8 +450,8 @@
   },
   "home": {
     "hero": {
-      "title": "Les meilleures choses à Little Schitt Creek sont gratuites",
-      "subtitle": "Sérieusement — livres, films, wifi, un makerspace, des coins lecture douillets et les bibliothécaires les plus sympathiques de ce côté du ruisseau. Tout est à vous avec une carte de bibliothèque.",
+      "title": "Les meilleures choses à<br/>Little Schitt Creek sont gratuites",
+      "subtitle": "Sérieusement — livres, films, wifi, un makerspace, des coins lecture douillets et les bibliothécaires les plus sympathiques de ce côté du ruisseau.<br/>Tout est à vous avec une carte de bibliothèque.",
       "searchPlaceholder": "Cherchez un livre, un auteur, un film ou juste une envie...",
       "searchButton": "Rechercher",
       "searchLabel": "Rechercher dans le catalogue",

@@ -470,8 +470,8 @@
   },
   "home": {
     "hero": {
-      "title": "Lo mejor de Little Schitt Creek es gratis",
-      "subtitle": "En serio — libros, películas, wifi, un makerspace, rincones acogedores para leer y los bibliotecarios más amables de este lado del arroyo. Todo tuyo con una tarjeta de biblioteca.",
+      "title": "Lo mejor de<br/>Little Schitt Creek es gratis",
+      "subtitle": "En serio — libros, películas, wifi, un makerspace, rincones acogedores para leer y los bibliotecarios más amables de este lado del arroyo.<br/>Todo tuyo con una tarjeta de biblioteca.",
       "searchPlaceholder": "Busca un libro, autor, película o simplemente una idea...",
       "searchButton": "Buscar",
       "searchLabel": "Buscar en el catálogo",
