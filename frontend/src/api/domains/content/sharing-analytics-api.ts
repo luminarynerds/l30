@@ -4,6 +4,7 @@
  */
 
 import { API_BASE_URL } from '../../../constants/api';
+import { getAccessToken } from '../../../utils/tokenStore';
 
 export interface SharedResource {
   resource_id: number;
@@ -73,14 +74,20 @@ export async function getSharingDashboard(
     throw new Error('Days parameter must be between 7 and 365');
   }
 
+  const token = getAccessToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
   const response = await fetch(
     `${API_BASE_URL}/admin/analytics/sharing-dashboard?days=${days}`,
     {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     }
   );
 
