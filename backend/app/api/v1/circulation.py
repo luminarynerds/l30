@@ -947,9 +947,9 @@ async def get_holds_pull_list(
     """
     # Build query for ready holds with item and user info
     query = (
-        select(Hold, CatalogItem, User)
+        select(Hold, CatalogItem)
+        .options(selectinload(Hold.user))
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
-        .join(User, Hold.user_id == User.id)
         .where(Hold.status == HoldStatus.ready)
     )
 
@@ -973,7 +973,8 @@ async def get_holds_pull_list(
     # Group items by location
     location_groups: dict[str, list[PullListItem]] = {}
 
-    for hold, item, patron in rows:
+    for hold, item in rows:
+        patron = hold.user
         # Use location or "Unassigned" for items without location
         loc = item.location or "Unassigned"
 
