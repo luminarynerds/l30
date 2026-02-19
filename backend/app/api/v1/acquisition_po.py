@@ -20,6 +20,8 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...core.email import send_email
 from ...models.user import User, UserRole
@@ -87,8 +89,8 @@ async def list_purchase_orders(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error listing purchase orders: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to list purchase orders")
+        logger.exception("Failed to list purchase orders")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.post("/purchase-orders", response_model=PurchaseOrderResponse, status_code=status.HTTP_201_CREATED)
@@ -108,8 +110,8 @@ async def create_purchase_order(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error creating purchase order: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create purchase order")
+        logger.exception("Failed to create purchase order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/purchase-orders/{po_id}", response_model=PurchaseOrderDetail)
@@ -128,8 +130,8 @@ async def get_purchase_order(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error retrieving purchase order {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to retrieve purchase order")
+        logger.exception("Failed to retrieve purchase order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.patch("/purchase-orders/{po_id}", response_model=PurchaseOrderResponse)
@@ -150,8 +152,8 @@ async def update_purchase_order(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error updating purchase order {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to update purchase order")
+        logger.exception("Failed to update purchase order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 # ============ PO Items ============
@@ -176,8 +178,8 @@ async def add_po_item(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error adding item to PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to add item to purchase order")
+        logger.exception("Failed to add item to purchase order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/purchase-orders/{po_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -199,8 +201,8 @@ async def delete_purchase_order_item(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error deleting item {item_id} from PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete item from purchase order")
+        logger.exception("Failed to delete item from purchase order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.patch("/purchase-orders/{po_id}/items/{item_id}", response_model=POItemResponse)
@@ -222,8 +224,8 @@ async def update_purchase_order_item(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error updating item {item_id} in PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to update purchase order item")
+        logger.exception("Failed to update purchase order item")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 # ============ Budget Validation ============
@@ -348,8 +350,8 @@ async def validate_po_budget(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error validating budget for PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to validate budget")
+        logger.exception("Failed to validate budget")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/funds/{fund_id}/budget-check", response_model=BudgetValidationResponse)
@@ -437,8 +439,8 @@ async def check_fund_budget(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error checking budget for fund {fund_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to check budget")
+        logger.exception("Failed to check budget")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 # ============ PO Workflow ============
@@ -496,7 +498,6 @@ async def submit_for_approval(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error submitting PO {po_id} for approval: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to submit purchase order for approval"
         )
@@ -543,8 +544,8 @@ async def approve_purchase_order(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error approving PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to approve purchase order")
+        logger.exception("Failed to approve purchase order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/purchase-orders/{po_id}/reject", response_model=PurchaseOrderResponse)
@@ -590,8 +591,8 @@ async def reject_purchase_order(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error rejecting PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to reject purchase order")
+        logger.exception("Failed to reject purchase order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/purchase-orders/{po_id}/submit", response_model=PurchaseOrderResponse)
@@ -614,8 +615,8 @@ async def submit_to_vendor(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error submitting PO {po_id} to vendor: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to submit order to vendor")
+        logger.exception("Failed to submit order to vendor")
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
 # ============ Receiving ============
@@ -664,8 +665,8 @@ async def receive_order(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error receiving order {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to receive order")
+        logger.exception("Failed to receive order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 # ============ PDF and Email ============
@@ -706,8 +707,8 @@ async def download_purchase_order_pdf(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error generating PDF for PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to generate PDF")
+        logger.exception("Failed to generate PDF")
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
 @router.get("/purchase-orders/{po_id}/email-vendor")
@@ -765,5 +766,5 @@ async def email_purchase_order_to_vendor(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(f"Error preparing email for PO {po_id}: {str(e)}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to email purchase order")
+        logger.exception("Failed to email purchase order")
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
