@@ -85,7 +85,13 @@
   "auth": {
     "login": "Anmelden",
     "email": "E-Mail",
-    "password": "Passwort"
+    "password": "Passwort",
+    "magicLink": "Magischer Link",
+    "sendingLink": "Link wird gesendet...",
+    "sendMagicLink": "Magischen Link senden",
+    "magicLinkSent": "Überprüfen Sie Ihren Posteingang auf einen magischen Anmeldelink",
+    "magicLinkDescription": "Wir senden Ihnen einen einmaligen Anmeldelink per E-Mail zu. Wenn Sie versucht haben, Ihr Passwort zurückzusetzen, funktioniert das auch dafür.",
+    "loginMethods": "Wählen Sie die Anmeldmethode"
   },
   "accessibility": {
     "title": "Barrierefreiheit",
