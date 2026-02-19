@@ -122,6 +122,12 @@ export default function HomePage(): React.ReactElement {
       descKey: 'home.quickLinks.careers.description',
       link: '/careers',
     },
+    {
+      icon: Users,
+      titleKey: 'home.quickLinks.bookClubs.title',
+      descKey: 'home.quickLinks.bookClubs.description',
+      link: '/book-clubs',
+    },
   ]
 
   const resourceCenters = [

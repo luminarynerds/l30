@@ -309,6 +309,13 @@ const LibraryVisitSchedulingPage = lazy(() => import('../pages/LibraryVisitSched
 // Library AI Agents pages
 const LibraryAgentsPage = lazy(() => import('../pages/LibraryAgentsPage'))
 const AdminLibraryAgentsPage = lazy(() => import('../pages/AdminLibraryAgentsPage'))
+// Site Enhancement pages
+const MyReadingInsightsPage = lazy(() => import('../pages/MyReadingInsightsPage'))
+const BookClubsPage = lazy(() => import('../pages/BookClubsPage'))
+const BookClubDetailPage = lazy(() => import('../pages/BookClubDetailPage'))
+const BookClubDiscussionPage = lazy(() => import('../pages/BookClubDiscussionPage'))
+const MeetingPrepPage = lazy(() => import('../pages/board/MeetingPrepPage'))
+const NotificationPreferencesPage = lazy(() => import('../pages/NotificationPreferencesPage'))
 
 // ============================================================================
 // Wrapper components for genealogy research sub-pages (extract projectId from URL)
@@ -410,6 +417,14 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="ai/agents" element={<LibraryAgentsPage />} />
               <Route path="accessibility" element={<AccessibilityPage />} />
               <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+              {/* Enhancement 1: Patron Reading Insights */}
+              <Route path="my-reading-insights" element={<RequireAuth><MyReadingInsightsPage /></RequireAuth>} />
+              {/* Enhancement 2: Book Club Discussion Forum */}
+              <Route path="book-clubs" element={<BookClubsPage />} />
+              <Route path="book-clubs/:id" element={<BookClubDetailPage />} />
+              <Route path="book-clubs/:id/discuss/:meetingId" element={<BookClubDiscussionPage />} />
+              {/* Enhancement 5: Notification Preferences */}
+              <Route path="notifications/preferences" element={<RequireAuth><NotificationPreferencesPage /></RequireAuth>} />
               <Route path="business" element={<BusinessResourcesPage />} />
               <Route path="legal" element={<LegalResourcesPage />} />
               <Route path="community" element={<CommunityResourcesPage />} />
@@ -491,6 +506,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="board/members" element={<BoardMembersPage />} />
               <Route path="board/meetings" element={<BoardMeetingsPage />} />
               <Route path="board/meetings/:meetingId" element={<MeetingDetailPage />} />
+              {/* Enhancement 4: Board Meeting Prep Packet */}
+              <Route path="board/meetings/:meetingId/prep" element={<RequireAuth requiredRoles={['ADMIN', 'BOARD_MEMBER']}><MeetingPrepPage /></RequireAuth>} />
               <Route path="board/documents" element={<BoardDocumentsPage />} />
               <Route path="board/minutes" element={<BoardMinutesPage />} />
               <Route path="board/motions" element={<BoardMotionsPage />} />

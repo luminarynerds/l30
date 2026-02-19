@@ -306,6 +306,13 @@ export default function NotificationCenter({
                     Mark all read
                   </button>
                 )}
+                <a
+                  href="/notifications/preferences"
+                  className="flex items-center gap-1 rounded px-2 py-1 text-xs text-lsc-orange hover:bg-lsc-orange/10"
+                  title="Manage notification preferences"
+                >
+                  Preferences
+                </a>
               </div>
             </div>
 
