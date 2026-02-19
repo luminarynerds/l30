@@ -46,33 +46,48 @@ interface LastLesson {
   viewedAt: string;
 }
 
-// Helper to get/set recently viewed courses in localStorage
+// Recently viewed courses and last lesson tracking
+// Uses localStorage as offline cache; will sync to backend when
+// POST /api/v1/learning/courses/{id}/view and GET /api/v1/learning/my-recent-courses
+// endpoints are available.
 const RECENTLY_VIEWED_KEY = 'lsc_recently_viewed_courses';
 const LAST_LESSON_KEY = 'lsc_last_lesson';
 
-const getRecentlyViewed = (): RecentlyViewedCourse[] => {
+const getRecentlyViewedFromStorage = (): RecentlyViewedCourse[] => {
   try {
     const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
     return stored ? JSON.parse(stored) : [];
   } catch { return []; }
 };
 
-export const addToRecentlyViewed = (course: { id: number; title: string }) => {
-  const recent = getRecentlyViewed().filter(c => c.id !== course.id);
+export const getRecentlyViewed = async (): Promise<RecentlyViewedCourse[]> => {
+  // TODO: When backend endpoint exists, try API first:
+  // try { return await api.get('/api/v1/learning/my-recent-courses') } catch {}
+  return getRecentlyViewedFromStorage();
+};
+
+export const addToRecentlyViewed = async (course: { id: number; title: string }) => {
+  // Always update localStorage for offline access
+  const recent = getRecentlyViewedFromStorage().filter(c => c.id !== course.id);
   recent.unshift({ id: course.id, title: course.title, viewedAt: new Date().toISOString() });
   localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent.slice(0, 5)));
+  // TODO: When backend endpoint exists, sync to server:
+  // try { await api.post(`/api/v1/learning/courses/${course.id}/view`) } catch {}
 };
 
 // Last lesson tracking for quick resume
-export const getLastLesson = (): LastLesson | null => {
+// TODO: Wire to PUT /api/v1/learning/lessons/{id}/position when available
+export const getLastLesson = async (): Promise<LastLesson | null> => {
   try {
     const stored = localStorage.getItem(LAST_LESSON_KEY);
     return stored ? JSON.parse(stored) : null;
   } catch { return null; }
 };
 
-export const setLastLesson = (lesson: LastLesson) => {
+export const setLastLesson = async (lesson: LastLesson) => {
   localStorage.setItem(LAST_LESSON_KEY, JSON.stringify(lesson));
+  // TODO: When backend endpoint exists, sync to server:
+  // try { await api.put(`/api/v1/learning/lessons/${lesson.lessonId}/position`, lesson) } catch {}
 };
 
 // Daily learning tips
@@ -117,9 +132,9 @@ export default function LearnPage() {
   const dailyTip = useMemo(() => getDailyTip(), []);
 
   useEffect(() => {
-    // Load recently viewed and last lesson from localStorage (works for everyone)
-    setRecentlyViewed(getRecentlyViewed());
-    setLastLessonState(getLastLesson());
+    // Load recently viewed and last lesson (localStorage now, API when available)
+    getRecentlyViewed().then(setRecentlyViewed);
+    getLastLesson().then(setLastLessonState);
 
     // Fetch courses and learning paths (public endpoint)
     const fetchPromises: Promise<unknown>[] = [

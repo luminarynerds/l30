@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { ChevronUp } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ChevronUp, Facebook, Instagram, Mail } from 'lucide-react'
 import { useTranslation } from '../i18n/I18nContext'
-import { FooterLayer1, FooterLayer2, FooterLayer3 } from './footer'
 
 // Library hours configuration
 const LIBRARY_HOURS = {
@@ -99,54 +99,108 @@ export default function Footer() {
     })
   }, [])
 
-  // Static text and contrast classes
-  const textSizeClass = 'text-sm'
-  const smallTextSizeClass = 'text-xs'
-  const headingTextSizeClass = 'text-base'
-  const contrastClass = 'text-lsc-dark dark:text-lsc-cream'
-  const mutedContrastClass = 'text-lsc-dark/80 dark:text-lsc-cream/80'
+  const navLinks = [
+    { to: '/catalog', label: t('navigation.catalog') },
+    { to: '/events', label: t('navigation.events') },
+    { to: '/digital', label: t('navigation.digitalResources') },
+    { to: '/about', label: t('navigation.about') },
+    { to: '/faq', label: t('navigation.faq') },
+    { to: '/ask-librarian', label: t('navigation.askLibrarian') },
+    { to: '/donate', label: t('navigation.donate') },
+    { to: '/privacy', label: t('footer.privacyPolicy') },
+    { to: '/terms', label: t('footer.termsOfService') },
+  ]
+
+  const socialLinks = [
+    { href: 'https://facebook.com/lakeshorelibrary', label: t('footer.facebook'), icon: Facebook },
+    { href: 'https://instagram.com/lakeshorelibrary', label: t('footer.instagram'), icon: Instagram },
+    { href: 'mailto:info@lakeshorelibrary.org', label: t('footer.emailUs'), icon: Mail },
+  ]
 
   return (
     <>
       <footer
         id="footer"
-        className={`bg-lsc-cream dark:bg-lsc-brown ${contrastClass} py-10`}
+        className="bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream py-6"
         role="contentinfo"
         aria-label={t('footer.footerNavigation')}
       >
-        <div className="max-w-7xl mx-auto px-4">
-          {/* Layer 1: Primary content - Logo, Newsletter, Contact, CTA */}
-          <FooterLayer1
-            focusRingClass={focusRingClass}
-            textSizeClass={textSizeClass}
-            headingTextSizeClass={headingTextSizeClass}
-            smallTextSizeClass={smallTextSizeClass}
-            contrastClass={contrastClass}
-            mutedContrastClass={mutedContrastClass}
-          />
+        <div className="max-w-7xl mx-auto px-4 space-y-4">
+          {/* Row 1: Status badge + contact + social icons */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Status badge */}
+              <span
+                className={`inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-1 rounded-full ${
+                  libraryStatus.isOpen
+                    ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                    : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                }`}
+                aria-label={libraryStatus.isOpen ? t('footer.libraryOpen') : t('footer.libraryClosed')}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    libraryStatus.isOpen ? 'bg-green-500' : 'bg-red-500'
+                  }`}
+                  aria-hidden="true"
+                />
+                {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
+              </span>
 
-          {/* Visual separator */}
-          <div className="border-t border-lsc-border dark:border-lsc-dark/30 my-10" />
+              {/* Phone */}
+              <a
+                href="tel:+12625551234"
+                className={`text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors ${focusRingClass}`}
+              >
+                (262) 555-1234
+              </a>
 
-          {/* Layer 2: Main navigation - Hours, Explore, Services */}
-          <FooterLayer2
-            libraryStatus={libraryStatus}
-            focusRingClass={focusRingClass}
-            textSizeClass={textSizeClass}
-            smallTextSizeClass={smallTextSizeClass}
-            mutedContrastClass={mutedContrastClass}
-          />
+              {/* Email */}
+              <a
+                href="mailto:info@lakeshorelibrary.org"
+                className={`text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors ${focusRingClass}`}
+              >
+                info@lakeshorelibrary.org
+              </a>
+            </div>
 
-          {/* Visual separator */}
-          <div className="border-t border-lsc-border dark:border-lsc-dark/30 my-8" />
+            {/* Social icons */}
+            <div className="flex items-center gap-1">
+              {socialLinks.map(({ href, label, icon: SocialIcon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  className={`p-2.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors rounded-lg ${focusRingClass}`}
+                  aria-label={label}
+                  target={href.startsWith('mailto:') ? undefined : '_blank'}
+                  rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                >
+                  <SocialIcon aria-hidden="true" className="w-5 h-5" />
+                </a>
+              ))}
+            </div>
+          </div>
 
-          {/* Layer 3: Secondary/utility - Quick Actions, Social, Copyright */}
-          <FooterLayer3
-            focusRingClass={focusRingClass}
-            textSizeClass={textSizeClass}
-            smallTextSizeClass={smallTextSizeClass}
-            mutedContrastClass={mutedContrastClass}
-          />
+          {/* Row 2: Horizontal nav links */}
+          <nav aria-label={t('footer.footerNavigation')}>
+            <ul className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+              {navLinks.map(({ to, label }) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    className={`inline-block text-sm px-2 py-2.5 text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors rounded-lg ${focusRingClass}`}
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Row 3: Copyright */}
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center">
+            &copy; {new Date().getFullYear()} {t('footer.copyright')}
+          </p>
         </div>
       </footer>
 
