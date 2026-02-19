@@ -843,6 +843,16 @@ export async function getPendingCataloging(page: number = 1, perPage: number = 2
   }
 }
 
+// ==================== Seeded Author Bios ====================
+
+const SEEDED_AUTHOR_BIOS: Record<number, { bio: string; verified: boolean }> = {
+  501: { bio: 'Mara Quinn is a retired librarian from the coast who started writing cozy mysteries after discovering a mysterious letter in the stacks.', verified: true },
+  502: { bio: 'Lena Ortiz grew up in a multigenerational household and writes stories about community, family, and the places we call home.', verified: true },
+  503: { bio: 'J. D. Park is a science educator who combines a love of technology and storytelling to inspire young readers.', verified: true },
+  504: { bio: 'Asha Bell is a classically trained chef who writes about the intersection of food, memory, and healing.', verified: true },
+  505: { bio: 'N. R. Cole spent 20 years in local government before turning to fiction to explore the stories behind public records.', verified: true },
+}
+
 // ==================== Public Discovery API ====================
 
 export interface BookDetailPublic {
@@ -962,11 +972,55 @@ export interface CollectionSummary {
   book_count: number
 }
 
+// Convert a seeded catalog entry into a full BookDetailPublic for fallback use
+function seededCatalogToDetail(book: IndieEbookPublic): BookDetailPublic {
+  const authorInfo = SEEDED_AUTHOR_BIOS[book.author_id] ?? { bio: null, verified: false }
+  return {
+    id: book.id,
+    slug: generateSlug(book.title, book.id),
+    title: book.title,
+    description: book.description,
+    cover_url: book.cover_url,
+    genre: book.genre,
+    subjects: book.subjects,
+    language: book.language,
+    word_count: book.word_count,
+    isbn: null,
+    publication_year: 2024,
+    content_rating: book.content_rating,
+    content_warnings: book.content_warnings,
+    author_id: book.author_id,
+    author_pen_name: book.author_pen_name,
+    author_bio: authorInfo.bio,
+    author_profile_image: null,
+    author_verified: authorInfo.verified,
+    available_copies: book.available_copies,
+    total_copies: book.total_copies,
+    borrow_duration_days: book.borrow_duration_days,
+    average_rating: book.average_rating,
+    rating_count: book.rating_count,
+    total_borrows: book.total_borrows,
+    created_at: '2024-01-01T00:00:00Z',
+  }
+}
+
+function idFromSlug(slug: string): number | null {
+  const last = slug.split('-').pop() ?? ''
+  const id = parseInt(last, 10)
+  return isNaN(id) ? null : id
+}
+
 // Get full book details for public page
 export async function getPublicBookDetail(slug: string): Promise<BookDetailPublic> {
   try {
     return await fetchApi<BookDetailPublic>(`/indie/public/book/${slug}`)
   } catch (error: unknown) {
+    // Fall back to seeded catalog data when the backend doesn't have the book
+    const id = idFromSlug(slug)
+    if (id !== null) {
+      const seeded = SEEDED_INDIE_CATALOG.find((b) => b.id === id)
+      if (seeded) return seededCatalogToDetail(seeded)
+    }
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch book details')
     }
@@ -978,11 +1032,9 @@ export async function getPublicBookDetail(slug: string): Promise<BookDetailPubli
 export async function getPublicBookReviews(slug: string, page: number = 1): Promise<PublicReview[]> {
   try {
     return await fetchApi<PublicReview[]>(`/indie/public/book/${slug}/reviews?page=${page}`)
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch reviews')
-    }
-    throw error
+  } catch {
+    // Return empty reviews for seeded/unavailable books
+    return []
   }
 }
 
@@ -990,11 +1042,28 @@ export async function getPublicBookReviews(slug: string, page: number = 1): Prom
 export async function getPublicBookRecommendations(slug: string, limit: number = 6): Promise<BookCard[]> {
   try {
     return await fetchApi<BookCard[]>(`/indie/public/book/${slug}/recommendations?limit=${limit}`)
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch recommendations')
-    }
-    throw error
+  } catch {
+    // Fall back to other seeded books as recommendations
+    const id = idFromSlug(slug)
+    return SEEDED_INDIE_CATALOG
+      .filter((b) => b.id !== id)
+      .slice(0, limit)
+      .map((b) => ({
+        id: b.id,
+        slug: generateSlug(b.title, b.id),
+        title: b.title,
+        description: b.description,
+        cover_url: b.cover_url,
+        genre: b.genre,
+        content_rating: b.content_rating,
+        author_id: b.author_id,
+        author_pen_name: b.author_pen_name,
+        available_copies: b.available_copies,
+        total_copies: b.total_copies,
+        average_rating: b.average_rating,
+        rating_count: b.rating_count,
+        total_borrows: b.total_borrows,
+      }))
   }
 }
 
