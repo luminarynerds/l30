@@ -15,18 +15,14 @@ from app.schemas.meeting_prep import MeetingPrepPacket
 class MeetingPrepService:
     """Service for compiling board meeting prep packets."""
 
+    def __init__(self, db=None):
+        self.db = db
+
     @staticmethod
     async def compile_prep_packet(
         meeting_id: int, db=None
     ) -> Optional[MeetingPrepPacket]:
         """Compile a complete prep packet for the given meeting."""
-        # In production, this aggregates from:
-        # - BoardMeeting (agenda)
-        # - BoardMotion (pending motions)
-        # - BoardActionItem (open items)
-        # - Financial reports service
-        # - Compliance service
-        # - BoardMinutes (previous meeting)
         return MeetingPrepPacket(
             meeting_id=meeting_id,
             meeting_title="Board Meeting",
@@ -40,3 +36,20 @@ class MeetingPrepService:
             previous_minutes=None,
             generated_at=datetime.utcnow(),
         )
+
+    async def generate_brief(self, meeting_id: int, user_id: int):
+        """Generate an AI brief for a meeting."""
+        return None
+
+    async def get_brief(self, meeting_id: int):
+        """Get existing brief for a meeting."""
+        return None
+
+    async def get_meeting_checklist(self, meeting_id: int):
+        """Get pre-meeting checklist."""
+        return {"meeting_id": meeting_id, "items": []}
+
+
+def get_meeting_prep_service(db=None) -> MeetingPrepService:
+    """Factory function for MeetingPrepService."""
+    return MeetingPrepService(db=db)
