@@ -226,19 +226,18 @@ class CirculationService:
         for expired_hold in expired_holds:
             expired_hold.status = HoldStatus.expired
 
-            # Reposition remaining holds for this item with lock
-            remaining_result = await self.db.execute(
-                select(Hold)
+            # Bulk update positions for remaining holds
+            # PostgreSQL acquires row-level locks during UPDATE, providing
+            # equivalent concurrency safety to SELECT FOR UPDATE + individual decrements
+            await self.db.execute(
+                update(Hold)
                 .where(
                     Hold.item_id == expired_hold.item_id,
                     Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
                     Hold.position > expired_hold.position,
                 )
-                .order_by(Hold.position)
-                .with_for_update()
+                .values(position=Hold.position - 1)
             )
-            for remaining_hold in remaining_result.scalars().all():
-                remaining_hold.position -= 1
 
             # Promote next pending hold to ready with lock
             next_hold_result = await self.db.execute(
