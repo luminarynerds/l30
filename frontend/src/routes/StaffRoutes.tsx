@@ -25,6 +25,8 @@ const StaffFeatureFlagsPage = lazy(() => import('../components/staff/StaffFeatur
 const StaffStreamingPage = lazy(() => import('../pages/StaffStreamingPage'))
 const StreamingReportsPage = lazy(() => import('../pages/StreamingReportsPage'))
 const StaffPanicAlertsPage = lazy(() => import('../pages/StaffPanicAlertsPage'))
+const StaffMedicalEmergencyPage = lazy(() => import('../pages/StaffMedicalEmergencyPage'))
+const StaffKnowledgeBase = lazy(() => import('../pages/StaffKnowledgeBase'))
 const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
 const StaffMakerspacePage = lazy(() => import('../pages/StaffMakerspacePage'))
 const StaffLostDamagedPage = lazy(() => import('../pages/StaffLostDamagedPage'))
@@ -94,6 +96,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="streaming" element={<Auth><StaffStreamingPage /></Auth>} />
       <Route path="streaming/reports" element={<Auth><StreamingReportsPage /></Auth>} />
       <Route path="panic-alerts" element={<Auth><StaffPanicAlertsPage /></Auth>} />
+      <Route path="medical-emergency" element={<Auth><StaffMedicalEmergencyPage /></Auth>} />
+      <Route path="knowledge-base" element={<Auth><StaffKnowledgeBase /></Auth>} />
       <Route path="indie-review" element={<Auth><StaffIndieReviewPage /></Auth>} />
       <Route path="makerspace" element={<Auth><StaffMakerspacePage /></Auth>} />
       <Route path="lost-damaged" element={<Auth><StaffLostDamagedPage /></Auth>} />
