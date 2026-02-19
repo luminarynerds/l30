@@ -60,22 +60,6 @@ export default function FooterLayer1({
 
   return (
     <div className="space-y-12">
-      {/* Logo and tagline */}
-      <div className="mb-10">
-        <Link
-          to="/"
-          className={`inline-flex items-center gap-3 mb-2 rounded-lg ${focusRingClass}`}
-        >
-          <BookOpen aria-hidden className="w-6 h-6 text-lsc-orange" />
-          <span className={`${headingTextSizeClass} font-serif font-bold`}>
-            {t('header.libraryFullName')}
-          </span>
-        </Link>
-        <p className={`${textSizeClass} ${mutedContrastClass}`}>
-          {t('footer.tagline')}
-        </p>
-      </div>
-
       {/* Newsletter signup - dismissable */}
       {!newsletterDismissed && (
         <div className="mb-12 p-6 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl relative">
@@ -140,6 +124,22 @@ export default function FooterLayer1({
           )}
         </div>
       )}
+
+      {/* Logo and tagline */}
+      <div className="mb-10">
+        <Link
+          to="/"
+          className={`inline-flex items-center gap-3 mb-2 rounded-lg ${focusRingClass}`}
+        >
+          <BookOpen aria-hidden className="w-6 h-6 text-lsc-orange" />
+          <span className={`${headingTextSizeClass} font-serif font-bold`}>
+            {t('header.libraryFullName')}
+          </span>
+        </Link>
+        <p className={`${textSizeClass} ${mutedContrastClass}`}>
+          {t('footer.tagline')}
+        </p>
+      </div>
 
       {/* Contact section */}
       <section aria-labelledby="footer-contact-heading" className="mb-10">
