@@ -87,17 +87,27 @@ interface VideoContent {
   transcript?: string;
 }
 
-// Bookmark storage helpers
+// Lesson bookmark helpers
+// Uses localStorage as offline cache; will sync to backend when
+// POST/DELETE /api/v1/learning/lessons/{id}/bookmark and
+// GET /api/v1/learning/my-bookmarks endpoints are available.
 const BOOKMARKS_KEY = 'lsc_lesson_bookmarks';
-const getBookmarks = (): number[] => {
+
+const getBookmarksFromStorage = (): number[] => {
   try {
     const stored = localStorage.getItem(BOOKMARKS_KEY);
     return stored ? JSON.parse(stored) : [];
   } catch { return []; }
 };
 
-const toggleBookmark = (lessonId: number): boolean => {
-  const bookmarks = getBookmarks();
+const getBookmarks = async (): Promise<number[]> => {
+  // TODO: When backend endpoint exists, try API first:
+  // try { return await api.get('/api/v1/learning/my-bookmarks') } catch {}
+  return getBookmarksFromStorage();
+};
+
+const toggleBookmark = async (lessonId: number): Promise<boolean> => {
+  const bookmarks = getBookmarksFromStorage();
   const index = bookmarks.indexOf(lessonId);
   if (index > -1) {
     bookmarks.splice(index, 1);
@@ -105,6 +115,11 @@ const toggleBookmark = (lessonId: number): boolean => {
     bookmarks.push(lessonId);
   }
   localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+  // TODO: When backend endpoint exists, sync to server:
+  // try {
+  //   if (index === -1) await api.post(`/api/v1/learning/lessons/${lessonId}/bookmark`)
+  //   else await api.delete(`/api/v1/learning/lessons/${lessonId}/bookmark`)
+  // } catch {}
   return index === -1; // returns true if added, false if removed
 };
 
@@ -446,7 +461,7 @@ export default function LessonViewerPage() {
   useEffect(() => {
     if (lessonId && isAuthenticated) {
       fetchLesson();
-      setIsBookmarked(getBookmarks().includes(Number(lessonId)));
+      getBookmarks().then(bm => setIsBookmarked(bm.includes(Number(lessonId))));
     }
   }, [lessonId, isAuthenticated]);
 
@@ -503,9 +518,9 @@ export default function LessonViewerPage() {
     }
   };
 
-  const handleToggleBookmark = () => {
+  const handleToggleBookmark = async () => {
     if (!lessonId) return;
-    const added = toggleBookmark(Number(lessonId));
+    const added = await toggleBookmark(Number(lessonId));
     setIsBookmarked(added);
     toast.success(added ? 'Lesson bookmarked!' : 'Bookmark removed');
   };

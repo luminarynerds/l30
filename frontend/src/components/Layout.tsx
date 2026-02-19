@@ -38,15 +38,15 @@ const NavLink = memo(function NavLink({
     <Link
       to={to}
       className={clsx(
-        'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium motion-safe:transition-all',
+        'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-all',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
-          ? 'bg-lsc-orange/90 text-white shadow-soft-sm'
+          ? 'bg-white/20 text-white border-b-2 border-lsc-orange'
           : 'text-lsc-cream hover:bg-white/15 hover:text-white'
       )}
       aria-current={isActive ? 'page' : undefined}
     >
-      <Icon aria-hidden="true" className="w-6 h-6" />
+      <Icon aria-hidden="true" className="w-5 h-5" />
       {children}
     </Link>
   )
@@ -106,6 +106,7 @@ export default function Layout(): React.ReactElement {
       {
         heading: t('navigation.curatedCollections'),
         items: [
+          { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') },
           { to: '/catalog/search', label: t('navigation.discoverBooks'), icon: Sparkles, description: t('navigation.discoverBooksDesc') },
           { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: BookMarked, description: t('navigation.publicReadingListsDesc') },
           { to: '/banned-books', label: t('navigation.bannedBooks'), icon: BookOpen, description: t('navigation.bannedBooksDesc') },
@@ -226,7 +227,7 @@ export default function Layout(): React.ReactElement {
           {/* Navigation progress indicator */}
           <NavigationProgress />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
             <div className="flex items-center justify-between gap-4">
               {/* Logo and branding */}
               <Link
@@ -237,7 +238,7 @@ export default function Layout(): React.ReactElement {
                 <img
                   src="/logo.svg"
                   alt=""
-                  className="w-10 h-10 rounded-lg flex-shrink-0 object-contain"
+                  className="w-8 h-8 rounded-lg flex-shrink-0 object-contain"
                   aria-hidden="true"
                 />
                 <div className="hidden sm:block">
@@ -265,11 +266,6 @@ export default function Layout(): React.ReactElement {
                 {/* Events - promoted to top-level (highest-traffic patron action) */}
                 <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
                   {t('navigation.events')}
-                </NavLink>
-
-                {/* Digital - promoted to top-level (was buried 2 clicks deep) */}
-                <NavLink to="/digital" isActive={isActive('/digital')} icon={Monitor}>
-                  {t('navigation.digitalResources')}
                 </NavLink>
 
                 {/* Programs - slimmed from "Events & Programs" (Events now top-level) */}
@@ -319,9 +315,9 @@ export default function Layout(): React.ReactElement {
                   aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
                 >
                   {isDark ? (
-                    <Sun aria-hidden="true" className="w-6 h-6" />
+                    <Sun aria-hidden="true" className="w-5 h-5" />
                   ) : (
-                    <Moon aria-hidden="true" className="w-6 h-6" />
+                    <Moon aria-hidden="true" className="w-5 h-5" />
                   )}
                 </button>
 
@@ -329,7 +325,7 @@ export default function Layout(): React.ReactElement {
                 {!isAuthenticated && (
                   <button
                     onClick={handleOpenRegister}
-                    className="hidden xl:flex items-center gap-2 px-4 py-2.5 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   >
                     <CreditCard aria-hidden="true" className="w-5 h-5" />
                     {t('home.quickLinks.libraryCard.title')}

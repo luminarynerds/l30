@@ -102,142 +102,6 @@ export interface IndieEbookPublic {
   total_borrows: number
 }
 
-const SEEDED_INDIE_CATALOG: IndieEbookPublic[] = [
-  {
-    id: 9001,
-    title: 'Harbor Lights at Dusk',
-    description: 'A warm small-town mystery where a retired librarian follows a trail of coded postcards to protect her waterfront community.',
-    cover_url: null,
-    genre: 'Mystery',
-    subjects: ['Community life', 'Coastal towns', 'Women sleuths'],
-    language: 'English',
-    word_count: 78500,
-    content_rating: 'general',
-    content_warnings: [],
-    author_id: 501,
-    author_pen_name: 'Mara Quinn',
-    available_copies: 4,
-    total_copies: 6,
-    borrow_duration_days: 14,
-    average_rating: 4.6,
-    rating_count: 42,
-    total_borrows: 219,
-  },
-  {
-    id: 9002,
-    title: 'Skyline Between Us',
-    description: 'Two first-generation college students build a rooftop garden and fall in love while fighting to save their neighborhood from redevelopment.',
-    cover_url: null,
-    genre: 'Romance',
-    subjects: ['Urban fiction', 'Family', 'Social justice'],
-    language: 'English',
-    word_count: 91200,
-    content_rating: 'teen',
-    content_warnings: ['Mild language'],
-    author_id: 502,
-    author_pen_name: 'Lena Ortiz',
-    available_copies: 3,
-    total_copies: 5,
-    borrow_duration_days: 21,
-    average_rating: 4.4,
-    rating_count: 58,
-    total_borrows: 307,
-  },
-  {
-    id: 9003,
-    title: 'Patchwork Moon',
-    description: 'A speculative coming-of-age story set in a rural makerspace where teens repair old tech and discover a signal from the stars.',
-    cover_url: null,
-    genre: 'Science Fiction',
-    subjects: ['STEM', 'Found family', 'Rural futures'],
-    language: 'English',
-    word_count: 68400,
-    content_rating: 'teen',
-    content_warnings: ['Brief peril'],
-    author_id: 503,
-    author_pen_name: 'J. D. Park',
-    available_copies: 0,
-    total_copies: 4,
-    borrow_duration_days: 14,
-    average_rating: 4.7,
-    rating_count: 33,
-    total_borrows: 198,
-  },
-  {
-    id: 9004,
-    title: 'Recipes for a New Start',
-    description: 'Part memoir, part cookbook: a chef chronicles reopening her family diner after a storm and shares recipes that carried them through.',
-    cover_url: null,
-    genre: 'Non-Fiction',
-    subjects: ['Memoir', 'Food writing', 'Resilience'],
-    language: 'English',
-    word_count: 50300,
-    content_rating: 'general',
-    content_warnings: [],
-    author_id: 504,
-    author_pen_name: 'Asha Bell',
-    available_copies: 2,
-    total_copies: 3,
-    borrow_duration_days: 14,
-    average_rating: 4.3,
-    rating_count: 27,
-    total_borrows: 141,
-  },
-  {
-    id: 9005,
-    title: 'The Quiet Ledger',
-    description: 'A tense legal thriller about a public records clerk who uncovers a decades-old embezzlement scheme tied to the town archive.',
-    cover_url: null,
-    genre: 'Thriller',
-    subjects: ['Corruption', 'Courtroom drama', 'Public records'],
-    language: 'English',
-    word_count: 102300,
-    content_rating: 'mature',
-    content_warnings: ['Violence', 'Threats'],
-    author_id: 505,
-    author_pen_name: 'N. R. Cole',
-    available_copies: 1,
-    total_copies: 3,
-    borrow_duration_days: 21,
-    average_rating: 4.1,
-    rating_count: 19,
-    total_borrows: 86,
-  },
-]
-
-function buildSeededCatalogResponse(params: {
-  q?: string
-  genre?: string
-  content_rating?: ContentRating
-  page?: number
-  per_page?: number
-}): { items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number } {
-  const page = params.page ?? 1
-  const perPage = params.per_page ?? 20
-  const query = params.q?.trim().toLowerCase()
-
-  const filtered = SEEDED_INDIE_CATALOG.filter((book) => {
-    if (params.genre && book.genre !== params.genre) return false
-    if (params.content_rating && book.content_rating !== params.content_rating) return false
-    if (!query) return true
-
-    return [book.title, book.description, book.author_pen_name, book.genre, ...book.subjects]
-      .filter(Boolean)
-      .some((value) => value!.toLowerCase().includes(query))
-  })
-
-  const total = filtered.length
-  const pages = Math.max(1, Math.ceil(total / perPage))
-  const start = (page - 1) * perPage
-
-  return {
-    items: filtered.slice(start, start + perPage),
-    total,
-    page,
-    per_page: perPage,
-    pages,
-  }
-}
 
 export interface AuthorDashboardStats {
   total_books: number
@@ -555,15 +419,12 @@ export async function browseIndieCatalog(params: {
   if (params.per_page) searchParams.append('per_page', params.per_page.toString())
 
   try {
-    const response = await fetchApi<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }>(`/indie/catalog?${searchParams}`)
-
-    if (response.total === 0) {
-      return buildSeededCatalogResponse(params)
-    }
-
-    return response
+    return await fetchApi<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }>(`/indie/catalog?${searchParams}`)
   } catch (error: unknown) {
-    return buildSeededCatalogResponse(params)
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to browse indie catalog')
+    }
+    throw error
   }
 }
 
@@ -843,15 +704,6 @@ export async function getPendingCataloging(page: number = 1, perPage: number = 2
   }
 }
 
-// ==================== Seeded Author Bios ====================
-
-const SEEDED_AUTHOR_BIOS: Record<number, { bio: string; verified: boolean }> = {
-  501: { bio: 'Mara Quinn is a retired librarian from the coast who started writing cozy mysteries after discovering a mysterious letter in the stacks.', verified: true },
-  502: { bio: 'Lena Ortiz grew up in a multigenerational household and writes stories about community, family, and the places we call home.', verified: true },
-  503: { bio: 'J. D. Park is a science educator who combines a love of technology and storytelling to inspire young readers.', verified: true },
-  504: { bio: 'Asha Bell is a classically trained chef who writes about the intersection of food, memory, and healing.', verified: true },
-  505: { bio: 'N. R. Cole spent 20 years in local government before turning to fiction to explore the stories behind public records.', verified: true },
-}
 
 // ==================== Public Discovery API ====================
 
@@ -972,55 +824,11 @@ export interface CollectionSummary {
   book_count: number
 }
 
-// Convert a seeded catalog entry into a full BookDetailPublic for fallback use
-function seededCatalogToDetail(book: IndieEbookPublic): BookDetailPublic {
-  const authorInfo = SEEDED_AUTHOR_BIOS[book.author_id] ?? { bio: null, verified: false }
-  return {
-    id: book.id,
-    slug: generateSlug(book.title, book.id),
-    title: book.title,
-    description: book.description,
-    cover_url: book.cover_url,
-    genre: book.genre,
-    subjects: book.subjects,
-    language: book.language,
-    word_count: book.word_count,
-    isbn: null,
-    publication_year: 2024,
-    content_rating: book.content_rating,
-    content_warnings: book.content_warnings,
-    author_id: book.author_id,
-    author_pen_name: book.author_pen_name,
-    author_bio: authorInfo.bio,
-    author_profile_image: null,
-    author_verified: authorInfo.verified,
-    available_copies: book.available_copies,
-    total_copies: book.total_copies,
-    borrow_duration_days: book.borrow_duration_days,
-    average_rating: book.average_rating,
-    rating_count: book.rating_count,
-    total_borrows: book.total_borrows,
-    created_at: '2024-01-01T00:00:00Z',
-  }
-}
-
-function idFromSlug(slug: string): number | null {
-  const last = slug.split('-').pop() ?? ''
-  const id = parseInt(last, 10)
-  return isNaN(id) ? null : id
-}
-
 // Get full book details for public page
 export async function getPublicBookDetail(slug: string): Promise<BookDetailPublic> {
   try {
     return await fetchApi<BookDetailPublic>(`/indie/public/book/${slug}`)
   } catch (error: unknown) {
-    // Fall back to seeded catalog data when the backend doesn't have the book
-    const id = idFromSlug(slug)
-    if (id !== null) {
-      const seeded = SEEDED_INDIE_CATALOG.find((b) => b.id === id)
-      if (seeded) return seededCatalogToDetail(seeded)
-    }
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch book details')
     }
@@ -1043,27 +851,7 @@ export async function getPublicBookRecommendations(slug: string, limit: number =
   try {
     return await fetchApi<BookCard[]>(`/indie/public/book/${slug}/recommendations?limit=${limit}`)
   } catch {
-    // Fall back to other seeded books as recommendations
-    const id = idFromSlug(slug)
-    return SEEDED_INDIE_CATALOG
-      .filter((b) => b.id !== id)
-      .slice(0, limit)
-      .map((b) => ({
-        id: b.id,
-        slug: generateSlug(b.title, b.id),
-        title: b.title,
-        description: b.description,
-        cover_url: b.cover_url,
-        genre: b.genre,
-        content_rating: b.content_rating,
-        author_id: b.author_id,
-        author_pen_name: b.author_pen_name,
-        available_copies: b.available_copies,
-        total_copies: b.total_copies,
-        average_rating: b.average_rating,
-        rating_count: b.rating_count,
-        total_borrows: b.total_borrows,
-      }))
+    return []
   }
 }
 

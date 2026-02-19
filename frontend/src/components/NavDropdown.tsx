@@ -240,17 +240,17 @@ export default function NavDropdown({
         ref={buttonRef}
         onClick={toggleDropdown}
         className={clsx(
-          'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium motion-safe:transition-all',
+          'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-all',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
           hasActiveChild
-            ? 'bg-lsc-orange/90 text-white shadow-soft-sm'
+            ? 'bg-white/20 text-white border-b-2 border-lsc-orange shadow-soft-sm'
             : 'text-lsc-cream hover:bg-white/15 hover:text-white'
         )}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label={`${label}, ${allItems.length} items`}
       >
-        <Icon aria-hidden="true" className="w-6 h-6" />
+        <Icon aria-hidden="true" className="w-5 h-5" />
         {label}
         <ChevronDown
           aria-hidden="true"
