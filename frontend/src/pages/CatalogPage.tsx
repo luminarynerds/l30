@@ -913,7 +913,7 @@ export default function CatalogPage(): React.ReactElement {
           LITTLE SCHITT CREEK REGIONAL LIBRARY
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
-          Find Your Next Great Read
+          Find Your Next Great Adventure
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
           Browse thousands of books, audiobooks, and more. What can we help you find today?
