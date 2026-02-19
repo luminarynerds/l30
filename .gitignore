@@ -99,6 +99,7 @@ frontend/dist/
 
 # Generated reports and validation outputs
 page-validation-report.json
+backend/docs/missing_fk_indexes.md
 
 # Root transient analysis artifacts (local-only)
 coverage-report.html
