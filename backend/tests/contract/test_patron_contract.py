@@ -151,3 +151,32 @@ class TestAuthTokenContract:
             # TokenWithCookie returns access_token + token_type (refresh in cookie)
             assert "access_token" in data
             assert "token_type" in data
+
+
+class TestAuthLegacyGetCompatibility:
+    """Validate legacy GET auth aliases remain non-breaking while deprecated."""
+
+    def test_legacy_get_login_sets_deprecation_headers(self, client):
+        resp = client.get('/api/v1/auth/login')
+
+        assert resp.status_code == 200
+        assert resp.json() == {'status': 'ok'}
+        assert resp.headers.get('X-Deprecated') == 'true'
+        assert resp.headers.get('X-Replacement-Method') == 'POST'
+
+    def test_legacy_get_forgot_password_sets_deprecation_headers(self, client):
+        resp = client.get('/api/v1/auth/forgot-password')
+
+        assert resp.status_code == 200
+        assert resp.json() == {'status': 'ok'}
+        assert resp.headers.get('X-Deprecated') == 'true'
+        assert resp.headers.get('X-Replacement-Method') == 'POST'
+
+    def test_legacy_get_logout_sets_deprecation_headers(self, client, test_patron):
+        headers = _patron_headers(test_patron)
+        resp = client.get('/api/v1/auth/logout', headers=headers)
+
+        assert resp.status_code == 200
+        assert resp.json() == {'status': 'ok'}
+        assert resp.headers.get('X-Deprecated') == 'true'
+        assert resp.headers.get('X-Replacement-Method') == 'POST'
