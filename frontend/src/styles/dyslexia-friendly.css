@@ -244,7 +244,7 @@
 
 [data-dyslexia-mode="true"][data-dyslexia-tint="cream"] {
   background-color: #FDF8F0 !important;
-  color: #2C241B !important;
+  color: #2D2D2A !important;
 }
 
 [data-dyslexia-mode="true"][data-dyslexia-tint="blue"] {
@@ -387,14 +387,14 @@
    =============================================== */
 
 .dark[data-dyslexia-mode="true"] {
-  background-color: #2a2420 !important;
-  color: #f0ebe5 !important;
+  background-color: #232221 !important;
+  color: #F0EFED !important;
   /* Slightly warmer contrast than pure white-on-black */
 }
 
 .dark[data-dyslexia-mode="true"] a {
-  color: #e9a466;
-  text-decoration-color: #e9a466;
+  color: #BFA67D;
+  text-decoration-color: #BFA67D;
 }
 
 .dark[data-dyslexia-mode="true"] h1,
