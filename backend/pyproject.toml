@@ -37,6 +37,7 @@ dependencies = [
     "apscheduler>=3.10.0",
     "aiofiles>=23.0.0",
     "pgvector>=0.4.0",
+    "numpy>=1.21.0",
     "paramiko>=3.4.0",
     "python-pptx>=0.6.21",
     "pillow>=12.1.1",  # Security: Fix CVE-2026-25990 (out-of-bounds write in PSD processing)
@@ -52,9 +53,6 @@ dev = [
     "aiosqlite>=0.19.0",
     "jsonschema>=4.20.0",
     "faker>=22.0.0",
-    "pgvector>=0.4.0",  # Vector database support for semantic search tests
-    "numpy>=1.21.0",    # Numerical computing for discovery and performance tests
-    "validators>=0.30.0",  # Data validation for security tests
 ]
 security = [
     "clamd>=1.0.2",  # ClamAV daemon client for virus scanning
