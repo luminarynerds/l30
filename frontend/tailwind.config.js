@@ -5,101 +5,100 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Modern Heritage palette from mockups - WCAG AA compliant
-        'lsc-cream': '#F9F6F0',
-        'lsc-dark': '#2C241B',
-        'lsc-brown': '#3E362E',
-        'lsc-orange': '#9e5a2d',      // FIXED: Darker orange - 4.58:1 on white (was #C67C48)
-        'lsc-orange-light': '#e9a466', // NEW: Lighter orange for dark mode - 4.52:1 on dark bg
+        // Clean Heritage palette - WCAG AA compliant, reduced visual noise
+        'lsc-cream': '#FAFAF8',        // Cleaner off-white (less yellow than before)
+        'lsc-dark': '#2D2D2A',         // Warm charcoal (less brown, more neutral)
+        'lsc-brown': '#3A3835',        // Warm charcoal header
+        'lsc-orange': '#7C6545',       // Muted warm accent - 5.3:1 on white
+        'lsc-orange-light': '#BFA67D', // Softer gold for dark mode - 7:1 on dark bg
         'lsc-white': '#FFFFFF',
-        'lsc-border': '#EAE4DB',
-        // Warm natural palette - WCAG AA compliant
+        'lsc-border': '#EDECEB',       // Barely-there border (less yellow)
+        // Warm neutral palette - desaturated for less visual noise
         sage: {
-          DEFAULT: '#4a5b4c',  // sage-600 for default
-          50: '#f6f7f6',
-          100: '#e3e7e3',
-          200: '#c7d0c7',
-          300: '#a3b1a3',
-          400: '#7d8f7d',
-          500: '#5f7260',
-          600: '#4a5b4c',
-          700: '#3d4a3f',
-          800: '#333d34',
-          900: '#2c332d',
+          DEFAULT: '#5C6B5E',
+          50: '#F7F8F7',
+          100: '#E9ECE9',
+          200: '#D2D8D3',
+          300: '#B0BBB1',
+          400: '#8B988C',
+          500: '#6B7B6D',
+          600: '#5C6B5E',
+          700: '#4A564B',
+          800: '#3D473E',
+          900: '#333B34',
         },
         earth: {
-          DEFAULT: '#7d6b56',  // earth-600 for default
-          // Light mode backgrounds and text
-          50: '#faf8f5',      // Page background - warm cream
-          100: '#f5f1eb',     // Slightly darker cream
-          200: '#e8e0d5',     // Card borders, subtle backgrounds
-          300: '#c8b89d',     // UPDATED: Muted elements - darker for better contrast
-          400: '#a38b6f',     // UPDATED: Secondary text - darker for 4.5:1 ratio
-          500: '#8a7153',     // UPDATED: Muted text - darker for body text
-          600: '#6d5840',     // UPDATED: Body text - meets 7:1 on light bg
-          700: '#4a3b28',     // UPDATED: Headings - very dark for maximum contrast
-          800: '#3d352b',     // Dark mode cards - warm brown
-          900: '#2a2420',     // Dark mode background - rich chocolate
-          950: '#1f1a17',     // Deepest dark - near black with warmth
+          DEFAULT: '#6B6763',
+          // Light mode: warm grays instead of heavy browns
+          50: '#FAFAF9',      // Page background - clean off-white
+          100: '#F5F4F3',     // Subtle section fills
+          200: '#ECEAE8',     // Card borders, dividers
+          300: '#D5D3D0',     // Muted elements
+          400: '#A19D98',     // Placeholder text, secondary icons
+          500: '#7B7874',     // Muted body text, captions
+          600: '#5D5B57',     // Body text - 6.8:1 on light bg
+          700: '#3D3B38',     // Headings - 11.4:1 on light bg
+          800: '#2F2E2C',     // Dark mode cards
+          900: '#232221',     // Dark mode background
+          950: '#1A1919',     // Deepest dark
         },
         cream: {
-          50: '#FDFCFA',      // Brightest cream
-          100: '#F9F7F4',     // Light backgrounds
-          200: '#F0EDE8',     // Cards in light mode
-          300: '#E5E0D8',     // Borders
-          400: '#cfc2b0',     // UPDATED: Muted - darker for better contrast
-          500: '#b5a186',     // UPDATED: Accent backgrounds - darker
-          600: '#75644f',     // UPDATED: Body text - meets 4.5:1 on white
-          700: '#4a3b28',     // UPDATED: Headings - darker for maximum contrast
-          800: '#3d3328',     // UPDATED: Dark text - better contrast
-          900: '#2C2520',     // Darkest
+          50: '#FDFCFB',
+          100: '#F8F7F6',
+          200: '#F0EFED',
+          300: '#E2E0DD',
+          400: '#C5C2BD',
+          500: '#A09C96',
+          600: '#6B6762',
+          700: '#3D3B38',
+          800: '#302F2D',
+          900: '#232221',
         },
-        // Amber/orange for warmth and CTAs
+        // Amber - softened to warm gold, less aggressive
         amber: {
-          DEFAULT: '#E89B44',  // amber-500 for default
-          50: '#FEF9F1',
-          100: '#FDF1E3',
-          200: '#F9E3C7',
-          300: '#F5D5A8',
-          400: '#EDC789',
-          500: '#D88B33',     // UPDATED: Darker for better contrast on white
-          600: '#C67720',     // UPDATED: Buttons, links - meets 4.5:1 on white
-          700: '#A66418',     // UPDATED: Darker for better contrast
-          800: '#8a5214',     // UPDATED: Very dark amber
-          900: '#6d4110',     // UPDATED: Darkest amber
+          DEFAULT: '#C9A86E',
+          50: '#FEFBF6',
+          100: '#FDF6EC',
+          200: '#F9EDDA',
+          300: '#F3E1C4',
+          400: '#E5CFA5',
+          500: '#C9A86E',     // Softer golden default
+          600: '#A88B50',     // Buttons, links - muted warmth
+          700: '#8B7240',
+          800: '#6E5A32',
+          900: '#574726',
         },
         forest: {
-          // Keep for success states, but use sparingly
-          500: '#3d6b4a',     // UPDATED: Darker for better contrast
-          600: '#2f5839',     // UPDATED: Darker for body text
-          700: '#234428',     // UPDATED: Very dark for maximum contrast
-          800: '#1a3420',     // Dark mode version
-          900: '#142818',     // Darkest
+          500: '#4A7A57',     // Slightly softened
+          600: '#3B6345',
+          700: '#2D4E33',
+          800: '#213B26',
+          900: '#182D1D',
         },
-        // Section theme backgrounds - UPDATED for WCAG compliance
+        // Section themes - subtle tinting, less visual competition
         kids: {
-          DEFAULT: '#E6754A',  // UPDATED: Darker orange for 4.5:1 on white
-          light: '#FFF8F0',
-          accent: '#F5C042',   // UPDATED: Darker yellow for better contrast
-          dark: '#CC6339',     // NEW: For text on light backgrounds
+          DEFAULT: '#C97B5A',  // Softer, muted warm
+          light: '#FBF8F6',    // Barely tinted
+          accent: '#D4A84E',
+          dark: '#A86040',
         },
         teen: {
-          DEFAULT: '#5685BC',  // UPDATED: Darker blue for 4.5:1 on white
-          light: '#F5F7FA',
-          accent: '#7d5aaf',   // UPDATED: Darker purple for better contrast
-          dark: '#4570A3',     // NEW: For text on light backgrounds
+          DEFAULT: '#6889B0',  // Slightly muted blue
+          light: '#F7F8FA',    // Barely tinted
+          accent: '#8B6EA8',
+          dark: '#5270A0',
         },
         staff: {
-          DEFAULT: '#3d5a4d',  // UPDATED: Darker green for 4.5:1 on white
-          light: '#F6F8F7',
-          accent: '#617a70',   // UPDATED: Darker for better contrast
-          dark: '#2f4a3d',     // NEW: For text on light backgrounds
+          DEFAULT: '#4A6B5A',
+          light: '#F7F9F8',    // Barely tinted
+          accent: '#6E8A80',
+          dark: '#3A5A48',
         },
         resources: {
-          DEFAULT: '#735835',  // UPDATED: Darker brown for 4.5:1 on white
-          light: '#FAF8F4',
-          accent: '#9a7f50',   // UPDATED: Darker for better contrast
-          dark: '#5d4628',     // NEW: For text on light backgrounds
+          DEFAULT: '#7B6545',
+          light: '#FAF9F7',    // Barely tinted
+          accent: '#A08A60',
+          dark: '#634F30',
         },
       },
       fontFamily: {
@@ -107,10 +106,10 @@ export default {
         'serif': ['Lora', 'Georgia', 'serif'],
       },
       backgroundColor: {
-        // Semantic dark mode helpers
-        'dark-page': '#2a2420',
-        'dark-card': '#3d352b',
-        'dark-elevated': '#4a4035',
+        // Semantic dark mode helpers - cooler, less brown
+        'dark-page': '#232221',
+        'dark-card': '#2F2E2C',
+        'dark-elevated': '#3A3937',
       },
       keyframes: {
         'slide-up': {
@@ -146,7 +145,7 @@ export default {
         '.focus-ring': {
           '&:focus-visible': {
             outline: 'none',
-            'box-shadow': '0 0 0 2px var(--bg-cream, #F9F6F0), 0 0 0 4px var(--focus-ring-color, #9e5a2d)',
+            'box-shadow': '0 0 0 2px var(--bg-cream, #FAFAF8), 0 0 0 4px var(--focus-ring-color, #7C6545)',
             'border-radius': '4px',
           },
         },
@@ -154,7 +153,7 @@ export default {
         '.focus-ring-strong': {
           '&:focus-visible': {
             outline: 'none',
-            'box-shadow': '0 0 0 2px var(--bg-cream, #F9F6F0), 0 0 0 5px var(--focus-ring-color, #9e5a2d)',
+            'box-shadow': '0 0 0 2px var(--bg-cream, #FAFAF8), 0 0 0 5px var(--focus-ring-color, #7C6545)',
             'border-radius': '4px',
           },
         },
@@ -162,7 +161,7 @@ export default {
         '.focus-ring-inset': {
           '&:focus-visible': {
             outline: 'none',
-            'box-shadow': 'inset 0 0 0 2px var(--focus-ring-color, #9e5a2d)',
+            'box-shadow': 'inset 0 0 0 2px var(--focus-ring-color, #7C6545)',
             'border-radius': '4px',
           },
         },
@@ -170,7 +169,7 @@ export default {
         '.focus-ring-dark': {
           '&:focus-visible': {
             outline: 'none',
-            'box-shadow': '0 0 0 2px #2a2420, 0 0 0 5px #e9a466',
+            'box-shadow': '0 0 0 2px #232221, 0 0 0 5px #BFA67D',
             'border-radius': '4px',
           },
         },

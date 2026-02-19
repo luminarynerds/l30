@@ -1,25 +1,25 @@
 /**
  * LSC Design Token Scale
  *
- * Strict token definitions for the Modern Heritage design system.
+ * Strict token definitions for the Clean Heritage design system.
  * All pages and components MUST use tokens from this scale.
  *
  * Enforced by: eslint-plugin-lsc-design-tokens
  *
  * ─── COLOR SCALE ───────────────────────────────────────────────
  *
- * Use the warm "earth" palette instead of Tailwind's default gray.
- * The earth scale provides warm neutrals that match the library's
- * Modern Heritage aesthetic (cream/brown/amber).
+ * Use the warm neutral "earth" palette instead of Tailwind's default gray.
+ * The earth scale provides desaturated warm neutrals for a clean,
+ * light aesthetic that reduces visual clutter while staying ND-friendly.
  *
- *   earth-50   Page backgrounds, lightest fills
+ *   earth-50   Page backgrounds (#FAFAF9 - clean off-white)
  *   earth-100  Section backgrounds, alternating rows
  *   earth-200  Borders, dividers, card outlines
  *   earth-300  Muted UI elements, disabled borders
  *   earth-400  Placeholder text, secondary icons
  *   earth-500  Muted body text, captions
- *   earth-600  Primary body text
- *   earth-700  Headings, emphasis text
+ *   earth-600  Primary body text (6.8:1 contrast)
+ *   earth-700  Headings, emphasis text (11.4:1 contrast)
  *   earth-800  Dark-mode card backgrounds
  *   earth-900  Dark-mode page backgrounds
  *   earth-950  Deepest dark surfaces
@@ -52,7 +52,7 @@
  *
  * ─── USAGE EXAMPLES ───────────────────────────────────────────
  *
- *   Card:    bg-earth-50 border border-earth-200 rounded-lg shadow-sm
+ *   Card:    bg-white border border-earth-200 rounded-lg shadow-sm
  *   Modal:   bg-white rounded-xl shadow-lg
  *   Badge:   bg-earth-100 text-earth-700 rounded-sm
  *   Avatar:  rounded-full
