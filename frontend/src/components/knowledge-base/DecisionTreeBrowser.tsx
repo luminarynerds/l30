@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
-import { apiClient } from '../../api/api';
+import api from '../../api/api';
 
 interface TreeNode {
   id: string;
@@ -30,7 +30,7 @@ export default function DecisionTreeBrowser() {
   const { data: trees, isLoading } = useQuery({
     queryKey: ['decision-trees'],
     queryFn: async () => {
-      const response = await apiClient.get('/staff-knowledge/decision-trees');
+      const response = await api.get('/staff-knowledge/decision-trees');
       return response.data as DecisionTree[];
     },
   });
@@ -39,7 +39,7 @@ export default function DecisionTreeBrowser() {
     queryKey: ['decision-tree', selectedTreeId],
     queryFn: async () => {
       if (!selectedTreeId) return null;
-      const response = await apiClient.get(`/staff-knowledge/decision-trees/${selectedTreeId}`);
+      const response = await api.get(`/staff-knowledge/decision-trees/${selectedTreeId}`);
       return response.data as DecisionTree;
     },
     enabled: !!selectedTreeId,

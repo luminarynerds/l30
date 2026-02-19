@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { ArrowLeft, Bookmark, Flag, ThumbsUp, ThumbsDown, History, AlertCircle } from 'lucide-react';
-import { apiClient } from '../../api/api';
+import api from '../../api/api';
 
 interface ArticleViewerProps {
   articleId: number;
@@ -44,7 +44,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
   const { data: article, isLoading } = useQuery({
     queryKey: ['article', articleId],
     queryFn: async () => {
-      const response = await apiClient.get(`/staff-knowledge/articles/${articleId}`);
+      const response = await api.get(`/staff-knowledge/articles/${articleId}`);
       return response.data as Article;
     },
   });
@@ -52,9 +52,9 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
   const bookmarkMutation = useMutation({
     mutationFn: async () => {
       if (isBookmarked) {
-        await apiClient.delete(`/staff-knowledge/bookmarks/${articleId}`);
+        await api.delete(`/staff-knowledge/bookmarks/${articleId}`);
       } else {
-        await apiClient.post('/staff-knowledge/bookmarks', { article_id: articleId });
+        await api.post('/staff-knowledge/bookmarks', { article_id: articleId });
       }
     },
     onSuccess: () => setIsBookmarked(!isBookmarked),
@@ -62,7 +62,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
 
   const flagMutation = useMutation({
     mutationFn: async () => {
-      await apiClient.post('/staff-knowledge/flags', {
+      await api.post('/staff-knowledge/flags', {
         article_id: articleId,
         reason: flagReason,
         description: flagDescription,
@@ -78,7 +78,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
 
   const helpfulMutation = useMutation({
     mutationFn: async (helpful: boolean) => {
-      await apiClient.post(`/staff-knowledge/articles/${articleId}/helpful`, { helpful });
+      await api.post(`/staff-knowledge/articles/${articleId}/helpful`, { helpful });
     },
   });
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Eye, ThumbsUp, Trash2 } from 'lucide-react';
-import { apiClient } from '../../api/api';
+import api from '../../api/api';
 import ArticleViewer from './ArticleViewer';
 import toast from 'react-hot-toast';
 
@@ -23,14 +23,14 @@ export default function BookmarkedArticles() {
   const { data: articles, isLoading } = useQuery({
     queryKey: ['bookmarks'],
     queryFn: async () => {
-      const response = await apiClient.get('/staff-knowledge/bookmarks');
+      const response = await api.get('/staff-knowledge/bookmarks');
       return response.data as Article[];
     },
   });
 
   const removeBookmarkMutation = useMutation({
     mutationFn: async (articleId: number) => {
-      await apiClient.delete(`/staff-knowledge/bookmarks/${articleId}`);
+      await api.delete(`/staff-knowledge/bookmarks/${articleId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bookmarks'] });
