@@ -139,6 +139,8 @@ def register_strategic_board_routers(app: FastAPI) -> None:
     app.include_router(unified_compliance_audit.router, prefix="/api/v1")
     app.include_router(board_main.router, prefix="/api/v1")
     app.include_router(financial_reports.router, prefix="/api/v1")
+    board_meeting_prep = _lazy_import('app.api.v1.board_meeting_prep')
+    app.include_router(board_meeting_prep.router, prefix="/api/v1")
 
 
 def register_acquisition_routers(app: FastAPI) -> None:
@@ -213,6 +215,8 @@ def register_user_content_routers(app: FastAPI) -> None:
     app.include_router(review_responses.router, prefix="/api/v1")
     app.include_router(social_sharing.router, prefix="/api/v1")
     app.include_router(storytime.router, prefix="/api/v1")
+    book_clubs_patron = _lazy_import('app.api.v1.book_clubs_patron')
+    app.include_router(book_clubs_patron.router, prefix="/api/v1")
 
 
 def register_advanced_routers(app: FastAPI) -> None:
@@ -247,6 +251,10 @@ def register_patron_services_routers(app: FastAPI) -> None:
     indie_tax_compliance = _lazy_import('app.api.v1.indie_tax_compliance')
     app.include_router(patron_communication.router, prefix="/api/v1")
     app.include_router(indie_tax_compliance.router, prefix="/api/v1")
+    notification_preferences = _lazy_import('app.api.v1.notification_preferences')
+    app.include_router(notification_preferences.router, prefix="/api/v1")
+    patron_reading_insights = _lazy_import('app.api.v1.patron_reading_insights')
+    app.include_router(patron_reading_insights.router, prefix="/api/v1")
 
 
 def register_additional_staff_routers(app: FastAPI) -> None:
@@ -261,6 +269,8 @@ def register_additional_staff_routers(app: FastAPI) -> None:
     app.include_router(staff_rooms.router, prefix="/api/v1")
     app.include_router(staff_training.router, prefix="/api/v1")
     app.include_router(genealogy_research.router, prefix="/api/v1")
+    staff_command_search = _lazy_import('app.api.v1.staff_command_search')
+    app.include_router(staff_command_search.router, prefix="/api/v1")
 
 
 def register_reading_extended_routers(app: FastAPI) -> None:
