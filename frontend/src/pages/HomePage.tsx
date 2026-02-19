@@ -69,7 +69,7 @@ export default function HomePage(): React.ReactElement {
 
   const quickLinks = [
     {
-      icon: null,
+      icon: BookOpen,
       titleKey: 'home.quickLinks.browseCatalog.title',
       descKey: 'home.quickLinks.browseCatalog.description',
       link: '/catalog',
@@ -111,7 +111,7 @@ export default function HomePage(): React.ReactElement {
       link: '/business',
     },
     {
-      icon: null,
+      icon: CreditCard,
       titleKey: 'home.quickLinks.libraryCard.title',
       descKey: 'home.quickLinks.libraryCard.description',
       link: '/account',
