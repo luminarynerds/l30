@@ -239,13 +239,15 @@ export default function BoardMembersSection({
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span
-                        className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                          ROLE_COLORS[member.role]
-                        }`}
-                      >
-                        {member.role.replace('_', ' ')}
-                      </span>
+                      {member.role && (
+                        <span
+                          className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+                            ROLE_COLORS[member.role]
+                          }`}
+                        >
+                          {member.role.replace('_', ' ')}
+                        </span>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
                       {member.position || '-'}
