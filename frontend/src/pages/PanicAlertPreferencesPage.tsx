@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import axios from 'axios'
+import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
 import { AutoSaveIndicator } from '@/components/AutoSaveIndicator'
 
 interface NotificationPreferences {
@@ -30,8 +31,10 @@ export const PanicAlertPreferencesPage: React.FC = () => {
   const { data: preferences, isLoading } = useQuery({
     queryKey: ['panic-alert-preferences'],
     queryFn: async () => {
-      const response = await axios.get('/api/v1/panic-alerts/preferences/me')
-      return response.data as NotificationPreferences | null
+      const token = getAccessToken()
+      return fetchApi<NotificationPreferences | null>('/panic-alerts/preferences/me', {
+        token: token ?? undefined,
+      })
     },
   })
 
@@ -39,8 +42,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
   const { data: branches } = useQuery({
     queryKey: ['branches'],
     queryFn: async () => {
-      const response = await axios.get('/api/v1/branches')
-      return response.data as Branch[]
+      const token = getAccessToken()
+      return fetchApi<Branch[]>('/branches', { token: token ?? undefined })
     },
   })
 
@@ -66,8 +69,12 @@ export const PanicAlertPreferencesPage: React.FC = () => {
   // Auto-save mutation
   const saveMutation = useMutation({
     mutationFn: async (data: NotificationPreferences) => {
-      const response = await axios.post('/api/v1/panic-alerts/preferences/me', data)
-      return response.data
+      const token = getAccessToken()
+      return fetchApi<NotificationPreferences>('/panic-alerts/preferences/me', {
+        method: 'POST',
+        body: data,
+        token: token ?? undefined,
+      })
     },
     onMutate: () => {
       setIsSaving(true)
