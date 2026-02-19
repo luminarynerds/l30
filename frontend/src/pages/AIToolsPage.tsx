@@ -313,7 +313,7 @@ export default function AIToolsPage(): React.ReactElement {
         </h2>
         <div className="space-y-6 text-lsc-dark/70 dark:text-lsc-cream/80">
           <p>
-            In 2023, Derek came to a board meeting with a proposal. "Everyone's talking about AI," he said. "Most of it is hype. But some of it could actually help people. We should figure out which is which."
+            Last year, Derek came to a board meeting with a proposal. "Everyone's talking about AI," he said. "Most of it is hype. But some of it could actually help people. We should figure out which is which." He wasn't wrong.
           </p>
           <p>
             Harold (board member, retired accountant, skeptical of everything) asked the obvious question: "How much does it cost?" Derek had an answer: we could run open-source models on a refurbished server for less than what we spend on printer toner.
@@ -322,7 +322,7 @@ export default function AIToolsPage(): React.ReactElement {
             Patricia (31 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we're closed. They need answers without judgment. They need tools that don't spy on them.
           </p>
           <p>
-            Marlene approved a pilot. Six months later, we had a writing assistant that runs on a computer in our server room. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
+            Marlene approved the pilot. Within months, we had a writing assistant running on a computer in our server room. Then we expanded. Now we have a whole suite of tools, and the results speak for themselves. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
           </p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
             We're not trying to replace librarians. We're trying to extend their reach. Patty's 40 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Derek gets to stop answering the wifi password question.
