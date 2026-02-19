@@ -16,6 +16,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...services.tax_compliance_service import TaxComplianceService
@@ -241,7 +243,8 @@ async def generate_1099_report(
     report = await TaxComplianceService.generate_1099_report(tax_year, db)
 
     if "error" in report:
-        raise HTTPException(status_code=500, detail=report["error"])
+        logger.error(f"1099 report generation error: {report['error']}")
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
 
     return {
         "success": True,
