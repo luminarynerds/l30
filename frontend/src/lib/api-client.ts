@@ -1,5 +1,6 @@
 import { API_BASE } from '@/api/types'
 import { BRAND_ERROR_MESSAGES } from '@/constants/brandMessages'
+import { setAccessToken } from '@/utils/tokenStore'
 
 /**
  * Centralized API client for consistent error handling and request management.
@@ -93,6 +94,38 @@ async function parseErrorResponse(res: Response): Promise<string | undefined> {
   }
 }
 
+// ==================== Token Refresh Interceptor ====================
+
+// Shared promise to prevent concurrent refresh attempts
+let _refreshPromise: Promise<string | null> | null = null
+
+/**
+ * Attempt to silently refresh the access token using the httpOnly refresh cookie.
+ * Multiple concurrent calls share a single refresh request.
+ */
+async function attemptTokenRefresh(): Promise<string | null> {
+  if (!_refreshPromise) {
+    _refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+        })
+        if (!res.ok) return null
+        const data = await res.json()
+        const newToken: string | null = data.access_token ?? null
+        if (newToken) setAccessToken(newToken)
+        return newToken
+      } catch {
+        return null
+      } finally {
+        _refreshPromise = null
+      }
+    })()
+  }
+  return _refreshPromise
+}
+
 // ==================== Core Fetch Wrapper ====================
 
 /**
@@ -152,7 +185,17 @@ export async function fetchApi<T>(
   }
 
   // Execute request
-  const res = await fetch(url, request)
+  let res = await fetch(url, request)
+
+  // 401 interceptor: if the access token expired mid-session, refresh and retry once.
+  // Skip this for auth endpoints to avoid infinite loops.
+  if (res.status === 401 && token && !endpoint.includes('/auth/')) {
+    const newToken = await attemptTokenRefresh()
+    if (newToken) {
+      const retryHeaders = { ...headers, Authorization: `Bearer ${newToken}` }
+      res = await fetch(url, { ...request, headers: retryHeaders })
+    }
+  }
 
   // Handle errors
   if (!res.ok) {
