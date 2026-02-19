@@ -412,7 +412,7 @@ p a:not([class*="btn"]):not([class*="button"]):hover,
 }
 
 .prose h1, .prose h2, .prose h3 {
-  font-family: Georgia, serif;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
   margin-top: 1.5em;
   margin-bottom: 0.5em;
 }
