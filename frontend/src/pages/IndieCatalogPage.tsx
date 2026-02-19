@@ -28,6 +28,7 @@ import {
   browseIndieCatalog,
   borrowEbook,
   joinWaitlist,
+  generateSlug,
   type IndieEbookPublic,
   type ContentRating,
 } from '@/api/indie-api'
@@ -92,7 +93,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
                 {ebook.title}
               </h3>
               <Link
-                to={`/indie/author/${ebook.author_id}`}
+                to={`/indie/author/${generateSlug(ebook.author_pen_name, ebook.author_id)}`}
                 className="text-sm text-lsc-orange hover:underline"
               >
                 by {ebook.author_pen_name}
@@ -157,7 +158,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
           {/* Actions */}
           <div className="mt-3 flex items-center gap-2">
             <Link
-              to={`/indie/book/${ebook.id}`}
+              to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
               className="text-sm text-lsc-orange hover:underline"
             >
               View Details
