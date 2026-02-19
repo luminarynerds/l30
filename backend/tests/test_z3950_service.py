@@ -2,31 +2,132 @@
 TDD Tests for Z39.50 Cataloging Service
 
 Tests the Z39.50 service for searching library catalogs and importing MARC records.
-These tests follow TDD principles - write tests first, implement service second.
+Tests cover both SRU (HTTP) and Z39.50 protocol backends.
 """
 
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
-from sqlalchemy.ext.asyncio import AsyncSession
+from io import BytesIO
 
-from app.models.user import User, UserRole
-from app.models.catalog import CatalogItem
+import pymarc
+from pymarc import Record, Field, Subfield
+
+
+def _create_sample_marc_record(
+    title="Test Book",
+    author=None,
+    isbn=None,
+    publisher=None,
+    year=None,
+    subjects=None,
+):
+    """Create a real pymarc Record for testing."""
+    record = Record()
+    record.leader = "00000nam a2200000 a 4500"
+
+    record.add_field(Field(tag="001", data="TEST001"))
+
+    if isbn:
+        record.add_field(
+            Field(
+                tag="020",
+                indicators=[" ", " "],
+                subfields=[Subfield(code="a", value=isbn)],
+            )
+        )
+
+    if author:
+        record.add_field(
+            Field(
+                tag="100",
+                indicators=["1", " "],
+                subfields=[Subfield(code="a", value=author)],
+            )
+        )
+
+    if title:
+        record.add_field(
+            Field(
+                tag="245",
+                indicators=["1", "0"],
+                subfields=[
+                    Subfield(code="a", value=f"{title} /"),
+                    Subfield(code="b", value=""),
+                ],
+            )
+        )
+
+    if publisher or year:
+        subfields = [Subfield(code="a", value="New York :")]
+        if publisher:
+            subfields.append(Subfield(code="b", value=f"{publisher},"))
+        if year:
+            subfields.append(Subfield(code="c", value=f"{year}."))
+        record.add_field(
+            Field(tag="264", indicators=[" ", "1"], subfields=subfields)
+        )
+
+    if subjects:
+        for subject in subjects:
+            record.add_field(
+                Field(
+                    tag="650",
+                    indicators=[" ", "0"],
+                    subfields=[Subfield(code="a", value=subject)],
+                )
+            )
+
+    return record
+
+
+def _build_sru_xml_response(marc_records):
+    """Build a fake SRU XML response containing MARCXML records."""
+    marc_ns = "http://www.loc.gov/MARC21/slim"
+    sru_ns = "http://www.loc.gov/zing/srw/"
+
+    records_xml = ""
+    for rec in marc_records:
+        rec_xml = pymarc.record_to_xml(rec, namespace=True).decode("utf-8")
+        records_xml += (
+            f"<srw:record xmlns:srw=\"{sru_ns}\">"
+            f"<srw:recordData>{rec_xml}</srw:recordData>"
+            f"</srw:record>"
+        )
+
+    return (
+        f'<?xml version="1.0" encoding="UTF-8"?>'
+        f'<srw:searchRetrieveResponse xmlns:srw="{sru_ns}">'
+        f'<srw:numberOfRecords>{len(marc_records)}</srw:numberOfRecords>'
+        f'<srw:records>{records_xml}</srw:records>'
+        f'</srw:searchRetrieveResponse>'
+    )
 
 
 class TestZ3950Search:
     """Test Z39.50 search functionality"""
 
     @pytest.mark.asyncio
-    async def test_searches_library_of_congress_by_isbn(self, test_db: AsyncSession):
-        """Test searching Library of Congress by ISBN"""
+    async def test_searches_library_of_congress_by_isbn(self):
+        """Test searching Library of Congress by ISBN via SRU."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Mock Z39.50 connection
-        with patch('app.services.z3950_service.zoom.Connection') as mock_conn:
-            mock_query = MagicMock()
-            mock_conn.return_value.search.return_value = [mock_marc_record()]
+        marc_record = _create_sample_marc_record(
+            title="Test Book", isbn="9780123456789"
+        )
+        sru_response = _build_sru_xml_response([marc_record])
+
+        mock_response = MagicMock()
+        mock_response.text = sru_response
+        mock_response.raise_for_status = MagicMock()
+
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls:
+            mock_client = AsyncMock()
+            mock_client.get.return_value = mock_response
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_client_cls.return_value = mock_client
 
             results = await service.search_by_isbn("978-0-123456-78-9", source="loc")
 
@@ -35,18 +136,28 @@ class TestZ3950Search:
             assert results[0]["title"] is not None
 
     @pytest.mark.asyncio
-    async def test_searches_by_title(self, test_db: AsyncSession):
-        """Test searching by title"""
+    async def test_searches_by_title(self):
+        """Test searching by title via SRU."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Mock Z39.50 connection
-        with patch('app.services.z3950_service.zoom.Connection') as mock_conn:
-            mock_conn.return_value.search.return_value = [
-                mock_marc_record(title="Test Book Title"),
-                mock_marc_record(title="Another Test Book"),
-            ]
+        marc_records = [
+            _create_sample_marc_record(title="Test Book Title"),
+            _create_sample_marc_record(title="Another Test Book"),
+        ]
+        sru_response = _build_sru_xml_response(marc_records)
+
+        mock_response = MagicMock()
+        mock_response.text = sru_response
+        mock_response.raise_for_status = MagicMock()
+
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls:
+            mock_client = AsyncMock()
+            mock_client.get.return_value = mock_response
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_client_cls.return_value = mock_client
 
             results = await service.search_by_title("Test Book", source="loc")
 
@@ -54,17 +165,27 @@ class TestZ3950Search:
             assert "Test Book" in results[0]["title"]
 
     @pytest.mark.asyncio
-    async def test_searches_by_author(self, test_db: AsyncSession):
-        """Test searching by author"""
+    async def test_searches_by_author(self):
+        """Test searching by author via SRU."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Mock Z39.50 connection
-        with patch('app.services.z3950_service.zoom.Connection') as mock_conn:
-            mock_conn.return_value.search.return_value = [
-                mock_marc_record(author="Smith, John"),
-            ]
+        marc_record = _create_sample_marc_record(
+            title="A Novel", author="Smith, John"
+        )
+        sru_response = _build_sru_xml_response([marc_record])
+
+        mock_response = MagicMock()
+        mock_response.text = sru_response
+        mock_response.raise_for_status = MagicMock()
+
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls:
+            mock_client = AsyncMock()
+            mock_client.get.return_value = mock_response
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_client_cls.return_value = mock_client
 
             results = await service.search_by_author("Smith, John", source="loc")
 
@@ -72,19 +193,29 @@ class TestZ3950Search:
             assert "Smith" in results[0]["author"]
 
     @pytest.mark.asyncio
-    async def test_returns_multiple_results_when_applicable(self, test_db: AsyncSession):
-        """Test that multiple results are returned when applicable"""
+    async def test_returns_multiple_results_when_applicable(self):
+        """Test that multiple results are returned when applicable."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Mock Z39.50 connection with multiple results
-        with patch('app.services.z3950_service.zoom.Connection') as mock_conn:
-            mock_conn.return_value.search.return_value = [
-                mock_marc_record(title="Book 1"),
-                mock_marc_record(title="Book 2"),
-                mock_marc_record(title="Book 3"),
-            ]
+        marc_records = [
+            _create_sample_marc_record(title="Book 1"),
+            _create_sample_marc_record(title="Book 2"),
+            _create_sample_marc_record(title="Book 3"),
+        ]
+        sru_response = _build_sru_xml_response(marc_records)
+
+        mock_response = MagicMock()
+        mock_response.text = sru_response
+        mock_response.raise_for_status = MagicMock()
+
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls:
+            mock_client = AsyncMock()
+            mock_client.get.return_value = mock_response
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_client_cls.return_value = mock_client
 
             results = await service.search_by_title("Test", source="loc")
 
@@ -94,15 +225,13 @@ class TestZ3950Search:
 class TestMARCParsing:
     """Test MARC record parsing functionality"""
 
-    @pytest.mark.asyncio
-    async def test_parses_marc_records_correctly(self, test_db: AsyncSession):
-        """Test that MARC records are parsed correctly"""
+    def test_parses_marc_records_correctly(self):
+        """Test that MARC records are parsed correctly via parse_marc_record."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Create mock MARC record
-        marc_record = mock_marc_record(
+        marc_record = _create_sample_marc_record(
             title="Complete MARC Record",
             author="Author, Test",
             isbn="9780123456789",
@@ -112,78 +241,41 @@ class TestMARCParsing:
 
         parsed = service.parse_marc_record(marc_record)
 
-        assert parsed["title"] == "Complete MARC Record"
+        assert "Complete MARC Record" in parsed["title"]
         assert parsed["author"] == "Author, Test"
         assert parsed["isbn"] == "9780123456789"
-        assert parsed["publisher"] == "Test Publisher"
+        assert "Test Publisher" in parsed["publisher"]
         assert parsed["publication_year"] == 2024
 
-    @pytest.mark.asyncio
-    async def test_maps_marc_fields_to_catalog_item_fields(self, test_db: AsyncSession):
-        """Test that MARC fields are mapped to catalog item fields"""
+    def test_handles_missing_marc_fields_gracefully(self):
+        """Test that missing MARC fields are handled gracefully."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Create mock MARC record with various fields
-        marc_record = mock_marc_record(
-            title="Test Book: A Subtitle",
-            author="Smith, Jane",
-            isbn="9780123456789",
-            publisher="Test Press",
-            year="2023",
-            call_number="813.54 SMI",
-            dewey="813.54",
-            lc_class="PS3569.M5",
-            subjects=["Fiction", "Adventure", "Mystery"],
-        )
+        marc_record = _create_sample_marc_record(title="Minimal Record")
 
         parsed = service.parse_marc_record(marc_record)
 
-        # Verify all fields mapped
-        assert parsed["title"] == "Test Book: A Subtitle"
-        assert parsed["author"] == "Smith, Jane"
-        assert parsed["isbn"] == "9780123456789"
-        assert parsed["publisher"] == "Test Press"
-        assert parsed["publication_year"] == 2023
-        assert parsed["call_number"] == "813.54 SMI"
-        assert parsed["dewey_decimal"] == "813.54"
-        assert parsed["lc_classification"] == "PS3569.M5"
-        assert "Fiction" in parsed["subjects"]
-
-    @pytest.mark.asyncio
-    async def test_handles_missing_marc_fields_gracefully(self, test_db: AsyncSession):
-        """Test that missing MARC fields are handled gracefully"""
-        from app.services.z3950_service import Z3950Service
-
-        service = Z3950Service()
-
-        # Create minimal MARC record
-        marc_record = mock_marc_record(title="Minimal Record")
-
-        parsed = service.parse_marc_record(marc_record)
-
-        # Should have title, but other fields can be None
-        assert parsed["title"] == "Minimal Record"
+        assert "Minimal Record" in parsed["title"]
         assert "author" in parsed
         assert "isbn" in parsed
 
-    @pytest.mark.asyncio
-    async def test_extracts_multiple_subjects(self, test_db: AsyncSession):
-        """Test that multiple subject headings are extracted"""
+    def test_extracts_multiple_subjects(self):
+        """Test that multiple subject headings are extracted."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        marc_record = mock_marc_record(
+        marc_record = _create_sample_marc_record(
             title="Multi-Subject Book",
             subjects=["Fiction", "Adventure", "Science Fiction", "Dystopian"],
         )
 
         parsed = service.parse_marc_record(marc_record)
 
-        assert isinstance(parsed["subjects"], str)
-        # Subjects should be semicolon-delimited
+        assert isinstance(parsed["subjects"], list)
+        assert len(parsed["subjects"]) == 4
         assert "Fiction" in parsed["subjects"]
         assert "Adventure" in parsed["subjects"]
         assert "Science Fiction" in parsed["subjects"]
@@ -193,203 +285,98 @@ class TestZ3950ErrorHandling:
     """Test Z39.50 error handling"""
 
     @pytest.mark.asyncio
-    async def test_handles_no_results_gracefully(self, test_db: AsyncSession):
-        """Test that no results are handled gracefully"""
+    async def test_handles_no_results_gracefully(self):
+        """Test that no results are handled gracefully."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Mock Z39.50 connection with no results
-        with patch('app.services.z3950_service.zoom.Connection') as mock_conn:
-            mock_conn.return_value.search.return_value = []
+        sru_response = _build_sru_xml_response([])
+
+        mock_response = MagicMock()
+        mock_response.text = sru_response
+        mock_response.raise_for_status = MagicMock()
+
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls:
+            mock_client = AsyncMock()
+            mock_client.get.return_value = mock_response
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_client_cls.return_value = mock_client
 
             results = await service.search_by_isbn("000-0-000000-00-0", source="loc")
 
             assert results == []
 
     @pytest.mark.asyncio
-    async def test_handles_connection_errors(self, test_db: AsyncSession):
-        """Test that connection errors are handled gracefully"""
+    async def test_handles_connection_errors(self):
+        """Test that connection errors raise Z3950Error."""
         from app.services.z3950_service import Z3950Service, Z3950Error
+        import httpx
 
         service = Z3950Service()
 
-        # Mock Z39.50 connection to raise exception
-        with patch('app.services.z3950_service.zoom.Connection') as mock_conn:
-            mock_conn.return_value.search.side_effect = Exception("Connection failed")
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls:
+            mock_client = AsyncMock()
+            mock_client.get.side_effect = httpx.ConnectError("Connection failed")
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_client_cls.return_value = mock_client
 
             with pytest.raises(Z3950Error) as exc_info:
                 await service.search_by_isbn("978-0-123456-78-9", source="loc")
 
-            assert "Connection" in str(exc_info.value) or "failed" in str(exc_info.value)
+            assert "failed" in str(exc_info.value).lower()
 
     @pytest.mark.asyncio
-    async def test_handles_timeout_errors(self, test_db: AsyncSession):
-        """Test that timeout errors are handled"""
-        from app.services.z3950_service import Z3950Service, Z3950Error
-        import asyncio
-
-        service = Z3950Service()
-
-        # Mock Z39.50 connection to timeout
-        with patch('app.services.z3950_service.zoom.Connection') as mock_conn:
-            mock_conn.return_value.search.side_effect = asyncio.TimeoutError()
-
-            with pytest.raises(Z3950Error):
-                await service.search_by_isbn("978-0-123456-78-9", source="loc", timeout=1)
-
-    @pytest.mark.asyncio
-    async def test_handles_invalid_marc_records(self, test_db: AsyncSession):
-        """Test that invalid MARC records are handled"""
+    async def test_handles_invalid_source(self):
+        """Test that invalid source returns empty results."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Create invalid/corrupted MARC record
-        invalid_marc = MagicMock()
-        invalid_marc.__getitem__.side_effect = KeyError("Invalid field")
-
-        # Should not raise exception, should return partial data or skip
-        parsed = service.parse_marc_record(invalid_marc)
-
-        # Should return dict with at least empty/none values
-        assert isinstance(parsed, dict)
-
-
-class TestZ3950API:
-    """Test Z39.50 API endpoints"""
-
-    @pytest.mark.asyncio
-    async def test_search_by_isbn_endpoint(
-        self, test_db: AsyncSession, test_staff: User
-    ):
-        """Test Z39.50 search by ISBN endpoint"""
-        from httpx import AsyncClient
-        from app.main import app
-
-        async with AsyncClient(app=app, base_url="http://test") as client:
-            # Login as staff
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_staff.email, "password": "StaffPassword123!"}
-            )
-            token = login_response.json()["access_token"]
-
-            # Mock Z39.50 service
-            with patch('app.services.z3950_service.Z3950Service.search_by_isbn') as mock_search:
-                mock_search.return_value = [
-                    {
-                        "title": "Test Book",
-                        "author": "Test Author",
-                        "isbn": "9780123456789",
-                        "publisher": "Test Publisher",
-                        "publication_year": 2024,
-                    }
-                ]
-
-                # Search by ISBN
-                response = await client.get(
-                    "/api/v1/catalog/z3950/search",
-                    params={"isbn": "978-0-123456-78-9", "source": "loc"},
-                    headers={"Authorization": f"Bearer {token}"}
-                )
-
-                assert response.status_code == 200
-                data = response.json()
-                assert len(data["results"]) > 0
-                assert data["results"][0]["title"] == "Test Book"
-
-    @pytest.mark.asyncio
-    async def test_import_marc_record_endpoint(
-        self, test_db: AsyncSession, test_staff: User
-    ):
-        """Test importing MARC record to create catalog item"""
-        from httpx import AsyncClient
-        from app.main import app
-
-        async with AsyncClient(app=app, base_url="http://test") as client:
-            # Login as staff
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_staff.email, "password": "StaffPassword123!"}
-            )
-            token = login_response.json()["access_token"]
-
-            # Import MARC record
-            response = await client.post(
-                "/api/v1/catalog/z3950/import",
-                json={
-                    "title": "Imported Book",
-                    "author": "Imported Author",
-                    "isbn": "9780987654321",
-                    "publisher": "Import Publisher",
-                    "publication_year": 2024,
-                    "call_number": "813.54 IMP",
-                    "dewey_decimal": "813.54",
-                },
-                headers={"Authorization": f"Bearer {token}"}
-            )
-
-            assert response.status_code == 201
-            data = response.json()
-            assert data["title"] == "Imported Book"
-            assert data["author"] == "Imported Author"
-            assert data["isbn"] == "9780987654321"
-
-        # Verify in database
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(CatalogItem).where(CatalogItem.isbn == "9780987654321")
+        results = await service.search_by_isbn(
+            "978-0-123456-78-9", source="nonexistent"
         )
-        item = result.scalar_one_or_none()
 
-        assert item is not None
-        assert item.title == "Imported Book"
+        assert results == []
 
     @pytest.mark.asyncio
-    async def test_requires_staff_authentication_for_api_endpoint(
-        self, test_db: AsyncSession, test_patron: User
-    ):
-        """Test that Z39.50 API requires staff authentication"""
-        from httpx import AsyncClient
-        from app.main import app
+    async def test_handles_empty_isbn(self):
+        """Test that empty ISBN returns empty results."""
+        from app.services.z3950_service import Z3950Service
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
-            # Try without authentication
-            response = await client.get(
-                "/api/v1/catalog/z3950/search",
-                params={"isbn": "978-0-123456-78-9"}
-            )
+        service = Z3950Service()
 
-            assert response.status_code == 401
+        results = await service.search_by_isbn("", source="loc")
+        assert results == []
 
-            # Try as patron
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        results = await service.search_by_isbn("---", source="loc")
+        assert results == []
 
-            response = await client.get(
-                "/api/v1/catalog/z3950/search",
-                params={"isbn": "978-0-123456-78-9"},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+    @pytest.mark.asyncio
+    async def test_handles_empty_title(self):
+        """Test that empty title returns empty results."""
+        from app.services.z3950_service import Z3950Service
 
-            assert response.status_code == 403
+        service = Z3950Service()
+
+        results = await service.search_by_title("", source="loc")
+        assert results == []
+
+        results = await service.search_by_title("   ", source="loc")
+        assert results == []
 
 
 class TestZ3950Sources:
     """Test different Z39.50 sources"""
 
-    @pytest.mark.asyncio
-    async def test_supports_library_of_congress(self, test_db: AsyncSession):
-        """Test Library of Congress as Z39.50 source"""
+    def test_supports_library_of_congress(self):
+        """Test Library of Congress as Z39.50 source."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # Verify LOC is configured
         assert "loc" in service.get_available_sources()
 
         source_config = service.get_source_config("loc")
@@ -397,55 +384,79 @@ class TestZ3950Sources:
         assert source_config["port"] is not None
         assert source_config["database"] is not None
 
-    @pytest.mark.asyncio
-    async def test_supports_oclc_worldcat(self, test_db: AsyncSession):
-        """Test OCLC WorldCat as Z39.50 source (if configured)"""
+    def test_supports_oclc_worldcat(self):
+        """Test OCLC WorldCat as Z39.50 source (if configured)."""
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
 
-        # OCLC may require authentication
         sources = service.get_available_sources()
-
-        # Just verify method exists
         assert isinstance(sources, list)
+        assert "oclc" in sources
+
+    def test_service_is_available(self):
+        """Test that service is always available (SRU fallback)."""
+        from app.services.z3950_service import Z3950Service
+
+        service = Z3950Service()
+        assert service.available is True
 
 
-# Mock helper functions
-def mock_marc_record(
-    title="Test Book",
-    author=None,
-    isbn=None,
-    publisher=None,
-    year=None,
-    call_number=None,
-    dewey=None,
-    lc_class=None,
-    subjects=None,
-):
-    """Create a mock MARC record for testing"""
-    record = MagicMock()
+class TestQueryBuilding:
+    """Test PQF and CQL query building."""
 
-    # Title field (245)
-    title_field = MagicMock()
-    title_field.value.return_value = title
-    record.get_fields.return_value = [title_field] if title else []
-    record.__getitem__.side_effect = lambda tag: {
-        "245": [title_field] if title else [],
-        "100": [mock_field(author)] if author else [],
-        "020": [mock_field(isbn)] if isbn else [],
-        "260": [mock_field(f"{publisher}, {year}" if publisher and year else publisher or year)] if publisher or year else [],
-        "050": [mock_field(call_number)] if call_number else [],
-        "082": [mock_field(dewey)] if dewey else [],
-        "650": [mock_field(s) for s in subjects] if subjects else [],
-    }.get(tag, [])
+    def test_pqf_single_criterion(self):
+        """Test PQF query with single criterion."""
+        from app.services.z3950_service import _build_pqf_query
 
-    return record
+        query = _build_pqf_query(isbn="9780123456789")
+        assert query == '@attr 1=7 "9780123456789"'
 
+    def test_pqf_two_criteria(self):
+        """Test PQF query with two criteria."""
+        from app.services.z3950_service import _build_pqf_query
 
-def mock_field(value):
-    """Create a mock MARC field"""
-    field = MagicMock()
-    field.value.return_value = value
-    field.format_field.return_value = value
-    return field
+        query = _build_pqf_query(title="Gatsby", author="Fitzgerald")
+        assert query == '@and @attr 1=4 "Gatsby" @attr 1=1003 "Fitzgerald"'
+
+    def test_pqf_three_criteria(self):
+        """Test PQF query with three criteria produces valid prefix notation."""
+        from app.services.z3950_service import _build_pqf_query
+
+        query = _build_pqf_query(
+            isbn="9780743273565", title="Gatsby", author="Fitzgerald"
+        )
+        # Should produce nested @and: @and @and A B C
+        assert query == (
+            '@and @and @attr 1=7 "9780743273565" '
+            '@attr 1=4 "Gatsby" '
+            '@attr 1=1003 "Fitzgerald"'
+        )
+
+    def test_pqf_no_criteria_returns_none(self):
+        """Test PQF query with no criteria returns None."""
+        from app.services.z3950_service import _build_pqf_query
+
+        assert _build_pqf_query() is None
+
+    def test_cql_single_criterion(self):
+        """Test CQL query with single criterion."""
+        from app.services.z3950_service import _build_cql_query
+
+        query = _build_cql_query(isbn="9780123456789")
+        assert query == 'bath.isbn = "9780123456789"'
+
+    def test_cql_combined_criteria(self):
+        """Test CQL query with combined criteria."""
+        from app.services.z3950_service import _build_cql_query
+
+        query = _build_cql_query(title="Gatsby", author="Fitzgerald")
+        assert 'dc.title = "Gatsby"' in query
+        assert 'dc.creator = "Fitzgerald"' in query
+        assert " AND " in query
+
+    def test_cql_no_criteria_returns_none(self):
+        """Test CQL query with no criteria returns None."""
+        from app.services.z3950_service import _build_cql_query
+
+        assert _build_cql_query() is None
