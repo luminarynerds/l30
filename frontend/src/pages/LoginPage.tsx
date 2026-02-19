@@ -144,8 +144,9 @@ export default function LoginPage(): React.ReactElement {
         <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Login Method Tabs */}
-            <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist">
+            <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist" aria-label={t('auth.loginMethods')}>
               <button
+                id="email-tab"
                 type="button"
                 role="tab"
                 aria-selected={loginMethod === 'email'}
@@ -160,6 +161,7 @@ export default function LoginPage(): React.ReactElement {
                 {t('auth.email')}
               </button>
               <button
+                id="card-tab"
                 type="button"
                 role="tab"
                 aria-selected={loginMethod === 'card'}
@@ -174,6 +176,7 @@ export default function LoginPage(): React.ReactElement {
                 {t('auth.libraryCard')}
               </button>
               <button
+                id="magic-tab"
                 type="button"
                 role="tab"
                 aria-selected={loginMethod === 'magic'}
@@ -185,13 +188,13 @@ export default function LoginPage(): React.ReactElement {
                 }`}
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
-                Magic link
+                {t('auth.magicLink')}
               </button>
             </div>
 
             {/* Email Login */}
             {loginMethod === 'email' && (
-              <div className="space-y-5">
+              <div className="space-y-5" role="tabpanel" aria-labelledby="email-tab">
                 <div>
                   <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     {t('auth.emailAddress')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
@@ -246,7 +249,7 @@ export default function LoginPage(): React.ReactElement {
 
             {/* Magic Link */}
             {loginMethod === 'magic' && (
-              <div className="space-y-3">
+              <div className="space-y-3" role="tabpanel" aria-labelledby="magic-tab">
                 <label htmlFor="magic-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream">
                   {t('auth.emailAddress')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
                 </label>
@@ -266,11 +269,11 @@ export default function LoginPage(): React.ReactElement {
                   maxLength={254}
                 />
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  We&apos;ll email a one-time sign-in link. If you were trying to reset your password, this works for that too.
+                  {t('auth.magicLinkDescription')}
                 </p>
                 {magicLinkSent && (
                   <p className="text-sm text-green-700 dark:text-green-400" role="status" aria-live="polite">
-                    Check your inbox for a magic sign-in link.
+                    {t('auth.magicLinkSent')}
                   </p>
                 )}
               </div>
@@ -278,7 +281,7 @@ export default function LoginPage(): React.ReactElement {
 
             {/* Library Card Login */}
             {loginMethod === 'card' && (
-              <div className="space-y-5">
+              <div className="space-y-5" role="tabpanel" aria-labelledby="card-tab">
                 <div>
                   <label htmlFor="card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     {t('auth.libraryCardNumber')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
@@ -352,10 +355,10 @@ export default function LoginPage(): React.ReactElement {
               {isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                  {loginMethod === 'magic' ? 'Sending link...' : t('auth.signingIn')}
+                  {loginMethod === 'magic' ? t('auth.sendingLink') : t('auth.signingIn')}
                 </>
               ) : (
-                loginMethod === 'magic' ? 'Send magic link' : t('auth.loginButton')
+                loginMethod === 'magic' ? t('auth.sendMagicLink') : t('auth.loginButton')
               )}
             </button>
 
