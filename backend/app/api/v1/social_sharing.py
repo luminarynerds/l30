@@ -16,7 +16,7 @@ from .dependencies import get_current_user
 from ...models.user import User
 from .auth import get_current_user
 
-router = APIRouter(prefix="/v1/sharing", tags=["sharing"])
+router = APIRouter(prefix="/sharing", tags=["sharing"])
 
 
 @router.get("/track")
