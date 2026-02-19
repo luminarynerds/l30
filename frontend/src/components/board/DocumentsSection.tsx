@@ -314,7 +314,7 @@ export default function DocumentsSection({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)]">
             <table className="w-full" aria-label="Board documents">
               <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-lsc-200 dark:border-earth-700">
                 <tr>
