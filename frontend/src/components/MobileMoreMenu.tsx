@@ -151,13 +151,13 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     handleClose()
   }
 
-  // Shared link styles
+  // Shared link styles - tighter spacing for half-sheet
   const linkClasses = (path: string) =>
     clsx(
-      'flex items-center gap-3 px-3 py-3 min-h-[48px] rounded-xl transition-colors touch-manipulation',
+      'flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl transition-colors touch-manipulation',
       isActive(path)
         ? 'bg-lsc-orange/10 text-lsc-orange'
-        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30'
+        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
     )
 
   return (
@@ -183,7 +183,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
         <span className="text-xs whitespace-nowrap leading-tight">{t('common.more')}</span>
       </button>
 
-      {/* Full-screen navigation overlay */}
+      {/* Half-sheet navigation overlay */}
       {isOpen && (
         <FocusTrap
           active={isOpen}
@@ -198,129 +198,100 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
             },
           }}
         >
-          <div
-            className="fixed inset-0 z-50 bg-lsc-cream dark:bg-lsc-brown flex flex-col motion-safe:animate-slide-up"
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            {/* Header - includes swipe indicator */}
-            <div className="flex flex-col">
-              {/* Swipe indicator */}
-              <div className="flex items-center justify-center py-2" aria-hidden="true">
-                <div className="w-12 h-1 bg-lsc-dark/20 dark:bg-lsc-cream/20 rounded-full" />
-              </div>
-              <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-lsc-dark/30">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                  {t('common.more')}
-                </h2>
-                <button
-                  ref={closeButtonRef}
-                  onClick={() => {
-                    haptic.light()
-                    handleClose()
-                  }}
-                  className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 touch-manipulation"
-                  aria-label={t('common.close')}
-                >
-                  <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
-                </button>
-              </div>
-            </div>
+          <div className="fixed inset-0 z-50 flex flex-col justify-end">
+            {/* Semi-transparent backdrop - click to dismiss */}
+            <div
+              className="absolute inset-0 bg-black/30 dark:bg-black/50 motion-safe:animate-backdrop-fade"
+              onClick={() => {
+                haptic.light()
+                handleClose()
+              }}
+              aria-hidden="true"
+            />
 
-            {/* Scrollable content */}
-            <nav
-              className="flex-1 overflow-y-auto px-4 py-4 space-y-6"
-              aria-label={t('navigation.mobileNavigation')}
+            {/* Half-sheet panel */}
+            <div
+              className="relative bg-lsc-cream dark:bg-lsc-brown rounded-t-3xl max-h-[70vh] flex flex-col motion-safe:animate-slide-up-half shadow-soft-xl"
+              style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
             >
-              {/* Auth section - sign-in prompt for unauthenticated users */}
-              {!isAuthenticated && (
-                <div className="space-y-2 pb-2">
+              {/* Header with swipe indicator */}
+              <div className="flex flex-col flex-shrink-0">
+                {/* Swipe indicator */}
+                <div className="flex items-center justify-center py-2" aria-hidden="true">
+                  <div className="w-12 h-1 bg-lsc-dark/20 dark:bg-lsc-cream/20 rounded-full" />
+                </div>
+                <div className="flex items-center justify-between px-4 py-2">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    {t('common.more')}
+                  </h2>
                   <button
-                    onClick={handleSignIn}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
-                  >
-                    <LogIn aria-hidden="true" className="w-5 h-5" />
-                    <span className="font-medium">{t('navigation.login')}</span>
-                  </button>
-                  <button
+                    ref={closeButtonRef}
                     onClick={() => {
+                      haptic.light()
                       handleClose()
-                      onOpenAuth()
                     }}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-border dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-xl transition-colors"
+                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 touch-manipulation"
+                    aria-label={t('common.close')}
                   >
-                    <CreditCard aria-hidden="true" className="w-5 h-5" />
-                    <span className="font-medium">{t('home.quickLinks.libraryCard.title')}</span>
+                    <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
                   </button>
                 </div>
-              )}
-
-              {/* Events & Programs */}
-              <div>
-                <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider px-3 mb-1">
-                  Events &amp; Programs
-                </h3>
-                {eventsProgramsItems.map(({ to, label, icon: Icon }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className={linkClasses(to)}
-                    aria-current={isActive(to) ? 'page' : undefined}
-                  >
-                    <Icon aria-hidden="true" className="w-5 h-5" />
-                    <span className="text-base">{label}</span>
-                  </Link>
-                ))}
               </div>
 
-              {/* Resources */}
-              <div>
-                <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider px-3 mb-1">
-                  Resources
-                </h3>
-                {resourcesItems.map(({ to, label, icon: Icon }) => (
+              {/* Quick-action tiles */}
+              <div className="flex gap-2 px-4 pb-3 flex-shrink-0">
+                <Link
+                  to="/ask-librarian"
+                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium transition-colors hover:bg-lsc-orange/15 dark:hover:bg-lsc-orange/20 touch-manipulation"
+                >
+                  <MessageCircle aria-hidden="true" className="w-4 h-4" />
+                  {t('navigation.askALibrarian')}
+                </Link>
+                <Link
+                  to="/digital"
+                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
+                >
+                  <Monitor aria-hidden="true" className="w-4 h-4" />
+                  {t('navigation.digitalResources')}
+                </Link>
+                {isAuthenticated && (
                   <Link
-                    key={to}
-                    to={to}
-                    className={linkClasses(to)}
-                    aria-current={isActive(to) ? 'page' : undefined}
+                    to="/account"
+                    className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
                   >
-                    <Icon aria-hidden="true" className="w-5 h-5" />
-                    <span className="text-base">{label}</span>
+                    <UserCircle aria-hidden="true" className="w-4 h-4" />
+                    {t('navigation.myAccount')}
                   </Link>
-                ))}
+                )}
               </div>
 
-              {/* Get Help */}
-              <div>
-                <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider px-3 mb-1">
-                  Get Help
-                </h3>
-                {getHelpItems.map(({ to, label, icon: Icon }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className={linkClasses(to)}
-                    aria-current={isActive(to) ? 'page' : undefined}
-                  >
-                    <Icon aria-hidden="true" className="w-5 h-5" />
-                    <span className="text-base">{label}</span>
-                  </Link>
-                ))}
-              </div>
+              {/* Scrollable content */}
+              <nav
+                className="flex-1 overflow-y-auto px-4 pb-4 space-y-4"
+                aria-label={t('navigation.mobileNavigation')}
+              >
+                {/* Auth section - sign-in prompt for unauthenticated users */}
+                {!isAuthenticated && (
+                  <div className="space-y-2 pb-2">
+                    <button
+                      onClick={handleSignIn}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+                    >
+                      <LogIn aria-hidden="true" className="w-5 h-5" />
+                      <span className="font-medium">{t('navigation.login')}</span>
+                    </button>
+                  </div>
+                )}
 
-              {/* Staff - only visible to staff/admin users */}
-              {isStaffUser && (
-                <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-4">
-                  <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider px-3 mb-1">
-                    Staff
+                {/* Programs */}
+                <div>
+                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                    {t('navigation.programs') || 'Programs'}
                   </h3>
-                  {[
-                    { to: '/staff', label: t('navigation.staff'), icon: Briefcase },
-                    { to: '/staff/circulation', label: 'Circulation', icon: ArrowRightLeft },
-                    { to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart },
-                  ].map(({ to, label, icon: Icon }) => (
+                  {eventsProgramsItems.map(({ to, label, icon: Icon }) => (
                     <Link
                       key={to}
                       to={to}
@@ -332,72 +303,127 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     </Link>
                   ))}
                 </div>
-              )}
 
-              {/* Settings */}
-              <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-4">
-                <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider px-3 mb-1">
-                  {t('navigation.settings')}
-                </h3>
+                {/* Resources */}
+                <div>
+                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                    {t('navigation.resources')}
+                  </h3>
+                  {resourcesItems.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={linkClasses(to)}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{label}</span>
+                    </Link>
+                  ))}
+                </div>
 
-                <button
-                  onClick={() => {
-                    haptic.medium()
-                    toggleTheme()
-                  }}
-                  className="w-full flex items-center gap-3 px-3 py-3 min-h-[48px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors touch-manipulation"
-                >
-                  {isDark ? (
-                    <Sun aria-hidden="true" className="w-5 h-5" />
-                  ) : (
-                    <Moon aria-hidden="true" className="w-5 h-5" />
-                  )}
-                  <span className="text-base">
-                    {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
-                  </span>
-                </button>
+                {/* Get Help */}
+                <div>
+                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                    {t('navigation.getHelp')}
+                  </h3>
+                  {getHelpItems.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={linkClasses(to)}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{label}</span>
+                    </Link>
+                  ))}
+                </div>
 
-                <button
-                  onClick={() => setShowLanguages(!showLanguages)}
-                  className="w-full flex items-center gap-3 px-3 py-3 min-h-[48px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors touch-manipulation"
-                  aria-expanded={showLanguages}
-                >
-                  <Globe aria-hidden="true" className="w-5 h-5" />
-                  <span className="text-base">{t('navigation.language')}</span>
-                </button>
-
-                {showLanguages && (
-                  <div className="px-2 py-2 bg-lsc-border/30 dark:bg-lsc-dark/20 rounded-xl mx-2 mb-2">
-                    <LanguageSwitcher inline />
+                {/* Staff - only visible to staff/admin users */}
+                {isStaffUser && (
+                  <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-3">
+                    <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                      {t('navigation.staff')}
+                    </h3>
+                    {[
+                      { to: '/staff', label: t('navigation.staff'), icon: Briefcase },
+                      { to: '/staff/circulation', label: 'Circulation', icon: ArrowRightLeft },
+                      { to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart },
+                    ].map(({ to, label, icon: Icon }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={linkClasses(to)}
+                        aria-current={isActive(to) ? 'page' : undefined}
+                      >
+                        <Icon aria-hidden="true" className="w-5 h-5" />
+                        <span className="text-base">{label}</span>
+                      </Link>
+                    ))}
                   </div>
                 )}
 
-                <Link
-                  to="/accessibility"
-                  className={linkClasses('/accessibility')}
-                  aria-current={isActive('/accessibility') ? 'page' : undefined}
-                >
-                  <UserCircle aria-hidden="true" className="w-5 h-5" />
-                  <span className="text-base">{t('accessibility.title')}</span>
-                </Link>
-              </div>
-            </nav>
+                {/* Settings - with sign-out inline */}
+                <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-3">
+                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                    {t('navigation.settings')}
+                  </h3>
 
-            {/* Sign out - pinned to bottom for authenticated users */}
-            {isAuthenticated && (
-              <div
-                className="px-4 py-3 border-t border-lsc-border dark:border-lsc-dark/30"
-                style={{ paddingBottom: 'env(safe-area-inset-bottom, 12px)' }}
-              >
-                <button
-                  onClick={handleSignOut}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl transition-colors"
-                >
-                  <LogOut aria-hidden="true" className="w-5 h-5" />
-                  <span className="font-medium">{t('navigation.logout')}</span>
-                </button>
-              </div>
-            )}
+                  <button
+                    onClick={() => {
+                      haptic.medium()
+                      toggleTheme()
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                  >
+                    {isDark ? (
+                      <Sun aria-hidden="true" className="w-5 h-5" />
+                    ) : (
+                      <Moon aria-hidden="true" className="w-5 h-5" />
+                    )}
+                    <span className="text-base">
+                      {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() => setShowLanguages(!showLanguages)}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    aria-expanded={showLanguages}
+                  >
+                    <Globe aria-hidden="true" className="w-5 h-5" />
+                    <span className="text-base">{t('navigation.language')}</span>
+                  </button>
+
+                  {showLanguages && (
+                    <div className="px-2 py-2 bg-lsc-border/30 dark:bg-lsc-dark/20 rounded-xl mx-2 mb-2">
+                      <LanguageSwitcher inline />
+                    </div>
+                  )}
+
+                  <Link
+                    to="/accessibility"
+                    className={linkClasses('/accessibility')}
+                    aria-current={isActive('/accessibility') ? 'page' : undefined}
+                  >
+                    <UserCircle aria-hidden="true" className="w-5 h-5" />
+                    <span className="text-base">{t('accessibility.title')}</span>
+                  </Link>
+
+                  {/* Sign out - inline in settings section */}
+                  {isAuthenticated && (
+                    <button
+                      onClick={handleSignOut}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors touch-manipulation"
+                    >
+                      <LogOut aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base font-medium">{t('navigation.logout')}</span>
+                    </button>
+                  )}
+                </div>
+              </nav>
+            </div>
           </div>
         </FocusTrap>
       )}

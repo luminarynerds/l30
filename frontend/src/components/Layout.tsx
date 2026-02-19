@@ -38,10 +38,10 @@ const NavLink = memo(function NavLink({
     <Link
       to={to}
       className={clsx(
-        'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors',
+        'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium motion-safe:transition-all',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
-          ? 'bg-lsc-orange text-white'
+          ? 'bg-lsc-orange/90 text-white shadow-soft-sm'
           : 'text-lsc-cream hover:bg-white/15 hover:text-white'
       )}
       aria-current={isActive ? 'page' : undefined}
@@ -79,20 +79,19 @@ export default function Layout(): React.ReactElement {
   // - Cognitive load reduced from 7/10 → 4/10
   // ─────────────────────────────────────────────────────────
 
-  // 1. "Events & Programs" mega-menu - Time-based activities and learning
-  const eventsProgramsSections = useMemo(
+  // 1. "Programs" mega-menu - Learning and reading programs (Events promoted to top-level)
+  const programsSections = useMemo(
     () => [
       {
         heading: t('navigation.happeningNow'),
         items: [
-          { to: '/events', label: t('navigation.events'), icon: Calendar, description: t('navigation.eventsDesc') },
           { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: t('navigation.readingProgramsDesc') },
+          { to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck, description: t('navigation.learnDesc') },
         ],
       },
       {
         heading: t('navigation.learningOpportunities'),
         items: [
-          { to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck, description: t('navigation.learnDesc') },
           { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') },
           { to: '/genealogy/training', label: t('navigation.genealogyResearch'), icon: GitBranch, description: t('navigation.genealogyResearchDesc') },
         ],
@@ -101,7 +100,7 @@ export default function Layout(): React.ReactElement {
     [t]
   )
 
-  // 2. "Resources" mega-menu - Curated collections and digital access
+  // 2. "Resources" mega-menu - Curated collections and community (Digital promoted to top-level)
   const resourcesSections = useMemo(
     () => [
       {
@@ -114,18 +113,11 @@ export default function Layout(): React.ReactElement {
         ],
       },
       {
-        heading: t('navigation.digitalAccess'),
-        items: [
-          { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') },
-          { to: '/databases', label: t('navigation.databases'), icon: Database, description: t('navigation.databasesDesc') },
-          { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') },
-        ],
-      },
-      {
         heading: t('navigation.community'),
         items: [
+          { to: '/databases', label: t('navigation.databases'), icon: Database, description: t('navigation.databasesDesc') },
+          { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') },
           { to: '/community', label: t('navigation.communityResources'), icon: Users, description: t('navigation.communityResourcesDesc') },
-          { to: '/genealogy/archives', label: t('navigation.communityArchives'), icon: Library, description: t('navigation.communityArchivesDesc') },
           ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: t('navigation.seedLibrary'), icon: Leaf, description: t('navigation.seedLibraryDesc') }] : []),
         ],
       },
@@ -133,15 +125,17 @@ export default function Layout(): React.ReactElement {
     [t, isFeatureEnabled]
   )
 
-  // Mobile bottom nav
+  // Mobile bottom nav - role-aware: staff sees Staff tab, patrons see Account tab
   const bottomNavItems = useMemo(
     () => [
       { to: '/', label: t('navigation.home'), icon: Home, exact: true },
       { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
       { to: '/events', label: t('navigation.events'), icon: Calendar },
-      { to: '/account', label: t('navigation.account'), icon: User },
+      isStaffUser
+        ? { to: '/staff', label: t('navigation.staff'), icon: Briefcase }
+        : { to: '/account', label: t('navigation.account'), icon: User },
     ],
-    [t]
+    [t, isStaffUser]
   )
 
   // Apply content density to document root
@@ -223,14 +217,16 @@ export default function Layout(): React.ReactElement {
       >
         <header
           className={clsx(
-            'relative bg-lsc-brown dark:bg-earth-950 text-white',
-            isSticky && 'shadow-lg'
+            'relative text-white',
+            isSticky
+              ? 'bg-lsc-brown/95 dark:bg-earth-950/95 backdrop-blur-[12px] shadow-soft-lg'
+              : 'bg-lsc-brown dark:bg-earth-950'
           )}
         >
           {/* Navigation progress indicator */}
           <NavigationProgress />
 
-          <div className="max-w-7xl mx-auto px-4 py-3">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
             <div className="flex items-center justify-between gap-4">
               {/* Logo and branding */}
               <Link
@@ -258,7 +254,7 @@ export default function Layout(): React.ReactElement {
               {/* Alternative B: 4 items (3 dropdowns + 1 direct link) for reduced cognitive load */}
               <nav
                 id="main-navigation"
-                className="hidden lg:flex items-center gap-1 flex-1 justify-center"
+                className="hidden lg:flex items-center gap-1.5 flex-1 justify-center"
                 aria-label={t('navigation.mainNavigation')}
               >
                 {/* Catalog - primary action, always prominent */}
@@ -266,16 +262,26 @@ export default function Layout(): React.ReactElement {
                   {t('navigation.catalog')}
                 </NavLink>
 
-                {/* Events & Programs - time-based activities and learning */}
+                {/* Events - promoted to top-level (highest-traffic patron action) */}
+                <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
+                  {t('navigation.events')}
+                </NavLink>
+
+                {/* Digital - promoted to top-level (was buried 2 clicks deep) */}
+                <NavLink to="/digital" isActive={isActive('/digital')} icon={Monitor}>
+                  {t('navigation.digitalResources')}
+                </NavLink>
+
+                {/* Programs - slimmed from "Events & Programs" (Events now top-level) */}
                 <NavDropdown
-                  label={t('navigation.eventsAndPrograms')}
-                  icon={Calendar}
-                  sections={eventsProgramsSections}
+                  label={t('navigation.programs') || 'Programs'}
+                  icon={GraduationCap}
+                  sections={programsSections}
                   isActive={isActive}
                   align="left"
                 />
 
-                {/* Resources - curated collections and digital access */}
+                {/* Resources - slimmed (Digital and Events removed since promoted) */}
                 <NavDropdown
                   label={t('navigation.resources')}
                   icon={Compass}
@@ -292,6 +298,13 @@ export default function Layout(): React.ReactElement {
                 >
                   {t('navigation.getHelp')}
                 </NavLink>
+
+                {/* Staff - conditional direct link for staff users */}
+                {isStaffUser && (
+                  <NavLink to="/staff" isActive={isActive('/staff')} icon={Briefcase}>
+                    {t('navigation.staff')}
+                  </NavLink>
+                )}
               </nav>
 
               {/* Right side actions */}
@@ -577,7 +590,7 @@ export default function Layout(): React.ReactElement {
       {/* Mobile Bottom Navigation */}
       {!isAdminRoute && (
         <nav
-          className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream dark:bg-lsc-brown border-t border-lsc-border dark:border-lsc-dark/30 z-40 shadow-lg"
+          className="lg:hidden fixed bottom-0 left-0 right-0 bg-lsc-cream/95 dark:bg-lsc-brown/95 backdrop-blur-[12px] border-t border-lsc-border/60 dark:border-lsc-dark/20 z-40 shadow-soft-lg"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           aria-label={t('navigation.mobileNavigation')}
         >
@@ -597,7 +610,7 @@ export default function Layout(): React.ReactElement {
               >
                 {/* Active indicator bar */}
                 {isActive(to, exact) && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 bg-lsc-orange dark:bg-lsc-orange-light rounded-b-full motion-safe:animate-scale-in" aria-hidden="true" />
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-lsc-orange dark:bg-lsc-orange-light rounded-b-lg motion-safe:animate-scale-in" aria-hidden="true" />
                 )}
                 <div className="relative">
                   <Icon aria-hidden="true" className="w-6 h-6" />

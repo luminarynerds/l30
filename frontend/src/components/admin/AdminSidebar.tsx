@@ -1,31 +1,79 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home } from 'lucide-react';
+import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight } from 'lucide-react';
 import { clsx } from '../../utils/helpers';
 
-const adminMenuItems = [
-  { to: '/admin', label: 'Dashboard', icon: Home },
-  { to: '/admin/features', label: 'Feature Flags', icon: ToggleRight },
-  { to: '/admin/personalization', label: 'Personalization Config', icon: Palette },
-  { to: '/admin/email-notifications', label: 'Email Settings', icon: Mail },
-  { to: '/admin/financial-config', label: 'Financial Config', icon: Wallet },
-  { to: '/staff/feature-flags', label: 'Feature Flags (Staff)', icon: ToggleRight },
-  { to: '/admin/site-settings', label: 'Site Settings', icon: Settings },
-  { to: '/admin/system-limits', label: 'System Limits', icon: Target },
-  { to: '/admin/about', label: 'About Us', icon: Building2 },
-  { to: '/admin/users', label: 'Users', icon: Users },
-  { to: '/admin/staff', label: 'Staff Management', icon: Users },
-  { to: '/admin/ai', label: 'AI Settings', icon: Zap },
-  { to: '/admin/learning-paths', label: 'Learning Paths', icon: BookOpen },
-  { to: '/admin/courses', label: 'Courses', icon: BookOpen },
-  { to: '/admin/databases', label: 'Databases', icon: Database },
-  { to: '/admin/events', label: 'Events', icon: Settings },
-  { to: '/admin/board', label: 'Board Management', icon: Shield },
-  { to: '/admin/acquisition', label: 'Acquisition', icon: ShoppingCart },
-  { to: '/admin/financial', label: 'Financial Reports', icon: Wallet },
-  { to: '/admin/annual-reports', label: 'Annual Reports', icon: FileText },
-  { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/admin/strategic', label: 'Strategic Planning', icon: ToggleRight },
+interface AdminMenuItem {
+  to: string;
+  label: string;
+  icon: React.ElementType;
+}
+
+interface AdminMenuGroup {
+  id: string;
+  label: string;
+  icon: React.ElementType;
+  items: AdminMenuItem[];
+}
+
+const adminMenuGroups: AdminMenuGroup[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    icon: Home,
+    items: [
+      { to: '/admin', label: 'Dashboard', icon: Home },
+    ],
+  },
+  {
+    id: 'configuration',
+    label: 'Configuration',
+    icon: Settings,
+    items: [
+      { to: '/admin/features', label: 'Feature Flags', icon: ToggleRight },
+      { to: '/admin/personalization', label: 'Personalization Config', icon: Palette },
+      { to: '/admin/email-notifications', label: 'Email Settings', icon: Mail },
+      { to: '/admin/financial-config', label: 'Financial Config', icon: Wallet },
+      { to: '/admin/site-settings', label: 'Site Settings', icon: Settings },
+      { to: '/admin/system-limits', label: 'System Limits', icon: Target },
+      { to: '/admin/about', label: 'About Us', icon: Building2 },
+    ],
+  },
+  {
+    id: 'people',
+    label: 'People',
+    icon: Users,
+    items: [
+      { to: '/admin/users', label: 'Users', icon: Users },
+      { to: '/admin/staff', label: 'Staff Management', icon: Users },
+      { to: '/admin/board', label: 'Board Management', icon: Shield },
+    ],
+  },
+  {
+    id: 'content',
+    label: 'Content & Collections',
+    icon: BookOpen,
+    items: [
+      { to: '/admin/ai', label: 'AI Settings', icon: Zap },
+      { to: '/admin/learning-paths', label: 'Learning Paths', icon: BookOpen },
+      { to: '/admin/courses', label: 'Courses', icon: BookOpen },
+      { to: '/admin/databases', label: 'Databases', icon: Database },
+      { to: '/admin/events', label: 'Events', icon: Settings },
+      { to: '/admin/acquisition', label: 'Acquisition', icon: ShoppingCart },
+      { to: '/staff/feature-flags', label: 'Feature Flags (Staff)', icon: ToggleRight },
+    ],
+  },
+  {
+    id: 'reports',
+    label: 'Reports & Analytics',
+    icon: BarChart3,
+    items: [
+      { to: '/admin/financial', label: 'Financial Reports', icon: Wallet },
+      { to: '/admin/annual-reports', label: 'Annual Reports', icon: FileText },
+      { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+      { to: '/admin/strategic', label: 'Strategic Planning', icon: ToggleRight },
+    ],
+  },
 ];
 
 interface AdminSidebarProps {
@@ -38,6 +86,42 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
   const location = useLocation();
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
+
+  // Auto-expand the group that contains the active item
+  const activeGroupId = useMemo(() => {
+    for (const group of adminMenuGroups) {
+      if (group.items.some(item => isActive(item.to))) {
+        return group.id;
+      }
+    }
+    return 'overview';
+  }, [location.pathname]);
+
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
+    new Set([activeGroupId])
+  );
+
+  // Keep active group expanded when route changes
+  React.useEffect(() => {
+    setExpandedGroups(prev => {
+      if (prev.has(activeGroupId)) return prev;
+      const next = new Set(prev);
+      next.add(activeGroupId);
+      return next;
+    });
+  }, [activeGroupId]);
+
+  const toggleGroup = (groupId: string) => {
+    setExpandedGroups(prev => {
+      const next = new Set(prev);
+      if (next.has(groupId)) {
+        next.delete(groupId);
+      } else {
+        next.add(groupId);
+      }
+      return next;
+    });
+  };
 
   if (isMobile && !isOpen) {
     return null;
@@ -54,22 +138,56 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
         <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 py-2 uppercase tracking-wider">
           Administration
         </div>
-        {adminMenuItems.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            onClick={isMobile ? onClose : undefined}
-            className={clsx(
-              'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-              isActive(to)
-                ? 'bg-lsc-orange/15 text-lsc-orange'
-                : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700'
-            )}
-          >
-            <Icon className="w-4 h-4 flex-shrink-0" />
-            <span className="truncate">{label}</span>
-          </Link>
-        ))}
+        {adminMenuGroups.map((group) => {
+          const GroupIcon = group.icon;
+          const isExpanded = expandedGroups.has(group.id);
+          const hasActiveItem = group.items.some(item => isActive(item.to));
+
+          return (
+            <div key={group.id} className="mb-1">
+              <button
+                onClick={() => toggleGroup(group.id)}
+                className={clsx(
+                  'w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors',
+                  hasActiveItem
+                    ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15'
+                    : 'hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+                )}
+                aria-expanded={isExpanded}
+              >
+                <span className="flex items-center gap-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <GroupIcon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  {group.label}
+                </span>
+                {isExpanded ? (
+                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                ) : (
+                  <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                )}
+              </button>
+              {isExpanded && (
+                <div className="ml-2 mt-1 space-y-0.5">
+                  {group.items.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      onClick={isMobile ? onClose : undefined}
+                      className={clsx(
+                        'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                        isActive(to)
+                          ? 'bg-lsc-orange/15 text-lsc-orange'
+                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+                      )}
+                    >
+                      <Icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                      <span className="truncate">{label}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </aside>
   );
