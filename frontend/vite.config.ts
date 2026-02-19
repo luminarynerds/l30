@@ -6,12 +6,12 @@ import path from 'path'
 export default defineConfig({
   plugins: [
     react(),
-    visualizer({
+    process.env.ANALYZE && visualizer({
       filename: 'bundle-stats.html',
       gzipSize: true,
       brotliSize: true,
     }),
-  ],
+  ].filter(Boolean),
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
