@@ -36,6 +36,8 @@ from sqlalchemy import func, select, extract, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.audit_log import AuditLog, AuditAction
@@ -269,7 +271,8 @@ async def create_fine(
         await db.refresh(fine)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create fine")
+        logger.exception("Failed to create fine")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     return FineResponse(
         id=fine.id,
@@ -1067,7 +1070,8 @@ async def create_payment_plan(
         await db.refresh(payment_plan)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create payment plan")
+        logger.exception("Failed to create payment plan")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     return PaymentPlanResponse(
         id=payment_plan.id,
@@ -1197,7 +1201,8 @@ async def update_payment_plan(
         await db.refresh(plan)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to update payment plan")
+        logger.exception("Failed to update payment plan")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     # Get creator info
     creator = None
@@ -1285,7 +1290,8 @@ async def record_payment_plan_payment(
         await db.refresh(plan)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to record payment")
+        logger.exception("Failed to record payment")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     # Get creator info
     creator = None
