@@ -1,12 +1,15 @@
 """API endpoints for social sharing and share tracking."""
 
 from typing import Optional
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...models import (
     CatalogItem, Event, ReadingList, ShareEvent, ShareableResourceType,
@@ -15,6 +18,8 @@ from ...models import (
 from .dependencies import get_current_user
 from ...models.user import User
 from .auth import get_current_user
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/sharing", tags=["sharing"])
 
@@ -131,7 +136,8 @@ async def track_share(
         raise
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Failed to track share event")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/stats/{resource_type}/{resource_id}")

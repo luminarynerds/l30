@@ -24,6 +24,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...core.sms import (
     normalize_phone_number,
@@ -143,8 +145,8 @@ async def initiate_phone_verification(
     except SMSValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        logger.error(f"Phone verification error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail="Failed to send verification code")
+        logger.exception("Phone verification error")
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
 @router.get("/verify/confirm")
@@ -644,8 +646,8 @@ async def staff_send_sms(
         }
 
     except Exception as e:
-        logger.error(f"Staff SMS send error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Staff SMS send error")
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
 @router.get("/staff/bulk")
