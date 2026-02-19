@@ -1276,21 +1276,39 @@ async def find_missing_items(
             )
 
         result = await db.execute(query)
-        for copy in result.scalars().all():
-            if copy.id not in scanned_ids:
-                # Get tag info
-                tag = await get_tag_by_barcode(db, copy.barcode)
+        all_copies = result.scalars().all()
+        unscanned_copies = [c for c in all_copies if c.id not in scanned_ids]
 
-                # Check checkout status
-                checkout_result = await db.execute(
-                    select(Checkout)
-                    .where(
-                        Checkout.item_copy_id == copy.id,
+        if unscanned_copies:
+            # Batch fetch RFID tags for all unscanned barcodes
+            unscanned_barcodes = [c.barcode for c in unscanned_copies if c.barcode]
+            tags_by_barcode = {}
+            if unscanned_barcodes:
+                tags_result = await db.execute(
+                    select(RFIDTag).where(
+                        RFIDTag.item_barcode.in_(unscanned_barcodes),
+                        RFIDTag.is_active == True,
+                    )
+                )
+                tags_by_barcode = {t.item_barcode: t for t in tags_result.scalars().all()}
+
+            # Batch fetch active/overdue checkouts for all unscanned copy IDs
+            unscanned_copy_ids = [c.id for c in unscanned_copies]
+            checkouts_by_copy_id = {}
+            if unscanned_copy_ids:
+                checkouts_result = await db.execute(
+                    select(Checkout).where(
+                        Checkout.item_copy_id.in_(unscanned_copy_ids),
                         Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
                     )
                 )
-                checkout = checkout_result.scalar_one_or_none()
+                checkouts_by_copy_id = {
+                    co.item_copy_id: co for co in checkouts_result.scalars().all()
+                }
 
+            for copy in unscanned_copies:
+                tag = tags_by_barcode.get(copy.barcode)
+                checkout = checkouts_by_copy_id.get(copy.id)
                 missing_items.append({
                     "item_copy_id": copy.id,
                     "barcode": copy.barcode,
@@ -1308,8 +1326,11 @@ async def find_missing_items(
         # Find items with tags not scanned recently
         cutoff_date = utc_now() - timedelta(days=days_since_last_seen)
 
-        query = (
-            select(RFIDTag)
+        # Use a JOIN query to fetch tags with their item copies in one roundtrip
+        joined_query = (
+            select(RFIDTag, ItemCopy, CatalogItem)
+            .outerjoin(ItemCopy, ItemCopy.barcode == RFIDTag.item_barcode)
+            .outerjoin(CatalogItem, CatalogItem.id == ItemCopy.catalog_item_id)
             .where(
                 RFIDTag.is_active == True,
                 or_(
@@ -1319,24 +1340,19 @@ async def find_missing_items(
             )
         )
 
-        result = await db.execute(query)
-        for tag in result.scalars().all():
-            copy_result = await db.execute(
-                select(ItemCopy)
-                .where(ItemCopy.barcode == tag.item_barcode)
-                .options(selectinload(ItemCopy.catalog_item))
-            )
-            copy = copy_result.scalar_one_or_none()
+        result = await db.execute(joined_query)
+        now = utc_now()
+        for tag, copy, catalog_item in result.all():
             if copy and copy.condition != ItemCondition.WITHDRAWN:
                 days_missing = None
                 if tag.last_read_at:
-                    days_missing = (utc_now() - tag.last_read_at).days
+                    days_missing = (now - tag.last_read_at).days
 
                 missing_items.append({
                     "item_copy_id": copy.id,
                     "barcode": copy.barcode,
-                    "title": copy.catalog_item.title if copy.catalog_item else "Unknown",
-                    "author": copy.catalog_item.author if copy.catalog_item else None,
+                    "title": catalog_item.title if catalog_item else "Unknown",
+                    "author": catalog_item.author if catalog_item else None,
                     "expected_location": copy.location,
                     "last_seen_at": tag.last_read_at,
                     "last_seen_location": None,
@@ -1361,8 +1377,22 @@ async def find_missing_items(
         query = query.limit(500)
 
         result = await db.execute(query)
-        for copy in result.scalars().all():
-            tag = await get_tag_by_barcode(db, copy.barcode)
+        all_copies = result.scalars().all()
+
+        # Batch fetch RFID tags for all barcodes
+        barcodes = [c.barcode for c in all_copies if c.barcode]
+        tags_by_barcode = {}
+        if barcodes:
+            tags_result = await db.execute(
+                select(RFIDTag).where(
+                    RFIDTag.item_barcode.in_(barcodes),
+                    RFIDTag.is_active == True,
+                )
+            )
+            tags_by_barcode = {t.item_barcode: t for t in tags_result.scalars().all()}
+
+        for copy in all_copies:
+            tag = tags_by_barcode.get(copy.barcode)
             if not tag:
                 # Item without RFID tag
                 missing_items.append({
