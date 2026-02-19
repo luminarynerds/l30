@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Settings, X, BookOpen, Loader2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'

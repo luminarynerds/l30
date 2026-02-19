@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getCatalogItem, type CatalogItem } from '@/api/api'
+import { getCatalogItem } from '@/api/api'
 
 /**
  * Hook for loading catalog item details

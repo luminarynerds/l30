@@ -2,15 +2,13 @@
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.core.shortcuts import get_or_404
-from app.models.strategic import StrategicGoalTemplate
 from app.models.user import User
 from app.schemas.strategic import TemplateCreate, TemplateResponse, TemplateUpdate
+from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
 from .common import require_admin
 
@@ -24,19 +22,13 @@ async def list_templates(
     db: AsyncSession = Depends(get_db),
 ):
     """List all goal templates."""
-    query = select(StrategicGoalTemplate)
-    if category:
-        query = query.where(StrategicGoalTemplate.category == category)
-    query = query.order_by(StrategicGoalTemplate.name)
-    result = await db.execute(query)
-    return result.scalars().all()
+    return await svc.list_templates(db, category=category)
 
 
 @router.get("/templates/{template_id}", response_model=TemplateResponse)
 async def get_template(template_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific goal template."""
-    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
-    return template
+    return await svc.get_template_by_id(db, template_id)
 
 
 @router.post("/templates", response_model=TemplateResponse)
@@ -47,12 +39,7 @@ async def create_template(
 ):
     """Create a new goal template (admin only)."""
     require_admin(current_user)
-
-    template = StrategicGoalTemplate(**template_data.model_dump())
-    db.add(template)
-    await db.commit()
-    await db.refresh(template)
-    return template
+    return await svc.create_template(template_data.model_dump(), db)
 
 
 @router.put("/templates/{template_id}", response_model=TemplateResponse)
@@ -64,16 +51,9 @@ async def update_template(
 ):
     """Update a goal template (admin only)."""
     require_admin(current_user)
-
-    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
-
-    update_data = template_data.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(template, field, value)
-
-    await db.commit()
-    await db.refresh(template)
-    return template
+    return await svc.update_template(
+        template_id, template_data.model_dump(exclude_unset=True), db
+    )
 
 
 @router.delete("/templates/{template_id}")
@@ -84,11 +64,16 @@ async def delete_template(
 ):
     """Delete a goal template (admin only)."""
     require_admin(current_user)
-
-    template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
-
-    await db.delete(template)
-    await db.commit()
+    await svc.delete_template(template_id, db)
     return {"message": "Template deleted"}
 
 
+@router.get("/templates/seed")
+@router.post("/templates/seed")
+async def seed_default_templates(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Seed default goal templates (admin only)."""
+    require_admin(current_user)
+    return await svc.seed_default_templates(db)
