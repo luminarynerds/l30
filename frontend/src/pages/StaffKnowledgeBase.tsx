@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, BookOpen, HelpCircle, Video, Checklist, MessageSquare, Bookmark, Flag } from 'lucide-react';
+import { Search, BookOpen, HelpCircle, Video, CheckSquare2, MessageSquare, Bookmark, Flag } from 'lucide-react';
 import KnowledgeBaseSearch from '../components/knowledge-base/KnowledgeBaseSearch';
 import ArticleList from '../components/knowledge-base/ArticleList';
 import DecisionTreeBrowser from '../components/knowledge-base/DecisionTreeBrowser';
@@ -18,7 +18,7 @@ export default function StaffKnowledgeBase() {
     { id: 'articles', label: 'Articles & Policies', icon: BookOpen },
     { id: 'decision-trees', label: 'Decision Trees', icon: HelpCircle },
     { id: 'videos', label: 'Video Tutorials', icon: Video },
-    { id: 'onboarding', label: 'Onboarding', icon: Checklist },
+    { id: 'onboarding', label: 'Onboarding', icon: CheckSquare2 },
     { id: 'qa', label: 'Ask a Colleague', icon: MessageSquare },
     { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
   ] as const;

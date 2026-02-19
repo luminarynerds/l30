@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ThumbsUp, MessageSquare, X } from 'lucide-react';
-import { apiClient } from '../../api/api';
+import api from '../../api/api';
 
 interface Question {
   id: number;
@@ -27,7 +27,7 @@ export default function StaffQA() {
   const { data: questions, isLoading } = useQuery({
     queryKey: ['staff-qa', filterAnswered],
     queryFn: async () => {
-      const response = await apiClient.get('/staff-knowledge/qa', {
+      const response = await api.get('/staff-knowledge/qa', {
         params: { answered_only: filterAnswered },
       });
       return response.data as Question[];
@@ -36,7 +36,7 @@ export default function StaffQA() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      await apiClient.post('/staff-knowledge/qa', {
+      await api.post('/staff-knowledge/qa', {
         question: newQuestion,
         category: newCategory,
       });
@@ -51,7 +51,7 @@ export default function StaffQA() {
 
   const upvoteMutation = useMutation({
     mutationFn: async (qaId: number) => {
-      await apiClient.post(`/staff-knowledge/qa/${qaId}/upvote`);
+      await api.post(`/staff-knowledge/qa/${qaId}/upvote`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['staff-qa'] });

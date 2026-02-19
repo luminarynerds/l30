@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Play, Clock } from 'lucide-react';
-import { apiClient } from '../../api/api';
+import api from '../../api/api';
 
 interface Video {
   id: number;
@@ -19,7 +19,7 @@ export default function VideoTutorials() {
   const { data: videos, isLoading } = useQuery({
     queryKey: ['video-tutorials'],
     queryFn: async () => {
-      const response = await apiClient.get('/staff-knowledge/video-tutorials');
+      const response = await api.get('/staff-knowledge/video-tutorials');
       return response.data as Video[];
     },
   });
