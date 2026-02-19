@@ -190,7 +190,7 @@ export default function NavDropdown({
             'focus-visible:outline-none focus-visible:bg-lsc-orange/10',
             isActive(item.to, item.exact)
               ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
-              : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
+              : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
           )}
           aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
           onClick={handleItemClick}
@@ -240,10 +240,10 @@ export default function NavDropdown({
         ref={buttonRef}
         onClick={toggleDropdown}
         className={clsx(
-          'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors',
+          'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium motion-safe:transition-all',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
           hasActiveChild
-            ? 'bg-lsc-orange text-white'
+            ? 'bg-lsc-orange/90 text-white shadow-soft-sm'
             : 'text-lsc-cream hover:bg-white/15 hover:text-white'
         )}
         aria-expanded={isOpen}
@@ -267,8 +267,9 @@ export default function NavDropdown({
           <div
             ref={menuRef}
             className={clsx(
-              'absolute top-full mt-2 bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'absolute top-full mt-2 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[16px] rounded-2xl shadow-soft-xl border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
               'min-w-[240px] max-w-[360px]',
+              'motion-safe:animate-menu-enter',
               alignmentClasses[align]
             )}
             role="menu"
@@ -282,10 +283,11 @@ export default function NavDropdown({
             role="menu"
             aria-label={label}
             className={clsx(
-              'absolute top-full mt-2 bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'absolute top-full mt-2 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[16px] rounded-2xl shadow-soft-xl border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
               isMegaMenu
                 ? 'min-w-[320px] max-w-[420px] py-1'
                 : 'min-w-[220px] max-w-[320px] py-1',
+              'motion-safe:animate-menu-enter',
               alignmentClasses[align]
             )}
           >
