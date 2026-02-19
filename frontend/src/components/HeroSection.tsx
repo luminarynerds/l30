@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { Search, BookOpen, Wifi, Cpu, Calendar } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface HeroSectionProps {
@@ -30,6 +30,13 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     }
   }
 
+  const highlights = [
+    { icon: BookOpen, label: t('home.hero.highlights.books') },
+    { icon: Wifi, label: t('home.hero.highlights.wifi') },
+    { icon: Cpu, label: t('home.hero.highlights.makerspace') },
+    { icon: Calendar, label: t('home.hero.highlights.events') },
+  ]
+
   // Quick chips that navigate directly to relevant pages
   const quickChips = [
     { key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' },
@@ -39,13 +46,33 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section className="text-center max-w-3xl mx-auto mb-12">
-      <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif">
+      {/* Small-town flair badge */}
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light text-xs font-semibold tracking-wide uppercase mb-5">
+        <span className="w-1.5 h-1.5 rounded-full bg-lsc-orange dark:bg-lsc-orange-light animate-pulse" />
+        Little Schitt Creek Regional Library
+      </div>
+
+      <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif leading-tight">
         {displayTitle}
       </h1>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-lg">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-lg max-w-xl mx-auto">
         {displaySubtitle}
       </p>
 
+      {/* Feature highlights */}
+      <div className="flex flex-wrap justify-center gap-3 mb-8">
+        {highlights.map((item) => (
+          <div
+            key={item.label}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm"
+          >
+            <item.icon className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Search bar */}
       <div className="relative max-w-2xl mx-auto">
         <label htmlFor="search" className="sr-only">
           {t('home.hero.searchLabel')}

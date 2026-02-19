@@ -1151,12 +1151,18 @@
   },
   "home": {
     "hero": {
-      "title": "Welcome to Little Schitt Creek Regional Library",
-      "subtitle": "Books, movies, free wifi, a quiet place to work, help with something - we're here for it all. Everything's free with a library card.",
-      "searchPlaceholder": "Try searching for a book title, author, or topic...",
+      "title": "The best things in Little Schitt Creek are free",
+      "subtitle": "Seriously — books, movies, wifi, a makerspace, cozy reading nooks, and the friendliest librarians this side of the creek. All yours with a library card.",
+      "searchPlaceholder": "Search for a book, author, movie, or just a vibe...",
       "searchButton": "Search",
       "searchLabel": "Search catalog",
       "tryLabel": "Quick Links:",
+      "highlights": {
+        "books": "10,000+ titles",
+        "wifi": "Free high-speed wifi",
+        "makerspace": "3D printers & more",
+        "events": "Weekly events"
+      },
       "chips": {
         "digitalResources": "Digital Resources",
         "upcomingEvents": "Upcoming Events",
