@@ -4,101 +4,41 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
-  AlertTriangle, Loader2, Clock, Users,
-  Wrench, Package, BarChart3, CheckCircle,
-  DollarSign, RefreshCw, Filter, Play, AlertCircle, Archive,
-  FileX, HelpCircle, ClipboardList
+  AlertTriangle, Loader2,
+  Wrench, BarChart3,
+  RefreshCw, FileX, HelpCircle, ClipboardList
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { Modal } from "../components/ui/Modal"
 import {
   // Lost items
   listLostItems, processFoundItem, writeOffLostItem, autoConvertOverdueToLost,
-  LostItemRecord, LostItemStatus, LostItemType,
+  type LostItemRecord,
   // Damaged items
   listDamagedItems, sendToMending, completeRepair,
-  DamagedItemRecord, DamagedItemStatus, DamageSeverity,
+  type DamagedItemRecord,
   // Mending queue
-  listMendingQueue, MendingQueueEntry,
+  listMendingQueue, type MendingQueueEntry,
   // Claims
   listClaims, resolveClaim,
-  ClaimsReturnedDispute, ClaimDisputeStatus,
+  type ClaimsReturnedDispute,
   // Reports
   getFinancialSummary, getChargesByType, getInventorySummary,
   getPatronRiskReportLostDamaged, getMonthlyTrend,
   // Bulk operations
   bulkWriteOffLostItems, bulkAssignMending,
 } from "../api/staff-api"
+import { formatCurrency } from "../utils/format-utils"
+import {
+  LostItemsTab,
+  DamagedItemsTab,
+  ClaimsReturnedTab,
+  MendingQueueTab,
+  ReportsTab,
+  BulkOperationsTab,
+} from "../components/staff-lost-damaged"
 
 type TabId = "lost" | "damaged" | "claims" | "mending" | "reports" | "bulk"
-
-// Status display helpers
-function getLostStatusColor(status: LostItemStatus): string {
-  switch (status) {
-    case "reported": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-    case "confirmed": return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
-    case "charged": return "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400"
-    case "found": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-    case "written_off": return "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400"
-    default: return "bg-earth-100 text-earth-800"
-  }
-}
-
-function getLostTypeLabel(type: LostItemType): string {
-  switch (type) {
-    case "lost_by_patron": return "Lost by Patron"
-    case "lost_in_transit": return "Lost in Transit"
-    case "missing_inventory": return "Missing (Inventory)"
-    case "claims_returned": return "Claims Returned"
-    default: return type
-  }
-}
-
-function getDamagedStatusColor(status: DamagedItemStatus): string {
-  switch (status) {
-    case "reported": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-    case "assessing": return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
-    case "in_mending": return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
-    case "repaired": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-    case "withdrawn": return "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400"
-    default: return "bg-earth-100 text-earth-800"
-  }
-}
-
-function getSeverityColor(severity: DamageSeverity): string {
-  switch (severity) {
-    case "minor": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-    case "moderate": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-    case "severe": return "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400"
-    case "destroyed": return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-    default: return "bg-earth-100 text-earth-800"
-  }
-}
-
-function getClaimStatusColor(status: ClaimDisputeStatus): string {
-  switch (status) {
-    case "filed": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-    case "under_review": return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
-    case "searching": return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
-    case "resolved_approved": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-    case "resolved_denied": return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-    case "resolved_found": return "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
-    default: return "bg-earth-100 text-earth-800"
-  }
-}
-
-function formatStatus(status: string): string {
-  return status.split("_").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ")
-}
-
-function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-}
-
-function formatCurrency(amount: number | null | undefined): string {
-  if (amount === null || amount === undefined) return "-"
-  return `$${amount.toFixed(2)}`
-}
 
 export default function StaffLostDamagedPage(): React.ReactElement {
   const { user, token, isLoading: authLoading } = useAuth()
@@ -439,696 +379,69 @@ export default function StaffLostDamagedPage(): React.ReactElement {
             </nav>
           </div>
 
-          {/* Lost Items Tab */}
+          {/* Tab Content */}
           {activeTab === "lost" && (
-            <div className="space-y-4">
-              {/* Filters */}
-              <div className="flex flex-wrap gap-4 items-center bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filters:</span>
-                </div>
-                <select
-                  value={lostStatusFilter}
-                  onChange={(e) => setLostStatusFilter(e.target.value)}
-                  className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                >
-                  <option value="">All Statuses</option>
-                  <option value="reported">Reported</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="charged">Charged</option>
-                  <option value="found">Found</option>
-                  <option value="written_off">Written Off</option>
-                </select>
-                <select
-                  value={lostTypeFilter}
-                  onChange={(e) => setLostTypeFilter(e.target.value)}
-                  className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                >
-                  <option value="">All Types</option>
-                  <option value="lost_by_patron">Lost by Patron</option>
-                  <option value="lost_in_transit">Lost in Transit</option>
-                  <option value="missing_inventory">Missing (Inventory)</option>
-                  <option value="claims_returned">Claims Returned</option>
-                </select>
-                <button
-                  onClick={() => setShowAutoConvertModal(true)}
-                  className="ml-auto flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
-                >
-                  <Clock className="w-4 h-4" /> Auto-Convert Overdue
-                </button>
-              </div>
-
-              {/* Lost Items Table */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
-                {lostLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-                  </div>
-                ) : lostItemsData?.items && lostItemsData.items.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                          <th className="px-4 py-3 font-medium">Item</th>
-                          <th className="px-4 py-3 font-medium">Patron</th>
-                          <th className="px-4 py-3 font-medium">Type</th>
-                          <th className="px-4 py-3 font-medium">Status</th>
-                          <th className="px-4 py-3 font-medium">Replacement Cost</th>
-                          <th className="px-4 py-3 font-medium">Reported</th>
-                          <th className="px-4 py-3 font-medium">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                        {lostItemsData.items.map((item) => (
-                          <tr key={item.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
-                            <td className="px-4 py-3">
-                              <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
-                                {item.item_title || `Item #${item.item_copy_id}`}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {item.patron_name || "-"}
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {getLostTypeLabel(item.lost_type)}
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${getLostStatusColor(item.status)}`}>
-                                {formatStatus(item.status)}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                              {formatCurrency(item.replacement_cost)}
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {formatDate(item.reported_at)}
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                {(item.status === "reported" || item.status === "confirmed" || item.status === "charged") && (
-                                  <>
-                                    <button
-                                      onClick={() => { setSelectedLostItem(item); setShowFoundModal(true) }}
-                                      className="p-1.5 text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
-                                      title="Mark as Found"
-                                    >
-                                      <CheckCircle className="w-4 h-4" />
-                                    </button>
-                                    <button
-                                      onClick={() => { setSelectedLostItem(item); setShowWriteOffModal(true) }}
-                                      className="p-1.5 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-900/30 rounded-lg transition-colors"
-                                      title="Write Off"
-                                    >
-                                      <Archive className="w-4 h-4" />
-                                    </button>
-                                  </>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-                    <FileX className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>No lost items found</p>
-                  </div>
-                )}
-              </div>
-              {lostItemsData && (
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  Showing {lostItemsData.items.length} of {lostItemsData.total} items
-                </div>
-              )}
-            </div>
+            <LostItemsTab
+              lostItemsData={lostItemsData}
+              lostLoading={lostLoading}
+              lostStatusFilter={lostStatusFilter}
+              setLostStatusFilter={setLostStatusFilter}
+              lostTypeFilter={lostTypeFilter}
+              setLostTypeFilter={setLostTypeFilter}
+              setShowAutoConvertModal={setShowAutoConvertModal}
+              setSelectedLostItem={setSelectedLostItem}
+              setShowFoundModal={setShowFoundModal}
+              setShowWriteOffModal={setShowWriteOffModal}
+            />
           )}
 
-          {/* Damaged Items Tab */}
           {activeTab === "damaged" && (
-            <div className="space-y-4">
-              {/* Filters */}
-              <div className="flex flex-wrap gap-4 items-center bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filters:</span>
-                </div>
-                <select
-                  value={damagedStatusFilter}
-                  onChange={(e) => setDamagedStatusFilter(e.target.value)}
-                  className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                >
-                  <option value="">All Statuses</option>
-                  <option value="reported">Reported</option>
-                  <option value="assessing">Assessing</option>
-                  <option value="in_mending">In Mending</option>
-                  <option value="repaired">Repaired</option>
-                  <option value="withdrawn">Withdrawn</option>
-                </select>
-              </div>
-
-              {/* Damaged Items Table */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
-                {damagedLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-                  </div>
-                ) : damagedItemsData?.items && damagedItemsData.items.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                          <th className="px-4 py-3 font-medium">Item</th>
-                          <th className="px-4 py-3 font-medium">Patron</th>
-                          <th className="px-4 py-3 font-medium">Severity</th>
-                          <th className="px-4 py-3 font-medium">Status</th>
-                          <th className="px-4 py-3 font-medium">Damage Types</th>
-                          <th className="px-4 py-3 font-medium">Est. Repair</th>
-                          <th className="px-4 py-3 font-medium">Reported</th>
-                          <th className="px-4 py-3 font-medium">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                        {damagedItemsData.items.map((item) => (
-                          <tr key={item.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
-                            <td className="px-4 py-3">
-                              <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
-                                {item.item_title || `Item #${item.item_copy_id}`}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {item.patron_name || "-"}
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${getSeverityColor(item.severity)}`}>
-                                {formatStatus(item.severity)}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${getDamagedStatusColor(item.status)}`}>
-                                {formatStatus(item.status)}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {item.damage_types?.join(", ") || "-"}
-                            </td>
-                            <td className="px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                              {formatCurrency(item.estimated_repair_cost)}
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {formatDate(item.reported_at)}
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                {(item.status === "reported" || item.status === "assessing") && (
-                                  <button
-                                    onClick={() => { setSelectedDamagedItem(item); setShowMendingModal(true) }}
-                                    className="p-1.5 text-purple-600 hover:bg-purple-100 dark:hover:bg-purple-900/30 rounded-lg transition-colors"
-                                    title="Send to Mending"
-                                  >
-                                    <Wrench className="w-4 h-4" />
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-                    <AlertTriangle className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>No damaged items found</p>
-                  </div>
-                )}
-              </div>
-              {damagedItemsData && (
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  Showing {damagedItemsData.items.length} of {damagedItemsData.total} items
-                </div>
-              )}
-            </div>
+            <DamagedItemsTab
+              damagedItemsData={damagedItemsData}
+              damagedLoading={damagedLoading}
+              damagedStatusFilter={damagedStatusFilter}
+              setDamagedStatusFilter={setDamagedStatusFilter}
+              setSelectedDamagedItem={setSelectedDamagedItem}
+              setShowMendingModal={setShowMendingModal}
+            />
           )}
 
-          {/* Claims Returned Tab */}
           {activeTab === "claims" && (
-            <div className="space-y-4">
-              {/* Filters */}
-              <div className="flex flex-wrap gap-4 items-center bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <div className="flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filters:</span>
-                </div>
-                <select
-                  value={claimStatusFilter}
-                  onChange={(e) => setClaimStatusFilter(e.target.value)}
-                  className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                >
-                  <option value="">All Statuses</option>
-                  <option value="filed">Filed</option>
-                  <option value="under_review">Under Review</option>
-                  <option value="searching">Searching</option>
-                  <option value="resolved_approved">Resolved - Approved</option>
-                  <option value="resolved_denied">Resolved - Denied</option>
-                  <option value="resolved_found">Resolved - Found</option>
-                </select>
-              </div>
-
-              {/* Claims Table */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
-                {claimsLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-                  </div>
-                ) : claimsData?.items && claimsData.items.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                          <th className="px-4 py-3 font-medium">Item</th>
-                          <th className="px-4 py-3 font-medium">Patron</th>
-                          <th className="px-4 py-3 font-medium">Status</th>
-                          <th className="px-4 py-3 font-medium">Filed</th>
-                          <th className="px-4 py-3 font-medium">Claimed Return</th>
-                          <th className="px-4 py-3 font-medium">Previous Claims</th>
-                          <th className="px-4 py-3 font-medium">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                        {claimsData.items.map((claim) => (
-                          <tr key={claim.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
-                            <td className="px-4 py-3">
-                              <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
-                                {claim.item_title || `Item #${claim.item_copy_id}`}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {claim.patron_name || "-"}
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${getClaimStatusColor(claim.status)}`}>
-                                {formatStatus(claim.status)}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {formatDate(claim.filed_at)}
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {claim.claimed_return_date ? formatDate(claim.claimed_return_date) : "-"}
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {claim.patron_previous_claims_count > 0 && (
-                                <span className={`${claim.patron_previous_claims_count >= 3 ? "text-red-600 dark:text-red-400" : ""}`}>
-                                  {claim.patron_previous_claims_count}
-                                </span>
-                              )}
-                              {claim.patron_previous_claims_count === 0 && "0"}
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                {!claim.status.startsWith("resolved") && (
-                                  <button
-                                    onClick={() => { setSelectedClaim(claim); setShowResolveClaimModal(true) }}
-                                    className="p-1.5 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-                                    title="Resolve Claim"
-                                  >
-                                    <CheckCircle className="w-4 h-4" />
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-                    <HelpCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>No claims returned disputes found</p>
-                  </div>
-                )}
-              </div>
-              {claimsData && (
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  Showing {claimsData.items.length} of {claimsData.total} claims
-                </div>
-              )}
-            </div>
+            <ClaimsReturnedTab
+              claimsData={claimsData}
+              claimsLoading={claimsLoading}
+              claimStatusFilter={claimStatusFilter}
+              setClaimStatusFilter={setClaimStatusFilter}
+              setSelectedClaim={setSelectedClaim}
+              setShowResolveClaimModal={setShowResolveClaimModal}
+            />
           )}
 
-          {/* Mending Queue Tab */}
           {activeTab === "mending" && (
-            <div className="space-y-4">
-              {/* Summary Stats */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
-                    <Clock className="w-4 h-4" />
-                    <span className="text-sm">Pending</span>
-                  </div>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                    {mendingData?.items.filter(i => !i.is_in_progress && !i.is_completed).length || 0}
-                  </p>
-                </div>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
-                    <Play className="w-4 h-4" />
-                    <span className="text-sm">In Progress</span>
-                  </div>
-                  <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                    {mendingData?.items.filter(i => i.is_in_progress).length || 0}
-                  </p>
-                </div>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
-                    <AlertCircle className="w-4 h-4" />
-                    <span className="text-sm">High Priority</span>
-                  </div>
-                  <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-                    {mendingData?.items.filter(i => i.priority >= 4 && !i.is_completed).length || 0}
-                  </p>
-                </div>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
-                    <CheckCircle className="w-4 h-4" />
-                    <span className="text-sm">Total</span>
-                  </div>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                    {mendingData?.total || 0}
-                  </p>
-                </div>
-              </div>
-
-              {/* Mending Queue Table */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
-                {mendingLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-                  </div>
-                ) : mendingData?.items && mendingData.items.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                          <th className="px-4 py-3 font-medium">Position</th>
-                          <th className="px-4 py-3 font-medium">Item</th>
-                          <th className="px-4 py-3 font-medium">Priority</th>
-                          <th className="px-4 py-3 font-medium">Repair Type</th>
-                          <th className="px-4 py-3 font-medium">Assigned To</th>
-                          <th className="px-4 py-3 font-medium">Est. Time</th>
-                          <th className="px-4 py-3 font-medium">Status</th>
-                          <th className="px-4 py-3 font-medium">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                        {mendingData.items.map((entry) => (
-                          <tr key={entry.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
-                            <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">
-                              #{entry.queue_position}
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
-                                {entry.item_title || `Item #${entry.item_copy_id}`}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
-                                entry.priority >= 4 ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" :
-                                entry.priority >= 3 ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" :
-                                "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                              }`}>
-                                P{entry.priority}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {entry.repair_type || "-"}
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {entry.assigned_to_name || "Unassigned"}
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                              {entry.estimated_time_hours ? `${entry.estimated_time_hours}h` : "-"}
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
-                                entry.is_completed ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
-                                entry.is_in_progress ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" :
-                                "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400"
-                              }`}>
-                                {entry.is_completed ? "Completed" : entry.is_in_progress ? "In Progress" : "Pending"}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                {!entry.is_completed && (
-                                  <button
-                                    onClick={() => completeRepairMutation.mutate({
-                                      mending_entry_id: entry.id,
-                                      new_condition: "good",
-                                    })}
-                                    disabled={completeRepairMutation.isPending}
-                                    className="p-1.5 text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
-                                    title="Mark Complete"
-                                  >
-                                    <CheckCircle className="w-4 h-4" />
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-                    <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>No items in mending queue</p>
-                  </div>
-                )}
-              </div>
-            </div>
+            <MendingQueueTab
+              mendingData={mendingData}
+              mendingLoading={mendingLoading}
+              completeRepairMutation={completeRepairMutation}
+            />
           )}
 
-          {/* Reports Tab */}
           {activeTab === "reports" && (
-            <div className="space-y-6">
-              {/* Financial Summary */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5" /> Financial Summary
-                </h3>
-                {financialLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-                  </div>
-                ) : financialSummary ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Charges</p>
-                      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(financialSummary.total_charges)}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Collected</p>
-                      <p className="text-xl font-bold text-green-600 dark:text-green-400">{formatCurrency(financialSummary.total_collected)}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Outstanding</p>
-                      <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{formatCurrency(financialSummary.total_outstanding)}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Waived</p>
-                      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(financialSummary.total_waived)}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Credits</p>
-                      <p className="text-xl font-bold text-blue-600 dark:text-blue-400">{formatCurrency(financialSummary.total_credits)}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Collection Rate</p>
-                      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{(financialSummary.collection_rate * 100).toFixed(1)}%</p>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No financial data available</p>
-                )}
-              </div>
-
-              {/* Inventory Summary */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Package className="w-5 h-5" /> Inventory Summary
-                </h3>
-                {inventoryLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-                  </div>
-                ) : inventorySummary ? (
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Lost</p>
-                      <p className="text-xl font-bold text-red-600 dark:text-red-400">{inventorySummary.total_lost}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Damaged</p>
-                      <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{inventorySummary.total_damaged}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">In Mending</p>
-                      <p className="text-xl font-bold text-purple-600 dark:text-purple-400">{inventorySummary.in_mending}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Items Found</p>
-                      <p className="text-xl font-bold text-green-600 dark:text-green-400">{inventorySummary.items_found}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No inventory data available</p>
-                )}
-              </div>
-
-              {/* Charges by Type */}
-              {chargesByType && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5" /> Charges by Type
-                  </h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Lost Items</p>
-                      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.lost_item_charges)}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Damaged Items</p>
-                      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.damaged_item_charges)}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Processing Fees</p>
-                      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.processing_fees)}</p>
-                    </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total</p>
-                      <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(chargesByType.total)}</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Patron Risk Report */}
-              {patronRiskData && patronRiskData.length > 0 && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5" /> High-Risk Patrons
-                  </h3>
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                          <th className="px-4 py-2 font-medium">Patron</th>
-                          <th className="px-4 py-2 font-medium">Lost</th>
-                          <th className="px-4 py-2 font-medium">Damaged</th>
-                          <th className="px-4 py-2 font-medium">Claims</th>
-                          <th className="px-4 py-2 font-medium">Total Charges</th>
-                          <th className="px-4 py-2 font-medium">Risk Score</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                        {patronRiskData.map((patron) => (
-                          <tr key={patron.patron_id}>
-                            <td className="px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream">{patron.patron_name}</td>
-                            <td className="px-4 py-2 text-sm">{patron.lost_item_count}</td>
-                            <td className="px-4 py-2 text-sm">{patron.damaged_item_count}</td>
-                            <td className="px-4 py-2 text-sm">{patron.claims_returned_count}</td>
-                            <td className="px-4 py-2 text-sm">{formatCurrency(patron.total_charges)}</td>
-                            <td className="px-4 py-2">
-                              <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
-                                patron.risk_score >= 80 ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" :
-                                patron.risk_score >= 50 ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" :
-                                "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                              }`}>
-                                {patron.risk_score}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-            </div>
+            <ReportsTab
+              financialSummary={financialSummary}
+              financialLoading={financialLoading}
+              inventorySummary={inventorySummary}
+              inventoryLoading={inventoryLoading}
+              chargesByType={chargesByType}
+              patronRiskData={patronRiskData}
+            />
           )}
 
-          {/* Bulk Operations Tab */}
           {activeTab === "bulk" && (
-            <div className="space-y-6">
-              <div className="grid md:grid-cols-3 gap-6">
-                {/* Bulk Write-Off */}
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-                    <Archive className="w-5 h-5" /> Bulk Write-Off
-                  </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                    Write off multiple lost items that will not be recovered.
-                  </p>
-                  <button
-                    onClick={() => setShowBulkWriteOffModal(true)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-earth-600 hover:bg-earth-700 text-white rounded-lg"
-                  >
-                    <Archive className="w-4 h-4" /> Open Bulk Write-Off
-                  </button>
-                </div>
-
-                {/* Bulk Mending Assignment */}
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-                    <Wrench className="w-5 h-5" /> Bulk Mending Assign
-                  </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                    Assign multiple mending queue items to a staff member.
-                  </p>
-                  <button
-                    onClick={() => setShowBulkAssignModal(true)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg"
-                  >
-                    <Users className="w-4 h-4" /> Open Bulk Assign
-                  </button>
-                </div>
-
-                {/* Auto-Convert Overdue */}
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-                    <Clock className="w-5 h-5" /> Auto-Convert Overdue
-                  </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                    Automatically mark overdue items as lost after threshold.
-                  </p>
-                  <button
-                    onClick={() => setShowAutoConvertModal(true)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg"
-                  >
-                    <Clock className="w-4 h-4" /> Configure Auto-Convert
-                  </button>
-                </div>
-              </div>
-
-              {/* Instructions */}
-              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-6">
-                <h4 className="font-medium text-yellow-800 dark:text-yellow-400 mb-2 flex items-center gap-2">
-                  <AlertCircle className="w-5 h-5" /> Bulk Operations Guidelines
-                </h4>
-                <ul className="text-sm text-yellow-700 dark:text-yellow-500 space-y-1 list-disc list-inside">
-                  <li>Always preview changes before executing bulk operations</li>
-                  <li>Bulk write-offs are permanent and cannot be undone</li>
-                  <li>Auto-convert uses a dry-run mode by default - toggle off to execute</li>
-                  <li>Maximum 100 items can be processed in a single bulk operation</li>
-                </ul>
-              </div>
-            </div>
+            <BulkOperationsTab
+              setShowBulkWriteOffModal={setShowBulkWriteOffModal}
+              setShowBulkAssignModal={setShowBulkAssignModal}
+              setShowAutoConvertModal={setShowAutoConvertModal}
+            />
           )}
 
           {/* Modals */}

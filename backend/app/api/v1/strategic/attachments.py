@@ -1,24 +1,18 @@
 """Strategic planning - File attachment operations endpoints."""
 
-import os
-import uuid
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.core.shortcuts import get_or_404
-from app.models.strategic import StrategicAttachment, StrategicGoal
 from app.models.user import User
 from app.schemas.strategic import AttachmentResponse
+from app.services import strategic_service as svc
 from ..auth import get_current_user
 from .common import require_staff
 
 router = APIRouter(tags=["strategic-attachments"])
-
-UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "/tmp/uploads/strategic")
 
 
 @router.post("/goals/{goal_id}/attachments", response_model=AttachmentResponse)
@@ -30,42 +24,10 @@ async def upload_attachment(
 ):
     """Upload an attachment to a goal (staff/admin)."""
     require_staff(current_user)
-
-    # Verify goal exists
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    if not result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
-
-    # Validate file size (max 10MB)
     content = await file.read()
-    if len(content) > 10 * 1024 * 1024:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File too large. Maximum size is 10MB.")
-
-    # Create upload directory if it doesn't exist
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-    # Generate unique filename
-    file_ext = os.path.splitext(file.filename)[1] if file.filename else ""
-    unique_filename = f"{uuid.uuid4()}{file_ext}"
-    file_path = os.path.join(UPLOAD_DIR, unique_filename)
-
-    # Save file
-    with open(file_path, "wb") as f:
-        f.write(content)
-
-    # Create attachment record
-    attachment = StrategicAttachment(
-        goal_id=goal_id,
-        filename=file.filename or unique_filename,
-        file_url=f"/uploads/strategic/{unique_filename}",
-        file_type=file.content_type,
-        file_size=len(content),
-        uploaded_by_id=current_user.id,
+    attachment = await svc.upload_attachment(
+        goal_id, file.filename, file.content_type, content, current_user.id, db
     )
-    db.add(attachment)
-    await db.commit()
-    await db.refresh(attachment)
-
     return AttachmentResponse.model_validate(attachment)
 
 
@@ -75,18 +37,7 @@ async def list_attachments(
     db: AsyncSession = Depends(get_db),
 ):
     """List attachments for a goal."""
-    # Verify goal exists
-    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
-    if not result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Goal not found")
-
-    result = await db.execute(
-        select(StrategicAttachment)
-        .where(StrategicAttachment.goal_id == goal_id)
-        .order_by(StrategicAttachment.created_at.desc())
-    )
-    attachments = result.scalars().all()
-
+    attachments = await svc.list_attachments(goal_id, db)
     return [AttachmentResponse.model_validate(a) for a in attachments]
 
 
@@ -98,10 +49,7 @@ async def get_attachment(
 ):
     """Get an attachment (staff/admin)."""
     require_staff(current_user)
-
-    attachment = await get_or_404(db, StrategicAttachment, attachment_id, "Attachment not found")
-
-    return attachment
+    return await svc.get_attachment_by_id(attachment_id, db)
 
 
 @router.delete("/attachments/{attachment_id}")
@@ -112,17 +60,5 @@ async def delete_attachment(
 ):
     """Delete an attachment (staff/admin)."""
     require_staff(current_user)
-
-    attachment = await get_or_404(db, StrategicAttachment, attachment_id, "Attachment not found")
-
-    # Try to delete the file from disk
-    try:
-        file_path = os.path.join(UPLOAD_DIR, os.path.basename(attachment.file_url))
-        if os.path.exists(file_path):
-            os.remove(file_path)
-    except Exception:
-        pass  # Continue even if file deletion fails
-
-    await db.delete(attachment)
-    await db.commit()
+    await svc.delete_attachment(attachment_id, db)
     return {"message": "Attachment deleted"}
