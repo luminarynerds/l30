@@ -28,7 +28,10 @@ export function formatStatus(status: string): string {
  */
 export function formatDate(dateString: string | null | undefined): string {
   if (!dateString) return "-"
-  return new Date(dateString).toLocaleDateString("en-US", {
+  const parsedDate = new Date(dateString)
+  if (Number.isNaN(parsedDate.getTime())) return "-"
+
+  return parsedDate.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -43,7 +46,10 @@ export function formatDate(dateString: string | null | undefined): string {
  */
 export function formatDateTime(dateString: string | null | undefined): string {
   if (!dateString) return "-"
-  return new Date(dateString).toLocaleString("en-US", {
+  const parsedDate = new Date(dateString)
+  if (Number.isNaN(parsedDate.getTime())) return "-"
+
+  return parsedDate.toLocaleString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
