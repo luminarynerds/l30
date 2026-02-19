@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, ThumbsUp, Bookmark, Flag } from 'lucide-react';
-import { apiClient } from '../../api/api';
+import api from '../../api/api';
 import ArticleViewer from './ArticleViewer';
 
 interface Article {
@@ -29,12 +29,12 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
     queryKey: ['articles', searchQuery, selectedCategory, selectedType],
     queryFn: async () => {
       if (searchQuery.trim()) {
-        const response = await apiClient.get('/staff-knowledge/articles/search', {
+        const response = await api.get('/staff-knowledge/articles/search', {
           params: { q: searchQuery },
         });
         return response.data.results;
       } else {
-        const response = await apiClient.get('/staff-knowledge/articles', {
+        const response = await api.get('/staff-knowledge/articles', {
           params: {
             category: selectedCategory || undefined,
             content_type: selectedType || undefined,

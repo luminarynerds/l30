@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Clock, AlertCircle } from 'lucide-react';
-import { apiClient } from '../../api/api';
+import api from '../../api/api';
 
 interface ChecklistItem {
   id: string;
@@ -33,7 +33,7 @@ export default function OnboardingChecklist() {
     queryKey: ['onboarding-checklists', userId],
     queryFn: async () => {
       if (!userId) return [];
-      const response = await apiClient.get(`/staff-knowledge/onboarding-checklists/user/${userId}`);
+      const response = await api.get(`/staff-knowledge/onboarding-checklists/user/${userId}`);
       return response.data as Checklist[];
     },
     enabled: !!userId,
@@ -41,7 +41,7 @@ export default function OnboardingChecklist() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: { checklist_id: number; items: ChecklistItem[] }) => {
-      await apiClient.put(`/staff-knowledge/onboarding-checklists/${data.checklist_id}`, {
+      await api.put(`/staff-knowledge/onboarding-checklists/${data.checklist_id}`, {
         checklist_items: data.items,
       });
     },
