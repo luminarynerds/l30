@@ -73,7 +73,7 @@ def main():
         "/opt/lsc/backend/app/api/v1/consortiums.py",
         "/opt/lsc/backend/app/api/v1/community.py",
         "/opt/lsc/backend/app/api/v1/staff_dashboard.py",
-        "/opt/lsc/backend/app/api/v1/staff_lost_damaged.py",
+        "/opt/lsc/backend/app/api/v1/staff_lost_damaged/__init__.py",
         "/opt/lsc/backend/app/api/v1/staff/safety.py",
         "/opt/lsc/backend/app/api/v1/staff/error_recovery.py",
         "/opt/lsc/backend/app/api/v1/staff/outreach.py",

@@ -234,7 +234,7 @@ class TestCertificationVerification:
         certification.training_completed_at = None
 
         completed_at = datetime(2024, 5, 10, 15, 30, tzinfo=timezone.utc)
-        with patch("app.services.makerspace_service.datetime") as datetime_mock:
+        with patch("app.services.makerspace.certification_service.datetime") as datetime_mock:
             datetime_mock.now.return_value = completed_at
             datetime_mock.side_effect = datetime
 

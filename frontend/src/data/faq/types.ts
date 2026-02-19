@@ -1,0 +1,19 @@
+/**
+ * FAQ Type Definitions
+ *
+ * Shared TypeScript interfaces for FAQ items and categories.
+ */
+
+export interface FAQItem {
+  question: string
+  answer: React.ReactNode
+  quickAnswer?: string
+}
+
+export interface FAQCategory {
+  id: string
+  title: string
+  icon: React.ReactNode
+  description: string
+  items: FAQItem[]
+}
