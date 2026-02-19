@@ -141,6 +141,12 @@ const LibraryVisitSchedulingPage = lazy(() => import('../pages/LibraryVisitSched
 const LibraryAgentsPage = lazy(() => import('../pages/LibraryAgentsPage'))
 // Shift Swap (top-level alias)
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
+// Site Enhancement pages
+const MyReadingInsightsPage = lazy(() => import('../pages/MyReadingInsightsPage'))
+const BookClubsPage = lazy(() => import('../pages/BookClubsPage'))
+const BookClubDetailPage = lazy(() => import('../pages/BookClubDetailPage'))
+const BookClubDiscussionPage = lazy(() => import('../pages/BookClubDiscussionPage'))
+const NotificationPreferencesPage = lazy(() => import('../pages/NotificationPreferencesPage'))
 
 // Wrapper components for genealogy research sub-pages (extract projectId from URL)
 function FamilyTreePageWrapper() {
@@ -255,6 +261,14 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="accessibility" element={<AccessibilityPage />} />
               <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />
               <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
+              {/* Enhancement 1: Patron Reading Insights */}
+              <Route path="my-reading-insights" element={<RequireAuth><MyReadingInsightsPage /></RequireAuth>} />
+              {/* Enhancement 2: Book Club Discussion Forum */}
+              <Route path="book-clubs" element={<BookClubsPage />} />
+              <Route path="book-clubs/:id" element={<BookClubDetailPage />} />
+              <Route path="book-clubs/:id/discuss/:meetingId" element={<BookClubDiscussionPage />} />
+              {/* Enhancement 5: Notification Preferences */}
+              <Route path="notifications/preferences" element={<RequireAuth><NotificationPreferencesPage /></RequireAuth>} />
 
               {/* Information pages */}
               <Route path="business" element={<BusinessResourcesPage />} />

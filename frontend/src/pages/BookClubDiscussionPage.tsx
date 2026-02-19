@@ -1,0 +1,105 @@
+import { useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import {
+  ArrowLeft, MessageCircle, Send, Pin, Clock, User
+} from 'lucide-react'
+import { EmptyState } from '../components/ui/EmptyState'
+
+export default function BookClubDiscussionPage(): React.ReactElement {
+  const { id, meetingId } = useParams<{ id: string; meetingId: string }>()
+  const [newMessage, setNewMessage] = useState('')
+
+  return (
+    <div className="space-y-6">
+      {/* Back Link */}
+      <Link
+        to={`/book-clubs/${id}`}
+        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Club
+      </Link>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Discussion Threads - Main Area */}
+        <div className="lg:col-span-2 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              Discussion Threads
+            </h2>
+            <button
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              New Thread
+            </button>
+          </div>
+
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
+            <EmptyState
+              icon={MessageCircle}
+              title="No discussion threads yet"
+              description="Be the first to start a conversation about this meeting's reading."
+              size="sm"
+            />
+          </div>
+        </div>
+
+        {/* Live Chat Sidebar */}
+        <div className="lg:col-span-1">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 flex flex-col h-[500px]">
+            {/* Chat Header */}
+            <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <MessageCircle className="w-4 h-4 text-lsc-orange" />
+                Live Chat
+              </h3>
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-0.5">
+                Meeting #{meetingId}
+              </p>
+            </div>
+
+            {/* Chat Messages Area */}
+            <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
+              <div className="flex items-center justify-center h-full">
+                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center">
+                  Chat messages will appear here during the meeting.
+                </p>
+              </div>
+            </div>
+
+            {/* Chat Input */}
+            <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (newMessage.trim()) {
+                    setNewMessage('')
+                  }
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  placeholder="Type a message..."
+                  className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  maxLength={500}
+                />
+                <button
+                  type="submit"
+                  disabled={!newMessage.trim()}
+                  className="p-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                  aria-label="Send message"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

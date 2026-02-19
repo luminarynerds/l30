@@ -9,6 +9,7 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Bell, BookOpen, Clock, DollarSign, Award, Library,
   X, Check, CheckCheck, ChevronDown, Wifi, WifiOff,
@@ -306,6 +307,13 @@ export default function NotificationCenter({
                     Mark all read
                   </button>
                 )}
+                <Link
+                  to="/notifications/preferences"
+                  className="flex items-center gap-1 rounded px-2 py-1 text-xs text-lsc-orange hover:bg-lsc-orange/10"
+                  title="Manage notification preferences"
+                >
+                  Preferences
+                </Link>
               </div>
             </div>
 

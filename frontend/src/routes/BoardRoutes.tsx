@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
+import RequireAuth from '../components/RequireAuth'
 
 const BoardMembersPage = lazy(() => import('../pages/board/BoardMembersPage'))
 const BoardMeetingsPage = lazy(() => import('../pages/board/BoardMeetingsPage'))
@@ -11,6 +12,7 @@ const BoardMotionDetailPage = lazy(() => import('../pages/board/BoardMotionDetai
 const BoardCommittees = lazy(() => import('../pages/board/BoardCommittees'))
 const BoardCommitteeDetail = lazy(() => import('../pages/board/BoardCommitteeDetail'))
 const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'))
+const MeetingPrepPage = lazy(() => import('../pages/board/MeetingPrepPage'))
 
 export default function BoardRoutes(): React.ReactElement {
   return (
@@ -19,6 +21,7 @@ export default function BoardRoutes(): React.ReactElement {
       <Route path="members" element={<BoardMembersPage />} />
       <Route path="meetings" element={<BoardMeetingsPage />} />
       <Route path="meetings/:meetingId" element={<MeetingDetailPage />} />
+      <Route path="meetings/:meetingId/prep" element={<RequireAuth requiredRoles={['ADMIN', 'BOARD_MEMBER']}><MeetingPrepPage /></RequireAuth>} />
       <Route path="documents" element={<BoardDocumentsPage />} />
       <Route path="minutes" element={<BoardMinutesPage />} />
       <Route path="motions" element={<BoardMotionsPage />} />
