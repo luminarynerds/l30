@@ -36,7 +36,7 @@ class ReadingLogResponse(BaseModel):
     notes: Optional[str]
     status: ReadingLogStatus
     reading_date: datetime
-    created_at: datetime
+    created_at: Optional[datetime] = None
     reviewed_at: Optional[datetime]
     rejection_reason: Optional[str]
 
