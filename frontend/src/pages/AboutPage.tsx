@@ -77,12 +77,12 @@ const timelineEvents: TimelineEvent[] = [
     description: 'Curbside pickup, virtual story times, and WiFi hotspot lending keep us connected when we can\'t be together.',
   },
   {
-    year: '2023',
+    year: '2024',
     title: 'AI Initiative Launch',
     description: 'We launch our community-designed AI library system—privacy-first, transparency-focused, and built entirely on library property.',
   },
   {
-    year: '2024',
+    year: '2025',
     title: 'Makerspace Launch',
     description: 'Our state-of-the-art Makerspace opens with 3D printers, laser cutters, and creative tools for all ages.',
   },
@@ -389,7 +389,7 @@ export default function AboutPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600 mb-6">
             <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-lsc-orange" />
-              The Problem We Faced (2023)
+              The Problem We Faced (2024)
             </h3>
             <div className="grid md:grid-cols-2 gap-6 mb-6">
               <div>
