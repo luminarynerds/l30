@@ -1,0 +1,125 @@
+'use client';
+
+import { useState } from 'react';
+import { usePreferences } from '../../contexts/PreferencesContext';
+import { SettingsSection } from './SettingsSection';
+import { SettingsToggle } from './SettingsToggle';
+import { SaveBar } from './SaveBar';
+
+export function WorkflowSettings() {
+  const { preferences, updatePreferences } = usePreferences();
+  const [draft, setDraft] = useState(preferences);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isDirty =
+    draft.default_list_view !== preferences.default_list_view ||
+    draft.auto_expand_details !== preferences.auto_expand_details ||
+    draft.focus_mode !== preferences.focus_mode;
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await updatePreferences(draft);
+      setDraft(draft);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDiscard = () => {
+    setDraft(preferences);
+  };
+
+  return (
+    <div className="space-y-6 pb-20">
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-white">
+        Workflow Preferences
+      </h2>
+
+      <SettingsSection title="Default List View">
+        <div className="flex flex-col sm:flex-row gap-3">
+          {(['grid', 'list', 'card'] as const).map((view) => (
+            <button
+              key={view}
+              onClick={() =>
+                setDraft({ ...draft, default_list_view: view })
+              }
+              className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all border-2 ${
+                draft.default_list_view === view
+                  ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-200'
+                  : 'border-earth-200 dark:border-earth-600 bg-earth-50 dark:bg-earth-700/30 text-earth-700 dark:text-earth-300 hover:border-earth-300 dark:hover:border-earth-500'
+              }`}
+            >
+              {view === 'grid' && '⊞'} {view === 'list' && '≡'}{' '}
+              {view === 'card' && '▬'}{' '}
+              {view.charAt(0).toUpperCase() + view.slice(1)}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-earth-500 dark:text-earth-400 mt-3">
+          Choose how items are displayed in list views by default.
+        </p>
+      </SettingsSection>
+
+      <SettingsSection title="Detail Expansion">
+        <SettingsToggle
+          label="Auto-expand item details"
+          description="Automatically show item details when selecting an item"
+          checked={draft.auto_expand_details}
+          onChange={(checked) =>
+            setDraft({ ...draft, auto_expand_details: checked })
+          }
+        />
+      </SettingsSection>
+
+      <SettingsSection title="Focus Mode">
+        <select
+          value={draft.focus_mode}
+          onChange={(e) =>
+            setDraft({
+              ...draft,
+              focus_mode: e.target.value as any,
+            })
+          }
+          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="balanced">
+            Balanced - Show all features (recommended)
+          </option>
+          <option value="quick_scan">
+            Quick Scan - Minimize distractions, essential actions only
+          </option>
+          <option value="deep_dive">
+            Deep Dive - Show everything, including advanced options
+          </option>
+        </select>
+        <p className="text-xs text-earth-500 dark:text-earth-400 mt-3">
+          {draft.focus_mode === 'balanced' &&
+            'Shows all features and actions. Good for most users.'}
+          {draft.focus_mode === 'quick_scan' &&
+            'Hides less common features to reduce decision fatigue.'}
+          {draft.focus_mode === 'deep_dive' &&
+            'Displays advanced options and all available features.'}
+        </p>
+      </SettingsSection>
+
+      <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-600">
+        <h4 className="font-medium text-earth-900 dark:text-white">
+          Workflow Management
+        </h4>
+        <p className="text-sm text-earth-600 dark:text-earth-400">
+          Additional workflow features such as saved filters, custom templates,
+          and quick access shortcuts can be configured from the Dashboard or
+          relevant feature pages.
+        </p>
+      </div>
+
+      <SaveBar
+        isDirty={isDirty}
+        isSaving={isSaving}
+        onSave={handleSave}
+        onDiscard={handleDiscard}
+      />
+    </div>
+  );
+}

@@ -21,8 +21,14 @@ import {
   ChevronRight,
   X,
   Save,
+  Activity,
+  CheckSquare,
+  Send,
+  Gavel,
 } from "lucide-react"
 import toast from "react-hot-toast"
+
+// ========== INTERFACES ==========
 
 interface LawEnforcementRequest {
   id: number
@@ -35,6 +41,38 @@ interface LawEnforcementRequest {
   legal_review_status: string
   workflow_status: string
   created_at: string
+}
+
+interface LawEnforcementRequestDetail extends LawEnforcementRequest {
+  data_requested: string
+  requesting_officer_name?: string
+  requesting_officer_badge?: string
+  description?: string
+  legal_review_notes?: string
+  response_summary?: string
+  response_date?: string
+  patron_notification_date?: string
+  denial_reason?: string
+}
+
+interface ChecklistItem {
+  id: number
+  name: string
+  description?: string
+  required: boolean
+  completed: boolean
+  completed_date?: string
+  completed_by?: string
+}
+
+interface AuditLogEntry {
+  id: number
+  timestamp: string
+  action: string
+  actor: string
+  actor_role: string
+  details?: Record<string, unknown>
+  change_summary?: string
 }
 
 interface LEStats {
@@ -56,15 +94,43 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   const [totalPages, setTotalPages] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("")
+  // ========== DETAIL PANEL STATE ==========
+  const [selectedRequest, setSelectedRequest] = useState<LawEnforcementRequestDetail | null>(null)
+  const [showDetailPanel, setShowDetailPanel] = useState(false)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailTab, setDetailTab] = useState<"overview" | "checklist" | "audit">("overview")
+  const [checklist, setChecklist] = useState<ChecklistItem[]>([])
+  const [auditLog, setAuditLog] = useState<AuditLogEntry[]>([])
+
+  // ========== MODALS STATE ==========
   const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [showWorkflowModal, setShowWorkflowModal] = useState(false)
+
+  // ========== FORMS STATE ==========
   const [newRequest, setNewRequest] = useState({
     requesting_agency: "",
     request_type: "subpoena",
+    date_received: new Date().toISOString().split("T")[0],
+    data_requested: "",
     patron_name_on_request: "",
     requesting_officer_name: "",
     requesting_officer_badge: "",
     description: "",
   })
+
+  const [editRequest, setEditRequest] = useState<Partial<LawEnforcementRequest> | null>(null)
+
+  // ========== WORKFLOW ACTION STATE ==========
+  const [workflowAction, setWorkflowAction] = useState<{
+    action: "legal_review" | "workflow_status" | "response" | "patron_notification"
+    data: Record<string, unknown>
+  } | null>(null)
+  const [noteText, setNoteText] = useState("")
+
+  // ========== FILTERS STATE ==========
+  const [typeFilter, setTypeFilter] = useState("")
+  const [yearFilter, setYearFilter] = useState(new Date().getFullYear().toString())
 
   const pageSize = 20
 
@@ -113,6 +179,62 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     }
   }, [token])
 
+  // ========== DETAIL PANEL FETCH FUNCTIONS ==========
+
+  const fetchRequestDetail = useCallback(
+    async (requestId: number) => {
+      if (!token) return
+      setDetailLoading(true)
+      try {
+        const response = await fetch(`/api/v1/law-enforcement/requests/${requestId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!response.ok) throw new Error("Failed to fetch request details")
+        const data = await response.json()
+        setSelectedRequest(data)
+      } catch (error: unknown) {
+        toast.error("Failed to load request details")
+      } finally {
+        setDetailLoading(false)
+      }
+    },
+    [token]
+  )
+
+  const fetchChecklist = useCallback(
+    async (requestId: number) => {
+      if (!token) return
+      try {
+        const response = await fetch(`/api/v1/law-enforcement/requests/${requestId}/checklist`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!response.ok) throw new Error("Failed to fetch checklist")
+        const data = await response.json()
+        setChecklist(data.items || [])
+      } catch (error: unknown) {
+        toast.error("Failed to load checklist")
+      }
+    },
+    [token]
+  )
+
+  const fetchAuditLog = useCallback(
+    async (requestId: number) => {
+      if (!token) return
+      try {
+        const response = await fetch(`/api/v1/law-enforcement/requests/${requestId}/audit`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!response.ok) throw new Error("Failed to fetch audit log")
+        const data = await response.json()
+        setAuditLog(data.items || [])
+      } catch (error: unknown) {
+        toast.error("Failed to load audit log")
+      }
+    },
+    [token]
+  )
+
   useEffect(() => {
     if (token && isAuthenticated) {
       fetchRequests()
@@ -120,9 +242,11 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     }
   }, [token, isAuthenticated, fetchRequests, fetchStats])
 
+  // ========== ACTION HANDLERS ==========
+
   const handleCreateRequest = async () => {
-    if (!token || !newRequest.requesting_agency) {
-      toast.error("Agency name is required")
+    if (!token || !newRequest.requesting_agency || !newRequest.date_received || !newRequest.data_requested) {
+      toast.error("Agency, date received, and data requested are required")
       return
     }
     try {
@@ -135,6 +259,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         body: JSON.stringify({
           requesting_agency: newRequest.requesting_agency,
           request_type: newRequest.request_type,
+          date_received: newRequest.date_received,
+          data_requested: newRequest.data_requested,
           patron_name_on_request: newRequest.patron_name_on_request || undefined,
           requesting_officer_name: newRequest.requesting_officer_name || undefined,
           requesting_officer_badge: newRequest.requesting_officer_badge || undefined,
@@ -147,6 +273,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       setNewRequest({
         requesting_agency: "",
         request_type: "subpoena",
+        date_received: new Date().toISOString().split("T")[0],
+        data_requested: "",
         patron_name_on_request: "",
         requesting_officer_name: "",
         requesting_officer_badge: "",
@@ -157,6 +285,319 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error("Failed to create request")
     }
+  }
+
+  const openDetailPanel = async (request: LawEnforcementRequest) => {
+    setSelectedRequest(null)
+    setShowDetailPanel(true)
+    setDetailTab("overview")
+    await fetchRequestDetail(request.id)
+    await fetchChecklist(request.id)
+    await fetchAuditLog(request.id)
+  }
+
+  const handleEditRequest = async (updates: Partial<LawEnforcementRequest>) => {
+    if (!token || !selectedRequest) return
+    try {
+      const response = await fetch(`/api/v1/law-enforcement/requests/${selectedRequest.id}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updates),
+      })
+      if (!response.ok) throw new Error("Failed to update request")
+      toast.success("Request updated successfully")
+      setShowEditModal(false)
+      setEditRequest(null)
+      await fetchRequestDetail(selectedRequest.id)
+      fetchRequests()
+    } catch (error: unknown) {
+      toast.error("Failed to update request")
+    }
+  }
+
+  const handleWorkflowAction = async (
+    action: "legal_review" | "workflow_status" | "response" | "patron_notification",
+    data: Record<string, unknown>
+  ) => {
+    if (!token || !selectedRequest) return
+    try {
+      const endpoint = `/api/v1/law-enforcement/requests/${selectedRequest.id}/${action}`
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      })
+      if (!response.ok) throw new Error(`Failed to perform ${action}`)
+      toast.success(`${action.replace(/_/g, " ")} completed successfully`)
+      setShowWorkflowModal(false)
+      setWorkflowAction(null)
+      setNoteText("")
+      await fetchRequestDetail(selectedRequest.id)
+      await fetchAuditLog(selectedRequest.id)
+      fetchRequests()
+      fetchStats()
+    } catch (error: unknown) {
+      toast.error("Failed to perform workflow action")
+    }
+  }
+
+  const handleChecklistToggle = async (itemId: number, completed: boolean) => {
+    if (!token || !selectedRequest) return
+    try {
+      const response = await fetch(
+        `/api/v1/law-enforcement/requests/${selectedRequest.id}/checklist/${itemId}`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ completed }),
+        }
+      )
+      if (!response.ok) throw new Error("Failed to update checklist item")
+      const updatedItem = await response.json()
+      setChecklist(checklist.map((item) => (item.id === itemId ? updatedItem : item)))
+      toast.success(completed ? "Item completed" : "Item marked incomplete")
+      await fetchAuditLog(selectedRequest.id)
+    } catch (error: unknown) {
+      toast.error("Failed to update checklist item")
+    }
+  }
+
+  const handleAddNote = async () => {
+    if (!token || !selectedRequest || !noteText.trim()) {
+      toast.error("Note text is required")
+      return
+    }
+    try {
+      const response = await fetch(
+        `/api/v1/law-enforcement/requests/${selectedRequest.id}/notes`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ content: noteText }),
+        }
+      )
+      if (!response.ok) throw new Error("Failed to add note")
+      toast.success("Note added successfully")
+      setNoteText("")
+      await fetchAuditLog(selectedRequest.id)
+    } catch (error: unknown) {
+      toast.error("Failed to add note")
+    }
+  }
+
+  // ========== HELPER COMPONENTS ==========
+
+  const DetailField = ({
+    label,
+    value,
+    icon: Icon,
+  }: {
+    label: string
+    value?: string | null
+    icon?: React.ReactNode
+  }) => (
+    <div className="py-3 border-b border-lsc-border dark:border-earth-700 last:border-0">
+      <div className="flex items-start gap-3">
+        {Icon && <div className="text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">{Icon}</div>}
+        <div className="flex-1">
+          <p className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
+            {label}
+          </p>
+          <p className="text-lsc-dark dark:text-lsc-cream mt-1">
+            {value || <span className="text-lsc-dark/40 dark:text-lsc-cream/40">Not set</span>}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+
+  const WorkflowActionModal = () => {
+    if (!showWorkflowModal || !selectedRequest) return null
+
+    const isLegalReview = workflowAction?.action === "legal_review"
+    const isStatusChange = workflowAction?.action === "workflow_status"
+    const isResponse = workflowAction?.action === "response"
+    const isNotification = workflowAction?.action === "patron_notification"
+
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
+          <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <Gavel className="w-5 h-5" />
+              {isLegalReview && "Legal Review"}
+              {isStatusChange && "Change Status"}
+              {isResponse && "Record Response"}
+              {isNotification && "Send Notification"}
+            </h3>
+            <button
+              onClick={() => {
+                setShowWorkflowModal(false)
+                setWorkflowAction(null)
+                setNoteText("")
+              }}
+              className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="p-4 space-y-4">
+            {isLegalReview && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                    Legal Review Status
+                  </label>
+                  <select
+                    value={(workflowAction?.data?.status as string) || ""}
+                    onChange={(e) =>
+                      setWorkflowAction({
+                        ...workflowAction!,
+                        data: { ...workflowAction!.data, status: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  >
+                    <option value="">Select status</option>
+                    <option value="pending">Pending Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="denied">Denied</option>
+                    <option value="partial">Partial Disclosure</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                    Notes
+                  </label>
+                  <textarea
+                    value={noteText}
+                    onChange={(e) => setNoteText(e.target.value)}
+                    rows={3}
+                    placeholder="Legal review notes..."
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  />
+                </div>
+              </>
+            )}
+
+            {isStatusChange && (
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  New Status
+                </label>
+                <select
+                  value={(workflowAction?.data?.status as string) || ""}
+                  onChange={(e) =>
+                    setWorkflowAction({
+                      ...workflowAction!,
+                      data: { ...workflowAction!.data, status: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value="">Select status</option>
+                  <option value="received">Received</option>
+                  <option value="validating">Validating</option>
+                  <option value="legal_review">Legal Review</option>
+                  <option value="preparing_response">Preparing Response</option>
+                  <option value="completed">Completed</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+            )}
+
+            {isResponse && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                    Response Date
+                  </label>
+                  <input
+                    type="date"
+                    value={(workflowAction?.data?.response_date as string) || ""}
+                    onChange={(e) =>
+                      setWorkflowAction({
+                        ...workflowAction!,
+                        data: { ...workflowAction!.data, response_date: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                    Response Summary
+                  </label>
+                  <textarea
+                    value={noteText}
+                    onChange={(e) => setNoteText(e.target.value)}
+                    rows={3}
+                    placeholder="Summary of response..."
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  />
+                </div>
+              </>
+            )}
+
+            {isNotification && (
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Notification Date
+                </label>
+                <input
+                  type="date"
+                  value={(workflowAction?.data?.notification_date as string) || ""}
+                  onChange={(e) =>
+                    setWorkflowAction({
+                      ...workflowAction!,
+                      data: { ...workflowAction!.data, notification_date: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                />
+              </div>
+            )}
+          </div>
+          <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <button
+              onClick={() => {
+                setShowWorkflowModal(false)
+                setWorkflowAction(null)
+                setNoteText("")
+              }}
+              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => {
+                if (workflowAction) {
+                  const data = { ...workflowAction.data }
+                  if (noteText) data.notes = noteText
+                  handleWorkflowAction(workflowAction.action, data)
+                }
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+            >
+              <Send className="w-4 h-4" />
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   const getStatusColor = (status: string) => {
@@ -301,6 +742,39 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
               <option value="completed">Completed</option>
               <option value="rejected">Rejected</option>
             </select>
+
+            <select
+              value={typeFilter}
+              onChange={(e) => {
+                setTypeFilter(e.target.value)
+                setPage(1)
+              }}
+              aria-label="Filter by request type"
+              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            >
+              <option value="">All Types</option>
+              <option value="subpoena">Subpoena</option>
+              <option value="warrant">Warrant</option>
+              <option value="court_order">Court Order</option>
+              <option value="informal">Informal Request</option>
+              <option value="national_security_letter">National Security Letter</option>
+            </select>
+
+            <select
+              value={yearFilter}
+              onChange={(e) => {
+                setYearFilter(e.target.value)
+                setPage(1)
+              }}
+              aria-label="Filter by year"
+              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            >
+              {[2024, 2025, 2026].map((year) => (
+                <option key={year} value={year.toString()}>
+                  {year}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Requests Table */}
@@ -368,9 +842,10 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <button
-                            onClick={() => navigate(`/admin/law-enforcement/${request.id}`)}
-                            className="text-lsc-orange dark:text-lsc-orange-light hover:underline text-sm"
+                            onClick={() => openDetailPanel(request)}
+                            className="text-lsc-orange dark:text-lsc-orange-light hover:underline text-sm flex items-center gap-1"
                           >
+                            <Eye className="w-4 h-4" />
                             View Details
                           </button>
                         </td>
@@ -409,6 +884,311 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         </section>
       </div>
 
+      {/* Detail Panel Slide-Over */}
+      {showDetailPanel && selectedRequest && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowDetailPanel(false)} />
+          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto flex flex-col">
+            {/* Header */}
+            <div className="sticky top-0 border-b border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 flex items-center justify-between">
+              <div className="flex-1">
+                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  {selectedRequest.tracking_number}
+                </h2>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  {selectedRequest.requesting_agency}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowDetailPanel(false)}
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Tab Navigation */}
+            <div className="flex gap-4 px-4 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/30">
+              <button
+                onClick={() => setDetailTab("overview")}
+                className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+                  detailTab === "overview"
+                    ? "border-lsc-orange text-lsc-orange"
+                    : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                }`}
+              >
+                <FileText className="w-4 h-4 inline mr-2" />
+                Overview
+              </button>
+              <button
+                onClick={() => setDetailTab("checklist")}
+                className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+                  detailTab === "checklist"
+                    ? "border-lsc-orange text-lsc-orange"
+                    : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                }`}
+              >
+                <CheckSquare className="w-4 h-4 inline mr-2" />
+                Checklist
+              </button>
+              <button
+                onClick={() => setDetailTab("audit")}
+                className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+                  detailTab === "audit"
+                    ? "border-lsc-orange text-lsc-orange"
+                    : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                }`}
+              >
+                <Activity className="w-4 h-4 inline mr-2" />
+                Audit Log
+              </button>
+            </div>
+
+            {/* Content Area */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-6">
+              {detailLoading ? (
+                <div className="flex items-center justify-center min-h-[300px]">
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                </div>
+              ) : detailTab === "overview" ? (
+                // Overview Tab
+                <div className="space-y-6">
+                  {/* Workflow Actions */}
+                  <div className="bg-lsc-cream dark:bg-earth-700/30 rounded-xl p-4">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                      <Gavel className="w-5 h-5" />
+                      Workflow Actions
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => {
+                          setWorkflowAction({
+                            action: "legal_review",
+                            data: { status: selectedRequest.legal_review_status },
+                          })
+                          setShowWorkflowModal(true)
+                        }}
+                        className="px-3 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg text-sm font-medium hover:bg-amber-200 dark:hover:bg-amber-900/50"
+                      >
+                        Legal Review
+                      </button>
+                      <button
+                        onClick={() => {
+                          setWorkflowAction({
+                            action: "workflow_status",
+                            data: { status: selectedRequest.workflow_status },
+                          })
+                          setShowWorkflowModal(true)
+                        }}
+                        className="px-3 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-sm font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50"
+                      >
+                        Change Status
+                      </button>
+                      <button
+                        onClick={() => {
+                          setWorkflowAction({
+                            action: "response",
+                            data: { response_date: selectedRequest.response_date },
+                          })
+                          setShowWorkflowModal(true)
+                        }}
+                        className="px-3 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg text-sm font-medium hover:bg-green-200 dark:hover:bg-green-900/50"
+                      >
+                        Record Response
+                      </button>
+                      <button
+                        onClick={() => {
+                          setWorkflowAction({
+                            action: "patron_notification",
+                            data: { notification_date: selectedRequest.patron_notification_date },
+                          })
+                          setShowWorkflowModal(true)
+                        }}
+                        className="px-3 py-2 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-lg text-sm font-medium hover:bg-purple-200 dark:hover:bg-purple-900/50"
+                      >
+                        Notify Patron
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Request Details */}
+                  <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Request Details</h3>
+                    <div className="space-y-2">
+                      <DetailField label="Tracking Number" value={selectedRequest.tracking_number} icon={<FileText className="w-4 h-4" />} />
+                      <DetailField label="Agency" value={selectedRequest.requesting_agency} icon={<Shield className="w-4 h-4" />} />
+                      <DetailField label="Request Type" value={selectedRequest.request_type.replace(/_/g, " ")} />
+                      <DetailField label="Date Received" value={formatDate(selectedRequest.date_received)} icon={<Clock className="w-4 h-4" />} />
+                      <DetailField label="Data Requested" value={selectedRequest.data_requested} />
+                      {selectedRequest.patron_name_on_request && (
+                        <DetailField label="Patron Name" value={selectedRequest.patron_name_on_request} icon={<Users className="w-4 h-4" />} />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Legal Review */}
+                  <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                      <Gavel className="w-5 h-5" />
+                      Legal Review
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="py-3">
+                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedRequest.legal_review_status)}`}>
+                          {selectedRequest.legal_review_status.replace(/_/g, " ")}
+                        </span>
+                      </div>
+                      {selectedRequest.legal_review_notes && (
+                        <DetailField label="Review Notes" value={selectedRequest.legal_review_notes} />
+                      )}
+                      {selectedRequest.denial_reason && (
+                        <DetailField label="Denial Reason" value={selectedRequest.denial_reason} icon={<AlertCircle className="w-4 h-4" />} />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Response */}
+                  {selectedRequest.response_summary && (
+                    <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Response</h3>
+                      <div className="space-y-2">
+                        {selectedRequest.response_date && (
+                          <DetailField label="Response Date" value={formatDate(selectedRequest.response_date)} icon={<Clock className="w-4 h-4" />} />
+                        )}
+                        <DetailField label="Summary" value={selectedRequest.response_summary} />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Patron Notification */}
+                  {selectedRequest.patron_notification_date && (
+                    <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Patron Notification</h3>
+                      <DetailField label="Notification Date" value={formatDate(selectedRequest.patron_notification_date)} icon={<Clock className="w-4 h-4" />} />
+                    </div>
+                  )}
+                </div>
+              ) : detailTab === "checklist" ? (
+                // Checklist Tab
+                <div className="space-y-4">
+                  {checklist.length === 0 ? (
+                    <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <CheckSquare className="w-12 h-12 mx-auto opacity-50 mb-3" />
+                      <p>No checklist items</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {checklist.map((item) => (
+                        <div key={item.id} className="flex items-start gap-3 p-3 border border-lsc-border dark:border-earth-700 rounded-lg">
+                          <input
+                            type="checkbox"
+                            checked={item.completed}
+                            onChange={(e) => handleChecklistToggle(item.id, e.target.checked)}
+                            className="mt-1 w-5 h-5 text-lsc-orange rounded"
+                          />
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <p className={`font-medium ${item.completed ? "line-through text-lsc-dark/50 dark:text-lsc-cream/50" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                                {item.name}
+                              </p>
+                              {item.required && (
+                                <span className="px-2 py-1 text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded">
+                                  Required
+                                </span>
+                              )}
+                            </div>
+                            {item.description && (
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                                {item.description}
+                              </p>
+                            )}
+                            {item.completed && item.completed_date && (
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                                Completed {formatDate(item.completed_date)}
+                                {item.completed_by && ` by ${item.completed_by}`}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Add Note Section */}
+                  <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Add Note</h4>
+                    <div className="space-y-3">
+                      <textarea
+                        value={noteText}
+                        onChange={(e) => setNoteText(e.target.value)}
+                        rows={3}
+                        placeholder="Add a note to this request..."
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      />
+                      <button
+                        onClick={handleAddNote}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                      >
+                        <Send className="w-4 h-4" />
+                        Add Note
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                // Audit Log Tab
+                <div className="space-y-4">
+                  {auditLog.length === 0 ? (
+                    <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <Activity className="w-12 h-12 mx-auto opacity-50 mb-3" />
+                      <p>No audit log entries</p>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      {/* Timeline */}
+                      <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-lsc-border dark:bg-earth-700" />
+                      <div className="space-y-6 pl-12">
+                        {auditLog.map((entry, idx) => (
+                          <div key={entry.id} className="relative">
+                            <div className="absolute -left-8 top-2 w-4 h-4 bg-lsc-orange rounded-full border-4 border-lsc-white dark:border-earth-800" />
+                            <div className="bg-lsc-cream dark:bg-earth-700/30 rounded-lg p-3">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex-1">
+                                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                    {entry.action}
+                                  </p>
+                                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                                    {entry.actor} ({entry.actor_role})
+                                  </p>
+                                  {entry.change_summary && (
+                                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                                      {entry.change_summary}
+                                    </p>
+                                  )}
+                                </div>
+                                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 whitespace-nowrap">
+                                  {new Date(entry.timestamp).toLocaleString("en-US", {
+                                    year: "numeric",
+                                    month: "short",
+                                    day: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -437,21 +1217,46 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Date Received <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={newRequest.date_received}
+                    onChange={(e) => setNewRequest({ ...newRequest, date_received: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    Request Type
+                  </label>
+                  <select
+                    value={newRequest.request_type}
+                    onChange={(e) => setNewRequest({ ...newRequest, request_type: e.target.value })}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  >
+                    <option value="subpoena">Subpoena</option>
+                    <option value="warrant">Warrant</option>
+                    <option value="court_order">Court Order</option>
+                    <option value="informal">Informal Request</option>
+                    <option value="national_security_letter">National Security Letter</option>
+                  </select>
+                </div>
+              </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Request Type
+                  Data Requested <span className="text-red-500">*</span>
                 </label>
-                <select
-                  value={newRequest.request_type}
-                  onChange={(e) => setNewRequest({ ...newRequest, request_type: e.target.value })}
+                <textarea
+                  value={newRequest.data_requested}
+                  onChange={(e) => setNewRequest({ ...newRequest, data_requested: e.target.value })}
+                  rows={2}
+                  placeholder="Description of data being requested..."
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                >
-                  <option value="subpoena">Subpoena</option>
-                  <option value="warrant">Warrant</option>
-                  <option value="court_order">Court Order</option>
-                  <option value="informal">Informal Request</option>
-                  <option value="national_security_letter">National Security Letter</option>
-                </select>
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -496,8 +1301,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 <textarea
                   value={newRequest.description}
                   onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
-                  rows={3}
-                  placeholder="Description of the request..."
+                  rows={2}
+                  placeholder="Additional description of the request..."
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
@@ -520,6 +1325,9 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
           </div>
         </div>
       )}
+
+      {/* Workflow Action Modal */}
+      <WorkflowActionModal />
     </div>
   )
 }

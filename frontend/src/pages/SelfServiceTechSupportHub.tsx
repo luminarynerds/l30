@@ -23,6 +23,7 @@ interface Guide {
   duration: string
   difficulty: 'beginner' | 'intermediate' | 'advanced'
   category: 'email' | 'printing' | 'devices' | 'security'
+  isComingSoon?: boolean
 }
 
 interface FAQItem {
@@ -315,18 +316,19 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
                     </div>
                   </div>
 
-                  <Link
-                    to={guide.route}
-                    disabled={guide.isComingSoon}
-                    className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium transition-colors ${
-                      guide.isComingSoon
-                        ? 'bg-lsc-border text-lsc-dark/50 dark:bg-earth-700 dark:text-lsc-cream/50 cursor-not-allowed'
-                        : 'bg-lsc-orange hover:bg-lsc-orange text-white'
-                    }`}
-                  >
-                    {guide.isComingSoon ? 'Coming Soon' : 'Start Guide'}
-                    {!guide.isComingSoon && <ArrowRight className="w-4 h-4" />}
-                  </Link>
+                  {guide.isComingSoon ? (
+                    <span className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium bg-lsc-border text-lsc-dark/50 dark:bg-earth-700 dark:text-lsc-cream/50 cursor-not-allowed">
+                      Coming Soon
+                    </span>
+                  ) : (
+                    <Link
+                      to={guide.route}
+                      className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium transition-colors bg-lsc-orange hover:bg-lsc-orange text-white"
+                    >
+                      Start Guide
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
                 </div>
               ))}
             </div>
