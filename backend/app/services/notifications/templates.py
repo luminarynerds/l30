@@ -777,7 +777,7 @@ class DomainTemplateProvider:
             ),
 
             # ==================================================================
-            # HOMEBOUND DELIVERY
+            # HOME DELIVERY
             # ==================================================================
             NotificationType.DELIVERY_REMINDER: NotificationTemplate(
                 subject="Reminder: Library Delivery Tomorrow",
@@ -807,7 +807,7 @@ class DomainTemplateProvider:
             ),
 
             NotificationType.ENROLLMENT_APPROVED: NotificationTemplate(
-                subject="Welcome to Library Homebound Services!",
+                subject="Welcome to Library HomeDelivery Services!",
                 body="Your application approved. First delivery: {first_delivery_date}"
             ),
 

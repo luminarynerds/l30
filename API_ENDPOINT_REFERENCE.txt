@@ -37,18 +37,18 @@ SECTION 1: ENDPOINT CATEGORIES AND THEIR STATUS
    
    No frontend service found
 
-3. HOMEBOUND DELIVERY (58 endpoints) **EXEMPLAR**
-   Location: homebound*.py
+3. HOME DELIVERY (58 endpoints) **EXEMPLAR**
+   Location: home delivery*.py
    Status: 56.9% frontend integration
    Risk: LOW - Production ready
    
-   Frontend: homeboundApi.ts (73 functions)
+   Frontend: home deliveryApi.ts (73 functions)
    
    Core Routes:
-   - /homebound/applications          ✓ USED
-   - /homebound/enrollment/*          ✓ USED
-   - /homebound/item-requests/*       ✓ USED
-   - /homebound/deliveries/staff/*    ✓ USED
+   - /home-delivery/applications          ✓ USED
+   - /home-delivery/enrollment/*          ✓ USED
+   - /home-delivery/item-requests/*       ✓ USED
+   - /home-delivery/deliveries/staff/*    ✓ USED
    
    RECOMMENDATION: Use this as template for other features
 
@@ -203,8 +203,8 @@ staff-api.ts (124 functions)
   - Status: Large service, verify actual endpoint usage
   - Risk: If staff.py endpoints aren't called, this service may be dead code
 
-homeboundApi.ts (73 functions) **EXEMPLAR**
-  - Homebound applications, enrollments, deliveries
+home deliveryApi.ts (73 functions) **EXEMPLAR**
+  - Home Delivery applications, enrollments, deliveries
   - Status: Well-structured, production ready
   - Risk: Low - clear endpoint-to-function mapping
 
@@ -289,8 +289,8 @@ consortium-api.ts:
 courses-api.ts:
   - /learning/courses/import/bulk        MISSING
 
-homeboundApi.ts:
-  - /homebound/volunteers                MISSING
+home deliveryApi.ts:
+  - /home-delivery/volunteers                MISSING
 
 indie-api.ts:
   - /api/v1/indie/staff/marc/export-batch  MISSING

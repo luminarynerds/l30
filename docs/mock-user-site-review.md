@@ -16,7 +16,7 @@
 | 4 | **Jaylen Torres** | Patron, parent of two (ages 7, 11) | Moderate | Uses the library for kids' programs, holds, ebook checkouts |
 | 5 | **Priya Nair** | Board Treasurer | High | Software engineer by trade, oversees library finances |
 | 6 | **Sam Ouellet** | Teen patron, age 16 | Very High | Uses makerspace, manga section, gaming events |
-| 7 | **Rachel Montoya** | Homebound patron, mobility disability | Moderate | Relies on delivery service, screen reader, accessibility tools |
+| 7 | **Rachel Montoya** | Home delivery patron, mobility disability | Moderate | Relies on delivery service, screen reader, accessibility tools |
 | 8 | **Tom Andersen** | Library Director | Moderate-High | Strategic planning, compliance reporting, admin dashboards |
 
 ---
@@ -197,9 +197,9 @@
 
 ---
 
-## 7. Rachel Montoya — Homebound Patron
+## 7. Rachel Montoya — Home Delivery Patron
 
-**Areas Reviewed:** Accessibility features, catalog, account, homebound service, ask-a-librarian
+**Areas Reviewed:** Accessibility features, catalog, account, home delivery service, ask-a-librarian
 
 ### What's Working
 
@@ -215,7 +215,7 @@
 
 ### What's Not Working
 
-> "The homebound delivery page exists on the staff side, but I can't find a way to request homebound delivery as a patron. There's no 'Request Delivery' button anywhere in my account. I have to call the library. The whole point of an online system is that I don't have to call."
+> "The home delivery page exists on the staff side, but I can't find a way to request home delivery as a patron. There's no 'Request Delivery' button anywhere in my account. I have to call the library. The whole point of an online system is that I don't have to call."
 
 > "The ask-a-librarian chat is mouse-dependent for selecting an agent. The agent cards are clickable but my screen reader doesn't announce them as buttons with clear agent descriptions. I ended up on the wrong agent twice."
 
@@ -292,7 +292,7 @@
 - **No patron reviews/ratings** — Content exists for staff review management but patrons can't contribute reviews.
 - **No social or sharing features** — No ability to share lists, follow other readers, or see community activity.
 - **Mobile experience is weak for staff/admin** — Patron pages are responsive, but admin and staff pages collapse poorly on mobile.
-- **Homebound patrons can't self-request delivery** — Staff page exists but no patron-facing request flow.
+- **Home delivery patrons can't self-request delivery** — Staff page exists but no patron-facing request flow.
 - **Chat (ask-a-librarian) has UX gaps** — Fixed height, no auto-scroll, agent selection not accessible, no conversation export.
 - **Search doesn't leverage series data** — Series management exists for staff but patron search doesn't use it for better results.
 - **Report builder is missing** — Pre-built reports exist but custom queries are not possible.
@@ -308,7 +308,7 @@
 | **Jaylen** | Family accounts with linked children and age-filtered content |
 | **Priya** | Interactive checklists and Excel export for financial data |
 | **Sam** | Social features, better series search, and teen-oriented gamification |
-| **Rachel** | Patron-facing homebound delivery requests and better screen reader support in chat |
+| **Rachel** | Patron-facing home delivery requests and better screen reader support in chat |
 | **Tom** | Consolidated admin settings and a mobile-friendly admin view |
 
 ---

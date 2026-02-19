@@ -25,7 +25,7 @@ class EndpointCategory(str, Enum):
     INDIE = "indie"
     ACQUISITION = "acquisition"
     LEARNING = "learning"
-    HOMEBOUND = "homebound"
+    HOME_DELIVERY = "home-delivery"
     COMPLIANCE = "compliance"
     COMMUNITY = "community"
     PATRON = "patron"
@@ -92,7 +92,7 @@ CATEGORY_LIMITS: Dict[EndpointCategory, CategoryRateLimit] = {
     EndpointCategory.LEARNING: CategoryRateLimit(
         read_per_minute=60, write_per_minute=30,
     ),
-    EndpointCategory.HOMEBOUND: CategoryRateLimit(
+    EndpointCategory.HOME_DELIVERY: CategoryRateLimit(
         read_per_minute=60, write_per_minute=30,
     ),
     EndpointCategory.COMPLIANCE: CategoryRateLimit(
@@ -201,9 +201,9 @@ ROUTE_CATEGORY_MAP: List[Tuple[str, EndpointCategory]] = [
     ("/learning-paths", EndpointCategory.LEARNING),
     ("/rubrics", EndpointCategory.LEARNING),
 
-    # ── Homebound services ────────────────────────────────────────────────
-    ("/homebound", EndpointCategory.HOMEBOUND),
-    ("/scheduling", EndpointCategory.HOMEBOUND),
+    # ── HomeDelivery services ────────────────────────────────────────────────
+    ("/home-delivery", EndpointCategory.HOME_DELIVERY),
+    ("/scheduling", EndpointCategory.HOME_DELIVERY),
 
     # ── Compliance & privacy ──────────────────────────────────────────────
     ("/compliance", EndpointCategory.COMPLIANCE),

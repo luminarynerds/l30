@@ -1,7 +1,7 @@
 """
 Delivery Notification Service.
 
-Handles notifications for homebound delivery services:
+Handles notifications for home delivery services:
 delivery reminders, scheduling updates, feedback requests.
 """
 
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 class DeliveryNotificationService(BaseNotificationService):
     """
-    Service for homebound delivery notifications.
+    Service for home delivery notifications.
 
     Handles delivery reminders, scheduling updates, completion notices,
     feedback requests, and enrollment notifications.
@@ -76,8 +76,8 @@ class DeliveryNotificationService(BaseNotificationService):
 
     async def send_delivery_reminders(self, db: AsyncSession) -> List[NotificationResult]:
         """Send reminders for deliveries scheduled for tomorrow."""
-        from ...models.homebound import (
-            Delivery, DeliveryStatus, HomeboundEnrollment
+        from ...models.home_delivery import (
+            Delivery, DeliveryStatus, HomeDeliveryEnrollment
         )
 
         tomorrow = date.today() + timedelta(days=1)
@@ -85,7 +85,7 @@ class DeliveryNotificationService(BaseNotificationService):
         result = await db.execute(
             select(Delivery)
             .options(
-                joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron)
+                joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron)
             )
             .where(
                 Delivery.scheduled_date == tomorrow,
@@ -139,8 +139,8 @@ class DeliveryNotificationService(BaseNotificationService):
 
     async def send_feedback_requests(self, db: AsyncSession, feedback_delay_hours: int = 24) -> List[NotificationResult]:
         """Send feedback requests for completed deliveries."""
-        from ...models.homebound import (
-            Delivery, DeliveryStatus, HomeboundEnrollment
+        from ...models.home_delivery import (
+            Delivery, DeliveryStatus, HomeDeliveryEnrollment
         )
 
         cutoff = datetime.now(timezone.utc) - timedelta(hours=feedback_delay_hours)
@@ -148,7 +148,7 @@ class DeliveryNotificationService(BaseNotificationService):
         result = await db.execute(
             select(Delivery)
             .options(
-                joinedload(Delivery.enrollment).joinedload(HomeboundEnrollment.patron)
+                joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron)
             )
             .where(
                 Delivery.status == DeliveryStatus.delivered,
@@ -172,7 +172,7 @@ class DeliveryNotificationService(BaseNotificationService):
 
             context = {
                 "patron_name": patron.first_name,
-                "feedback_link": f"/homebound/deliveries/{delivery.id}/feedback"
+                "feedback_link": f"/home-delivery/deliveries/{delivery.id}/feedback"
             }
 
             notification_results = await self.send_delivery_notification_to_recipient(

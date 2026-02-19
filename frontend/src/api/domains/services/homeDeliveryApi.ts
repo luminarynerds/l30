@@ -1,5 +1,5 @@
 /**
- * Homebound Delivery Service API Client
+ * HomeDelivery Delivery Service API Client
  */
 import api from '@/api/client';
 
@@ -26,7 +26,7 @@ function buildQueryString(params?: Record<string, unknown>): string {
 // Types
 // ============================================================================
 
-export type HomeboundApplicationStatus =
+export type HomeDeliveryApplicationStatus =
   | 'pending'
   | 'under_review'
   | 'approved'
@@ -34,7 +34,7 @@ export type HomeboundApplicationStatus =
   | 'waitlisted'
   | 'withdrawn';
 
-export type HomeboundEnrollmentStatus =
+export type HomeDeliveryEnrollmentStatus =
   | 'active'
   | 'paused'
   | 'suspended'
@@ -70,12 +70,12 @@ export type RouteStatus =
   | 'completed'
   | 'cancelled';
 
-export interface HomeboundApplication {
+export interface HomeDeliveryApplication {
   id: number;
   patron_id: number;
   patron_name?: string;
   patron_library_card?: string;
-  status: HomeboundApplicationStatus;
+  status: HomeDeliveryApplicationStatus;
   reason: string;
   medical_documentation: boolean;
   delivery_address: string;
@@ -95,13 +95,13 @@ export interface HomeboundApplication {
   denial_reason?: string;
 }
 
-export interface HomeboundEnrollment {
+export interface HomeDeliveryEnrollment {
   id: number;
   patron_id: number;
   patron_name?: string;
   patron_library_card?: string;
   application_id?: number;
-  status: HomeboundEnrollmentStatus;
+  status: HomeDeliveryEnrollmentStatus;
   delivery_address: string;
   delivery_instructions?: string;
   contact_phone: string;
@@ -287,7 +287,7 @@ export interface VolunteerHourLog {
   verified_at?: string;
 }
 
-export interface HomeboundReportSummary {
+export interface HomeDeliveryReportSummary {
   total_enrolled_patrons: number;
   active_enrolled_patrons: number;
   pending_applications: number;
@@ -302,7 +302,7 @@ export interface HomeboundReportSummary {
 // Applications API
 // ============================================================================
 
-export async function createHomeboundApplication(data: {
+export async function createHomeDeliveryApplication(data: {
   reason: string;
   medical_documentation?: boolean;
   delivery_address: string;
@@ -314,37 +314,37 @@ export async function createHomeboundApplication(data: {
   preferred_day?: string;
   preferred_time_start?: string;
   preferred_time_end?: string;
-}): Promise<HomeboundApplication> {
-  return api.post<HomeboundApplication>('/api/v1/homebound/applications', data);
+}): Promise<HomeDeliveryApplication> {
+  return api.post<HomeDeliveryApplication>('/api/v1/home-delivery/applications', data);
 }
 
-export async function getMyApplications(): Promise<HomeboundApplication[]> {
-  return api.get('/api/v1/homebound/applications/my');
+export async function getMyApplications(): Promise<HomeDeliveryApplication[]> {
+  return api.get('/api/v1/home-delivery/applications/my');
 }
 
-export async function getMyEnrollment(): Promise<HomeboundEnrollment | null> {
-  return api.get('/api/v1/homebound/enrollment/my');
+export async function getMyEnrollment(): Promise<HomeDeliveryEnrollment | null> {
+  return api.get('/api/v1/home-delivery/enrollment/my');
 }
 
 export async function listApplications(params?: {
-  status?: HomeboundApplicationStatus;
+  status?: HomeDeliveryApplicationStatus;
   search?: string;
   limit?: number;
   offset?: number;
-}): Promise<{ applications: HomeboundApplication[]; total: number }> {
-  return api.get(`/api/v1/homebound/staff/applications${buildQueryString(params)}`);
+}): Promise<{ applications: HomeDeliveryApplication[]; total: number }> {
+  return api.get(`/api/v1/home-delivery/staff/applications${buildQueryString(params)}`);
 }
 
-export async function getApplication(id: number): Promise<HomeboundApplication> {
-  return api.get(`/api/v1/homebound/staff/applications/${id}`);
+export async function getApplication(id: number): Promise<HomeDeliveryApplication> {
+  return api.get(`/api/v1/home-delivery/staff/applications/${id}`);
 }
 
 export async function reviewApplication(id: number, data: {
-  status: HomeboundApplicationStatus;
+  status: HomeDeliveryApplicationStatus;
   review_notes?: string;
   denial_reason?: string;
-}): Promise<HomeboundApplication> {
-  return api.post<HomeboundApplication>(`/api/v1/homebound/staff/applications/${id}/review`, data);
+}): Promise<HomeDeliveryApplication> {
+  return api.post<HomeDeliveryApplication>(`/api/v1/home-delivery/staff/applications/${id}/review`, data);
 }
 
 // ============================================================================
@@ -360,43 +360,43 @@ export async function createEnrollment(data: {
   preferred_day?: string;
   assigned_volunteer_id?: number;
   next_scheduled_delivery?: string;
-}): Promise<HomeboundEnrollment> {
-  return api.post<HomeboundEnrollment>('/api/v1/homebound/staff/enrollments', data);
+}): Promise<HomeDeliveryEnrollment> {
+  return api.post<HomeDeliveryEnrollment>('/api/v1/home-delivery/staff/enrollments', data);
 }
 
 export async function listEnrollments(params?: {
-  status?: HomeboundEnrollmentStatus;
+  status?: HomeDeliveryEnrollmentStatus;
   search?: string;
   volunteer_id?: number;
   upcoming_delivery?: boolean;
   limit?: number;
   offset?: number;
-}): Promise<{ enrollments: HomeboundEnrollment[]; total: number }> {
-  return api.get(`/api/v1/homebound/staff/enrollments${buildQueryString(params)}`);
+}): Promise<{ enrollments: HomeDeliveryEnrollment[]; total: number }> {
+  return api.get(`/api/v1/home-delivery/staff/enrollments${buildQueryString(params)}`);
 }
 
-export async function getEnrollment(id: number): Promise<HomeboundEnrollment> {
-  return api.get(`/api/v1/homebound/staff/enrollments/${id}`);
+export async function getEnrollment(id: number): Promise<HomeDeliveryEnrollment> {
+  return api.get(`/api/v1/home-delivery/staff/enrollments/${id}`);
 }
 
-export async function updateEnrollment(id: number, data: Partial<HomeboundEnrollment>): Promise<HomeboundEnrollment> {
-  return api.patch<HomeboundEnrollment>(`/api/v1/homebound/staff/enrollments/${id}`, data);
+export async function updateEnrollment(id: number, data: Partial<HomeDeliveryEnrollment>): Promise<HomeDeliveryEnrollment> {
+  return api.patch<HomeDeliveryEnrollment>(`/api/v1/home-delivery/staff/enrollments/${id}`, data);
 }
 
 export async function updateEnrollmentStatus(id: number, data: {
-  status: HomeboundEnrollmentStatus;
+  status: HomeDeliveryEnrollmentStatus;
   pause_reason?: string;
   pause_until?: string;
   termination_reason?: string;
-}): Promise<HomeboundEnrollment> {
-  return api.post<HomeboundEnrollment>(`/api/v1/homebound/staff/enrollments/${id}/status`, data);
+}): Promise<HomeDeliveryEnrollment> {
+  return api.post<HomeDeliveryEnrollment>(`/api/v1/home-delivery/staff/enrollments/${id}/status`, data);
 }
 
 export async function updateReadingPreferences(
   enrollmentId: number,
   data: Partial<ReadingPreferenceProfile>
 ): Promise<ReadingPreferenceProfile> {
-  return api.patch<ReadingPreferenceProfile>(`/api/v1/homebound/staff/enrollments/${enrollmentId}/preferences`, data);
+  return api.patch<ReadingPreferenceProfile>(`/api/v1/home-delivery/staff/enrollments/${enrollmentId}/preferences`, data);
 }
 
 // ============================================================================
@@ -419,11 +419,11 @@ export async function registerAsVolunteer(data: {
   preferred_areas?: string[];
   max_driving_distance?: number;
 }): Promise<DeliveryVolunteer> {
-  return api.post<DeliveryVolunteer>('/api/v1/homebound/volunteers/register', data);
+  return api.post<DeliveryVolunteer>('/api/v1/home-delivery/volunteers/register', data);
 }
 
 export async function getMyVolunteerProfile(): Promise<DeliveryVolunteer | null> {
-  return api.get('/api/v1/homebound/volunteers/my-profile');
+  return api.get('/api/v1/home-delivery/volunteers/my-profile');
 }
 
 export async function listVolunteers(params?: {
@@ -433,11 +433,11 @@ export async function listVolunteers(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ volunteers: DeliveryVolunteer[]; total: number }> {
-  return api.get(`/api/v1/homebound/volunteers${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/volunteers${buildQueryString(params)}`);
 }
 
 export async function getVolunteer(id: number): Promise<DeliveryVolunteer> {
-  return api.get(`/api/v1/homebound/volunteers/${id}`);
+  return api.get(`/api/v1/home-delivery/volunteers/${id}`);
 }
 
 export async function updateVolunteerStatus(id: number, data: {
@@ -448,14 +448,14 @@ export async function updateVolunteerStatus(id: number, data: {
   training_completed?: boolean;
   training_date?: string;
 }): Promise<DeliveryVolunteer> {
-  return api.post<DeliveryVolunteer>(`/api/v1/homebound/volunteers/${id}/status`, data);
+  return api.post<DeliveryVolunteer>(`/api/v1/home-delivery/volunteers/${id}/status`, data);
 }
 
 export async function getVolunteerHours(
   volunteerId: number,
   params?: { start_date?: string; end_date?: string; verified_only?: boolean }
 ): Promise<{ logs: VolunteerHourLog[]; total: number; total_hours: number }> {
-  return api.get(`/api/v1/homebound/volunteers/${volunteerId}/hours${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/volunteers/${volunteerId}/hours${buildQueryString(params)}`);
 }
 
 export async function logVolunteerHours(volunteerId: number, data: {
@@ -465,11 +465,11 @@ export async function logVolunteerHours(volunteerId: number, data: {
   delivery_route_id?: number;
   notes?: string;
 }): Promise<VolunteerHourLog> {
-  return api.post<VolunteerHourLog>(`/api/v1/homebound/volunteers/${volunteerId}/hours`, data);
+  return api.post<VolunteerHourLog>(`/api/v1/home-delivery/volunteers/${volunteerId}/hours`, data);
 }
 
 export async function verifyVolunteerHours(logId: number): Promise<VolunteerHourLog> {
-  return api.post<VolunteerHourLog>(`/api/v1/homebound/volunteers/hours/${logId}/verify`, undefined);
+  return api.post<VolunteerHourLog>(`/api/v1/home-delivery/volunteers/hours/${logId}/verify`, undefined);
 }
 
 // ============================================================================
@@ -484,7 +484,7 @@ export async function createDelivery(data: {
   route_id?: number;
   staff_notes?: string;
 }): Promise<Delivery> {
-  return api.post<Delivery>('/api/v1/homebound/staff/deliveries', data);
+  return api.post<Delivery>('/api/v1/home-delivery/staff/deliveries', data);
 }
 
 export async function listDeliveries(params?: {
@@ -499,11 +499,11 @@ export async function listDeliveries(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ deliveries: Delivery[]; total: number }> {
-  return api.get(`/api/v1/homebound/staff/deliveries${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/staff/deliveries${buildQueryString(params)}`);
 }
 
 export async function getDelivery(id: number): Promise<Delivery> {
-  return api.get(`/api/v1/homebound/staff/deliveries/${id}`);
+  return api.get(`/api/v1/home-delivery/staff/deliveries/${id}`);
 }
 
 export async function updateDeliveryStatus(id: number, data: {
@@ -514,7 +514,7 @@ export async function updateDeliveryStatus(id: number, data: {
   failure_reason?: string;
   reschedule_date?: string;
 }): Promise<Delivery> {
-  return api.post<Delivery>(`/api/v1/homebound/staff/deliveries/${id}/status`, data);
+  return api.post<Delivery>(`/api/v1/home-delivery/staff/deliveries/${id}/status`, data);
 }
 
 export async function addItemToDelivery(deliveryId: number, data: {
@@ -523,11 +523,11 @@ export async function addItemToDelivery(deliveryId: number, data: {
   selection_reason?: string;
   patron_requested?: boolean;
 }): Promise<DeliveryItem> {
-  return api.post<DeliveryItem>(`/api/v1/homebound/staff/deliveries/${deliveryId}/items`, data);
+  return api.post<DeliveryItem>(`/api/v1/home-delivery/staff/deliveries/${deliveryId}/items`, data);
 }
 
 export async function removeItemFromDelivery(deliveryId: number, itemId: number): Promise<void> {
-  await api.delete(`/api/v1/homebound/staff/deliveries/${deliveryId}/items/${itemId}`);
+  await api.delete(`/api/v1/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`);
 }
 
 export async function updateDelivery(id: number, data: {
@@ -538,18 +538,18 @@ export async function updateDelivery(id: number, data: {
   staff_notes?: string;
   patron_notes?: string;
 }): Promise<Delivery> {
-  return api.patch<Delivery>(`/api/v1/homebound/staff/deliveries/${id}`, data);
+  return api.patch<Delivery>(`/api/v1/home-delivery/staff/deliveries/${id}`, data);
 }
 
 export async function getDeliveryItems(deliveryId: number): Promise<DeliveryItem[]> {
-  return api.get(`/api/v1/homebound/staff/deliveries/${deliveryId}/items`);
+  return api.get(`/api/v1/home-delivery/staff/deliveries/${deliveryId}/items`);
 }
 
 export async function updateDeliveryItem(deliveryId: number, itemId: number, data: {
   status?: string;
   return_condition?: string;
 }): Promise<DeliveryItem> {
-  return api.patch<DeliveryItem>(`/api/v1/homebound/staff/deliveries/${deliveryId}/items/${itemId}`, data);
+  return api.patch<DeliveryItem>(`/api/v1/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`, data);
 }
 
 export async function getMyDeliveries(params?: {
@@ -557,7 +557,7 @@ export async function getMyDeliveries(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ deliveries: Delivery[]; total: number }> {
-  return api.get(`/api/v1/homebound/deliveries/my${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/deliveries/my${buildQueryString(params)}`);
 }
 
 export async function submitDeliveryFeedback(deliveryId: number, data: {
@@ -570,7 +570,7 @@ export async function submitDeliveryFeedback(deliveryId: number, data: {
   suggestions_for_next_delivery?: string;
   would_recommend?: boolean;
 }): Promise<DeliveryFeedback> {
-  return api.post<DeliveryFeedback>(`/api/v1/homebound/deliveries/${deliveryId}/feedback`, data);
+  return api.post<DeliveryFeedback>(`/api/v1/home-delivery/deliveries/${deliveryId}/feedback`, data);
 }
 
 // ============================================================================
@@ -585,7 +585,7 @@ export async function createRoute(data: {
   planned_end_time?: string;
   notes?: string;
 }): Promise<DeliveryRoute> {
-  return api.post<DeliveryRoute>('/api/v1/homebound/staff/routes', data);
+  return api.post<DeliveryRoute>('/api/v1/home-delivery/staff/routes', data);
 }
 
 export async function listRoutes(params?: {
@@ -596,19 +596,19 @@ export async function listRoutes(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ routes: DeliveryRoute[]; total: number }> {
-  return api.get(`/api/v1/homebound/staff/routes${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/staff/routes${buildQueryString(params)}`);
 }
 
 export async function getRoute(id: number): Promise<DeliveryRoute> {
-  return api.get(`/api/v1/homebound/staff/routes/${id}`);
+  return api.get(`/api/v1/home-delivery/staff/routes/${id}`);
 }
 
 export async function assignDeliveriesToRoute(routeId: number, deliveryIds: number[]): Promise<DeliveryRoute> {
-  return api.post<DeliveryRoute>(`/api/v1/homebound/staff/routes/${routeId}/assign-deliveries`, deliveryIds);
+  return api.post<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${routeId}/assign-deliveries`, deliveryIds);
 }
 
 export async function optimizeRoute(routeId: number, startLocation?: string): Promise<DeliveryRoute> {
-  return api.post<DeliveryRoute>(`/api/v1/homebound/staff/routes/${routeId}/optimize`, { start_location: startLocation });
+  return api.post<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${routeId}/optimize`, { start_location: startLocation });
 }
 
 export async function updateRouteStatus(routeId: number, data: {
@@ -616,7 +616,7 @@ export async function updateRouteStatus(routeId: number, data: {
   actual_start_time?: string;
   actual_end_time?: string;
 }): Promise<DeliveryRoute> {
-  return api.post<DeliveryRoute>(`/api/v1/homebound/staff/routes/${routeId}/status`, data);
+  return api.post<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${routeId}/status`, data);
 }
 
 export async function updateRoute(routeId: number, data: {
@@ -626,14 +626,14 @@ export async function updateRoute(routeId: number, data: {
   planned_end_time?: string;
   notes?: string;
 }): Promise<DeliveryRoute> {
-  return api.patch<DeliveryRoute>(`/api/v1/homebound/staff/routes/${routeId}`, data);
+  return api.patch<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${routeId}`, data);
 }
 
 export async function getReadingPreferences(enrollmentId: number): Promise<ReadingPreferenceProfile> {
-  return api.get(`/api/v1/homebound/staff/enrollments/${enrollmentId}/preferences`);
+  return api.get(`/api/v1/home-delivery/staff/enrollments/${enrollmentId}/preferences`);
 }
 
-export interface HomeboundItemRequest {
+export interface HomeDeliveryItemRequest {
   id: number;
   enrollment_id: number;
   item_id?: number;
@@ -650,16 +650,16 @@ export interface HomeboundItemRequest {
 export async function getEnrollmentItemRequests(
   enrollmentId: number,
   params?: { fulfilled?: boolean; limit?: number; offset?: number }
-): Promise<{ requests: HomeboundItemRequest[]; total: number }> {
-  return api.get(`/api/v1/homebound/staff/enrollments/${enrollmentId}/item-requests${buildQueryString(params)}`);
+): Promise<{ requests: HomeDeliveryItemRequest[]; total: number }> {
+  return api.get(`/api/v1/home-delivery/staff/enrollments/${enrollmentId}/item-requests${buildQueryString(params)}`);
 }
 
 // ============================================================================
 // Reports API
 // ============================================================================
 
-export async function getHomeboundSummary(): Promise<HomeboundReportSummary> {
-  const response = await api.get('/api/v1/homebound/reports/summary');
+export async function getHomeDeliverySummary(): Promise<HomeDeliveryReportSummary> {
+  const response = await api.get('/api/v1/home-delivery/reports/summary');
   return response.data;
 }
 
@@ -669,7 +669,7 @@ export async function getVolunteerRecognition(): Promise<{
   recent_milestones: { volunteer_id: number; volunteer_name: string; milestone: string; total_hours: number }[];
   recognition_levels: Record<string, number>;
 }> {
-  const response = await api.get('/api/v1/homebound/reports/volunteer-recognition');
+  const response = await api.get('/api/v1/home-delivery/reports/volunteer-recognition');
   return response.data;
 }
 
@@ -686,17 +686,17 @@ export async function getSatisfactionMetrics(): Promise<{
   monthly_trend: { period: string; average_rating?: number }[];
   follow_up_stats: { pending_follow_up: number; completed_follow_up: number };
 }> {
-  const response = await api.get('/api/v1/homebound/reports/satisfaction-metrics');
+  const response = await api.get('/api/v1/home-delivery/reports/satisfaction-metrics');
   return response.data;
 }
 
 export async function getFeedbackRequiringFollowup(): Promise<DeliveryFeedback[]> {
-  const response = await api.get('/api/v1/homebound/staff/feedback/requiring-followup');
+  const response = await api.get('/api/v1/home-delivery/staff/feedback/requiring-followup');
   return response.data;
 }
 
 export async function completeFeedbackFollowup(feedbackId: number, notes: string): Promise<DeliveryFeedback> {
-  return api.post<DeliveryFeedback>(`/api/v1/homebound/staff/feedback/${feedbackId}/follow-up`, { follow_up_notes: notes });
+  return api.post<DeliveryFeedback>(`/api/v1/home-delivery/staff/feedback/${feedbackId}/follow-up`, { follow_up_notes: notes });
 }
 
 // ============================================================================
@@ -709,16 +709,16 @@ export async function createItemRequest(data: {
   request_details?: string;
   priority?: 'low' | 'medium' | 'high';
   notes?: string;
-}): Promise<HomeboundItemRequest> {
-  return api.post<HomeboundItemRequest>('/api/v1/homebound/item-requests', data);
+}): Promise<HomeDeliveryItemRequest> {
+  return api.post<HomeDeliveryItemRequest>('/api/v1/home-delivery/item-requests', data);
 }
 
 export async function getMyItemRequests(params?: {
   fulfilled?: boolean;
   limit?: number;
   offset?: number;
-}): Promise<{ requests: HomeboundItemRequest[]; total: number }> {
-  return api.get(`/api/v1/homebound/item-requests/my${buildQueryString(params)}`);
+}): Promise<{ requests: HomeDeliveryItemRequest[]; total: number }> {
+  return api.get(`/api/v1/home-delivery/item-requests/my${buildQueryString(params)}`);
 }
 
 // ============================================================================
@@ -728,18 +728,18 @@ export async function getMyItemRequests(params?: {
 export async function updateMyReadingPreferences(
   data: Partial<ReadingPreferenceProfile>
 ): Promise<ReadingPreferenceProfile> {
-  return api.patch<ReadingPreferenceProfile>('/api/v1/homebound/enrollment/my/preferences', data);
+  return api.patch<ReadingPreferenceProfile>('/api/v1/home-delivery/enrollment/my/preferences', data);
 }
 
 export async function pauseMyEnrollment(params?: {
   pause_until?: string;
   reason?: string;
-}): Promise<HomeboundEnrollment> {
-  return api.post<HomeboundEnrollment>(`/api/v1/homebound/enrollment/my/pause${buildQueryString(params)}`, undefined);
+}): Promise<HomeDeliveryEnrollment> {
+  return api.post<HomeDeliveryEnrollment>(`/api/v1/home-delivery/enrollment/my/pause${buildQueryString(params)}`, undefined);
 }
 
-export async function resumeMyEnrollment(): Promise<HomeboundEnrollment> {
-  return api.post<HomeboundEnrollment>('/api/v1/homebound/enrollment/my/resume', undefined);
+export async function resumeMyEnrollment(): Promise<HomeDeliveryEnrollment> {
+  return api.post<HomeDeliveryEnrollment>('/api/v1/home-delivery/enrollment/my/resume', undefined);
 }
 
 export async function updateMyEnrollment(params: {
@@ -750,8 +750,8 @@ export async function updateMyEnrollment(params: {
   preferred_day?: string;
   preferred_time_start?: string;
   preferred_time_end?: string;
-}): Promise<HomeboundEnrollment> {
-  return api.patch<HomeboundEnrollment>(`/api/v1/homebound/enrollment/my${buildQueryString(params)}`, undefined);
+}): Promise<HomeDeliveryEnrollment> {
+  return api.patch<HomeDeliveryEnrollment>(`/api/v1/home-delivery/enrollment/my${buildQueryString(params)}`, undefined);
 }
 
 // ============================================================================
@@ -759,14 +759,14 @@ export async function updateMyEnrollment(params: {
 // ============================================================================
 
 export async function getMyDelivery(deliveryId: number): Promise<Delivery> {
-  return api.get(`/api/v1/homebound/deliveries/my/${deliveryId}`);
+  return api.get(`/api/v1/home-delivery/deliveries/my/${deliveryId}`);
 }
 
 export async function rescheduleMyDelivery(
   deliveryId: number,
   params: { new_date: string; reason?: string }
 ): Promise<Delivery> {
-  return api.post<Delivery>(`/api/v1/homebound/deliveries/my/${deliveryId}/reschedule${buildQueryString(params)}`, undefined);
+  return api.post<Delivery>(`/api/v1/home-delivery/deliveries/my/${deliveryId}/reschedule${buildQueryString(params)}`, undefined);
 }
 
 export interface DeliveryTrackingInfo {
@@ -790,7 +790,7 @@ export interface DeliveryTrackingInfo {
 }
 
 export async function trackMyDelivery(deliveryId: number): Promise<DeliveryTrackingInfo> {
-  const response = await api.get(`/api/v1/homebound/deliveries/my/tracking/${deliveryId}`);
+  const response = await api.get(`/api/v1/home-delivery/deliveries/my/tracking/${deliveryId}`);
   return response.data;
 }
 
@@ -811,12 +811,12 @@ export interface UpcomingDeliveriesInfo {
     items_count: number;
     is_out_for_delivery: boolean;
   };
-  enrollment_status: HomeboundEnrollmentStatus;
+  enrollment_status: HomeDeliveryEnrollmentStatus;
   total_deliveries: number;
 }
 
 export async function getMyUpcomingDeliveries(): Promise<UpcomingDeliveriesInfo> {
-  const response = await api.get('/api/v1/homebound/deliveries/my/upcoming');
+  const response = await api.get('/api/v1/home-delivery/deliveries/my/upcoming');
   return response.data;
 }
 
@@ -827,7 +827,7 @@ export async function getMyUpcomingDeliveries(): Promise<UpcomingDeliveriesInfo>
 export async function updateMyVolunteerProfile(
   data: Partial<DeliveryVolunteer>
 ): Promise<DeliveryVolunteer> {
-  return api.patch<DeliveryVolunteer>('/api/v1/homebound/volunteers/my-profile', data);
+  return api.patch<DeliveryVolunteer>('/api/v1/home-delivery/volunteers/my-profile', data);
 }
 
 export async function getMyVolunteerHours(params?: {
@@ -836,7 +836,7 @@ export async function getMyVolunteerHours(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ logs: VolunteerHourLog[]; total: number; total_hours: number }> {
-  return api.get(`/api/v1/homebound/volunteers/my-hours${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/volunteers/my-hours${buildQueryString(params)}`);
 }
 
 // ============================================================================
@@ -847,7 +847,7 @@ export async function updateVolunteer(
   id: number,
   data: Partial<DeliveryVolunteer>
 ): Promise<DeliveryVolunteer> {
-  return api.patch<DeliveryVolunteer>(`/api/v1/homebound/volunteers/${id}`, data);
+  return api.patch<DeliveryVolunteer>(`/api/v1/home-delivery/volunteers/${id}`, data);
 }
 
 export interface VolunteerSchedule {
@@ -865,7 +865,7 @@ export async function getVolunteerSchedule(
   volunteerId: number,
   params?: { start_date?: string; end_date?: string }
 ): Promise<VolunteerSchedule[]> {
-  return api.get(`/api/v1/homebound/volunteers/${volunteerId}/schedule${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/volunteers/${volunteerId}/schedule${buildQueryString(params)}`);
 }
 
 export async function createScheduleEntry(
@@ -879,26 +879,26 @@ export async function createScheduleEntry(
     notes?: string;
   }
 ): Promise<VolunteerSchedule> {
-  return api.post<VolunteerSchedule>(`/api/v1/homebound/volunteers/${volunteerId}/schedule`, data);
+  return api.post<VolunteerSchedule>(`/api/v1/home-delivery/volunteers/${volunteerId}/schedule`, data);
 }
 
 export async function deleteScheduleEntry(
   volunteerId: number,
   scheduleDate: string
 ): Promise<void> {
-  await api.delete(`/api/v1/homebound/volunteers/${volunteerId}/schedule/${scheduleDate}`);
+  await api.delete(`/api/v1/home-delivery/volunteers/${volunteerId}/schedule/${scheduleDate}`);
 }
 
 // ============================================================================
 // Reports: Patron & Volunteer Reports
 // ============================================================================
 
-export interface HomeboundPatronReport {
+export interface HomeDeliveryPatronReport {
   patron_id: number;
   patron_name: string;
   patron_library_card: string;
   enrollment_id: number;
-  enrollment_status: HomeboundEnrollmentStatus;
+  enrollment_status: HomeDeliveryEnrollmentStatus;
   enrolled_at: string;
   total_deliveries: number;
   total_items_delivered: number;
@@ -912,11 +912,11 @@ export interface HomeboundPatronReport {
 export async function getPatronReports(params?: {
   limit?: number;
   offset?: number;
-}): Promise<HomeboundPatronReport[]> {
-  return api.get(`/api/v1/homebound/reports/patrons${buildQueryString(params)}`);
+}): Promise<HomeDeliveryPatronReport[]> {
+  return api.get(`/api/v1/home-delivery/reports/patrons${buildQueryString(params)}`);
 }
 
-export interface HomeboundVolunteerReport {
+export interface HomeDeliveryVolunteerReport {
   volunteer_id: number;
   volunteer_name: string;
   volunteer_status: VolunteerStatus;
@@ -931,11 +931,11 @@ export interface HomeboundVolunteerReport {
 export async function getVolunteerReports(params?: {
   limit?: number;
   offset?: number;
-}): Promise<HomeboundVolunteerReport[]> {
-  return api.get(`/api/v1/homebound/reports/volunteers${buildQueryString(params)}`);
+}): Promise<HomeDeliveryVolunteerReport[]> {
+  return api.get(`/api/v1/home-delivery/reports/volunteers${buildQueryString(params)}`);
 }
 
-export interface HomeboundDeliveryReport {
+export interface HomeDeliveryDeliveryReport {
   period: string;
   total_deliveries: number;
   completed_deliveries: number;
@@ -949,22 +949,22 @@ export interface HomeboundDeliveryReport {
 export async function getDeliveryReports(params?: {
   period_type?: 'week' | 'month';
   periods?: number;
-}): Promise<HomeboundDeliveryReport[]> {
-  return api.get(`/api/v1/homebound/reports/deliveries${buildQueryString(params)}`);
+}): Promise<HomeDeliveryDeliveryReport[]> {
+  return api.get(`/api/v1/home-delivery/reports/deliveries${buildQueryString(params)}`);
 }
 
-export interface HomeboundFullReport {
-  summary: HomeboundReportSummary;
-  patron_reports: HomeboundPatronReport[];
-  volunteer_reports: HomeboundVolunteerReport[];
-  delivery_reports: HomeboundDeliveryReport[];
+export interface HomeDeliveryFullReport {
+  summary: HomeDeliveryReportSummary;
+  patron_reports: HomeDeliveryPatronReport[];
+  volunteer_reports: HomeDeliveryVolunteerReport[];
+  delivery_reports: HomeDeliveryDeliveryReport[];
   generated_at: string;
 }
 
 export async function getFullReport(params?: {
   limit?: number;
-}): Promise<HomeboundFullReport> {
-  return api.get(`/api/v1/homebound/reports/full${buildQueryString(params)}`);
+}): Promise<HomeDeliveryFullReport> {
+  return api.get(`/api/v1/home-delivery/reports/full${buildQueryString(params)}`);
 }
 
 // ============================================================================
@@ -982,7 +982,7 @@ export interface ApplicationPipelineStats {
 }
 
 export async function getApplicationPipeline(): Promise<ApplicationPipelineStats> {
-  const response = await api.get('/api/v1/homebound/reports/application-pipeline');
+  const response = await api.get('/api/v1/home-delivery/reports/application-pipeline');
   return response.data;
 }
 
@@ -1011,7 +1011,7 @@ export async function getDeliveryAnalytics(params?: {
   start_date?: string;
   end_date?: string;
 }): Promise<DeliveryAnalytics> {
-  return api.get(`/api/v1/homebound/reports/analytics/deliveries${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/reports/analytics/deliveries${buildQueryString(params)}`);
 }
 
 export interface VolunteerAnalytics {
@@ -1035,7 +1035,7 @@ export async function getVolunteerAnalytics(params?: {
   start_date?: string;
   end_date?: string;
 }): Promise<VolunteerAnalytics> {
-  return api.get(`/api/v1/homebound/reports/analytics/volunteers${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/reports/analytics/volunteers${buildQueryString(params)}`);
 }
 
 export interface ServiceAnalytics {
@@ -1059,7 +1059,7 @@ export async function getServiceAnalytics(params?: {
   start_date?: string;
   end_date?: string;
 }): Promise<ServiceAnalytics> {
-  return api.get(`/api/v1/homebound/reports/analytics/service${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/reports/analytics/service${buildQueryString(params)}`);
 }
 
 // ============================================================================
@@ -1084,7 +1084,7 @@ export interface RouteSuggestionsResponse {
 export async function getRouteSuggestions(params: {
   target_date: string;
 }): Promise<RouteSuggestionsResponse> {
-  return api.get(`/api/v1/homebound/reports/route-suggestions${buildQueryString(params)}`);
+  return api.get(`/api/v1/home-delivery/reports/route-suggestions${buildQueryString(params)}`);
 }
 
 // ============================================================================
@@ -1110,14 +1110,14 @@ export interface ExportResponse {
 }
 
 export async function requestExport(data: ExportRequest): Promise<ExportResponse> {
-  return api.post<ExportResponse>('/api/v1/homebound/reports/export', data);
+  return api.post<ExportResponse>('/api/v1/home-delivery/reports/export', data);
 }
 
 export async function getExportStatus(exportId: string): Promise<ExportResponse> {
-  return api.get(`/api/v1/homebound/reports/export/${exportId}`);
+  return api.get(`/api/v1/home-delivery/reports/export/${exportId}`);
 }
 
 export async function downloadExport(exportId: string): Promise<Blob> {
   // Note: The API client doesn't support responseType: 'blob', so this may need special handling
-  return api.get(`/api/v1/homebound/reports/export/${exportId}/download`);
+  return api.get(`/api/v1/home-delivery/reports/export/${exportId}/download`);
 }

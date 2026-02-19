@@ -75,8 +75,8 @@ async def process_expired_suspensions() -> None:
         raise
 
 
-async def send_homebound_delivery_reminders() -> None:
-    """Send reminder notifications for homebound deliveries scheduled for tomorrow.
+async def send_home_delivery_reminders() -> None:
+    """Send reminder notifications for home deliveries scheduled for tomorrow.
 
     This job runs daily at 8 AM and:
     1. Finds all deliveries scheduled for the next day
@@ -84,9 +84,9 @@ async def send_homebound_delivery_reminders() -> None:
     3. Includes delivery time window and item count
     4. Respects patron notification preferences
 
-    Configurable via HOMEBOUND_DELIVERY_REMINDER_DAYS setting.
+    Configurable via HOME_DELIVERY_REMINDER_DAYS setting.
     """
-    logger.info("Starting homebound delivery reminder job")
+    logger.info("Starting home delivery reminder job")
     reminders_sent = 0
     errors = 0
 
@@ -103,9 +103,9 @@ async def send_homebound_delivery_reminders() -> None:
                 email_enabled=True,
                 sms_enabled=settings.sms_enabled,
                 email_from=settings.from_email,
-                email_from_name="Library Homebound Services",
-                reminder_days_before=settings.homebound_delivery_reminder_days,
-                feedback_delay_hours=settings.homebound_feedback_delay_hours,
+                email_from_name="Library HomeDelivery Services",
+                reminder_days_before=settings.home_delivery_reminder_days,
+                feedback_delay_hours=settings.home_delivery_feedback_delay_hours,
             )
 
             notification_service = DeliveryNotificationService(config)
@@ -128,19 +128,19 @@ async def send_homebound_delivery_reminders() -> None:
                     )
 
         logger.info(
-            "Homebound delivery reminder job completed",
+            "HomeDelivery delivery reminder job completed",
             extra={
                 "reminders_sent": reminders_sent,
                 "errors": errors,
             },
         )
     except Exception as e:
-        logger.error(f"Error sending homebound delivery reminders: {e}", exc_info=True)
+        logger.error(f"Error sending home delivery reminders: {e}", exc_info=True)
         raise
 
 
-async def send_homebound_feedback_requests() -> None:
-    """Send feedback request notifications for completed homebound deliveries.
+async def send_home_delivery_feedback_requests() -> None:
+    """Send feedback request notifications for completed home deliveries.
 
     This job runs daily at 10 AM and:
     1. Finds deliveries completed 24+ hours ago (configurable)
@@ -148,9 +148,9 @@ async def send_homebound_feedback_requests() -> None:
     3. Sends feedback request emails/SMS to patrons
     4. Links to the feedback submission page
 
-    Configurable via HOMEBOUND_FEEDBACK_DELAY_HOURS setting.
+    Configurable via HOME_DELIVERY_FEEDBACK_DELAY_HOURS setting.
     """
-    logger.info("Starting homebound feedback request job")
+    logger.info("Starting home delivery feedback request job")
     requests_sent = 0
     errors = 0
 
@@ -167,9 +167,9 @@ async def send_homebound_feedback_requests() -> None:
                 email_enabled=True,
                 sms_enabled=settings.sms_enabled,
                 email_from=settings.from_email,
-                email_from_name="Library Homebound Services",
-                reminder_days_before=settings.homebound_delivery_reminder_days,
-                feedback_delay_hours=settings.homebound_feedback_delay_hours,
+                email_from_name="Library HomeDelivery Services",
+                reminder_days_before=settings.home_delivery_reminder_days,
+                feedback_delay_hours=settings.home_delivery_feedback_delay_hours,
             )
 
             notification_service = DeliveryNotificationService(config)
@@ -192,14 +192,14 @@ async def send_homebound_feedback_requests() -> None:
                     )
 
         logger.info(
-            "Homebound feedback request job completed",
+            "HomeDelivery feedback request job completed",
             extra={
                 "requests_sent": requests_sent,
                 "errors": errors,
             },
         )
     except Exception as e:
-        logger.error(f"Error sending homebound feedback requests: {e}", exc_info=True)
+        logger.error(f"Error sending home delivery feedback requests: {e}", exc_info=True)
         raise
 
 

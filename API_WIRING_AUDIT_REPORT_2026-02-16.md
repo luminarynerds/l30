@@ -60,7 +60,7 @@
 | storytime.py | 37 | `/opt/lsc/backend/app/api/v1/storytime.py` |
 | board_motions.py | 34 | `/opt/lsc/backend/app/api/v1/board_motions.py` |
 | makerspace.py | 33 | `/opt/lsc/backend/app/api/v1/makerspace.py` |
-| homebound_deliveries.py | 32 | `/opt/lsc/backend/app/api/v1/homebound_deliveries.py` |
+| home_delivery_deliveries.py | 32 | `/opt/lsc/backend/app/api/v1/home_delivery_deliveries.py` |
 | book_drop.py | 32 | `/opt/lsc/backend/app/api/v1/book_drop.py` |
 
 ### 1.3 Core Modules with API Definitions
@@ -132,12 +132,12 @@ api/
 |---------------|------------|-----------------|
 | `/api/v1/consortiums/` | 22 | consortium-api.ts |
 | `/api/v1/consortiums/members/` | 18 | consortium-api.ts |
-| `/api/v1/homebound/volunteers/` | 16 | homeboundApi.ts |
+| `/api/v1/home-delivery/volunteers/` | 16 | home deliveryApi.ts |
 | `/api/v1/board/meetings/` | 15 | board-public-comments-api.ts |
 | `/api/v1/branches/` | 14 | branch-api.ts |
-| `/api/v1/homebound/staff/deliveries/` | 14 | homeboundApi.ts |
+| `/api/v1/home-delivery/staff/deliveries/` | 14 | home deliveryApi.ts |
 | `/api/v1/reports/at-risk-patrons` | 13 | AtRiskPatronsPanel.tsx |
-| `/api/v1/homebound/staff/enrollments/` | 12 | homeboundApi.ts |
+| `/api/v1/home-delivery/staff/enrollments/` | 12 | home deliveryApi.ts |
 | `/api/v1/staff/statistics/dashboard` | 12 | StaffOperationsStatistics.tsx |
 | `/api/v1/organization-features` | 11 | StaffFeatureFlagsPage.tsx |
 
@@ -148,7 +148,7 @@ api/
 2. **Staff Operations** - Patron management, circulation, fines
 3. **Board Management** - Meetings, motions, committees
 4. **Acquisitions** - Purchase orders, vendors, selection lists
-5. **Community Services** - Homebound, outreach, volunteer management
+5. **Community Services** - Home Delivery, outreach, volunteer management
 6. **Learning** - Courses, certificates, gamification
 
 ---
@@ -190,7 +190,7 @@ GET  /api/v1/board/meetings                       → board/main.py:58
 | staff_tech_booking.py | 150 | Equipment/tech reservation system |
 | cannabis_strains.py | 143 | Cannabis product information |
 | community.py | 143 | Community programs, events |
-| homebound_reports.py | 116 | Homebound service reporting |
+| home_delivery_reports.py | 116 | Home delivery service reporting |
 
 ### 3.3 Orphaned Endpoints (No Frontend Usage)
 

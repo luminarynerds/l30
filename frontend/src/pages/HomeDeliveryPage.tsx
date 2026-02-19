@@ -39,7 +39,7 @@ import {
   RouteStatus,
   Delivery,
   DeliveryRoute,
-} from '../api/homeboundApi';
+} from '../api/homeDeliveryApi';
 
 type Tab = 'schedule' | 'deliveries' | 'routes';
 
@@ -104,7 +104,7 @@ function DeliveryProgressBar({ status }: { status: DeliveryStatus }) {
   );
 }
 
-export default function HomeboundDeliveryPage(): React.ReactElement {
+export default function HomeDeliveryDeliveryPage(): React.ReactElement {
   const { user, token, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>('schedule');
@@ -142,7 +142,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
 
   // Queries
   const { data: deliveriesData, isLoading: deliveriesLoading, refetch: refetchDeliveries } = useQuery({
-    queryKey: ['homebound-deliveries', deliveryStatusFilter, searchQuery],
+    queryKey: ['home-delivery-deliveries', deliveryStatusFilter, searchQuery],
     queryFn: () => listDeliveries({
       ...(deliveryStatusFilter ? { status: deliveryStatusFilter } : {}),
       ...(searchQuery ? { search: searchQuery } : {}),
@@ -152,7 +152,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
   });
 
   const { data: routesData, isLoading: routesLoading, refetch: refetchRoutes } = useQuery({
-    queryKey: ['homebound-routes', routeStatusFilter],
+    queryKey: ['home-delivery-routes', routeStatusFilter],
     queryFn: () => listRoutes({
       ...(routeStatusFilter ? { status: routeStatusFilter } : {}),
       limit: 100,
@@ -161,13 +161,13 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
   });
 
   const { data: enrollmentsData } = useQuery({
-    queryKey: ['homebound-enrollments-active'],
+    queryKey: ['home-delivery-enrollments-active'],
     queryFn: () => listEnrollments({ status: 'active', limit: 200 }),
     enabled: !!token,
   });
 
   const { data: volunteersData } = useQuery({
-    queryKey: ['homebound-volunteers-active'],
+    queryKey: ['home-delivery-volunteers-active'],
     queryFn: () => listVolunteers({ status: 'active', limit: 100 }),
     enabled: !!token,
   });
@@ -189,7 +189,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
     }),
     onSuccess: () => {
       toast.success('Delivery scheduled successfully');
-      queryClient.invalidateQueries({ queryKey: ['homebound-deliveries'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-deliveries'] });
       setShowCreateDeliveryModal(false);
       setNewDeliveryEnrollmentId(null);
       setNewDeliveryDate('');
@@ -206,7 +206,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
       updateDeliveryStatus(id, { status, ...(failureReason ? { failure_reason: failureReason } : {}) }),
     onSuccess: () => {
       toast.success('Delivery status updated');
-      queryClient.invalidateQueries({ queryKey: ['homebound-deliveries'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-deliveries'] });
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -222,7 +222,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
     }),
     onSuccess: () => {
       toast.success('Route created');
-      queryClient.invalidateQueries({ queryKey: ['homebound-routes'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-routes'] });
       setShowCreateRouteModal(false);
       setNewRouteName('');
       setNewRouteDate('');
@@ -238,7 +238,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
     mutationFn: (routeId: number) => optimizeRoute(routeId),
     onSuccess: () => {
       toast.success('Route optimized');
-      queryClient.invalidateQueries({ queryKey: ['homebound-routes'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-routes'] });
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -248,7 +248,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
       updateRouteStatus(id, { status }),
     onSuccess: () => {
       toast.success('Route status updated');
-      queryClient.invalidateQueries({ queryKey: ['homebound-routes'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-routes'] });
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -258,8 +258,8 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
       assignDeliveriesToRoute(routeId, deliveryIds),
     onSuccess: () => {
       toast.success('Deliveries assigned to route');
-      queryClient.invalidateQueries({ queryKey: ['homebound-deliveries'] });
-      queryClient.invalidateQueries({ queryKey: ['homebound-routes'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-deliveries'] });
+      queryClient.invalidateQueries({ queryKey: ['home-delivery-routes'] });
       setSelectedDeliveryIds([]);
     },
     onError: (err: Error) => toast.error(err.message),
@@ -303,7 +303,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="homebound" />
+        <StaffSidebar activeTab="home-delivery" />
         <section className="flex-1 min-w-0 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -316,7 +316,7 @@ export default function HomeboundDeliveryPage(): React.ReactElement {
                   Delivery Management
                 </h1>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  Schedule, track, and manage homebound deliveries
+                  Schedule, track, and manage home deliveries
                 </p>
               </div>
             </div>

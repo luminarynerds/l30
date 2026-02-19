@@ -121,7 +121,7 @@ use_reading_minutes = False     # Not applicable
 
 ---
 
-### 5. HOMEBOUND PATRON (Senior/Mobility Limited)
+### 5. HOME DELIVERY PATRON (Senior/Mobility Limited)
 
 **Configuration:**
 ```python

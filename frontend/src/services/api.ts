@@ -138,8 +138,8 @@ export * from './recommendations-api'
 // Public Records domain (FOIA and state public records requests)
 export * from './public-records-api'
 
-// Homebound Delivery Service domain (applications, enrollments, volunteers, deliveries, routes, reports)
-export * from './homeboundApi'
+// HomeDelivery Delivery Service domain (applications, enrollments, volunteers, deliveries, routes, reports)
+export * from './homeDeliveryApi'
 
 // Patron Claims Returned domain (disputes for returned items)
 // Note: patron-claims-returned-api exports conflict with staff-api (ClaimDisputeStatus, fileClaim)

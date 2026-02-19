@@ -356,7 +356,7 @@ Ban records are generally **not public records** but may be disclosed:
 
 1. Before ban is finalized:
    - Verify patron has been offered housing resources, day shelter, etc.
-   - Verify alternative service available (e.g., materials delivery for homebound)
+   - Verify alternative service available (e.g., materials delivery for home delivery)
    - Document all alternatives offered and patron response
 
 2. Preferred alternatives to ban:

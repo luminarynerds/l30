@@ -50,10 +50,10 @@ const AcquisitionFundsPage = lazy(() => import('../pages/AcquisitionFundsPage'))
 const AcquisitionVendorsPage = lazy(() => import('../pages/AcquisitionVendorsPage'))
 const SelectionListPage = lazy(() => import('../pages/SelectionListPage'))
 const TrainingCohortsPage = lazy(() => import('../pages/TrainingCohortsPage'))
-const HomeboundManagementPage = lazy(() => import('../pages/HomeboundManagementPage'))
-const HomeboundDeliveryPage = lazy(() => import('../pages/HomeboundDeliveryPage'))
-const HomeboundVolunteersPage = lazy(() => import('../pages/HomeboundVolunteersPage'))
-const HomeboundReportsPage = lazy(() => import('../pages/HomeboundReportsPage'))
+const HomeDeliveryManagementPage = lazy(() => import('../pages/HomeDeliveryManagementPage'))
+const HomeDeliveryDeliveryPage = lazy(() => import('../pages/HomeDeliveryPage'))
+const HomeDeliveryVolunteersPage = lazy(() => import('../pages/HomeDeliveryVolunteersPage'))
+const HomeDeliveryReportsPage = lazy(() => import('../pages/HomeDeliveryReportsPage'))
 const StaffLinkedDataPage = lazy(() => import('../pages/StaffLinkedDataPage'))
 const StaffSPARQLPage = lazy(() => import('../pages/StaffSPARQLPage'))
 const StaffLCSHPage = lazy(() => import('../pages/StaffLCSHPage'))
@@ -119,10 +119,10 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="vendors" element={<Auth><AcquisitionVendorsPage /></Auth>} />
       <Route path="selection-list" element={<Auth><SelectionListPage /></Auth>} />
       <Route path="cohorts" element={<Auth><TrainingCohortsPage /></Auth>} />
-      <Route path="homebound" element={<Auth><HomeboundManagementPage /></Auth>} />
-      <Route path="homebound/deliveries" element={<Auth><HomeboundDeliveryPage /></Auth>} />
-      <Route path="homebound/volunteers" element={<Auth><HomeboundVolunteersPage /></Auth>} />
-      <Route path="homebound/reports" element={<Auth><HomeboundReportsPage /></Auth>} />
+      <Route path="home-delivery" element={<Auth><HomeDeliveryManagementPage /></Auth>} />
+      <Route path="home-delivery/deliveries" element={<Auth><HomeDeliveryDeliveryPage /></Auth>} />
+      <Route path="home-delivery/volunteers" element={<Auth><HomeDeliveryVolunteersPage /></Auth>} />
+      <Route path="home-delivery/reports" element={<Auth><HomeDeliveryReportsPage /></Auth>} />
       <Route path="linked-data" element={<Auth><StaffLinkedDataPage /></Auth>} />
       <Route path="sparql" element={<Auth><StaffSPARQLPage /></Auth>} />
       <Route path="lcsh" element={<Auth><StaffLCSHPage /></Auth>} />
