@@ -865,7 +865,7 @@ async def get_volunteer_roles(
 ):
     """Get list of available volunteer role options for form population."""
     role_descriptions = {
-        "delivery": "Deliver library materials to homebound patrons",
+        "delivery": "Deliver library materials to home delivery patrons",
         "programming": "Assist with library programs and events",
         "tech_support": "Help patrons with technology and digital resources",
         "shelving": "Shelve returned materials and maintain collection organization",

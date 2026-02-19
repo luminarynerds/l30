@@ -99,10 +99,10 @@ Implementation files:
 - `index.ts` - Domain barrel export
 
 #### `/domains/services/` (5 files)
-**Purpose**: Community services (homebound, outreach, emergency)
+**Purpose**: Community services (home delivery, outreach, emergency)
 
 Implementation files:
-- `homeboundApi.ts` - Homebound delivery service
+- `home deliveryApi.ts` - Home Delivery delivery service
 - `outreach-api.ts` - Outreach program management
 - `staff-outreach-api.ts` - Staff outreach operations
 - `law-enforcement-api.ts` - Law enforcement coordination (restricted)
@@ -189,7 +189,7 @@ Patron domain re-exports:
 - `card-applications-api.ts` → exports from `./domains/patron/`
 
 Services domain re-exports:
-- `homeboundApi.ts` → exports from `./domains/services/`
+- `home deliveryApi.ts` → exports from `./domains/services/`
 - `outreach-api.ts` → exports from `./domains/services/`
 - `staff-outreach-api.ts` → exports from `./domains/services/`
 - `law-enforcement-api.ts` → exports from `./domains/services/`
@@ -289,7 +289,7 @@ Utilities:
 | Content | 9 | Indie, reading, social, gamification |
 | Makerspace | 6 | Equipment, RFID, tech bookings |
 | Patron | 4 | Patron management, segmentation |
-| Services | 5 | Homebound, outreach, emergency |
+| Services | 5 | Home Delivery, outreach, emergency |
 | Staff | 5 | Staff operations, fines, rooms |
 | **Subtotal** | **58** | Implementation files |
 | **Root Level** | **47** | Re-exports + core APIs + entry points |

@@ -858,8 +858,8 @@ sorting/filtering/pagination logic. There are 3+ separate table implementations.
 
 4. Migrate these pages to use DataTable (they have the most complex tables):
    - StaffPatronsPage.tsx
-   - StaffHomeboundPage.tsx
-   - HomeboundManagementPage.tsx
+   - StaffHome DeliveryPage.tsx
+   - Home DeliveryManagementPage.tsx
    - AnalyticsDashboardPage.tsx
    - Any page with a <table> element
 5. Run all tests

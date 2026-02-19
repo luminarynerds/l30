@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.event import Event
 from ..models.event_registration import EventRegistration
 from ..models.equipment import Equipment, EquipmentReservation
-from ..models.homebound import DeliveryVolunteer, VolunteerSchedule, VolunteerStatus
+from ..models.home_delivery import DeliveryVolunteer, VolunteerSchedule, VolunteerStatus
 from ..models.room import ReservationStatus as RoomReservationStatus
 from ..models.room import RoomReservation
 from ..models.user import User

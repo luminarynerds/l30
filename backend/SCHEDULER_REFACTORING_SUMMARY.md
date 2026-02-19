@@ -10,7 +10,7 @@ The application had scheduling logic scattered across 7 separate services:
 
 1. **scheduler_service.py** (3,533 lines)
    - Fine calculations, hold expiration, overdue notifications
-   - Room reservations, homebound delivery, outreach
+   - Room reservations, home delivery, outreach
    - Data retention, certificate checks, database renewals
    - Consortium billing, EOD logouts
 

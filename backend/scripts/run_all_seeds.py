@@ -52,7 +52,7 @@ SEED_SCRIPTS = [
     ("seed_patron_courses.py", "Patron courses and lessons"),
 
     # Phase 8: Specialized Services
-    ("seed_homebound.py", "Homebound patron delivery services"),
+    ("seed_home_delivery.py", "HomeDelivery patron delivery services"),
     ("seed_makerspace.py", "Makerspace equipment and certifications"),
     ("seed_rooms.py", "Library room reservations and bookings"),
 ]

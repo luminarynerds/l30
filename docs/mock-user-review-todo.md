@@ -69,7 +69,7 @@ These are the consensus problems that multiple reviewers independently flagged. 
 | 2.2.1 | **Add patron book reviews and ratings** | Allow patrons to leave star ratings and text reviews on catalog items. Display aggregate ratings on catalog cards. Staff review-responses page already exists for moderation — connect it to patron-submitted reviews. | Sam |
 | 2.2.2 | **Add age-based filtering to reading programs** | Add audience filter (Children, Teens, Adults, All Ages) to the reading programs page. Default to the patron's age bracket if known. Don't show "Business Book Club" to a 7-year-old's account. | Jaylen |
 | 2.2.3 | **Improve series search for patrons** | Leverage the staff-side series management data in catalog search. When a patron searches "One Piece volume 34," prioritize the exact volume match and show series context (volume 33 ← **34** → volume 35). | Sam |
-| 2.2.4 | **Add patron-facing homebound delivery request form** | Create a page (or section in the account page) where patrons can request homebound delivery service: select items, specify delivery preferences, schedule. Connect to the existing staff-side homebound management workflow. | Rachel |
+| 2.2.4 | **Add patron-facing home delivery request form** | Create a page (or section in the account page) where patrons can request home delivery service: select items, specify delivery preferences, schedule. Connect to the existing staff-side home delivery management workflow. | Rachel |
 | 2.2.5 | **Build basic social/sharing features** | Start with: (a) shareable reading lists via URL, (b) ability to recommend a book to another patron by email, (c) optional "currently reading" display on profile. Don't build a full social network — start lightweight. | Sam |
 
 ### 2.3 — Staff & Admin Tools
@@ -198,7 +198,7 @@ These are the consensus problems that multiple reviewers independently flagged. 
 - 3.2.2 Reading ambassador details
 - 3.3.2 AI annual report drafting
 - 3.3.3 Emergency drill mode
-- 2.2.4 Homebound delivery request form
+- 2.2.4 Home Delivery delivery request form
 - 2.3.4 Patron photo on checkout
 - 2.1.3 Merge law enforcement + public records pages
 
@@ -216,7 +216,7 @@ After implementing these changes, re-run the mock user panel and measure:
 | Jaylen (Parent) | 6.5 | 8.5+ |
 | Priya (Board Treasurer) | 7.0 | 8.5+ |
 | Sam (Teen) | 6.0 | 8.0+ |
-| Rachel (Homebound) | 6.5 | 8.5+ |
+| Rachel (Home Delivery) | 6.5 | 8.5+ |
 | Tom (Director) | 7.0 | 8.5+ |
 | **Panel Average** | **6.7** | **8.4+** |
 

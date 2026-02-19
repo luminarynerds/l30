@@ -50,8 +50,8 @@ These tables support features directly visible to patrons and the public. Missin
 | storytime.py | storytime_attendance | Attendance tracking | Cannot track attendance |
 | streaming.py | streaming_catalog_items | Streaming media | Kanopy/Hoopla integration |
 | streaming.py | streaming_checkouts | Stream checkouts | Cannot stream content |
-| homebound.py | homebound_applications | Homebound service | Home delivery for seniors |
-| homebound.py | homebound_enrollments | Service enrollment | Cannot enroll in homebound |
+| home delivery.py | home_delivery_applications | Home delivery service | Home delivery for seniors |
+| home delivery.py | home delivery_enrollments | Service enrollment | Cannot enroll in home delivery |
 | legal.py | legal_forms | Legal aid forms | Public legal resources |
 | legal.py | legal_topics | Legal topic guides | Know your rights content |
 | legal.py | legal_clinics | Free legal clinics | Community legal support |

@@ -109,7 +109,7 @@ const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkBg: stri
     darkBg: 'dark:bg-teal-900/30',
     darkText: 'dark:text-teal-400',
   },
-  HOMEBOUND: {
+  HOME_DELIVERY: {
     bg: 'bg-orange-100',
     text: 'text-orange-700',
     darkBg: 'dark:bg-orange-900/30',

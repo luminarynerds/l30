@@ -84,7 +84,7 @@ This document describes the reorganization of the frontend API services from a f
 │   │
 │   ├── services/                # Community services
 │   │   ├── index.ts
-│   │   ├── homeboundApi.ts
+│   │   ├── home deliveryApi.ts
 │   │   ├── outreach-api.ts
 │   │   ├── staff-outreach-api.ts
 │   │   ├── law-enforcement-api.ts
@@ -234,7 +234,7 @@ import { createCatalogItem } from '@/api/catalog-api'
 **Purpose**: Community services including outreach and special programs
 
 **Key APIs**:
-- Homebound delivery (homeboundApi.ts)
+- Home Delivery delivery (home deliveryApi.ts)
 - Outreach programs (outreach-api.ts)
 - Emergency operations (emergency-operations-api.ts)
 - Law enforcement coordination (law-enforcement-api.ts)
