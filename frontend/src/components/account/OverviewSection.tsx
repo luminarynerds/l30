@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Calendar,
   Sparkles,
+  BarChart3,
 } from 'lucide-react'
 import { Checkout, Hold, FinesSummary } from '../../api/api'
 import {
@@ -254,6 +255,21 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           onRenewAll={onRenewAll}
         />
       )}
+
+      {/* Reading Insights Link */}
+      <a
+        href="/my-reading-insights"
+        className="flex items-center gap-4 bg-gradient-to-r from-lsc-orange/5 to-purple-50 dark:from-lsc-orange/10 dark:to-purple-900/10 rounded-xl p-4 border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors group"
+      >
+        <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
+          <BarChart3 className="w-5 h-5 text-lsc-orange" />
+        </div>
+        <div className="flex-1">
+          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">My Reading Insights</h4>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Discover trends and patterns in your reading journey</p>
+        </div>
+        <ChevronRight className="w-5 h-5 text-lsc-dark/30 group-hover:text-lsc-orange transition-colors" />
+      </a>
 
       {/* Items Due Soon */}
       <div className="space-y-4">
