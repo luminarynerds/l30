@@ -2,13 +2,18 @@
 
 from datetime import datetime, timezone
 from typing import Optional
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.exceptions import InternalServerError
+from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
+
+logger = logging.getLogger(__name__)
 from ....models.board import BoardMeeting, MeetingAttendance, AttendanceStatus
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
@@ -103,7 +108,8 @@ async def mark_absent_endpoint(
         return attendance
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to mark absent: {str(e)}")
+        logger.exception("Failed to mark absent")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.post(
@@ -189,7 +195,8 @@ async def checkin_endpoint(
         return attendance
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to check in: {str(e)}")
+        logger.exception("Failed to check in")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.post(
@@ -278,4 +285,5 @@ async def checkout_endpoint(
         return attendance
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to check out: {str(e)}")
+        logger.exception("Failed to check out")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
