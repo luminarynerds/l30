@@ -223,19 +223,35 @@ function ItemCard({
   const complexity = getComplexityRating(item.page_count, item.item_type)
   const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
   const hasCover = item.cover_url && !imageError
+  const statusLabel = {
+    available: 'Available',
+    checked_out: 'Checked Out',
+    on_hold: 'On Hold',
+    in_transit: 'In Transit',
+    on_order: 'On Order',
+    in_processing: 'In Processing',
+    missing: 'Missing',
+    lost: 'Lost',
+    damaged: 'Damaged',
+    withdrawn: 'Withdrawn',
+    reference: 'Reference',
+    restricted: 'Restricted',
+  }[item.status] || item.status.replace('_', ' ')
+
+  const actionLabel = item.status === 'available' ? 'Place Hold' : 'Check Availability'
 
   const speakableText = `${item.title}${item.author ? `, by ${item.author}` : ''}. ${formatLabel}${item.is_large_print ? ', Large Print edition' : ''}. ${item.status === 'available' ? 'Available now' : `Currently ${item.status.replace('_', ' ')}`}. ${item.description || ''}`
 
   return (
     <Link
       to={`/catalog/${item.id}`}
-      className="block bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50"
+      className="block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-[#e7e4df] dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
     >
-      <div className="flex gap-4">
+      <div className="flex gap-4 items-start">
         {/* Cover Image - Hidden in simplified view or when images disabled */}
         {!simplifiedView && showImages && (
-          <div className="w-16 h-24 rounded flex-shrink-0 overflow-hidden shadow-sm">
+          <div className="w-16 h-24 rounded-md flex-shrink-0 overflow-hidden shadow-sm">
             {hasCover ? (
               <img
                 src={item.cover_url!}
@@ -256,7 +272,7 @@ function ItemCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+              <h3 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream leading-tight">
                 {item.title}
               </h3>
               {item.author && (
@@ -274,7 +290,7 @@ function ItemCard({
 
           {/* Format and Status badges with icons */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light rounded flex items-center gap-1">
+            <span className="text-xs px-2.5 py-1 bg-[#f3f2ef] dark:bg-lsc-brown text-[#4f6458] dark:text-lsc-orange-light rounded-full flex items-center gap-1">
               {formatIcon}
               {formatLabel}
             </span>
@@ -289,12 +305,7 @@ function ItemCard({
                 : item.status === 'withdrawn' || item.status === 'damaged' ? 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200'
                 : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
             )}>
-              {
-                { available: 'Available', checked_out: 'Checked Out', on_hold: 'On Hold', in_transit: 'In Transit',
-                  on_order: 'On Order', in_processing: 'In Processing', missing: 'Missing', lost: 'Lost',
-                  damaged: 'Damaged', withdrawn: 'Withdrawn', reference: 'Reference', restricted: 'Restricted',
-                }[item.status] || item.status.replace('_', ' ')
-              }
+              {statusLabel}
             </span>
 
             {/* Large print badge */}
@@ -373,6 +384,17 @@ function ItemCard({
               )}
             </button>
           )}
+        </div>
+
+        <div className="hidden md:flex shrink-0 items-center self-center">
+          <span className={clsx(
+            'px-6 py-3 rounded-xl border text-base font-semibold',
+            item.status === 'available'
+              ? 'bg-[#4f6458] border-[#4f6458] text-white'
+              : 'bg-white border-[#d8d3cc] text-[#4f6458]'
+          )}>
+            {actionLabel}
+          </span>
         </div>
       </div>
     </Link>
@@ -885,13 +907,16 @@ export default function CatalogPage(): React.ReactElement {
   }
 
   return (
-    <div className={clsx('space-y-10 px-4 py-8', focusMode && 'focus-deep-dive')}>
-      <div className="text-center space-y-4 max-w-3xl mx-auto">
-        <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
-          Let's Find Something Together
+    <div className={clsx('space-y-8 px-4 py-8 bg-[#f8f7f5] dark:bg-lsc-dark min-h-screen', focusMode && 'focus-deep-dive')}>
+      <div className="text-center space-y-4 max-w-4xl mx-auto">
+        <p className="inline-flex items-center rounded-full bg-[#ece8e2] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#5f5a52]">
+          LITTLE SCHITT CREEK REGIONAL LIBRARY
+        </p>
+        <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+          Find Your Next Great Read
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-2xl mx-auto">
-          Browse books, audiobooks, movies, and more at your own pace. Take your time-we're here for you.
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
+          Browse thousands of books, audiobooks, and more. What can we help you find today?
         </p>
 
         {/* Keyboard shortcuts hint - subtle and optional */}
@@ -902,7 +927,7 @@ export default function CatalogPage(): React.ReactElement {
       </div>
 
       {/* Search Bar */}
-      <form onSubmit={handleSearch} className="max-w-2xl mx-auto w-full">
+      <form onSubmit={handleSearch} className="max-w-3xl mx-auto w-full">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
@@ -912,7 +937,7 @@ export default function CatalogPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               maxLength={1000}
-              placeholder="What sounds good? Try a title, author, or topic..."
+              placeholder="Search by title, author, or topic..."
               aria-label="Search for books, audiobooks, and more"
               className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
@@ -931,7 +956,7 @@ export default function CatalogPage(): React.ReactElement {
             type="submit"
             disabled={isLoading}
             className={clsx(
-              'px-6 py-3 min-h-[48px] rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
+              'px-8 py-3 min-h-[48px] rounded-xl bg-[#4f6458] hover:bg-[#455b4f] text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
               reduceMotion && 'transition-none'
             )}
           >
@@ -961,6 +986,12 @@ export default function CatalogPage(): React.ReactElement {
           </button>
         </div>
       </form>
+
+      <div className="max-w-3xl mx-auto flex flex-wrap justify-center gap-2">
+        <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm font-semibold text-lsc-dark">Most Popular</button>
+        <button onClick={() => setFilters(prev => ({ ...prev, status: 'available' }))} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
+        <button onClick={() => setShowNewArrivals(true)} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Staff Picks</button>
+      </div>
 
       {/* Sort and View Controls */}
       <div className="max-w-2xl mx-auto flex items-center justify-between gap-4 py-2">
