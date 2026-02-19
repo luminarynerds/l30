@@ -1072,6 +1072,15 @@ async def get_equipment__equipment_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /equipment/{equipment_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    from app.models.equipment import Equipment
+    from app.schemas.equipment import EquipmentResponse
+
+    stmt = select(Equipment).where(Equipment.id == equipment_id)
+    result = await db.execute(stmt)
+    equipment = result.scalars().first()
+
+    if not equipment:
+        raise HTTPException(status_code=404, detail="Equipment not found")
+
+    return EquipmentResponse.from_orm(equipment)
 
