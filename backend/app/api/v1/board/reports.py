@@ -19,6 +19,8 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.exceptions import InternalServerError
+from ....core.error_codes import ErrorCode
 from ....models.board.report import (
     BoardReport, BoardReportTemplate, BoardReportSchedule
 )
@@ -122,8 +124,8 @@ async def generate_board_report(
         return db_report
 
     except Exception as e:
-        logger.error(f"Error generating board report: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Error generating board report")
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
 
 
 @router.get("/{report_id}", response_model=BoardReportResponse)
@@ -417,5 +419,5 @@ async def get_monthly_report(
         return report_data
 
     except Exception as e:
-        logger.error(f"Error generating monthly report: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Error generating monthly report")
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)

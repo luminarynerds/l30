@@ -17,6 +17,8 @@ from sqlalchemy.orm import selectinload
 logger = logging.getLogger(__name__)
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...models.learning import (
     Course, Enrollment, Lesson, LessonProgress, Module, QuizAttempt
 )
@@ -145,8 +147,8 @@ async def submit_quiz(
         await db.commit()
     except Exception as e:
         await db.rollback()
-        logger.error(f"Failed to save quiz submission: {e}")
-        raise HTTPException(status_code=500, detail="Failed to save quiz results")
+        logger.exception("Failed to save quiz submission")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     return QuizResult(
         score=correct_count,
@@ -205,8 +207,8 @@ async def start_quiz_attempt(
         await db.refresh(attempt)
     except Exception as e:
         await db.rollback()
-        logger.error(f"Failed to start quiz attempt: {e}")
-        raise HTTPException(status_code=500, detail="Failed to start quiz")
+        logger.exception("Failed to start quiz attempt")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     questions = []
     for q in lesson.quiz_questions:

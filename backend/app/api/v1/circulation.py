@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 from ...core.authorization import check_fine_block, get_user_role_settings
 from ...core.cache import invalidate_catalog_cache
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
@@ -1199,8 +1201,8 @@ async def job_process_overdue_fines(
         await db.commit()
     except Exception as e:
         await db.rollback()
-        logger.error(f"Failed to commit overdue fine batch processing: {e}")
-        raise HTTPException(status_code=500, detail="Failed to process overdue fines")
+        logger.exception("Failed to commit overdue fine batch processing")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     return {
         "ok": True,

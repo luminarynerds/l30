@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 from typing import List, Optional
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, select
@@ -9,7 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.exceptions import InternalServerError
+from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
+
+logger = logging.getLogger(__name__)
 from ....models.board import BoardDocument, BoardMeeting, DocumentStatus, BoardDocumentVersion
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
@@ -149,7 +154,8 @@ async def publish_document(
         return doc
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to publish document: {str(e)}")
+        logger.exception("Failed to publish document")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/{document_id}/archive", response_model=BoardDocumentResponse)
@@ -210,7 +216,8 @@ async def archive_document(
         return doc
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to archive document: {str(e)}")
+        logger.exception("Failed to archive document")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 # ============ Document Upload / Update / Delete ============

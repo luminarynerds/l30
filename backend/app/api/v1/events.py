@@ -8,6 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 logger = logging.getLogger(__name__)
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.event import Event
@@ -372,8 +374,8 @@ async def create_event(
         await db.refresh(event)
     except Exception as e:
         await db.rollback()
-        logger.error(f"Failed to create event: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create event")
+        logger.exception("Failed to create event")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
     return event
 
 
