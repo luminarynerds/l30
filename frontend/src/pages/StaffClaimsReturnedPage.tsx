@@ -21,21 +21,10 @@ import {
   ClaimDisputeStatus,
   PatronClaimsHistory,
 } from "../api/staff-api"
+import { getClaimStatusColor } from "../utils/status-colors"
+import { formatDate, formatDateTime, formatCurrency } from "../utils/format-utils"
 
 type TabId = "active" | "resolved" | "overdue" | "statistics"
-
-// Status display helpers
-function getClaimStatusColor(status: ClaimDisputeStatus): string {
-  switch (status) {
-    case "filed": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-    case "under_review": return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
-    case "searching": return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
-    case "resolved_approved": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-    case "resolved_denied": return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-    case "resolved_found": return "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
-    default: return "bg-earth-100 text-earth-800"
-  }
-}
 
 function getStatusLabel(status: ClaimDisputeStatus): string {
   switch (status) {
@@ -47,31 +36,6 @@ function getStatusLabel(status: ClaimDisputeStatus): string {
     case "resolved_found": return "Item Found"
     default: return status
   }
-}
-
-function formatDate(dateString: string | null): string {
-  if (!dateString) return "-"
-  return new Date(dateString).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric"
-  })
-}
-
-function formatDateTime(dateString: string | null): string {
-  if (!dateString) return "-"
-  return new Date(dateString).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  })
-}
-
-function formatCurrency(amount: number | null | undefined): string {
-  if (amount === null || amount === undefined) return "-"
-  return `$${amount.toFixed(2)}`
 }
 
 // Claim Detail Modal Component
