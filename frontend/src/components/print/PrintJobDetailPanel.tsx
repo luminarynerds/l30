@@ -5,7 +5,7 @@
  * a button to release it for pickup. Used in the left side of the kiosk layout.
  */
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import api from '../../api/api'
 import PrintJobStatusBadge from './PrintJobStatusBadge'
 import type { PrintJob } from '../../hooks/usePrintQueue'

@@ -5,7 +5,6 @@
  * Used in queue lists and detail views to quickly convey job state.
  */
 
-import React from 'react'
 
 // ==================== Types ====================
 

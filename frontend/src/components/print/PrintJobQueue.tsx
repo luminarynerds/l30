@@ -6,7 +6,7 @@
  * Designed for the right-side panel in kiosk layout with live updates.
  */
 
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 import PrintJobStatusBadge from './PrintJobStatusBadge'
 import type { PrintJob } from '../../hooks/usePrintQueue'
 
@@ -54,12 +54,18 @@ export default function PrintJobQueue({
 
   // Sort jobs within each group (most recent first)
   const sortedGroups = useMemo(() => {
-    const sorted: Record<string, PrintJob[]> = {}
+    const sorted: Record<'ready' | 'pending' | 'released' | 'failed', PrintJob[]> = {
+      ready: [],
+      pending: [],
+      released: [],
+      failed: [],
+    }
     Object.entries(groupedJobs).forEach(([status, jobList]) => {
-      sorted[status] = jobList.sort(
+      const sortedList = jobList.sort(
         (a, b) =>
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       )
+      sorted[status as keyof typeof sorted] = sortedList
     })
     return sorted
   }, [groupedJobs])
