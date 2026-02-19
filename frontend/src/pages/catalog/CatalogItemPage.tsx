@@ -224,7 +224,7 @@ export default function CatalogItemPage(): React.ReactElement {
   const isStaffUser = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Back link */}
       <div className="flex items-center justify-between">
         <Link
@@ -243,7 +243,7 @@ export default function CatalogItemPage(): React.ReactElement {
       </div>
 
       {/* Main content */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm overflow-hidden border border-lsc-border/60 dark:border-earth-700/80">
         <div className="p-6 md:p-8">
           <ItemOverview
             item={item}
@@ -283,21 +283,32 @@ export default function CatalogItemPage(): React.ReactElement {
           />
         </div>
 
-        {/* Details section */}
-        <div className="border-t border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-lsc-dark/50 p-6 md:p-8">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-            Item Details
-          </h2>
-          <ItemDetailsTable item={item} />
+        {/* Details + shelf section */}
+        <div className="border-t border-lsc-border dark:border-earth-700 grid grid-cols-1 lg:grid-cols-[280px_1fr]">
+          <aside className="bg-lsc-cream/40 dark:bg-lsc-dark/60 p-6 border-b lg:border-b-0 lg:border-r border-lsc-border dark:border-earth-700">
+            <h2 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Item Details</h2>
+            <ItemDetailsTable item={item} compact />
+            <div className="mt-8 flex items-center justify-between text-lsc-dark dark:text-lsc-cream">
+              <span className="text-3xl font-medium">Available now</span>
+              <span className="h-7 w-12 rounded-full bg-green-700/90 relative">
+                <span className="absolute right-1 top-1 h-5 w-5 rounded-full bg-white" />
+              </span>
+            </div>
+          </aside>
+
+          <div className="p-6 md:p-8">
+            <h2 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              Item Details
+            </h2>
+            <ItemAvailability
+              item={item}
+              isStaffUser={isStaffUser}
+              onRequestFromShelf={() => toast.success('Shelf pull request sent to on-duty staff.')}
+              compact
+            />
+          </div>
         </div>
       </div>
-
-      {/* Shelf status and how-to-find */}
-      <ItemAvailability
-        item={item}
-        isStaffUser={isStaffUser}
-        onRequestFromShelf={() => toast.success('Shelf pull request sent to on-duty staff.')}
-      />
 
       {/* Streaming availability section */}
       <StreamingAvailability

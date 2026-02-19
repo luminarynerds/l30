@@ -4,13 +4,14 @@ import { getStatusConfig, formatItemType } from './ItemOverview'
 
 interface ItemDetailsTableProps {
   item: CatalogItem
+  compact?: boolean
 }
 
-export function ItemDetailsTable({ item }: ItemDetailsTableProps): React.ReactElement {
+export function ItemDetailsTable({ item, compact = false }: ItemDetailsTableProps): React.ReactElement {
   const statusConfig = getStatusConfig(item.status)
 
   return (
-    <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <dl className={clsx(compact ? 'space-y-3' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4')}>
       {item.isbn && (
         <div>
           <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">ISBN</dt>
@@ -68,7 +69,7 @@ export function ItemDetailsTable({ item }: ItemDetailsTableProps): React.ReactEl
         </div>
       )}
       {item.actors && (
-        <div className="sm:col-span-2">
+        <div className={clsx(!compact && 'sm:col-span-2')}>
           <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Cast</dt>
           <dd className="text-lsc-dark dark:text-lsc-cream">{item.actors}</dd>
         </div>
@@ -172,7 +173,7 @@ export function ItemDetailsTable({ item }: ItemDetailsTableProps): React.ReactEl
         </div>
       )}
       {item.kit_contents && (
-        <div className="sm:col-span-2 lg:col-span-3">
+        <div className={clsx(!compact && 'sm:col-span-2 lg:col-span-3')}>
           <dt className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Kit Contents</dt>
           <dd className="text-lsc-dark dark:text-lsc-cream whitespace-pre-line">{item.kit_contents}</dd>
         </div>
