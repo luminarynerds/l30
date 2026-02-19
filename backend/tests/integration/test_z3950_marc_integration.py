@@ -252,8 +252,8 @@ class TestZ3950ServiceUnit:
 
         service = Z3950Service()
 
-        if not service.available:
-            pytest.skip("PyZ3950 not installed")
+        if not service._use_z3950:
+            pytest.skip("PyZ3950 not installed - Z39.50 protocol tests skipped")
 
         # Create mock result
         mock_record = create_sample_marc_record()
@@ -281,8 +281,8 @@ class TestZ3950ServiceUnit:
 
         service = Z3950Service()
 
-        if not service.available:
-            pytest.skip("PyZ3950 not installed")
+        if not service._use_z3950:
+            pytest.skip("PyZ3950 not installed - Z39.50 protocol tests skipped")
 
         with patch.object(service, "zoom") as mock_zoom:
             mock_conn = MagicMock()
@@ -302,9 +302,6 @@ class TestZ3950ServiceUnit:
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
-
-        if not service.available:
-            pytest.skip("PyZ3950 not installed")
 
         results = await service.search_by_isbn("9780743273565", source="invalid_source")
         assert results == []
@@ -744,9 +741,6 @@ class TestZ3950RealDataIntegration:
 
         service = Z3950Service()
 
-        if not service.available:
-            pytest.skip("PyZ3950 not installed")
-
         # Search for "1984" by George Orwell
         results = await service.search_by_isbn(
             KNOWN_ISBNS["1984"], source="loc", max_results=5
@@ -762,9 +756,6 @@ class TestZ3950RealDataIntegration:
 
         service = Z3950Service()
 
-        if not service.available:
-            pytest.skip("PyZ3950 not installed")
-
         results = await service.search_by_title(
             "Great Gatsby", source="loc", max_results=5
         )
@@ -777,9 +768,6 @@ class TestZ3950RealDataIntegration:
         from app.services.z3950_service import Z3950Service
 
         service = Z3950Service()
-
-        if not service.available:
-            pytest.skip("PyZ3950 not installed")
 
         results = await service.search_by_author(
             "Fitzgerald", source="loc", max_results=5
@@ -958,8 +946,8 @@ class TestErrorHandling:
 
         service = Z3950Service()
 
-        if not service.available:
-            pytest.skip("PyZ3950 not installed")
+        if not service._use_z3950:
+            pytest.skip("PyZ3950 not installed - Z39.50 protocol tests skipped")
 
         # Mock connection to simulate timeout
         with patch.object(service, "zoom") as mock_zoom:
@@ -977,8 +965,8 @@ class TestErrorHandling:
 
         service = Z3950Service()
 
-        if not service.available:
-            pytest.skip("PyZ3950 not installed")
+        if not service._use_z3950:
+            pytest.skip("PyZ3950 not installed - Z39.50 protocol tests skipped")
 
         with patch.object(service, "zoom") as mock_zoom:
             mock_conn = MagicMock()
