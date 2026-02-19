@@ -75,7 +75,6 @@
     "globals": "^15.0.0",
     "happy-dom": "^20.6.1",
     "jest-axe": "^9.0.0",
-    "jsdom": "^27.4.0",
     "linkinator": "^7.5.3",
     "postcss": "^8.4.33",
     "prop-types": "^15.8.1",
