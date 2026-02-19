@@ -90,6 +90,8 @@ class Checkout(Base):
         Index("ix_checkouts_user_status", "user_id", "status"),
         # Composite index for overdue detection queries (due_date + status)
         Index("ix_checkouts_due_status", "due_date", "status"),
+        # Composite index for item copy checkout lookups (RFID inventory, batch operations)
+        Index("ix_checkouts_item_copy_status", "item_copy_id", "status"),
     )
 
 

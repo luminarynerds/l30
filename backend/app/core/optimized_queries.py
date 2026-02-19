@@ -392,32 +392,27 @@ async def get_daily_circulation_stats(
     from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
     from app.models.fine import Fine, FineStatus
 
-    date_filter = func.date(Checkout.checked_out_at) == date_str
-
-    # Checkouts today
-    checkouts_result = await db.execute(
-        select(func.count(Checkout.id)).where(date_filter)
-    )
-    checkouts_today = checkouts_result.scalar() or 0
-
-    # Returns today
-    returns_result = await db.execute(
-        select(func.count(Checkout.id)).where(
-            func.date(Checkout.returned_at) == date_str
+    # Combine 3 Checkout queries into 1 using conditional aggregation
+    checkout_result = await db.execute(
+        select(
+            func.count(case(
+                (func.date(Checkout.checked_out_at) == date_str, Checkout.id),
+            )).label("checkouts_today"),
+            func.count(case(
+                (func.date(Checkout.returned_at) == date_str, Checkout.id),
+            )).label("returns_today"),
+            func.count(case(
+                (and_(
+                    Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+                    Checkout.due_date < func.now(),
+                ), Checkout.id),
+            )).label("currently_overdue"),
         )
     )
-    returns_today = returns_result.scalar() or 0
-
-    # Currently overdue
-    overdue_result = await db.execute(
-        select(func.count(Checkout.id)).where(
-            and_(
-                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-                Checkout.due_date < func.now(),
-            )
-        )
-    )
-    currently_overdue = overdue_result.scalar() or 0
+    row = checkout_result.one()
+    checkouts_today = row.checkouts_today or 0
+    returns_today = row.returns_today or 0
+    currently_overdue = row.currently_overdue or 0
 
     # Active holds
     holds_result = await db.execute(
