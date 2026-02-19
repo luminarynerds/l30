@@ -508,17 +508,18 @@ class DiscoveryService:
         self, normalized: str, display_name: str
     ) -> Optional[AuthorEmbedding]:
         """Build author embedding as centroid of their book embeddings."""
-        # Find all book embeddings for this author
-        # Match via catalog_items author field
-        book_ids_stmt = (
-            select(CatalogItem.id)
+        # Find all books for this author (IDs + subjects in one query)
+        books_stmt = (
+            select(CatalogItem.id, CatalogItem.subjects)
             .where(func.lower(func.trim(CatalogItem.author)) == normalized)
         )
-        book_ids_result = await self.db.execute(book_ids_stmt)
-        book_ids = [row[0] for row in book_ids_result.all()]
+        books_result = await self.db.execute(books_stmt)
+        books_rows = books_result.all()
 
-        if not book_ids:
+        if not books_rows:
             return None
+
+        book_ids = [row.id for row in books_rows]
 
         # Get embeddings for these books
         emb_stmt = (
@@ -541,16 +542,9 @@ class DiscoveryService:
         vectors = np.array([list(e) for e in embeddings])
         centroid = np.mean(vectors, axis=0).tolist()
 
-        # Get author metadata
-        meta_stmt = (
-            select(
-                CatalogItem.subjects,
-            )
-            .where(CatalogItem.id.in_(book_ids))
-        )
-        meta_result = await self.db.execute(meta_stmt)
+        # Extract subjects from the already-fetched book rows
         all_subjects = set()
-        for row in meta_result.all():
+        for row in books_rows:
             if row.subjects:
                 if isinstance(row.subjects, str):
                     for s in row.subjects.split(","):
