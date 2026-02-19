@@ -532,14 +532,14 @@ async def get_goal_progress(
     milestones_result = await db.execute(
         select(StrategicMilestone)
         .where(StrategicMilestone.goal_id == goal_id)
-        .order_by(StrategicMilestone.target_date)
+        .order_by(StrategicMilestone.achieved_date)
     )
     milestones = milestones_result.scalars().all()
 
-    completed_milestones = sum(1 for m in milestones if m.completed)
+    achieved_milestones = sum(1 for m in milestones if m.achieved_date is not None)
     total_milestones = len(milestones)
     milestone_progress = (
-        (completed_milestones / total_milestones * 100)
+        (achieved_milestones / total_milestones * 100)
         if total_milestones > 0
         else 0
     )
@@ -553,7 +553,7 @@ async def get_goal_progress(
         "completed_date": goal.completed_date,
         "milestones": {
             "total": total_milestones,
-            "completed": completed_milestones,
+            "completed": achieved_milestones,
             "progress_percent": int(milestone_progress),
         },
         "metrics": goal.metrics or [],
