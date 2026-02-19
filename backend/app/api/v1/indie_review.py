@@ -16,6 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...models.user import User, UserRole
 from ...models.indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionReview,
@@ -184,8 +186,8 @@ async def submit_staff_review(
         await db.refresh(ebook)
     except Exception as e:
         await db.rollback()
-        logger.error(f"Failed to save staff review for ebook {ebook_id}: {e}")
-        raise HTTPException(status_code=500, detail="Failed to save review")
+        logger.exception(f"Failed to save staff review for ebook {ebook_id}")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     logger.info(
         f"Staff review: ebook={ebook_id}, decision={review.decision}, reviewer={staff_user.id}"
