@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { validateEmailLogin, validateCardLogin } from '../utils/authValidation'
+import { forgotPassword } from '../api/api'
+import { validateEmail, validateEmailLogin, validateCardLogin } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { useTranslation } from '../i18n/I18nContext'
 
@@ -36,10 +37,11 @@ export default function LoginPage(): React.ReactElement {
       navigate(from, { replace: true })
     }
   }, [isAuthenticated, navigate, from])
-  const [loginMethod, setLoginMethod] = useState<'email' | 'card'>('email')
+  const [loginMethod, setLoginMethod] = useState<'email' | 'card' | 'magic'>('email')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
+  const [magicLinkSent, setMagicLinkSent] = useState(false)
 
   const [formData, setFormData] = useState({
     email: '',
@@ -51,6 +53,27 @@ export default function LoginPage(): React.ReactElement {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setMagicLinkSent(false)
+
+    if (loginMethod === 'magic') {
+      const emailValidation = validateEmail(formData.email)
+      if (!emailValidation.isValid && emailValidation.error) {
+        setError(emailValidation.error)
+        return
+      }
+
+      setIsLoading(true)
+      try {
+        await forgotPassword(formData.email)
+        setMagicLinkSent(true)
+      } catch (_err) {
+        const authError = normalizeAuthError(_err)
+        setError(authError.message)
+      } finally {
+        setIsLoading(false)
+      }
+      return
+    }
 
     // Validate form before submission
     let validationResult
@@ -150,6 +173,20 @@ export default function LoginPage(): React.ReactElement {
                 <CreditCard className="w-4 h-4" aria-hidden="true" />
                 {t('auth.libraryCard')}
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={loginMethod === 'magic'}
+                onClick={() => setLoginMethod('magic')}
+                className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
+                  loginMethod === 'magic'
+                    ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    : 'text-lsc-dark/70 dark:text-lsc-border hover:text-lsc-dark dark:hover:text-lsc-cream'
+                }`}
+              >
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                Magic link
+              </button>
             </div>
 
             {/* Email Login */}
@@ -204,6 +241,38 @@ export default function LoginPage(): React.ReactElement {
                     </button>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* Magic Link */}
+            {loginMethod === 'magic' && (
+              <div className="space-y-3">
+                <label htmlFor="magic-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream">
+                  {t('auth.emailAddress')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
+                </label>
+                <input
+                  id="magic-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  aria-required="true"
+                  aria-invalid={!!error}
+                  aria-describedby={error ? 'login-error' : undefined}
+                  autoFocus
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  placeholder={t('auth.emailPlaceholder')}
+                  maxLength={254}
+                />
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  We&apos;ll email a one-time sign-in link. If you were trying to reset your password, this works for that too.
+                </p>
+                {magicLinkSent && (
+                  <p className="text-sm text-green-700 dark:text-green-400" role="status" aria-live="polite">
+                    Check your inbox for a magic sign-in link.
+                  </p>
+                )}
               </div>
             )}
 
@@ -283,10 +352,10 @@ export default function LoginPage(): React.ReactElement {
               {isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                  {t('auth.signingIn')}
+                  {loginMethod === 'magic' ? 'Sending link...' : t('auth.signingIn')}
                 </>
               ) : (
-                t('auth.loginButton')
+                loginMethod === 'magic' ? 'Send magic link' : t('auth.loginButton')
               )}
             </button>
 
