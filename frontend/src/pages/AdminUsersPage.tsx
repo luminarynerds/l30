@@ -821,7 +821,7 @@ export default function AdminUsersPage(): React.ReactElement {
             {/* Table Container */}
             <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto max-h-[calc(100vh-300px)]">
+              <div className="hidden md:block overflow-x-auto max-h-[calc(100vh-200px)]">
                 <table className="w-full" aria-label="User accounts management">
                   <thead className="sticky top-0 z-10">
                     <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-lsc-200 dark:border-lsc-700 shadow-sm">
