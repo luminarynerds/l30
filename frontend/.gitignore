@@ -43,3 +43,6 @@ test-results/
 coverage/
 linkinator-report.json
 test-results.json
+
+# Bundle analysis
+bundle-stats.html
