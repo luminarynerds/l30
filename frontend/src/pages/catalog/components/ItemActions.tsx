@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
-import type { CatalogItem, ReadingList } from '@/api/api'
+import type { CatalogItem, ReadingList, User } from '@/api/api'
 
 interface ItemActionsProps {
   item: CatalogItem
@@ -33,7 +33,7 @@ interface ItemActionsProps {
   setNewListName: (name: string) => void
   creatingList: boolean
   onPlaceHold: () => void
-  user: any
+  user: User | null
   token: string | null
   reduceMotion: boolean
   onListMenuKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => void

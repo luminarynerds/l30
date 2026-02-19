@@ -3,21 +3,7 @@ import { Settings, X, BookOpen, Loader2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
 import { useItemReviews, type SimilarItemsPreferences } from '../hooks/useItemReviews'
-
-const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
-  book: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Book' },
-  ebook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'E-Book' },
-  audiobook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Audiobook' },
-  dvd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'DVD' },
-  bluray: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Blu-ray' },
-  cd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'CD' },
-  vinyl: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Vinyl' },
-  magazine: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Magazine' },
-  game: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Video Game' },
-  equipment: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Equipment' },
-  kit: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Kit' },
-  other: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
-}
+import { FORMAT_ICONS } from './ItemOverview'
 
 interface ItemReviewsProps {
   item: CatalogItem

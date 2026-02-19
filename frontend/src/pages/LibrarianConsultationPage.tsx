@@ -1,63 +1,518 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 
-interface ConsultationSlot {
-  id: string
-  librarian: string
-  date: string
-  time: string
-  type: string
-  duration: number
-  available: boolean
-  schoolId: string
+// ============================================================================
+// Type Definitions
+// ============================================================================
+
+interface School {
+  id: number
+  name: string
+  address: string
+  city: string
+  state: string
+  partnership_tier: string
 }
 
-interface ConsultationBooking {
-  id: string
-  slotId: string
-  librarian: string
-  date: string
-  time: string
-  type: string
-  teacherName: string
-  status: 'confirmed' | 'pending' | 'completed' | 'cancelled'
-  notes: string
+interface ConsultationSlot {
+  id: number
+  title: string
+  librarian_id: number
+  description: string
+  consultation_type: string
+  scheduled_date: string
+  start_time: string
+  end_time: string
+  duration_minutes: number
+  current_participants: number
+  max_participants: number
 }
+
+interface UserRegistration {
+  attendee_id: number
+  slot_id: number
+  title: string
+  librarian_id: number
+  description: string
+  consultation_type: string
+  scheduled_date: string
+  start_time: string
+  end_time: string
+  duration_minutes: number
+  current_participants: number
+  max_participants: number
+  registered_at: string
+}
+
+// ============================================================================
+// Sub-Component: ConsultationCalendar
+// ============================================================================
+
+interface ConsultationCalendarProps {
+  selectedDate: Date
+  onDateChange: (date: Date) => void
+  highlightedDates: string[]
+}
+
+function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: ConsultationCalendarProps) {
+  const [currentMonth, setCurrentMonth] = useState(selectedDate)
+
+  const daysInMonth = (date: Date) => {
+    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+  }
+
+  const firstDayOfMonth = (date: Date) => {
+    return new Date(date.getFullYear(), date.getMonth(), 1).getDay()
+  }
+
+  const monthDays = Array.from({ length: daysInMonth(currentMonth) }, (_, i) => i + 1)
+  const emptyDays = Array.from({ length: firstDayOfMonth(currentMonth) }, () => 0)
+  const allDays = [...emptyDays, ...monthDays]
+
+  const isDateHighlighted = (day: number) => {
+    if (day === 0) return false
+    const dateStr = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
+      .toISOString()
+      .split('T')[0]
+    return highlightedDates.includes(dateStr)
+  }
+
+  const isToday = (day: number) => {
+    if (day === 0) return false
+    const today = new Date()
+    return (
+      day === today.getDate() &&
+      currentMonth.getMonth() === today.getMonth() &&
+      currentMonth.getFullYear() === today.getFullYear()
+    )
+  }
+
+  const handlePrevMonth = () => {
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))
+  }
+
+  const handleNextMonth = () => {
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))
+  }
+
+  const handleDayClick = (day: number) => {
+    if (day > 0) {
+      onDateChange(new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day))
+    }
+  }
+
+  const monthName = currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })
+  const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50">{monthName}</h3>
+        <div className="flex gap-2">
+          <button
+            onClick={handlePrevMonth}
+            className="px-3 py-1 bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition"
+          >
+            Prev
+          </button>
+          <button
+            onClick={handleNextMonth}
+            className="px-3 py-1 bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1 mb-4">
+        {weekDays.map((day) => (
+          <div key={day} className="text-center text-sm font-semibold text-earth-600 dark:text-earth-400 p-2">
+            {day}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-1">
+        {allDays.map((day, idx) => (
+          <button
+            key={idx}
+            onClick={() => handleDayClick(day)}
+            disabled={day === 0}
+            className={`p-2 rounded-lg text-sm font-medium transition ${
+              day === 0
+                ? 'bg-transparent'
+                : isDateHighlighted(day)
+                  ? 'bg-green-500 text-white hover:bg-green-600'
+                  : isToday(day)
+                    ? 'border-2 border-earth-600 text-earth-900 dark:text-earth-50 dark:border-earth-400'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
+            }`}
+          >
+            {day || ''}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ============================================================================
+// Sub-Component: SlotCard
+// ============================================================================
+
+interface SlotCardProps {
+  slot: ConsultationSlot
+  onBook: (slot: ConsultationSlot) => void
+  canBook: boolean
+}
+
+function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
+  const spotsLeft = slot.max_participants - slot.current_participants
+  const isFull = spotsLeft <= 0
+
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    })
+  }
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition border-l-4 border-earth-600">
+      <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-3">{slot.title}</h3>
+
+      <p className="text-sm text-earth-600 dark:text-earth-400 mb-4 line-clamp-2">{slot.description}</p>
+
+      <div className="space-y-2 mb-6">
+        <div className="flex justify-between items-start">
+          <span className="text-sm text-earth-600 dark:text-earth-400">Type</span>
+          <span className="font-semibold text-earth-900 dark:text-earth-50 bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded text-xs">
+            {slot.consultation_type}
+          </span>
+        </div>
+
+        <div className="flex justify-between items-start">
+          <span className="text-sm text-earth-600 dark:text-earth-400">Date</span>
+          <span className="font-semibold text-earth-900 dark:text-earth-50">{formatDate(slot.scheduled_date)}</span>
+        </div>
+
+        <div className="flex justify-between items-start">
+          <span className="text-sm text-earth-600 dark:text-earth-400">Time</span>
+          <span className="font-semibold text-earth-900 dark:text-earth-50">
+            {slot.start_time} - {slot.end_time}
+          </span>
+        </div>
+
+        <div className="flex justify-between items-start">
+          <span className="text-sm text-earth-600 dark:text-earth-400">Duration</span>
+          <span className="font-semibold text-earth-900 dark:text-earth-50">{slot.duration_minutes} min</span>
+        </div>
+
+        <div className="flex justify-between items-start">
+          <span className="text-sm text-earth-600 dark:text-earth-400">Availability</span>
+          <div className="flex items-center gap-2">
+            <div className="w-32 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition ${isFull ? 'bg-red-500' : 'bg-green-500'}`}
+                style={{ width: `${Math.min((slot.current_participants / slot.max_participants) * 100, 100)}%` }}
+              ></div>
+            </div>
+            <span className={`text-xs font-semibold ${isFull ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+              {spotsLeft > 0 ? `${spotsLeft} spot${spotsLeft !== 1 ? 's' : ''}` : 'Full'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        onClick={() => onBook(slot)}
+        disabled={!canBook || isFull}
+        className={`w-full px-4 py-2 rounded-lg font-medium transition ${
+          canBook && !isFull
+            ? 'bg-earth-600 text-white hover:bg-earth-700'
+            : 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-500 cursor-not-allowed'
+        }`}
+      >
+        {isFull ? 'Slot Full' : canBook ? 'Book Consultation' : 'Sign In to Book'}
+      </button>
+    </div>
+  )
+}
+
+// ============================================================================
+// Sub-Component: RegistrationRow
+// ============================================================================
+
+interface RegistrationRowProps {
+  registration: UserRegistration
+  onCancel: (registrationId: number, slotId: number) => void
+}
+
+function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
+  const [showConfirmation, setShowConfirmation] = useState(false)
+
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    })
+  }
+
+  const formatTime = (timeStr: string) => {
+    if (!timeStr) return ''
+    const [hours, minutes] = timeStr.split(':')
+    const hour = parseInt(hours)
+    const ampm = hour >= 12 ? 'PM' : 'AM'
+    const displayHour = hour % 12 || 12
+    return `${displayHour}:${minutes} ${ampm}`
+  }
+
+  const handleConfirmCancel = () => {
+    onCancel(registration.attendee_id, registration.slot_id)
+    setShowConfirmation(false)
+  }
+
+  return (
+    <>
+      <div className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center mb-3">
+          <div>
+            <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wide">Title</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">{registration.title}</p>
+          </div>
+
+          <div>
+            <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wide">Date & Time</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">
+              {formatDate(registration.scheduled_date)} @ {formatTime(registration.start_time)}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wide">Type</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">{registration.consultation_type}</p>
+          </div>
+
+          <div>
+            <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wide">Duration</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">{registration.duration_minutes} min</p>
+          </div>
+
+          <div className="text-right">
+            <button
+              onClick={() => setShowConfirmation(true)}
+              className="px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition text-sm font-medium"
+            >
+              Cancel Booking
+            </button>
+          </div>
+        </div>
+
+        {registration.description && (
+          <p className="text-sm text-earth-600 dark:text-earth-400 italic">{registration.description}</p>
+        )}
+      </div>
+
+      {showConfirmation && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+            <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Cancel Booking?</h3>
+
+            <p className="text-earth-600 dark:text-earth-400 mb-6">
+              Are you sure you want to cancel this consultation with <strong>{registration.title}</strong> on{' '}
+              <strong>{formatDate(registration.scheduled_date)}</strong>?
+            </p>
+
+            <p className="text-sm text-earth-600 dark:text-earth-400 mb-6 italic">
+              You can always book another consultation slot if you change your mind.
+            </p>
+
+            <div className="flex gap-4">
+              <button
+                onClick={() => setShowConfirmation(false)}
+                className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition font-medium"
+              >
+                Keep Booking
+              </button>
+              <button
+                onClick={handleConfirmCancel}
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium"
+              >
+                Yes, Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+// ============================================================================
+// Sub-Component: BookingConfirmationModal
+// ============================================================================
+
+interface BookingConfirmationModalProps {
+  slot: ConsultationSlot | null
+  isOpen: boolean
+  onConfirm: (slot: ConsultationSlot) => Promise<void>
+  onClose: () => void
+  isLoading: boolean
+}
+
+function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading }: BookingConfirmationModalProps) {
+  const [notes, setNotes] = useState('')
+
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    })
+  }
+
+  const formatTime = (timeStr: string) => {
+    if (!timeStr) return ''
+    const [hours, minutes] = timeStr.split(':')
+    const hour = parseInt(hours)
+    const ampm = hour >= 12 ? 'PM' : 'AM'
+    const displayHour = hour % 12 || 12
+    return `${displayHour}:${minutes} ${ampm}`
+  }
+
+  const handleConfirm = async () => {
+    if (slot) {
+      await onConfirm(slot)
+      setNotes('')
+    }
+  }
+
+  const handleClose = () => {
+    setNotes('')
+    onClose()
+  }
+
+  if (!isOpen || !slot) return null
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+        <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">Confirm Booking</h2>
+
+        <div className="space-y-4 mb-6 bg-earth-50 dark:bg-earth-700/50 p-4 rounded-lg">
+          <div>
+            <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wide">Consultation</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">{slot.title}</p>
+          </div>
+
+          <div>
+            <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wide">Date & Time</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">
+              {formatDate(slot.scheduled_date)} at {formatTime(slot.start_time)}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wide">Type</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">{slot.consultation_type}</p>
+          </div>
+
+          <div>
+            <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wide">Duration</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">{slot.duration_minutes} minutes</p>
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+            Notes (optional)
+          </label>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Any specific topics you'd like to discuss?"
+            rows={4}
+            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-earth-600"
+          />
+        </div>
+
+        <div className="flex gap-4">
+          <button
+            onClick={handleClose}
+            disabled={isLoading}
+            className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleConfirm}
+            disabled={isLoading}
+            className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition disabled:opacity-50 font-medium"
+          >
+            {isLoading ? 'Booking...' : 'Confirm Booking'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ============================================================================
+// Main Component: LibrarianConsultationPage
+// ============================================================================
 
 export default function LibrarianConsultationPage() {
   const { t } = useTranslation()
+
+  // State Management
   const [loading, setLoading] = useState(true)
-  const [slots, setSlots] = useState<ConsultationSlot[]>([])
-  const [bookings, setBookings] = useState<ConsultationBooking[]>([])
-  const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
-  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
-  const [selectedSlot, setSelectedSlot] = useState<ConsultationSlot | null>(null)
-  const [showBookingModal, setShowBookingModal] = useState(false)
-  const [bookingNotes, setBookingNotes] = useState('')
+  const [schools, setSchools] = useState<School[]>([])
+  const [selectedSchool, setSelectedSchool] = useState<School | null>(null)
+  const [allSlots, setAllSlots] = useState<ConsultationSlot[]>([])
+  const [userRegistrations, setUserRegistrations] = useState<UserRegistration[]>([])
+  const [selectedDate, setSelectedDate] = useState(new Date())
   const [view, setView] = useState<'available' | 'booked'>('available')
   const [filterType, setFilterType] = useState('')
-  const [filterDate, setFilterDate] = useState('')
+  const [selectedSlotForBooking, setSelectedSlotForBooking] = useState<ConsultationSlot | null>(null)
+  const [showBookingModal, setShowBookingModal] = useState(false)
+  const [isBookingLoading, setIsBookingLoading] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(true)
 
+  // Initial load: fetch schools
   useEffect(() => {
     fetchSchools()
+    checkAuth()
   }, [])
 
+  // When school changes, fetch slots and registrations
   useEffect(() => {
-    if (selectedSchoolId) {
+    if (selectedSchool) {
       fetchSlots()
-      fetchBookings()
+      fetchUserRegistrations()
     }
-  }, [selectedSchoolId])
+  }, [selectedSchool])
+
+  // API Functions
+  const checkAuth = async () => {
+    try {
+      const response = await fetch('/api/v1/auth/me')
+      setIsLoggedIn(response.ok)
+    } catch {
+      setIsLoggedIn(false)
+    }
+  }
 
   const fetchSchools = async () => {
     try {
       const response = await fetch('/api/v1/school-partnerships/schools')
       if (response.ok) {
         const data = await response.json()
-        setSchools(data.schools || [])
-        if (data.schools && data.schools.length > 0) {
-          setSelectedSchoolId(data.schools[0].id)
+        setSchools(data)
+        if (data.length > 0) {
+          setSelectedSchool(data[0])
         }
       }
     } catch (error) {
@@ -67,13 +522,13 @@ export default function LibrarianConsultationPage() {
   }
 
   const fetchSlots = async () => {
-    if (!selectedSchoolId) return
+    if (!selectedSchool) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${selectedSchoolId}`)
+      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${selectedSchool.id}`)
       if (response.ok) {
-        const data = await response.json()
-        setSlots(data.slots || [])
+        const data: LibrarianConsultationSlot[] = await response.json()
+        setAllSlots(data)
       }
     } catch (error) {
       console.error('Error fetching slots:', error)
@@ -83,374 +538,286 @@ export default function LibrarianConsultationPage() {
     }
   }
 
-  const fetchBookings = async () => {
-    if (!selectedSchoolId) return
+  const fetchUserRegistrations = async () => {
+    if (!selectedSchool || !isLoggedIn) return
     try {
-      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${selectedSchoolId}/bookings`)
+      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${selectedSchool.id}/my-registrations`)
       if (response.ok) {
         const data = await response.json()
-        setBookings(data.bookings || [])
+        setUserRegistrations(data.registrations || [])
       }
     } catch (error) {
-      console.error('Error fetching bookings:', error)
+      console.error('Error fetching registrations:', error)
     }
   }
 
-  const handleBookSlot = async () => {
-    if (!selectedSlot || !selectedSchoolId) return
+  const handleBookSlot = async (slot: ConsultationSlot) => {
+    if (!isLoggedIn) {
+      toast.error('Please sign in to book a consultation')
+      return
+    }
 
+    setSelectedSlotForBooking(slot)
+    setShowBookingModal(true)
+  }
+
+  const handleConfirmBooking = async (slot: ConsultationSlot) => {
+    setIsBookingLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${selectedSlot.id}/register`, {
+      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${slot.id}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          schoolId: selectedSchoolId,
-          notes: bookingNotes,
-        }),
       })
 
       if (response.ok) {
         toast.success('Consultation booked successfully!')
         setShowBookingModal(false)
-        setSelectedSlot(null)
-        setBookingNotes('')
-        fetchSlots()
-        fetchBookings()
+        setSelectedSlotForBooking(null)
+        await fetchSlots()
+        await fetchUserRegistrations()
+      } else if (response.status === 400) {
+        const error = await response.json()
+        toast.error(error.detail || 'Could not book consultation')
       }
     } catch (error) {
       console.error('Error booking consultation:', error)
       toast.error('Failed to book consultation')
+    } finally {
+      setIsBookingLoading(false)
     }
   }
 
-  const handleCancelBooking = async (bookingId: string) => {
+  const handleCancelRegistration = async (attendeeId: number, slotId: number) => {
     try {
-      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/bookings/${bookingId}`, {
+      const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${slotId}/unregister`, {
         method: 'DELETE',
       })
 
       if (response.ok) {
-        toast.success('Booking cancelled')
-        fetchBookings()
-        fetchSlots()
+        toast.success('Booking cancelled successfully')
+        await fetchSlots()
+        await fetchUserRegistrations()
       }
     } catch (error) {
-      console.error('Error cancelling booking:', error)
+      console.error('Error cancelling registration:', error)
       toast.error('Failed to cancel booking')
     }
   }
 
-  const consultationTypes = [...new Set(slots.map((s) => s.type))]
-  const availableDates = [...new Set(slots.filter((s) => s.available).map((s) => s.date))]
+  // Computed Values
+  const consultationTypes = useMemo(() => {
+    return [...new Set(allSlots.map((s) => s.consultation_type))]
+  }, [allSlots])
 
-  const filteredSlots = slots.filter((slot) => {
-    return (
-      slot.available &&
-      (filterType === '' || slot.type === filterType) &&
-      (filterDate === '' || slot.date === filterDate)
-    )
-  })
+  const highlightedDates = useMemo(() => {
+    return allSlots
+      .map((slot) => slot.scheduled_date.split('T')[0])
+      .filter((date, idx, arr) => arr.indexOf(date) === idx)
+  }, [allSlots])
+
+  const filteredSlots = useMemo(() => {
+    const dateStr = selectedDate.toISOString().split('T')[0]
+    return allSlots.filter((slot) => {
+      const slotDate = slot.scheduled_date.split('T')[0]
+      const matchesDate = slotDate === dateStr
+      const matchesType = filterType === '' || slot.consultation_type === filterType
+      return matchesDate && matchesType
+    })
+  }, [allSlots, selectedDate, filterType])
+
+  const registeredSlotIds = useMemo(() => {
+    return new Set(userRegistrations.map((r) => r.slot_id))
+  }, [userRegistrations])
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
-            Librarian Consultations
-          </h1>
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">Librarian Consultations</h1>
           <p className="text-earth-600 dark:text-earth-400">
-            Schedule one-on-one consultations with our librarians
+            Schedule one-on-one consultations with our expert librarians to discuss reading programs, curriculum integration, and more.
           </p>
         </div>
 
-        {/* Controls */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
-                School
-              </label>
-              <select
-                value={selectedSchoolId}
-                onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
-              >
-                <option value="">-- Choose a school --</option>
-                {schools.map((school) => (
-                  <option key={school.id} value={school.id}>
-                    {school.name}
-                  </option>
-                ))}
-              </select>
+        {/* School Selector */}
+        {schools.length > 0 && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+              Select Your School
+            </label>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              {schools.map((school) => (
+                <button
+                  key={school.id}
+                  onClick={() => setSelectedSchool(school)}
+                  className={`p-4 rounded-lg text-left transition border-2 ${
+                    selectedSchool?.id === school.id
+                      ? 'bg-earth-600 text-white border-earth-700'
+                      : 'bg-earth-50 dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-200 dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500'
+                  }`}
+                >
+                  <p className="font-semibold">{school.name}</p>
+                  <p className="text-xs opacity-75">
+                    {school.city}, {school.state}
+                  </p>
+                </button>
+              ))}
             </div>
+          </div>
+        )}
 
-            <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
-                Consultation Type
-              </label>
-              <select
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
-              >
-                <option value="">-- All Types --</option>
-                {consultationTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
-                Date
-              </label>
-              <select
-                value={filterDate}
-                onChange={(e) => setFilterDate(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
-              >
-                <option value="">-- Any Date --</option>
-                {availableDates.map((date) => (
-                  <option key={date} value={date}>
-                    {new Date(date).toLocaleDateString()}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-end gap-2">
+        {selectedSchool && (
+          <>
+            {/* Tab Navigation */}
+            <div className="flex gap-4 mb-8">
               <button
                 onClick={() => setView('available')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                className={`px-6 py-3 rounded-lg font-medium transition ${
                   view === 'available'
-                    ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                    ? 'bg-earth-600 text-white shadow-lg'
+                    : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 border border-earth-200 dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                 }`}
               >
-                Available
+                Available Slots ({filteredSlots.length})
               </button>
               <button
                 onClick={() => setView('booked')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition relative ${
+                className={`px-6 py-3 rounded-lg font-medium transition relative ${
                   view === 'booked'
-                    ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
+                    ? 'bg-earth-600 text-white shadow-lg'
+                    : 'bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 border border-earth-200 dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                 }`}
               >
                 My Bookings
-                {bookings.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {bookings.length}
+                {userRegistrations.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
+                    {userRegistrations.length}
                   </span>
                 )}
               </button>
             </div>
-          </div>
-        </div>
 
-        {/* Available Slots */}
-        {view === 'available' && (
-          <div className="space-y-6">
-            {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
-                Loading consultation slots...
-              </div>
-            ) : filteredSlots.length === 0 ? (
-              <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-400">
-                  No available consultation slots matching your criteria.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredSlots.map((slot) => (
-                  <div
-                    key={slot.id}
-                    className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
-                  >
-                    <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-3">
-                      {slot.librarian}
-                    </h3>
+            {/* Available Slots View */}
+            {view === 'available' && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Calendar and Filter */}
+                <div className="lg:col-span-1 space-y-6">
+                  <ConsultationCalendar
+                    selectedDate={selectedDate}
+                    onDateChange={setSelectedDate}
+                    highlightedDates={highlightedDates}
+                  />
 
-                    <div className="space-y-2 mb-4">
-                      <div className="flex justify-between">
-                        <span className="text-earth-600 dark:text-earth-400">Type:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
-                          {slot.type}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-earth-600 dark:text-earth-400">Date:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
-                          {new Date(slot.date).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-earth-600 dark:text-earth-400">Time:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
-                          {slot.time}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-earth-600 dark:text-earth-400">Duration:</span>
-                        <span className="font-semibold text-earth-900 dark:text-earth-50">
-                          {slot.duration} min
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        setSelectedSlot(slot)
-                        setShowBookingModal(true)
-                      }}
-                      className="w-full px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-medium"
-                    >
-                      Book Consultation
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* My Bookings */}
-        {view === 'booked' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
-            {bookings.length === 0 ? (
-              <div className="p-12 text-center text-earth-600 dark:text-earth-400">
-                No consultation bookings yet. Book a consultation to get started!
-              </div>
-            ) : (
-              <div className="space-y-4 p-6">
-                {bookings.map((booking) => (
-                  <div
-                    key={booking.id}
-                    className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition"
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
-                      <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Librarian</p>
-                        <p className="font-semibold text-earth-900 dark:text-earth-50">
-                          {booking.librarian}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Date & Time</p>
-                        <p className="font-semibold text-earth-900 dark:text-earth-50">
-                          {new Date(booking.date).toLocaleDateString()} @ {booking.time}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Type</p>
-                        <p className="font-semibold text-earth-900 dark:text-earth-50">
-                          {booking.type}
-                        </p>
-                      </div>
-                      <div>
-                        <span
-                          className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                            booking.status === 'completed'
-                              ? 'bg-green-100 text-green-900'
-                              : booking.status === 'confirmed'
-                                ? 'bg-blue-100 text-blue-900'
-                                : booking.status === 'pending'
-                                  ? 'bg-yellow-100 text-yellow-900'
-                                  : 'bg-red-100 text-red-900'
+                  {consultationTypes.length > 0 && (
+                    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
+                      <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Filter by Type</h3>
+                      <div className="space-y-2">
+                        <button
+                          onClick={() => setFilterType('')}
+                          className={`w-full text-left px-4 py-2 rounded-lg transition ${
+                            filterType === ''
+                              ? 'bg-earth-600 text-white'
+                              : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
                           }`}
                         >
-                          {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
-                        </span>
-                      </div>
-                      <div className="text-right">
-                        {booking.status !== 'completed' && booking.status !== 'cancelled' && (
+                          All Types
+                        </button>
+                        {consultationTypes.map((type) => (
                           <button
-                            onClick={() => handleCancelBooking(booking.id)}
-                            className="px-3 py-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition text-sm"
+                            key={type}
+                            onClick={() => setFilterType(type)}
+                            className={`w-full text-left px-4 py-2 rounded-lg transition ${
+                              filterType === type
+                                ? 'bg-earth-600 text-white'
+                                : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
+                            }`}
                           >
-                            Cancel
+                            {type}
                           </button>
-                        )}
+                        ))}
                       </div>
                     </div>
-                    {booking.notes && (
-                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-2 italic">
-                        Notes: {booking.notes}
+                  )}
+                </div>
+
+                {/* Slots Grid */}
+                <div className="lg:col-span-2">
+                  {loading ? (
+                    <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+                      <div className="inline-block animate-spin mb-4">Loading...</div>
+                      <p>Fetching consultation slots...</p>
+                    </div>
+                  ) : filteredSlots.length === 0 ? (
+                    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                      <p className="text-earth-600 dark:text-earth-400 mb-4">
+                        No available consultations on {selectedDate.toLocaleDateString()}.
                       </p>
-                    )}
-                  </div>
-                ))}
+                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                        Try selecting a different date or consultation type.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid gap-6">
+                      {filteredSlots.map((slot) => (
+                        <SlotCard
+                          key={slot.id}
+                          slot={slot}
+                          onBook={handleBookSlot}
+                          canBook={isLoggedIn && !registeredSlotIds.has(slot.id)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
-          </div>
-        )}
 
-        {/* Booking Modal */}
-        {showBookingModal && selectedSlot && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
-                Book Consultation
-              </h2>
-
-              <div className="space-y-4 mb-6">
-                <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Librarian</p>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">
-                    {selectedSlot.librarian}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Date & Time</p>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">
-                    {new Date(selectedSlot.date).toLocaleDateString()} @ {selectedSlot.time}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Type</p>
-                  <p className="font-semibold text-earth-900 dark:text-earth-50">{selectedSlot.type}</p>
-                </div>
+            {/* My Bookings View */}
+            {view === 'booked' && (
+              <div>
+                {!isLoggedIn ? (
+                  <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                    <p className="text-earth-600 dark:text-earth-400 mb-4">Please sign in to view your bookings.</p>
+                  </div>
+                ) : userRegistrations.length === 0 ? (
+                  <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+                    <p className="text-earth-600 dark:text-earth-400 mb-4">You haven't booked any consultations yet.</p>
+                    <button
+                      onClick={() => setView('available')}
+                      className="px-6 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition"
+                    >
+                      Browse Available Slots
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {userRegistrations.map((registration) => (
+                      <RegistrationRow
+                        key={registration.attendee_id}
+                        registration={registration}
+                        onCancel={handleCancelRegistration}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
-
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
-                  Notes (optional)
-                </label>
-                <textarea
-                  value={bookingNotes}
-                  onChange={(e) => setBookingNotes(e.target.value)}
-                  placeholder="Any specific topics you'd like to discuss?"
-                  rows={4}
-                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
-                />
-              </div>
-
-              <div className="flex gap-4">
-                <button
-                  onClick={() => {
-                    setShowBookingModal(false)
-                    setSelectedSlot(null)
-                    setBookingNotes('')
-                  }}
-                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleBookSlot}
-                  className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-medium"
-                >
-                  Book Now
-                </button>
-              </div>
-            </div>
-          </div>
+            )}
+          </>
         )}
       </div>
+
+      {/* Booking Confirmation Modal */}
+      <BookingConfirmationModal
+        slot={selectedSlotForBooking}
+        isOpen={showBookingModal}
+        onConfirm={handleConfirmBooking}
+        onClose={() => {
+          setShowBookingModal(false)
+          setSelectedSlotForBooking(null)
+        }}
+        isLoading={isBookingLoading}
+      />
     </div>
   )
 }
