@@ -627,7 +627,7 @@
     "sendMagicLink": "Send magic link",
     "magicLinkSent": "Check your inbox for a magic sign-in link",
     "magicLinkDescription": "We'll email a one-time sign-in link. If you were trying to reset your password, this works for that too.",
-    "loginMethods": "Select login method"
+    "loginMethods": "Select login method",
     "enterEmailForReset": "Enter your email and we'll send you a reset link.",
     "sending": "Sending...",
     "sendResetLink": "Send Reset Link",
