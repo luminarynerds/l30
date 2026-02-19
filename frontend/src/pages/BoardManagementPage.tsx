@@ -8,6 +8,7 @@ import {
   FileText,
   Archive,
   Loader2,
+  ClipboardList,
 } from 'lucide-react'
 import BoardMembersSection from '../components/board/BoardMembersSection'
 import MeetingsSection from '../components/board/MeetingsSection'
@@ -15,7 +16,7 @@ import VotingSection from '../components/board/VotingSection'
 import MinutesSection from '../components/board/MinutesSection'
 import DocumentsSection from '../components/board/DocumentsSection'
 
-type TabType = 'members' | 'meetings' | 'voting' | 'minutes' | 'documents'
+type TabType = 'members' | 'meetings' | 'voting' | 'minutes' | 'documents' | 'prep'
 
 export default function BoardManagementPage(): React.ReactElement {
   const { user, token } = useAuth()
@@ -49,6 +50,7 @@ export default function BoardManagementPage(): React.ReactElement {
     { id: 'voting', label: 'Voting', icon: Vote },
     { id: 'minutes', label: 'Minutes', icon: FileText },
     { id: 'documents', label: 'Documents', icon: Archive },
+    { id: 'prep', label: 'Meeting Prep', icon: ClipboardList },
   ]
 
   return (
@@ -118,6 +120,27 @@ export default function BoardManagementPage(): React.ReactElement {
         )}
         {!isLoading && activeTab === 'documents' && (
           <DocumentsSection token={token} userRole={user.role} />
+        )}
+        {!isLoading && activeTab === 'prep' && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-200 dark:border-earth-700">
+            <div className="flex items-center gap-3 mb-4">
+              <ClipboardList className="w-6 h-6 text-lsc-orange" />
+              <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Meeting Prep Packets</h2>
+            </div>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              Auto-compile all materials for an upcoming meeting into a single, downloadable prep packet.
+            </p>
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+              Select a meeting from the Meetings tab, then click "Prep Packet" to generate a comprehensive briefing document including the agenda, pending motions, financial snapshot, compliance status, and open action items.
+            </p>
+            <a
+              href="/board/meetings"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium text-sm hover:bg-lsc-orange/90 transition-colors"
+            >
+              <Calendar className="w-4 h-4" />
+              View Meetings
+            </a>
+          </div>
         )}
       </div>
     </div>

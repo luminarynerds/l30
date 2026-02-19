@@ -47,9 +47,18 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
       <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         Notification Preferences
       </h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
         Manage how you receive updates from the library.
       </p>
+
+      {/* Link to advanced notification preferences */}
+      <a
+        href="/notifications/preferences"
+        className="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-lsc-orange/10 hover:bg-lsc-orange/20 text-lsc-orange rounded-xl text-sm font-medium transition-colors"
+      >
+        <Bell className="w-4 h-4" />
+        Advanced Preferences (Digest & Quiet Hours)
+      </a>
 
       <div className="space-y-4">
         {/* Email Notifications Section */}

@@ -19,6 +19,7 @@ import LibraryStatusBanner from './LibraryStatusBanner'
 import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
 import { PanicAlertSystem } from './PanicAlertSystem'
+import CommandPalette from './CommandPalette/CommandPalette'
 import { clsx } from '../utils/helpers'
 
 // Memoized navigation link component
@@ -61,6 +62,7 @@ export default function Layout(): React.ReactElement {
   const { isSticky, isVisible } = useStickyHeader(80)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
 
   const isActive = useCallback((path: string, exact = false): boolean => {
@@ -147,6 +149,18 @@ export default function Layout(): React.ReactElement {
     const contentDensity = (preferences as Record<string, unknown>).content_density || 'comfortable'
     document.documentElement.setAttribute('data-content-density', String(contentDensity))
   }, [preferences])
+
+  // Command palette keyboard shortcut (Cmd/Ctrl+K) for staff
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k' && isStaffUser) {
+        e.preventDefault()
+        setCommandPaletteOpen(prev => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isStaffUser])
 
   const handleOpenLogin = useCallback(() => {
     setAuthModalMode('login')
@@ -607,6 +621,12 @@ export default function Layout(): React.ReactElement {
         isOpen={authModalOpen}
         onClose={handleCloseAuth}
         initialMode={authModalMode}
+      />
+
+      {/* Enhancement 3: Staff Command Palette (Cmd+K) */}
+      <CommandPalette
+        isOpen={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
       />
     </div>
   )
