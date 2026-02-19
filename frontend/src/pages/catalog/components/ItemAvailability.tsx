@@ -45,19 +45,24 @@ interface ItemAvailabilityProps {
   item: CatalogItem
   isStaffUser: boolean
   onRequestFromShelf?: () => void
+  compact?: boolean
 }
 
 export function ItemAvailability({
   item,
   isStaffUser,
   onRequestFromShelf,
+  compact = false,
 }: ItemAvailabilityProps): React.ReactElement {
   const shelfInsights = buildShelfStatusInsights(item)
 
   return (
     <>
       {/* Real-time shelf status */}
-      <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+      <div className={clsx(
+        'p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl',
+        compact ? 'mb-4' : 'mb-6'
+      )}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-green-800 dark:text-green-200">
@@ -99,7 +104,10 @@ export function ItemAvailability({
       </div>
 
       {/* How to find this item */}
-      <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
+      <div className={clsx(
+        'p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl',
+        compact ? 'mb-0' : 'mb-6'
+      )}>
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How to find this item</h2>
         <ol className="space-y-2 text-sm text-lsc-dark dark:text-lsc-cream">
           <li className="flex items-start gap-2">

@@ -70,11 +70,11 @@ export function ItemActions({
   addToListButtonRef,
 }: ItemActionsProps): React.ReactElement {
   return (
-    <div className="flex flex-wrap gap-3 mb-6">
+    <div className="flex flex-wrap items-center gap-3 mb-1">
       <button
         onClick={onPlaceHold}
         className={clsx(
-          'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50',
+          'inline-flex items-center gap-2 px-8 py-3 rounded-2xl bg-green-800 hover:bg-green-700 text-white text-lg md:text-xl font-semibold disabled:opacity-50',
           reduceMotion ? 'transition-none' : 'transition-colors'
         )}
       >
@@ -91,7 +91,7 @@ export function ItemActions({
         author={item.author || undefined}
         imageUrl={item.cover_url || undefined}
         variant="default"
-        showCount={true}
+        showCount={false}
         platforms={['copy_link', 'facebook', 'twitter', 'email']}
       />
 
