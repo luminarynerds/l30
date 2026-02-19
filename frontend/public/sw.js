@@ -18,7 +18,7 @@
  */
 
 // Cache version - increment to force cache refresh
-const CACHE_VERSION = 'v1.1.0';
+const CACHE_VERSION = 'v1.1.1';
 
 // Cache names
 const STATIC_CACHE = `lsc-static-${CACHE_VERSION}`;
