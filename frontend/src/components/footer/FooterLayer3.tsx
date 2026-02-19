@@ -55,14 +55,6 @@ export default function FooterLayer3({
                 {t('footer.terms')}
               </Link>
             </li>
-            <li>
-              <Link
-                to="/careers"
-                className={`${smallTextSizeClass} ${mutedContrastClass} hover:text-lsc-orange transition-colors rounded ${focusRingClass}`}
-              >
-                Careers
-              </Link>
-            </li>
           </ul>
         </nav>
       </div>
