@@ -1,0 +1,32 @@
+import { lazy } from 'react'
+import { Routes, Route } from 'react-router-dom'
+
+const LearnPage = lazy(() => import('../pages/LearnPage'))
+const LearnCatalogPage = lazy(() => import('../pages/LearnCatalogPage'))
+const CourseDetailPage = lazy(() => import('../pages/CourseDetailPage'))
+const LessonViewerPage = lazy(() => import('../pages/LessonViewerPage'))
+const AchievementsPage = lazy(() => import('../pages/AchievementsPage'))
+const LearningAnalyticsPage = lazy(() => import('../pages/LearningAnalyticsPage'))
+const LabsPage = lazy(() => import('../pages/LabsPage'))
+const AISaidWhatLab = lazy(() => import('../pages/labs/AISaidWhatLab'))
+const WhoWroteThisLab = lazy(() => import('../pages/labs/WhoWroteThisLab'))
+const FixThisPromptLab = lazy(() => import('../pages/labs/FixThisPromptLab'))
+const RealOrFakeLab = lazy(() => import('../pages/labs/RealOrFakeLab'))
+
+export default function LearnRoutes(): React.ReactElement {
+  return (
+    <Routes>
+      <Route index element={<LearnPage />} />
+      <Route path="catalog" element={<LearnCatalogPage />} />
+      <Route path="course/:id" element={<CourseDetailPage />} />
+      <Route path="course/:id/lesson/:lessonId" element={<LessonViewerPage />} />
+      <Route path="achievements" element={<AchievementsPage />} />
+      <Route path="analytics" element={<LearningAnalyticsPage />} />
+      <Route path="labs" element={<LabsPage />} />
+      <Route path="labs/ai-said-what" element={<AISaidWhatLab />} />
+      <Route path="labs/who-wrote-this" element={<WhoWroteThisLab />} />
+      <Route path="labs/fix-this-prompt" element={<FixThisPromptLab />} />
+      <Route path="labs/real-or-fake" element={<RealOrFakeLab />} />
+    </Routes>
+  )
+}

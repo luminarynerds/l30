@@ -1,0 +1,31 @@
+import { lazy } from 'react'
+import { Routes, Route } from 'react-router-dom'
+
+const BoardMembersPage = lazy(() => import('../pages/board/BoardMembersPage'))
+const BoardMeetingsPage = lazy(() => import('../pages/board/BoardMeetingsPage'))
+const MeetingDetailPage = lazy(() => import('../pages/board/MeetingDetailPage'))
+const BoardDocumentsPage = lazy(() => import('../pages/board/BoardDocumentsPage'))
+const BoardMinutesPage = lazy(() => import('../pages/board/BoardMinutesPage'))
+const BoardMotionsPage = lazy(() => import('../pages/board/BoardMotionsPage'))
+const BoardMotionDetailPage = lazy(() => import('../pages/board/BoardMotionDetailPage'))
+const BoardCommittees = lazy(() => import('../pages/board/BoardCommittees'))
+const BoardCommitteeDetail = lazy(() => import('../pages/board/BoardCommitteeDetail'))
+const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'))
+
+export default function BoardRoutes(): React.ReactElement {
+  return (
+    <Routes>
+      <Route index element={<BoardMembersPage />} />
+      <Route path="members" element={<BoardMembersPage />} />
+      <Route path="meetings" element={<BoardMeetingsPage />} />
+      <Route path="meetings/:meetingId" element={<MeetingDetailPage />} />
+      <Route path="documents" element={<BoardDocumentsPage />} />
+      <Route path="minutes" element={<BoardMinutesPage />} />
+      <Route path="motions" element={<BoardMotionsPage />} />
+      <Route path="motions/:motionId" element={<BoardMotionDetailPage />} />
+      <Route path="committees" element={<BoardCommittees />} />
+      <Route path="committees/:committeeId" element={<BoardCommitteeDetail />} />
+      <Route path="public-comments" element={<PublicCommentsPage />} />
+    </Routes>
+  )
+}

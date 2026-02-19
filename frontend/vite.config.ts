@@ -1,9 +1,17 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { visualizer } from 'rollup-plugin-visualizer'
 import path from 'path'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    visualizer({
+      filename: 'bundle-stats.html',
+      gzipSize: true,
+      brotliSize: true,
+    }),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -58,7 +66,11 @@ export default defineConfig({
           if (id.includes('node_modules/@tanstack/react-virtual')) {
             return 'vendor-virtual'
           }
-
+          // D3 internals - heavy, only loaded transitively by recharts for analytics pages
+          // Note: recharts itself is left to auto-chunking to avoid circular deps with React
+          if (id.includes('node_modules/d3-')) {
+            return 'vendor-d3'
+          }
           // Lucide icons - tree-shaken but still significant
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons'
@@ -75,9 +87,7 @@ export default defineConfig({
           if (id.includes('node_modules/react-hot-toast')) {
             return 'vendor-toast'
           }
-
-          // Application code chunking removed to prevent circular dependencies
-          // Vite's automatic code-splitting handles this better via dynamic imports
+          // Note: focus-trap-react left to auto-chunking to avoid circular deps with React
         },
         // Optimize chunk generation
         chunkFileNames: 'assets/[name]-[hash].js',
