@@ -15,6 +15,8 @@ from ...core.cache import (
     set_cached,
 )
 from ...core.database import get_db
+from ...core.exceptions import InternalServerError
+from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.catalog import CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
@@ -1026,7 +1028,8 @@ async def create_catalog_item(
         await invalidate_catalog_cache()
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create catalog item")
+        logger.exception("Failed to create catalog item")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
     return item
 
@@ -1480,8 +1483,8 @@ async def export_item_marc(
                 detail="Invalid format. Use 'binary', 'marcxml', or 'dc'",
             )
     except Exception as e:
-        logger.error(f"Failed to export MARC for item {item_id}: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail="Failed to generate MARC record")
+        logger.exception(f"Failed to export MARC for item {item_id}")
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
 @router.get("/export/marc", response_class=Response)
@@ -1550,8 +1553,8 @@ async def export_catalog_marc_batch(
                 detail="Invalid format. Use 'binary' or 'marcxml'",
             )
     except Exception as e:
-        logger.error(f"Failed to export batch MARC: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail="Failed to generate MARC records")
+        logger.exception("Failed to export batch MARC")
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
 @router.get("/{item_id}/fetch-cover", response_model=CatalogItemResponse)
