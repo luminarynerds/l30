@@ -198,7 +198,7 @@ export default function Footer() {
 
           {/* Row 3: Copyright */}
           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center">
-            &copy; {new Date().getFullYear()} {t('footer.copyright')}
+            {t('footer.copyright')}
           </p>
         </div>
       </footer>
