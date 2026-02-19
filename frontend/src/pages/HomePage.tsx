@@ -2,212 +2,357 @@ import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
+import { searchCatalog } from '@/api/catalog-api'
+import api from '@/api/client'
 import {
-  ArrowRight,
-  BookOpen,
-  Calendar,
-  CreditCard,
-  Laptop,
-  Monitor,
+  BookOpen, Calendar, Monitor, Briefcase,
+  CreditCard, ArrowRight, Target,
+  Cpu, Building2, Scale, Users, Laptop, MessageCircle, Bookmark
 } from 'lucide-react'
+import HeroSection from '../components/HeroSection'
+import InfoCard from '../components/InfoCard'
+import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 
-type TodayEvent = {
-  id?: number | string
-  title?: string
-  start_time?: string
-  location?: string
-  description?: string
+// Check if library is currently open based on hours
+function isLibraryOpen(): boolean {
+  const now = new Date()
+  const day = now.getDay() // 0 = Sunday, 1 = Monday, etc.
+  const hour = now.getHours()
+
+  // Sunday: 1 PM - 5 PM
+  if (day === 0) {
+    return hour >= 13 && hour < 17
+  }
+  // Friday-Saturday: 10 AM - 6 PM
+  if (day === 5 || day === 6) {
+    return hour >= 10 && hour < 18
+  }
+  // Monday-Thursday: 9 AM - 8 PM
+  return hour >= 9 && hour < 20
 }
 
-const yearlyStats = [
-  { value: '42,000', label: 'Items borrowed', icon: BookOpen },
-  { value: '3,200', label: 'Program attendees', icon: Calendar },
-  { value: '870', label: 'Tech help sessions', icon: Laptop },
-  { value: '120', label: 'New library cards issued', icon: CreditCard },
-]
+interface OnboardingStatus {
+  preferred_genres?: string[]
+  reading_goal?: string
+  home_branch_name?: string
+}
 
-const primaryActions = [
-  {
-    title: 'Browse the Catalog',
-    description: 'Find books, movies, and more.',
-    href: '/catalog',
-    icon: BookOpen,
-  },
-  {
-    title: 'Get a Library Card',
-    description: 'Sign up in minutes.',
-    href: '/account',
-    icon: CreditCard,
-  },
-  {
-    title: 'Events This Week',
-    description: "See what's happening.",
-    href: '/events',
-    icon: Calendar,
-  },
-  {
-    title: 'Digital Library',
-    description: 'Read or listen from home.',
-    href: '/digital',
-    icon: Monitor,
-  },
-]
-
-const gettingStarted = [
-  'Get a library card',
-  'Download the reading app',
-  'Borrow your first book',
-  'Join a program',
-]
-
-function formatEventTime(startTime?: string): string {
-  if (!startTime) return 'Today'
-  return new Date(startTime).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
+const GENRE_LABELS: Record<string, string> = {
+  fiction: 'Fiction', mystery: 'Mystery & Thriller', 'sci-fi': 'Sci-Fi & Fantasy',
+  romance: 'Romance', biography: 'Biography & Memoir', history: 'History',
+  children: "Children's", art: 'Art & Design', travel: 'Travel & Culture',
+  science: 'Science & Nature', adventure: 'Action & Adventure', music: 'Music & Film',
 }
 
 export default function HomePage(): React.ReactElement {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth()
   const { shouldShowPatronOnboarding } = useOnboarding()
 
+  // Redirect to onboarding if first login / never completed
   useEffect(() => {
     if (shouldShowPatronOnboarding) {
       navigate('/onboarding/welcome', { replace: true })
     }
   }, [shouldShowPatronOnboarding, navigate])
 
-  const { data: eventsData } = useQuery({
-    queryKey: ['events', { upcoming: true, per_page: 3 }],
-    queryFn: () => getEvents({ upcoming: true, per_page: 3 }),
+  // Fetch personalized onboarding status for authenticated patrons
+  const { data: onboardingStatus } = useQuery<OnboardingStatus>({
+    queryKey: ['onboarding-status'],
+    queryFn: () => api.get('/api/v1/patrons/me/onboarding-status'),
+    enabled: isAuthenticated && !!user?.onboarding_completed_at,
   })
 
-  const todaysEvents: TodayEvent[] = eventsData?.data?.slice(0, 3) ?? []
+  const quickLinks = [
+    {
+      icon: BookOpen,
+      titleKey: 'home.quickLinks.browseCatalog.title',
+      descKey: 'home.quickLinks.browseCatalog.description',
+      link: '/catalog',
+    },
+    {
+      icon: Calendar,
+      titleKey: 'home.quickLinks.eventsPrograms.title',
+      descKey: 'home.quickLinks.eventsPrograms.description',
+      link: '/events',
+    },
+    {
+      icon: Bookmark,
+      titleKey: 'home.quickLinks.readingPrograms.title',
+      descKey: 'home.quickLinks.readingPrograms.description',
+      link: '/programs',
+    },
+    {
+      icon: Monitor,
+      titleKey: 'home.quickLinks.digitalResources.title',
+      descKey: 'home.quickLinks.digitalResources.description',
+      link: '/digital',
+    },
+    {
+      icon: MessageCircle,
+      titleKey: 'home.quickLinks.askLibrarian.title',
+      descKey: 'home.quickLinks.askLibrarian.description',
+      link: '/ask-librarian',
+    },
+    {
+      icon: Cpu,
+      titleKey: 'home.quickLinks.makerspace.title',
+      descKey: 'home.quickLinks.makerspace.description',
+      link: '/makerspace',
+    },
+    {
+      icon: Briefcase,
+      titleKey: 'home.quickLinks.businessServices.title',
+      descKey: 'home.quickLinks.businessServices.description',
+      link: '/business',
+    },
+    {
+      icon: CreditCard,
+      titleKey: 'home.quickLinks.libraryCard.title',
+      descKey: 'home.quickLinks.libraryCard.description',
+      link: '/account',
+    },
+    {
+      icon: Users,
+      titleKey: 'home.quickLinks.bookClubs.title',
+      descKey: 'home.quickLinks.bookClubs.description',
+      link: '/book-clubs',
+    },
+  ]
+
+  const resourceCenters = [
+    {
+      icon: Building2,
+      titleKey: 'home.resourceCenters.business.title',
+      descKey: 'home.resourceCenters.business.description',
+      link: '/business',
+      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+    },
+    {
+      icon: Scale,
+      titleKey: 'home.resourceCenters.legal.title',
+      descKey: 'home.resourceCenters.legal.description',
+      link: '/legal',
+      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+    },
+    {
+      icon: Laptop,
+      titleKey: 'home.resourceCenters.tech.title',
+      descKey: 'home.resourceCenters.tech.description',
+      link: '/tech',
+      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+    },
+    {
+      icon: Users,
+      titleKey: 'home.resourceCenters.community.title',
+      descKey: 'home.resourceCenters.community.description',
+      link: '/community',
+      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+    },
+  ]
+
+  // Fetch upcoming events for homepage
+  const { data: eventsData } = useQuery({
+    queryKey: ['events', { upcoming: true, per_page: 1 }],
+    queryFn: () => getEvents({ upcoming: true, per_page: 1 })
+  })
+
+  // Fetch recently added catalog items
+  const { data: recentItems } = useQuery({
+    queryKey: ['catalog', { is_new: true, per_page: 3 }],
+    queryFn: () => searchCatalog({ is_new: true, per_page: 3 })
+  })
+
+  const upcomingEvent = eventsData?.data?.[0]
 
   return (
-    <div className="space-y-10 pb-10">
-      <section className="rounded-3xl border border-lsc-border bg-lsc-white px-6 py-12 text-center shadow-sm sm:px-12 dark:border-earth-700 dark:bg-earth-800">
-        <p className="mx-auto mb-5 inline-flex rounded-full border border-lsc-border bg-lsc-cream px-4 py-1 text-xs font-semibold uppercase tracking-wider text-lsc-dark dark:border-earth-700 dark:bg-earth-700 dark:text-lsc-cream">
-          Little Schitt Creek Regional Library
-        </p>
-        <h1 className="font-serif text-4xl font-bold text-lsc-dark sm:text-5xl dark:text-lsc-cream">
-          Good books. Fast Wi-Fi. Real help.
-        </h1>
-        <p className="mt-4 text-xl text-lsc-dark/70 dark:text-lsc-cream/80">
-          All free with your library card.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link
-            to="/account"
-            className="rounded-xl bg-sage-700 px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-sage-800"
-          >
-            Get a Library Card
-          </Link>
-          <Link
-            to="/catalog"
-            className="rounded-xl border border-lsc-border bg-lsc-white px-8 py-3 text-base font-semibold text-lsc-dark transition-colors hover:bg-lsc-cream dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream dark:hover:bg-earth-700"
-          >
-            Search the Catalog
-          </Link>
-        </div>
-      </section>
+    <div className="space-y-10">
+      {/* Welcome Section - Modern Heritage Hero */}
+      <HeroSection
+        onSearch={(query) => {
+          navigate(`/catalog?q=${encodeURIComponent(query)}`)
+        }}
+      />
 
-      <section className="rounded-3xl border border-lsc-border bg-lsc-white p-6 shadow-sm dark:border-earth-700 dark:bg-earth-800">
-        <h2 className="mb-6 text-center font-serif text-4xl font-semibold text-lsc-dark dark:text-lsc-cream">This year at your library:</h2>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {yearlyStats.map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-lsc-border p-5 dark:border-earth-700">
-              <div className="mb-3 inline-flex rounded-xl bg-lsc-cream p-2 dark:bg-earth-700">
-                <stat.icon className="h-5 w-5 text-lsc-orange" aria-hidden="true" />
+      {/* Personalized welcome for onboarded patrons */}
+      {isAuthenticated && user?.onboarding_completed_at && (
+        <section className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
+            Welcome back, {user.first_name}
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {onboardingStatus?.preferred_genres?.slice(0, 3).map((genre) => (
+              <Link
+                key={genre}
+                to={`/catalog?genre=${encodeURIComponent(genre)}`}
+                className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/10 transition-colors"
+              >
+                <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  {GENRE_LABELS[genre] || genre}
+                </span>
+              </Link>
+            ))}
+            {onboardingStatus?.reading_goal && (
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown">
+                <Target className="w-4 h-4 text-sage-600" aria-hidden="true" />
+                <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  Goal: {onboardingStatus.reading_goal === 'casual' ? '1-2' : onboardingStatus.reading_goal === 'regular' ? '3-4' : '5+'}/month
+                </span>
               </div>
-              <p className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">{stat.value}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{stat.label}</p>
-            </div>
-          ))}
-        </div>
+            )}
+            {onboardingStatus?.home_branch_name && (
+              <Link
+                to="/branches"
+                className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 transition-colors"
+              >
+                <Building2 className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <span className="text-sm text-lsc-dark dark:text-lsc-cream">{onboardingStatus.home_branch_name}</span>
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Hours & Location - Modern Heritage Cards */}
+      <section className="grid md:grid-cols-2 gap-6">
+        <InfoCard type="hours" isOpen={isLibraryOpen()} />
+        <InfoCard type="location" />
       </section>
 
-      <section className="rounded-3xl border border-lsc-border bg-lsc-cream/60 p-6 dark:border-earth-700 dark:bg-earth-900">
-        <h2 className="text-center font-serif text-5xl font-semibold text-lsc-dark dark:text-lsc-cream">Real help, right here.</h2>
-        <p className="mt-3 text-center text-xl text-lsc-dark/70 dark:text-lsc-cream/80">Supporting workforce development, digital access, and lifelong learning.</p>
-        <div className="mt-7 grid gap-4 lg:grid-cols-2">
-          {primaryActions.map((action) => (
+      {/* Quick Links */}
+      <section>
+        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
+          {t('home.quickLinks.title')}
+        </h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {quickLinks.map((item) => (
             <Link
-              key={action.title}
-              to={action.href}
-              className="group flex items-center gap-4 rounded-2xl border border-lsc-border bg-lsc-white px-5 py-4 shadow-sm transition hover:shadow-md dark:border-earth-700 dark:bg-earth-800"
+              key={item.titleKey}
+              to={item.link}
+              className="group flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange"
             >
-              <div className="rounded-xl bg-lsc-cream p-2 dark:bg-earth-700">
-                <action.icon className="h-5 w-5 text-lsc-orange" aria-hidden="true" />
+              {item.icon && (
+                <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
+                  <item.icon aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                  {t(item.titleKey)}
+                </h3>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
+                  {t(item.descKey)}
+                </p>
               </div>
-              <div className="flex-1">
-                <h3 className="text-3xl font-semibold text-lsc-dark dark:text-lsc-cream">{action.title}</h3>
-                <p className="text-base text-lsc-dark/70 dark:text-lsc-cream/80">{action.description}</p>
-              </div>
-              <ArrowRight className="h-5 w-5 text-lsc-dark/40 group-hover:text-lsc-orange dark:text-lsc-cream/50" aria-hidden="true" />
+              <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
             </Link>
           ))}
         </div>
       </section>
 
+      {/* Resource Centers */}
       <section>
-        <h2 className="mb-4 font-serif text-5xl font-semibold text-lsc-dark dark:text-lsc-cream">Today at the library...</h2>
-        <div className="rounded-2xl border border-lsc-border bg-lsc-white dark:border-earth-700 dark:bg-earth-800">
-          {todaysEvents.length > 0 ? (
-            <div className="grid divide-y divide-lsc-border md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-earth-700">
-              {todaysEvents.map((event, index) => (
-                <Link key={event.id ?? `${event.title}-${index}`} to="/events" className="group flex items-center justify-between px-5 py-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-lsc-dark/60 dark:text-lsc-cream/70">{formatEventTime(event.start_time)}</p>
-                    <p className="text-2xl font-semibold text-lsc-dark group-hover:text-lsc-orange dark:text-lsc-cream">{event.title ?? 'Community Event'}</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{event.location || event.description || 'Main Library'}</p>
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-lsc-dark/40 group-hover:text-lsc-orange dark:text-lsc-cream/50" aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="px-5 py-6">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No events are scheduled today. Check the full calendar for upcoming programs.</p>
-            </div>
-          )}
-        </div>
-        <Link
-          to="/events"
-          className="mt-3 inline-flex items-center gap-2 rounded-xl border border-lsc-border bg-lsc-white px-4 py-2 text-sm font-semibold text-sage-700 hover:bg-lsc-cream dark:border-earth-700 dark:bg-earth-800 dark:text-sage-300"
-        >
-          See all events <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </section>
-
-      <section className="rounded-3xl border border-lsc-border bg-lsc-white p-6 dark:border-earth-700 dark:bg-earth-800">
-        <h2 className="mb-4 font-serif text-5xl font-semibold text-lsc-dark dark:text-lsc-cream">New here?</h2>
-        <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
-          {gettingStarted.map((step, index) => (
-            <div key={step} className="flex items-center gap-3 rounded-xl border border-lsc-border px-4 py-3 dark:border-earth-700">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-lsc-cream text-xs font-semibold text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream">{index + 1}</span>
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{step}</span>
-            </div>
+        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-2">
+          {t('home.resourceCenters.title')}
+        </h2>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          {t('home.resourceCenters.subtitle')}
+        </p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {resourceCenters.map((item) => (
+            <Link
+              key={item.titleKey}
+              to={item.link}
+              className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-all border border-lsc-border hover:border-lsc-orange dark:border-earth-700 dark:hover:border-lsc-orange"
+            >
+              <div className={clsx('w-12 h-12 rounded-xl flex items-center justify-center mb-4', item.bgColor)}>
+                <item.icon aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              </div>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors mb-1">
+                {t(item.titleKey)}
+              </h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                {t(item.descKey)}
+              </p>
+              <div className="mt-3 flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                {t('home.resourceCenters.learnMore')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
+              </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      <section className="border-t border-lsc-border pt-8 text-sm text-lsc-dark/80 dark:border-earth-700 dark:text-lsc-cream/80">
-        <p className="mb-4 text-base">Free access to knowledge, tools, and support for everyone in Little Schitt Creek.</p>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link to="/hours" className="hover:text-lsc-orange">Hours</Link>
-          <Link to="/branches" className="hover:text-lsc-orange">Locations</Link>
-          <Link to="/contact" className="hover:text-lsc-orange">Contact</Link>
-          <Link to="/accessibility" className="hover:text-lsc-orange">Accessibility</Link>
-          <Link to="/privacy" className="hover:text-lsc-orange">Privacy</Link>
+      {/* Featured / What's New */}
+      <section className="grid md:grid-cols-2 gap-6">
+        {/* Upcoming Event */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+            {t('home.featured.comingUp')}
+          </h2>
+          {upcomingEvent ? (
+            <div className="flex gap-4">
+              <div className="text-center flex-shrink-0">
+                <div className="w-14 h-14 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex flex-col items-center justify-center border border-lsc-border dark:border-earth-700">
+                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
+                  </span>
+                  <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    {new Date(upcomingEvent.start_time).getDate()}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  {upcomingEvent.title}
+                </h3>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                  {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                  {upcomingEvent.location && `• ${upcomingEvent.location}`}
+                </p>
+                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
+                  {t('home.featured.seeAllEvents')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              {t('home.featured.noEventsScheduled')} <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">{t('home.featured.viewAllEvents')}</Link>
+            </p>
+          )}
         </div>
-        {isAuthenticated && user?.first_name && (
-          <p className="mt-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Signed in as {user.first_name}.</p>
-        )}
+
+        {/* New in Catalog */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+            {t('home.featured.justAdded')}
+          </h2>
+          <div className="space-y-3">
+            {recentItems?.items?.slice(0, 3).map((item) => (
+              <Link key={item.id} to={`/catalog/${item.id}`} className="flex items-center gap-3 group">
+                <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
+                  <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange transition-colors">{item.title}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || ''}</p>
+                </div>
+              </Link>
+            ))}
+            {(!recentItems?.items || recentItems.items.length === 0) && (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                {t('home.featured.browseFullCatalog')}
+              </p>
+            )}
+          </div>
+          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
+            {t('home.featured.browseFullCatalog')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
+          </Link>
+        </div>
       </section>
     </div>
   )
