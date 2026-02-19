@@ -31,10 +31,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   }
 
   const highlights = [
-    { icon: BookOpen, label: t('home.hero.highlights.books') },
-    { icon: Wifi, label: t('home.hero.highlights.wifi') },
-    { icon: Cpu, label: t('home.hero.highlights.makerspace') },
-    { icon: Calendar, label: t('home.hero.highlights.events') },
+    { icon: BookOpen, label: t('home.hero.highlights.books'), link: '/catalog' },
+    { icon: Wifi, label: t('home.hero.highlights.wifi'), link: '/digital' },
+    { icon: Cpu, label: t('home.hero.highlights.makerspace'), link: '/makerspace' },
+    { icon: Calendar, label: t('home.hero.highlights.events'), link: '/events' },
   ]
 
   // Quick chips that navigate directly to relevant pages
@@ -72,13 +72,14 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Feature highlights */}
       <div className="flex flex-wrap justify-center gap-3 mb-8">
         {highlights.map((item) => (
-          <div
+          <button
             key={item.label}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm"
+            onClick={() => navigate(item.link)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition cursor-pointer"
           >
             <item.icon className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.label}</span>
-          </div>
+          </button>
         ))}
       </div>
 
