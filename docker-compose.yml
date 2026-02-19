@@ -228,8 +228,8 @@ services:
       - lsc_nginx_cache:/var/cache/nginx
     environment:
       - DOMAIN=${DOMAIN:-littleschitt.com}
-      - API_BACKEND=http://backend:8000
-      - FRONTEND_BACKEND=http://frontend:80
+      - API_BACKEND=http://lsc-backend:8000
+      - FRONTEND_BACKEND=http://lsc-frontend:80
     depends_on:
       - frontend
       - backend
