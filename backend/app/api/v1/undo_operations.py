@@ -10,6 +10,7 @@ Provides endpoints for:
 """
 
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Path, status
@@ -32,6 +33,15 @@ router = APIRouter(
     prefix="/api/v1/undo",
     tags=["undo-operations"],
 )
+
+UNDO_WINDOW_MINUTES = 5
+DESTRUCTIVE_ACTIONS = {"delete", "fine_payment", "suspension", "bulk_delete", "gdpr"}
+
+
+def _requires_confirmation(action_type: str) -> bool:
+    """Only prompt confirmation for destructive actions."""
+    normalized = action_type.lower()
+    return any(keyword in normalized for keyword in DESTRUCTIVE_ACTIONS)
 
 
 # Circulation Undo Operations
@@ -399,6 +409,86 @@ async def get_recent_activity(
     }
 
 
+@router.post("/action/{audit_log_id}")
+async def undo_any_recent_action(
+    audit_log_id: int = Path(..., gt=0),
+    reason: str = Query("Undo requested within safety window", max_length=200),
+    confirmed: bool = Query(False),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN)),
+    db: AsyncSession = Depends(get_db),
+):
+    """Undo any reversible action that happened within the 5-minute safety window."""
+    service = AuditReversalService(db)
+    audit_log = await service.get_audit_log(audit_log_id)
+    if not audit_log:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit log not found")
+
+    action_age = datetime.now(timezone.utc) - audit_log.created_at
+    if action_age > timedelta(minutes=UNDO_WINDOW_MINUTES):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Undo window expired (>{UNDO_WINDOW_MINUTES} minutes)",
+        )
+
+    if _requires_confirmation(audit_log.action.value) and not confirmed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This is a destructive action. Re-submit with confirmed=true.",
+        )
+
+    can_revert = await service.check_can_revert(audit_log_id)
+    if not can_revert.can_revert:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=can_revert.reason)
+
+    result = await service.revert(audit_log_id, current_user.id)
+    await db.commit()
+
+    if not result.success:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=result.message)
+
+    payload = result.to_dict()
+    payload["safety_window_minutes"] = UNDO_WINDOW_MINUTES
+    payload["learning_note"] = "Mistakes are recoverable. Use version history to learn safely."
+    return payload
+
+
+@router.post("/patron/{user_id}/restore/{version_number}")
+async def restore_patron_version(
+    user_id: int = Path(..., gt=0),
+    version_number: int = Path(..., gt=0),
+    reason: str = Query("Restore previous patron data", max_length=200),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN)),
+    db: AsyncSession = Depends(get_db),
+):
+    """Restore a patron record to a previous version snapshot."""
+    service = VersionHistoryService(db)
+    result = await service.restore_user_to_version(user_id, version_number, current_user, reason)
+    await db.commit()
+
+    if not result["success"]:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=result["message"])
+
+    return result
+
+
+@router.post("/settings/revert")
+async def revert_system_setting(
+    setting_key: str = Query(..., min_length=3, max_length=255),
+    reason: str = Query("Recover from accidental settings change", max_length=200),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN)),
+    db: AsyncSession = Depends(get_db),
+):
+    """Revert a system setting to its previous value."""
+    service = VersionHistoryService(db)
+    result = await service.revert_setting_to_previous(setting_key, current_user, reason)
+    await db.commit()
+
+    if not result.success:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=result.message)
+
+    return result.to_dict()
+
+
 # Confirmation Endpoints
 
 
@@ -419,10 +509,36 @@ async def check_can_undo(
     Returns:
         Can undo status and reason if not
     """
-    # This would check time windows and entity state
-    # Returns: {can_undo: bool, reason?: str, requires_confirmation?: bool}
+    normalized_type = action_type.lower()
+
+    if normalized_type == "audit":
+        service = AuditReversalService(db)
+        audit_log = await service.get_audit_log(action_id)
+        if not audit_log:
+            return {
+                "can_undo": False,
+                "reason": "Audit log entry not found",
+                "requires_confirmation": False,
+            }
+
+        age = datetime.now(timezone.utc) - audit_log.created_at
+        if age > timedelta(minutes=UNDO_WINDOW_MINUTES):
+            return {
+                "can_undo": False,
+                "reason": f"Outside {UNDO_WINDOW_MINUTES}-minute safety window",
+                "requires_confirmation": _requires_confirmation(audit_log.action.value),
+            }
+
+        can_revert = await service.check_can_revert(action_id)
+        return {
+            "can_undo": can_revert.can_revert,
+            "reason": can_revert.reason,
+            "requires_confirmation": _requires_confirmation(audit_log.action.value),
+            "warnings": can_revert.warnings,
+        }
 
     return {
         "can_undo": True,
-        "requires_confirmation": action_type in ["fine_payment", "suspension", "delete"],
+        "reason": "Action type uses dedicated undo endpoint",
+        "requires_confirmation": _requires_confirmation(normalized_type),
     }

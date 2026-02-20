@@ -6,6 +6,12 @@ import { SettingsSection } from './SettingsSection';
 import { SettingsToggle } from './SettingsToggle';
 import { SaveBar } from './SaveBar';
 
+const NOTIFICATION_TYPES = [
+  { id: 'alerts', label: 'Alerts', description: 'Important account and system alerts' },
+  { id: 'reminders', label: 'Reminders', description: 'Due dates, holds, and scheduled reminders' },
+  { id: 'updates', label: 'Product updates', description: 'Feature announcements and release notes' },
+];
+
 export function NotificationSettings() {
   const { preferences, updatePreferences } = usePreferences();
   const [draft, setDraft] = useState(preferences);
@@ -15,7 +21,9 @@ export function NotificationSettings() {
     draft.email_digests_enabled !== preferences.email_digests_enabled ||
     draft.digest_frequency !== preferences.digest_frequency ||
     draft.quiet_hours_start !== preferences.quiet_hours_start ||
-    draft.quiet_hours_end !== preferences.quiet_hours_end;
+    draft.quiet_hours_end !== preferences.quiet_hours_end ||
+    JSON.stringify(draft.notification_preferences) !==
+      JSON.stringify(preferences.notification_preferences);
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -71,6 +79,41 @@ export function NotificationSettings() {
             </select>
           </div>
         )}
+      </SettingsSection>
+
+      <SettingsSection
+        title="Notification Types"
+        description="Choose the updates you want to receive"
+      >
+        <div className="space-y-3">
+          {NOTIFICATION_TYPES.map((type) => {
+            const isEnabled = draft.notification_preferences[type.id]?.enabled ?? true;
+            return (
+              <div
+                key={type.id}
+                className="rounded-lg border border-earth-200 dark:border-earth-600 p-3"
+              >
+                <SettingsToggle
+                  label={type.label}
+                  description={type.description}
+                  checked={isEnabled}
+                  onChange={(checked) =>
+                    setDraft({
+                      ...draft,
+                      notification_preferences: {
+                        ...draft.notification_preferences,
+                        [type.id]: {
+                          ...draft.notification_preferences[type.id],
+                          enabled: checked,
+                        },
+                      },
+                    })
+                  }
+                />
+              </div>
+            );
+          })}
+        </div>
       </SettingsSection>
 
       <div className="border-t border-earth-200 dark:border-earth-700 pt-6">

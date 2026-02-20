@@ -12,8 +12,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.exceptions import ResourceNotFoundError
-from ....core.error_codes import ErrorCode
 from ....models.user import User
 from ....schemas.legal import (
     LegalClinicCreate, LegalClinicUpdate, LegalClinicResponse,
@@ -23,6 +21,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from .helpers import paginated_response, require_resource
 
 router = APIRouter(tags=["legal-resources"])
 
@@ -52,12 +51,14 @@ async def list_clinics(
         from_date=from_date, to_date=to_date,
         is_virtual=is_virtual, skip=offset, limit=limit
     )
-    return {
-        "clinics": [_clinic_to_summary(c) for c in clinics],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="clinics",
+        items=clinics,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_clinic_to_summary,
+    )
 
 
 @router.get("/clinics/upcoming", response_model=list[LegalClinicSummaryResponse])
@@ -88,12 +89,10 @@ async def get_clinic(
     db: AsyncSession = Depends(get_db)
 ):
     """Get detailed clinic information."""
-    clinic = await legal_service.get_clinic_by_id(db, clinic_id)
-    if not clinic:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal clinic not found"
-        )
+    clinic = require_resource(
+        await legal_service.get_clinic_by_id(db, clinic_id),
+        message="Legal clinic not found",
+    )
     return _clinic_to_response(clinic)
 
 

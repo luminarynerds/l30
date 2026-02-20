@@ -88,6 +88,7 @@ from . import (
     end_of_day,
     equipment,
     events,
+    immigrant_services,
     # favorites,  # DISABLED for v0.1: depends on ReadingList model
     financial_reports,
     genealogy,
@@ -262,6 +263,7 @@ __all__ = [
     "home_delivery_deliveries",
     "home_delivery_reports",
     "home_delivery_volunteers",
+    "immigrant_services",
     "indie_admin_advanced",
     "indie_authors",
     "indie_author_dashboard",
