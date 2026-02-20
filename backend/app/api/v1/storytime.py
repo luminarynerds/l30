@@ -16,7 +16,7 @@ from datetime import datetime, date, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -45,10 +45,34 @@ from ...schemas import (
     SubLeaderAssignmentCreate, SubLeaderAssignmentResponse,
     StorytimeAnnualPlanCreate, StorytimeAnnualPlanResponse,
     StorytimeMonthlyPlanCreate, StorytimeMonthlyPlanResponse,
-    WeatherAlertCreate, WeatherAlertResponse,
+    WeatherAlertCreate, WeatherAlertResponse, WeatherCancellationApplyRequest,
+    RepeatAttendeeResponse,
 )
 
 router = APIRouter(prefix="/storytime", tags=["storytime"])
+
+
+def _build_caregiver_identifier(attendance: StorytimeAttendanceCreate) -> Optional[str]:
+    """Build a stable identifier for repeat attendee matching."""
+    if attendance.caregiver_email:
+        return attendance.caregiver_email.strip().lower()
+    if attendance.caregiver_name:
+        normalized_name = " ".join(attendance.caregiver_name.split()).lower()
+        child_key = (attendance.child_name or "unknown-child").strip().lower()
+        return f"{normalized_name}::{child_key}"
+    return None
+
+
+def _recognition_from_total_sessions(total_sessions: int) -> tuple[str, List[str]]:
+    """Calculate recognition tier and badges from attendance count."""
+    if total_sessions >= 50:
+        return "super_fan", ["regular_reader", "frequent_friend", "devoted_family", "super_fan"]
+    if total_sessions >= 25:
+        return "devoted", ["regular_reader", "frequent_friend", "devoted_family"]
+    if total_sessions >= 10:
+        return "frequent", ["regular_reader", "frequent_friend"]
+    return "regular", ["regular_reader"]
+
 
 
 # ============================================================================
@@ -244,8 +268,40 @@ async def record_attendance(
         )
     )
     session = result.scalars().first()
-    if session:
-        session.actual_attendance = (session.actual_attendance or 0) + 1
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    session.actual_attendance = (session.actual_attendance or 0) + 1
+
+    # Track repeat attendees for recognition workflows
+    caregiver_identifier = _build_caregiver_identifier(attendance)
+    if caregiver_identifier:
+        repeat_result = await db.execute(
+            select(RepeatAttendee).where(RepeatAttendee.caregiver_identifier == caregiver_identifier)
+        )
+        repeat_attendee = repeat_result.scalars().first()
+
+        if repeat_attendee:
+            repeat_attendee.total_sessions_attended += 1
+            repeat_attendee.last_attended_date = session.session_date
+        else:
+            repeat_attendee = RepeatAttendee(
+                session_id=session.id,
+                caregiver_identifier=caregiver_identifier,
+                caregiver_name=attendance.caregiver_name,
+                caregiver_email=attendance.caregiver_email,
+                first_attended_date=session.session_date,
+                last_attended_date=session.session_date,
+                total_sessions_attended=1,
+                prefers_contact=bool(attendance.caregiver_email or attendance.caregiver_phone),
+            )
+            db.add(repeat_attendee)
+
+        recognition_status, recognition_badges = _recognition_from_total_sessions(
+            repeat_attendee.total_sessions_attended
+        )
+        repeat_attendee.recognition_status = recognition_status
+        repeat_attendee.recognition_badges = recognition_badges
 
     await db.flush()
     await db.refresh(db_attendance)
@@ -266,6 +322,24 @@ async def get_session_attendance(
         .where(StorytimeAttendance.session_id == session_id)
         .offset(skip).limit(limit)
     )
+    return result.scalars().all()
+
+
+@router.get("/repeat-attendees", response_model=List[RepeatAttendeeResponse])
+async def list_repeat_attendees(
+    recognition_status: Optional[str] = None,
+    minimum_sessions: int = Query(1, ge=1),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=1000),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List repeat attendees for recognition and caregiver follow-up workflows."""
+    stmt = select(RepeatAttendee).where(RepeatAttendee.total_sessions_attended >= minimum_sessions)
+    if recognition_status:
+        stmt = stmt.where(RepeatAttendee.recognition_status == recognition_status)
+    stmt = stmt.order_by(RepeatAttendee.total_sessions_attended.desc()).offset(skip).limit(limit)
+    result = await db.execute(stmt)
     return result.scalars().all()
 
 
@@ -809,6 +883,55 @@ async def list_weather_alerts(
     return result.scalars().all()
 
 
+@router.post("/weather-alerts/{alert_id}/apply-cancellations")
+async def apply_weather_cancellations(
+    alert_id: int,
+    request: WeatherCancellationApplyRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Cancel matching scheduled sessions based on an existing weather alert."""
+    alert = await get_or_404(db, WeatherAlert, alert_id, "Weather alert not found")
+
+    sessions_stmt = (
+        select(StorytimeSession)
+        .join(StorytimeSeries, StorytimeSession.series_id == StorytimeSeries.id)
+        .where(func.date(StorytimeSession.start_time) >= func.date(alert.effective_from))
+    )
+
+    if alert.effective_until:
+        sessions_stmt = sessions_stmt.where(
+            func.date(StorytimeSession.start_time) <= func.date(alert.effective_until)
+        )
+
+    if alert.affected_locations:
+        sessions_stmt = sessions_stmt.where(
+            or_(*[StorytimeSeries.location.ilike(f"%{location}%") for location in alert.affected_locations])
+        )
+
+    if request.include_only_scheduled:
+        sessions_stmt = sessions_stmt.where(StorytimeSession.status == "scheduled")
+
+    sessions = (await db.execute(sessions_stmt)).scalars().all()
+
+    for session in sessions:
+        session.is_cancelled = True
+        session.status = "cancelled_weather"
+        session.weather_alert = alert.alert_type
+        session.cancellation_reason = request.cancellation_reason
+        session.cancellation_notification_sent_at = datetime.now(timezone.utc)
+
+    alert.sessions_cancelled = len(sessions)
+
+    await db.flush()
+
+    return {
+        "alert_id": alert.id,
+        "sessions_cancelled": len(sessions),
+        "affected_locations": alert.affected_locations,
+    }
+
+
 # ============================================================================
 # Dashboard Endpoints
 # ============================================================================
@@ -819,8 +942,6 @@ async def get_storytime_dashboard(
     current_user: User = Depends(get_current_user),
 ):
     """Get storytime program dashboard summary."""
-    from sqlalchemy import func
-
     total_series = (await db.execute(
         select(func.count()).select_from(StorytimeSeries)
     )).scalar() or 0
