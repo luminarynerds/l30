@@ -683,6 +683,48 @@ The governance system integrates with strategic planning:
 4. **Milestones**: Major milestones celebrated in board meetings
 5. **Document Linking**: Strategic plans stored as board documents
 
+## Honest Capacity Features
+
+The governance module now explicitly supports honest planning conversations so leadership can protect staff from overload and communicate realistic commitments.
+
+1. **"We Can't Do Everything" Acknowledgment**
+   - Initiatives can include explicit scope boundaries and "not in this cycle" notes.
+   - Board packets should surface these limits next to approvals to avoid accidental over-commitment.
+
+2. **Service Level Reality Checks**
+   - Each major proposal should document expected service-level impact (maintain, improve, or temporarily reduce).
+   - Dashboards should highlight when adopted work exceeds available delivery capacity.
+
+3. **Staffing Impact Visibility**
+   - Proposals should include staffing assumptions (new hires, reassignment, overtime risk).
+   - Board review should include estimated FTE impact and department-level workload shifts.
+
+4. **Trade-off Discussions**
+   - Agenda templates should include a required trade-off section: what quality, speed, or scope changes are being accepted.
+   - Meeting minutes should preserve these trade-offs as part of decision rationale.
+
+5. **"What We Stop" to Start Something New**
+   - New initiative approvals should require identifying paused, deferred, or cancelled work.
+   - Strategic reports should show started-vs-stopped work to reduce invisible scope creep.
+
+6. **Budget Reality Integration**
+   - Governance workflows should pair strategic approvals with current budget status and remaining discretionary funds.
+   - Proposals should flag unfunded mandates before approval.
+
+7. **Community Expectation Management**
+   - Public-facing updates should clearly communicate phased delivery, queueing, and constraints.
+   - Public timelines should distinguish aspirational goals from funded, staffed commitments.
+
+8. **Advocacy for Adequate Resources**
+   - Board briefing tools should support explicit "resource gap" statements tied to service risk.
+   - Leadership can use approved gaps to escalate staffing and funding requests to municipal partners.
+
+9. **Data for Budget Requests**
+   - Capacity dashboards should package trend data (wait times, backlog, vacancy impact, service reductions) for budget season.
+   - Historical demand-vs-capacity reporting should support evidence-based funding requests.
+
+> **Principle**: Honesty about limits protects staff, improves trust, and leads to more sustainable service delivery.
+
 ## Performance Considerations
 
 1. **Public Queries**: Board member and meeting queries optimized for public access
