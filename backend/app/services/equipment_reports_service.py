@@ -622,3 +622,90 @@ async def get_dashboard_metrics(db: AsyncSession) -> dict:
         "checkouts_this_week": checkouts_this_week,
         "returns_this_week": returns_this_week,
     }
+
+
+# ============================================================================
+# Demand Analytics (Digital Divide Expansion Planning)
+# ============================================================================
+
+
+async def get_demand_analytics(
+    db: AsyncSession,
+    lookback_days: int = 90,
+) -> list[dict]:
+    """Estimate lending demand by device type and suggest expansion targets."""
+    if lookback_days < 7:
+        lookback_days = 7
+
+    start_dt = utc_now() - timedelta(days=lookback_days)
+
+    demand_rows = await db.execute(
+        select(
+            Equipment.equipment_type,
+            func.count(func.distinct(Equipment.id)).label("inventory_count"),
+            func.count(func.distinct(case((Equipment.status == EquipmentStatus.CHECKED_OUT, Equipment.id)))).label("checked_out_now"),
+            func.count(func.distinct(case((EquipmentCheckout.status == "overdue", EquipmentCheckout.id)))).label("overdue_checkouts"),
+            func.count(func.distinct(case((EquipmentReservation.status.in_([
+                ReservationStatus.PENDING,
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.READY_FOR_PICKUP,
+            ]), EquipmentReservation.id)))).label("active_reservations"),
+            func.count(func.distinct(case((EquipmentCheckout.checked_out_at >= start_dt, EquipmentCheckout.id)))).label("period_checkouts"),
+            func.count(func.distinct(case((EquipmentCheckout.checked_out_at >= start_dt, EquipmentCheckout.user_id)))).label("unique_patrons"),
+            func.avg(
+                case(
+                    (EquipmentCheckout.checked_out_at >= start_dt,
+                     extract("epoch", func.coalesce(EquipmentCheckout.returned_at, utc_now()) - EquipmentCheckout.checked_out_at) / 86400.0),
+                    else_=None,
+                )
+            ).label("avg_checkout_days"),
+        )
+        .outerjoin(EquipmentCheckout, EquipmentCheckout.equipment_id == Equipment.id)
+        .outerjoin(EquipmentReservation, EquipmentReservation.equipment_id == Equipment.id)
+        .where(Equipment.status != EquipmentStatus.RETIRED)
+        .group_by(Equipment.equipment_type)
+        .order_by(func.count(func.distinct(EquipmentReservation.id)).desc())
+    )
+
+    analytics: list[dict] = []
+    for row in demand_rows:
+        inventory_count = int(row.inventory_count or 0)
+        active_reservations = int(row.active_reservations or 0)
+        period_checkouts = int(row.period_checkouts or 0)
+        unique_patrons = int(row.unique_patrons or 0)
+        checked_out_now = int(row.checked_out_now or 0)
+        overdue_checkouts = int(row.overdue_checkouts or 0)
+
+        utilization_pressure = checked_out_now / max(inventory_count, 1)
+        reservation_pressure = active_reservations / max(inventory_count, 1)
+        circulation_pressure = period_checkouts / max(inventory_count, 1)
+
+        demand_score = round(
+            min(
+                100.0,
+                (utilization_pressure * 40)
+                + (reservation_pressure * 35)
+                + (circulation_pressure * 5),
+            ),
+            2,
+        )
+
+        recommended_additional_units = max(
+            0,
+            int(active_reservations + max(0, round((checked_out_now * 0.25) - (inventory_count * 0.1)))),
+        )
+
+        analytics.append({
+            "equipment_type": row.equipment_type,
+            "inventory_count": inventory_count,
+            "checked_out_now": checked_out_now,
+            "active_reservations": active_reservations,
+            "overdue_checkouts": overdue_checkouts,
+            "period_checkouts": period_checkouts,
+            "unique_patrons": unique_patrons,
+            "avg_checkout_days": round(float(row.avg_checkout_days or 0), 2),
+            "demand_score": demand_score,
+            "recommended_additional_units": recommended_additional_units,
+        })
+
+    return analytics
