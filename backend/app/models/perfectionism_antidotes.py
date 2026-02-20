@@ -1,42 +1,192 @@
-"""Perfectionism Antidotes Models"""
+"""
+Perfectionism Antidotes Model
+
+Tracks user wellness metrics, coaching sessions, and growth mindset development
+to help patrons and staff overcome perfectionism.
+"""
+
+from datetime import datetime
 from enum import Enum
-from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, func
+
+from sqlalchemy import Column, Integer, String, Text, Float, Boolean, DateTime, ForeignKey, Enum as SQLEnum
 from sqlalchemy.orm import relationship
+
 from ..core.database import Base
 
-class TaskPriority(str, Enum):
-    LOW = "low"
-    MEDIUM = "medium"
-    HIGH = "high"
 
-class TaskStatus(str, Enum):
-    ACTIVE = "active"
+class AntidoteType(str, Enum):
+    """Types of perfectionism antidotes"""
+    DONE_IS_BETTER = "done_is_better"  # Done is better than perfect
+    TIME_LIMIT = "time_limit"  # Time limits on tasks
+    MOVE_ON_PROMPT = "move_on_prompt"  # Move on when stuck
+    EIGHTY_TWENTY = "eighty_twenty"  # 80/20 prioritization
+    IMPERFECT_ACTION = "imperfect_action"  # Imperfect action over inaction
+    LEARN_ENOUGH = "learn_enough"  # Learning from good-enough
+    CELEBRATE_PROGRESS = "celebrate_progress"  # Celebrate progress not perfection
+    MANAGER_BALANCE = "manager_balance"  # Manager modeling balance
+    HUMAN_GRACE = "human_grace"  # Grace for human limitations
+    PERMISSION_HUMAN = "permission_human"  # Permission to be human
+
+
+class SessionStatus(str, Enum):
+    """Coaching session status"""
+    SCHEDULED = "scheduled"
+    IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
-    ABANDONED = "abandoned"
+    CANCELLED = "cancelled"
 
-class PerfectionismTask(Base):
-    __tablename__ = "perfectionism_tasks"
-    id = Column(Integer, primary_key=True, index=True)
-    organization_id = Column(Integer, nullable=False, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    title = Column(String(255), nullable=False)
+
+class AdoptionStatus(str, Enum):
+    """User's adoption status for an antidote"""
+    DISCOVERING = "discovering"
+    TRYING = "trying"
+    ADOPTED = "adopted"
+
+
+class PerfectionismAntidote(Base):
+    """Core antidote content and reminders"""
+    __tablename__ = "perfectionism_antidotes"
+
+    id = Column(Integer, primary_key=True)
+    antidote_type = Column(SQLEnum(AntidoteType), nullable=False, unique=True)
+    title = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
-    priority = Column(SQLEnum(TaskPriority), default=TaskPriority.MEDIUM)
-    status = Column(SQLEnum(TaskStatus), default=TaskStatus.ACTIVE, index=True)
-    time_limit_minutes = Column(Integer, nullable=True)
+    reminder_text = Column(String(500), nullable=False)
+    advice = Column(Text, nullable=True)
+    example_scenario = Column(Text, nullable=True)
+    time_limit_minutes = Column(Integer, nullable=True)  # For time-limit antidote
+    priority_score = Column(Float, default=0.5)  # 0-1 scale
+    is_active = Column(Boolean, default=True)
+    sort_order = Column(Integer, default=0)
+    icon_name = Column(String(50), nullable=True)
+    color_code = Column(String(7), default="#3B82F6")  # Tailwind color hex
+
+    # Relationships
+    user_antidotes = relationship("UserAntidote", back_populates="antidote", cascade="all, delete-orphan")
+    sessions = relationship("CoachingSession", back_populates="antidote", cascade="all, delete-orphan")
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class UserAntidote(Base):
+    """User's relationship with antidotes - progress and adoption"""
+    __tablename__ = "user_antidotes"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("user.id"), nullable=False)
+    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id"), nullable=False)
+
+    # Progress tracking
+    reminder_count = Column(Integer, default=0)  # Times user received reminder
+    adoption_status = Column(SQLEnum(AdoptionStatus), default=AdoptionStatus.DISCOVERING)
+    confidence_level = Column(Float, default=0.0)  # 0-1: how confident they are
+    last_reminder_at = Column(DateTime, nullable=True)
+
+    # Engagement
+    times_acknowledged = Column(Integer, default=0)
+    times_applied = Column(Integer, default=0)
+    is_favorite = Column(Boolean, default=False)
+    notes = Column(Text, nullable=True)
+
+    # Relationships
+    antidote = relationship("PerfectionismAntidote", back_populates="user_antidotes")
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class CoachingSession(Base):
+    """Coaching sessions to help users work through perfectionism"""
+    __tablename__ = "coaching_sessions"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("user.id"), nullable=False)
+    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id"), nullable=True)
+    coach_id = Column(Integer, ForeignKey("user.id"), nullable=True)
+
+    # Session content
+    topic = Column(String(300), nullable=False)
+    challenge_description = Column(Text, nullable=False)
+    coaching_notes = Column(Text, nullable=True)
+    action_plan = Column(Text, nullable=True)
+
+    # Progress
+    session_status = Column(SQLEnum(SessionStatus), default=SessionStatus.SCHEDULED)
+    progress_made = Column(String(500), nullable=True)
+    confidence_increase = Column(Float, default=0.0)  # Change in confidence 0-1
+
+    # Scheduling
+    scheduled_at = Column(DateTime, nullable=True)
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, server_default=func.now(), index=True)
-    # Note: organization_id FK exists but no Organization model defined yet
-    user = relationship("User")
+    duration_minutes = Column(Integer, nullable=True)
 
-class TaskReflection(Base):
-    __tablename__ = "task_reflections"
-    id = Column(Integer, primary_key=True, index=True)
-    task_id = Column(Integer, ForeignKey("perfectionism_tasks.id", ondelete="CASCADE"), nullable=False, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    reflection_text = Column(Text, nullable=False)
-    learning_points = Column(JSON, nullable=True)
-    would_do_differently = Column(Text, nullable=True)
-    user = relationship("User")
+    # Relationships
+    antidote = relationship("PerfectionismAntidote", back_populates="sessions")
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ProgressMilestone(Base):
+    """User's milestones in overcoming perfectionism"""
+    __tablename__ = "perfectionism_milestones"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("user.id"), nullable=False)
+
+    # Milestone info
+    title = Column(String(300), nullable=False)
+    description = Column(Text, nullable=True)
+    milestone_type = Column(String(50), nullable=False)  # launched_project, completed_task, shared_work, etc.
+
+    # Evidence and reflection
+    what_happened = Column(Text, nullable=False)
+    what_learned = Column(Text, nullable=True)
+    how_felt = Column(String(500), nullable=True)
+
+    # Status
+    is_celebrated = Column(Boolean, default=False)
+    celebration_date = Column(DateTime, nullable=True)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class DailyReminder(Base):
+    """Daily perfectionism antidote reminders"""
+    __tablename__ = "daily_reminders"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("user.id"), nullable=False)
+    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id"), nullable=False)
+
+    reminder_date = Column(DateTime, default=datetime.utcnow)
+    reminder_text = Column(String(500), nullable=False)
+    was_acknowledged = Column(Boolean, default=False)
+    acknowledged_at = Column(DateTime, nullable=True)
+    user_reflection = Column(Text, nullable=True)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class ManagerCoachingModel(Base):
+    """Manager's approach to modeling balance and healthy habits"""
+    __tablename__ = "manager_coaching_models"
+
+    id = Column(Integer, primary_key=True)
+    manager_id = Column(Integer, ForeignKey("user.id"), nullable=False, unique=True)
+
+    # What the manager models
+    personal_commitment = Column(Text, nullable=True)  # Manager's commitment to balance
+    visible_boundaries = Column(String(500), nullable=True)  # Work/life boundaries shown
+    mistake_sharing = Column(Text, nullable=True)  # How manager shares learning from mistakes
+    grace_examples = Column(Text, nullable=True)  # Examples of showing grace
+
+    # Team impact
+    team_feedback = Column(Text, nullable=True)
+    observed_improvements = Column(Text, nullable=True)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

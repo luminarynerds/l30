@@ -366,6 +366,13 @@ from .print import (
     PrintJobStatus, ColorMode, PaperSize, PrinterStatus,
     ScanToEmailStatus, PrintRefundStatus
 )
+from .perfectionism_antidotes import (
+    # Models
+    PerfectionismAntidote, UserAntidote, CoachingSession,
+    ProgressMilestone, DailyReminder, ManagerCoachingModel,
+    # Enums
+    AntidoteType, SessionStatus, AdoptionStatus
+)
 
 __all__ = [
     # Base
@@ -742,4 +749,9 @@ __all__ = [
     # Print Management - Enums
     'PrintJobStatus', 'ColorMode', 'PaperSize', 'PrinterStatus',
     'ScanToEmailStatus', 'PrintRefundStatus',
+    # Perfectionism Antidotes - Models
+    'PerfectionismAntidote', 'UserAntidote', 'CoachingSession',
+    'ProgressMilestone', 'DailyReminder', 'ManagerCoachingModel',
+    # Perfectionism Antidotes - Enums
+    'AntidoteType', 'SessionStatus', 'AdoptionStatus',
 ]
