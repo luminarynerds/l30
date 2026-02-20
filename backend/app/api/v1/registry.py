@@ -363,6 +363,14 @@ def register_book_challenge_routers(app: FastAPI) -> None:
     app.include_router(book_challenges.resources_router, prefix="/api/v1")
 
 
+def register_pto_routers(app: FastAPI) -> None:
+    """Register PTO and time off promotion routers."""
+    pto = _lazy_import('app.api.v1.pto')
+    pto_promotion = _lazy_import('app.api.v1.pto_promotion')
+    app.include_router(pto.router, prefix="/api/v1")
+    app.include_router(pto_promotion.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -420,3 +428,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_ai_routers(app)
     # Book challenges and intellectual freedom
     register_book_challenge_routers(app)
+    # PTO and time off promotion
+    register_pto_routers(app)
