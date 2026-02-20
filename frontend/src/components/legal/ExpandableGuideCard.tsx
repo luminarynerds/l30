@@ -13,6 +13,18 @@ interface CostBreakdownItem {
   [key: string]: unknown
 }
 
+
+const READING_LEVEL_LABELS: Record<string, string> = {
+  middle_school: 'Middle school (grades 6–8)',
+  high_school: 'High school (grades 9–12)',
+  adult: 'Adult',
+  general_audience: 'General audience',
+}
+
+const formatReadingLevel = (readingLevel: string): string => {
+  return READING_LEVEL_LABELS[readingLevel] || readingLevel.replace(/_/g, ' ')
+}
+
 interface ExpandableGuideCardProps {
   guide: LegalGuideSummary & {
     content?: string
@@ -83,7 +95,7 @@ export default function ExpandableGuideCard({
             )}
             {guide.reading_level && (
               <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
-                {guide.reading_level.replace('_', ' ')}
+                Reading level: {formatReadingLevel(guide.reading_level)}
               </span>
             )}
             {guide.is_featured && (
