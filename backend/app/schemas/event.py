@@ -108,8 +108,10 @@ class EventUpdate(BaseModel):
         if self.is_virtual is True and self.virtual_link is None:
             raise ValueError("virtual_link is required when is_virtual is true")
 
-        if bool(self.series_id) != bool(self.series_name):
-            raise ValueError("series_id and series_name must be provided together")
+        # Only validate series field consistency if at least one series field is being updated
+        if self.series_id is not None or self.series_name is not None:
+            if bool(self.series_id) != bool(self.series_name):
+                raise ValueError("series_id and series_name must be provided together")
 
         return self
 

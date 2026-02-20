@@ -730,6 +730,32 @@ class TestEventUpdateValidation:
         with pytest.raises(ValueError, match="virtual_link is required when is_virtual is true"):
             EventUpdate(is_virtual=True)
 
+    def test_partial_update_series_name_only_allowed(self):
+        """Partial update with only series_name (no series_id) should be allowed - series_id stays in DB."""
+        # This should NOT raise an error - the update only touches series_name
+        update = EventUpdate(series_name="New Series Name")
+        assert update.series_name == "New Series Name"
+        assert update.series_id is None
+
+    def test_partial_update_series_id_only_allowed(self):
+        """Partial update with only series_id (no series_name) should be allowed - series_name stays in DB."""
+        # This should NOT raise an error - the update only touches series_id
+        update = EventUpdate(series_id="new-series-id")
+        assert update.series_id == "new-series-id"
+        assert update.series_name is None
+
+    def test_partial_update_both_series_fields_requires_consistency(self):
+        """If updating both series fields, they must be consistent."""
+        # Providing both with one missing should fail
+        with pytest.raises(ValueError, match="series_id and series_name must be provided together"):
+            EventUpdate(series_id="new-id", series_name=None)
+
+    def test_partial_update_both_series_fields_valid(self):
+        """If updating both series fields with valid values, should pass."""
+        update = EventUpdate(series_id="new-id", series_name="New Series")
+        assert update.series_id == "new-id"
+        assert update.series_name == "New Series"
+
 
 class TestRegistrationValidation:
     """Test registration input validation."""
