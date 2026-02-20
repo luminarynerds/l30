@@ -1,0 +1,417 @@
+/**
+ * Advanced Staff Search Modal
+ *
+ * A comprehensive search interface accessible via Ctrl+K that allows staff
+ * to search across patrons, items, checkouts, and events simultaneously.
+ *
+ * Features:
+ * - Real-time search across multiple entity types
+ * - Recent searches with local persistence
+ * - Fuzzy matching with "Did you mean?" suggestions
+ * - Result filtering by type
+ * - Voice search option for accessibility
+ * - Sub-5-second search performance
+ */
+
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { Search, Mic, X, Filter, Loader2, AlertCircle } from 'lucide-react';
+import { staffSearchService } from '../services/staff-search-service';
+import type { StaffSearchResponse, StaffSearchResult } from '../api/staff-search-api';
+
+type EntityType = 'patron' | 'item' | 'checkout' | 'event' | 'all';
+
+interface AdvancedStaffSearchModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function AdvancedStaffSearchModal({
+  isOpen,
+  onClose,
+}: AdvancedStaffSearchModalProps) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<StaffSearchResponse | null>(null);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [selectedType, setSelectedType] = useState<EntityType>('all');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+
+  // Load recent searches on mount
+  useEffect(() => {
+    const loadRecent = async () => {
+      const recent = await staffSearchService.getRecentSearches();
+      setRecentSearches(recent);
+    };
+    loadRecent();
+  }, []);
+
+  // Focus input when modal opens
+  useEffect(() => {
+    if (isOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isOpen]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Close on Escape
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+
+      // Open on Ctrl+K / Cmd+K
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        // Toggle opening
+        if (!isOpen) {
+          // This will be handled by parent component
+        }
+      }
+
+      // Arrow keys for navigation
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        // TODO: Implement result navigation
+      }
+
+      // Enter to select
+      if (e.key === 'Enter') {
+        // TODO: Implement selection
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // Close when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isOpen, onClose]);
+
+  // Perform search
+  const handleSearch = useCallback(
+    async (searchQuery: string) => {
+      if (!searchQuery.trim()) {
+        setResults(null);
+        return;
+      }
+
+      setIsLoading(true);
+      setCurrentPage(1);
+
+      const types =
+        selectedType === 'all'
+          ? undefined
+          : [selectedType === 'all' ? '' : selectedType];
+
+      const response = await staffSearchService.search(searchQuery, {
+        page: 1,
+        per_page: 20,
+        types: types as string[] | undefined,
+        useCache: true,
+      });
+
+      if (response) {
+        setResults(response);
+      }
+      setIsLoading(false);
+    },
+    [selectedType]
+  );
+
+  // Debounced search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (query.trim().length > 0) {
+        handleSearch(query);
+      } else {
+        setResults(null);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [query, handleSearch]);
+
+  // Start voice search
+  const startVoiceSearch = useCallback(() => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      alert('Voice search is not supported in your browser.');
+      return;
+    }
+
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+
+    recognition.onstart = () => {
+      setIsListening(true);
+    };
+
+    recognition.onresult = (event: any) => {
+      const transcript = Array.from(event.results)
+        .map((result: any) => result[0].transcript)
+        .join('');
+      setQuery(transcript);
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error:', event.error);
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognition.start();
+    recognitionRef.current = recognition;
+  }, []);
+
+  const stopVoiceSearch = useCallback(() => {
+    if (recognitionRef.current) {
+      recognitionRef.current.abort();
+      setIsListening(false);
+    }
+  }, []);
+
+  // Handle recent search click
+  const handleRecentSearchClick = (search: string) => {
+    setQuery(search);
+  };
+
+  // Filter results by type
+  const filteredResults = results
+    ? {
+        ...results,
+        results:
+          selectedType === 'all'
+            ? results.results
+            : results.results.filter(r => r.entity_type === selectedType),
+      }
+    : null;
+
+  if (!isOpen) {
+    return null;
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-20">
+      <div
+        ref={modalRef}
+        className="w-full max-w-2xl rounded-lg bg-white shadow-2xl"
+      >
+        {/* Search Input */}
+        <div className="border-b border-gray-200 p-4">
+          <div className="flex items-center gap-2">
+            {isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
+            ) : (
+              <Search className="h-5 w-5 text-gray-400" />
+            )}
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder="Search patrons, items, checkouts, events... (Ctrl+K)"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              className="flex-1 bg-transparent outline-none text-lg"
+            />
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                className="p-1 hover:bg-gray-100 rounded"
+              >
+                <X className="h-5 w-5 text-gray-400" />
+              </button>
+            )}
+            {isListening ? (
+              <button
+                onClick={stopVoiceSearch}
+                className="p-2 bg-red-100 hover:bg-red-200 rounded-lg"
+              >
+                <Mic className="h-5 w-5 text-red-600" />
+              </button>
+            ) : (
+              <button
+                onClick={startVoiceSearch}
+                className="p-2 hover:bg-gray-100 rounded-lg"
+                title="Voice search (Accessibility)"
+              >
+                <Mic className="h-5 w-5 text-gray-400" />
+              </button>
+            )}
+          </div>
+
+          {/* Filter Pills */}
+          <div className="flex gap-2 mt-3 flex-wrap">
+            {(['all', 'patron', 'item', 'checkout', 'event'] as const).map(type => (
+              <button
+                key={type}
+                onClick={() => setSelectedType(type)}
+                className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                  selectedType === type
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Results or Recent Searches */}
+        <div className="max-h-96 overflow-y-auto">
+          {filteredResults && filteredResults.results.length > 0 ? (
+            <div className="divide-y divide-gray-200">
+              {/* Suggestions */}
+              {filteredResults.suggestions && filteredResults.suggestions.length > 0 && (
+                <div className="p-4 bg-yellow-50 border-b border-yellow-200">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="h-4 w-4 text-yellow-600 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-yellow-900">Did you mean?</p>
+                      <div className="flex gap-2 mt-1 flex-wrap">
+                        {filteredResults.suggestions.map((suggestion, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => setQuery(suggestion)}
+                            className="text-sm text-yellow-700 underline hover:no-underline"
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Results */}
+              {filteredResults.results.map((result, idx) => (
+                <SearchResultItem key={idx} result={result} />
+              ))}
+
+              {/* Pagination */}
+              {filteredResults.has_more && (
+                <div className="p-4 text-center border-t border-gray-200">
+                  <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                    Load more results
+                  </button>
+                </div>
+              )}
+
+              {/* Result count */}
+              <div className="p-2 text-xs text-gray-500 text-center border-t border-gray-200">
+                {filteredResults.total_results} result
+                {filteredResults.total_results !== 1 ? 's' : ''} found in{' '}
+                <span className="font-medium">search</span>
+              </div>
+            </div>
+          ) : query.trim() ? (
+            <div className="p-8 text-center text-gray-500">
+              <p>No results found for "{query}"</p>
+              <p className="text-sm mt-1">Try searching by patron name, ISBN, or item title</p>
+            </div>
+          ) : recentSearches.length > 0 ? (
+            <div className="p-4">
+              <h3 className="text-xs font-semibold text-gray-700 uppercase mb-3">
+                Recent Searches
+              </h3>
+              <div className="space-y-2">
+                {recentSearches.map((search, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleRecentSearchClick(search)}
+                    className="w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors text-sm text-gray-700"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Search className="h-4 w-4 text-gray-400" />
+                      {search}
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {recentSearches.length > 0 && (
+                <button
+                  onClick={() => {
+                    staffSearchService.clearRecentSearches();
+                    setRecentSearches([]);
+                  }}
+                  className="w-full mt-3 text-xs text-gray-500 hover:text-gray-700"
+                >
+                  Clear recent searches
+                </button>
+              )}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Footer */}
+        <div className="border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500">
+          <div className="flex justify-between items-center">
+            <span>Press <kbd className="px-2 py-1 bg-white border border-gray-300 rounded font-mono text-xs">ESC</kbd> to close</span>
+            <span>Voice search available for accessibility</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface SearchResultItemProps {
+  result: StaffSearchResult;
+}
+
+function SearchResultItem({ result }: SearchResultItemProps) {
+  const getIcon = (type: string) => {
+    switch (type) {
+      case 'patron':
+        return '👤';
+      case 'item':
+        return '📚';
+      case 'checkout':
+        return '📋';
+      case 'event':
+        return '📅';
+      default:
+        return '📎';
+    }
+  };
+
+  return (
+    <a
+      href={result.url || '#'}
+      className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer"
+    >
+      <span className="text-lg">{getIcon(result.entity_type)}</span>
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-gray-900">{result.title}</p>
+        {result.subtitle && (
+          <p className="text-sm text-gray-600 truncate">{result.subtitle}</p>
+        )}
+        {result.snippet && (
+          <p className="text-xs text-gray-500 truncate mt-0.5">{result.snippet}</p>
+        )}
+      </div>
+      <span className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">
+        {result.entity_type}
+      </span>
+    </a>
+  );
+}
