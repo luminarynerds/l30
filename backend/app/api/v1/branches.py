@@ -847,7 +847,10 @@ async def close_today(
         closure_documentation=data.closure_documentation,
         send_notifications=data.send_notifications,
         cancel_events=data.cancel_events,
+        reschedule_programs=data.reschedule_programs,
         update_external_services=data.update_external_services,
+        notify_partner_organizations=data.notify_partner_organizations,
+        partner_list=data.partner_list,
     )
 
 
