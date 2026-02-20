@@ -132,12 +132,31 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
         # For PostgreSQL, use async engine
         engine = create_async_engine(database_url)
         try:
+            # Clean up any dangling indexes/sequences that might cause conflicts
+            async with engine.begin() as conn:
+                # Drop all objects if they exist to ensure clean state
+                from sqlalchemy import text
+                await conn.execute(text("""
+                    DO $$ DECLARE
+                        r RECORD;
+                    BEGIN
+                        -- Drop all tables in public schema (excluding views)
+                        FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('apscheduler_jobs')) LOOP
+                            EXECUTE 'DROP TABLE IF EXISTS ' || quote_ident(r.tablename) || ' CASCADE';
+                        END LOOP;
+                    END$$;
+                """))
+
+            # Now create tables fresh
             async with engine.begin() as conn:
                 await conn.run_sync(Base.metadata.create_all, checkfirst=True)
+
             print("✅ Tables created from SQLAlchemy models")
             return True
         except Exception as e:
             print(f"❌ Error creating tables: {e}")
+            import traceback
+            traceback.print_exc()
             return False
         finally:
             await engine.dispose()
