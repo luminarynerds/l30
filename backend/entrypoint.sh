@@ -28,7 +28,35 @@ echo "🌳 Bootstrapping library system..."
 if python -m app.seeds.cli bootstrap 2>&1 | tee /tmp/bootstrap.log; then
     echo "✅ Library system bootstrapped"
 else
-    echo "⚠️  Library system bootstrap encountered issues (see logs above)"
+    echo "❌ Library system bootstrap failed (see logs above)"
+    echo "❌ Refusing to start API with incomplete branch seed data"
+    exit 1
+fi
+
+# Verify branches exist after bootstrap; without these /branches page is empty.
+echo "🔍 Verifying bootstrap branch data..."
+if python - <<'PY'
+import asyncio
+from sqlalchemy import select, func
+from app.core.database import AsyncSessionLocal
+from app.models.multi_branch import Branch
+
+
+async def verify() -> int:
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(select(func.count(Branch.id)))
+        return result.scalar_one()
+
+
+count = asyncio.run(verify())
+print(f"Detected {count} branch record(s)")
+raise SystemExit(0 if count > 0 else 1)
+PY
+then
+    echo "✅ Branch bootstrap verification passed"
+else
+    echo "❌ No branches found after bootstrap; aborting startup"
+    exit 1
 fi
 
 # Step 3: Seed additional data in development/staging (not production by default)
