@@ -7,6 +7,7 @@ import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Ma
 import toast from "react-hot-toast"
 import { usePatronKeyboardShortcuts } from "../hooks/usePatronKeyboardShortcuts"
 import KeyboardShortcutsHelpModal from "../components/staff/KeyboardShortcutsHelpModal"
+import ProblemResolutionModal from "../components/staff/ProblemResolutionModal"
 
 // Barcode validation - checks if input looks like a valid barcode format
 const isValidBarcodeFormat = (value: string): boolean => {
@@ -33,6 +34,8 @@ export default function StaffCirculationPage(): React.ReactElement {
   const [checkoutSuccess, setCheckoutSuccess] = useState(false)
   const [checkinSuccess, setCheckinSuccess] = useState(false)
   const [isRenewingAll, setIsRenewingAll] = useState(false)
+  const [problemModal, setProblemModal] = useState<any>(null)
+  const [pendingBarcode, setPendingBarcode] = useState("")
 
   // Refs for keyboard navigation
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -82,15 +85,50 @@ export default function StaffCirculationPage(): React.ReactElement {
     if (!token || !selectedPatron || !itemBarcode.trim()) return
     setIsCheckingOut(true)
     setCheckoutSuccess(false)
+    setPendingBarcode(itemBarcode)
     try {
       await staffCheckoutItem(token, selectedPatron.id, itemBarcode)
       toast.success("Item checked out!")
       setCheckoutSuccess(true)
       setTimeout(() => setCheckoutSuccess(false), 1500) // Show success for 1.5s
       setItemBarcode("")
+      setPendingBarcode("")
       const checkouts = await getPatronCheckouts(token, selectedPatron.id)
       setPatronCheckouts(checkouts)
-    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : "Checkout failed") } finally { setIsCheckingOut(false) }
+    } catch (err: unknown) {
+      // Check if error has problem details
+      if (err instanceof Error && (err as any).response) {
+        const response = (err as any).response
+        if (response.details && response.details[0]?.problem) {
+          // Show intelligent problem resolution modal
+          setProblemModal(response.details[0].problem)
+          return
+        }
+      }
+      toast.error(err instanceof Error ? err.message : "Checkout failed")
+    } finally {
+      setIsCheckingOut(false)
+    }
+  }
+
+  const handleRetryCheckout = async () => {
+    if (!selectedPatron || !pendingBarcode) return
+    setIsCheckingOut(true)
+    try {
+      await staffCheckoutItem(token!, selectedPatron.id, pendingBarcode)
+      toast.success("Item checked out!")
+      setCheckoutSuccess(true)
+      setTimeout(() => setCheckoutSuccess(false), 1500)
+      setItemBarcode("")
+      setPendingBarcode("")
+      setProblemModal(null)
+      const checkouts = await getPatronCheckouts(token!, selectedPatron.id)
+      setPatronCheckouts(checkouts)
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Checkout failed")
+    } finally {
+      setIsCheckingOut(false)
+    }
   }
 
   const handleCheckin = async (e: React.FormEvent) => {
@@ -401,6 +439,26 @@ export default function StaffCirculationPage(): React.ReactElement {
         isOpen={showShortcutsHelp}
         onClose={() => setShowShortcutsHelp(false)}
       />
+
+      {/* Problem Resolution Modal */}
+      {problemModal && selectedPatron && (
+        <ProblemResolutionModal
+          problem={problemModal}
+          patronId={selectedPatron.id}
+          onClose={() => {
+            setProblemModal(null)
+            setItemBarcode("")
+            setPendingBarcode("")
+          }}
+          onActionExecuted={() => {
+            // Refresh checkouts after resolution
+            if (selectedPatron && token) {
+              getPatronCheckouts(token, selectedPatron.id).then(setPatronCheckouts)
+            }
+          }}
+          onRetryCheckout={handleRetryCheckout}
+        />
+      )}
     </StaffShell>
   )
 }

@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional, Dict, Any
 
 from pydantic import BaseModel
 
@@ -118,3 +119,24 @@ class PullListResponse(BaseModel):
     locations: list[LocationGroup]
     total_items: int
     generated_at: datetime
+
+
+class ProblemResolutionRequest(BaseModel):
+    """Request to resolve a checkout problem with an action."""
+
+    problem_type: str  # e.g., "on_hold", "fine_balance", "card_expired"
+    action_type: str  # e.g., "override", "waive", "pay", "swap_item"
+    input_data: Optional[Dict[str, Any]] = None  # Action-specific input (amount, reason, etc.)
+
+
+class ProblemResolutionResponse(BaseModel):
+    """Response after executing a problem resolution action."""
+
+    success: bool
+    message: str
+    action_type: str
+    problem_type: str
+    additional_data: Optional[Dict[str, Any]] = None
+
+    class Config:
+        from_attributes = True

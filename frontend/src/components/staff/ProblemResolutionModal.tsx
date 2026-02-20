@@ -1,0 +1,381 @@
+import React, { useState } from "react"
+import {
+  AlertTriangle,
+  CheckCircle,
+  AlertCircle,
+  AlertOctagon,
+  Info,
+  Lock,
+  Gift,
+  CreditCard,
+  ArrowRightLeft,
+  RefreshCw,
+  IdCard,
+  CheckCircle2,
+  ShieldCheck,
+  Phone,
+  UserTie,
+  Bookmark,
+  MoreVertical,
+  X,
+} from "lucide-react"
+
+interface ResolutionAction {
+  action_type: string
+  label: string
+  description: string
+  required_input?: string
+  icon: string
+}
+
+interface ProblemDetails {
+  problem_type: string
+  title: string
+  description: string
+  context: Record<string, any>
+  solutions: string[]
+  actions: ResolutionAction[]
+  severity: string
+}
+
+interface ProblemResolutionModalProps {
+  problem: ProblemDetails
+  patronId: number
+  itemId?: number
+  onClose: () => void
+  onActionExecuted: (actionType: string) => void
+  onRetryCheckout: () => void
+  isLoading?: boolean
+}
+
+export default function ProblemResolutionModal({
+  problem,
+  patronId,
+  itemId,
+  onClose,
+  onActionExecuted,
+  onRetryCheckout,
+  isLoading = false,
+}: ProblemResolutionModalProps): React.ReactElement {
+  const [selectedAction, setSelectedAction] = useState<ResolutionAction | null>(null)
+  const [inputValue, setInputValue] = useState("")
+  const [actionInProgress, setActionInProgress] = useState(false)
+  const [expandedSolutions, setExpandedSolutions] = useState(false)
+
+  // Determine severity styling
+  const severityColors = {
+    info: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
+    warning: { bg: "bg-yellow-50", border: "border-yellow-200", text: "text-yellow-700" },
+    error: { bg: "bg-red-50", border: "border-red-200", text: "text-red-700" },
+    critical: { bg: "bg-red-100", border: "border-red-300", text: "text-red-800" },
+  }
+  const colors = severityColors[problem.severity as keyof typeof severityColors] || severityColors.warning
+
+  // Severity icon
+  const SeverityIcon = {
+    info: Info,
+    warning: AlertTriangle,
+    error: AlertCircle,
+    critical: AlertOctagon,
+  }[problem.severity as keyof typeof SeverityIcon] || AlertTriangle
+
+  // Action icon mapping
+  const ActionIcons: Record<string, React.ComponentType<any>> = {
+    check: CheckCircle,
+    "lock-open": Lock,
+    gift: Gift,
+    "credit-card": CreditCard,
+    "arrows-h": ArrowRightLeft,
+    refresh: RefreshCw,
+    "id-card": IdCard,
+    "check-circle": CheckCircle2,
+    "shield-check": ShieldCheck,
+    phone: Phone,
+    "user-tie": UserTie,
+    bookmark: Bookmark,
+    "exclamation-triangle": AlertTriangle,
+    plus: CheckCircle,
+  }
+
+  const handleActionClick = (action: ResolutionAction) => {
+    setSelectedAction(action)
+    setInputValue("")
+  }
+
+  const handleExecuteAction = async () => {
+    if (!selectedAction) return
+
+    setActionInProgress(true)
+    try {
+      const response = await fetch("/api/v1/circulation/resolve-problem", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+        },
+        body: JSON.stringify({
+          problem_type: problem.problem_type,
+          action_type: selectedAction.action_type,
+          input_data: {
+            patron_id: patronId,
+            item_id: itemId,
+            ...parseInputData(),
+          },
+        }),
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || "Action failed")
+      }
+
+      const result = await response.json()
+
+      if (result.success) {
+        onActionExecuted(selectedAction.action_type)
+
+        // Show success message
+        const message = result.message || `${selectedAction.label} completed`
+        alert(message)
+
+        // For override actions, allow retry checkout
+        if (selectedAction.action_type === "override") {
+          setTimeout(() => {
+            setSelectedAction(null)
+            setInputValue("")
+            onRetryCheckout()
+          }, 500)
+        } else {
+          // Close modal for other actions
+          setTimeout(() => {
+            setSelectedAction(null)
+            setInputValue("")
+            onClose()
+          }, 500)
+        }
+      } else {
+        alert(`Action failed: ${result.message}`)
+      }
+    } catch (error) {
+      alert(`Error: ${error instanceof Error ? error.message : "Unknown error"}`)
+    } finally {
+      setActionInProgress(false)
+    }
+  }
+
+  const parseInputData = (): Record<string, any> => {
+    if (!selectedAction?.required_input) return {}
+
+    switch (selectedAction.required_input) {
+      case "payment_amount":
+        return { payment_amount: parseFloat(inputValue) || 0 }
+      case "override_reason":
+      case "verification_notes":
+      case "waive_reason":
+        return { [selectedAction.required_input]: inputValue }
+      case "item_to_return_id":
+        return { item_to_return_id: parseInt(inputValue) || 0 }
+      default:
+        return { input: inputValue }
+    }
+  }
+
+  const getInputPlaceholder = (): string => {
+    switch (selectedAction?.required_input) {
+      case "payment_amount":
+        return "Enter payment amount (e.g., 12.50)"
+      case "override_reason":
+        return "Reason for override (e.g., ID verified, emergency)"
+      case "verification_notes":
+        return "Staff verification notes"
+      case "waive_reason":
+        return "Reason for waiving fines"
+      case "item_to_return_id":
+        return "Select item ID to return"
+      default:
+        return "Enter required information"
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className={`${colors.bg} ${colors.border} border rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto shadow-xl`}>
+        {/* Header */}
+        <div className="flex items-start justify-between p-6 border-b sticky top-0 bg-white">
+          <div className="flex items-start gap-4 flex-1">
+            <SeverityIcon className={`${colors.text} h-6 w-6 flex-shrink-0 mt-1`} />
+            <div className="flex-1">
+              <h2 className="text-lg font-bold text-gray-900">{problem.title}</h2>
+              <p className="text-sm text-gray-600 mt-1">{problem.description}</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 flex-shrink-0"
+            disabled={actionInProgress}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 space-y-6">
+          {/* Context Information */}
+          {Object.keys(problem.context).length > 0 && (
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <h3 className="font-semibold text-gray-900 mb-2">Details</h3>
+              <dl className="grid grid-cols-1 gap-2 text-sm">
+                {Object.entries(problem.context).map(([key, value]) => {
+                  if (Array.isArray(value)) return null // Skip arrays for now
+                  return (
+                    <div key={key} className="flex justify-between">
+                      <dt className="text-gray-600 font-medium">{humanizeKey(key)}:</dt>
+                      <dd className="text-gray-900 font-semibold">{formatValue(value)}</dd>
+                    </div>
+                  )
+                })}
+              </dl>
+            </div>
+          )}
+
+          {/* Suggested Solutions */}
+          {problem.solutions.length > 0 && (
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <button
+                onClick={() => setExpandedSolutions(!expandedSolutions)}
+                className="flex items-center justify-between w-full"
+              >
+                <h3 className="font-semibold text-gray-900">Suggested Solutions</h3>
+                <MoreVertical className={`h-4 w-4 transition-transform ${expandedSolutions ? "rotate-180" : ""}`} />
+              </button>
+              {expandedSolutions && (
+                <ul className="mt-3 space-y-2">
+                  {problem.solutions.map((solution, idx) => (
+                    <li key={idx} className="flex gap-2 text-sm text-gray-700">
+                      <span className="text-gray-400">•</span>
+                      <span>{solution}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {/* Resolution Actions */}
+          {!selectedAction ? (
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-3">Available Actions</h3>
+              <div className="grid grid-cols-1 gap-2">
+                {problem.actions.map((action) => {
+                  const IconComponent = ActionIcons[action.icon] || CheckCircle
+                  return (
+                    <button
+                      key={action.action_type}
+                      onClick={() => handleActionClick(action)}
+                      disabled={actionInProgress}
+                      className="p-3 rounded-lg border border-gray-300 hover:border-blue-500 hover:bg-blue-50 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <div className="flex items-start gap-3">
+                        <IconComponent className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                        <div className="flex-1">
+                          <div className="font-semibold text-gray-900">{action.label}</div>
+                          <div className="text-sm text-gray-600">{action.description}</div>
+                        </div>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : (
+            // Action Input Form
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <button
+                onClick={() => setSelectedAction(null)}
+                className="text-sm text-blue-600 hover:text-blue-700 mb-3"
+              >
+                ← Back to actions
+              </button>
+
+              <h3 className="font-semibold text-gray-900 mb-3">{selectedAction.label}</h3>
+              <p className="text-sm text-gray-600 mb-4">{selectedAction.description}</p>
+
+              {selectedAction.required_input && (
+                <div className="mb-4">
+                  {selectedAction.required_input === "item_to_return_id" ? (
+                    // Show list of current checkouts
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-700">Select item to return:</label>
+                      {problem.context.items_checked_out?.length > 0 ? (
+                        <select
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        >
+                          <option value="">Choose an item...</option>
+                          {problem.context.items_checked_out.map((item: any) => (
+                            <option key={item.checkout_id} value={item.checkout_id}>
+                              {item.item_title} (Due: {item.days_until_due} days)
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="number"
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          placeholder={getInputPlaceholder()}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <input
+                      type={selectedAction.required_input === "payment_amount" ? "number" : "text"}
+                      step={selectedAction.required_input === "payment_amount" ? "0.01" : undefined}
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      placeholder={getInputPlaceholder()}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      autoFocus
+                    />
+                  )}
+                </div>
+              )}
+
+              <button
+                onClick={handleExecuteAction}
+                disabled={
+                  actionInProgress ||
+                  (selectedAction.required_input && !inputValue)
+                }
+                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+              >
+                {actionInProgress ? "Processing..." : `Confirm ${selectedAction.label}`}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function humanizeKey(key: string): string {
+  return key
+    .replace(/_/g, " ")
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ")
+}
+
+function formatValue(value: any): string {
+  if (value === null || value === undefined) return "—"
+  if (typeof value === "boolean") return value ? "Yes" : "No"
+  if (typeof value === "number") {
+    if (Number.isInteger(value)) return value.toString()
+    return value.toFixed(2)
+  }
+  if (value instanceof Date) return value.toLocaleDateString()
+  return String(value)
+}
