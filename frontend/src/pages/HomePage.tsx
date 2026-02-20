@@ -445,7 +445,7 @@ export default function HomePage(): React.ReactElement {
               {t('home.about.learnMore')} →
             </Link>
             <Link
-              to="/board-management"
+              to="/board/meetings"
               className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded motion-safe:transition-colors"
             >
               {t('home.about.boardMeetings')} →
