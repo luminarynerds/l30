@@ -1,7 +1,7 @@
 """create_immigrant_services_tables
 
 Revision ID: 010_immigrant_services_tables
-Revises: 009
+Revises: 009_create_book_challenge_tables
 Create Date: 2026-02-20 00:00:00.000000
 
 This migration creates tables for the Immigrant Services module:
@@ -31,7 +31,7 @@ from sqlalchemy.dialects import postgresql
 
 
 revision: str = '010_immigrant_services_tables'
-down_revision: Union[str, None] = '009'
+down_revision: Union[str, None] = '009_create_book_challenge_tables'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
