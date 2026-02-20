@@ -255,7 +255,7 @@ export default function Layout(): React.ReactElement {
               {/* Alternative B: 4 items (3 dropdowns + 1 direct link) for reduced cognitive load */}
               <nav
                 id="main-navigation"
-                className="hidden lg:flex items-center gap-1.5 flex-1 justify-center"
+                className="hidden lg:flex min-w-0 items-center gap-1.5 flex-1 justify-center"
                 aria-label={t('navigation.mainNavigation')}
               >
                 {/* Catalog - primary action, always prominent */}
@@ -304,7 +304,7 @@ export default function Layout(): React.ReactElement {
               </nav>
 
               {/* Right side actions */}
-              <div className="hidden lg:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2 shrink-0">
                 {/* Search */}
                 <HeaderSearch />
 
@@ -325,7 +325,7 @@ export default function Layout(): React.ReactElement {
                 {!isAuthenticated && (
                   <button
                     onClick={handleOpenRegister}
-                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="hidden 2xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   >
                     <CreditCard aria-hidden="true" className="w-5 h-5" />
                     {t('home.quickLinks.libraryCard.title')}
