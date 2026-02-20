@@ -22,7 +22,7 @@ export const HOMEPAGE_SECTIONS = {
   quickLinks: {
     titleKey: 'home.quickLinks.title',
     subtitleKey: 'home.quickLinks.subtitle',
-    limit: 6, // Show only top 6 items
+    limit: 9, // Show top 9 items
     layout: 'grid-cols-3 md:grid-cols-2 sm:grid-cols-1',
     cardType: 'browse' as const,
   },

@@ -106,6 +106,8 @@ export default function Footer() {
     { to: '/about', label: t('common.about') },
     { to: '/faq', label: t('navigation.faq') },
     { to: '/ask-librarian', label: t('navigation.askALibrarian') },
+    { to: '/donate', label: t('footer.donate') },
+    { to: '/board-management', label: t('footer.boardMeetings') },
     { to: '/privacy', label: t('footer.privacy') },
     { to: '/terms', label: t('footer.terms') },
   ]
@@ -148,10 +150,10 @@ export default function Footer() {
 
               {/* Phone */}
               <a
-                href="tel:+12625551234"
+                href="tel:5551234567"
                 className={`text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors ${focusRingClass}`}
               >
-                (262) 555-1234
+                (555) 123-4567
               </a>
 
               {/* Email */}

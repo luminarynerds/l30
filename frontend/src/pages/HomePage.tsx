@@ -3,11 +3,13 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
+import { getAnnouncements } from '@/api/announcements-api'
 import api from '@/api/client'
 import {
-  BookOpen, Calendar, Monitor, Briefcase,
-  CreditCard, Target,
-  Cpu, Building2, Scale, Users, Laptop, MessageCircle, Bookmark, Globe, Package, Sparkles
+  BookOpen, Calendar, Monitor,
+  CreditCard, Target, Heart, Baby, BookMarked,
+  Cpu, Building2, Scale, Laptop, MessageCircle, Bookmark, Globe, Package,
+  ClipboardList, RefreshCw, AlertCircle, Info
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
@@ -16,7 +18,7 @@ import HomePageCard from '../components/HomePageCard'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
-import { HOMEPAGE_SECTIONS, shouldRenderSection } from '@/config/homepage-config'
+import { HOMEPAGE_SECTIONS } from '@/config/homepage-config'
 
 // Genre labels for personalization display
 const GENRE_LABELS: Record<string, string> = {
@@ -78,8 +80,7 @@ export default function HomePage(): React.ReactElement {
     enabled: isAuthenticated && !!user?.onboarding_completed_at,
   })
 
-  // Primary quick links (6 main services - most used/discoverable)
-  // Note: Business Services, Book Clubs moved to Resource Centers for clarity
+  // Primary quick links - most used/discoverable services
   const quickLinks = [
     {
       icon: BookOpen,
@@ -88,16 +89,34 @@ export default function HomePage(): React.ReactElement {
       link: '/catalog',
     },
     {
+      icon: CreditCard,
+      titleKey: 'home.quickLinks.libraryCard.title',
+      descKey: 'home.quickLinks.libraryCard.description',
+      link: '/card-application',
+    },
+    {
       icon: Calendar,
       titleKey: 'home.quickLinks.eventsPrograms.title',
       descKey: 'home.quickLinks.eventsPrograms.description',
       link: '/events',
     },
     {
+      icon: Baby,
+      titleKey: 'home.quickLinks.kidsAndTeens.title',
+      descKey: 'home.quickLinks.kidsAndTeens.description',
+      link: '/youth/homework-help',
+    },
+    {
       icon: Bookmark,
       titleKey: 'home.quickLinks.readingPrograms.title',
       descKey: 'home.quickLinks.readingPrograms.description',
       link: '/programs',
+    },
+    {
+      icon: BookMarked,
+      titleKey: 'home.quickLinks.bookClubs.title',
+      descKey: 'home.quickLinks.bookClubs.description',
+      link: '/book-clubs',
     },
     {
       icon: MessageCircle,
@@ -162,10 +181,56 @@ export default function HomePage(): React.ReactElement {
     queryFn: () => searchCatalog({ is_new: true, per_page: 3 })
   })
 
+  // Fetch active announcements for banner
+  const { data: announcementsData } = useQuery({
+    queryKey: ['announcements', { status: 'published', per_page: 3 }],
+    queryFn: () => getAnnouncements({ status: 'published', per_page: 3 })
+  })
+
   const upcomingEvent = eventsData?.data?.[0]
+  const activeAnnouncements = announcementsData?.items?.filter(
+    (a) => !a.expires_at || new Date(a.expires_at) > new Date()
+  )
 
   return (
     <div className="space-y-12">
+      {/* Announcements banner - closures, alerts, seasonal programs */}
+      {activeAnnouncements && activeAnnouncements.length > 0 && (
+        <section aria-label={t('home.announcements.label')}>
+          <div className="space-y-2">
+            {activeAnnouncements.map((announcement) => (
+              <Link
+                key={announcement.id}
+                to="/announcements"
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors ${
+                  announcement.priority === 'urgent' || announcement.priority === 'high'
+                    ? 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
+                    : announcement.category === 'closure'
+                      ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800'
+                      : 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
+                }`}
+              >
+                {announcement.priority === 'urgent' || announcement.priority === 'high' ? (
+                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
+                ) : (
+                  <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" aria-hidden="true" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    {announcement.title}
+                  </span>
+                  {announcement.summary && (
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">
+                      — {announcement.summary}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Hero + Search - Primary entry point */}
       <HeroSection
         onSearch={(query) => {
@@ -173,25 +238,47 @@ export default function HomePage(): React.ReactElement {
         }}
       />
 
-      {/* Personalized welcome for onboarded patrons */}
+      {/* Personalized welcome + account quick actions for logged-in patrons */}
       {isAuthenticated && user?.onboarding_completed_at && (
         <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-orange/20 dark:border-lsc-orange/10">
           <div className="flex items-baseline justify-between mb-4">
             <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
-              Welcome back, {user.first_name}
+              {t('home.welcome.greeting', { name: user.first_name })}
             </h2>
             <Link
               to="/account/preferences"
               className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
             >
-              Customize →
+              {t('home.welcome.customize')} →
             </Link>
           </div>
 
-          {/* Personalization items grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {/* Account quick actions + personalization grid */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {/* My Holds */}
+            <Link
+              to="/account?tab=holds"
+              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+            >
+              <ClipboardList className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                {t('home.welcome.myHolds')}
+              </span>
+            </Link>
+
+            {/* Renew Items */}
+            <Link
+              to="/account?tab=checkouts"
+              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+            >
+              <RefreshCw className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                {t('home.welcome.renewItems')}
+              </span>
+            </Link>
+
             {/* Genre shortcuts */}
-            {onboardingStatus?.preferred_genres?.slice(0, 3).map((genre) => (
+            {onboardingStatus?.preferred_genres?.slice(0, 2).map((genre) => (
               <Link
                 key={genre}
                 to={`/catalog?genre=${encodeURIComponent(genre)}`}
@@ -203,27 +290,6 @@ export default function HomePage(): React.ReactElement {
                 </span>
               </Link>
             ))}
-
-            {/* Reading goal */}
-            {onboardingStatus?.reading_goal && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-lsc-orange/20">
-                <Target className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
-                <span className="text-sm text-lsc-dark dark:text-lsc-cream">
-                  Goal: {onboardingStatus.reading_goal === 'casual' ? '1-2' : onboardingStatus.reading_goal === 'regular' ? '3-4' : '5+'}/month
-                </span>
-              </div>
-            )}
-
-            {/* Home branch */}
-            {onboardingStatus?.home_branch_name && (
-              <Link
-                to="/branches"
-                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
-              >
-                <Building2 className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
-                <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">{onboardingStatus.home_branch_name}</span>
-              </Link>
-            )}
           </div>
         </section>
       )}
@@ -248,61 +314,35 @@ export default function HomePage(): React.ReactElement {
         ))}
       </HomePageSection>
 
-      {/* Library of Things - Non-book lending program */}
+      {/* Library of Things - Compact summary card */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-5">
-          <div>
-            <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
-              {t('home.nonBookLending.title')}
-            </h2>
-            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2 max-w-3xl">
-              {t('home.nonBookLending.description')}
-            </p>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
+              <Package className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+                {t('home.nonBookLending.title')}
+              </h2>
+              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1 max-w-2xl">
+                {t('home.nonBookLending.description')}
+              </p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                {t('home.nonBookLending.categories.cakePans')} · {t('home.nonBookLending.categories.tools')} · {t('home.nonBookLending.categories.games')} · {t('home.nonBookLending.categories.instruments')}
+              </p>
+            </div>
           </div>
           <Link
-            to="/catalog"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
+            to="/catalog?type=non-book"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded whitespace-nowrap"
           >
-            <Package className="h-4 w-4" aria-hidden="true" />
-            {t('home.nonBookLending.browseAction')}
+            {t('home.nonBookLending.browseAction')} →
           </Link>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-6">
-          <div className="rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20 p-4 border border-lsc-orange/20 dark:border-lsc-orange/10">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('home.nonBookLending.categoriesTitle')}</h3>
-            <ul className="space-y-2 text-sm text-lsc-dark/90 dark:text-lsc-cream/90">
-              <li>• {t('home.nonBookLending.categories.cakePans')}</li>
-              <li>• {t('home.nonBookLending.categories.tools')}</li>
-              <li>• {t('home.nonBookLending.categories.games')}</li>
-              <li>• {t('home.nonBookLending.categories.instruments')}</li>
-            </ul>
-          </div>
-
-          <div className="rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20 p-4 border border-lsc-orange/20 dark:border-lsc-orange/10">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('home.nonBookLending.programTitle')}</h3>
-            <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm text-lsc-dark/90 dark:text-lsc-cream/90">
-              <li>• {t('home.nonBookLending.features.conditionTracking')}</li>
-              <li>• {t('home.nonBookLending.features.specialAgreements')}</li>
-              <li>• {t('home.nonBookLending.features.cleaningMaintenance')}</li>
-              <li>• {t('home.nonBookLending.features.tutorialLinks')}</li>
-              <li>• {t('home.nonBookLending.features.replacementCost')}</li>
-              <li>• {t('home.nonBookLending.features.longerLoanPeriods')}</li>
-              <li>• {t('home.nonBookLending.features.specialHoldShelf')}</li>
-              <li>• {t('home.nonBookLending.features.usageStats')}</li>
-              <li>• {t('home.nonBookLending.features.newItemSuggestions')}</li>
-              <li>• {t('home.nonBookLending.features.expansionWishlist')}</li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-          <Sparkles className="h-4 w-4 text-lsc-orange" aria-hidden="true" />
-          {t('home.nonBookLending.tagline')}
         </div>
       </section>
 
-      {/* Discovery Section - What's happening now (repositioned higher for prominence) */}
+      {/* Discovery Section - What's happening now */}
       <section className="grid md:grid-cols-2 gap-6">
         {/* Upcoming Event - Hero card styling */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
@@ -327,7 +367,7 @@ export default function HomePage(): React.ReactElement {
                 </h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                   {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                  {upcomingEvent.location && `• ${upcomingEvent.location}`}
+                  {upcomingEvent.location && ` · ${upcomingEvent.location}`}
                 </p>
                 <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
                   {t('home.featured.seeAllEvents')} →
@@ -386,6 +426,56 @@ export default function HomePage(): React.ReactElement {
           />
         ))}
       </HomePageSection>
+
+      {/* About & Support - Mission presence and donate CTA */}
+      <section className="grid md:grid-cols-2 gap-6">
+        {/* About the Library */}
+        <div className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-2">
+            {t('home.about.title')}
+          </h2>
+          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
+            {t('home.about.mission')}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/about"
+              className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
+            >
+              {t('home.about.learnMore')} →
+            </Link>
+            <Link
+              to="/board-management"
+              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded motion-safe:transition-colors"
+            >
+              {t('home.about.boardMeetings')} →
+            </Link>
+          </div>
+        </div>
+
+        {/* Support the Library */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange/30 dark:border-lsc-orange/20">
+          <div className="flex items-start gap-3 mb-3">
+            <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
+              <Heart className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+                {t('home.support.title')}
+              </h2>
+              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
+                {t('home.support.description')}
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/donate"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-semibold hover:bg-lsc-brown motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+          >
+            {t('home.support.donateButton')}
+          </Link>
+        </div>
+      </section>
 
     </div>
   )
