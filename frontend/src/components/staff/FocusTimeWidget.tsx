@@ -1,0 +1,166 @@
+import React from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { getFocusTimeBlocks, getPendingFocusTimeApprovals } from '@/api/focus-time-api'
+import { Clock, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+
+/**
+ * Compact widget for staff dashboard showing focus time status
+ */
+export const FocusTimeWidget: React.FC = () => {
+  const navigate = useNavigate()
+
+  // Fetch current blocks
+  const { data: blocksData } = useQuery({
+    queryKey: ['focusTimeBlocks'],
+    queryFn: () => getFocusTimeBlocks(),
+    staleTime: 1000 * 60,
+  })
+
+  // Fetch pending approvals for managers
+  const { data: approvalsData } = useQuery({
+    queryKey: ['pendingFocusTimeApprovals'],
+    queryFn: () => getPendingFocusTimeApprovals(),
+    staleTime: 1000 * 60 * 2,
+  })
+
+  const blocks = blocksData?.blocks || []
+  const approvals = approvalsData?.pending_approvals || []
+
+  // Get today's blocks
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const tomorrow = new Date(today)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+
+  const todayBlocks = blocks.filter((b) => {
+    const blockDate = new Date(b.start_time)
+    blockDate.setHours(0, 0, 0, 0)
+    return blockDate.getTime() === today.getTime()
+  })
+
+  const nextBlock = blocks.find((b) => new Date(b.start_time) > new Date() && b.status !== 'CANCELLED')
+
+  if (blocks.length === 0 && approvals.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Clock className="w-5 h-5" />
+            Focus Time
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-gray-600">No focus time blocks scheduled</p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate('/staff/focus-time')}
+            className="w-full"
+          >
+            Schedule Focus Time <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base flex items-center gap-2">
+          <Clock className="w-5 h-5" />
+          Focus Time Status
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Today's Blocks */}
+        {todayBlocks.length > 0 && (
+          <div className="space-y-2">
+            <h4 className="text-xs font-semibold text-gray-700 uppercase">Today</h4>
+            {todayBlocks.map((block) => (
+              <div key={block.id} className="text-sm p-2 bg-blue-50 rounded border border-blue-200">
+                <div className="font-semibold text-blue-900">
+                  {block.work_type.replace(/_/g, ' ')}
+                </div>
+                <div className="text-xs text-blue-800 mt-1">
+                  {new Date(block.start_time).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}{' '}
+                  -{' '}
+                  {new Date(block.end_time).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </div>
+                <div className="mt-1 flex gap-1">
+                  {block.status === 'APPROVED' && (
+                    <Badge variant="outline" className="text-xs">
+                      ✓ Approved
+                    </Badge>
+                  )}
+                  {block.status === 'PENDING_APPROVAL' && (
+                    <Badge variant="secondary" className="text-xs">
+                      ⏳ Pending
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Next Upcoming Block */}
+        {nextBlock && (
+          <div className="space-y-2">
+            <h4 className="text-xs font-semibold text-gray-700 uppercase">Upcoming</h4>
+            <div className="text-sm p-2 bg-green-50 rounded border border-green-200">
+              <div className="font-semibold text-green-900">{nextBlock.work_type.replace(/_/g, ' ')}</div>
+              <div className="text-xs text-green-800 mt-1">
+                {new Date(nextBlock.start_time).toLocaleDateString()} at{' '}
+                {new Date(nextBlock.start_time).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </div>
+              {nextBlock.status === 'APPROVED' && (
+                <Badge variant="outline" className="text-xs mt-1">
+                  ✓ Approved
+                </Badge>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Pending Approvals Alert */}
+        {approvals.length > 0 && (
+          <div className="bg-orange-50 border border-orange-200 rounded p-2">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-orange-600 mt-0.5 flex-shrink-0" />
+              <div className="text-xs">
+                <strong className="text-orange-900">
+                  {approvals.length} Approval{approvals.length > 1 ? 's' : ''}
+                </strong>
+                <p className="text-orange-800">Pending your review</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Action Button */}
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => navigate('/staff/focus-time')}
+          className="w-full"
+        >
+          Manage Focus Time <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
