@@ -86,6 +86,7 @@ Searchable reference to all documentation. Use Ctrl+F / Cmd+F to search.
 | Learning System | [features/learning-system.md](./features/learning-system.md) |
 | Governance System | [features/governance-system.md](./features/governance-system.md) |
 | Indie Author Program | [features/indie-author-program.md](./features/indie-author-program.md) |
+| Volunteer Management System | [features/volunteer-management-system.md](./features/volunteer-management-system.md) |
 | Event Administration | [features/EVENT_ADMIN_SPEC.md](./features/EVENT_ADMIN_SPEC.md) |
 
 ## Policies
