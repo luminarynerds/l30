@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, BookOpen, Wifi, Cpu, Calendar } from 'lucide-react'
+import { Search, IdCard, Printer, DoorOpen, Wifi } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface HeroSectionProps {
@@ -31,17 +31,17 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   }
 
   const highlights = [
-    { icon: BookOpen, label: t('home.hero.highlights.books'), link: '/catalog' },
+    { icon: IdCard, label: t('home.hero.highlights.libraryCard'), link: '/library-card' },
+    { icon: Printer, label: t('home.hero.highlights.printing'), link: '/makerspace' },
+    { icon: DoorOpen, label: t('home.hero.highlights.bookRoom'), link: '/rooms' },
     { icon: Wifi, label: t('home.hero.highlights.wifi'), link: '/digital' },
-    { icon: Cpu, label: t('home.hero.highlights.makerspace'), link: '/makerspace' },
-    { icon: Calendar, label: t('home.hero.highlights.events'), link: '/events' },
   ]
 
   // Quick chips that navigate directly to relevant pages
   const quickChips = [
+    { key: 'ebooks', label: t('home.hero.chips.ebooks'), link: '/digital' },
     { key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' },
     { key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents'), link: '/events' },
-    { key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours'), link: '/makerspace' },
   ]
 
   return (
@@ -55,7 +55,17 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif leading-tight">
         {displayTitle.split('<br/>').map((line, i) => (
           <React.Fragment key={i}>
-            {line}
+            {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
+              const emMatch = /^<em>(.*?)<\/em>$/.exec(segment)
+              if (emMatch) {
+                return (
+                  <span key={j} className="text-lsc-orange dark:text-lsc-orange-light animate-hero-shimmer">
+                    {emMatch[1]}
+                  </span>
+                )
+              }
+              return <React.Fragment key={j}>{segment}</React.Fragment>
+            })}
             {i < displayTitle.split('<br/>').length - 1 && <br />}
           </React.Fragment>
         ))}
