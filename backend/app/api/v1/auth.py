@@ -929,6 +929,125 @@ async def revoke_all_other_sessions(
     )
 
 
+@router.post("/check-duplicate", response_model=MessageResponse)
+@limiter.limit("20/minute")
+async def check_duplicate(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    email: Optional[str] = None,
+    phone: Optional[str] = None,
+):
+    """Check if a patron with the given email or phone already exists.
+
+    Used for real-time duplicate detection during registration.
+    Returns success message if no duplicate found, otherwise returns error.
+    """
+    if not email and not phone:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Either email or phone must be provided")
+
+    if email:
+        result = await db.execute(select(User).where(User.email == email))
+        if result.scalar_one_or_none():
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
+
+    if phone:
+        result = await db.execute(select(User).where(User.phone == phone))
+        if result.scalar_one_or_none():
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Phone number already registered")
+
+    return MessageResponse(message="No duplicate found")
+
+
+@router.get("/address-suggestions")
+@limiter.limit("10/minute")
+async def get_address_suggestions(
+    request: Request,
+    partial: str = "",
+):
+    """Get address suggestions based on partial input for autocomplete.
+
+    Used during registration to help patrons quickly enter their address.
+
+    Args:
+        partial: Partial address string (minimum 3 characters)
+
+    Returns:
+        List of address suggestions
+    """
+    from ...services.patron_onboarding_service import get_address_suggestions
+
+    if len(partial.strip()) < 3:
+        return {"suggestions": []}
+
+    try:
+        suggestions = await get_address_suggestions(partial)
+        return {"suggestions": suggestions}
+    except Exception as e:
+        logger.error(f"Failed to get address suggestions: {e}")
+        return {"suggestions": []}
+
+
+@router.post("/registration-preferences", response_model=MessageResponse)
+@limiter.limit("5/minute")
+async def save_registration_preferences(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    card_delivery: Optional[str] = None,
+    auto_enroll_summer_reading: bool = True,
+):
+    """Save patron registration preferences like card delivery method.
+
+    Called immediately after registration to save preferences.
+    - card_delivery: 'print' (physical card) or 'text' (digital via SMS)
+    - auto_enroll_summer_reading: auto-enroll in summer reading program if active
+    """
+    import json
+    from ...services.card_delivery_service import process_card_delivery, CardDeliveryMethod
+    from ...services.patron_onboarding_service import auto_enroll_summer_reading as enroll_summer_reading
+
+    # Parse custom fields
+    custom_fields = {}
+    if current_user.custom_fields:
+        try:
+            custom_fields = json.loads(current_user.custom_fields)
+        except (json.JSONDecodeError, TypeError):
+            custom_fields = {}
+
+    # Store registration preferences
+    if card_delivery:
+        custom_fields['card_delivery'] = card_delivery
+        # Process card delivery
+        try:
+            delivery_method = CardDeliveryMethod(card_delivery.lower())
+            delivery_result = await process_card_delivery(
+                delivery_method=delivery_method,
+                library_card_number=current_user.library_card or "",
+                first_name=current_user.first_name,
+                last_name=current_user.last_name,
+                email=current_user.email,
+                phone_number=current_user.phone,
+            )
+            custom_fields['card_delivery_result'] = delivery_result
+        except Exception as e:
+            logger.warning(f"Failed to process card delivery: {e}")
+
+    # Auto-enroll in summer reading if requested
+    if auto_enroll_summer_reading:
+        try:
+            await enroll_summer_reading(current_user.id, db)
+        except Exception as e:
+            logger.warning(f"Failed to auto-enroll in summer reading: {e}")
+
+    custom_fields['auto_enroll_summer_reading'] = auto_enroll_summer_reading
+    custom_fields['registration_completed_at'] = datetime.now(timezone.utc).isoformat()
+
+    current_user.custom_fields = json.dumps(custom_fields)
+    await db.commit()
+
+    return MessageResponse(message="Registration preferences saved successfully")
+
+
 @router.post("/change-password", response_model=MessageResponse)
 @limiter.limit("5/minute")
 async def change_password(
