@@ -71,6 +71,7 @@ export async function unifiedSearch(
           'Content-Type': 'application/json',
         },
         signal: options?.signal,
+        credentials: 'include',
       }
     );
 
@@ -116,6 +117,7 @@ export async function getRecentSearches(
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
       }
     );
 
