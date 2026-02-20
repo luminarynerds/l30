@@ -150,6 +150,35 @@ class TestEventCRUD:
                 max_attendees=-1,  # Invalid
             )
 
+
+
+    @pytest.mark.asyncio
+    async def test_virtual_event_requires_virtual_link(self, test_db: AsyncSession):
+        """Test that virtual events require a virtual link."""
+        with pytest.raises(ValueError, match="virtual_link is required when is_virtual is true"):
+            EventCreate(
+                title="Online Workshop",
+                start_time=datetime.now(timezone.utc) + timedelta(days=1),
+                is_virtual=True,
+            )
+
+    @pytest.mark.asyncio
+    async def test_event_series_fields_must_be_provided_together(self, test_db: AsyncSession):
+        """Test that series_id and series_name must both be present or absent."""
+        with pytest.raises(ValueError, match="series_id and series_name must be provided together"):
+            EventCreate(
+                title="Series Event Missing Name",
+                start_time=datetime.now(timezone.utc) + timedelta(days=1),
+                series_id="series-1",
+            )
+
+        with pytest.raises(ValueError, match="series_id and series_name must be provided together"):
+            EventCreate(
+                title="Series Event Missing ID",
+                start_time=datetime.now(timezone.utc) + timedelta(days=1),
+                series_name="Series Name",
+            )
+
     @pytest.mark.asyncio
     async def test_delete_event(self, test_db: AsyncSession):
         """Test event deletion."""
@@ -691,6 +720,15 @@ class TestVirtualEvents:
         assert event.is_virtual is True
         assert event.location == "Main Library, Room 101"
         assert event.virtual_link == "https://zoom.us/meeting/123456789"
+
+
+class TestEventUpdateValidation:
+    """Test event update validation edge cases."""
+
+    def test_update_virtual_event_requires_link_when_enabled(self):
+        """Setting is_virtual=true without virtual_link should fail validation."""
+        with pytest.raises(ValueError, match="virtual_link is required when is_virtual is true"):
+            EventUpdate(is_virtual=True)
 
 
 class TestRegistrationValidation:
