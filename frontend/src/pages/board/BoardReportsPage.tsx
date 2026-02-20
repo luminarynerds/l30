@@ -114,7 +114,21 @@ export default function BoardReportsPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Reports</h1>
         <p className="text-earth-600 dark:text-earth-200 mt-2">
-          Generate and manage comprehensive board reports with circulation, financial, and patron metrics.
+          Eliminate report compilation stress in LSC.
+        </p>
+        <ul className="mt-4 space-y-1 text-sm text-earth-700 dark:text-earth-300 list-disc list-inside">
+          <li>Pre-built report templates for every need</li>
+          <li>Scheduled auto-generation</li>
+          <li>Email delivery to stakeholders</li>
+          <li>Board report one-click generation</li>
+          <li>State report auto-fill</li>
+          <li>Grant reporting data ready</li>
+          <li>No manual counting ever</li>
+          <li>Trust the numbers</li>
+          <li>Spend time on service, not spreadsheets</li>
+        </ul>
+        <p className="text-earth-700 dark:text-earth-300 mt-3 font-medium">
+          Reports should take minutes, not hours.
         </p>
       </div>
 
