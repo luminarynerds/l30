@@ -14,6 +14,7 @@ import PopularItemsRanking from '@/components/staff/dashboard/PopularItemsRankin
 import ThemeVelocityChart from '@/components/staff/dashboard/ThemeVelocityChart';
 import HoldQueueStatus from '@/components/staff/dashboard/HoldQueueStatus';
 import SystemAlertsPanel from '@/components/staff/dashboard/SystemAlertsPanel';
+import EmotionalSupportPanel from '@/components/staff/dashboard/EmotionalSupportPanel';
 
 /**
  * Main dashboard container page.
@@ -227,6 +228,9 @@ const LibraryDashboardPage: React.FC = () => {
               <SystemAlertsPanel />
             </div>
           </div>
+
+          {/* Staff emotional support */}
+          <EmotionalSupportPanel />
 
           {/* Footer info */}
           <div className="text-center text-sm text-slate-600 dark:text-slate-400">
