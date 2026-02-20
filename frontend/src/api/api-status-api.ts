@@ -49,7 +49,7 @@ export interface ApiStatusSummaryResponse {
  */
 export async function getApiEndpointsStatus(): Promise<ApiEndpointsResponse> {
   try {
-    return await fetchApi<ApiEndpointsResponse>('/api/v1/api-status/endpoints')
+    return await fetchApi<ApiEndpointsResponse>('/api-status/endpoints')
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch API endpoints status')
@@ -65,7 +65,7 @@ export async function getApiEndpointsStatus(): Promise<ApiEndpointsResponse> {
  */
 export async function getApiStatusSummary(): Promise<ApiStatusSummaryResponse> {
   try {
-    return await fetchApi<ApiStatusSummaryResponse>('/api/v1/api-status/summary')
+    return await fetchApi<ApiStatusSummaryResponse>('/api-status/summary')
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch API status summary')
@@ -81,7 +81,7 @@ export async function getApiStatusSummary(): Promise<ApiStatusSummaryResponse> {
  * This can be used to link to or embed the dashboard.
  */
 export function getApiStatusDashboardUrl(): string {
-  return '/api/v1/api-status/dashboard'
+  return '/api-status/dashboard'
 }
 
 // ==================== Utility Functions ====================

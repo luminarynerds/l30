@@ -68,7 +68,7 @@ export async function bulkUpdatePartnerStatus(
   status: string,
   reason?: string
 ): Promise<{ updated_count: number }> {
-  return fetchApi('/api/v1/staff/outreach/partners/bulk-status', {
+  return fetchApi('/staff/outreach/partners/bulk-status', {
     method: 'POST',
     body: { partner_ids: partnerIds, status, reason },
   });
@@ -115,7 +115,7 @@ export async function bulkCancelVisits(
   visitIds: number[],
   reason: string
 ): Promise<{ cancelled_count: number }> {
-  return fetchApi('/api/v1/staff/outreach/visits/bulk-cancel', {
+  return fetchApi('/staff/outreach/visits/bulk-cancel', {
     method: 'POST',
     body: { visit_ids: visitIds, reason },
   });
@@ -145,7 +145,7 @@ export async function bulkExtendDueDates(
   daysToExtend: number,
   reason?: string
 ): Promise<{ extended_count: number }> {
-  return fetchApi('/api/v1/staff/outreach/checkouts/bulk-extend', {
+  return fetchApi('/staff/outreach/checkouts/bulk-extend', {
     method: 'POST',
     body: { checkout_ids: checkoutIds, days_to_extend: daysToExtend, reason },
   });
@@ -155,7 +155,7 @@ export async function bulkExtendDueDates(
  * Get bulk extend status (pending extensions, completion status)
  */
 export async function getBulkCheckoutExtendStatus(): Promise<any> {
-  return fetchApi('/api/v1/staff/outreach/checkouts/bulk-extend-status', {
+  return fetchApi('/staff/outreach/checkouts/bulk-extend-status', {
     method: 'GET',
   });
 }
@@ -167,7 +167,7 @@ export async function bulkForfeitDeposits(
   depositIds: number[],
   reason: string
 ): Promise<{ forfeited_count: number }> {
-  return fetchApi('/api/v1/staff/outreach/deposits/bulk-forfeit', {
+  return fetchApi('/staff/outreach/deposits/bulk-forfeit', {
     method: 'POST',
     body: { deposit_ids: depositIds, reason },
   });
@@ -177,7 +177,7 @@ export async function bulkForfeitDeposits(
  * Get deposit bulk forfeit status
  */
 export async function getDepositBulkForfeitStatus(): Promise<any> {
-  return fetchApi('/api/v1/staff/outreach/deposits/bulk-forfeit-status', {
+  return fetchApi('/staff/outreach/deposits/bulk-forfeit-status', {
     method: 'GET',
   });
 }
@@ -224,7 +224,7 @@ export async function regenerateStatistics(
   includeVisits?: boolean,
   includeCheckouts?: boolean
 ): Promise<any> {
-  return fetchApi('/api/v1/staff/outreach/stats/regenerate', {
+  return fetchApi('/staff/outreach/stats/regenerate', {
     method: 'POST',
     body: { include_partners: includePartners, include_visits: includeVisits, include_checkouts: includeCheckouts },
   });
@@ -331,7 +331,7 @@ export async function exportInstitutionalCardsCsv(
  * List notification templates for outreach
  */
 export async function listNotificationTemplates(): Promise<NotificationTemplate[]> {
-  return fetchApi('/api/v1/staff/outreach/notifications/templates', {
+  return fetchApi('/staff/outreach/notifications/templates', {
     method: 'GET',
   });
 }
@@ -345,7 +345,7 @@ export async function createNotificationTemplate(
   body: string,
   templateType: string
 ): Promise<NotificationTemplate> {
-  return fetchApi('/api/v1/staff/outreach/notifications/templates', {
+  return fetchApi('/staff/outreach/notifications/templates', {
     method: 'POST',
     body: { name, subject, body, template_type: templateType },
   });
@@ -358,7 +358,7 @@ export async function previewNotification(
   templateId: number,
   partnerId: number
 ): Promise<any> {
-  return fetchApi('/api/v1/staff/outreach/notifications/preview', {
+  return fetchApi('/staff/outreach/notifications/preview', {
     method: 'POST',
     body: { template_id: templateId, partner_id: partnerId },
   });
@@ -387,7 +387,7 @@ export async function listNotificationLogs(
  * Get notification statistics
  */
 export async function getNotificationStats(): Promise<any> {
-  return fetchApi('/api/v1/staff/outreach/notifications/stats', {
+  return fetchApi('/staff/outreach/notifications/stats', {
     method: 'GET',
   });
 }

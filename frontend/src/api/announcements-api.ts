@@ -63,7 +63,7 @@ export async function getAnnouncements(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: Announcement[]; total: number; page: number }>(`/api/v1/announcements${query}`, { ...(token ? { token } : {}) })
+    return await fetchApi<{ items: Announcement[]; total: number; page: number }>(`/announcements${query}`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
