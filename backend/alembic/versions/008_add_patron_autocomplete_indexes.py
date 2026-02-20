@@ -32,7 +32,7 @@ from sqlalchemy import text
 
 # revision identifiers, used by Alembic.
 revision = '008_add_patron_autocomplete_indexes'
-down_revision = '007_create_board_audit_logs'
+down_revision = '008_add_document_versions'
 branch_labels = None
 depends_on = None
 
