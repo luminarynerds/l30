@@ -373,6 +373,22 @@ from .perfectionism_antidotes import (
     # Enums
     AntidoteType, SessionStatus, AdoptionStatus
 )
+from .immigrant_services import (
+    # Core Models
+    CitizenshipResource, ESLClass, ESLEnrollment,
+    ConversationCircle, ConversationCircleSession, ConversationCircleParticipant,
+    CulturalProgram, CulturalProgramRegistration,
+    TranslationService, TranslationRequest,
+    CommunityLiaisonContact,
+    MultilingualResource,
+    WelcomePacket, WelcomePacketAssembly, WelcomePacketDistribution,
+    PartnerOrganization,
+    ImpactStory,
+    # Enums
+    ResourceCategory, ESLLevel, ClassScheduleStatus, CircleType,
+    ProgramType, TranslationServiceType, TranslationStatus, ContactRole,
+    PacketType, ImpactStoryStatus, PartnerStatus
+)
 
 __all__ = [
     # Base
@@ -754,4 +770,18 @@ __all__ = [
     'ProgressMilestone', 'DailyReminder', 'ManagerCoachingModel',
     # Perfectionism Antidotes - Enums
     'AntidoteType', 'SessionStatus', 'AdoptionStatus',
+    # Immigrant Services - Core Models
+    'CitizenshipResource', 'ESLClass', 'ESLEnrollment',
+    'ConversationCircle', 'ConversationCircleSession', 'ConversationCircleParticipant',
+    'CulturalProgram', 'CulturalProgramRegistration',
+    'TranslationService', 'TranslationRequest',
+    'CommunityLiaisonContact',
+    'MultilingualResource',
+    'WelcomePacket', 'WelcomePacketAssembly', 'WelcomePacketDistribution',
+    'PartnerOrganization',
+    'ImpactStory',
+    # Immigrant Services - Enums
+    'ResourceCategory', 'ESLLevel', 'ClassScheduleStatus', 'CircleType',
+    'ProgramType', 'TranslationServiceType', 'TranslationStatus', 'ContactRole',
+    'PacketType', 'ImpactStoryStatus', 'PartnerStatus',
 ]
