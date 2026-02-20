@@ -10,9 +10,11 @@ import {
   ExternalLink,
   ShieldAlert,
   Sparkles,
-  Gift,
+
+  HandHeart,
+  CircleHelp,
   Trophy,
-  CalendarDays,
+
   Users,
 } from 'lucide-react';
 
@@ -71,11 +73,35 @@ const eapLinks = [
   { label: 'Stress recovery resources', href: '/staff/eap/resources' },
 ];
 
+const peerSupportChannels = [
+  {
+    title: 'Advice exchange forum',
+    description: 'Trade practical tips for tough patron moments, workflow snags, and stress recovery.',
+  },
+  {
+    title: 'New staff questions channel',
+    description: 'Ask anything. No pressure, no judgement, and no “you should already know this.”',
+  },
+  {
+    title: 'Veterans share wisdom',
+    description: 'Long-time staff post real scripts, checklists, and calm-down tactics that work.',
+  },
+  {
+    title: 'Cross-branch connections',
+    description: 'Match with colleagues at other branches to swap ideas and support each other.',
+  },
+];
+
 const EmotionalSupportPanel: React.FC = () => {
   const [flaggedInteraction, setFlaggedInteraction] = useState(false);
   const [stressTags, setStressTags] = useState<StressTag[]>([]);
   const [breakRequested, setBreakRequested] = useState(false);
   const [peerMessage, setPeerMessage] = useState('Sarah had a rough one');
+  const [hardDayStatus, setHardDayStatus] = useState(false);
+  const [mentorFocus, setMentorFocus] = useState('');
+  const [celebrationNote, setCelebrationNote] = useState('');
+  const [celebrationShared, setCelebrationShared] = useState(false);
+  const [breakCoverageOffered, setBreakCoverageOffered] = useState(false);
   const [ventEntry, setVentEntry] = useState('');
   const [reflection, setReflection] = useState('');
   const [submissions, setSubmissions] = useState(0);
@@ -111,6 +137,12 @@ const EmotionalSupportPanel: React.FC = () => {
     setSubmissions((current) => current + 1);
   };
 
+<<<<<<< HEAD
+  const handleCelebrationShare = () => {
+    if (!celebrationNote.trim()) return;
+    setCelebrationShared(true);
+    setCelebrationNote('');
+=======
   const handleRecognitionShare = () => {
     if (!giverName.trim() || !recipientName.trim() || !recognitionMessage.trim()) return;
 
@@ -127,6 +159,7 @@ const EmotionalSupportPanel: React.FC = () => {
     ]);
     setSubmissions((current) => current + 1);
     setRecognitionMessage('');
+>>>>>>> origin/main
   };
 
   return (
@@ -208,6 +241,42 @@ const EmotionalSupportPanel: React.FC = () => {
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
               <BellRing className="h-4 w-4 text-sky-500" /> Peer Support
             </div>
+            <label className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={hardDayStatus}
+                onChange={(event) => setHardDayStatus(event.target.checked)}
+                className="mt-0.5"
+              />
+              <span>
+                Set “Having a hard day” status
+                <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Teammates see your status and can step in with extra kindness.
+                </span>
+              </span>
+            </label>
+            {hardDayStatus && (
+              <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-md px-3 py-2 border border-amber-200 dark:border-amber-800">
+                Support mode is live: your team has been nudged to check in and offer backup.
+              </p>
+            )}
+
+            <label className="text-sm text-slate-700 dark:text-slate-300 block">
+              Mentor / buddy matching focus
+              <input
+                value={mentorFocus}
+                onChange={(event) => setMentorFocus(event.target.value)}
+                className="mt-2 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                placeholder="Example: de-escalation, confidence at service desk"
+              />
+            </label>
+            <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5" />
+              {mentorFocus
+                ? `Matching request queued for ${mentorFocus}.`
+                : 'Find a mentor or buddy who has been through similar days.'}
+            </p>
+
             <label className="text-sm text-slate-700 dark:text-slate-300 block">
               Peer support notification
               <input
@@ -218,6 +287,61 @@ const EmotionalSupportPanel: React.FC = () => {
             </label>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Suggested message preview: “{peerMessage || 'Sarah had a rough one'}”
+            </p>
+            <button
+              type="button"
+              onClick={() => setBreakCoverageOffered(true)}
+              className="w-full px-4 py-2 rounded-lg border border-sky-300 text-sky-700 dark:text-sky-300 text-sm font-medium"
+            >
+              Offer to cover a teammate’s break
+            </button>
+            {breakCoverageOffered && (
+              <p className="text-xs text-sky-700 dark:text-sky-300">
+                Thank you. Your “I can cover for 10 minutes” offer was shared with the desk queue.
+              </p>
+            )}
+
+            <div className="rounded-md border border-slate-200 dark:border-slate-700 p-3 space-y-2 bg-slate-50 dark:bg-slate-900">
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <Trophy className="h-4 w-4 text-emerald-500" /> Celebration sharing
+              </p>
+              <input
+                value={celebrationNote}
+                onChange={(event) => setCelebrationNote(event.target.value)}
+                className="w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950"
+                placeholder="Share a win: helped a patron, supported a teammate, solved a challenge"
+              />
+              <button
+                type="button"
+                onClick={handleCelebrationShare}
+                className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium"
+              >
+                Share celebration
+              </button>
+              {celebrationShared && (
+                <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                  Celebration posted 🎉 Team encouragement helps everyone keep going.
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-md border border-slate-200 dark:border-slate-700 p-3 space-y-2">
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <CircleHelp className="h-4 w-4 text-violet-500" /> Peer learning spaces
+              </p>
+              <ul className="space-y-2">
+                {peerSupportChannels.map((channel) => (
+                  <li key={channel.title} className="text-xs text-slate-600 dark:text-slate-400">
+                    <p className="font-semibold text-slate-800 dark:text-slate-200">{channel.title}</p>
+                    <p>{channel.description}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <HandHeart className="h-3.5 w-3.5 text-rose-500" />
+              We’re in this together: support without judgement, with colleagues who care about each other.
             </p>
           </div>
 
