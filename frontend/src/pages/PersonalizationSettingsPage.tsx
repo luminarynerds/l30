@@ -54,6 +54,24 @@ export default function PersonalizationSettingsPage() {
           Personalization Settings
         </h1>
 
+        <section className="mb-6 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 p-5">
+          <h2 className="text-lg font-semibold text-earth-900 dark:text-white mb-2">
+            Build an interface that works for you
+          </h2>
+          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+            Control over your tools reduces frustration. Make LSC adapt to your
+            habits, priorities, and workflow.
+          </p>
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-earth-700 dark:text-earth-300 list-disc list-inside">
+            <li>Customize dashboard layout</li>
+            <li>Pin favorite actions</li>
+            <li>Set keyboard shortcut preferences</li>
+            <li>Respect notification preferences and quiet hours</li>
+            <li>Choose dark mode, light mode, and font size</li>
+            <li>Tune workflow and personal productivity settings</li>
+          </ul>
+        </section>
+
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-3">
             <nav className="space-y-2 bg-white dark:bg-earth-800 rounded-lg p-4 sticky top-4">

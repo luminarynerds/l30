@@ -489,6 +489,166 @@ async def get_staff_workload(
     }
 
 
+async def get_available_slots(
+    db: AsyncSession,
+    topic: Optional[str] = None,
+    date_start: Optional[datetime] = None,
+    date_end: Optional[datetime] = None,
+) -> list[dict]:
+    """
+    Get available time slots based on staff availability and existing bookings.
+
+    Returns list of available slots with staff info.
+    """
+    now = datetime.now(timezone.utc)
+    if not date_start:
+        date_start = now + timedelta(days=1)
+    if not date_end:
+        date_end = date_start + timedelta(days=7)
+
+    # Get active staff
+    stmt = select(TechAssistanceStaff).where(TechAssistanceStaff.is_active == True)
+    result = await db.execute(stmt)
+    all_staff = list(result.scalars().all())
+
+    if topic:
+        all_staff = [s for s in all_staff if topic in s.expertise_topics]
+
+    if not all_staff:
+        return []
+
+    slots = []
+    current_date = date_start.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    while current_date < date_end:
+        day_name = current_date.strftime("%A").lower()
+
+        for staff in all_staff:
+            # Check staff availability for this day
+            availability = staff.availability or {}
+            day_avail = availability.get(day_name)
+
+            if not day_avail:
+                continue
+
+            start_hour = int(day_avail.get("start", "09:00").split(":")[0])
+            end_hour = int(day_avail.get("end", "17:00").split(":")[0])
+
+            # Generate 1-hour slots
+            for hour in range(start_hour, end_hour):
+                slot_start = current_date.replace(hour=hour, minute=0)
+                slot_end = current_date.replace(hour=hour + 1, minute=0)
+
+                # Skip past slots
+                if slot_start <= now:
+                    continue
+
+                # Check if staff is available (no conflicts)
+                is_avail = await check_staff_availability(
+                    db, staff.id, slot_start, slot_end
+                )
+
+                if is_avail:
+                    # Get staff user name
+                    staff_name = None
+                    if staff.staff_user:
+                        staff_name = getattr(staff.staff_user, 'full_name', None)
+
+                    slots.append({
+                        "date": current_date.strftime("%Y-%m-%d"),
+                        "start_time": f"{hour:02d}:00",
+                        "end_time": f"{hour + 1:02d}:00",
+                        "staff_id": staff.id,
+                        "staff_name": staff_name,
+                        "topics": staff.expertise_topics or [],
+                    })
+
+        current_date += timedelta(days=1)
+
+    return slots
+
+
+async def complete_session(
+    db: AsyncSession,
+    booking: TechAssistanceBooking,
+    notes_data: Optional[dict] = None,
+    impact_data: Optional[dict] = None,
+    follow_up_needed: bool = False,
+    follow_up_topics: Optional[list[str]] = None,
+    follow_up_reason: Optional[str] = None,
+    follow_up_timing: Optional[str] = None,
+    resource_ids_to_send: Optional[list[int]] = None,
+    completed_by: Optional[int] = None,
+) -> dict:
+    """
+    Complete a tech session with notes, impact tracking, follow-up scheduling,
+    and auto-sending of resource handouts.
+    """
+    result_data = {"booking_id": booking.id}
+
+    # Mark session as completed
+    booking.status = BookingStatus.completed
+    booking.session_end_actual = datetime.now(timezone.utc)
+
+    # Add session notes if provided
+    if notes_data:
+        note = TechSessionNote(
+            booking_id=booking.id,
+            content=notes_data.get("content", ""),
+            topics_covered=notes_data.get("topics_covered", []),
+            concepts_taught=notes_data.get("concepts_taught", []),
+            patron_comprehension_level=notes_data.get("patron_comprehension_level"),
+            recommendations=notes_data.get("recommendations"),
+            challenges=notes_data.get("challenges"),
+            created_by=completed_by,
+        )
+        db.add(note)
+        result_data["notes_added"] = True
+
+    # Record impact if provided
+    if impact_data:
+        impact = TechSkillImpact(
+            booking_id=booking.id,
+            skills_learned=impact_data.get("skills_learned", []),
+            confidence_before=impact_data.get("confidence_before"),
+            confidence_after=impact_data.get("confidence_after"),
+            independence_level=impact_data.get("independence_level"),
+            goal_achieved=impact_data.get("goal_achieved", False),
+            satisfaction_rating=impact_data.get("satisfaction_rating"),
+            patron_feedback=impact_data.get("patron_feedback"),
+            interested_in_future_sessions=impact_data.get("interested_in_future_sessions", False),
+            staff_recommendation=impact_data.get("staff_recommendation"),
+        )
+        db.add(impact)
+        result_data["impact_recorded"] = True
+
+    # Schedule follow-up if needed
+    if follow_up_needed:
+        follow_up = await schedule_follow_up(
+            db,
+            booking.id,
+            suggested_topics=follow_up_topics,
+            reason=follow_up_reason,
+            suggested_timing=follow_up_timing,
+        )
+        result_data["follow_up_id"] = follow_up.id
+
+    # Auto-send resources if specified
+    if resource_ids_to_send:
+        stmt = select(TechResourceHandout).where(
+            TechResourceHandout.booking_id == booking.id,
+            TechResourceHandout.id.in_(resource_ids_to_send),
+        )
+        res = await db.execute(stmt)
+        resources = list(res.scalars().all())
+        if resources:
+            await send_handout_materials(db, booking, resources)
+            result_data["resources_sent"] = len(resources)
+
+    await db.commit()
+    return result_data
+
+
 async def get_impact_summary(
     db: AsyncSession,
     patron_id: int,

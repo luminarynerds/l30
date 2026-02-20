@@ -11,8 +11,6 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.exceptions import ResourceNotFoundError
-from ....core.error_codes import ErrorCode
 from ....models.user import User
 from ....schemas.legal import (
     LegalGlossaryTermCreate, LegalGlossaryTermUpdate,
@@ -20,6 +18,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from .helpers import paginated_response, require_resource
 
 router = APIRouter(tags=["legal-documents"])
 
@@ -44,12 +43,14 @@ async def list_glossary_terms(
     terms, total = await legal_service.list_glossary_terms(
         db, query=query, letter=letter, skip=offset, limit=limit
     )
-    return {
-        "terms": [_glossary_to_summary(t) for t in terms],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="terms",
+        items=terms,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_glossary_to_summary,
+    )
 
 
 @router.get("/glossary/{slug}", response_model=LegalGlossaryTermResponse)
@@ -62,12 +63,10 @@ async def get_glossary_term(
 
     Includes simple definition, standard definition, and legal definition.
     """
-    term = await legal_service.get_glossary_term(db, slug)
-    if not term:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Glossary term not found"
-        )
+    term = require_resource(
+        await legal_service.get_glossary_term(db, slug),
+        message="Glossary term not found",
+    )
     return _glossary_to_response(term)
 
 
