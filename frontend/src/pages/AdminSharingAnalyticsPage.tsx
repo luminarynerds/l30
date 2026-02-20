@@ -37,7 +37,7 @@ const AdminSharingAnalyticsPage: React.FC = () => {
   return (
     <div className="min-h-screen">
       <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="analytics" />
+        <StaffSidebar activeTab="sharing-analytics" />
 
         <section className="flex-1 min-w-0">
           <SharingAnalyticsDashboard />
