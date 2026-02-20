@@ -353,10 +353,8 @@ class TestCallNumberSorting:
         manga_indices = [i for i, cn in enumerate(sorted_numbers) if cn.startswith("MANGA")]
         assert max(gn_indices) < min(manga_indices)
 
-        # Within each prefix, Bleach should come before Naruto
-        bleach_idx = sorted_numbers.index("MANGA Bleach v.1")
-        naruto_idx = sorted_numbers.index("GN Naruto v.1")
-        assert bleach_idx < naruto_idx  # Alphabetically, Bleach < Naruto
+        # Within MANGA prefix, Bleach volumes should be ordered numerically
+        assert sorted_numbers.index("MANGA Bleach v.1") < sorted_numbers.index("MANGA Bleach v.2")
 
     def test_normalize_manga_call_number(self):
         """Test normalizing Manga call numbers."""
@@ -383,6 +381,49 @@ class TestCallNumberSorting:
         assert lines[0] == "MANGA"
         assert lines[1] == "ATTACK ON TITAN"
         assert lines[2] == "v.3"
+
+    def test_generate_manga_call_number_series_and_author_modes(self):
+        """Test manga call number generation for series and author shelving modes."""
+        from app.services.call_number_service import CallNumberService
+
+        series_call_number = CallNumberService.generate_manga_call_number(
+            prefix="GN",
+            series_title="Naruto",
+            volume_number=12,
+            shelve_by_series=True,
+        )
+        assert series_call_number == "GN Naruto v.12"
+
+        author_call_number = CallNumberService.generate_manga_call_number(
+            prefix="MANGA",
+            series_title="One Piece",
+            author_name="Eiichiro Oda",
+            volume_number=7,
+            shelve_by_series=False,
+        )
+        assert author_call_number == "MANGA ODA v.7"
+
+    def test_get_manga_shelving_location_display(self):
+        """Test shelving location display labels for manga/GN prefixes."""
+        from app.services.call_number_service import CallNumberService
+
+        assert CallNumberService.get_manga_shelving_location("GN", "teen") == "Teen GN"
+        assert CallNumberService.get_manga_shelving_location("MANGA", "adult") == "Adult Manga"
+        assert CallNumberService.get_manga_shelving_location("COMIC", "teen") == "Teen Comics"
+
+    def test_get_browse_shelf_neighbors(self):
+        """Test browse shelf neighbors returns adjacent sorted titles."""
+        from app.services.call_number_service import CallNumberService
+
+        call_numbers = [
+            "GN NARUTO v.1",
+            "GN NARUTO v.2",
+            "GN NARUTO v.3",
+            "GN NARUTO v.4",
+            "GN NARUTO v.5",
+        ]
+        neighbors = CallNumberService.get_browse_shelf_neighbors(call_numbers, "GN NARUTO v.3", window=1)
+        assert neighbors == ["GN NARUTO v.2", "GN NARUTO v.3", "GN NARUTO v.4"]
 
     def test_get_shelf_location_range_manga(self):
         """Test getting shelf location ranges for Manga call numbers."""

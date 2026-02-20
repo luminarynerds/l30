@@ -682,6 +682,74 @@ class CallNumberService:
         return "\n".join(line for line in lines if line)
 
     @classmethod
+    def generate_manga_call_number(
+        cls,
+        prefix: str,
+        series_title: str,
+        volume_number: Optional[int] = None,
+        author_name: Optional[str] = None,
+        shelve_by_series: bool = True,
+    ) -> str:
+        """
+        Generate a normalized manga/GN/comic call number.
+
+        Supports either series-title shelving (default) or author-cutter shelving.
+        """
+        normalized_prefix = prefix.strip().upper()
+        if normalized_prefix not in {"GN", "MANGA", "COMIC"}:
+            raise ValueError("prefix must be GN, MANGA, or COMIC")
+
+        if shelve_by_series:
+            base = series_title.strip()
+        else:
+            if not author_name:
+                raise ValueError("author_name is required when shelve_by_series is False")
+            # Basic author cutter: first three letters of surname.
+            surname = author_name.strip().split()[-1]
+            base = "".join(ch for ch in surname.upper() if ch.isalpha())[:3] or surname[:3].upper()
+
+        call_number = f"{normalized_prefix} {base}".strip()
+        if volume_number is not None:
+            call_number += f" v.{volume_number}"
+        return call_number
+
+    @classmethod
+    def get_manga_shelving_location(cls, prefix: str, audience: str = "adult") -> str:
+        """Get display shelving location for manga/graphic novel items."""
+        normalized_prefix = prefix.strip().upper()
+        normalized_audience = audience.strip().lower()
+
+        audience_label = "Teen" if normalized_audience == "teen" else "Adult"
+        suffix_map = {
+            "GN": "GN",
+            "MANGA": "Manga",
+            "COMIC": "Comics",
+        }
+        if normalized_prefix not in suffix_map:
+            raise ValueError("prefix must be GN, MANGA, or COMIC")
+
+        return f"{audience_label} {suffix_map[normalized_prefix]}"
+
+    @classmethod
+    def get_browse_shelf_neighbors(
+        cls,
+        call_numbers: list[str],
+        target_call_number: str,
+        window: int = 2,
+    ) -> list[str]:
+        """Return sorted neighboring shelf call numbers around a target call number."""
+        sorted_numbers = cls.sort_call_numbers(call_numbers)
+
+        try:
+            idx = sorted_numbers.index(target_call_number)
+        except ValueError:
+            return []
+
+        start = max(0, idx - window)
+        end = min(len(sorted_numbers), idx + window + 1)
+        return sorted_numbers[start:end]
+
+    @classmethod
     def get_shelf_location_range(
         cls,
         call_number: str,
