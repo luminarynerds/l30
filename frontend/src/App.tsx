@@ -6,6 +6,7 @@ import { OnboardingProvider } from './contexts/OnboardingContext'
 import { UnifiedAccessibilityProvider } from './features/accessibility'
 import { I18nProvider } from './i18n/I18nContext'
 import { PanicAlertProvider } from './contexts/PanicAlertContext'
+import { AdvancedSearchProvider } from './contexts/AdvancedSearchContext'
 import AppRoutes from './components/AppRoutes'
 
 const queryClient = new QueryClient({
@@ -42,7 +43,9 @@ export default function App(): React.ReactElement {
               <OrganizationFeaturesProvider>
                 <UnifiedAccessibilityProvider enableLegacyMigration={true}>
                   <PreferencesProvider>
-                    <AppRoutes />
+                    <AdvancedSearchProvider>
+                      <AppRoutes />
+                    </AdvancedSearchProvider>
                   </PreferencesProvider>
                 </UnifiedAccessibilityProvider>
               </OrganizationFeaturesProvider>
