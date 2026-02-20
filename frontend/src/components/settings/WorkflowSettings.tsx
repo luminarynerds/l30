@@ -6,6 +6,13 @@ import { SettingsSection } from './SettingsSection';
 import { SettingsToggle } from './SettingsToggle';
 import { SaveBar } from './SaveBar';
 
+const WORKFLOW_TEMPLATES = [
+  { id: 'morning_triage', label: 'Morning triage checklist' },
+  { id: 'cataloging', label: 'Cataloging workflow' },
+  { id: 'circulation', label: 'Circulation fast-path' },
+  { id: 'research', label: 'Research assistance sequence' },
+];
+
 export function WorkflowSettings() {
   const { preferences, updatePreferences } = usePreferences();
   const [draft, setDraft] = useState(preferences);
@@ -14,7 +21,28 @@ export function WorkflowSettings() {
   const isDirty =
     draft.default_list_view !== preferences.default_list_view ||
     draft.auto_expand_details !== preferences.auto_expand_details ||
-    draft.focus_mode !== preferences.focus_mode;
+    draft.focus_mode !== preferences.focus_mode ||
+    JSON.stringify(draft.workflow_templates) !==
+      JSON.stringify(preferences.workflow_templates);
+
+  const toggleTemplate = (templateId: string) => {
+    const currentTemplates = Array.isArray(draft.workflow_templates)
+      ? draft.workflow_templates
+      : [];
+
+    if (currentTemplates.includes(templateId)) {
+      setDraft({
+        ...draft,
+        workflow_templates: currentTemplates.filter((id: string) => id !== templateId),
+      });
+      return;
+    }
+
+    setDraft({
+      ...draft,
+      workflow_templates: [...currentTemplates, templateId],
+    });
+  };
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -101,6 +129,34 @@ export function WorkflowSettings() {
           {draft.focus_mode === 'deep_dive' &&
             'Displays advanced options and all available features.'}
         </p>
+      </SettingsSection>
+
+      <SettingsSection
+        title="Workflow Templates"
+        description="Enable templates you want quick access to"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {WORKFLOW_TEMPLATES.map((template) => {
+            const enabled = (draft.workflow_templates || []).includes(template.id);
+            return (
+              <button
+                key={template.id}
+                type="button"
+                onClick={() => toggleTemplate(template.id)}
+                className={`rounded-lg border p-3 text-left transition-colors ${
+                  enabled
+                    ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/30'
+                    : 'border-earth-200 dark:border-earth-600 bg-earth-50 dark:bg-earth-700/30'
+                }`}
+              >
+                <p className="font-medium text-earth-900 dark:text-white">{template.label}</p>
+                <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                  {enabled ? 'Enabled' : 'Disabled'}
+                </p>
+              </button>
+            );
+          })}
+        </div>
       </SettingsSection>
 
       <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-600">

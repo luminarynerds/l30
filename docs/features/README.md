@@ -92,6 +92,7 @@ Complete documentation of the board governance system covering:
 - AI-generated meeting briefs for staff preparation
 - Immutable approved minutes for legal compliance
 - Action item tracking with status updates
+- Capacity-aware governance: explicit trade-offs, stop/start decisions, and budget/staffing reality checks
 
 ---
 

@@ -136,3 +136,79 @@ class PTOStatsResponse(BaseModel):
     denied_count: int
     team_on_pto: List[Dict[str, Any]]
     upcoming_pto: List[PTORequestResponse]
+
+
+# =============================================================================
+# PTO Promotion Schemas
+# =============================================================================
+
+
+class PTOPromotionBalanceItem(BaseModel):
+    """Item in promotion dashboard balance list"""
+    pto_type: str
+    available_days: float
+    accrued_days: float
+    used_days: float
+    pending_days: float
+
+
+class PTOPromotionUpcomingVacation(BaseModel):
+    """Upcoming vacation information"""
+    start_date: date
+    end_date: date
+    days: int
+    type: str
+
+
+class PTOPromotionReminder(BaseModel):
+    """Recent reminder information"""
+    type: str
+    message: str
+    sent_at: datetime
+    read_at: Optional[datetime] = None
+
+
+class PTOPromotionDashboardResponse(BaseModel):
+    """Response for PTO promotion dashboard"""
+    user_id: int
+    pto_balances: List[PTOPromotionBalanceItem]
+    upcoming_vacation: Optional[PTOPromotionUpcomingVacation] = None
+    reminders: List[PTOPromotionReminder]
+    promotion_message: str
+
+
+class PTOPromotionTriageItem(BaseModel):
+    """Item in pre-vacation triage checklist"""
+    task: str
+    priority: str
+    description: str
+
+
+class PTOPromotionTriageResponse(BaseModel):
+    """Response for pre-vacation triage checklist"""
+    pto_request_id: int
+    user_id: int
+    days_until_vacation: int
+    vacation_start: date
+    vacation_end: date
+    duration_days: int
+    triage_checklist: List[PTOPromotionTriageItem]
+    message: str
+
+
+class PTOPromotionPhase(BaseModel):
+    """Phase in gradual return plan"""
+    phase: int
+    date: date
+    focus: str
+    percentage: int
+    description: str
+
+
+class PTOPromotionGradualReturnResponse(BaseModel):
+    """Response for gradual return plan"""
+    enabled: bool
+    vacation_end: Optional[date] = None
+    return_date: Optional[date] = None
+    message: Optional[str] = None
+    phases: Optional[List[PTOPromotionPhase]] = None

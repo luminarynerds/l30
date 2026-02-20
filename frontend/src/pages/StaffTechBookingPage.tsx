@@ -4,9 +4,12 @@
  * Allows staff to:
  * - Register and manage their tech expertise
  * - View and manage assigned bookings
- * - Add session notes and resource handouts
+ * - Complete sessions with notes, impact tracking, and follow-ups
+ * - Add and auto-send resource handouts
+ * - View patron history for session continuity
  * - Track volunteer tutors
  * - View workload statistics
+ * - Trigger appointment reminders and no-show detection
  */
 
 import { useState } from 'react'
@@ -16,6 +19,15 @@ import {
   Calendar,
   FileText,
   Loader,
+  CheckCircle,
+  Send,
+  Link as LinkIcon,
+  UserSearch,
+  Bell,
+  AlertTriangle,
+  ArrowRight,
+  BookOpen,
+  Star,
 } from 'lucide-react'
 import { format } from 'date-fns'
 
@@ -31,6 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
@@ -70,7 +83,7 @@ export function StaffTechBookingPage() {
 
         {/* Main Tabs */}
         <Tabs defaultValue="schedule" className="w-full mt-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="schedule" className="text-base">
               My Schedule
             </TabsTrigger>
@@ -79,6 +92,9 @@ export function StaffTechBookingPage() {
             </TabsTrigger>
             <TabsTrigger value="statistics" className="text-base">
               Statistics
+            </TabsTrigger>
+            <TabsTrigger value="admin" className="text-base">
+              Admin
             </TabsTrigger>
           </TabsList>
 
@@ -132,6 +148,11 @@ export function StaffTechBookingPage() {
           {/* Statistics Tab */}
           <TabsContent value="statistics">
             <StatisticsView workloadStats={workloadStats} />
+          </TabsContent>
+
+          {/* Admin Tab */}
+          <TabsContent value="admin">
+            <AdminActions />
           </TabsContent>
         </Tabs>
       </div>
@@ -227,7 +248,7 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
               </div>
               {staffExpertise.is_volunteer_coordinator && (
                 <div className="text-sm text-blue-700 font-medium">
-                  ✓ Volunteer Coordinator
+                  Volunteer Coordinator
                 </div>
               )}
             </div>
@@ -238,7 +259,6 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
           <div className="space-y-4">
             <div>
               <Label className="text-sm font-medium">Teaching Topics</Label>
-              {/* Topic selection would go here */}
               <p className="text-sm text-earth-600 mt-1">Select topics you can teach</p>
             </div>
 
@@ -288,16 +308,38 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
 
 function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailResponse }) {
   const queryClient = useQueryClient()
-  const [showNotes, setShowNotes] = useState(false)
+  const [activePanel, setActivePanel] = useState<'none' | 'notes' | 'complete' | 'resource' | 'follow-up' | 'history'>('none')
+
+  // Session notes form state
   const [noteContent, setNoteContent] = useState('')
   const [comprehensionLevel, setComprehensionLevel] = useState<number>(3)
+  const [recommendations, setRecommendations] = useState('')
+  const [challenges, setChallenges] = useState('')
 
+  // Complete session form state
+  const [confidenceBefore, setConfidenceBefore] = useState<number>(2)
+  const [confidenceAfter, setConfidenceAfter] = useState<number>(4)
+  const [goalAchieved, setGoalAchieved] = useState(false)
+  const [satisfactionRating, setSatisfactionRating] = useState<number>(4)
+  const [skillsLearned, setSkillsLearned] = useState('')
+  const [wantsFollowUp, setWantsFollowUp] = useState(false)
+  const [followUpReason, setFollowUpReason] = useState('')
+  const [followUpTiming, setFollowUpTiming] = useState('1 week')
+
+  // Resource form state
+  const [resourceTitle, setResourceTitle] = useState('')
+  const [resourceUrl, setResourceUrl] = useState('')
+  const [resourceDescription, setResourceDescription] = useState('')
+
+  // Add notes mutation
   const addNotesMutation = useMutation({
     mutationFn: (data: any) => techBookingAPI.addSessionNotes(booking.id, data),
     onSuccess: () => {
       toast.success('Session notes saved')
-      setShowNotes(false)
+      setActivePanel('none')
       setNoteContent('')
+      setRecommendations('')
+      setChallenges('')
       queryClient.invalidateQueries({ queryKey: ['my-assigned-bookings'] })
     },
     onError: (error: any) => {
@@ -305,15 +347,110 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
     },
   })
 
+  // Complete session mutation
+  const completeSessionMutation = useMutation({
+    mutationFn: (data: techBookingAPI.CompleteSessionData) =>
+      techBookingAPI.completeSession(booking.id, data),
+    onSuccess: () => {
+      toast.success('Session completed successfully!')
+      setActivePanel('none')
+      queryClient.invalidateQueries({ queryKey: ['my-assigned-bookings'] })
+      queryClient.invalidateQueries({ queryKey: ['all-tech-bookings'] })
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to complete session')
+    },
+  })
+
+  // Add resource mutation
+  const addResourceMutation = useMutation({
+    mutationFn: (data: Partial<techBookingAPI.TechResourceHandout>) =>
+      techBookingAPI.addResourceHandout(booking.id, data),
+    onSuccess: () => {
+      toast.success('Resource added')
+      setResourceTitle('')
+      setResourceUrl('')
+      setResourceDescription('')
+      queryClient.invalidateQueries({ queryKey: ['my-assigned-bookings'] })
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to add resource')
+    },
+  })
+
+  // Send resources mutation
+  const sendResourcesMutation = useMutation({
+    mutationFn: () => techBookingAPI.sendResourcesToPatron(booking.id),
+    onSuccess: () => {
+      toast.success('Resources sent to patron!')
+      queryClient.invalidateQueries({ queryKey: ['my-assigned-bookings'] })
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to send resources')
+    },
+  })
+
+  // Patron history query
+  const { data: patronHistory, isLoading: historyLoading } = useQuery({
+    queryKey: ['patron-history', booking.patron_id],
+    queryFn: () => techBookingAPI.getPatronHistory(booking.patron_id!),
+    enabled: activePanel === 'history' && !!booking.patron_id,
+  })
+
   const handleSaveNotes = () => {
     if (!noteContent.trim()) {
       toast.error('Please enter session notes')
       return
     }
-
     addNotesMutation.mutate({
       content: noteContent,
       patron_comprehension_level: comprehensionLevel,
+      recommendations: recommendations || undefined,
+      challenges: challenges || undefined,
+    })
+  }
+
+  const handleCompleteSession = () => {
+    if (!noteContent.trim()) {
+      toast.error('Please enter session notes')
+      return
+    }
+
+    const parsedSkills = skillsLearned
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+
+    completeSessionMutation.mutate({
+      notes: {
+        content: noteContent,
+        patron_comprehension_level: comprehensionLevel,
+        recommendations: recommendations || undefined,
+        challenges: challenges || undefined,
+      },
+      impact: {
+        confidence_before: confidenceBefore,
+        confidence_after: confidenceAfter,
+        goal_achieved: goalAchieved,
+        satisfaction_rating: satisfactionRating,
+        skills_learned: parsedSkills.length > 0 ? parsedSkills : undefined,
+      },
+      follow_up_needed: wantsFollowUp,
+      follow_up_reason: wantsFollowUp ? followUpReason : undefined,
+      follow_up_timing: wantsFollowUp ? followUpTiming : undefined,
+    })
+  }
+
+  const handleAddResource = () => {
+    if (!resourceTitle.trim()) {
+      toast.error('Please enter a resource title')
+      return
+    }
+    addResourceMutation.mutate({
+      title: resourceTitle,
+      description: resourceDescription || undefined,
+      resource_url: resourceUrl || undefined,
+      resource_type: resourceUrl ? 'website' : 'document',
     })
   }
 
@@ -338,10 +475,12 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
               ? 'bg-blue-100 text-blue-800'
               : booking.status === 'confirmed'
                 ? 'bg-green-100 text-green-800'
-                : 'bg-earth-100 text-earth-800'
+                : booking.status === 'completed'
+                  ? 'bg-purple-100 text-purple-800'
+                  : 'bg-earth-100 text-earth-800'
           }`}
         >
-          {booking.status.replace('_', ' ')}
+          {booking.status.replace(/_/g, ' ')}
         </span>
       </div>
 
@@ -361,7 +500,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
         <div>
           <span className="text-earth-600">Checked In:</span>
           <span className="ml-2 font-medium">
-            {booking.checked_in_at ? '✓' : '-'}
+            {booking.checked_in_at ? 'Yes' : '-'}
           </span>
         </div>
       </div>
@@ -370,26 +509,108 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
         <p className="text-sm text-earth-600 mb-3 italic">"{booking.description}"</p>
       )}
 
-      <div className="space-y-2">
-        {!showNotes ? (
+      {/* Existing session notes */}
+      {booking.session_notes && booking.session_notes.length > 0 && (
+        <div className="mb-3 p-2 bg-earth-50 rounded border border-earth-200 text-sm">
+          <div className="font-medium text-earth-700 mb-1">Previous Notes:</div>
+          {booking.session_notes.map((note) => (
+            <div key={note.id} className="text-earth-600">
+              {note.content}
+              {note.recommendations && (
+                <div className="text-blue-600 mt-1">Next: {note.recommendations}</div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Existing resources */}
+      {booking.resources && booking.resources.length > 0 && (
+        <div className="mb-3 p-2 bg-green-50 rounded border border-green-200 text-sm">
+          <div className="font-medium text-green-800 mb-1">
+            Resources ({booking.resources.length}):
+          </div>
+          {booking.resources.map((r) => (
+            <div key={r.id} className="text-green-700 flex items-center gap-1">
+              {r.resource_url ? (
+                <a href={r.resource_url} target="_blank" rel="noopener noreferrer" className="underline">
+                  {r.title}
+                </a>
+              ) : (
+                <span>{r.title}</span>
+              )}
+              {r.sent_to_patron && <span className="text-xs text-green-600">(sent)</span>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      <div className="flex flex-wrap gap-2 mb-2">
+        {booking.status !== 'completed' && booking.status !== 'cancelled' && (
+          <>
+            <Button
+              size="sm"
+              variant={activePanel === 'notes' ? 'default' : 'outline'}
+              onClick={() => setActivePanel(activePanel === 'notes' ? 'none' : 'notes')}
+            >
+              <FileText className="w-4 h-4 mr-1" />
+              Notes
+            </Button>
+            <Button
+              size="sm"
+              variant={activePanel === 'complete' ? 'default' : 'outline'}
+              onClick={() => setActivePanel(activePanel === 'complete' ? 'none' : 'complete')}
+              className={activePanel !== 'complete' ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100' : ''}
+            >
+              <CheckCircle className="w-4 h-4 mr-1" />
+              Complete Session
+            </Button>
+            <Button
+              size="sm"
+              variant={activePanel === 'resource' ? 'default' : 'outline'}
+              onClick={() => setActivePanel(activePanel === 'resource' ? 'none' : 'resource')}
+            >
+              <LinkIcon className="w-4 h-4 mr-1" />
+              Add Resource
+            </Button>
+          </>
+        )}
+        {booking.patron_id && (
+          <Button
+            size="sm"
+            variant={activePanel === 'history' ? 'default' : 'outline'}
+            onClick={() => setActivePanel(activePanel === 'history' ? 'none' : 'history')}
+          >
+            <UserSearch className="w-4 h-4 mr-1" />
+            Patron History
+          </Button>
+        )}
+        {booking.resources && booking.resources.length > 0 && !booking.resources.every((r) => r.sent_to_patron) && (
           <Button
             size="sm"
             variant="outline"
-            onClick={() => setShowNotes(true)}
-            className="w-full"
+            className="bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+            disabled={sendResourcesMutation.isPending}
+            onClick={() => sendResourcesMutation.mutate()}
           >
-            <FileText className="w-4 h-4 mr-2" />
-            Add Session Notes
+            <Send className="w-4 h-4 mr-1" />
+            {sendResourcesMutation.isPending ? 'Sending...' : 'Send Resources'}
           </Button>
-        ) : (
-          <div className="space-y-2 p-3 bg-earth-50 rounded border border-earth-200">
-            <Textarea
-              value={noteContent}
-              onChange={(e) => setNoteContent(e.target.value)}
-              placeholder="Summarize what was covered, patron's understanding, and recommendations..."
-              rows={3}
-              className="text-sm"
-            />
+        )}
+      </div>
+
+      {/* Notes Panel */}
+      {activePanel === 'notes' && (
+        <div className="space-y-2 p-3 bg-earth-50 rounded border border-earth-200 mt-2">
+          <Textarea
+            value={noteContent}
+            onChange={(e) => setNoteContent(e.target.value)}
+            placeholder="Summarize what was covered..."
+            rows={3}
+            className="text-sm"
+          />
+          <div className="grid grid-cols-2 gap-2">
             <div>
               <Label className="text-sm">Comprehension Level</Label>
               <Select value={comprehensionLevel.toString()} onValueChange={(v) => setComprehensionLevel(parseInt(v))}>
@@ -405,28 +626,209 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                disabled={addNotesMutation.isPending}
-                onClick={handleSaveNotes}
-                className="flex-1"
-              >
-                {addNotesMutation.isPending ? <Loader className="w-4 h-4 motion-safe:animate-spin mr-2" /> : null}
-                Save Notes
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setShowNotes(false)}
-                className="flex-1"
-              >
-                Cancel
-              </Button>
+          </div>
+          <Textarea
+            value={recommendations}
+            onChange={(e) => setRecommendations(e.target.value)}
+            placeholder="Recommendations for next session..."
+            rows={2}
+            className="text-sm"
+          />
+          <Textarea
+            value={challenges}
+            onChange={(e) => setChallenges(e.target.value)}
+            placeholder="Challenges encountered..."
+            rows={2}
+            className="text-sm"
+          />
+          <div className="flex gap-2">
+            <Button size="sm" disabled={addNotesMutation.isPending} onClick={handleSaveNotes} className="flex-1">
+              {addNotesMutation.isPending ? <Loader className="w-4 h-4 motion-safe:animate-spin mr-1" /> : null}
+              Save Notes
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setActivePanel('none')} className="flex-1">
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Complete Session Panel */}
+      {activePanel === 'complete' && (
+        <div className="space-y-3 p-3 bg-green-50 rounded border border-green-200 mt-2">
+          <h4 className="font-semibold text-green-900 text-sm">Complete Session</h4>
+
+          {/* Session Notes */}
+          <Textarea
+            value={noteContent}
+            onChange={(e) => setNoteContent(e.target.value)}
+            placeholder="Session summary (required)..."
+            rows={3}
+            className="text-sm"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label className="text-sm">Comprehension</Label>
+              <Select value={comprehensionLevel.toString()} onValueChange={(v) => setComprehensionLevel(parseInt(v))}>
+                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <SelectItem key={n} value={n.toString()}>{n}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-sm">Satisfaction</Label>
+              <Select value={satisfactionRating.toString()} onValueChange={(v) => setSatisfactionRating(parseInt(v))}>
+                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <SelectItem key={n} value={n.toString()}>{n} <Star className="w-3 h-3 inline" /></SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
-        )}
-      </div>
+
+          {/* Impact Tracking */}
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label className="text-sm">Confidence Before (1-5)</Label>
+              <Input type="number" min="1" max="5" value={confidenceBefore}
+                onChange={(e) => setConfidenceBefore(parseInt(e.target.value))} className="mt-1" />
+            </div>
+            <div>
+              <Label className="text-sm">Confidence After (1-5)</Label>
+              <Input type="number" min="1" max="5" value={confidenceAfter}
+                onChange={(e) => setConfidenceAfter(parseInt(e.target.value))} className="mt-1" />
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-sm">Skills Learned (comma-separated)</Label>
+            <Input value={skillsLearned} onChange={(e) => setSkillsLearned(e.target.value)}
+              placeholder="e.g., send email, add attachment, create contact" className="mt-1 text-sm" />
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <Checkbox id="goal" checked={goalAchieved} onCheckedChange={(c) => setGoalAchieved(c as boolean)} />
+            <Label htmlFor="goal" className="text-sm cursor-pointer">Primary goal achieved</Label>
+          </div>
+
+          <Textarea value={recommendations} onChange={(e) => setRecommendations(e.target.value)}
+            placeholder="Recommendations for next session..." rows={2} className="text-sm" />
+
+          {/* Follow-Up */}
+          <div className="p-2 bg-white rounded border">
+            <div className="flex items-center space-x-2 mb-2">
+              <Checkbox id="followup" checked={wantsFollowUp} onCheckedChange={(c) => setWantsFollowUp(c as boolean)} />
+              <Label htmlFor="followup" className="text-sm cursor-pointer font-medium">
+                <ArrowRight className="w-3 h-3 inline mr-1" />
+                Recommend follow-up session
+              </Label>
+            </div>
+            {wantsFollowUp && (
+              <div className="space-y-2 ml-6">
+                <Input value={followUpReason} onChange={(e) => setFollowUpReason(e.target.value)}
+                  placeholder="Why follow-up is needed..." className="text-sm" />
+                <Select value={followUpTiming} onValueChange={setFollowUpTiming}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="3 days">3 days</SelectItem>
+                    <SelectItem value="1 week">1 week</SelectItem>
+                    <SelectItem value="2 weeks">2 weeks</SelectItem>
+                    <SelectItem value="1 month">1 month</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-2">
+            <Button size="sm" disabled={completeSessionMutation.isPending} onClick={handleCompleteSession}
+              className="flex-1 bg-green-600 hover:bg-green-700 text-white">
+              {completeSessionMutation.isPending ? <Loader className="w-4 h-4 motion-safe:animate-spin mr-1" /> : <CheckCircle className="w-4 h-4 mr-1" />}
+              Complete Session
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setActivePanel('none')} className="flex-1">
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Add Resource Panel */}
+      {activePanel === 'resource' && (
+        <div className="space-y-2 p-3 bg-blue-50 rounded border border-blue-200 mt-2">
+          <h4 className="font-semibold text-blue-900 text-sm">Add Resource Handout</h4>
+          <Input value={resourceTitle} onChange={(e) => setResourceTitle(e.target.value)}
+            placeholder="Resource title..." className="text-sm" />
+          <Input value={resourceUrl} onChange={(e) => setResourceUrl(e.target.value)}
+            placeholder="URL (optional)..." className="text-sm" />
+          <Textarea value={resourceDescription} onChange={(e) => setResourceDescription(e.target.value)}
+            placeholder="Description..." rows={2} className="text-sm" />
+          <div className="flex gap-2">
+            <Button size="sm" disabled={addResourceMutation.isPending} onClick={handleAddResource} className="flex-1">
+              {addResourceMutation.isPending ? <Loader className="w-4 h-4 motion-safe:animate-spin mr-1" /> : <LinkIcon className="w-4 h-4 mr-1" />}
+              Add Resource
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setActivePanel('none')} className="flex-1">
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Patron History Panel */}
+      {activePanel === 'history' && (
+        <div className="space-y-2 p-3 bg-purple-50 rounded border border-purple-200 mt-2">
+          <h4 className="font-semibold text-purple-900 text-sm flex items-center gap-1">
+            <UserSearch className="w-4 h-4" />
+            Patron Session History
+          </h4>
+          {historyLoading ? (
+            <div className="flex justify-center py-4">
+              <Loader className="w-5 h-5 motion-safe:animate-spin" />
+            </div>
+          ) : patronHistory && patronHistory.length > 0 ? (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {patronHistory.map((past) => (
+                <div key={past.id} className="p-2 bg-white rounded border text-sm">
+                  <div className="flex justify-between">
+                    <span className="font-medium">{past.topic.replace(/_/g, ' ')}</span>
+                    <span className="text-earth-500 text-xs">
+                      {format(new Date(past.start_time), 'MMM d, yyyy')}
+                    </span>
+                  </div>
+                  {past.session_notes?.map((n) => (
+                    <div key={n.id} className="text-earth-600 mt-1">
+                      <p>{n.content}</p>
+                      {n.recommendations && (
+                        <p className="text-blue-600">Rec: {n.recommendations}</p>
+                      )}
+                      {n.patron_comprehension_level && (
+                        <p className="text-earth-500">Comprehension: {n.patron_comprehension_level}/5</p>
+                      )}
+                    </div>
+                  ))}
+                  {past.impact_tracking && (
+                    <div className="text-xs text-purple-700 mt-1">
+                      Confidence: {past.impact_tracking.confidence_before} → {past.impact_tracking.confidence_after}
+                      {past.impact_tracking.goal_achieved && ' | Goal achieved'}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-purple-700">No previous sessions found for this patron.</p>
+          )}
+          <Button size="sm" variant="outline" onClick={() => setActivePanel('none')} className="w-full mt-2">
+            Close
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
@@ -459,11 +861,23 @@ function AllBookingsView() {
           <div className="space-y-2">
             {bookings.map((booking) => (
               <div key={booking.id} className="p-3 border rounded hover:bg-earth-50">
-                <div className="font-medium">
-                  {booking.topic.replace(/_/g, ' ')} - {booking.contact_name}
-                </div>
-                <div className="text-sm text-earth-600">
-                  {format(new Date(booking.start_time), 'MMM d, yyyy h:mm a')}
+                <div className="flex justify-between items-start">
+                  <div>
+                    <div className="font-medium">
+                      {booking.topic.replace(/_/g, ' ')} - {booking.contact_name}
+                    </div>
+                    <div className="text-sm text-earth-600">
+                      {format(new Date(booking.start_time), 'MMM d, yyyy h:mm a')}
+                    </div>
+                  </div>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    booking.status === 'confirmed' ? 'bg-green-100 text-green-800'
+                    : booking.status === 'completed' ? 'bg-blue-100 text-blue-800'
+                    : booking.status === 'cancelled' ? 'bg-red-100 text-red-800'
+                    : 'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {booking.status.replace(/_/g, ' ')}
+                  </span>
                 </div>
               </div>
             ))}
@@ -510,6 +924,88 @@ function StatisticsView({ workloadStats }: { workloadStats?: any }) {
             {workloadStats?.average_session_minutes || 0}m
           </div>
           <p className="text-sm text-earth-600 mt-2">Minutes</p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+function AdminActions() {
+  const queryClient = useQueryClient()
+
+  const reminderMutation = useMutation({
+    mutationFn: techBookingAPI.triggerReminders,
+    onSuccess: (data) => {
+      toast.success(data.message)
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to send reminders')
+    },
+  })
+
+  const noShowMutation = useMutation({
+    mutationFn: techBookingAPI.triggerNoShowDetection,
+    onSuccess: (data) => {
+      toast.success(data.message)
+      queryClient.invalidateQueries({ queryKey: ['all-tech-bookings'] })
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to detect no-shows')
+    },
+  })
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Bell className="w-5 h-5" />
+            Appointment Reminders
+          </CardTitle>
+          <CardDescription>
+            Send reminder emails to patrons with sessions in the next 24 hours
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            onClick={() => reminderMutation.mutate()}
+            disabled={reminderMutation.isPending}
+            className="w-full"
+          >
+            {reminderMutation.isPending ? (
+              <Loader className="w-4 h-4 motion-safe:animate-spin mr-2" />
+            ) : (
+              <Send className="w-4 h-4 mr-2" />
+            )}
+            Send Reminders
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5" />
+            No-Show Detection
+          </CardTitle>
+          <CardDescription>
+            Mark past bookings as no-show if the patron didn't check in (15-min grace period)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            onClick={() => noShowMutation.mutate()}
+            disabled={noShowMutation.isPending}
+            variant="outline"
+            className="w-full"
+          >
+            {noShowMutation.isPending ? (
+              <Loader className="w-4 h-4 motion-safe:animate-spin mr-2" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 mr-2" />
+            )}
+            Detect No-Shows
+          </Button>
         </CardContent>
       </Card>
     </div>

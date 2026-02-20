@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.version_history import VersionHistory, EntityType, ChangeType
 from ..models.audit_log import AuditLog, AuditAction
 from ..models.user import User
+from ..services.settings_reversion_service import SettingsReversalService, SettingsReversalResult
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +28,29 @@ class VersionHistoryService:
 
     def __init__(self, db: AsyncSession):
         self.db = db
+
+    USER_RESTORABLE_FIELDS = {
+        "first_name",
+        "last_name",
+        "phone",
+        "address",
+        "address_line1",
+        "address_line2",
+        "city",
+        "state",
+        "zip_code",
+        "country",
+        "language_preference",
+        "accessibility_needs",
+        "notice_preference",
+        "preferred_contact_method",
+        "patron_status",
+        "is_active",
+        "track_reading_history",
+        "discreet_receipts",
+        "allow_staff_access_to_history",
+        "notification_frequency",
+    }
 
     async def record_change(
         self,
@@ -394,3 +418,86 @@ class VersionHistoryService:
         records = result.scalars().all()
 
         return [r.to_dict() for r in records], total
+
+    async def restore_user_to_version(
+        self,
+        user_id: int,
+        version_number: int,
+        restored_by_user: User,
+        reason: str = "Restore patron profile to previous known-good state",
+    ) -> Dict[str, Any]:
+        """Restore a patron/user record to a prior version snapshot."""
+        snapshot = await self.get_entity_at_version(EntityType.USER, user_id, version_number)
+        if not snapshot:
+            return {
+                "success": False,
+                "message": f"Version {version_number} not found for user {user_id}",
+                "restored_fields": {},
+            }
+
+        user_result = await self.db.execute(select(User).where(User.id == user_id))
+        user = user_result.scalar_one_or_none()
+        if not user:
+            return {
+                "success": False,
+                "message": f"User {user_id} not found",
+                "restored_fields": {},
+            }
+
+        restored_fields: Dict[str, Dict[str, Any]] = {}
+        for field_name in self.USER_RESTORABLE_FIELDS:
+            if field_name not in snapshot or not hasattr(user, field_name):
+                continue
+
+            old_value = getattr(user, field_name)
+            new_value = snapshot[field_name]
+            if old_value != new_value:
+                setattr(user, field_name, new_value)
+                restored_fields[field_name] = {"old": old_value, "new": new_value}
+
+        if not restored_fields:
+            return {
+                "success": True,
+                "message": "No patron fields needed restoration",
+                "restored_fields": {},
+            }
+
+        await self.record_change(
+            entity_type=EntityType.USER,
+            entity_id=user_id,
+            change_type=ChangeType.RESTORE,
+            entity_state=snapshot,
+            changes=restored_fields,
+            changed_by_user_id=restored_by_user.id,
+            change_reason=reason,
+        )
+
+        self.db.add(
+            AuditLog(
+                admin_id=restored_by_user.id,
+                target_user_id=user_id,
+                action=AuditAction.PATRON_RESTORATION,
+                details={
+                    "version_number": version_number,
+                    "restored_fields": restored_fields,
+                    "reason": reason,
+                },
+            )
+        )
+
+        await self.db.flush()
+        return {
+            "success": True,
+            "message": f"Restored patron data for user {user_id} from version {version_number}",
+            "restored_fields": restored_fields,
+        }
+
+    async def revert_setting_to_previous(
+        self,
+        setting_key: str,
+        performer: User,
+        reason: str = "Recover from accidental settings change",
+    ) -> SettingsReversalResult:
+        """Revert a system setting through the dedicated settings service."""
+        service = SettingsReversalService(self.db)
+        return await service.revert_setting(setting_key, performer, reason)

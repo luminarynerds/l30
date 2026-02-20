@@ -11,8 +11,6 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.exceptions import ResourceNotFoundError
-from ....core.error_codes import ErrorCode
 from ....models.user import User
 from ....schemas.legal import (
     LegalServiceProviderCreate, LegalServiceProviderUpdate,
@@ -21,6 +19,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from .helpers import paginated_response, require_resource
 
 router = APIRouter(tags=["legal-resources"])
 
@@ -53,12 +52,14 @@ async def list_providers(
         accepts_walkins=accepts_walkins, virtual_services=virtual_services,
         skip=offset, limit=limit
     )
-    return {
-        "providers": [_provider_to_summary(p) for p in providers],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="providers",
+        items=providers,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_provider_to_summary,
+    )
 
 
 @router.get("/providers/search", response_model=LegalServiceProviderListResponse)
@@ -74,12 +75,14 @@ async def search_providers(
         db, **search_request.model_dump(exclude_none=True),
         skip=offset, limit=limit
     )
-    return {
-        "providers": [_provider_to_summary(p) for p in providers],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="providers",
+        items=providers,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_provider_to_summary,
+    )
 
 
 @router.get("/providers/{provider_id}", response_model=LegalServiceProviderResponse)
@@ -88,12 +91,10 @@ async def get_provider(
     db: AsyncSession = Depends(get_db)
 ):
     """Get detailed provider information."""
-    provider = await legal_service.get_provider_by_id(db, provider_id)
-    if not provider:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Service provider not found"
-        )
+    provider = require_resource(
+        await legal_service.get_provider_by_id(db, provider_id),
+        message="Service provider not found",
+    )
     return _provider_to_response(provider)
 
 

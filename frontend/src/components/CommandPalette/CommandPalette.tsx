@@ -45,6 +45,7 @@ const STAFF_COMMANDS: CommandItem[] = [
   { id: 'nav-sip2', label: 'SIP2 Terminal', description: 'SIP2 management', category: 'navigation', url: '/staff/sip2', icon: 'Radio' },
   { id: 'nav-shift-swap', label: 'Shift Swap Board', description: 'Manage shift swaps', category: 'navigation', url: '/staff/shift-swap', icon: 'ArrowRightLeft' },
   { id: 'nav-workflows', label: 'Workflows', description: 'Workflow automation', category: 'navigation', url: '/staff/workflows', icon: 'Settings' },
+  { id: 'nav-positivity', label: 'Positivity Hub', description: 'Track praise and wins', category: 'navigation', url: '/staff/positivity', icon: 'TrendingUp', keywords: ['praise', 'gratitude', 'win of the day', 'compliment'] },
   { id: 'nav-end-of-day', label: 'End of Day', description: 'End of day procedures', category: 'navigation', url: '/staff/end-of-day', icon: 'Clock' },
 ]
 
