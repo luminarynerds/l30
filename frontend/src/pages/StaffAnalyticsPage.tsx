@@ -1167,8 +1167,117 @@ export default function StaffAnalyticsPage(): React.ReactElement {
     }
   }, [authLoading, user, navigate])
 
-  const handleExport = () => {
-    toast.success("Export functionality coming soon!")
+  const downloadCsv = (rows: Record<string, string | number | null | undefined>[], filename: string) => {
+    if (rows.length === 0) {
+      toast.error("No data to export")
+      return
+    }
+
+    const headers = Object.keys(rows[0] || {})
+    const escapeCsv = (value: string | number | null | undefined): string => {
+      const safeValue = value == null ? "" : String(value)
+      // Sanitize formula-triggering characters and carriage returns
+      if (/^[=+\-@]/.test(safeValue)) {
+        return `"'${safeValue.replace(/"/g, '""')}"`
+      }
+      return /[",\n\r]/.test(safeValue) ? `"${safeValue.replace(/"/g, '""')}"` : safeValue
+    }
+
+    const csv = [
+      headers.join(","),
+      ...rows.map((row) => headers.map((header) => escapeCsv(row[header])).join(",")),
+    ].join("\n")
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
+  const handleExport = async () => {
+    if (!token) {
+      toast.error("Sign in required")
+      return
+    }
+
+    const fileSuffix = `${dateRange.startDate}_to_${dateRange.endDate}.csv`
+
+    try {
+      if (activeTab === "circulation") {
+        const data = await getAnalyticsCirculationTrends(token, dateRange.startDate, dateRange.endDate)
+        downloadCsv(
+          data.trends.map((point) => ({ date: point.date, checkouts: point.checkouts, returns: point.returns })),
+          `circulation_trends_${fileSuffix}`
+        )
+      } else if (activeTab === "popular") {
+        const data = await getAnalyticsPopularItems(token, dateRange.startDate, dateRange.endDate)
+        downloadCsv(
+          data.topCheckouts.map((item) => ({
+            item_id: item.itemId,
+            title: item.title,
+            author: item.author,
+            category: item.category,
+            checkout_count: item.count,
+          })),
+          `popular_items_${fileSuffix}`
+        )
+      } else if (activeTab === "fines") {
+        const [summary, aging, methods, waived] = await Promise.all([
+          getAnalyticsFinesSummary(token, dateRange.startDate, dateRange.endDate),
+          getAnalyticsFineAging(token),
+          getAnalyticsPaymentMethods(token, dateRange.startDate, dateRange.endDate),
+          getAnalyticsWaivedFines(token, dateRange.startDate, dateRange.endDate),
+        ])
+
+        downloadCsv(
+          [
+            {
+              total_outstanding: summary.totalOutstanding,
+              total_collected: summary.totalCollected,
+              total_waived: summary.totalWaived,
+              patrons_with_fines: summary.patronsWithFines,
+              collection_change_pct: summary.collectionChange,
+              aging_total_outstanding: aging.totalOutstanding,
+              payment_total_amount: methods.totalAmount,
+              waived_count: waived.count,
+            },
+          ],
+          `fine_summary_${fileSuffix}`
+        )
+      } else if (activeTab === "patrons") {
+        const data = await getAnalyticsPatronStats(token, dateRange.startDate, dateRange.endDate)
+        downloadCsv(
+          data.topActivePatrons.map((patron) => ({
+            patron_id: patron.patronId,
+            name: patron.name,
+            checkout_count: patron.checkoutCount,
+          })),
+          `top_active_patrons_${fileSuffix}`
+        )
+      } else {
+        const data = await getAnalyticsCollectionUsage(token, dateRange.startDate, dateRange.endDate)
+        downloadCsv(
+          data.byCategory.map((category) => ({
+            category: category.category,
+            titles: category.titles,
+            copies: category.copies,
+            checkouts: category.checkouts,
+            turnover_rate: category.turnoverRate,
+            percent_of_collection: category.percentOfCollection,
+          })),
+          `collection_usage_${fileSuffix}`
+        )
+      }
+
+      toast.success("Export complete")
+    } catch {
+      toast.error("Failed to export analytics data")
+    }
   }
 
   const tabs = [
@@ -1211,7 +1320,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
             )}
           </button>
           <button
-            onClick={handleExport}
+            onClick={() => void handleExport()}
             className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
