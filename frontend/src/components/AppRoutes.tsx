@@ -148,6 +148,18 @@ const BookClubsPage = lazy(() => import('../pages/BookClubsPage'))
 const BookClubDetailPage = lazy(() => import('../pages/BookClubDetailPage'))
 const BookClubDiscussionPage = lazy(() => import('../pages/BookClubDiscussionPage'))
 const NotificationPreferencesPage = lazy(() => import('../pages/NotificationPreferencesPage'))
+// Emergency operations
+const EmergencyOperationsDashboardPage = lazy(() => import('../pages/EmergencyOperationsDashboardPage'))
+const EmergencyOperationsOfflineModePage = lazy(() => import('../pages/EmergencyOperationsOfflineModePage'))
+const EmergencyOperationsPaperBackupPage = lazy(() => import('../pages/EmergencyOperationsPaperBackupPage'))
+const EmergencyOperationsDataSyncPage = lazy(() => import('../pages/EmergencyOperationsDataSyncPage'))
+const EmergencyOperationsCascadePage = lazy(() => import('../pages/EmergencyOperationsCascadePage'))
+const EmergencyOperationsClosurePage = lazy(() => import('../pages/EmergencyOperationsClosurePage'))
+const EmergencyOperationsServicePriorityPage = lazy(() => import('../pages/EmergencyOperationsServicePriorityPage'))
+const EmergencyOperationsRecoveryPage = lazy(() => import('../pages/EmergencyOperationsRecoveryPage'))
+const EmergencyOperationsInsurancePage = lazy(() => import('../pages/EmergencyOperationsInsurancePage'))
+const EmergencyOperationsAssessmentPage = lazy(() => import('../pages/EmergencyOperationsAssessmentPage'))
+const EmergencyOperationsCommunityHubPage = lazy(() => import('../pages/EmergencyOperationsCommunityHubPage'))
 
 // Wrapper components for genealogy research sub-pages (extract projectId from URL)
 function FamilyTreePageWrapper() {
@@ -301,6 +313,20 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="card-application" element={<CardApplicationPage />} />
               <Route path="status" element={<StatusPage />} />
               <Route path="system-status" element={<SystemStatusPage />} />
+
+              {/* Emergency operations */}
+              <Route path="emergency-operations" element={<RequireAuth><EmergencyOperationsDashboardPage /></RequireAuth>} />
+              <Route path="emergency-operations/status" element={<RequireAuth><EmergencyOperationsDashboardPage /></RequireAuth>} />
+              <Route path="emergency-operations/offline-mode" element={<RequireAuth><EmergencyOperationsOfflineModePage /></RequireAuth>} />
+              <Route path="emergency-operations/paper-backup" element={<RequireAuth><EmergencyOperationsPaperBackupPage /></RequireAuth>} />
+              <Route path="emergency-operations/data-sync" element={<RequireAuth><EmergencyOperationsDataSyncPage /></RequireAuth>} />
+              <Route path="emergency-operations/cascades" element={<RequireAuth><EmergencyOperationsCascadePage /></RequireAuth>} />
+              <Route path="emergency-operations/closures" element={<RequireAuth><EmergencyOperationsClosurePage /></RequireAuth>} />
+              <Route path="emergency-operations/service-priorities" element={<RequireAuth><EmergencyOperationsServicePriorityPage /></RequireAuth>} />
+              <Route path="emergency-operations/recovery" element={<RequireAuth><EmergencyOperationsRecoveryPage /></RequireAuth>} />
+              <Route path="emergency-operations/insurance" element={<RequireAuth><EmergencyOperationsInsurancePage /></RequireAuth>} />
+              <Route path="emergency-operations/assessment" element={<RequireAuth><EmergencyOperationsAssessmentPage /></RequireAuth>} />
+              <Route path="emergency-operations/community-hubs" element={<RequireAuth><EmergencyOperationsCommunityHubPage /></RequireAuth>} />
 
               {/* Youth */}
               <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
