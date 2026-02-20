@@ -42,6 +42,8 @@ const AboutUsPage = lazy(() => import('../pages/AboutUsPage'))
 const AccessibilityPage = lazy(() => import('../pages/AccessibilityPage'))
 const TechSupportPage = lazy(() => import('../pages/TechSupportPage'))
 const MakerspacePage = lazy(() => import('../pages/MakerspacePage'))
+const WiFiPage = lazy(() => import('../pages/WiFiPage'))
+const RoomBookingPage = lazy(() => import('../pages/RoomBookingPage'))
 const ContactPage = lazy(() => import('../pages/ContactPage'))
 const FAQPage = lazy(() => import('../pages/FAQPage'))
 const PrivacyPage = lazy(() => import('../pages/PrivacyPage'))
@@ -297,6 +299,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="about/library" element={<AboutPage />} />
               <Route path="tech" element={<TechSupportPage />} />
               <Route path="makerspace" element={<MakerspacePage />} />
+              <Route path="wifi" element={<WiFiPage />} />
+              <Route path="rooms" element={<RoomBookingPage />} />
               <Route path="branches" element={<BranchesPage />} />
               <Route path="locations" element={<BranchesPage />} />
               <Route path="contact" element={<ContactPage />} />
