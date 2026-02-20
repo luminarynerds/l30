@@ -120,11 +120,73 @@ export interface TechVolunteerTutor {
 export interface TechFollowUp {
   id: number
   original_booking_id: number
-  follow_up_booking_id: number
+  follow_up_booking_id?: number
+  suggested_topics?: string[]
+  reason?: string
   suggested_timing?: string
-  staff_recommendation?: string
+  patron_agreed: boolean
+  patron_agreed_at?: string
   status: string
   created_at: string
+  updated_at: string
+}
+
+export interface AvailabilitySlot {
+  date: string
+  start_time: string
+  end_time: string
+  staff_id?: number
+  staff_name?: string
+  topics: string[]
+}
+
+export interface AvailabilityResponse {
+  slots: AvailabilitySlot[]
+  topic?: string
+  date_range_start: string
+  date_range_end: string
+}
+
+export interface ImpactSummaryResponse {
+  total_sessions: number
+  average_confidence_improvement: number
+  goal_achievement_rate: number
+  average_satisfaction: number
+  skills_learned: string[]
+}
+
+export interface PatronBookingHistoryResponse {
+  bookings: BookingDetailResponse[]
+  total_sessions: number
+  topics_covered: string[]
+  impact_summary?: ImpactSummaryResponse
+}
+
+export interface CompleteSessionData {
+  notes?: {
+    content: string
+    topics_covered?: string[]
+    concepts_taught?: string[]
+    patron_comprehension_level?: number
+    recommendations?: string
+    challenges?: string
+  }
+  impact?: {
+    skills_learned?: string[]
+    confidence_before?: number
+    confidence_after?: number
+    independence_level?: number
+    goal_achieved?: boolean
+    satisfaction_rating?: number
+    patron_feedback?: string
+    interested_in_future_sessions?: boolean
+    staff_recommendation?: string
+  }
+  follow_up_needed?: boolean
+  follow_up_topics?: string[]
+  follow_up_reason?: string
+  follow_up_timing?: string
+  resource_ids_to_send?: number[]
 }
 
 export interface TechBookingCreate {
@@ -369,6 +431,121 @@ export async function updateVolunteerTutor(
 
 export async function approveVolunteerTutor(tutorId: number): Promise<ApproveVolunteerResponse> {
   return fetchApi(`/staff/tech-booking/volunteer-tutors/${tutorId}/approve`, {
+    method: 'POST',
+  })
+}
+
+// ==================== Availability ====================
+
+export async function getAvailability(
+  topic?: string,
+  dateStart?: string,
+  dateEnd?: string,
+): Promise<AvailabilityResponse> {
+  const params = new URLSearchParams()
+  if (topic) params.append('topic', topic)
+  if (dateStart) params.append('date_start', dateStart)
+  if (dateEnd) params.append('date_end', dateEnd)
+
+  return fetchApi(`/tech-booking/availability?${params.toString()}`, {
+    method: 'GET',
+  })
+}
+
+// ==================== Cancel Booking ====================
+
+export async function cancelBooking(
+  bookingId: number,
+  reason?: string,
+): Promise<{ message: string; booking_id: number }> {
+  return fetchApi(`/tech-booking/${bookingId}/cancel`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  })
+}
+
+// ==================== Booking History & Impact ====================
+
+export async function getBookingHistory(): Promise<PatronBookingHistoryResponse> {
+  return fetchApi('/tech-booking/history', {
+    method: 'GET',
+  })
+}
+
+export async function getImpactSummary(): Promise<ImpactSummaryResponse> {
+  return fetchApi('/tech-booking/impact-summary', {
+    method: 'GET',
+  })
+}
+
+// ==================== Follow-Up Management ====================
+
+export async function acceptFollowUp(
+  bookingId: number,
+  followUpId: number,
+): Promise<{ message: string; follow_up_id: number }> {
+  return fetchApi(`/tech-booking/${bookingId}/follow-up/${followUpId}/accept`, {
+    method: 'POST',
+  })
+}
+
+export async function declineFollowUp(
+  bookingId: number,
+  followUpId: number,
+): Promise<{ message: string; follow_up_id: number }> {
+  return fetchApi(`/tech-booking/${bookingId}/follow-up/${followUpId}/decline`, {
+    method: 'POST',
+  })
+}
+
+// ==================== Staff: Complete Session ====================
+
+export async function completeSession(
+  bookingId: number,
+  data: CompleteSessionData,
+): Promise<{ message: string; booking_id: number }> {
+  return fetchApi(`/staff/tech-booking/bookings/${bookingId}/complete`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+// ==================== Staff: Follow-Up ====================
+
+export async function createFollowUp(
+  bookingId: number,
+  data: { suggested_topics?: string[]; reason?: string; suggested_timing?: string },
+): Promise<TechFollowUp> {
+  return fetchApi(`/staff/tech-booking/bookings/${bookingId}/follow-up`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+// ==================== Staff: Patron History ====================
+
+export async function getPatronHistory(patronId: number): Promise<BookingDetailResponse[]> {
+  return fetchApi(`/staff/tech-booking/patron/${patronId}/history`, {
+    method: 'GET',
+  })
+}
+
+export async function getPatronImpact(patronId: number): Promise<ImpactSummaryResponse> {
+  return fetchApi(`/staff/tech-booking/patron/${patronId}/impact`, {
+    method: 'GET',
+  })
+}
+
+// ==================== Staff: Admin Actions ====================
+
+export async function triggerNoShowDetection(): Promise<{ message: string; count: number }> {
+  return fetchApi('/staff/tech-booking/admin/mark-no-shows', {
+    method: 'POST',
+  })
+}
+
+export async function triggerReminders(): Promise<{ message: string; count: number }> {
+  return fetchApi('/staff/tech-booking/admin/send-reminders', {
     method: 'POST',
   })
 }
