@@ -17,6 +17,20 @@ describe('format-utils', () => {
 
     it('returns fallback for invalid date strings', () => {
       expect(formatDate('not-a-date')).toBe('-')
+      expect(formatDate('')).toBe('-')
+      expect(formatDate('2025-13-45')).toBe('-')
+      expect(formatDate('abc123')).toBe('-')
+    })
+
+    it('formats valid ISO date strings correctly', () => {
+      const result = formatDate('2025-03-15T12:00:00Z')
+      // Result should contain month, day, year - exact format varies by locale
+      expect(result).toMatch(/Mar.*15.*2025/)
+    })
+
+    it('formats valid date strings without time', () => {
+      const result = formatDate('2025-06-01')
+      expect(result).toMatch(/Jun.*1.*2025/)
     })
   })
 
@@ -28,6 +42,21 @@ describe('format-utils', () => {
 
     it('returns fallback for invalid date strings', () => {
       expect(formatDateTime('not-a-date')).toBe('-')
+      expect(formatDateTime('')).toBe('-')
+      expect(formatDateTime('2025-13-45')).toBe('-')
+      expect(formatDateTime('abc123')).toBe('-')
+    })
+
+    it('formats valid ISO datetime strings correctly', () => {
+      const result = formatDateTime('2025-03-15T14:30:00Z')
+      // Result should contain month, day, year, and time
+      expect(result).toMatch(/Mar.*15.*2025/)
+      expect(result).toMatch(/14.*30/)
+    })
+
+    it('formats valid date strings without time', () => {
+      const result = formatDateTime('2025-06-01')
+      expect(result).toMatch(/Jun.*1.*2025/)
     })
   })
 

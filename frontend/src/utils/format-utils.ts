@@ -21,10 +21,11 @@ export function formatStatus(status: string): string {
 
 /**
  * Format an ISO date string to a short US locale date.
- * Returns "-" for null / undefined values.
+ * Returns "-" for null, undefined, or invalid date values.
  *
  * @example formatDate("2025-03-15T12:00:00Z") // "Mar 15, 2025"
  * @example formatDate(null)                    // "-"
+ * @example formatDate("not-a-date")            // "-"
  */
 export function formatDate(dateString: string | null | undefined): string {
   if (!dateString) return "-"
@@ -40,9 +41,11 @@ export function formatDate(dateString: string | null | undefined): string {
 
 /**
  * Format an ISO date string to a short US locale date + time.
- * Returns "-" for null / undefined values.
+ * Returns "-" for null, undefined, or invalid date values.
  *
  * @example formatDateTime("2025-03-15T14:30:00Z") // "Mar 15, 2025, 2:30 PM"
+ * @example formatDateTime(null)                    // "-"
+ * @example formatDateTime("not-a-date")            // "-"
  */
 export function formatDateTime(dateString: string | null | undefined): string {
   if (!dateString) return "-"
