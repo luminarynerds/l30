@@ -168,7 +168,74 @@ export interface PaymentHistoryListResponse {
   total_amount: number
 }
 
+export interface FineListResponse {
+  fines: Fine[]
+  total_count: number
+  total_unpaid: number
+}
+
+export interface FineCreateRequest {
+  user_id: number
+  checkout_id?: number | null
+  fine_type: FineType
+  amount: number
+  description?: string | null
+  notes?: string | null
+}
+
+export interface FinePaymentRequest {
+  amount: number
+  notes?: string | null
+}
+
 // ==================== Fine Management Functions ====================
+
+export async function listFines(
+  token: string,
+  filters: {
+    patron_id?: number
+    status?: FineStatus
+    unpaid_only?: boolean
+    limit?: number
+    offset?: number
+  } = {}
+): Promise<FineListResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (filters.patron_id) params.set('patron_id', String(filters.patron_id))
+    if (filters.status) params.set('status', filters.status)
+    if (filters.unpaid_only) params.set('unpaid_only', 'true')
+    if (filters.limit !== undefined) params.set('limit', String(filters.limit))
+    if (filters.offset !== undefined) params.set('offset', String(filters.offset))
+
+    const query = params.toString()
+    const endpoint = query ? `/staff/fines?${query}` : '/staff/fines'
+    return await fetchApi<FineListResponse>(endpoint, { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch fines')
+    }
+    throw error
+  }
+}
+
+export async function createFine(token: string, data: FineCreateRequest): Promise<Fine> {
+  try {
+    return await fetchApi<Fine>('/staff/fines', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      if (error.status === 404) {
+        throw new Error('Patron or checkout not found')
+      }
+      throw new Error(error.detail || 'Failed to create fine')
+    }
+    throw error
+  }
+}
 
 export async function getPatronFineHistory(token: string, patronId: number): Promise<FineHistoryResponse> {
   try {
@@ -194,6 +261,27 @@ export async function makePartialPayment(
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to process payment')
+    }
+    throw error
+  }
+}
+
+export async function payFine(token: string, fineId: number, data: FinePaymentRequest): Promise<Fine> {
+  try {
+    return await fetchApi<Fine>(`/staff/fines/${fineId}/pay`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      if (error.status === 404) {
+        throw new Error('Fine not found')
+      }
+      if (error.status === 400) {
+        throw new Error(error.detail || 'Invalid payment amount')
+      }
       throw new Error(error.detail || 'Failed to process payment')
     }
     throw error
