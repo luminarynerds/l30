@@ -11,7 +11,7 @@ This migration creates all necessary tables for the comprehensive literacy progr
 - Confidentiality and data protection
 
 Revision ID: 010_create_literacy_program_tables
-Revises: f8e672d106cf
+Revises: 009_law_enforcement_audit_protections
 Create Date: 2026-02-20 14:00:00.000000
 """
 from typing import Sequence, Union
@@ -20,7 +20,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '010_create_literacy_program_tables'
-down_revision: Union[str, None] = 'f8e672d106cf'
+down_revision: Union[str, None] = '009_law_enforcement_audit_protections'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
