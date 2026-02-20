@@ -11,8 +11,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.exceptions import ResourceNotFoundError
-from ....core.error_codes import ErrorCode
 from ....models.user import User
 from ....schemas.legal import (
     LegalFormCreate, LegalFormUpdate, LegalFormResponse,
@@ -20,6 +18,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from .helpers import paginated_response, require_resource
 
 router = APIRouter(tags=["legal-forms"])
 
@@ -51,12 +50,14 @@ async def list_forms(
         court_type=court_type, difficulty_level=difficulty_level,
         language=language, query=query, skip=offset, limit=limit
     )
-    return {
-        "forms": [_form_to_summary(f) for f in forms],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="forms",
+        items=forms,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_form_to_summary,
+    )
 
 
 @router.post("/forms/search", response_model=LegalFormListResponse)
@@ -77,12 +78,14 @@ async def search_forms(
         filters=search_request.model_dump(exclude={"query"}, exclude_none=True),
         skip=offset, limit=limit
     )
-    return {
-        "forms": [_form_to_summary(f) for f in forms],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="forms",
+        items=forms,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_form_to_summary,
+    )
 
 
 @router.get("/forms/search")
@@ -106,12 +109,10 @@ async def get_form(
     Includes plain language descriptions, filing fees, instructions,
     and field-by-field help where available.
     """
-    form = await legal_service.get_form_by_id(db, form_id)
-    if not form:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal form not found"
-        )
+    form = require_resource(
+        await legal_service.get_form_by_id(db, form_id),
+        message="Legal form not found",
+    )
 
     await legal_service.increment_form_views(db, form_id)
     return _form_to_response(form)
