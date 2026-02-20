@@ -1,206 +1,51 @@
-# LSC Library - Architecture Overview
+# Architecture Overview
 
-## System Overview
+## System summary
 
-LSC Library is a full-stack Integrated Library System (ILS) that manages circulation, acquisitions, learning, and governance for libraries.
+LSC is a containerized web application with:
 
-**Core Functions:**
-- Patron account management
-- Catalog search and discovery
-- Checkout and hold management
-- Fine calculation and payment
-- Staff dashboard and reporting
-- Learning path management
-- Board governance tools
-- Strategic planning
+- React frontend (`frontend/`)
+- FastAPI backend (`backend/`)
+- PostgreSQL + pgvector
+- Redis
+- Nginx reverse proxy
 
-**User Types:**
-- Patrons: Library users (checkout items, manage holds)
-- Staff: Library employees (process circulation, manage inventory)
-- Administrators: System managers (configuration, user management)
+## Runtime topology
 
----
-
-## Technology Stack
-
-### Backend
-- **Framework:** FastAPI 0.109+ (async Python)
-- **Database:** PostgreSQL 16 with pgvector
-- **ORM:** SQLAlchemy 2.0+ (async)
-- **Authentication:** JWT with PyJWT
-- **Password Hashing:** bcrypt
-- **Validation:** Pydantic v2
-- **Caching:** Redis 7
-- **Rate Limiting:** slowapi
-- **Server:** Uvicorn (ASGI)
-
-### Frontend
-- **Framework:** React 18.2
-- **Build Tool:** Vite 7.3
-- **Routing:** React Router v6
-- **State Management:** Context API + TanStack Query
-- **UI Components:** Custom + Tailwind CSS 3.4
-- **HTTP Client:** Fetch API + custom wrapper
-- **Testing:** Vitest + React Testing Library
-
-### Infrastructure
-- **Containerization:** Docker + Docker Compose
-- **Reverse Proxy:** Nginx (Alpine)
-- **Web Server:** Uvicorn (Production)
-- **CI/CD:** GitHub Actions
-- **Monitoring:** Sentry + stdout logging
-
----
-
-## Architecture Diagram
-
+```text
+Browser
+  -> Nginx (8080/8443 host ports)
+      -> Frontend container (serves SPA)
+      -> Backend container (:8000)
+          -> PostgreSQL (:5432 internal, mapped to localhost:5434)
+          -> Redis (:6379 localhost-bound)
 ```
 
-�                      Internet / Browser                      �
+## Backend architecture
 
-                         � HTTPS
-                         �
-        
-        �      Nginx Reverse Proxy            �
-        �   - SSL/TLS Termination            �
-        �   - Static File Serving            �
-        �   - Request Routing                �
-        
-             �                      �
-      �    �
-      �  Frontend    �    �  Backend API    �
-      �  (React SPA) �    �  (FastAPI)      �
-      �  Port 80     �    �  Port 8000      �
-          
-             �                  �
-             �    �
-             �    �             �             �
-             �    �             �             �
-             �      
-             �  �PostgreSQL�  � Redis  �  � Files  �
-             �  � Database �  � Cache  �  �Storage �
-             �  �Pgvector  �  �        �  �        �
-             �      
-             �
-              (Can be served from same server)
+- Entry point: `backend/app/main.py`
+- API routers: `backend/app/api/v1/registry.py`
+- Config/settings: `backend/app/core/config.py`
+- ORM/migrations: SQLAlchemy + Alembic
 
-All services in isolated Docker containers on private network.
-Public internet access: Only Nginx (ports 80, 443)
-```
+### Key behaviors
 
----
+- Router registration occurs at startup.
+- Global exception handlers standardize error payloads.
+- Middleware stack handles logging, CORS, caching headers, and optional tracking/profiling.
 
-## Deployment Architecture
+## Frontend architecture
 
-### Docker Services
+- React 18 + Vite 7.
+- Feature-oriented source layout under `frontend/src/features/`.
+- API interaction through shared constants and fetch wrappers.
 
-```
-Network: lsc_network (internal)
+## Deployment architecture
 
+Primary deployment entrypoint is `docker-compose.yml` with production-oriented defaults (healthchecks, restart policies, resource constraints).
 
-� postgres:16-pgvector                            �
-� - Port: 5432 (internal only)                    �
-� - Volume: lsc_postgres_data                     �
-� - Health: pg_isready every 5s                   �
+## Known documentation boundary
 
+Detailed endpoint-level API design should be consumed from generated OpenAPI docs (`/docs`) to avoid drift.
 
-
-� redis:7-alpine                                  �
-� - Port: 6379 (internal only)                    �
-� - Volume: lsc_redis_data                        �
-� - Health: redis-cli ping every 5s               �
-
-
-
-� FastAPI Backend                                 �
-� - Port: 8000 (internal only)                    �
-� - Depends on: postgres, redis (healthy)         �
-� - Health: curl /health every 30s                �
-� - Environment: All from .env                    �
-
-
-
-� React Frontend (Nginx)                          �
-� - Port: 80 (internal to nginx)                  �
-� - Serves: Static SPA + proxies /api  backend   �
-� - Health: curl / every 30s                      �
-
-
-
-� Nginx Reverse Proxy                             �
-� - Port: 8080 (public HTTP)                      �
-� - Port: 8443 (public HTTPS)                     �
-� - Routes: /  frontend, /api/  backend         �
-� - SSL: Cloudflare (or local cert)               �
-
-```
-
----
-
-## Scalability
-
-### Horizontal Scaling
-
-**Add More Backend Instances:**
-```bash
-docker-compose up -d --scale backend=3
-```
-Nginx load balances requests across instances.
-
-**Add Read Replicas:**
-```
-PostgreSQL Primary
-     Replica 1 (read-only)
-     Replica 2 (read-only)
-```
-Direct SELECT queries to replicas for reporting.
-
-**Separate Search Service:**
-```
-Elasticsearch/Solr for full-text catalog search
-```
-
-### Vertical Scaling
-
-**Increase Resource Limits:**
-- Backend: Increase CPU/RAM
-- Database: Larger instance type
-- Redis: More memory for larger cache
-
-### Caching Strategy
-
-**Layer 1 - Browser Cache:**
-- Static assets (CSS, JS) cached indefinitely
-- API responses cached per business logic
-
-**Layer 2 - Redis Cache:**
-- Popular items (top 100 books)
-- User search history
-- Session data
-- Rate limiting counters
-
-**Layer 3 - Database Queries:**
-- Indexes for frequent filters
-- Connection pooling
-- Query optimization
-
-### Monitoring Scalability
-
-**Metrics to Track:**
-- Request latency (p50, p95, p99)
-- Error rate
-- Database connection pool usage
-- Redis memory usage
-- CPU/RAM utilization
-
-**Scaling Triggers:**
-- P95 latency > 500ms  Scale backend
-- Error rate > 1%  Investigate issue
-- DB connections near max  Scale database
-- Redis memory > 80%  Increase cache size
-
----
-
-**Last Updated:** January 28, 2026
-**Architecture Version:** 1.0
-**Next Review:** July 28, 2026
+**Last reviewed:** 2026-02-20
