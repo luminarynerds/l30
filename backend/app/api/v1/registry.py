@@ -193,6 +193,12 @@ def register_catalog_extended_routers(app: FastAPI) -> None:
         pass  # pgvector not installed, semantic search disabled
 
 
+def register_tech_booking_routers(app: FastAPI) -> None:
+    """Register technology assistance booking routers (patron-facing)."""
+    tech_booking = _lazy_import('app.api.v1.tech_booking')
+    app.include_router(tech_booking.router, prefix="/api/v1")
+
+
 def register_facilities_routers(app: FastAPI) -> None:
     """Register facilities and spaces routers."""
     branches = _lazy_import('app.api.v1.branches')
@@ -369,6 +375,14 @@ def register_wellness_routers(app: FastAPI) -> None:
     app.include_router(perfectionism_antidotes.router, prefix="/api/v1")
 
 
+def register_pto_routers(app: FastAPI) -> None:
+    """Register PTO and time off promotion routers."""
+    pto = _lazy_import('app.api.v1.pto')
+    pto_promotion = _lazy_import('app.api.v1.pto_promotion')
+    app.include_router(pto.router, prefix="/api/v1")
+    app.include_router(pto_promotion.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -401,6 +415,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_core_content_routers(app)
     register_learning_routers(app)
     register_staff_routers(app)
+    register_tech_booking_routers(app)
     register_strategic_board_routers(app)
     register_acquisition_routers(app)
     register_integration_routers(app)
@@ -428,3 +443,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_book_challenge_routers(app)
     # Wellness and personal growth
     register_wellness_routers(app)
+    # PTO and time off promotion
+    register_pto_routers(app)

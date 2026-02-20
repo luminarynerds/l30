@@ -11,8 +11,6 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.exceptions import ResourceNotFoundError
-from ....core.error_codes import ErrorCode
 from ....models.user import User
 from ....schemas.legal import (
     LegalFormPacketCreate, LegalFormPacketUpdate, LegalFormPacketResponse,
@@ -21,6 +19,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from .helpers import paginated_response, require_resource
 
 router = APIRouter(tags=["legal-forms"])
 
@@ -47,12 +46,14 @@ async def list_packets(
         db, topic_id=topic_id, jurisdiction=jurisdiction,
         skip=offset, limit=limit
     )
-    return {
-        "packets": [_packet_to_summary(p) for p in packets],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="packets",
+        items=packets,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_packet_to_summary,
+    )
 
 
 @router.get("/packets/{packet_id}", response_model=LegalFormPacketResponse)
@@ -66,12 +67,10 @@ async def get_packet(
     Includes the complete checklist, filing sequence, instructions,
     and court information for filing.
     """
-    packet = await legal_service.get_packet_by_id(db, packet_id)
-    if not packet:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Form packet not found"
-        )
+    packet = require_resource(
+        await legal_service.get_packet_by_id(db, packet_id),
+        message="Form packet not found",
+    )
     return _packet_to_response(packet)
 
 
@@ -81,12 +80,10 @@ async def get_packet_by_slug(
     db: AsyncSession = Depends(get_db)
 ):
     """Get a form packet by its URL slug."""
-    packet = await legal_service.get_packet_by_slug(db, slug)
-    if not packet:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Form packet not found"
-        )
+    packet = require_resource(
+        await legal_service.get_packet_by_slug(db, slug),
+        message="Form packet not found",
+    )
     return _packet_to_response(packet)
 
 

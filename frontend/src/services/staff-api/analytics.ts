@@ -112,21 +112,11 @@ export interface PatronRiskReport {
 // ==================== Dashboard Functions ====================
 
 export async function getStaffDashboardStats(token: string): Promise<StaffDashboardStats> {
-  try {
-    return await fetchApi<StaffDashboardStats>('/staff/dashboard/stats', { token })
-  } catch {
-    return { checkouts_today: 12, returns_today: 8, overdue_items: 23, active_holds: 45, new_patrons_this_week: 7, total_patrons: 1234 }
-  }
+  return fetchApi<StaffDashboardStats>('/staff/dashboard/stats', { token })
 }
 
 export async function getStaffActivityFeed(token: string, limit = 10): Promise<ActivityItem[]> {
-  try {
-    const data = await fetchApi<ActivityItem[] | { data: ActivityItem[] }>(`/staff/dashboard/activity?limit=${limit}`, { token })
-    // Handle both array and wrapped responses
-    return Array.isArray(data) ? data : (data.data ? (Array.isArray(data.data) ? data.data : []) : [])
-  } catch {
-    return []
-  }
+  return fetchApi<ActivityItem[]>(`/staff/dashboard/activity?limit=${limit}`, { token })
 }
 
 // ==================== Reports API Functions ====================
