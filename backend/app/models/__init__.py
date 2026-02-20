@@ -389,6 +389,7 @@ from .immigrant_services import (
     ProgramType, TranslationServiceType, TranslationStatus, ContactRole,
     PacketType, ImpactStoryStatus, PartnerStatus
 )
+from .positivity import PositivityEntry, PositivityEntryType
 
 __all__ = [
     # Base
@@ -784,4 +785,6 @@ __all__ = [
     'ResourceCategory', 'ESLLevel', 'ClassScheduleStatus', 'CircleType',
     'ProgramType', 'TranslationServiceType', 'TranslationStatus', 'ContactRole',
     'PacketType', 'ImpactStoryStatus', 'PartnerStatus',
+    # Staff Positivity
+    'PositivityEntry', 'PositivityEntryType',
 ]

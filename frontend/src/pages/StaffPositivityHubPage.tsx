@@ -1,17 +1,16 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { Heart, Sparkles, Send, Trophy, MessageSquareHeart, BookHeart, SmilePlus } from 'lucide-react'
 import { StaffSidebar } from './StaffDashboardPage'
+import {
+  createPositivityEntry,
+  listPositivityEntries,
+  getPositivityDigest,
+  deletePositivityEntry,
+  type PositivityEntry,
+  type PositivityDigest,
+} from '../api/staff-positivity-api'
 
 type PositivityEntryType = 'feedback' | 'win' | 'program' | 'thank-you' | 'compliment' | 'story' | 'appreciation'
-
-interface PositivityEntry {
-  id: string
-  type: PositivityEntryType
-  text: string
-  createdAt: string
-}
-
-const STORAGE_KEY = 'lsc-staff-positivity-entries'
 
 const entryTypeLabels: Record<PositivityEntryType, string> = {
   feedback: 'Positive patron feedback',
@@ -23,9 +22,10 @@ const entryTypeLabels: Record<PositivityEntryType, string> = {
   appreciation: 'Staff appreciation',
 }
 
-export function summarizePositivity(entries: PositivityEntry[], complaintsCount: number): { praiseCount: number; ratioLabel: string } {
-  const praiseCount = entries.length
-
+export function summarizePositivity(
+  praiseCount: number,
+  complaintsCount: number
+): { praiseCount: number; ratioLabel: string } {
   if (praiseCount === 0 && complaintsCount === 0) {
     return { praiseCount, ratioLabel: 'No entries yet' }
   }
@@ -43,44 +43,50 @@ export default function StaffPositivityHubPage(): React.ReactElement {
   const [entryText, setEntryText] = useState('')
   const [complaintsCount, setComplaintsCount] = useState(0)
   const [entries, setEntries] = useState<PositivityEntry[]>([])
+  const [digest, setDigest] = useState<PositivityDigest | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (!raw) return
-      const parsed = JSON.parse(raw) as PositivityEntry[]
-      if (Array.isArray(parsed)) {
-        setEntries(parsed)
+    const fetchData = async () => {
+      try {
+        setIsLoading(true)
+        setError(null)
+        const [entriesData, digestData] = await Promise.all([
+          listPositivityEntries(1, 15),
+          getPositivityDigest(30),
+        ])
+        setEntries(entriesData.entries)
+        setDigest(digestData)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load positivity entries')
+        console.error(err)
+      } finally {
+        setIsLoading(false)
       }
-    } catch {
-      setEntries([])
     }
+
+    fetchData()
   }, [])
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
-  }, [entries])
+  const monthlyDigest = useMemo(
+    () =>
+      digest || {
+        feedback: 0,
+        win: 0,
+        program: 0,
+        thank_you: 0,
+        compliment: 0,
+        story: 0,
+        appreciation: 0,
+        total: 0,
+      },
+    [digest]
+  )
 
-  const monthlyDigest = useMemo(() => {
-    const groups = entries.reduce<Record<PositivityEntryType, number>>((acc, entry) => {
-      acc[entry.type] = (acc[entry.type] || 0) + 1
-      return acc
-    }, {
-      feedback: 0,
-      win: 0,
-      program: 0,
-      'thank-you': 0,
-      compliment: 0,
-      story: 0,
-      appreciation: 0,
-    })
+  const positivitySummary = summarizePositivity(monthlyDigest.total, complaintsCount)
 
-    return groups
-  }, [entries])
-
-  const positivitySummary = summarizePositivity(entries, complaintsCount)
-
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
 
     const trimmed = entryText.trim()
@@ -88,15 +94,32 @@ export default function StaffPositivityHubPage(): React.ReactElement {
       return
     }
 
-    const newEntry: PositivityEntry = {
-      id: crypto.randomUUID(),
-      type: entryType,
-      text: trimmed,
-      createdAt: new Date().toISOString(),
-    }
+    try {
+      const newEntry = await createPositivityEntry(entryType, trimmed)
+      setEntries((prev) => [newEntry, ...prev])
+      setEntryText('')
 
-    setEntries((prev) => [newEntry, ...prev])
-    setEntryText('')
+      // Refresh digest after adding entry
+      const updatedDigest = await getPositivityDigest(30)
+      setDigest(updatedDigest)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save entry')
+      console.error(err)
+    }
+  }
+
+  const handleDeleteEntry = async (entryId: number) => {
+    try {
+      await deletePositivityEntry(entryId)
+      setEntries((prev) => prev.filter((e) => e.id !== entryId))
+
+      // Refresh digest after deletion
+      const updatedDigest = await getPositivityDigest(30)
+      setDigest(updatedDigest)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete entry')
+      console.error(err)
+    }
   }
 
   return (
@@ -116,6 +139,11 @@ export default function StaffPositivityHubPage(): React.ReactElement {
                 <SmilePlus className="w-5 h-5 text-lsc-orange" />
                 Log positive patron feedback quickly
               </h2>
+              {error && (
+                <div className="mt-3 rounded-lg bg-red-50 dark:bg-red-900/20 p-3">
+                  <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                </div>
+              )}
               <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -154,7 +182,7 @@ export default function StaffPositivityHubPage(): React.ReactElement {
                 </label>
 
                 <div className="flex justify-end">
-                  <button type="submit" className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange text-white px-4 py-2 font-medium hover:bg-lsc-orange-dark transition-colors">
+                  <button type="submit" disabled={isLoading} className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange text-white px-4 py-2 font-medium hover:bg-lsc-orange-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     <Send className="w-4 h-4" />
                     Save positivity entry
                   </button>
@@ -186,14 +214,18 @@ export default function StaffPositivityHubPage(): React.ReactElement {
                 <Sparkles className="w-5 h-5 text-lsc-orange" />
                 Monthly positivity digest
               </h2>
-              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-sm">
-                <p><strong>{monthlyDigest.feedback}</strong> positive patron feedback entries</p>
-                <p><strong>{monthlyDigest['thank-you']}</strong> thank-you notes stored</p>
-                <p><strong>{monthlyDigest.compliment}</strong> compliments ready to forward</p>
-                <p><strong>{monthlyDigest.story}</strong> heartwarming patron stories</p>
-                <p><strong>{monthlyDigest.appreciation}</strong> staff appreciation moments</p>
-                <p><strong>{monthlyDigest.win}</strong> win-of-the-day shares</p>
-              </div>
+              {isLoading ? (
+                <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p>
+              ) : (
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-sm">
+                  <p><strong>{monthlyDigest.feedback}</strong> positive patron feedback entries</p>
+                  <p><strong>{monthlyDigest.thank_you}</strong> thank-you notes stored</p>
+                  <p><strong>{monthlyDigest.compliment}</strong> compliments ready to forward</p>
+                  <p><strong>{monthlyDigest.story}</strong> heartwarming patron stories</p>
+                  <p><strong>{monthlyDigest.appreciation}</strong> staff appreciation moments</p>
+                  <p><strong>{monthlyDigest.win}</strong> win-of-the-day shares</p>
+                </div>
+              )}
             </section>
 
             <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
@@ -201,14 +233,26 @@ export default function StaffPositivityHubPage(): React.ReactElement {
                 <Heart className="w-5 h-5 text-lsc-orange" />
                 Joy board
               </h2>
-              {entries.length === 0 ? (
+              {isLoading ? (
+                <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p>
+              ) : entries.length === 0 ? (
                 <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No entries yet. Start with one compliment, one success, or one story that helped a patron.</p>
               ) : (
                 <ul className="mt-4 space-y-3">
                   {entries.slice(0, 15).map((entry) => (
                     <li key={entry.id} className="rounded-lg border border-lsc-border dark:border-earth-700 p-3">
-                      <p className="text-xs uppercase tracking-wide text-lsc-orange font-semibold">{entryTypeLabels[entry.type]}</p>
-                      <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">{entry.text}</p>
+                      <div className="flex justify-between items-start gap-2">
+                        <div className="flex-1">
+                          <p className="text-xs uppercase tracking-wide text-lsc-orange font-semibold">{entryTypeLabels[entry.entry_type as PositivityEntryType] || entry.entry_type}</p>
+                          <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">{entry.text}</p>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteEntry(entry.id)}
+                          className="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-300 transition-colors whitespace-nowrap"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
