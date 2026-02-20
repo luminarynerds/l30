@@ -540,6 +540,21 @@ class PopularEquipmentReport(BaseModel):
     reservation_count: int
 
 
+class EquipmentDemandAnalytics(BaseModel):
+    """Demand pressure metrics used for collection expansion planning."""
+
+    equipment_type: EquipmentType
+    inventory_count: int
+    checked_out_now: int
+    active_reservations: int
+    overdue_checkouts: int
+    period_checkouts: int
+    unique_patrons: int
+    avg_checkout_days: float
+    demand_score: float
+    recommended_additional_units: int
+
+
 class EquipmentReportSummary(BaseModel):
     """Summary equipment report."""
     total_equipment: int
