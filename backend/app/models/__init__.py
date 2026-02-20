@@ -358,6 +358,14 @@ from .strategic import (
     PlanStatus, GoalStatus, InitiativeStatus, RiskLevel, RiskStatus,
     KPIFrequency, AlertSeverity, BudgetStatus, TransactionType, ReportFrequency
 )
+from .print import (
+    # Models
+    PrintJob, Printer, PrintReleaseStation, PrintPricing, PrintQuota,
+    PrintRefund, ScanToEmail, PrinterAlert,
+    # Enums
+    PrintJobStatus, ColorMode, PaperSize, PrinterStatus,
+    ScanToEmailStatus, PrintRefundStatus
+)
 
 __all__ = [
     # Base
@@ -728,4 +736,10 @@ __all__ = [
     'ComplianceStatus', 'RequirementType', 'ReviewFrequency', 'ReviewStatus',
     'LegalAlertSeverity', 'AlertStatus', 'ChangeType',
     'EnforcementAction', 'AuditEventType',
+    # Print Management - Models
+    'PrintJob', 'Printer', 'PrintReleaseStation', 'PrintPricing', 'PrintQuota',
+    'PrintRefund', 'ScanToEmail', 'PrinterAlert',
+    # Print Management - Enums
+    'PrintJobStatus', 'ColorMode', 'PaperSize', 'PrinterStatus',
+    'ScanToEmailStatus', 'PrintRefundStatus',
 ]

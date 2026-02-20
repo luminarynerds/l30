@@ -305,6 +305,33 @@ class User(Base):
     #     cascade="all, delete-orphan",
     #     lazy="select"
     # )
+    # Print management relationships
+    print_jobs = relationship(
+        "PrintJob",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
+    print_quota = relationship(
+        "PrintQuota",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
+    print_refunds = relationship(
+        "PrintRefund",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select",
+        foreign_keys="PrintRefund.user_id"
+    )
+    scan_to_emails = relationship(
+        "ScanToEmail",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
 
     @property
     def full_name(self) -> str:
