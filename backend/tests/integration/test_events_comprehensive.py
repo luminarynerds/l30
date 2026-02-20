@@ -150,6 +150,35 @@ class TestEventCRUD:
                 max_attendees=-1,  # Invalid
             )
 
+
+
+    @pytest.mark.asyncio
+    async def test_virtual_event_requires_virtual_link(self, test_db: AsyncSession):
+        """Test that virtual events require a virtual link."""
+        with pytest.raises(ValueError, match="virtual_link is required when is_virtual is true"):
+            EventCreate(
+                title="Online Workshop",
+                start_time=datetime.now(timezone.utc) + timedelta(days=1),
+                is_virtual=True,
+            )
+
+    @pytest.mark.asyncio
+    async def test_event_series_fields_must_be_provided_together(self, test_db: AsyncSession):
+        """Test that series_id and series_name must both be present or absent."""
+        with pytest.raises(ValueError, match="series_id and series_name must be provided together"):
+            EventCreate(
+                title="Series Event Missing Name",
+                start_time=datetime.now(timezone.utc) + timedelta(days=1),
+                series_id="series-1",
+            )
+
+        with pytest.raises(ValueError, match="series_id and series_name must be provided together"):
+            EventCreate(
+                title="Series Event Missing ID",
+                start_time=datetime.now(timezone.utc) + timedelta(days=1),
+                series_name="Series Name",
+            )
+
     @pytest.mark.asyncio
     async def test_delete_event(self, test_db: AsyncSession):
         """Test event deletion."""
@@ -691,6 +720,41 @@ class TestVirtualEvents:
         assert event.is_virtual is True
         assert event.location == "Main Library, Room 101"
         assert event.virtual_link == "https://zoom.us/meeting/123456789"
+
+
+class TestEventUpdateValidation:
+    """Test event update validation edge cases."""
+
+    def test_update_virtual_event_requires_link_when_enabled(self):
+        """Setting is_virtual=true without virtual_link should fail validation."""
+        with pytest.raises(ValueError, match="virtual_link is required when is_virtual is true"):
+            EventUpdate(is_virtual=True)
+
+    def test_partial_update_series_name_only_allowed(self):
+        """Partial update with only series_name (no series_id) should be allowed - series_id stays in DB."""
+        # This should NOT raise an error - the update only touches series_name
+        update = EventUpdate(series_name="New Series Name")
+        assert update.series_name == "New Series Name"
+        assert update.series_id is None
+
+    def test_partial_update_series_id_only_allowed(self):
+        """Partial update with only series_id (no series_name) should be allowed - series_name stays in DB."""
+        # This should NOT raise an error - the update only touches series_id
+        update = EventUpdate(series_id="new-series-id")
+        assert update.series_id == "new-series-id"
+        assert update.series_name is None
+
+    def test_partial_update_both_series_fields_requires_consistency(self):
+        """If updating both series fields, they must be consistent."""
+        # Providing both with one missing should fail
+        with pytest.raises(ValueError, match="series_id and series_name must be provided together"):
+            EventUpdate(series_id="new-id", series_name=None)
+
+    def test_partial_update_both_series_fields_valid(self):
+        """If updating both series fields with valid values, should pass."""
+        update = EventUpdate(series_id="new-id", series_name="New Series")
+        assert update.series_id == "new-id"
+        assert update.series_name == "New Series"
 
 
 class TestRegistrationValidation:
