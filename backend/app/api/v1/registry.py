@@ -203,6 +203,12 @@ def register_facilities_routers(app: FastAPI) -> None:
     app.include_router(rooms.router, prefix="/api/v1")
 
 
+def register_computer_management_routers(app: FastAPI) -> None:
+    """Register public computer management routers."""
+    computers = _lazy_import('app.api.v1.computers')
+    app.include_router(computers.router, prefix="/api/v1")
+
+
 def register_user_content_routers(app: FastAPI) -> None:
     """Register user-facing content routers."""
     announcements = _lazy_import('app.api.v1.announcements')
@@ -401,6 +407,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_reading_extended_routers(app)
     register_integration_extended_routers(app)
     register_home_delivery_routers(app)
+    register_computer_management_routers(app)
     # Batch 1B - Extended routers
     register_community_extended_routers(app)
     register_indie_extended_routers(app)

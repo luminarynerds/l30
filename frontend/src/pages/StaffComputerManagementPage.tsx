@@ -1,0 +1,256 @@
+"""Staff page for computer management and statistics."""
+
+import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { GuestPassForm, GuestPassFormData } from "../components/GuestPassForm";
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { Activity, Users, Clock, TrendingUp, Ticket } from "lucide-react";
+
+export function StaffComputerManagementPage() {
+  const [activeTab, setActiveTab] = useState<"overview" | "guest-passes" | "statistics">("overview");
+  const [selectedDays, setSelectedDays] = useState(7);
+
+  // Fetch system stats
+  const { data: statsData } = useQuery({
+    queryKey: ["computer-stats", selectedDays],
+    queryFn: async () => {
+      const response = await fetch(`/api/v1/stats/system?days=${selectedDays}`);
+      return response.json();
+    },
+  });
+
+  const handleCreateGuestPass = async (data: GuestPassFormData) => {
+    try {
+      const response = await fetch("/api/v1/computers/guest-passes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (response.ok) {
+        const guestPass = await response.json();
+        alert(`Guest pass created: ${guestPass.pass_code}`);
+        // Reset form
+      } else {
+        alert("Failed to create guest pass");
+      }
+    } catch (error) {
+      console.error("Error creating guest pass:", error);
+      alert("Error creating guest pass");
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          Computer Management
+        </h1>
+        <p className="text-gray-600">Manage computers, issue guest passes, and view usage statistics.</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex border-b border-gray-200 mb-6">
+        <button
+          onClick={() => setActiveTab("overview")}
+          className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+            activeTab === "overview"
+              ? "border-blue-600 text-blue-600"
+              : "border-transparent text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          <Activity className="inline w-5 h-5 mr-2" />
+          Overview
+        </button>
+        <button
+          onClick={() => setActiveTab("guest-passes")}
+          className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+            activeTab === "guest-passes"
+              ? "border-blue-600 text-blue-600"
+              : "border-transparent text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          <Ticket className="inline w-5 h-5 mr-2" />
+          Guest Passes
+        </button>
+        <button
+          onClick={() => setActiveTab("statistics")}
+          className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+            activeTab === "statistics"
+              ? "border-blue-600 text-blue-600"
+              : "border-transparent text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          <TrendingUp className="inline w-5 h-5 mr-2" />
+          Statistics
+        </button>
+      </div>
+
+      {/* Overview Tab */}
+      {activeTab === "overview" && (
+        <div>
+          {/* Stats Summary */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-gray-600 text-sm">Total Reservations</p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {statsData?.total_reservations || 0}
+                  </p>
+                </div>
+                <Activity className="w-8 h-8 text-blue-500 opacity-50" />
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-gray-600 text-sm">Completed Sessions</p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {statsData?.total_completed_sessions || 0}
+                  </p>
+                </div>
+                <Clock className="w-8 h-8 text-green-500 opacity-50" />
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-gray-600 text-sm">Guest Sessions</p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {statsData?.guest_sessions || 0}
+                  </p>
+                </div>
+                <Users className="w-8 h-8 text-purple-500 opacity-50" />
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-gray-600 text-sm">No-Shows</p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {statsData?.no_show_count || 0}
+                  </p>
+                </div>
+                <TrendingUp className="w-8 h-8 text-red-500 opacity-50" />
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <button className="bg-white hover:bg-gray-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
+                <p className="font-medium text-gray-900">View Active Sessions</p>
+                <p className="text-sm text-gray-600">Monitor computers in use right now</p>
+              </button>
+              <button className="bg-white hover:bg-gray-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
+                <p className="font-medium text-gray-900">Manage Waitlist</p>
+                <p className="text-sm text-gray-600">Notify patrons when computers become available</p>
+              </button>
+              <button className="bg-white hover:bg-gray-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
+                <p className="font-medium text-gray-900">Computer Maintenance</p>
+                <p className="text-sm text-gray-600">Mark computers for maintenance</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Guest Passes Tab */}
+      {activeTab === "guest-passes" && (
+        <div className="max-w-2xl">
+          <GuestPassForm onSubmit={handleCreateGuestPass} />
+          <div className="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Recent Guest Passes</h3>
+            <p className="text-gray-600 text-sm">
+              Guest passes allow non-cardholders to reserve computers. Each pass is valid for 7 days.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Statistics Tab */}
+      {activeTab === "statistics" && (
+        <div>
+          {/* Time Period Selector */}
+          <div className="mb-6 flex gap-2">
+            {[7, 30, 90].map((days) => (
+              <button
+                key={days}
+                onClick={() => setSelectedDays(days)}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  selectedDays === days
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                }`}
+              >
+                Last {days} days
+              </button>
+            ))}
+          </div>
+
+          {/* Summary Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="font-bold text-gray-900 mb-4">Average Session Duration</h3>
+              <p className="text-4xl font-bold text-blue-600">
+                {statsData?.average_session_minutes || 0} min
+              </p>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="font-bold text-gray-900 mb-4">Cancellation Rate</h3>
+              <p className="text-4xl font-bold text-orange-600">
+                {statsData?.total_reservations > 0
+                  ? Math.round(
+                      (statsData.cancelled_reservations /
+                        statsData.total_reservations) *
+                        100
+                    )
+                  : 0}
+                %
+              </p>
+            </div>
+          </div>
+
+          {/* Chart Placeholders */}
+          <div className="grid grid-cols-1 gap-6">
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="font-bold text-gray-900 mb-4">Usage Over Time</h3>
+              <ResponsiveContainer width="100%" height={300}>
+                <LineChart data={[]}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Line type="monotone" dataKey="sessions" stroke="#3b82f6" />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="font-bold text-gray-900 mb-4">Computer Type Distribution</h3>
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart data={[]}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="sessions" fill="#3b82f6" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
