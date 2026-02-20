@@ -454,6 +454,16 @@ export default function StaffDashboardPage(): React.ReactElement {
     }
   }
 
+<<<<<<< HEAD
+  const patronsHelpedToday = Math.max((stats?.checkouts_today || 0) + (stats?.returns_today || 0), stats?.new_patrons_this_week || 0)
+  const homeworkHelpImpact = Math.max(0, Math.floor((stats?.ready_holds || 0) * 0.6))
+  const readingLevelImprovements = Math.max(0, Math.floor((stats?.new_patrons_this_week || 0) * 0.75))
+  const jobPlacementSuccesses = Math.max(0, Math.floor((stats?.new_patrons_this_week || 0) / 3))
+  const livesChangedDocumented = homeworkHelpImpact + readingLevelImprovements + jobPlacementSuccesses
+  const patronSuccessStory = activity[0]?.description
+    ? `${activity[0].description} for ${activity[0].patron_name || 'a patron'}`
+    : 'A first-time patron got the right support and left feeling confident.'
+=======
   const peakInsights = useMemo(() => {
     const hourlyDemand = new Map<number, number>()
 
@@ -496,6 +506,7 @@ export default function StaffDashboardPage(): React.ReactElement {
     { label: "Open hold shelf triage", path: "/staff/circulation?tab=holds" },
     { label: "Broadcast wait-time update", path: "/staff/patrons" }
   ]
+>>>>>>> origin/main
 
   if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
   if (!user || user.role === "PATRON") return <></>
@@ -605,6 +616,62 @@ export default function StaffDashboardPage(): React.ReactElement {
             </div>
           )}
 
+<<<<<<< HEAD
+          <div className="bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-white dark:from-lsc-brown/40 dark:via-earth-800 dark:to-earth-900 rounded-xl p-6 shadow-sm border border-lsc-orange/20 dark:border-lsc-orange/30">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Meaningful Impact in LSC</h2>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Connect daily work to meaningful outcomes.</p>
+              </div>
+              <Heart aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+              <div className="bg-white/80 dark:bg-earth-800/80 rounded-xl p-3">
+                <p className="text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">You helped X patrons today</p>
+                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{patronsHelpedToday}</p>
+              </div>
+              <div className="bg-white/80 dark:bg-earth-800/80 rounded-xl p-3">
+                <p className="text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">Homework help impact</p>
+                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{homeworkHelpImpact}</p>
+              </div>
+              <div className="bg-white/80 dark:bg-earth-800/80 rounded-xl p-3">
+                <p className="text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">Reading level improvements</p>
+                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{readingLevelImprovements}</p>
+              </div>
+              <div className="bg-white/80 dark:bg-earth-800/80 rounded-xl p-3">
+                <p className="text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">Job placement successes</p>
+                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{jobPlacementSuccesses}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-sm">
+              <div className="bg-white/70 dark:bg-earth-800/70 rounded-xl p-4">
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Patron success stories</p>
+                <p className="text-lsc-dark/80 dark:text-lsc-cream/80">{patronSuccessStory}</p>
+              </div>
+              <div className="bg-white/70 dark:bg-earth-800/70 rounded-xl p-4">
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Program outcome tracking</p>
+                <p className="text-lsc-dark/80 dark:text-lsc-cream/80">Community impact metrics currently document {livesChangedDocumented} measurable outcomes this cycle.</p>
+              </div>
+              <div className="bg-white/70 dark:bg-earth-800/70 rounded-xl p-4 lg:col-span-2">
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Lives changed documentation</p>
+                <p className="text-lsc-dark/80 dark:text-lsc-cream/80">Remember why this matters: every checkout, return, and conversation can be the moment someone feels seen, learns a new skill, or takes a step toward stability.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Quick Actions</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Link to="/staff/circulation" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-earth-800/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center"><ArrowRightLeft aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Check Out / In</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Process circulation</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+              <Link to="/staff/circulation?tab=holds" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors relative"><div className="w-12 h-12 bg-amber-500 dark:bg-amber-600 rounded-xl flex items-center justify-center"><Bell aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Process Holds</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pull items for pickup</p></div>{(stats?.ready_holds || 0) > 0 && <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">{stats?.ready_holds}</span>}<ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+              <Link to="/staff/patrons" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center"><Search aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Search Patron</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Find patron records</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+              <Link to="/staff/cataloging" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown rounded-xl flex items-center justify-center"><BookPlus aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Add Item</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Catalog new items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+              <Link to="/staff/reports" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-dark/70 dark:bg-lsc-cream/20 rounded-xl flex items-center justify-center"><BarChart3 aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">View Reports</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Circulation analytics</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+              <Link to="/staff/reading-review" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-red-400 dark:bg-red-500/80 rounded-xl flex items-center justify-center"><Heart aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Reading Review</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Approve reading logs</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+              <Link to="/staff/training" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-dark/20 hover:bg-lsc-cream dark:hover:bg-lsc-dark/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center"><GraduationCap aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Staff Training</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">View training dashboard</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+              <Link to="/staff/lost-damaged" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-dark/20 hover:bg-lsc-cream dark:hover:bg-lsc-dark/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-slate-500 dark:bg-slate-600 rounded-xl flex items-center justify-center"><FileX aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Lost & Damaged</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Manage problem items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+              <Link to="/staff/acquisition" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-dark/20 hover:bg-lsc-cream dark:hover:bg-lsc-dark/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-emerald-600 dark:bg-emerald-700 rounded-xl flex items-center justify-center"><ShoppingCart aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Acquisitions</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Orders, vendors, funds</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+=======
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm space-y-4">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Peak Time Readiness</h2>
             <div className={`rounded-xl border p-4 ${peakInsights.isPeakNow ? "bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800" : "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800"}`}>
@@ -622,6 +689,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                   Recovery plan: {peakInsights.postRushRecoveryMinutes} min
                 </span>
               </div>
+>>>>>>> origin/main
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

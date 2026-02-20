@@ -109,6 +109,19 @@ describe('StaffDashboardPage', () => {
       expect(screen.getByText('15')).toBeInTheDocument() // Pending Holds
     })
 
+    it('should display meaningful impact section content', async () => {
+      render(<StaffDashboardPage />, { wrapper: TestWrapper })
+
+      await waitFor(() => {
+        expect(screen.getByText('Meaningful Impact in LSC')).toBeInTheDocument()
+      })
+
+      expect(screen.getByText('You helped X patrons today')).toBeInTheDocument()
+      expect(screen.getByText('Patron success stories')).toBeInTheDocument()
+      expect(screen.getByText('Program outcome tracking')).toBeInTheDocument()
+      expect(screen.getByText('Remember why this matters: every checkout, return, and conversation can be the moment someone feels seen, learns a new skill, or takes a step toward stability.')).toBeInTheDocument()
+    })
+
     it('should fetch dashboard stats on component mount', async () => {
       render(<StaffDashboardPage />, { wrapper: TestWrapper })
 
