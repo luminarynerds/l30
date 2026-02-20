@@ -36,7 +36,7 @@ def upgrade() -> None:
             RAISE EXCEPTION
                 'Law enforcement audit logs are immutable and cannot be modified. '
                 'Request ID: %, Attempted by user: %, Action: UPDATE',
-                NEW.request_id, current_user_id(), NOW();
+                NEW.request_id, current_user, NOW();
         END;
         $$ LANGUAGE plpgsql;
     """))
@@ -49,7 +49,7 @@ def upgrade() -> None:
             RAISE EXCEPTION
                 'Law enforcement audit logs are immutable and cannot be deleted. '
                 'Request ID: %, Audit Log ID: %, Attempted by user: %',
-                OLD.request_id, OLD.id, current_user_id();
+                OLD.request_id, OLD.id, current_user;
         END;
         $$ LANGUAGE plpgsql;
     """))
@@ -198,8 +198,8 @@ def upgrade() -> None:
                 TG_TABLE_NAME,
                 CASE WHEN TG_OP = 'DELETE' THEN OLD.id ELSE NEW.id END,
                 TG_OP,
-                current_user_id(),
-                'Attempted ' || TG_OP || ' on immutable law enforcement record'
+                NULL,
+                'Attempted ' || TG_OP || ' on immutable law enforcement record by user: ' || current_user
             );
             RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
         END;
