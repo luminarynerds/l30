@@ -31,17 +31,17 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   }
 
   const highlights = [
-    { icon: IdCard, label: t('home.hero.highlights.libraryCard'), link: '/guides/library-card' },
-    { icon: Printer, label: t('home.hero.highlights.printing'), link: '/guides/wireless-printing' },
-    { icon: DoorOpen, label: t('home.hero.highlights.bookRoom'), link: '/makerspace' },
+    { icon: IdCard, label: 'Get a Library Card', link: '/guides/library-card' },
+    { icon: Printer, label: 'Printing', link: '/guides/wireless-printing' },
+    { icon: DoorOpen, label: 'Book a Room', link: '/makerspace' },
     { icon: Wifi, label: t('home.hero.highlights.wifi'), link: '/digital' },
   ]
 
   // Quick chips that navigate directly to relevant pages
   const quickChips = [
-    { key: 'ebooks', label: t('home.hero.chips.ebooks'), link: '/digital' },
     { key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' },
     { key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents'), link: '/events' },
+    { key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours'), link: '/makerspace' },
   ]
 
   return (
