@@ -18,6 +18,18 @@ export default function ProgramRegistrationModal({
   const queryClient = useQueryClient()
   const [success, setSuccess] = useState(false)
   const [goalTarget, setGoalTarget] = useState<string>('')
+  const [largePrintMode, setLargePrintMode] = useState(false)
+  const [phoneRegistrationRequested, setPhoneRegistrationRequested] = useState(false)
+  const [transportationNotes, setTransportationNotes] = useState('')
+  const [caregiverName, setCaregiverName] = useState('')
+  const [caregiverPhone, setCaregiverPhone] = useState('')
+  const [homeboundSupportNeeded, setHomeboundSupportNeeded] = useState(false)
+  const [homeboundNotes, setHomeboundNotes] = useState('')
+  const [memoryCareTracking, setMemoryCareTracking] = useState(false)
+  const [techHelpRequested, setTechHelpRequested] = useState(false)
+  const [seniorCenterPartner, setSeniorCenterPartner] = useState('')
+  const [accessibilityNeeds, setAccessibilityNeeds] = useState('')
+  const [wellnessCheckIns, setWellnessCheckIns] = useState(false)
 
   const mutation = useMutation({
     mutationFn: (data: ReadingRegistrationCreate) =>
@@ -31,6 +43,26 @@ export default function ProgramRegistrationModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+
+    const supportPreferences = {
+      largePrintMode,
+      phoneRegistrationRequested,
+      transportationNotes,
+      caregiverContact: {
+        name: caregiverName,
+        phone: caregiverPhone,
+      },
+      homeboundSupportNeeded,
+      homeboundNotes,
+      memoryCareTracking,
+      techHelpRequested,
+      seniorCenterPartner,
+      accessibilityNeeds,
+      wellnessCheckIns,
+    }
+
+    localStorage.setItem(`reading-program-support-${program.id}`, JSON.stringify(supportPreferences))
+
     const data: ReadingRegistrationCreate = {
       program_id: program.id,
     }
@@ -47,7 +79,7 @@ export default function ProgramRegistrationModal({
       title={success ? 'Welcome to the Program!' : 'Join Program'}
       size="md"
     >
-      <div>
+      <div className={largePrintMode ? 'text-lg' : undefined}>
           {success ? (
             <div className="text-center py-6">
               <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
@@ -57,6 +89,9 @@ export default function ProgramRegistrationModal({
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                 You've successfully joined <strong>{program.name}</strong>. Start logging your reading to track your
                 progress!
+              </p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                Thank you for trusting us. We are committed to serving our elders with dignity.
               </p>
               <button
                 onClick={onClose}
@@ -115,6 +150,111 @@ export default function ProgramRegistrationModal({
                       {program.reading_goal_type || 'units'}
                     </div>
                   </div>
+                </div>
+
+                <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800/60 space-y-3">
+                  <div>
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Senior support options (optional)</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Serving our elders with dignity through personalized support.</p>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                    <input type="checkbox" checked={largePrintMode} onChange={(e) => setLargePrintMode(e.target.checked)} />
+                    Large print interface option
+                  </label>
+
+                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                    <input type="checkbox" checked={phoneRegistrationRequested} onChange={(e) => setPhoneRegistrationRequested(e.target.checked)} />
+                    Phone registration for programs
+                  </label>
+
+                  <div>
+                    <label htmlFor="transportation_notes" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Transportation coordination notes</label>
+                    <textarea
+                      id="transportation_notes"
+                      value={transportationNotes}
+                      onChange={(e) => setTransportationNotes(e.target.value)}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      rows={2}
+                      placeholder="Preferred pickup windows, driver notes, route requests"
+                    />
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-2">
+                    <div>
+                      <label htmlFor="caregiver_name" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Caregiver name</label>
+                      <input
+                        id="caregiver_name"
+                        value={caregiverName}
+                        onChange={(e) => setCaregiverName(e.target.value)}
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                        placeholder="Caregiver contact management"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="caregiver_phone" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Caregiver phone</label>
+                      <input
+                        id="caregiver_phone"
+                        value={caregiverPhone}
+                        onChange={(e) => setCaregiverPhone(e.target.value)}
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                        placeholder="(555) 123-4567"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                    <input type="checkbox" checked={homeboundSupportNeeded} onChange={(e) => setHomeboundSupportNeeded(e.target.checked)} />
+                    Homebound service integration
+                  </label>
+
+                  {homeboundSupportNeeded && (
+                    <textarea
+                      value={homeboundNotes}
+                      onChange={(e) => setHomeboundNotes(e.target.value)}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      rows={2}
+                      placeholder="Delivery or porch drop-off instructions"
+                    />
+                  )}
+
+                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                    <input type="checkbox" checked={memoryCareTracking} onChange={(e) => setMemoryCareTracking(e.target.checked)} />
+                    Memory care program tracking
+                  </label>
+
+                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                    <input type="checkbox" checked={techHelpRequested} onChange={(e) => setTechHelpRequested(e.target.checked)} />
+                    Tech help for seniors scheduling
+                  </label>
+
+                  <div>
+                    <label htmlFor="senior_center_partner" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Senior center partnership tools</label>
+                    <input
+                      id="senior_center_partner"
+                      value={seniorCenterPartner}
+                      onChange={(e) => setSeniorCenterPartner(e.target.value)}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      placeholder="Partner site or coordinator"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="accessibility_needs" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Accessibility needs tracking</label>
+                    <textarea
+                      id="accessibility_needs"
+                      value={accessibilityNeeds}
+                      onChange={(e) => setAccessibilityNeeds(e.target.value)}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      rows={2}
+                      placeholder="Hearing, vision, mobility, or communication preferences"
+                    />
+                  </div>
+
+                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                    <input type="checkbox" checked={wellnessCheckIns} onChange={(e) => setWellnessCheckIns(e.target.checked)} />
+                    Wellness check-in programs
+                  </label>
                 </div>
 
                 {mutation.isError && (
