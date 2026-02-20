@@ -1,0 +1,197 @@
+"""React component for guest pass creation and usage."""
+
+import React, { useState } from "react";
+import { Users, Mail, Phone, Ticket } from "lucide-react";
+
+interface GuestPassFormProps {
+  onSubmit: (data: GuestPassFormData) => void;
+  isLoading?: boolean;
+}
+
+export interface GuestPassFormData {
+  guest_name: string;
+  guest_email?: string;
+  guest_phone?: string;
+  max_sessions: number;
+  max_duration_minutes_per_session: number;
+  allowed_computer_types?: string[];
+}
+
+export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProps) {
+  const [formData, setFormData] = useState<GuestPassFormData>({
+    guest_name: "",
+    guest_email: "",
+    guest_phone: "",
+    max_sessions: 1,
+    max_duration_minutes_per_session: 60,
+    allowed_computer_types: [],
+  });
+
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+
+  const computerTypes = [
+    { value: "kids", label: "Children (5-12)" },
+    { value: "teen", label: "Teen (13-17)" },
+    { value: "adult", label: "Adult (18+)" },
+    { value: "accessible", label: "Accessible" },
+  ];
+
+  const handleToggleComputerType = (type: string) => {
+    setSelectedTypes((prev) =>
+      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
+    );
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.guest_name.trim()) {
+      alert("Please enter guest name");
+      return;
+    }
+
+    onSubmit({
+      ...formData,
+      allowed_computer_types: selectedTypes.length > 0 ? selectedTypes : undefined,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-6 max-w-md">
+      <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+        <Ticket className="w-6 h-6" />
+        Issue Guest Pass
+      </h2>
+
+      {/* Guest Name */}
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Guest Name *
+        </label>
+        <div className="relative">
+          <Users className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            value={formData.guest_name}
+            onChange={(e) =>
+              setFormData({ ...formData, guest_name: e.target.value })
+            }
+            placeholder="Full name"
+            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+        </div>
+      </div>
+
+      {/* Email */}
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Email (optional)
+        </label>
+        <div className="relative">
+          <Mail className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+          <input
+            type="email"
+            value={formData.guest_email || ""}
+            onChange={(e) =>
+              setFormData({ ...formData, guest_email: e.target.value })
+            }
+            placeholder="email@example.com"
+            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+      </div>
+
+      {/* Phone */}
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Phone (optional)
+        </label>
+        <div className="relative">
+          <Phone className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+          <input
+            type="tel"
+            value={formData.guest_phone || ""}
+            onChange={(e) =>
+              setFormData({ ...formData, guest_phone: e.target.value })
+            }
+            placeholder="(555) 123-4567"
+            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+      </div>
+
+      {/* Max Sessions */}
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Max Sessions
+        </label>
+        <select
+          value={formData.max_sessions}
+          onChange={(e) =>
+            setFormData({
+              ...formData,
+              max_sessions: Number(e.target.value),
+            })
+          }
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value={1}>1 session</option>
+          <option value={3}>3 sessions</option>
+          <option value={5}>5 sessions</option>
+          <option value={10}>10 sessions</option>
+        </select>
+      </div>
+
+      {/* Session Duration */}
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Max Duration per Session
+        </label>
+        <select
+          value={formData.max_duration_minutes_per_session}
+          onChange={(e) =>
+            setFormData({
+              ...formData,
+              max_duration_minutes_per_session: Number(e.target.value),
+            })
+          }
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value={30}>30 minutes</option>
+          <option value={60}>1 hour</option>
+          <option value={120}>2 hours</option>
+          <option value={180}>3 hours</option>
+        </select>
+      </div>
+
+      {/* Computer Types */}
+      <div className="mb-6">
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Allowed Computer Types (leave empty for all)
+        </label>
+        <div className="space-y-2">
+          {computerTypes.map((type) => (
+            <label key={type.value} className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={selectedTypes.includes(type.value)}
+                onChange={() => handleToggleComputerType(type.value)}
+                className="w-4 h-4 rounded border-gray-300 focus:ring-2 focus:ring-blue-500"
+              />
+              <span className="text-sm text-gray-700">{type.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Submit Button */}
+      <button
+        type="submit"
+        disabled={isLoading}
+        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 rounded-lg transition-colors"
+      >
+        {isLoading ? "Creating..." : "Create Guest Pass"}
+      </button>
+    </form>
+  );
+}
