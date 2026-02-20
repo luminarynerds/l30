@@ -11,8 +11,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.exceptions import ResourceNotFoundError
-from ....core.error_codes import ErrorCode
 from ....models.user import User
 from ....schemas.legal import (
     LegalGuideCreate, LegalGuideUpdate, LegalGuideResponse,
@@ -24,6 +22,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from .helpers import paginated_response, require_resource
 
 router = APIRouter(tags=["legal-resources"])
 
@@ -85,12 +84,14 @@ async def list_topics(
         db, parent_id=parent_id, is_active=is_active,
         is_featured=is_featured, skip=offset, limit=limit
     )
-    return {
-        "topics": [_topic_to_response(t) for t in topics],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="topics",
+        items=topics,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_topic_to_response,
+    )
 
 
 @router.get("/topics/tree", response_model=list[LegalTopicTreeResponse])
@@ -109,12 +110,10 @@ async def get_topic(
     db: AsyncSession = Depends(get_db)
 ):
     """Get a specific legal topic by ID."""
-    topic = await legal_service.get_topic_by_id(db, topic_id)
-    if not topic:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal topic not found"
-        )
+    topic = require_resource(
+        await legal_service.get_topic_by_id(db, topic_id),
+        message="Legal topic not found",
+    )
 
     # Increment view count (async, non-blocking)
     await legal_service.increment_topic_views(db, topic_id)
@@ -128,12 +127,10 @@ async def get_topic_by_slug(
     db: AsyncSession = Depends(get_db)
 ):
     """Get a specific legal topic by slug."""
-    topic = await legal_service.get_topic_by_slug(db, slug)
-    if not topic:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal topic not found"
-        )
+    topic = require_resource(
+        await legal_service.get_topic_by_slug(db, slug),
+        message="Legal topic not found",
+    )
 
     await legal_service.increment_topic_views(db, topic.id)
     return _topic_to_response(topic)
@@ -189,12 +186,14 @@ async def list_guides(
         db, topic_id=topic_id, is_featured=is_featured,
         reading_level=reading_level, skip=offset, limit=limit
     )
-    return {
-        "guides": [_guide_to_summary(g) for g in guides],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="guides",
+        items=guides,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_guide_to_summary,
+    )
 
 
 @router.get("/guides/{guide_id}", response_model=LegalGuideResponse)
@@ -208,12 +207,10 @@ async def get_guide(
     Includes all steps, timelines, cost breakdowns, common scenarios,
     and guidance on when an attorney is needed.
     """
-    guide = await legal_service.get_guide_by_id(db, guide_id)
-    if not guide:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal guide not found"
-        )
+    guide = require_resource(
+        await legal_service.get_guide_by_id(db, guide_id),
+        message="Legal guide not found",
+    )
     return _guide_to_response(guide)
 
 
@@ -223,12 +220,10 @@ async def get_guide_by_slug(
     db: AsyncSession = Depends(get_db)
 ):
     """Get a legal guide by its URL slug."""
-    guide = await legal_service.get_guide_by_slug(db, slug)
-    if not guide:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal guide not found"
-        )
+    guide = require_resource(
+        await legal_service.get_guide_by_slug(db, slug),
+        message="Legal guide not found",
+    )
     return _guide_to_response(guide)
 
 
@@ -327,12 +322,14 @@ async def list_know_your_rights_guides(
     guides, total = await legal_service.list_know_your_rights_guides(
         db, situation=situation, language=language, skip=offset, limit=limit
     )
-    return {
-        "guides": [_kyr_to_summary(g) for g in guides],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="guides",
+        items=guides,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_kyr_to_summary,
+    )
 
 
 @router.get("/know-your-rights/{slug}", response_model=KnowYourRightsGuideResponse)
@@ -346,12 +343,10 @@ async def get_know_your_rights_guide(
     Includes key rights, do's and don'ts, scripts for what to say,
     and printable wallet cards.
     """
-    guide = await legal_service.get_know_your_rights_guide(db, slug)
-    if not guide:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Know Your Rights guide not found"
-        )
+    guide = require_resource(
+        await legal_service.get_know_your_rights_guide(db, slug),
+        message="Know Your Rights guide not found",
+    )
     return _kyr_to_response(guide)
 
 
@@ -410,12 +405,10 @@ async def get_staff_guideline(
     current_user: User = Depends(get_current_user)
 ):
     """Get a specific staff guideline."""
-    guideline = await legal_service.get_staff_guideline(db, slug)
-    if not guideline:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Staff guideline not found"
-        )
+    guideline = require_resource(
+        await legal_service.get_staff_guideline(db, slug),
+        message="Staff guideline not found",
+    )
     return _guideline_to_response(guideline)
 
 

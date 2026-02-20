@@ -84,6 +84,16 @@ class NotificationType(str, Enum):
     EARNINGS_SUMMARY = "earnings_summary"
     PAYOUT_FAILED = "payout_failed"
 
+    # PTO & Time Off Promotion
+    PTO_BALANCE_REMINDER = "pto_balance_reminder"
+    PTO_PLANNING_ENCOURAGEMENT = "pto_planning_encouragement"
+    PTO_COVERAGE_MESSAGEABLE = "pto_coverage_manageable"
+    PTO_NO_GUILT = "pto_no_guilt"
+    PTO_TIME_OFF_STRENGTH = "pto_time_off_strength"
+    PTO_APPROVED_CELEBRATION = "pto_approved_celebration"
+    PTO_WELCOME_BACK = "pto_welcome_back"
+    PTO_VACATION_EXPIRY_WARNING = "pto_vacation_expiry_warning"
+
 
 # =============================================================================
 # Domain-Specific Notification Type Enums
@@ -157,6 +167,18 @@ class PayoutNotificationType(str, Enum):
 class ReviewNotificationType(str, Enum):
     """Notification types for review responses."""
     REVIEW_RESPONSE = "review_response"
+
+
+class PTONotificationType(str, Enum):
+    """Notification types for PTO and time off promotion."""
+    PTO_BALANCE_REMINDER = "pto_balance_reminder"
+    PTO_PLANNING_ENCOURAGEMENT = "pto_planning_encouragement"
+    PTO_COVERAGE_MANAGEABLE = "pto_coverage_manageable"
+    PTO_NO_GUILT = "pto_no_guilt"
+    PTO_TIME_OFF_STRENGTH = "pto_time_off_strength"
+    PTO_APPROVED_CELEBRATION = "pto_approved_celebration"
+    PTO_WELCOME_BACK = "pto_welcome_back"
+    PTO_VACATION_EXPIRY_WARNING = "pto_vacation_expiry_warning"
 
 
 # =============================================================================

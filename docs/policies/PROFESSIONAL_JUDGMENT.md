@@ -13,6 +13,22 @@ LSC recognizes that library staff are trained professionals whose expertise and 
 
 **Core Principle**: Override with reason, not permission. When a staff member can articulate a sound rationale for deviating from standard policy, the system supports that decision.
 
+## Professional Judgment Commitments
+
+LSC operationalizes professional judgment through these commitments:
+
+- Policy flexibility for edge cases
+- Document exceptions appropriately
+- Trust staff decisions
+- Override with reason, not permission
+- Professional development choice
+- Committee participation options
+- Project leadership opportunities
+- Voice in policy changes
+- Expertise recognized
+
+**Bottom line**: LSC staff are trusted professionals, not rule-followers.
+
 ---
 
 ## 1. Policy Flexibility for Edge Cases
