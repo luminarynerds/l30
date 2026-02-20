@@ -1,20 +1,22 @@
 import { useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
 import api from '@/api/client'
 import {
   BookOpen, Calendar, Monitor, Briefcase,
-  CreditCard, ArrowRight, Target,
+  CreditCard, Target,
   Cpu, Building2, Scale, Users, Laptop, MessageCircle, Bookmark, Globe
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
-import { clsx } from '@/utils/helpers'
+import HomePageSection from '../components/HomePageSection'
+import HomePageCard from '../components/HomePageCard'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { HOMEPAGE_SECTIONS, shouldRenderSection } from '@/config/homepage-config'
 
 // Check if library is currently open based on hours
 function isLibraryOpen(): boolean {
@@ -40,13 +42,6 @@ interface OnboardingStatus {
   home_branch_name?: string
 }
 
-const GENRE_LABELS: Record<string, string> = {
-  fiction: 'Fiction', mystery: 'Mystery & Thriller', 'sci-fi': 'Sci-Fi & Fantasy',
-  romance: 'Romance', biography: 'Biography & Memoir', history: 'History',
-  children: "Children's", art: 'Art & Design', travel: 'Travel & Culture',
-  science: 'Science & Nature', adventure: 'Action & Adventure', music: 'Music & Film',
-}
-
 export default function HomePage(): React.ReactElement {
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -67,6 +62,8 @@ export default function HomePage(): React.ReactElement {
     enabled: isAuthenticated && !!user?.onboarding_completed_at,
   })
 
+  // Primary quick links (6 main services - most used/discoverable)
+  // Note: Business Services, Book Clubs moved to Resource Centers for clarity
   const quickLinks = [
     {
       icon: BookOpen,
@@ -87,40 +84,22 @@ export default function HomePage(): React.ReactElement {
       link: '/programs',
     },
     {
-      icon: Monitor,
-      titleKey: 'home.quickLinks.digitalResources.title',
-      descKey: 'home.quickLinks.digitalResources.description',
-      link: '/digital',
-    },
-    {
       icon: MessageCircle,
       titleKey: 'home.quickLinks.askLibrarian.title',
       descKey: 'home.quickLinks.askLibrarian.description',
       link: '/ask-librarian',
     },
     {
+      icon: Monitor,
+      titleKey: 'home.quickLinks.digitalResources.title',
+      descKey: 'home.quickLinks.digitalResources.description',
+      link: '/digital',
+    },
+    {
       icon: Cpu,
       titleKey: 'home.quickLinks.makerspace.title',
       descKey: 'home.quickLinks.makerspace.description',
       link: '/makerspace',
-    },
-    {
-      icon: Briefcase,
-      titleKey: 'home.quickLinks.businessServices.title',
-      descKey: 'home.quickLinks.businessServices.description',
-      link: '/business',
-    },
-    {
-      icon: CreditCard,
-      titleKey: 'home.quickLinks.libraryCard.title',
-      descKey: 'home.quickLinks.libraryCard.description',
-      link: '/account',
-    },
-    {
-      icon: Users,
-      titleKey: 'home.quickLinks.bookClubs.title',
-      descKey: 'home.quickLinks.bookClubs.description',
-      link: '/book-clubs',
     },
   ]
 
@@ -170,8 +149,8 @@ export default function HomePage(): React.ReactElement {
   const upcomingEvent = eventsData?.data?.[0]
 
   return (
-    <div className="space-y-10">
-      {/* Welcome Section - Modern Heritage Hero */}
+    <div className="space-y-12">
+      {/* Hero + Search - Primary entry point */}
       <HeroSection
         onSearch={(query) => {
           navigate(`/catalog?q=${encodeURIComponent(query)}`)
@@ -224,68 +203,36 @@ export default function HomePage(): React.ReactElement {
         <InfoCard type="location" />
       </section>
 
-      {/* Quick Links */}
-      <section>
-        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
-          {t('home.quickLinks.title')}
-        </h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {quickLinks.map((item) => (
-            <Link
-              key={item.titleKey}
-              to={item.link}
-              className="group flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange"
-            >
-              {item.icon && (
-                <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-                  <item.icon aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
-                  {t(item.titleKey)}
-                </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
-                  {t(item.descKey)}
-                </p>
-              </div>
-              <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* Quick Links - Primary discovery section */}
+      <HomePageSection sectionKey="quickLinks" showViewAll={false}>
+        {quickLinks.map((item) => (
+          <HomePageCard
+            key={item.titleKey}
+            cardType="browse"
+            icon={item.icon}
+            title={t(item.titleKey)}
+            description={t(item.descKey)}
+            href={item.link}
+          />
+        ))}
+      </HomePageSection>
 
-      {/* Resource Centers */}
-      <section>
-        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-2">
-          {t('home.resourceCenters.title')}
-        </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          {t('home.resourceCenters.subtitle')}
-        </p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {resourceCenters.map((item) => (
-            <Link
-              key={item.titleKey}
-              to={item.link}
-              className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-all border border-lsc-border hover:border-lsc-orange dark:border-earth-700 dark:hover:border-lsc-orange"
-            >
-              <div className={clsx('w-12 h-12 rounded-xl flex items-center justify-center mb-4', item.bgColor)}>
-                <item.icon aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-              </div>
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors mb-1">
-                {t(item.titleKey)}
-              </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                {t(item.descKey)}
-              </p>
-              <div className="mt-3 flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                {t('home.resourceCenters.learnMore')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* Resource Centers - Specialty collections with visual distinction */}
+      <HomePageSection
+        sectionKey="resourceCenters"
+        backgroundColor={HOMEPAGE_SECTIONS.resourceCenters.backgroundColor}
+      >
+        {resourceCenters.map((item) => (
+          <HomePageCard
+            key={item.titleKey}
+            cardType="specialty"
+            icon={item.icon}
+            title={t(item.titleKey)}
+            description={t(item.descKey)}
+            href={item.link}
+          />
+        ))}
+      </HomePageSection>
 
       {/* Featured / What's New */}
       <section className="grid md:grid-cols-2 gap-6">
