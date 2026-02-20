@@ -40,6 +40,10 @@ import {
   unlockUser,
   bulkBlockPatrons,
   bulkWaiveFines,
+  listFines,
+  createFine,
+  payFine,
+  waiveFine,
   getPatronFineHistory,
   makePartialPayment,
   createPaymentPlan,
@@ -716,6 +720,82 @@ describe('Staff API', () => {
   })
 
   // ==================== Fine Management Tests ====================
+
+  describe('listFines', () => {
+    it('should list fines for a patron', async () => {
+      const mockResponse = {
+        fines: [{ id: 10, user_id: 1, amount: 12.5, amount_paid: 0, status: 'unpaid' }],
+        total_count: 1,
+        total_unpaid: 12.5,
+      }
+      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResponse)
+
+      const result = await listFines('auth-token', { patron_id: 1, unpaid_only: true, limit: 20, offset: 0 })
+
+      expect(result).toEqual(mockResponse)
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/fines?patron_id=1&unpaid_only=true&limit=20&offset=0', {
+        token: 'auth-token',
+      })
+    })
+  })
+
+  describe('createFine', () => {
+    it('should create a fine', async () => {
+      const mockFine = { id: 11, user_id: 1, amount: 8.5, fine_type: 'overdue', status: 'unpaid' }
+      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockFine)
+
+      const result = await createFine('auth-token', {
+        user_id: 1,
+        fine_type: 'overdue',
+        amount: 8.5,
+        description: 'Late return',
+      })
+
+      expect(result).toEqual(mockFine)
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/fines', {
+        method: 'POST',
+        token: 'auth-token',
+        body: {
+          user_id: 1,
+          fine_type: 'overdue',
+          amount: 8.5,
+          description: 'Late return',
+        },
+      })
+    })
+  })
+
+  describe('payFine', () => {
+    it('should pay a fine', async () => {
+      const mockFine = { id: 12, amount: 20, amount_paid: 20, status: 'paid' }
+      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockFine)
+
+      const result = await payFine('auth-token', 12, { amount: 20 })
+
+      expect(result).toEqual(mockFine)
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/fines/12/pay', {
+        method: 'POST',
+        token: 'auth-token',
+        body: { amount: 20 },
+      })
+    })
+  })
+
+  describe('waiveFine', () => {
+    it('should waive a fine', async () => {
+      const mockFine = { id: 13, amount: 15, amount_paid: 0, status: 'waived' }
+      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockFine)
+
+      const result = await waiveFine('auth-token', 13, { reason: 'Hardship program' })
+
+      expect(result).toEqual(mockFine)
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/fines/13/waive', {
+        method: 'POST',
+        token: 'auth-token',
+        body: { reason: 'Hardship program' },
+      })
+    })
+  })
 
   describe('getPatronFineHistory', () => {
     it('should return patron fine history', async () => {

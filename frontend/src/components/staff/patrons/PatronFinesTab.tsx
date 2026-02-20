@@ -13,29 +13,36 @@ interface PatronFinesTabProps {
 export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTabProps) {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
   const [selectedFineId, setSelectedFineId] = useState<number | null>(null)
+  const [selectedFineBalance, setSelectedFineBalance] = useState<number>(0)
   const [isWaiveModalOpen, setIsWaiveModalOpen] = useState(false)
   const [selectedFineIdForWaive, setSelectedFineIdForWaive] = useState<number | null>(null)
+  const [selectedFineWaiveBalance, setSelectedFineWaiveBalance] = useState<number>(0)
+  const [refreshKey, setRefreshKey] = useState(0)
 
   if (!selectedPatron) return null
 
-  const handleOpenPaymentModal = (fineId: number) => {
+  const handleOpenPaymentModal = (fineId: number, balance: number) => {
     setSelectedFineId(fineId)
+    setSelectedFineBalance(balance)
     setIsPaymentModalOpen(true)
   }
 
   const handlePaymentSuccess = () => {
     setIsPaymentModalOpen(false)
+    setRefreshKey((current) => current + 1)
     onFineUpdated?.()
   }
 
-  const handleOpenWaiveModal = (fineId: number) => {
+  const handleOpenWaiveModal = (fineId: number, balance: number) => {
     setSelectedFineIdForWaive(fineId)
+    setSelectedFineWaiveBalance(balance)
     setIsWaiveModalOpen(true)
   }
 
   const handleWaiveSuccess = () => {
     setIsWaiveModalOpen(false)
     setSelectedFineIdForWaive(null)
+    setRefreshKey((current) => current + 1)
     onFineUpdated?.()
   }
 
@@ -66,14 +73,9 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
       ) : (
         <PatronFinesList
           patronId={selectedPatron.id}
-          onPayClick={(fineId, balance) => {
-            setSelectedFineId(fineId)
-            setIsPaymentModalOpen(true)
-          }}
-          onWaiveClick={(fineId, balance) => {
-            setSelectedFineIdForWaive(fineId)
-            setIsWaiveModalOpen(true)
-          }}
+          onPayClick={handleOpenPaymentModal}
+          onWaiveClick={handleOpenWaiveModal}
+          refreshKey={refreshKey}
         />
       )}
 
@@ -82,7 +84,7 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
           isOpen={isPaymentModalOpen}
           onClose={() => setIsPaymentModalOpen(false)}
           onPaymentSuccess={handlePaymentSuccess}
-          balance={selectedPatron.fines_balance}
+          balance={selectedFineBalance}
           patronId={selectedPatron.id}
           fineId={selectedFineId}
         />
@@ -93,7 +95,7 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
           isOpen={isWaiveModalOpen}
           onClose={() => setIsWaiveModalOpen(false)}
           onWaiveSuccess={handleWaiveSuccess}
-          balance={selectedPatron.fines_balance}
+          balance={selectedFineWaiveBalance}
           patronId={selectedPatron.id}
           fineId={selectedFineIdForWaive}
         />

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { AlertCircle, Clock, DollarSign } from 'lucide-react'
-import { getPatronFineHistory, type Fine } from '@/services/staff-api'
+import { listFines, type Fine } from '@/services/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
 
@@ -8,6 +8,7 @@ interface PatronFinesListProps {
   patronId: number
   onPayClick: (fineId: number, balance: number) => void
   onWaiveClick: (fineId: number, balance: number) => void
+  refreshKey?: number
 }
 
 function fineStatusBadgeClass(status: string): string {
@@ -38,7 +39,7 @@ function fineTypeLabel(type: string): string {
   }
 }
 
-export function PatronFinesList({ patronId, onPayClick, onWaiveClick }: PatronFinesListProps) {
+export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey = 0 }: PatronFinesListProps) {
   const [fines, setFines] = useState<Fine[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -54,7 +55,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick }: PatronFi
           return
         }
 
-        const response = await getPatronFineHistory(token, patronId)
+        const response = await listFines(token, { patron_id: patronId, limit: 200 })
         setFines(response.fines)
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to load fines'
@@ -66,7 +67,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick }: PatronFi
     }
 
     loadFines()
-  }, [patronId])
+  }, [patronId, refreshKey])
 
   if (isLoading) {
     return (
