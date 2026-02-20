@@ -25,6 +25,7 @@ import {
   BookMarked,
   Feather,
   BookOpenCheck,
+  Gavel,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -128,6 +129,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     () => [
       { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       { to: '/databases', label: t('navigation.databases'), icon: Database },
+      { to: '/board/meetings', label: 'Board Meetings', icon: Gavel },
       { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: BookMarked },
     ],
     [t]
