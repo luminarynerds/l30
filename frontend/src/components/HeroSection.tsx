@@ -33,8 +33,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const highlights = [
     { icon: IdCard, label: 'Get a Library Card', link: '/guides/library-card' },
     { icon: Printer, label: 'Printing', link: '/guides/wireless-printing' },
-    { icon: DoorOpen, label: 'Book a Room', link: '/makerspace' },
-    { icon: Wifi, label: t('home.hero.highlights.wifi'), link: '/digital' },
+    { icon: DoorOpen, label: 'Book a Room', link: '/rooms' },
+    { icon: Wifi, label: 'Free WiFi', link: '/wifi' },
   ]
 
   // Quick chips that navigate directly to relevant pages
