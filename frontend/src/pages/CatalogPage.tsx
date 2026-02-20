@@ -429,6 +429,8 @@ const FACET_GROUP_LABELS: Record<string, string> = {
   item_type: 'Item Type',
   status: 'Status',
   location: 'Location',
+  character: 'Character/Hero',
+  publisher: 'Publisher',
 }
 
 /** Friendly display value for facet values */
@@ -453,6 +455,9 @@ function formatFacetValue(group: string, value: string): string {
     }
     return STATUS_LABELS[value] || value.replace(/_/g, ' ')
   }
+  if (group === 'character' || group === 'publisher') {
+    return value
+  }
   return value
 }
 
@@ -462,6 +467,8 @@ interface FacetBadgesProps {
     item_type: string | null
     status: string | null
     location: string
+    character: string
+    publisher: string
   }
   onFilterSelect: (group: string, value: string) => void
 }
@@ -478,6 +485,12 @@ function FacetBadges({ facets, activeFilters, onFilterSelect }: FacetBadgesProps
   }
   if (facets.location?.length > 0) {
     facetGroups.push({ key: 'location', values: facets.location })
+  }
+  if (facets.character?.length > 0) {
+    facetGroups.push({ key: 'character', values: facets.character })
+  }
+  if (facets.publisher?.length > 0) {
+    facetGroups.push({ key: 'publisher', values: facets.publisher })
   }
 
   if (facetGroups.length === 0) return null
@@ -496,6 +509,10 @@ function FacetBadges({ facets, activeFilters, onFilterSelect }: FacetBadgesProps
             ? activeFilters.status
             : key === 'location'
             ? activeFilters.location
+            : key === 'character'
+            ? activeFilters.character
+            : key === 'publisher'
+            ? activeFilters.publisher
             : null
 
         return (
@@ -584,12 +601,16 @@ export default function CatalogPage(): React.ReactElement {
     year_min: '',
     year_max: '',
     location: '',
+    character: '',
+    publisher: '',
   })
 
   // Debounced filter values for API calls - immediate UI feedback, reduced API calls
   const debouncedYearMin = useDebounce(filters.year_min, FILTER_DEBOUNCE_DELAY)
   const debouncedYearMax = useDebounce(filters.year_max, FILTER_DEBOUNCE_DELAY)
   const debouncedLocation = useDebounce(filters.location, FILTER_DEBOUNCE_DELAY)
+  const debouncedCharacter = useDebounce(filters.character, FILTER_DEBOUNCE_DELAY)
+  const debouncedPublisher = useDebounce(filters.publisher, FILTER_DEBOUNCE_DELAY)
 
   // Create a debounced filters object for the API query
   const debouncedFilters = useMemo(() => ({
@@ -598,7 +619,9 @@ export default function CatalogPage(): React.ReactElement {
     year_min: debouncedYearMin,
     year_max: debouncedYearMax,
     location: debouncedLocation,
-  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation])
+    character: debouncedCharacter,
+    publisher: debouncedPublisher,
+  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedCharacter, debouncedPublisher])
 
   // Year filter handlers with validation
   const handleYearMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -758,6 +781,8 @@ export default function CatalogPage(): React.ReactElement {
       year_min: debouncedFilters.year_min || undefined,
       year_max: debouncedFilters.year_max || undefined,
       location: debouncedFilters.location || undefined,
+      character: debouncedFilters.character || undefined,
+      publisher: debouncedFilters.publisher || undefined,
       is_new: showNewArrivals || undefined,
       is_large_print: showLargePrintOnly || undefined,
       page: preferPagination ? currentPage : undefined,
@@ -806,6 +831,8 @@ export default function CatalogPage(): React.ReactElement {
       year_min: '',
       year_max: '',
       location: '',
+      character: '',
+      publisher: '',
     })
     setShowNewArrivals(false)
     setShowLargePrintOnly(false)
@@ -830,6 +857,8 @@ export default function CatalogPage(): React.ReactElement {
       year_min: '',
       year_max: '',
       location: '',
+      character: '',
+      publisher: '',
     })
     setShowNewArrivals(false)
     setCurrentPage(1)
@@ -863,6 +892,10 @@ export default function CatalogPage(): React.ReactElement {
       setFilters(prev => ({ ...prev, status: value || null }))
     } else if (group === 'location') {
       setFilters(prev => ({ ...prev, location: value }))
+    } else if (group === 'character') {
+      setFilters(prev => ({ ...prev, character: value }))
+    } else if (group === 'publisher') {
+      setFilters(prev => ({ ...prev, publisher: value }))
     }
     setCurrentPage(1)
     announceToScreenReader(
@@ -898,6 +931,12 @@ export default function CatalogPage(): React.ReactElement {
   }
   if (filters.location) {
     activeFilterChips.push({ key: 'location', label: filters.location })
+  }
+  if (filters.character) {
+    activeFilterChips.push({ key: 'character', label: filters.character })
+  }
+  if (filters.publisher) {
+    activeFilterChips.push({ key: 'publisher', label: filters.publisher })
   }
   if (showNewArrivals) {
     activeFilterChips.push({ key: 'new', label: 'New Arrivals' })
@@ -1246,7 +1285,7 @@ export default function CatalogPage(): React.ReactElement {
               )}
 
               {/* Location Filter */}
-              <div className="sm:col-span-2">
+              <div>
                 <label htmlFor="filter-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                   Location
                 </label>
@@ -1257,6 +1296,38 @@ export default function CatalogPage(): React.ReactElement {
                   onChange={(e) => setFilters({ ...filters, location: e.target.value.slice(0, 50) })}
                   maxLength={50}
                   placeholder="e.g., Main Library, Branch..."
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                />
+              </div>
+
+              {/* Character Filter - Graphic-specific */}
+              <div>
+                <label htmlFor="filter-character" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+                  Character/Hero
+                </label>
+                <input
+                  id="filter-character"
+                  type="text"
+                  value={filters.character}
+                  onChange={(e) => setFilters({ ...filters, character: e.target.value.slice(0, 100) })}
+                  maxLength={100}
+                  placeholder="e.g., Spider-Man, Batman..."
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                />
+              </div>
+
+              {/* Publisher Filter */}
+              <div>
+                <label htmlFor="filter-publisher" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+                  Publisher/Imprint
+                </label>
+                <input
+                  id="filter-publisher"
+                  type="text"
+                  value={filters.publisher}
+                  onChange={(e) => setFilters({ ...filters, publisher: e.target.value.slice(0, 100) })}
+                  maxLength={100}
+                  placeholder="e.g., DC Comics, Marvel..."
                   className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
                 />
               </div>
@@ -1342,6 +1413,8 @@ export default function CatalogPage(): React.ReactElement {
                   item_type: filters.item_type,
                   status: filters.status,
                   location: filters.location,
+                  character: filters.character,
+                  publisher: filters.publisher,
                 }}
                 onFilterSelect={handleFacetSelect}
               />
