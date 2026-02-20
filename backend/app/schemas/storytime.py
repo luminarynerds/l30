@@ -780,3 +780,9 @@ class WeatherAlertResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class WeatherCancellationApplyRequest(BaseModel):
+    """Apply weather cancellations to matching storytime sessions."""
+    include_only_scheduled: bool = True
+    cancellation_reason: Optional[str] = "Cancelled due to weather alert"

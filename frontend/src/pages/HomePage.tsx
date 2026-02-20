@@ -7,7 +7,7 @@ import api from '@/api/client'
 import {
   BookOpen, Calendar, Monitor, Briefcase,
   CreditCard, Target,
-  Cpu, Building2, Scale, Users, Laptop, MessageCircle, Bookmark, Globe
+  Cpu, Building2, Scale, Users, Laptop, MessageCircle, Bookmark, Globe, Package, Sparkles
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
@@ -247,6 +247,60 @@ export default function HomePage(): React.ReactElement {
           />
         ))}
       </HomePageSection>
+
+      {/* Library of Things - Non-book lending program */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-5">
+          <div>
+            <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+              {t('home.nonBookLending.title')}
+            </h2>
+            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2 max-w-3xl">
+              {t('home.nonBookLending.description')}
+            </p>
+          </div>
+          <Link
+            to="/catalog"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
+          >
+            <Package className="h-4 w-4" aria-hidden="true" />
+            {t('home.nonBookLending.browseAction')}
+          </Link>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20 p-4 border border-lsc-orange/20 dark:border-lsc-orange/10">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('home.nonBookLending.categoriesTitle')}</h3>
+            <ul className="space-y-2 text-sm text-lsc-dark/90 dark:text-lsc-cream/90">
+              <li>• {t('home.nonBookLending.categories.cakePans')}</li>
+              <li>• {t('home.nonBookLending.categories.tools')}</li>
+              <li>• {t('home.nonBookLending.categories.games')}</li>
+              <li>• {t('home.nonBookLending.categories.instruments')}</li>
+            </ul>
+          </div>
+
+          <div className="rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20 p-4 border border-lsc-orange/20 dark:border-lsc-orange/10">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('home.nonBookLending.programTitle')}</h3>
+            <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm text-lsc-dark/90 dark:text-lsc-cream/90">
+              <li>• {t('home.nonBookLending.features.conditionTracking')}</li>
+              <li>• {t('home.nonBookLending.features.specialAgreements')}</li>
+              <li>• {t('home.nonBookLending.features.cleaningMaintenance')}</li>
+              <li>• {t('home.nonBookLending.features.tutorialLinks')}</li>
+              <li>• {t('home.nonBookLending.features.replacementCost')}</li>
+              <li>• {t('home.nonBookLending.features.longerLoanPeriods')}</li>
+              <li>• {t('home.nonBookLending.features.specialHoldShelf')}</li>
+              <li>• {t('home.nonBookLending.features.usageStats')}</li>
+              <li>• {t('home.nonBookLending.features.newItemSuggestions')}</li>
+              <li>• {t('home.nonBookLending.features.expansionWishlist')}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+          <Sparkles className="h-4 w-4 text-lsc-orange" aria-hidden="true" />
+          {t('home.nonBookLending.tagline')}
+        </div>
+      </section>
 
       {/* Discovery Section - What's happening now (repositioned higher for prominence) */}
       <section className="grid md:grid-cols-2 gap-6">

@@ -193,6 +193,12 @@ def register_catalog_extended_routers(app: FastAPI) -> None:
         pass  # pgvector not installed, semantic search disabled
 
 
+def register_tech_booking_routers(app: FastAPI) -> None:
+    """Register technology assistance booking routers (patron-facing)."""
+    tech_booking = _lazy_import('app.api.v1.tech_booking')
+    app.include_router(tech_booking.router, prefix="/api/v1")
+
+
 def register_facilities_routers(app: FastAPI) -> None:
     """Register facilities and spaces routers."""
     branches = _lazy_import('app.api.v1.branches')
@@ -274,13 +280,21 @@ def register_additional_staff_routers(app: FastAPI) -> None:
     staff_rooms = _lazy_import('app.api.v1.staff_rooms')
     staff_training = _lazy_import('app.api.v1.staff.training')
     genealogy_research = _lazy_import('app.api.v1.genealogy_research')
+<<<<<<< HEAD
     focus_time = _lazy_import('app.api.v1.focus_time')
+=======
+    onboarding = _lazy_import('app.api.v1.onboarding')
+>>>>>>> origin/main
     app.include_router(staff_patrons_account.router, prefix="/api/v1")
     app.include_router(staff_reports.router, prefix="/api/v1")
     app.include_router(staff_rooms.router, prefix="/api/v1")
     app.include_router(staff_training.router, prefix="/api/v1")
     app.include_router(genealogy_research.router, prefix="/api/v1")
+<<<<<<< HEAD
     app.include_router(focus_time.router, prefix="/api/v1")
+=======
+    app.include_router(onboarding.router, prefix="/api/v1")
+>>>>>>> origin/main
     staff_command_search = _lazy_import('app.api.v1.staff_command_search')
     app.include_router(staff_command_search.router, prefix="/api/v1")
 
@@ -363,6 +377,14 @@ def register_book_challenge_routers(app: FastAPI) -> None:
     app.include_router(book_challenges.resources_router, prefix="/api/v1")
 
 
+def register_pto_routers(app: FastAPI) -> None:
+    """Register PTO and time off promotion routers."""
+    pto = _lazy_import('app.api.v1.pto')
+    pto_promotion = _lazy_import('app.api.v1.pto_promotion')
+    app.include_router(pto.router, prefix="/api/v1")
+    app.include_router(pto_promotion.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -395,6 +417,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_core_content_routers(app)
     register_learning_routers(app)
     register_staff_routers(app)
+    register_tech_booking_routers(app)
     register_strategic_board_routers(app)
     register_acquisition_routers(app)
     register_integration_routers(app)
@@ -420,3 +443,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_ai_routers(app)
     # Book challenges and intellectual freedom
     register_book_challenge_routers(app)
+    # PTO and time off promotion
+    register_pto_routers(app)

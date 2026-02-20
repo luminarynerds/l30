@@ -51,5 +51,5 @@ from .storytime import (
     SubLeaderAssignmentCreate, SubLeaderAssignmentResponse,
     StorytimeAnnualPlanCreate, StorytimeAnnualPlanResponse,
     StorytimeMonthlyPlanCreate, StorytimeMonthlyPlanResponse,
-    WeatherAlertCreate, WeatherAlertResponse,
+    WeatherAlertCreate, WeatherAlertResponse, WeatherCancellationApplyRequest,
 )

@@ -29,6 +29,64 @@ from ..models.onboarding import (
 from ..models.user import User
 
 
+class OrientationScheduleService:
+    """Service for managing orientation schedules."""
+
+    @staticmethod
+    async def create_item(
+        db: AsyncSession,
+        onboarding_id: int,
+        activity_title: str,
+        scheduled_time: datetime,
+        duration_minutes: int,
+        description: Optional[str] = None,
+        location: Optional[str] = None,
+        facilitator_id: Optional[int] = None,
+    ) -> OrientationSchedule:
+        """Create an orientation schedule item."""
+        schedule = OrientationSchedule(
+            onboarding_id=onboarding_id,
+            activity_title=activity_title,
+            description=description,
+            scheduled_time=scheduled_time,
+            duration_minutes=duration_minutes,
+            location=location,
+            facilitator_id=facilitator_id,
+            status=ChecklistItemStatus.not_started,
+        )
+        db.add(schedule)
+        await db.commit()
+        await db.refresh(schedule)
+        return schedule
+
+    @staticmethod
+    async def update_item(
+        db: AsyncSession,
+        item_id: int,
+        status: Optional[ChecklistItemStatus] = None,
+        notes: Optional[str] = None,
+    ) -> OrientationSchedule:
+        """Update an orientation schedule item."""
+        result = await db.execute(
+            select(OrientationSchedule).where(OrientationSchedule.id == item_id)
+        )
+        item = result.scalar_one_or_none()
+        if not item:
+            raise ValueError("Orientation schedule item not found")
+
+        if status:
+            item.status = status
+            if status == ChecklistItemStatus.completed:
+                item.completed_at = datetime.now(timezone.utc)
+
+        if notes is not None:
+            item.notes = notes
+
+        await db.commit()
+        await db.refresh(item)
+        return item
+
+
 class StaffOnboardingService:
     """Service for managing staff onboarding profiles."""
 
@@ -67,7 +125,43 @@ class StaffOnboardingService:
         db.add(onboarding)
         await db.commit()
         await db.refresh(onboarding)
+
+        # Automatically schedule check-in meetings
+        await StaffOnboardingService._schedule_standard_checkins(db, onboarding)
+
         return onboarding
+
+    @staticmethod
+    async def _schedule_standard_checkins(
+        db: AsyncSession,
+        onboarding: StaffOnboarding,
+    ) -> None:
+        """Schedule standard check-in meetings (first day, 1 week, 30/60/90 days)."""
+        checkin_schedule = [
+            (CheckInPeriod.first_day, 0),
+            (CheckInPeriod.one_week, 7),
+            (CheckInPeriod.thirty_day, 30),
+            (CheckInPeriod.sixty_day, 60),
+            (CheckInPeriod.ninety_day, 90),
+        ]
+
+        for period, days_offset in checkin_schedule:
+            scheduled_date = onboarding.start_date + timedelta(days=days_offset)
+            meeting = CheckInMeeting(
+                onboarding_id=onboarding.id,
+                period=period,
+                scheduled_date=scheduled_date,
+                scheduled_with_id=onboarding.manager_id,
+                topics=[
+                    "Progress update",
+                    "Feedback and concerns",
+                    "Support needs",
+                    "Next steps",
+                ] if days_offset == 0 else [],
+            )
+            db.add(meeting)
+
+        await db.commit()
 
     @staticmethod
     async def get_onboarding(

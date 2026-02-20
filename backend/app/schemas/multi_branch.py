@@ -371,7 +371,10 @@ class CloseTodayRequest(BaseModel):
     closure_documentation: str | None = Field(None, description="Detailed documentation")
     send_notifications: bool = True
     cancel_events: bool = True
+    reschedule_programs: bool = True
     update_external_services: bool = True
+    notify_partner_organizations: bool = True
+    partner_list: list[str] | None = None
 
 
 class ClosureStatusResponse(BaseModel):
