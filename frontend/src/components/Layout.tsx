@@ -255,7 +255,7 @@ export default function Layout(): React.ReactElement {
               {/* Alternative B: 4 items (3 dropdowns + 1 direct link) for reduced cognitive load */}
               <nav
                 id="main-navigation"
-                className="hidden lg:flex min-w-0 items-center gap-1.5 flex-1 justify-center"
+                className="hidden lg:flex items-center gap-1.5 justify-center flex-1"
                 aria-label={t('navigation.mainNavigation')}
               >
                 {/* Catalog - primary action, always prominent */}
