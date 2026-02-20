@@ -396,3 +396,74 @@ class BookingDetailResponse(TechAssistanceBookingResponse):
 
     class Config:
         from_attributes = True
+
+
+# ============================================================================
+# Availability Schemas
+# ============================================================================
+
+class AvailabilitySlot(BaseModel):
+    """A single available time slot."""
+    date: str
+    start_time: str
+    end_time: str
+    staff_id: Optional[int] = None
+    staff_name: Optional[str] = None
+    topics: list[str] = []
+
+
+class AvailabilityResponse(BaseModel):
+    """Response for availability query."""
+    slots: list[AvailabilitySlot] = []
+    topic: Optional[str] = None
+    date_range_start: str
+    date_range_end: str
+
+
+# ============================================================================
+# Cancel Booking Schema
+# ============================================================================
+
+class CancelBookingRequest(BaseModel):
+    """Schema for cancelling a booking."""
+    reason: Optional[str] = Field(None, max_length=500)
+
+
+# ============================================================================
+# Complete Session Schema
+# ============================================================================
+
+class CompleteSessionRequest(BaseModel):
+    """Schema for completing a tech session with notes and impact."""
+    notes: Optional[TechSessionNoteCreate] = None
+    impact: Optional[TechSkillImpactCreate] = None
+    follow_up_needed: bool = False
+    follow_up_topics: Optional[list[str]] = None
+    follow_up_reason: Optional[str] = None
+    follow_up_timing: Optional[str] = None
+    resource_ids_to_send: Optional[list[int]] = None
+
+
+# ============================================================================
+# Impact Summary Schema
+# ============================================================================
+
+class ImpactSummaryResponse(BaseModel):
+    """Summary of patron's tech skill impact across sessions."""
+    total_sessions: int = 0
+    average_confidence_improvement: float = 0.0
+    goal_achievement_rate: float = 0.0
+    average_satisfaction: float = 0.0
+    skills_learned: list[str] = []
+
+
+# ============================================================================
+# Patron History Schema
+# ============================================================================
+
+class PatronBookingHistoryResponse(BaseModel):
+    """Patron's booking history with continuity info."""
+    bookings: list[BookingDetailResponse] = []
+    total_sessions: int = 0
+    topics_covered: list[str] = []
+    impact_summary: Optional[ImpactSummaryResponse] = None

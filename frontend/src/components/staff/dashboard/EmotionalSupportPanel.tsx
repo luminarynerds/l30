@@ -10,6 +10,10 @@ import {
   ExternalLink,
   ShieldAlert,
   Sparkles,
+  Gift,
+  Trophy,
+  CalendarDays,
+  Users,
 } from 'lucide-react';
 
 type StressTag = 'verbally upset' | 'policy conflict' | 'high volume' | 'safety concern';
@@ -17,6 +21,27 @@ type StressTag = 'verbally upset' | 'policy conflict' | 'high volume' | 'safety 
 type Script = {
   title: string;
   line: string;
+};
+
+type RecognitionChannel =
+  | 'peer kudos'
+  | 'manager appreciation'
+  | 'work anniversary'
+  | 'caught doing good'
+  | 'patron appreciation'
+  | 'monthly highlight';
+
+type PraiseVisibility = 'public' | 'private';
+
+type RewardOption = 'coffee card' | 'extra break pass' | 'team lunch raffle' | 'no reward';
+
+type RecognitionEntry = {
+  id: number;
+  from: string;
+  to: string;
+  channel: RecognitionChannel;
+  visibility: PraiseVisibility;
+  reward: RewardOption;
 };
 
 const deEscalationScripts: Script[] = [
@@ -54,6 +79,13 @@ const EmotionalSupportPanel: React.FC = () => {
   const [ventEntry, setVentEntry] = useState('');
   const [reflection, setReflection] = useState('');
   const [submissions, setSubmissions] = useState(0);
+  const [giverName, setGiverName] = useState('Front Desk Team');
+  const [recipientName, setRecipientName] = useState('Sarah');
+  const [recognitionMessage, setRecognitionMessage] = useState('Thanks for staying calm during a difficult interaction.');
+  const [recognitionChannel, setRecognitionChannel] = useState<RecognitionChannel>('peer kudos');
+  const [praiseVisibility, setPraiseVisibility] = useState<PraiseVisibility>('public');
+  const [rewardOption, setRewardOption] = useState<RewardOption>('coffee card');
+  const [recognitionLog, setRecognitionLog] = useState<RecognitionEntry[]>([]);
 
   const emotionalLaborScore = useMemo(() => {
     const tagWeight = stressTags.length * 2;
@@ -77,6 +109,24 @@ const EmotionalSupportPanel: React.FC = () => {
     if (!reflection.trim()) return;
     setReflection('');
     setSubmissions((current) => current + 1);
+  };
+
+  const handleRecognitionShare = () => {
+    if (!giverName.trim() || !recipientName.trim() || !recognitionMessage.trim()) return;
+
+    setRecognitionLog((current) => [
+      {
+        id: Date.now(),
+        from: giverName,
+        to: recipientName,
+        channel: recognitionChannel,
+        visibility: praiseVisibility,
+        reward: rewardOption,
+      },
+      ...current,
+    ]);
+    setSubmissions((current) => current + 1);
+    setRecognitionMessage('');
   };
 
   return (
@@ -169,6 +219,130 @@ const EmotionalSupportPanel: React.FC = () => {
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Suggested message preview: “{peerMessage || 'Sarah had a rough one'}”
             </p>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
+              <Trophy className="h-4 w-4 text-amber-500" /> Recognition & Appreciation
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Feeling valued reduces stress. Make appreciation visible, consistent, and easy to share.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                From (track giver)
+                <input
+                  value={giverName}
+                  onChange={(event) => setGiverName(event.target.value)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                />
+              </label>
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                To
+                <input
+                  value={recipientName}
+                  onChange={(event) => setRecipientName(event.target.value)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                Recognition program
+                <select
+                  value={recognitionChannel}
+                  onChange={(event) => setRecognitionChannel(event.target.value as RecognitionChannel)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                >
+                  <option value="peer kudos">Peer-to-peer kudos</option>
+                  <option value="manager appreciation">Manager appreciation</option>
+                  <option value="work anniversary">Milestone celebration (work anniversary)</option>
+                  <option value="caught doing good">Caught doing good</option>
+                  <option value="patron appreciation">Patron appreciation forwarding</option>
+                  <option value="monthly highlight">Monthly recognition highlight</option>
+                </select>
+              </label>
+
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                Praise visibility
+                <select
+                  value={praiseVisibility}
+                  onChange={(event) => setPraiseVisibility(event.target.value as PraiseVisibility)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                >
+                  <option value="public">Public praise</option>
+                  <option value="private">Private praise</option>
+                </select>
+              </label>
+
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                Small reward option
+                <select
+                  value={rewardOption}
+                  onChange={(event) => setRewardOption(event.target.value as RewardOption)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                >
+                  <option value="coffee card">Coffee card</option>
+                  <option value="extra break pass">Extra break pass</option>
+                  <option value="team lunch raffle">Team lunch raffle</option>
+                  <option value="no reward">No reward needed</option>
+                </select>
+              </label>
+            </div>
+
+            <label className="text-sm text-slate-700 dark:text-slate-300 block">
+              Appreciation note
+              <textarea
+                rows={3}
+                value={recognitionMessage}
+                onChange={(event) => setRecognitionMessage(event.target.value)}
+                placeholder="Call out what was done well and why it mattered."
+                className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={handleRecognitionShare}
+              className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium"
+            >
+              Share recognition
+            </button>
+
+            <div className="rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 p-3 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200 flex items-center gap-1">
+                <Users className="h-3.5 w-3.5" /> Build appreciation culture
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                Mix daily kudos, manager appreciation, and monthly highlights so recognition is routine—not random.
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                <CalendarDays className="h-3.5 w-3.5" /> Celebrate work anniversaries and "caught doing good" moments quickly.
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                <Gift className="h-3.5 w-3.5" /> Pair praise with small rewards when it helps reinforce great service.
+              </p>
+            </div>
+
+            {recognitionLog.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Recent recognition activity</p>
+                <ul className="space-y-2">
+                  {recognitionLog.slice(0, 4).map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-700 dark:text-slate-300"
+                    >
+                      <span className="font-medium">{entry.from}</span> recognized{' '}
+                      <span className="font-medium">{entry.to}</span> via {entry.channel} ({entry.visibility}) · reward:{' '}
+                      {entry.reward}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">

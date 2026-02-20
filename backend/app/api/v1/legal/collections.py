@@ -12,8 +12,6 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.exceptions import ResourceNotFoundError
-from ....core.error_codes import ErrorCode
 from ....models.user import User
 from ....schemas.legal import (
     LegalCollectionCreate, LegalCollectionUpdate, LegalCollectionResponse,
@@ -21,6 +19,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from .helpers import paginated_response, require_resource
 
 router = APIRouter(tags=["legal-documents"])
 
@@ -51,12 +50,14 @@ async def list_collections(
         skip=offset,
         limit=limit
     )
-    return {
-        "collections": [_collection_to_response(c) for c in collections],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="collections",
+        items=collections,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_collection_to_response,
+    )
 
 
 @router.get("/collections/{collection_id}", response_model=LegalCollectionResponse)
@@ -65,12 +66,10 @@ async def get_collection(
     db: AsyncSession = Depends(get_db)
 ):
     """Get a specific legal collection by ID."""
-    collection = await legal_service.get_collection_by_id(db, collection_id)
-    if not collection:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal collection not found"
-        )
+    collection = require_resource(
+        await legal_service.get_collection_by_id(db, collection_id),
+        message="Legal collection not found",
+    )
 
     # Increment view count (async, non-blocking)
     await legal_service.increment_collection_views(db, collection_id)
@@ -84,12 +83,10 @@ async def get_collection_by_slug(
     db: AsyncSession = Depends(get_db)
 ):
     """Get a specific legal collection by slug."""
-    collection = await legal_service.get_collection_by_slug(db, slug)
-    if not collection:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal collection not found"
-        )
+    collection = require_resource(
+        await legal_service.get_collection_by_slug(db, slug),
+        message="Legal collection not found",
+    )
 
     # Increment view count
     if collection:
@@ -122,16 +119,14 @@ async def update_collection(
     current_user: User = Depends(get_current_user)
 ):
     """Update a legal collection. Requires staff access."""
-    collection = await legal_service.update_collection(
-        db,
-        collection_id,
-        collection_data.model_dump(exclude_unset=True)
+    collection = require_resource(
+        await legal_service.update_collection(
+            db,
+            collection_id,
+            collection_data.model_dump(exclude_unset=True),
+        ),
+        message="Legal collection not found",
     )
-    if not collection:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Legal collection not found"
-        )
     return _collection_to_response(collection)
 
 

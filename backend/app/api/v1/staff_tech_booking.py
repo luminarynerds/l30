@@ -15,9 +15,11 @@ from ...models.tech_booking import (
 )
 from ...models.user import User, UserRole
 from ...schemas.tech_booking import (
-    BookingDetailResponse, TechAssistanceBookingResponse,
+    BookingDetailResponse, CompleteSessionRequest,
+    ImpactSummaryResponse, TechAssistanceBookingResponse,
     TechAssistanceStaffCreate, TechAssistanceStaffResponse,
-    TechAssistanceStaffUpdate, TechResourceHandoutCreate,
+    TechAssistanceStaffUpdate, TechFollowUpBookingCreate,
+    TechFollowUpBookingResponse, TechResourceHandoutCreate,
     TechResourceHandoutResponse, TechVolunteerTutorCreate,
     TechVolunteerTutorResponse, TechVolunteerTutorUpdate,
 )
@@ -492,6 +494,174 @@ async def approve_volunteer_tutor(
     await db.commit()
 
     return {"message": "Tutor approved successfully"}
+
+
+# ============================================================================
+# Complete Session (with notes, impact, follow-up, auto-send resources)
+# ============================================================================
+
+@router.post("/bookings/{booking_id}/complete", status_code=status.HTTP_200_OK)
+@limiter.limit("20/minute")
+async def complete_session(
+    request: Request,
+    booking_id: int,
+    session_data: CompleteSessionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Complete a tech assistance session with all wrap-up actions.
+
+    Handles session notes, impact tracking, follow-up scheduling,
+    and auto-sending resource handouts in a single request.
+    """
+    result = await db.execute(
+        select(TechAssistanceBooking).where(TechAssistanceBooking.id == booking_id)
+    )
+    booking = result.scalar_one_or_none()
+
+    if not booking:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Booking not found",
+        )
+
+    if booking.status == BookingStatus.completed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Session is already completed",
+        )
+
+    completion_result = await tech_booking_service.complete_session(
+        db,
+        booking,
+        notes_data=session_data.notes.model_dump() if session_data.notes else None,
+        impact_data=session_data.impact.model_dump() if session_data.impact else None,
+        follow_up_needed=session_data.follow_up_needed,
+        follow_up_topics=session_data.follow_up_topics,
+        follow_up_reason=session_data.follow_up_reason,
+        follow_up_timing=session_data.follow_up_timing,
+        resource_ids_to_send=session_data.resource_ids_to_send,
+        completed_by=current_user.id,
+    )
+
+    return {"message": "Session completed successfully", **completion_result}
+
+
+# ============================================================================
+# Follow-Up Scheduling (staff-initiated)
+# ============================================================================
+
+@router.post("/bookings/{booking_id}/follow-up", response_model=TechFollowUpBookingResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("20/minute")
+async def create_follow_up(
+    request: Request,
+    booking_id: int,
+    follow_up_data: TechFollowUpBookingCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Schedule a follow-up session for a completed booking."""
+    result = await db.execute(
+        select(TechAssistanceBooking).where(TechAssistanceBooking.id == booking_id)
+    )
+    booking = result.scalar_one_or_none()
+
+    if not booking:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Booking not found",
+        )
+
+    follow_up = await tech_booking_service.schedule_follow_up(
+        db,
+        booking_id,
+        suggested_topics=follow_up_data.suggested_topics,
+        reason=follow_up_data.reason,
+        suggested_timing=follow_up_data.suggested_timing,
+    )
+
+    return TechFollowUpBookingResponse.model_validate(follow_up)
+
+
+# ============================================================================
+# Patron Impact Summary (staff view)
+# ============================================================================
+
+@router.get("/patron/{patron_id}/impact", response_model=ImpactSummaryResponse)
+@limiter.limit("60/minute")
+async def get_patron_impact(
+    request: Request,
+    patron_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Get a patron's skill impact summary (staff view for continuity)."""
+    impact = await tech_booking_service.get_impact_summary(db, patron_id)
+    return ImpactSummaryResponse(**impact)
+
+
+# ============================================================================
+# Patron History (staff view for session continuity)
+# ============================================================================
+
+@router.get("/patron/{patron_id}/history", response_model=list[BookingDetailResponse])
+@limiter.limit("60/minute")
+async def get_patron_history(
+    request: Request,
+    patron_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Get a patron's booking history for session continuity."""
+    bookings = await tech_booking_service.get_patron_booking_history(
+        db, patron_id, limit=20
+    )
+
+    detail_responses = []
+    for b in bookings:
+        await db.refresh(b, ["session_notes", "resources", "follow_ups", "impact_tracking", "assigned_staff"])
+        detail_responses.append(BookingDetailResponse.model_validate(b))
+
+    return detail_responses
+
+
+# ============================================================================
+# No-Show Detection
+# ============================================================================
+
+@router.post("/admin/mark-no-shows")
+@limiter.limit("10/minute")
+async def trigger_no_show_detection(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Manually trigger no-show detection for past bookings."""
+    count = await tech_booking_service.mark_no_shows(db)
+    return {"message": f"Marked {count} booking(s) as no-show", "count": count}
+
+
+# ============================================================================
+# Appointment Reminders
+# ============================================================================
+
+@router.post("/admin/send-reminders")
+@limiter.limit("10/minute")
+async def trigger_reminders(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Manually trigger appointment reminders for upcoming sessions."""
+    upcoming = await tech_booking_service.get_upcoming_appointments_for_reminders(db)
+    sent_count = 0
+    for booking in upcoming:
+        success = await tech_booking_service.send_appointment_reminder(db, booking)
+        if success:
+            sent_count += 1
+
+    return {"message": f"Sent {sent_count} reminder(s)", "count": sent_count}
 
 
 # ============================================================================
