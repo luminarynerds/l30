@@ -363,6 +363,12 @@ def register_book_challenge_routers(app: FastAPI) -> None:
     app.include_router(book_challenges.resources_router, prefix="/api/v1")
 
 
+def register_wellness_routers(app: FastAPI) -> None:
+    """Register wellness and personal growth routers."""
+    perfectionism_antidotes = _lazy_import('app.api.v1.perfectionism_antidotes')
+    app.include_router(perfectionism_antidotes.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -420,3 +426,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_ai_routers(app)
     # Book challenges and intellectual freedom
     register_book_challenge_routers(app)
+    # Wellness and personal growth
+    register_wellness_routers(app)
