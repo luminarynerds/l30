@@ -393,7 +393,7 @@ export interface SchemaOrgMarkup {
 
 // ==================== API Functions ====================
 
-const BASE_PATH = '/api/v1/linked-data'
+const BASE_PATH = '/linked-data'
 
 // --- Works ---
 
@@ -701,13 +701,13 @@ export async function getSparqlPrefixes(): Promise<{
   prefixes: Record<string, string>
   example_query: string
 }> {
-  return fetchApi('/api/v1/sparql/prefixes')
+  return fetchApi('/sparql/prefixes')
 }
 
 export async function getSparqlExamples(): Promise<{
   examples: Array<{ name: string; description: string; query: string }>
 }> {
-  return fetchApi('/api/v1/sparql/examples')
+  return fetchApi('/sparql/examples')
 }
 
 // --- Authority Links ---

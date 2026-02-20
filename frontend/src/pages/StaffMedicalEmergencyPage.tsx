@@ -99,7 +99,7 @@ interface FirstAidKit {
 // API client functions
 const api = {
   triggerEmergency: async (data: any) => {
-    return await fetchApi<MedicalEmergencyAlert>('/api/v1/staff/medical-emergency', {
+    return await fetchApi<MedicalEmergencyAlert>('/staff/medical-emergency', {
       method: 'POST',
       body: data,
     });

@@ -155,7 +155,7 @@ export async function getAudiobookDetail(id: number): Promise<IndieAudiobookPubl
 
 export async function borrowAudiobook(audiobookId: number): Promise<BorrowAudiobookResponse> {
   const token = getAccessToken()
-  return fetchApi<BorrowAudiobookResponse>('/api/v1/indie/audiobooks/borrow', {
+  return fetchApi<BorrowAudiobookResponse>('/indie/audiobooks/borrow', {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: JSON.stringify({ audiobook_id: audiobookId }),
@@ -164,7 +164,7 @@ export async function borrowAudiobook(audiobookId: number): Promise<BorrowAudiob
 
 export async function getActiveAudiobookBorrows(): Promise<AudiobookBorrow[]> {
   const token = getAccessToken()
-  return fetchApi<AudiobookBorrow[]>('/api/v1/indie/audiobooks/borrows/active', {
+  return fetchApi<AudiobookBorrow[]>('/indie/audiobooks/borrows/active', {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
 }

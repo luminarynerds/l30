@@ -325,7 +325,7 @@ export async function createConsortium(
   token: string,
   data: ConsortiumCreate
 ): Promise<Consortium> {
-  return fetchApi<Consortium>('/api/v1/consortiums', {
+  return fetchApi<Consortium>('/consortiums', {
     method: 'POST',
     token,
     body: data,
@@ -525,7 +525,7 @@ export async function createPatronLink(
   token: string,
   data: ConsortiumPatronLinkCreate
 ): Promise<ConsortiumPatronLink> {
-  return fetchApi<ConsortiumPatronLink>('/api/v1/consortiums/patron-links', {
+  return fetchApi<ConsortiumPatronLink>('/consortiums/patron-links', {
     method: 'POST',
     token,
     body: data,
