@@ -120,6 +120,34 @@ class TestCloseToday:
 
         assert closure is not None
 
+
+    @pytest.mark.asyncio
+    async def test_close_today_completes_full_closure_workflow(self, service, mock_db, sample_branch):
+        """Test one-click closure marks all communication and closure tasks complete."""
+        mock_db.execute.return_value.scalar_one_or_none.return_value = sample_branch
+
+        closure = await service.close_today(
+            branch_id=1,
+            reason="Emergency",
+            created_by_id=1,
+            send_notifications=True,
+            cancel_events=True,
+            reschedule_programs=True,
+            update_external_services=True,
+            notify_partner_organizations=True,
+        )
+
+        assert closure.patrons_with_holds_notified is True
+        assert closure.staff_notified is True
+        assert closure.events_canceled is True
+        assert closure.programs_rescheduled is True
+        assert closure.website_updated is True
+        assert closure.phone_message_updated is True
+        assert closure.social_media_updated is True
+        assert closure.google_maps_updated is True
+        assert closure.apple_maps_updated is True
+        assert closure.partner_organizations_notified is True
+
     @pytest.mark.asyncio
     async def test_close_today_raises_for_nonexistent_branch(self, service, mock_db):
         """Test that close_today raises error for nonexistent branch."""
