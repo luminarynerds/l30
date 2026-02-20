@@ -85,9 +85,9 @@ const googleRemovalResources: RemovalResource[] = [
 
 const otherRemovalResources: RemovalResource[] = [
   {
-    name: 'NOS Privacy Commission',
-    description: 'Learn about your privacy rights under regional law and how to file complaints about privacy violations.',
-    url: '#',
+    name: 'Federal Trade Commission (FTC) Identity Theft & Privacy',
+    description: 'Report identity theft, fraud, and privacy-related harms, and access official recovery checklists.',
+    url: 'https://www.identitytheft.gov/',
     type: 'official',
   },
   {
@@ -97,9 +97,9 @@ const otherRemovalResources: RemovalResource[] = [
     type: 'tool',
   },
   {
-    name: 'NOS Do Not Call Registry',
-    description: 'Register your phone number to reduce telemarketing calls.',
-    url: '#',
+    name: 'National Do Not Call Registry',
+    description: 'Register your phone number with the official U.S. Do Not Call Registry to reduce telemarketing calls.',
+    url: 'https://www.donotcall.gov/',
     type: 'official',
   },
   {
@@ -112,9 +112,9 @@ const otherRemovalResources: RemovalResource[] = [
 
 const dataBrokerOptOuts: RemovalResource[] = [
   {
-    name: 'NOS411 Opt-Out',
-    description: 'Request removal from the regional online directory.',
-    url: '#',
+    name: 'TruePeopleSearch Opt-Out',
+    description: 'Request removal of your profile from TruePeopleSearch records.',
+    url: 'https://www.truepeoplesearch.com/removal',
     type: 'tool',
   },
   {
@@ -580,11 +580,20 @@ export default function LegalResourcesPage(): React.ReactElement {
               </p>
               <div className="flex flex-wrap gap-4">
                 <a
-                  href="tel:18005555555"
+                  href="https://www.lsc.gov/about-lsc/what-legal-aid/get-legal-help"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
                 >
                   <Phone aria-hidden="true" className="w-4 h-4" />
-                  NOS Legal Aid: 1-800-555-5555
+                  Find Legal Aid Near You (LSC)
+                </a>
+                <a
+                  href="tel:211"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+                >
+                  <Phone aria-hidden="true" className="w-4 h-4" />
+                  Dial 211 for local crisis and referral help
                 </a>
               </div>
             </div>
