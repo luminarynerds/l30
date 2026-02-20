@@ -66,6 +66,7 @@ const StaffWorkflowsPage = lazy(() => import('../pages/StaffWorkflowsPage'))
 const EndOfDayPage = lazy(() => import('../pages/EndOfDayPage'))
 const StaffAudiobookReviewPage = lazy(() => import('../pages/StaffAudiobookReviewPage'))
 const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesPage'))
+const EndOfShiftPage = lazy(() => import('../pages/staff/EndOfShiftPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['STAFF', 'ADMIN']}>{children}</RequireAuth>
@@ -137,6 +138,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="end-of-day" element={<Auth><EndOfDayPage /></Auth>} />
       <Route path="audiobooks/review" element={<Auth><StaffAudiobookReviewPage /></Auth>} />
       <Route path="book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><Auth><StaffBookChallengesPage /></Auth></RequireFeature>} />
+      <Route path="end-of-shift" element={<Auth><EndOfShiftPage /></Auth>} />
     </Routes>
   )
 }

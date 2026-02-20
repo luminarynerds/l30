@@ -1,0 +1,477 @@
+import React, { useEffect, useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Progress } from '@/components/ui/progress';
+import {
+  CheckCircle2,
+  Circle,
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  Sparkles,
+  Heart,
+  Zap,
+  Moon,
+  Trophy,
+} from 'lucide-react';
+
+interface ChecklistItem {
+  id: number;
+  category: string;
+  title: string;
+  description?: string;
+  status: 'pending' | 'completed' | 'skipped';
+  order: number;
+  required: boolean;
+  notes?: string;
+}
+
+interface ShiftSession {
+  id: number;
+  items_completed: number;
+  total_items: number;
+  is_completed: boolean;
+  checklist_items: ChecklistItem[];
+  notes?: string;
+}
+
+const CATEGORY_CONFIG = {
+  wrap_up: {
+    icon: Zap,
+    color: 'bg-blue-100 text-blue-900',
+    label: 'Wrap Up',
+    emoji: '✅',
+  },
+  handoff: {
+    icon: Heart,
+    color: 'bg-purple-100 text-purple-900',
+    label: 'Hand Off',
+    emoji: '🤝',
+  },
+  tomorrow: {
+    icon: Zap,
+    color: 'bg-yellow-100 text-yellow-900',
+    label: "Tomorrow's Priorities",
+    emoji: '📅',
+  },
+  mental: {
+    icon: Moon,
+    color: 'bg-green-100 text-green-900',
+    label: 'Mental Transition',
+    emoji: '🧘',
+  },
+  celebration: {
+    icon: Trophy,
+    color: 'bg-pink-100 text-pink-900',
+    label: 'Celebrate Wins',
+    emoji: '🎉',
+  },
+};
+
+export function EndOfShiftChecklist() {
+  const [session, setSession] = useState<ShiftSession | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
+    new Set(['wrap_up', 'handoff'])
+  );
+  const [dailyWin, setDailyWin] = useState('');
+  const [showWinForm, setShowWinForm] = useState(false);
+  const [loggedWins, setLoggedWins] = useState<any[]>([]);
+
+  useEffect(() => {
+    loadSession();
+    loadWins();
+  }, []);
+
+  const loadSession = async () => {
+    try {
+      const response = await fetch('/api/v1/staff/shift-sessions/current');
+      if (response.ok) {
+        const data = await response.json();
+        setSession(data);
+      } else if (response.status === 404) {
+        // Create new session if none exists
+        createNewSession();
+      }
+    } catch (error) {
+      console.error('Failed to load shift session:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createNewSession = async () => {
+    try {
+      const response = await fetch('/api/v1/staff/shift-sessions', {
+        method: 'POST',
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setSession(data);
+      }
+    } catch (error) {
+      console.error('Failed to create shift session:', error);
+    }
+  };
+
+  const loadWins = async () => {
+    try {
+      const response = await fetch('/api/v1/staff/daily-wins');
+      if (response.ok) {
+        const data = await response.json();
+        setLoggedWins(data.wins || []);
+      }
+    } catch (error) {
+      console.error('Failed to load daily wins:', error);
+    }
+  };
+
+  const handleItemUpdate = async (itemId: number, newStatus: 'completed' | 'skipped', notes?: string) => {
+    if (!session) return;
+
+    try {
+      const response = await fetch(`/api/v1/staff/checklist-items/${itemId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus, notes }),
+      });
+
+      if (response.ok) {
+        // Update local state
+        setSession({
+          ...session,
+          checklist_items: session.checklist_items.map((item) =>
+            item.id === itemId ? { ...item, status: newStatus, notes } : item
+          ),
+          items_completed: session.checklist_items.filter(
+            (i) => (i.id === itemId ? newStatus === 'completed' : i.status === 'completed')
+          ).length,
+        });
+      }
+    } catch (error) {
+      console.error('Failed to update checklist item:', error);
+    }
+  };
+
+  const handleLogWin = async () => {
+    if (!dailyWin.trim()) return;
+
+    try {
+      const response = await fetch('/api/v1/staff/daily-wins', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: dailyWin,
+          is_public: false,
+          emoji: '🎉',
+        }),
+      });
+
+      if (response.ok) {
+        setDailyWin('');
+        setShowWinForm(false);
+        loadWins();
+      }
+    } catch (error) {
+      console.error('Failed to log daily win:', error);
+    }
+  };
+
+  const handleCompleteShift = async () => {
+    if (!session) return;
+
+    try {
+      const response = await fetch(`/api/v1/staff/shift-sessions/${session.id}/complete`, {
+        method: 'POST',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setSession({ ...session, is_completed: true });
+      }
+    } catch (error) {
+      console.error('Failed to complete shift:', error);
+    }
+  };
+
+  if (loading) {
+    return <div className="text-center py-8">Loading checklist...</div>;
+  }
+
+  if (!session) {
+    return <div className="text-center py-8">Failed to load shift session</div>;
+  }
+
+  const groupedItems = Object.groupBy(session.checklist_items, (item) => item.category);
+  const completionPercentage = (session.items_completed / session.total_items) * 100;
+  const requiredIncomplete = session.checklist_items.filter(
+    (i) => i.required && i.status !== 'completed'
+  );
+
+  const toggleCategory = (category: string) => {
+    const newExpanded = new Set(expandedCategories);
+    if (newExpanded.has(category)) {
+      newExpanded.delete(category);
+    } else {
+      newExpanded.add(category);
+    }
+    setExpandedCategories(newExpanded);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-start justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="w-6 h-6 text-yellow-500" />
+                End-of-Shift Wrap-Up
+              </CardTitle>
+              <CardDescription>
+                Complete your shift wrap-up to leave on time and transition smoothly
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {/* Progress bar */}
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="font-medium">Progress</span>
+                <span className="text-muted-foreground">
+                  {session.items_completed} of {session.total_items} items
+                </span>
+              </div>
+              <Progress value={completionPercentage} className="h-2" />
+            </div>
+
+            {/* Required items alert */}
+            {requiredIncomplete.length > 0 && (
+              <Alert className="bg-amber-50 border-amber-200">
+                <AlertCircle className="h-4 w-4 text-amber-600" />
+                <AlertDescription className="text-amber-800">
+                  You have {requiredIncomplete.length} required item{requiredIncomplete.length > 1 ? 's' : ''} to complete
+                  before leaving.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {/* Completion message */}
+            {session.is_completed && (
+              <Alert className="bg-green-50 border-green-200">
+                <CheckCircle2 className="h-4 w-4 text-green-600" />
+                <AlertDescription className="text-green-800">
+                  ✨ All done! Permission to leave on time granted. Great work today! 👋
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Checklist sections */}
+      <div className="space-y-4">
+        {Object.entries(groupedItems).map(([category, items]) => {
+          const config = CATEGORY_CONFIG[category as keyof typeof CATEGORY_CONFIG];
+          const categoryComplete = items?.every((i) => i.status !== 'pending') || false;
+
+          return (
+            <Card key={category} className={categoryComplete ? 'bg-gray-50' : ''}>
+              <div
+                className="flex items-center justify-between p-6 cursor-pointer hover:bg-gray-50"
+                onClick={() => toggleCategory(category)}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-lg ${config.color}`}>
+                    <span className="text-lg">{config.emoji}</span>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">{config.label}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {items?.filter((i) => i.status === 'completed').length}/{items?.length} done
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {categoryComplete && <CheckCircle2 className="w-5 h-5 text-green-600" />}
+                  {expandedCategories.has(category) ? (
+                    <ChevronUp className="w-5 h-5" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5" />
+                  )}
+                </div>
+              </div>
+
+              {expandedCategories.has(category) && (
+                <CardContent className="border-t space-y-4">
+                  {items?.map((item) => (
+                    <div
+                      key={item.id}
+                      className={`flex gap-3 p-3 rounded-lg transition-colors ${
+                        item.status === 'completed' ? 'bg-green-50' : 'bg-gray-50 hover:bg-gray-100'
+                      }`}
+                    >
+                      <div className="pt-1">
+                        <button
+                          onClick={() =>
+                            handleItemUpdate(
+                              item.id,
+                              item.status === 'completed' ? 'pending' : 'completed'
+                            )
+                          }
+                          className="flex-shrink-0"
+                        >
+                          {item.status === 'completed' ? (
+                            <CheckCircle2 className="w-6 h-6 text-green-600" />
+                          ) : (
+                            <Circle className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p
+                              className={`font-medium ${
+                                item.status === 'completed'
+                                  ? 'line-through text-muted-foreground'
+                                  : ''
+                              }`}
+                            >
+                              {item.title}
+                              {item.required && (
+                                <span className="ml-1 text-red-500" title="Required">
+                                  *
+                                </span>
+                              )}
+                            </p>
+                            {item.description && (
+                              <p className="text-sm text-muted-foreground mt-1">
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        {item.notes && (
+                          <div className="mt-2 p-2 bg-blue-50 rounded text-sm text-blue-900">
+                            {item.notes}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              )}
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Daily wins section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-yellow-500" />
+            Celebrate Your Wins
+          </CardTitle>
+          <CardDescription>
+            Log your accomplishments and celebrate what you achieved today
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {loggedWins.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Today's wins:</p>
+              {loggedWins.slice(0, 3).map((win) => (
+                <div
+                  key={win.id}
+                  className="p-3 bg-yellow-50 rounded-lg border border-yellow-200 flex items-start gap-2"
+                >
+                  <span className="text-xl mt-1">{win.emoji}</span>
+                  <span className="text-sm">{win.description}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {showWinForm ? (
+            <div className="space-y-3 p-4 bg-pink-50 rounded-lg border border-pink-200">
+              <Textarea
+                placeholder="What did you accomplish today? What are you proud of?"
+                value={dailyWin}
+                onChange={(e) => setDailyWin(e.target.value)}
+                className="min-h-20"
+              />
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleLogWin}
+                  disabled={!dailyWin.trim()}
+                  className="flex-1"
+                  variant="default"
+                >
+                  Log Win 🎉
+                </Button>
+                <Button
+                  onClick={() => setShowWinForm(false)}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button
+              onClick={() => setShowWinForm(true)}
+              variant="outline"
+              className="w-full"
+            >
+              + Add a win to celebrate
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Action buttons */}
+      <div className="flex gap-2">
+        {!session.is_completed ? (
+          <>
+            <Button
+              onClick={handleCompleteShift}
+              disabled={requiredIncomplete.length > 0}
+              className="flex-1 bg-green-600 hover:bg-green-700"
+            >
+              <CheckCircle2 className="w-4 h-4 mr-2" />
+              Complete Shift & Leave
+            </Button>
+          </>
+        ) : (
+          <Button disabled className="flex-1 bg-green-200 text-green-900">
+            <CheckCircle2 className="w-4 h-4 mr-2" />
+            Shift Complete - You're done!
+          </Button>
+        )}
+      </div>
+
+      {/* Permission to leave */}
+      {session.is_completed && (
+        <Alert className="bg-blue-50 border-blue-200">
+          <Heart className="h-4 w-4 text-blue-600" />
+          <AlertDescription className="text-blue-900">
+            <strong>Permission to leave on time granted.</strong> You've completed your end-of-shift
+            wrap-up. Leave work at work and enjoy your time off! 👋
+          </AlertDescription>
+        </Alert>
+      )}
+    </div>
+  );
+}
