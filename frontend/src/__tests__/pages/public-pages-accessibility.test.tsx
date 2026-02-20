@@ -23,7 +23,7 @@ import { AuthProvider } from "../../contexts/AuthContext"
 import { PreferencesProvider } from "../../contexts/PreferencesContext"
 import { OrganizationFeaturesProvider } from "../../contexts/OrganizationFeaturesContext"
 import { OnboardingProvider } from "../../contexts/OnboardingContext"
-import { AccessibilityProvider } from "../../features/accessibility"
+import { AccessibilityProvider, UnifiedAccessibilityProvider } from "../../features/accessibility"
 
 // Import all public pages
 import HomePage from "../../pages/HomePage"
@@ -174,13 +174,15 @@ function renderPage(PageComponent: React.ComponentType, initialRoute = "/") {
           <OnboardingProvider>
             <OrganizationFeaturesProvider>
               <AccessibilityProvider>
-                <PreferencesProvider>
-                  <MemoryRouter initialEntries={[initialRoute]}>
-                    <Routes>
-                      <Route path="*" element={<PageComponent />} />
-                    </Routes>
-                  </MemoryRouter>
-                </PreferencesProvider>
+                <UnifiedAccessibilityProvider>
+                  <PreferencesProvider>
+                    <MemoryRouter initialEntries={[initialRoute]}>
+                      <Routes>
+                        <Route path="*" element={<PageComponent />} />
+                      </Routes>
+                    </MemoryRouter>
+                  </PreferencesProvider>
+                </UnifiedAccessibilityProvider>
               </AccessibilityProvider>
             </OrganizationFeaturesProvider>
           </OnboardingProvider>
