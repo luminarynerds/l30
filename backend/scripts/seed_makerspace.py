@@ -5,7 +5,9 @@ Seed script for makerspace equipment and reservations.
 Creates:
 - Makerspace certification types
 - Makerspace resources (3D printers, laser cutters, etc.)
-- Patron certifications
+- Patron certifications (active)
+- Patron certifications (pending/in-training)
+- Equipment maintenance logs
 - Equipment reservations
 """
 import asyncio
@@ -25,7 +27,8 @@ from app.models.user import User, UserRole
 from app.models.makerspace import (
     MakerspaceCertificationType, MakerspaceResource, ResourceType, ResourceStatus,
     MakerspaceCertification, CertificationStatus,
-    MakerspaceReservation, ReservationStatus
+    MakerspaceReservation, ReservationStatus,
+    MakerspaceEquipmentMaintenance, MaintenanceType, MaintenanceStatus
 )
 
 
@@ -392,6 +395,227 @@ async def seed_patron_certifications(db):
     return created_count
 
 
+async def seed_pending_certifications(db):
+    """Create pending patron certifications (in-training)."""
+    print("\n" + "=" * 70)
+    print("SEEDING PENDING PATRON CERTIFICATIONS")
+    print("=" * 70 + "\n")
+
+    # Try to find additional test users or create pending certifications for existing patrons
+    result = await db.execute(
+        select(User).where(User.email.in_([
+            "patron.reader@library.test",
+            "patron.active@library.test"
+        ]))
+    )
+    patrons = result.scalars().all()
+
+    # Get certification types
+    result = await db.execute(select(MakerspaceCertificationType))
+    cert_types = result.scalars().all()
+
+    if not patrons or not cert_types:
+        print("⚠️  Not enough patrons or certification types found\n")
+        return 0
+
+    created_count = 0
+
+    # Create pending certification for first patron for CNC Router
+    if len(cert_types) > 2:
+        cert_type = cert_types[2]  # CNC Router
+        patron = patrons[0]
+
+        try:
+            # Check if already exists
+            result = await db.execute(
+                select(MakerspaceCertification).where(
+                    (MakerspaceCertification.user_id == patron.id) &
+                    (MakerspaceCertification.certification_type_id == cert_type.id)
+                )
+            )
+            if result.scalar_one_or_none():
+                print(f"⊘ SKIPPED: {patron.full_name} - {cert_type.name} (pending)")
+            else:
+                cert = MakerspaceCertification(
+                    user_id=patron.id,
+                    certification_type_id=cert_type.id,
+                    status=CertificationStatus.pending,
+                    training_completed_at=None,  # Not completed yet
+                    quiz_score=None,
+                    quiz_attempts=0,
+                    certified_at=None,
+                    expires_at=None,
+                )
+                db.add(cert)
+                await db.flush()
+
+                print(f"✓ CREATED: {patron.full_name}")
+                print(f"  Certification: {cert_type.name} (PENDING)")
+                print(f"  Status: {CertificationStatus.pending.value}")
+                print(f"  Training Required: {cert_type.training_duration_hours} hours\n")
+
+                created_count += 1
+
+        except Exception as e:
+            await db.rollback()
+            print(f"✗ ERROR: {patron.full_name} - {str(e)}\n")
+
+    # Create pending certification for second patron for Soldering Station if available
+    if len(cert_types) > 3 and len(patrons) > 1:
+        cert_type = cert_types[3]  # Soldering Station
+        patron = patrons[1]
+
+        try:
+            result = await db.execute(
+                select(MakerspaceCertification).where(
+                    (MakerspaceCertification.user_id == patron.id) &
+                    (MakerspaceCertification.certification_type_id == cert_type.id)
+                )
+            )
+            if result.scalar_one_or_none():
+                print(f"⊘ SKIPPED: {patron.full_name} - {cert_type.name} (pending)")
+            else:
+                cert = MakerspaceCertification(
+                    user_id=patron.id,
+                    certification_type_id=cert_type.id,
+                    status=CertificationStatus.pending,
+                    training_completed_at=None,
+                    quiz_score=None,
+                    quiz_attempts=0,
+                    certified_at=None,
+                    expires_at=None,
+                )
+                db.add(cert)
+                await db.flush()
+
+                print(f"✓ CREATED: {patron.full_name}")
+                print(f"  Certification: {cert_type.name} (PENDING)")
+                print(f"  Status: {CertificationStatus.pending.value}")
+                print(f"  Training Required: {cert_type.training_duration_hours} hours\n")
+
+                created_count += 1
+
+        except Exception as e:
+            await db.rollback()
+            print(f"✗ ERROR: {patron.full_name} - {str(e)}\n")
+
+    return created_count
+
+
+async def seed_maintenance_logs(db):
+    """Create maintenance logs for makerspace equipment."""
+    print("\n" + "=" * 70)
+    print("SEEDING MAINTENANCE LOGS")
+    print("=" * 70 + "\n")
+
+    # Get all resources
+    result = await db.execute(select(MakerspaceResource))
+    resources = result.scalars().all()
+
+    if not resources:
+        print("⚠️  No resources found\n")
+        return 0
+
+    created_count = 0
+    now = datetime.now(timezone.utc)
+
+    # Create maintenance logs for equipment
+    maintenance_records = [
+        {
+            "resource_idx": 0,  # First 3D printer
+            "maintenance_type": MaintenanceType.preventive,
+            "title": "Monthly preventive maintenance",
+            "description": "Routine cleaning and calibration of nozzle and bed",
+            "scheduled_offset_days": -15,  # 15 days ago
+            "status": MaintenanceStatus.completed,
+        },
+        {
+            "resource_idx": 1,  # Second 3D printer
+            "maintenance_type": MaintenanceType.cleaning,
+            "title": "Deep cleaning session",
+            "description": "Full disassembly and cleaning of build platform and enclosure",
+            "scheduled_offset_days": -30,  # 30 days ago
+            "status": MaintenanceStatus.completed,
+        },
+        {
+            "resource_idx": 2,  # Laser cutter
+            "maintenance_type": MaintenanceType.preventive,
+            "title": "Laser alignment check",
+            "description": "Verify laser alignment and mirror condition",
+            "scheduled_offset_days": 7,  # 7 days from now
+            "status": MaintenanceStatus.scheduled,
+        },
+        {
+            "resource_idx": 3,  # Sewing machine
+            "maintenance_type": MaintenanceType.cleaning,
+            "title": "Bobbin area cleaning",
+            "description": "Clean bobbin case and thread path to prevent jams",
+            "scheduled_offset_days": -7,  # 7 days ago
+            "status": MaintenanceStatus.completed,
+        },
+        {
+            "resource_idx": 4,  # Soldering station
+            "maintenance_type": MaintenanceType.calibration,
+            "title": "Temperature calibration",
+            "description": "Calibrate soldering iron temperature sensor and controls",
+            "scheduled_offset_days": 3,  # 3 days from now
+            "status": MaintenanceStatus.scheduled,
+        },
+    ]
+
+    for maint_data in maintenance_records:
+        resource_idx = maint_data["resource_idx"]
+        if resource_idx >= len(resources):
+            print(f"  ⚠️  Resource index {resource_idx} out of range ({len(resources)} resources), skipping")
+            continue
+
+        resource = resources[resource_idx]
+
+        try:
+            scheduled_date = (now + timedelta(days=maint_data["scheduled_offset_days"])).date()
+
+            # Check if already exists
+            result = await db.execute(
+                select(MakerspaceEquipmentMaintenance).where(
+                    (MakerspaceEquipmentMaintenance.resource_id == resource.id) &
+                    (MakerspaceEquipmentMaintenance.scheduled_date == scheduled_date) &
+                    (MakerspaceEquipmentMaintenance.status == maint_data["status"])
+                )
+            )
+            if result.scalar_one_or_none():
+                print(f"⊘ SKIPPED: {resource.name} - {maint_data['title']}")
+                continue
+
+            maintenance = MakerspaceEquipmentMaintenance(
+                resource_id=resource.id,
+                maintenance_type=maint_data["maintenance_type"],
+                status=maint_data["status"],
+                scheduled_date=scheduled_date,
+                title=maint_data["title"],
+                description=maint_data["description"],
+            )
+            db.add(maintenance)
+            await db.flush()
+
+            print(f"✓ CREATED: {resource.name}")
+            print(f"  Type: {maint_data['maintenance_type'].value}")
+            print(f"  Scheduled: {scheduled_date}")
+            print(f"  Status: {maint_data['status'].value}\n")
+
+            created_count += 1
+
+        except IntegrityError as e:
+            await db.rollback()
+            print(f"✗ ERROR: {resource.name} - {str(e)}\n")
+            continue
+        except Exception as e:
+            await db.rollback()
+            print(f"✗ ERROR: {resource.name} - {str(e)}\n")
+            continue
+
+    return created_count
+
+
 async def seed_reservations(db):
     """Create makerspace reservations."""
     print("\n" + "=" * 70)
@@ -518,6 +742,12 @@ async def main():
             patron_cert_count = await seed_patron_certifications(db)
             await db.commit()
 
+            pending_cert_count = await seed_pending_certifications(db)
+            await db.commit()
+
+            maintenance_count = await seed_maintenance_logs(db)
+            await db.commit()
+
             reservation_count = await seed_reservations(db)
             await db.commit()
 
@@ -527,7 +757,9 @@ async def main():
             print("=" * 70)
             print(f"✓ Certification Types: {cert_count}")
             print(f"✓ Resources: {res_count}")
-            print(f"✓ Patron Certifications: {patron_cert_count}")
+            print(f"✓ Patron Certifications (Active): {patron_cert_count}")
+            print(f"✓ Patron Certifications (Pending): {pending_cert_count}")
+            print(f"✓ Maintenance Logs: {maintenance_count}")
             print(f"✓ Reservations: {reservation_count}")
             print("=" * 70 + "\n")
 
