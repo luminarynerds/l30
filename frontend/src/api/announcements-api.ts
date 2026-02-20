@@ -88,7 +88,7 @@ export async function getAnnouncement(id: number): Promise<Announcement> {
 export async function createAnnouncement(data: AnnouncementCreateData): Promise<Announcement> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Announcement>('/api/v1/announcements', {
+    return await fetchApi<Announcement>('/announcements', {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -168,7 +168,7 @@ export async function archiveAnnouncement(id: number): Promise<Announcement> {
 export async function getAnnouncementStats(): Promise<AnnouncementStats> {
   const token = getAccessToken()
   try {
-    return await fetchApi<AnnouncementStats>('/api/v1/announcements/admin/announcements/stats/summary', { ...(token ? { token } : {}) })
+    return await fetchApi<AnnouncementStats>('/announcements/admin/announcements/stats/summary', { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
