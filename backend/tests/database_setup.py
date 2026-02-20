@@ -129,29 +129,34 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
                 except Exception:
                     pass
     else:
-        # For PostgreSQL, use async engine
-        engine = create_async_engine(database_url)
+        # For PostgreSQL, use SYNCHRONOUS engine to avoid AsyncPG prepared statement caching issues
+        sync_url = database_url.replace("postgresql+asyncpg://", "postgresql://").replace("postgresql+asyncpg", "postgresql")
+
+        engine = None
         try:
+            engine = create_engine(sync_url)
+
             # Clean up any dangling indexes/sequences that might cause conflicts
-            async with engine.begin() as conn:
+            with engine.begin() as conn:
                 # Drop all objects if they exist to ensure clean state
                 from sqlalchemy import text
-                await conn.execute(text("""
+                conn.execute(text("""
                     DO $$ DECLARE
                         r RECORD;
                     BEGIN
-                        -- Drop all tables in public schema (excluding views)
-                        FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('apscheduler_jobs')) LOOP
+                        -- Drop all tables in public schema (excluding system tables)
+                        FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE 'apscheduler%') LOOP
                             EXECUTE 'DROP TABLE IF EXISTS ' || quote_ident(r.tablename) || ' CASCADE';
                         END LOOP;
                     END$$;
                 """))
 
-            # Now create tables fresh
-            async with engine.begin() as conn:
-                await conn.run_sync(Base.metadata.create_all, checkfirst=True)
+            # Now create tables fresh using synchronous connection
+            with engine.begin() as conn:
+                # Use run_sync pattern but in a synchronous context
+                Base.metadata.create_all(conn, checkfirst=True)
 
-            print("✅ Tables created from SQLAlchemy models")
+            print("✅ Tables created from SQLAlchemy models (using synchronous driver)")
             return True
         except Exception as e:
             print(f"❌ Error creating tables: {e}")
@@ -159,7 +164,8 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
             traceback.print_exc()
             return False
         finally:
-            await engine.dispose()
+            if engine:
+                engine.dispose()
 
 
 async def initialize_test_database(

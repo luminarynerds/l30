@@ -27,20 +27,29 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:password@loca
 
 async def init_database(drop_first: bool = False):
     """Initialize database schema from SQLAlchemy models."""
-    from tests.database_setup import initialize_test_database, drop_all_tables, create_tables_from_models
+    # Use raw SQL approach to avoid SQLAlchemy metadata caching issues with AsyncPG
+    # Try the raw SQL initialization first, fall back to SQLAlchemy if needed
+    import subprocess
+    import sys
 
-    if drop_first:
-        print("Dropping all tables...")
-        await drop_all_tables(DATABASE_URL)
+    result = subprocess.run(
+        [sys.executable, "scripts/init_schema_async_raw_sql.py"],
+        cwd="/app"
+    )
 
-    print(f"Initializing database ({DATABASE_URL.split('://')[0]})...")
-    # Skip Alembic entirely due to migration branching issues - use direct model creation
-    success = await create_tables_from_models(DATABASE_URL)
-    if success:
-        import app.models  # noqa: F401
-        from app.core.database import Base
-        print(f"Schema ready with {len(Base.metadata.tables)} table definitions.")
-    return success
+    if result.returncode == 0:
+        print("✅ Database schema initialized successfully")
+        return True
+    else:
+        print("⚠️  Raw SQL initialization failed, attempting fallback...")
+        # Fallback to SQLAlchemy approach if raw SQL fails
+        from tests.database_setup import create_tables_from_models
+        success = await create_tables_from_models(DATABASE_URL)
+        if success:
+            import app.models  # noqa: F401
+            from app.core.database import Base
+            print(f"Schema ready with {len(Base.metadata.tables)} table definitions.")
+        return success
 
 
 async def main():
