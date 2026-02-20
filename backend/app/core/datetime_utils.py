@@ -1,6 +1,13 @@
-"""
-DateTime Utility Functions
-Provides consistent timezone-aware datetime handling across the entire system
+"""Timezone-aware datetime helpers used across backend services.
+
+This module intentionally normalizes all date math to UTC so API responses,
+database comparisons, and cache timestamps use one consistent timeline.
+
+Side effects:
+    * ``ensure_utc`` logs a warning when a naive datetime is received because
+      callers should ideally pass timezone-aware values.
+    * ``iso_to_datetime`` logs an error and returns ``None`` for invalid input
+      instead of raising. This keeps parser failures non-fatal in API flows.
 """
 
 import logging
@@ -8,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 
 logger = logging.getLogger(__name__)
 
-# Use UTC as the standard timezone for all system operations
+# Standard timezone for all system operations.
 UTC = UTC
 
 
@@ -165,12 +172,12 @@ def is_timezone_aware(dt: datetime) -> bool:
     return dt.tzinfo is not None and dt.tzinfo.utcoffset(dt) is not None
 
 
-def datetime_age_hours(dt: datetime) -> float:
+def datetime_age_hours(dt: datetime | None) -> float:
     """
     Calculate age of datetime in hours from now
 
     Args:
-        dt: DateTime to calculate age for
+        dt: DateTime to calculate age for. ``None`` means unknown age.
 
     Returns:
         Age in hours (can be negative for future dates)
@@ -183,12 +190,12 @@ def datetime_age_hours(dt: datetime) -> float:
     return age_delta.total_seconds() / 3600
 
 
-def datetime_age_days(dt: datetime) -> float:
+def datetime_age_days(dt: datetime | None) -> float:
     """
     Calculate age of datetime in days from now
 
     Args:
-        dt: DateTime to calculate age for
+        dt: DateTime to calculate age for. ``None`` means unknown age.
 
     Returns:
         Age in days (can be negative for future dates)
@@ -196,7 +203,7 @@ def datetime_age_days(dt: datetime) -> float:
     return datetime_age_hours(dt) / 24
 
 
-def is_recent(dt: datetime, hours: int = 24) -> bool:
+def is_recent(dt: datetime | None, hours: int = 24) -> bool:
     """
     Check if datetime is within the specified recent timeframe
 
@@ -214,12 +221,12 @@ def is_recent(dt: datetime, hours: int = 24) -> bool:
     return 0 <= age_hours <= hours
 
 
-def is_stale(dt: datetime, hours: int = 24) -> bool:
+def is_stale(dt: datetime | None, hours: int = 24) -> bool:
     """
     Check if datetime is older than the specified threshold
 
     Args:
-        dt: DateTime to check
+        dt: DateTime to check. ``None`` is treated as stale.
         hours: Hours threshold for considering "stale"
 
     Returns:
@@ -232,12 +239,12 @@ def is_stale(dt: datetime, hours: int = 24) -> bool:
     return age_hours > hours
 
 
-def format_time_ago(dt: datetime) -> str:
+def format_time_ago(dt: datetime | None) -> str:
     """
     Format datetime as human-readable "time ago" string
 
     Args:
-        dt: DateTime to format
+        dt: DateTime to format. ``None`` returns ``"Never"``.
 
     Returns:
         Human-readable time ago string

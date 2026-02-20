@@ -2,8 +2,7 @@
 Domain-specific Redis caching strategies for LSC Library System.
 
 Provides tiered TTL caching, write-through invalidation, cascade
-invalidation, and cache warming for the library's 200+ business
-domains across 39+ PostgreSQL tables.
+invalidation, and cache warming for core library workflows.
 
 Key Design Principles:
 - Short TTL for volatile data (checkouts, holds, fines) - 30-60s
@@ -24,11 +23,9 @@ from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Set
 
 from .cache import (
-    get_cached,
     get_cached_with_lock,
     invalidate_cache,
     make_cache_key,
-    set_cached,
 )
 
 logger = logging.getLogger("app.cache_strategies")
@@ -450,6 +447,10 @@ async def handle_mutation_invalidation(
 
     Returns:
         Number of cache keys invalidated (including cascaded)
+
+    Side effects:
+        Executes Redis key invalidations for direct table mappings and cascade
+        dependencies, which may evict broad wildcard key ranges.
     """
     table_rules = INVALIDATION_MAP.get(table, {})
     patterns = table_rules.get(operation, [])
@@ -626,7 +627,8 @@ async def cascade_invalidate_for_table(
 
     Args:
         table: Database table name
-        row_data: Row data from the mutation (used for logging)
+        row_data: Row data from the mutation (reserved for future context-aware
+            cascades; currently unused)
 
     Returns:
         Number of cascaded cache keys invalidated
