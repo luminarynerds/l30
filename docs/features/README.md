@@ -151,6 +151,32 @@ Complete documentation of the indie ebook publishing platform covering:
 
 ---
 
+### 6. Curbside Service
+**File**: `curbside-service.md`
+
+Complete documentation of curbside pickup operations covering:
+- Patron "I'm here" arrival notifications
+- Parking spot assignment and occupancy tracking
+- Staff pickup queue display and prioritization
+- Order assembly and delivery-to-car workflow
+- Contactless handoff preferences
+- Wait time estimates with peak-hour handling
+- SMS communication lifecycle
+- No-show handling and recovery
+- Service statistics and branch performance reporting
+
+**Key Models**: curbside_pickups, curbside_arrivals, curbside_parking_spots, curbside_status_events
+
+**Key Endpoints**: `/curbside/*`, `/staff/curbside/*`, `/reports/curbside/*`
+
+**Highlights**:
+- Designed for convenience that remained important post-pandemic
+- End-to-end workflow from check-in to car delivery confirmation
+- Real-time operational queueing for front desk and runners
+- Built-in analytics for staffing and service-level optimization
+
+---
+
 ## System-Wide Features
 
 ### Cross-Cutting Concerns
