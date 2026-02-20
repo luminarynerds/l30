@@ -700,6 +700,77 @@ Example: "You are not helping me at all!"
 - Touch them
 - Block their exit path
 
+## Boundary-Setting for Scope Creep and Manipulation
+
+You can be kind and still set limits. Staff do not need to meet every request.
+
+### Scripts for Scope Creep
+Use clear, steady language:
+- "I can help with library services, but I cannot complete that task for you."
+- "That request is outside what we provide at this desk. I can show you what we *can* do."
+- "I want to support you, and this is the part I can help with right now."
+
+### "That Is Not in Our Service Offerings" Scripts
+- "That is not in our service offerings, but I can point you to a place that does offer that."
+- "We do not provide that service here. We do offer [specific library service], if that helps."
+- "I cannot approve that request. I can explain the policy and your next option."
+
+### Redirect to Appropriate Resources
+When possible, give a next step:
+- Community services directory
+- Municipal or county office contacts
+- Legal aid, social services, or crisis resources (based on your local referral list)
+- Internal library options (appointments, programs, specialist staff)
+
+### Policy-Backed Boundaries
+Use policy as support, not as a weapon:
+- "Library policy requires me to handle this in this way."
+- "To be fair to all patrons, I need to follow the same service limits for everyone."
+- "I can document your feedback so leadership can review this policy."
+
+### Manager Support and Escalation
+Escalate when:
+- A patron keeps pushing after you set a clear limit
+- The request involves legal, safety, or financial risk
+- You feel pressured, cornered, or unsafe
+
+Escalation script:
+- "I have explained what I can offer. My manager can review next steps with you."
+
+### Track Requests Outside Scope
+Document patterns, not just incidents:
+- What was requested
+- Why it was out of scope
+- What alternative you offered
+- Whether escalation was needed
+
+### Inform Policy Improvements
+Recurring out-of-scope requests are useful data. Share them in team reviews to:
+- Update service guides
+- Improve referral lists
+- Clarify unclear policies
+- Identify where new services may be needed
+
+### Protect Against Patron Manipulation
+Manipulation can include guilt, urgency pressure, splitting staff, or repeated boundary testing.
+
+Helpful responses:
+- "I hear this feels urgent. I still need to follow our process."
+- "My answer is the same as my colleague's."
+- "I will not continue if I am being yelled at. I can continue when we both speak calmly."
+
+### Document Unreasonable Demands
+If demands become aggressive, abusive, or repetitive, document objectively:
+- Exact words or behavior
+- Time and location
+- Staff present
+- Impact on service or safety
+- Actions taken
+
+Clear documentation protects staff, supports manager follow-up, and creates a factual record.
+
+**Remember:** It is okay to have limits.
+
 ## When to Get Help
 
 Get a supervisor or colleague if:

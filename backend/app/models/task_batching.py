@@ -31,6 +31,9 @@ class TaskBatchType(str, Enum):
     WEEDING_DECISIONS = "weeding_decisions"
     PROGRAM_PREP = "program_prep"
     TECH_SUPPORT = "tech_support"
+    CONSOLIDATE_NOTIFICATIONS = "consolidate_notifications"
+    RETURN_PHONE_CALLS = "return_phone_calls"
+    BATCH_EMAIL_RESPONSES = "batch_email_responses"
 
 
 class BatchSuggestReason(str, Enum):
@@ -45,6 +48,14 @@ class BatchSuggestReason(str, Enum):
     STAFF_REQUEST = "staff_request"  # Staff initiated
     PATTERN_DETECTED = "pattern_detected"  # Recurring pattern
     SKILL_MATCH = "skill_match"  # Matches staff skills
+
+
+class TaskPriorityLevel(str, Enum):
+    """Priority levels for daily execution planning."""
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
 
 
 class TaskBatchSuggestion(Base):
@@ -73,6 +84,19 @@ class TaskBatchSuggestion(Base):
     estimated_time_minutes = Column(Integer, nullable=False)
     estimated_savings_minutes = Column(Integer, nullable=True)  # Time saved vs individual tasks
 
+    # Priority planning support
+    priority_level = Column(SQLEnum(TaskPriorityLevel), nullable=False, default=TaskPriorityLevel.MEDIUM, index=True)
+    manager_priority_note = Column(Text, nullable=True)
+    manager_set_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    can_wait_until = Column(DateTime, nullable=True, index=True)  # Explicit "this can wait" permission
+    deadline_at = Column(DateTime, nullable=True, index=True)
+    conflict_resolution_note = Column(Text, nullable=True)
+    drop_everything = Column(Boolean, default=False, index=True)
+    protected_time_recommended = Column(Boolean, default=False)
+    distraction_deflection_script = Column(Text, nullable=True)
+    completed_tasks_count = Column(Integer, default=0)
+    priority_completed_at = Column(DateTime, nullable=True)
+
     # Context and hints
     location_hint = Column(String(255), nullable=True)  # Where to do these tasks
     timing_hint = Column(String(255), nullable=True)  # Best time to do batch
@@ -100,6 +124,7 @@ class TaskBatchSuggestion(Base):
     # Note: organization_id FK exists but no Organization model defined yet
     created_by = relationship("User", foreign_keys=[created_by_id])
     accepted_by = relationship("User", foreign_keys=[accepted_by_id])
+    manager_set_by = relationship("User", foreign_keys=[manager_set_by_id])
     sessions = relationship("BatchProcessingSession", back_populates="suggestion", cascade="all, delete-orphan")
 
 
