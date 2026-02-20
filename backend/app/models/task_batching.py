@@ -50,6 +50,14 @@ class BatchSuggestReason(str, Enum):
     SKILL_MATCH = "skill_match"  # Matches staff skills
 
 
+class TaskPriorityLevel(str, Enum):
+    """Priority levels for daily execution planning."""
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
 class TaskBatchSuggestion(Base):
     """
     Intelligent suggestions for batching similar tasks together
@@ -75,6 +83,19 @@ class TaskBatchSuggestion(Base):
     task_count = Column(Integer, nullable=False)
     estimated_time_minutes = Column(Integer, nullable=False)
     estimated_savings_minutes = Column(Integer, nullable=True)  # Time saved vs individual tasks
+
+    # Priority planning support
+    priority_level = Column(SQLEnum(TaskPriorityLevel), nullable=False, default=TaskPriorityLevel.MEDIUM, index=True)
+    manager_priority_note = Column(Text, nullable=True)
+    manager_set_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    can_wait_until = Column(DateTime, nullable=True, index=True)  # Explicit "this can wait" permission
+    deadline_at = Column(DateTime, nullable=True, index=True)
+    conflict_resolution_note = Column(Text, nullable=True)
+    drop_everything = Column(Boolean, default=False, index=True)
+    protected_time_recommended = Column(Boolean, default=False)
+    distraction_deflection_script = Column(Text, nullable=True)
+    completed_tasks_count = Column(Integer, default=0)
+    priority_completed_at = Column(DateTime, nullable=True)
 
     # Context and hints
     location_hint = Column(String(255), nullable=True)  # Where to do these tasks
@@ -103,6 +124,7 @@ class TaskBatchSuggestion(Base):
     # Note: organization_id FK exists but no Organization model defined yet
     created_by = relationship("User", foreign_keys=[created_by_id])
     accepted_by = relationship("User", foreign_keys=[accepted_by_id])
+    manager_set_by = relationship("User", foreign_keys=[manager_set_by_id])
     sessions = relationship("BatchProcessingSession", back_populates="suggestion", cascade="all, delete-orphan")
 
 
