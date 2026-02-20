@@ -64,15 +64,17 @@ class TestContentFlagSubmission:
 
         # Analyze and flag
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
         assert analysis.should_flag is True
-        assert analysis.confidence_score > 70
-        assert FlagType.SPAM in [flag["flag_type"] for flag in analysis.flags]
+        assert analysis.overall_score > 70
+        assert any(flag.flag_type == FlagType.SPAM for flag in analysis.flags)
 
     @pytest.mark.asyncio
     async def test_flag_creation_on_hate_speech_review(self, test_db: AsyncSession):
@@ -97,14 +99,16 @@ class TestContentFlagSubmission:
         await test_db.refresh(review)
 
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
         # Note: exact flagging depends on detection thresholds
-        assert analysis.confidence_score >= 0
+        assert analysis.overall_score >= 0
 
     @pytest.mark.asyncio
     async def test_flag_creation_with_excessive_caps(self, test_db: AsyncSession):
@@ -128,13 +132,15 @@ class TestContentFlagSubmission:
         await test_db.refresh(review)
 
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
-        assert FlagType.EXCESSIVE_CAPS in [flag["flag_type"] for flag in analysis.flags]
+        assert any(flag.flag_type == FlagType.EXCESSIVE_CAPS for flag in analysis.flags)
 
     @pytest.mark.asyncio
     async def test_flag_creation_clean_review(self, test_db: AsyncSession):
@@ -158,13 +164,15 @@ class TestContentFlagSubmission:
         await test_db.refresh(review)
 
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
-        assert analysis.should_flag is False or analysis.confidence_score <= 70
+        assert analysis.should_flag is False or analysis.overall_score <= 70
 
     @pytest.mark.asyncio
     async def test_save_flag_to_database(self, test_db: AsyncSession):
@@ -188,17 +196,20 @@ class TestContentFlagSubmission:
         await test_db.refresh(review)
 
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
         # Save flag
-        service.save_flags(
+        await service.save_flags(
+            db=test_db,
             review_id=review.id,
             review_type="event_review",
-            analysis=analysis
+            analysis_result=analysis
         )
 
         # Verify flag exists in database
@@ -239,24 +250,32 @@ class TestModerationQueue:
             await test_db.refresh(review)
 
             service = ContentFlaggingService()
-            analysis = service.analyze_review(
+            analysis = await service.analyze_review(
+                db=test_db,
+                text=review.comment,
+                user_email=review.patron_email,
+                review_id=review.id,
+                review_type="event_review"
+            )
+            await service.save_flags(
+                db=test_db,
                 review_id=review.id,
                 review_type="event_review",
-                comment=review.comment
+                analysis_result=analysis
             )
-            service.save_flags(review.id, "event_review", analysis)
 
         # Retrieve pending flags
         service = ContentFlaggingService()
-        pending_flags = service.get_pending_flags(
+        flags, total = await service.get_pending_flags(
+            db=test_db,
             review_type="event_review",
             min_score=70,
             page=1,
             per_page=10
         )
 
-        assert pending_flags["total"] >= 0
-        assert "items" in pending_flags
+        assert total >= 0
+        assert isinstance(flags, list)
 
     @pytest.mark.asyncio
     async def test_filter_flags_by_status(self, test_db: AsyncSession):
@@ -570,7 +589,7 @@ class TestApproveRejectWorkflow:
         # Add analysis result
         analysis = FlagAnalysisResult(
             content_flag_id=flag.id,
-            flag_category="spam",
+            flag_category="SPAM",
             category_score=85,
             evidence={"urls_found": 2, "promotional_terms": 3}
         )
@@ -685,7 +704,7 @@ class TestEventReviewModeration:
         await test_db.commit()
         await test_db.refresh(review)
 
-        assert review.is_removed is True
+        assert review.is_removed
         assert review.removal_reason is not None
         assert review.removed_by is not None
 
@@ -712,20 +731,34 @@ class TestEventReviewModeration:
         await test_db.refresh(review)
 
         # Post response
+        staff_user = User(
+            email="staff@example.com",
+            first_name="Staff",
+            last_name="Member",
+            password_hash="hashed",
+            role=UserRole.STAFF,
+            is_active=True
+        )
+        test_db.add(staff_user)
+        await test_db.commit()
+        await test_db.refresh(staff_user)
+
         response = EventReviewResponse(
-            event_review_id=review.id,
-            responder_email="staff@example.com",
-            response_text="Thank you for attending!",
-            moderation_status=ReviewModerationStatus.APPROVED,
-            moderated_by="moderator@example.com",
-            moderated_at=datetime.now(timezone.utc)
+            review_id=review.id,
+            author_id=staff_user.id,
+            content="Thank you for attending!",
+            author_email="staff@example.com",
+            author_name="Staff Member",
+            is_staff_response=True,
+            moderation_status=ReviewModerationStatus.APPROVED
         )
         test_db.add(response)
         await test_db.commit()
         await test_db.refresh(response)
 
-        assert response.event_review_id == review.id
-        assert response.responder_email == "staff@example.com"
+        assert response.review_id == review.id
+        assert response.author_email == "staff@example.com"
+        assert response.is_staff_response is True
         assert response.moderation_status == ReviewModerationStatus.APPROVED
 
     @pytest.mark.asyncio
@@ -750,11 +783,40 @@ class TestEventReviewModeration:
         await test_db.commit()
         await test_db.refresh(review)
 
+        # Create admin user
+        admin_user = User(
+            email="admin@example.com",
+            first_name="Admin",
+            last_name="User",
+            password_hash="hashed",
+            role=UserRole.ADMIN,
+            is_active=True
+        )
+        test_db.add(admin_user)
+        await test_db.commit()
+        await test_db.refresh(admin_user)
+
+        # Create staff user for response
+        staff_user = User(
+            email="staff@example.com",
+            first_name="Staff",
+            last_name="Member",
+            password_hash="hashed",
+            role=UserRole.STAFF,
+            is_active=True
+        )
+        test_db.add(staff_user)
+        await test_db.commit()
+        await test_db.refresh(staff_user)
+
         # Post response
         response = EventReviewResponse(
-            event_review_id=review.id,
-            responder_email="staff@example.com",
-            response_text="Inappropriate response",
+            review_id=review.id,
+            author_id=staff_user.id,
+            content="Inappropriate response",
+            author_email="staff@example.com",
+            author_name="Staff Member",
+            is_staff_response=True,
             moderation_status=ReviewModerationStatus.PENDING
         )
         test_db.add(response)
@@ -763,7 +825,7 @@ class TestEventReviewModeration:
 
         # Moderate response
         response.moderation_status = ReviewModerationStatus.REJECTED
-        response.moderated_by = "admin@example.com"
+        response.moderated_by_id = admin_user.id
         response.moderated_at = datetime.now(timezone.utc)
         response.moderation_reason = "Violates guidelines"
         await test_db.commit()
@@ -899,7 +961,7 @@ class TestAuditLogCapture:
     @pytest.mark.asyncio
     async def test_audit_log_timestamp_accuracy(self, test_db: AsyncSession, test_staff):
         """Test that audit logs have accurate timestamps."""
-        before = datetime.now(timezone.utc)
+        before = datetime.now(timezone.utc).replace(microsecond=0)
 
         audit_log = AuditLog(
             admin_id=test_staff.id,
@@ -911,9 +973,14 @@ class TestAuditLogCapture:
         await test_db.commit()
         await test_db.refresh(audit_log)
 
-        after = datetime.now(timezone.utc)
+        after = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(seconds=1)
 
-        assert before <= audit_log.created_at <= after
+        # Ensure created_at is offset-aware for comparison
+        created_at = audit_log.created_at
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=timezone.utc)
+
+        assert before <= created_at <= after
 
     @pytest.mark.asyncio
     async def test_retrieve_audit_logs_for_user(self, test_db: AsyncSession, test_staff):
