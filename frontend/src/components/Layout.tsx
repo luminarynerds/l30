@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -85,7 +85,7 @@ export default function Layout(): React.ReactElement {
       {
         heading: t('navigation.happeningNow'),
         items: [
-          { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen, description: t('navigation.readingProgramsDesc') },
+          { to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') },
           { to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck, description: t('navigation.learnDesc') },
         ],
       },
@@ -107,9 +107,9 @@ export default function Layout(): React.ReactElement {
         heading: t('navigation.curatedCollections'),
         items: [
           { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') },
-          { to: '/catalog/search', label: t('navigation.discoverBooks'), icon: Sparkles, description: t('navigation.discoverBooksDesc') },
+          { to: '/catalog/search', label: t('navigation.discoverBooks'), icon: Search, description: t('navigation.discoverBooksDesc') },
           { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: BookMarked, description: t('navigation.publicReadingListsDesc') },
-          { to: '/banned-books', label: t('navigation.bannedBooks'), icon: BookOpen, description: t('navigation.bannedBooksDesc') },
+          { to: '/banned-books', label: t('navigation.bannedBooks'), icon: Scale, description: t('navigation.bannedBooksDesc') },
           { to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') },
         ],
       },
