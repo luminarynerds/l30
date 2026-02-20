@@ -17,6 +17,14 @@ const COMMON_SHORTCUTS = [
   { keys: 'Ctrl+B', action: 'Toggle sidebar' },
 ];
 
+const CUSTOM_SHORTCUT_ACTIONS = [
+  { id: 'search', label: 'Quick search' },
+  { id: 'save', label: 'Save current form' },
+  { id: 'submit', label: 'Submit current form' },
+  { id: 'help', label: 'Open help' },
+  { id: 'toggle_sidebar', label: 'Toggle sidebar' },
+];
+
 export function KeyboardShortcutsSettings() {
   const { preferences, updatePreferences } = usePreferences();
   const [draft, setDraft] = useState(preferences);
@@ -25,8 +33,9 @@ export function KeyboardShortcutsSettings() {
   const [capturedKeys, setCapturedKeys] = useState<string[]>([]);
 
   const isDirty =
-    draft.keyboard_shortcuts_enabled !==
-    preferences.keyboard_shortcuts_enabled;
+    draft.keyboard_shortcuts_enabled !== preferences.keyboard_shortcuts_enabled ||
+    JSON.stringify(draft.action_shortcuts) !==
+      JSON.stringify(preferences.action_shortcuts);
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -114,30 +123,72 @@ export function KeyboardShortcutsSettings() {
             description="Record custom keyboard shortcuts for your workflows"
           >
             <div className="space-y-3">
-              <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4">
-                <p className="text-sm text-yellow-800 dark:text-yellow-100">
-                  This feature requires backend implementation to save custom
-                  shortcuts.
-                </p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">
+                Record and save keys for frequently used actions.
+              </p>
+
+              <div className="space-y-2">
+                {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
+                  <div
+                    key={action.id}
+                    className="flex items-center justify-between rounded-lg border border-earth-200 dark:border-earth-600 bg-earth-50 dark:bg-earth-700/30 p-3"
+                  >
+                    <span className="text-sm text-earth-700 dark:text-earth-300">
+                      {action.label}
+                    </span>
+                    <kbd className="px-2 py-1 text-xs rounded bg-earth-200 dark:bg-earth-600 text-earth-900 dark:text-white">
+                      {draft.action_shortcuts[action.id] || 'Not set'}
+                    </kbd>
+                  </div>
+                ))}
               </div>
 
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300">
+                Action to configure
+              </label>
+              <select
+                value={recordingKey || ''}
+                onChange={(e) => {
+                  setRecordingKey(e.target.value || null);
+                  setCapturedKeys([]);
+                }}
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Select an action</option>
+                {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
+                  <option key={action.id} value={action.id}>
+                    {action.label}
+                  </option>
+                ))}
+              </select>
+
               <button
-                onClick={() => setRecordingKey(recordingKey ? null : 'new')}
+                onClick={() => {
+                  if (!recordingKey || capturedKeys.length === 0) return;
+                  setDraft({
+                    ...draft,
+                    action_shortcuts: {
+                      ...draft.action_shortcuts,
+                      [recordingKey]: capturedKeys.join('+'),
+                    },
+                  });
+                  setCapturedKeys([]);
+                }}
+                disabled={!recordingKey || capturedKeys.length === 0}
                 className={`w-full px-4 py-3 rounded-lg font-medium transition-colors ${
-                  recordingKey
-                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                    : 'bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-white hover:bg-earth-300 dark:hover:bg-earth-600'
+                  !recordingKey || capturedKeys.length === 0
+                    ? 'bg-earth-200 dark:bg-earth-700 text-earth-500 cursor-not-allowed'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white'
                 }`}
               >
-                {recordingKey
-                  ? 'Stop Recording'
-                  : 'Record New Shortcut'}
+                Save Captured Shortcut
               </button>
 
               {recordingKey && (
                 <div className="bg-blue-50 dark:bg-blue-900/30 border-2 border-blue-400 rounded-lg p-6 text-center">
                   <p className="text-blue-800 dark:text-blue-100 font-medium mb-4">
-                    Press keys to capture shortcut...
+                    Press keys to capture shortcut for{' '}
+                    {CUSTOM_SHORTCUT_ACTIONS.find((action) => action.id === recordingKey)?.label}
                   </p>
                   {capturedKeys.length > 0 && (
                     <div className="flex items-center justify-center gap-2">

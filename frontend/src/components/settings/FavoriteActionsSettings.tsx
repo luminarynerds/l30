@@ -17,7 +17,7 @@ const PREDEFINED_ACTIONS = [
 ];
 
 export function FavoriteActionsSettings() {
-  const { favorites, addFavorite, removeFavorite } = useFavoriteActions();
+  const { favorites, reorderFavorites } = useFavoriteActions();
   const [draft, setDraft] = useState(favorites || []);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -26,7 +26,7 @@ export function FavoriteActionsSettings() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      // In a real implementation, save draft to backend
+      await reorderFavorites(draft);
       setDraft(draft);
     } finally {
       setIsSaving(false);
@@ -47,11 +47,20 @@ export function FavoriteActionsSettings() {
       setDraft((prev: any[]) =>
         prev.filter((f) => (typeof f === 'string' ? f : f.id) !== action.id)
       );
-      removeFavorite(action.id);
-    } else {
-      setDraft((prev: any[]) => [...prev, action]);
-      addFavorite(action.id);
+      return;
     }
+
+    setDraft((prev: any[]) => [...prev, action]);
+  };
+
+  const moveFavorite = (index: number, direction: -1 | 1) => {
+    const nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= draft.length) return;
+
+    const reordered = [...draft];
+    const [current] = reordered.splice(index, 1);
+    reordered.splice(nextIndex, 0, current);
+    setDraft(reordered);
   };
 
   const isFavorited = (actionId: string) => {
@@ -127,7 +136,25 @@ export function FavoriteActionsSettings() {
                   className="flex items-center justify-between text-earth-700 dark:text-earth-300 p-2"
                 >
                   <span className="text-sm font-medium">{label}</span>
-                  <span className="text-yellow-500 text-lg">★</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => moveFavorite(idx, -1)}
+                      disabled={idx === 0}
+                      className="px-2 py-1 rounded text-xs border border-earth-300 dark:border-earth-600 disabled:opacity-50"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveFavorite(idx, 1)}
+                      disabled={idx === draft.length - 1}
+                      className="px-2 py-1 rounded text-xs border border-earth-300 dark:border-earth-600 disabled:opacity-50"
+                    >
+                      ↓
+                    </button>
+                    <span className="text-yellow-500 text-lg">★</span>
+                  </div>
                 </div>
               );
             })}
