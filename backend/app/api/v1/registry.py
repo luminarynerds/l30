@@ -407,7 +407,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_reading_extended_routers(app)
     register_integration_extended_routers(app)
     register_home_delivery_routers(app)
-    register_computer_management_routers(app)
+    # register_computer_management_routers(app)  # Disabled: SQLAlchemy table conflict in multiprocessing
     # Batch 1B - Extended routers
     register_community_extended_routers(app)
     register_indie_extended_routers(app)
