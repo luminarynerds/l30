@@ -18,6 +18,22 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { HOMEPAGE_SECTIONS, shouldRenderSection } from '@/config/homepage-config'
 
+// Genre labels for personalization display
+const GENRE_LABELS: Record<string, string> = {
+  fiction: 'Fiction',
+  mystery: 'Mystery & Thriller',
+  'sci-fi': 'Sci-Fi & Fantasy',
+  romance: 'Romance',
+  biography: 'Biography & Memoir',
+  history: 'History',
+  children: "Children's",
+  art: 'Art & Design',
+  travel: 'Travel & Culture',
+  science: 'Science & Nature',
+  adventure: 'Action & Adventure',
+  music: 'Music & Film',
+}
+
 // Check if library is currently open based on hours
 function isLibraryOpen(): boolean {
   const now = new Date()
@@ -159,38 +175,53 @@ export default function HomePage(): React.ReactElement {
 
       {/* Personalized welcome for onboarded patrons */}
       {isAuthenticated && user?.onboarding_completed_at && (
-        <section className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
-            Welcome back, {user.first_name}
-          </h2>
+        <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-orange/20 dark:border-lsc-orange/10">
+          <div className="flex items-baseline justify-between mb-4">
+            <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+              Welcome back, {user.first_name}
+            </h2>
+            <Link
+              to="/account/preferences"
+              className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
+            >
+              Customize →
+            </Link>
+          </div>
+
+          {/* Personalization items grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {/* Genre shortcuts */}
             {onboardingStatus?.preferred_genres?.slice(0, 3).map((genre) => (
               <Link
                 key={genre}
                 to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/10 transition-colors"
+                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
               >
-                <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <BookOpen className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
                   {GENRE_LABELS[genre] || genre}
                 </span>
               </Link>
             ))}
+
+            {/* Reading goal */}
             {onboardingStatus?.reading_goal && (
-              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown">
-                <Target className="w-4 h-4 text-sage-600" aria-hidden="true" />
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-lsc-orange/20">
+                <Target className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                   Goal: {onboardingStatus.reading_goal === 'casual' ? '1-2' : onboardingStatus.reading_goal === 'regular' ? '3-4' : '5+'}/month
                 </span>
               </div>
             )}
+
+            {/* Home branch */}
             {onboardingStatus?.home_branch_name && (
               <Link
                 to="/branches"
-                className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 transition-colors"
+                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
               >
-                <Building2 className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-                <span className="text-sm text-lsc-dark dark:text-lsc-cream">{onboardingStatus.home_branch_name}</span>
+                <Building2 className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">{onboardingStatus.home_branch_name}</span>
               </Link>
             )}
           </div>
@@ -217,6 +248,74 @@ export default function HomePage(): React.ReactElement {
         ))}
       </HomePageSection>
 
+      {/* Discovery Section - What's happening now (repositioned higher for prominence) */}
+      <section className="grid md:grid-cols-2 gap-6">
+        {/* Upcoming Event - Hero card styling */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
+          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+            {t('home.featured.comingUp')}
+          </h2>
+          {upcomingEvent ? (
+            <div className="flex gap-4">
+              <div className="text-center flex-shrink-0">
+                <div className="w-14 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/10 rounded-xl flex flex-col items-center justify-center border border-lsc-orange/30">
+                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
+                  </span>
+                  <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    {new Date(upcomingEvent.start_time).getDate()}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange">
+                  {upcomingEvent.title}
+                </h3>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                  {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                  {upcomingEvent.location && `• ${upcomingEvent.location}`}
+                </p>
+                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+                  {t('home.featured.seeAllEvents')} →
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              {t('home.featured.noEventsScheduled')} <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">{t('home.featured.viewAllEvents')}</Link>
+            </p>
+          )}
+        </div>
+
+        {/* New in Catalog */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+            {t('home.featured.justAdded')}
+          </h2>
+          <div className="space-y-3">
+            {recentItems?.items?.slice(0, 3).map((item) => (
+              <Link key={item.id} to={`/catalog/${item.id}`} className="flex items-center gap-3 group">
+                <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
+                  <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || ''}</p>
+                </div>
+              </Link>
+            ))}
+            {(!recentItems?.items || recentItems.items.length === 0) && (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                {t('home.featured.browseFullCatalog')}
+              </p>
+            )}
+          </div>
+          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+            {t('home.featured.browseFullCatalog')} →
+          </Link>
+        </div>
+      </section>
+
       {/* Resource Centers - Specialty collections with visual distinction */}
       <HomePageSection
         sectionKey="resourceCenters"
@@ -234,73 +333,6 @@ export default function HomePage(): React.ReactElement {
         ))}
       </HomePageSection>
 
-      {/* Featured / What's New */}
-      <section className="grid md:grid-cols-2 gap-6">
-        {/* Upcoming Event */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-            {t('home.featured.comingUp')}
-          </h2>
-          {upcomingEvent ? (
-            <div className="flex gap-4">
-              <div className="text-center flex-shrink-0">
-                <div className="w-14 h-14 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex flex-col items-center justify-center border border-lsc-border dark:border-earth-700">
-                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
-                    {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
-                  </span>
-                  <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
-                    {new Date(upcomingEvent.start_time).getDate()}
-                  </span>
-                </div>
-              </div>
-              <div>
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                  {upcomingEvent.title}
-                </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                  {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                  {upcomingEvent.location && `• ${upcomingEvent.location}`}
-                </p>
-                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
-                  {t('home.featured.seeAllEvents')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              {t('home.featured.noEventsScheduled')} <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">{t('home.featured.viewAllEvents')}</Link>
-            </p>
-          )}
-        </div>
-
-        {/* New in Catalog */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-            {t('home.featured.justAdded')}
-          </h2>
-          <div className="space-y-3">
-            {recentItems?.items?.slice(0, 3).map((item) => (
-              <Link key={item.id} to={`/catalog/${item.id}`} className="flex items-center gap-3 group">
-                <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
-                  <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange transition-colors">{item.title}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || ''}</p>
-                </div>
-              </Link>
-            ))}
-            {(!recentItems?.items || recentItems.items.length === 0) && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                {t('home.featured.browseFullCatalog')}
-              </p>
-            )}
-          </div>
-          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
-            {t('home.featured.browseFullCatalog')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
     </div>
   )
 }
