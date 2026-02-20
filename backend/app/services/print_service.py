@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Optional, Dict, List
 
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.print import (
@@ -364,12 +364,12 @@ class PrintService:
                 and_(
                     PrintPricing.is_active == True,
                     PrintPricing.effective_from <= func.now(),
-                    or_condition=or_(
+                    or_(
                         PrintPricing.effective_to == None,
                         PrintPricing.effective_to > func.now()
                     )
                 )
-            ).order_by(PrintPricing.created_at.desc())
+            ).order_by(PrintPricing.effective_from.desc())
         )
         pricing = result.scalar_one_or_none()
 
@@ -460,9 +460,103 @@ class PrintService:
         quota = await self._get_or_create_quota(user_id)
         return quota
 
+    # ========================================================================
+    # Scan to Email
+    # ========================================================================
 
-# Standalone helper function for use in other services/routes
-async def or_(left, right):
-    """Helper for OR conditions in SQLAlchemy"""
-    from sqlalchemy import or_ as sql_or
-    return sql_or(left, right)
+    async def create_scan_to_email(
+        self,
+        user_id: int,
+        recipient_email: str,
+        job_name: str,
+        scanner_device_id: Optional[str] = None,
+        scanner_name: Optional[str] = None,
+        page_count: int = 1,
+    ) -> ScanToEmail:
+        """Create a scan-to-email job (from copy machine or scanner)"""
+
+        scan = ScanToEmail(
+            user_id=user_id,
+            recipient_email=recipient_email,
+            job_name=job_name,
+            scanner_device_id=scanner_device_id,
+            scanner_name=scanner_name,
+            page_count=page_count,
+            status=ScanToEmailStatus.pending,
+        )
+
+        self.db.add(scan)
+        await self.db.flush()
+
+        return scan
+
+    async def get_scan_to_email(self, scan_id: int) -> Optional[ScanToEmail]:
+        """Get a scan-to-email job by ID"""
+        result = await self.db.execute(
+            select(ScanToEmail).filter(ScanToEmail.id == scan_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def mark_scan_sent(
+        self,
+        scan_id: int,
+        file_path: Optional[str] = None,
+        file_size_bytes: Optional[int] = None,
+    ) -> ScanToEmail:
+        """Mark a scan-to-email job as sent"""
+        scan = await self.get_scan_to_email(scan_id)
+        if not scan:
+            raise ValueError(f"Scan job {scan_id} not found")
+
+        scan.status = ScanToEmailStatus.sent
+        scan.email_sent_at = datetime.now(datetime.timezone.utc)
+        if file_path:
+            scan.file_path = file_path
+        if file_size_bytes:
+            scan.file_size_bytes = file_size_bytes
+
+        await self.db.commit()
+        return scan
+
+    async def mark_scan_failed(
+        self,
+        scan_id: int,
+        error_message: str,
+    ) -> ScanToEmail:
+        """Mark a scan-to-email job as failed"""
+        scan = await self.get_scan_to_email(scan_id)
+        if not scan:
+            raise ValueError(f"Scan job {scan_id} not found")
+
+        scan.status = ScanToEmailStatus.failed
+        scan.error_message = error_message
+
+        await self.db.commit()
+        return scan
+
+    # ========================================================================
+    # Print Preview
+    # ========================================================================
+
+    async def generate_print_preview(
+        self,
+        job_id: int,
+        preview_image_path: str,
+    ) -> PrintJob:
+        """Generate and store a preview image for a print job"""
+        job = await self.get_print_job(job_id)
+        if not job:
+            raise ValueError(f"Print job {job_id} not found")
+
+        job.preview_image_path = preview_image_path
+
+        await self.db.commit()
+        return job
+
+    async def get_print_job_preview(self, job_id: int) -> Optional[str]:
+        """Get preview image path for a print job"""
+        job = await self.get_print_job(job_id)
+        if not job:
+            return None
+
+        return job.preview_image_path
