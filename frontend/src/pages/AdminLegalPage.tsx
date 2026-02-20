@@ -643,7 +643,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(clinic.date)}</span>
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{clinic.start_time} - {clinic.end_time}</span>
                     {clinic.location_name && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{clinic.location_name}</span>}
-                    <span className className="flex items-center gap-1">
+                    <span className="flex items-center gap-1">
                       <Users className="w-3 h-3" />
                       {clinic.current_registrations}/{clinic.capacity} registered
                     </span>
