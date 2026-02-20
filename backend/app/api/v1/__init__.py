@@ -148,8 +148,11 @@ from . import (
     public_records,
     publishers,
     reading,
+    reading_certificates,
+    reading_leaderboards,
     # reading_lists_public,  # DISABLED: optional
     # reading_minutes,  # DISABLED: optional
+    reading_prizes,
     reading_programs,
     releases,
     reports,
@@ -310,8 +313,11 @@ __all__ = [
     "public_records",
     "publishers",
     "reading",
+    "reading_certificates",
+    "reading_leaderboards",
     "reading_lists_public",
     "reading_minutes",
+    "reading_prizes",
     "reading_programs",
     "releases",
     "reports",

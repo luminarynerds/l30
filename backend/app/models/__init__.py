@@ -210,6 +210,20 @@ from .reading import (
     LibrarianConsultationSlot,
     ConsultationAttendee,
     ReadingProgramType,
+    # Prize/Reward System
+    ReadingPrize,
+    PrizeRedemption,
+    PrizeType,
+    RedemptionStatus,
+    # Completion Certificates
+    CertificateTemplate,
+    CompletionCertificate,
+    # Leaderboards
+    Leaderboard,
+    LeaderboardEntry,
+    LeaderboardHistory,
+    LeaderboardType,
+    LeaderboardPeriod,
 )
 from .sip2 import SIP2Transaction, SIP2Terminal, SIP2CommandType
 from .storytime import (
@@ -605,6 +619,20 @@ __all__ = [
     'LibrarianConsultationSlot',
     'ConsultationAttendee',
     'ReadingProgramType',
+    # Prize/Reward System
+    'ReadingPrize',
+    'PrizeRedemption',
+    'PrizeType',
+    'RedemptionStatus',
+    # Completion Certificates
+    'CertificateTemplate',
+    'CompletionCertificate',
+    # Leaderboards
+    'Leaderboard',
+    'LeaderboardEntry',
+    'LeaderboardHistory',
+    'LeaderboardType',
+    'LeaderboardPeriod',
     # Sip2
     'SIP2Transaction',
     'SIP2Terminal',
