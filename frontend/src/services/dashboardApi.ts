@@ -105,6 +105,47 @@ export interface SystemAlertsResponse {
   alerts: SystemAlert[];
 }
 
+export interface ComparisonStats {
+  checkouts_today: number;
+  checkouts_last_week: number;
+  checkouts_last_year: number;
+  returns_today: number;
+  returns_last_week: number;
+  returns_last_year: number;
+  checkout_trend_percent: number;
+  return_trend_percent: number;
+}
+
+export interface TrendingItem {
+  item_id: number;
+  title: string;
+  author: string | null;
+  item_type: string;
+  checkout_count_today: number;
+  checkout_count_week: number;
+  hold_count: number;
+  velocity_score: number;
+}
+
+export interface TrendingItemsResponse {
+  items: TrendingItem[];
+  timestamp: string;
+}
+
+export interface BusiestHour {
+  hour: number;
+  activity_count: number;
+  activity_type: string;
+  is_peak_now: boolean;
+  upcoming_peak_in_minutes: number | null;
+}
+
+export interface ActivePatronsData {
+  active_today: number;
+  active_this_hour: number;
+  peak_hour_expected: number | null;
+}
+
 export interface DashboardMetricsResponse {
   circulation_snapshot: CirculationSnapshot;
   holds_queue: HoldQueueStatus;
@@ -239,6 +280,40 @@ export const dashboardApi = {
       target_id: fineId,
       reason,
     });
+    return response.data;
+  },
+
+  /**
+   * Get comparison stats (today vs last week/year).
+   */
+  async getComparisonStats(): Promise<ComparisonStats> {
+    const response = await api.get('/api/v1/staff/dashboard/comparison');
+    return response.data;
+  },
+
+  /**
+   * Get trending items.
+   */
+  async getTrendingItems(limit: number = 10): Promise<TrendingItemsResponse> {
+    const response = await api.get('/api/v1/staff/dashboard/trending', {
+      params: { limit },
+    });
+    return response.data;
+  },
+
+  /**
+   * Get busiest hour prediction.
+   */
+  async getBusiestHour(): Promise<BusiestHour> {
+    const response = await api.get('/api/v1/staff/dashboard/busiest-hour');
+    return response.data;
+  },
+
+  /**
+   * Get active patrons data.
+   */
+  async getActivePatrons(): Promise<ActivePatronsData> {
+    const response = await api.get('/api/v1/staff/dashboard/active-patrons');
     return response.data;
   },
 };

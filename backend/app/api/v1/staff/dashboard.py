@@ -71,6 +71,52 @@ class OutreachStats(BaseModel):
     active_bulk_checkouts: int
 
 
+class ComparisonStats(BaseModel):
+    """Comparison metrics between today and same day last week/year."""
+    checkouts_today: int
+    checkouts_last_week: int
+    checkouts_last_year: int
+    returns_today: int
+    returns_last_week: int
+    returns_last_year: int
+    checkout_trend_percent: float  # % change from last week
+    return_trend_percent: float
+
+
+class TrendingItem(BaseModel):
+    """Trending item in the collection."""
+    item_id: int
+    title: str
+    author: Optional[str]
+    item_type: str
+    checkout_count_today: int
+    checkout_count_week: int
+    hold_count: int
+    velocity_score: float
+
+
+class TrendingItemsResponse(BaseModel):
+    """Response with trending items."""
+    items: List[TrendingItem]
+    timestamp: datetime
+
+
+class BusiestHour(BaseModel):
+    """Busiest hour prediction."""
+    hour: int
+    activity_count: int
+    activity_type: str  # "checkouts", "returns", "holds"
+    is_peak_now: bool
+    upcoming_peak_in_minutes: Optional[int]
+
+
+class ActivePatronsData(BaseModel):
+    """Active patrons currently in/using the library."""
+    active_today: int
+    active_this_hour: int
+    peak_hour_expected: Optional[int]
+
+
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.get("/stats", response_model=DashboardStats)
@@ -236,4 +282,240 @@ async def get_outreach_stats(
         active_partners=row[1] or 0,
         upcoming_visits_this_week=row[2] or 0,
         active_bulk_checkouts=row[3] or 0,
+    )
+
+
+@router.get("/comparison", response_model=ComparisonStats)
+async def get_comparison_stats(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> ComparisonStats:
+    """Get today's stats compared to last week and last year."""
+    now = datetime.now(timezone.utc)
+    today = now.date()
+    last_week = today - timedelta(days=7)
+    last_year = today - timedelta(days=365)
+
+    result = await db.execute(
+        text("""
+        SELECT
+            -- Today
+            (SELECT COUNT(*) FROM checkouts WHERE DATE(checked_out_at) = :today) AS checkouts_today,
+            (SELECT COUNT(*) FROM checkouts WHERE status = 'returned'
+                AND DATE(returned_at) = :today) AS returns_today,
+            -- Last week same day
+            (SELECT COUNT(*) FROM checkouts WHERE DATE(checked_out_at) = :last_week) AS checkouts_last_week,
+            (SELECT COUNT(*) FROM checkouts WHERE status = 'returned'
+                AND DATE(returned_at) = :last_week) AS returns_last_week,
+            -- Last year same day
+            (SELECT COUNT(*) FROM checkouts WHERE DATE(checked_out_at) = :last_year) AS checkouts_last_year,
+            (SELECT COUNT(*) FROM checkouts WHERE status = 'returned'
+                AND DATE(returned_at) = :last_year) AS returns_last_year
+        """),
+        {
+            "today": today,
+            "last_week": last_week,
+            "last_year": last_year,
+        },
+    )
+
+    row = result.fetchone()
+    checkouts_today = row[0] or 0
+    returns_today = row[1] or 0
+    checkouts_last_week = row[2] or 0
+    returns_last_week = row[3] or 0
+    checkouts_last_year = row[4] or 0
+    returns_last_year = row[5] or 0
+
+    # Calculate trend percentages
+    checkout_trend = (
+        ((checkouts_today - checkouts_last_week) / checkouts_last_week * 100)
+        if checkouts_last_week > 0
+        else 0
+    )
+    return_trend = (
+        ((returns_today - returns_last_week) / returns_last_week * 100)
+        if returns_last_week > 0
+        else 0
+    )
+
+    return ComparisonStats(
+        checkouts_today=checkouts_today,
+        checkouts_last_week=checkouts_last_week,
+        checkouts_last_year=checkouts_last_year,
+        returns_today=returns_today,
+        returns_last_week=returns_last_week,
+        returns_last_year=returns_last_year,
+        checkout_trend_percent=checkout_trend,
+        return_trend_percent=return_trend,
+    )
+
+
+@router.get("/trending", response_model=TrendingItemsResponse)
+async def get_trending_items(
+    limit: int = Query(10, ge=1, le=50),
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> TrendingItemsResponse:
+    """Get trending items based on recent checkout activity."""
+    now = datetime.now(timezone.utc)
+    today = now.date()
+    week_ago = today - timedelta(days=7)
+
+    result = await db.execute(
+        text("""
+        SELECT
+            ci.id,
+            ci.title,
+            ci.author,
+            ci.item_type,
+            (SELECT COUNT(*) FROM checkouts WHERE item_id = ci.id
+                AND DATE(checked_out_at) = :today) AS checkouts_today,
+            (SELECT COUNT(*) FROM checkouts WHERE item_id = ci.id
+                AND DATE(checked_out_at) >= :week_ago) AS checkouts_week,
+            (SELECT COUNT(*) FROM holds WHERE item_id = ci.id
+                AND status = 'pending') AS hold_count
+        FROM catalog_items ci
+        WHERE EXISTS (
+            SELECT 1 FROM checkouts c
+            WHERE c.item_id = ci.id
+            AND DATE(c.checked_out_at) >= :week_ago
+        )
+        ORDER BY checkouts_week DESC, hold_count DESC
+        LIMIT :limit
+        """),
+        {
+            "today": today,
+            "week_ago": week_ago,
+            "limit": limit,
+        },
+    )
+
+    rows = result.fetchall()
+    items = []
+
+    for row in rows:
+        checkouts_week = row[5] or 0
+        checkouts_today = row[4] or 0
+        # Velocity score: recent checkouts weighted higher
+        velocity_score = (checkouts_today * 2) + (checkouts_week * 0.5)
+
+        items.append(
+            TrendingItem(
+                item_id=row[0],
+                title=row[1],
+                author=row[2],
+                item_type=row[3],
+                checkout_count_today=checkouts_today,
+                checkout_count_week=checkouts_week,
+                hold_count=row[6] or 0,
+                velocity_score=velocity_score,
+            )
+        )
+
+    return TrendingItemsResponse(items=items, timestamp=now)
+
+
+@router.get("/busiest-hour", response_model=BusiestHour)
+async def get_busiest_hour(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> BusiestHour:
+    """Get prediction for busiest hour of the day based on patterns."""
+    now = datetime.now(timezone.utc)
+    current_hour = now.hour
+    today = now.date()
+    week_ago = today - timedelta(days=7)
+
+    result = await db.execute(
+        text("""
+        SELECT
+            EXTRACT(HOUR FROM c.checked_out_at) AS hour,
+            COUNT(*) AS activity_count,
+            'checkouts' AS activity_type
+        FROM checkouts c
+        WHERE DATE(c.checked_out_at) >= :week_ago
+        GROUP BY EXTRACT(HOUR FROM c.checked_out_at)
+        ORDER BY activity_count DESC
+        LIMIT 1
+        """),
+        {"week_ago": week_ago},
+    )
+
+    row = result.fetchone()
+
+    if not row:
+        # Default fallback
+        return BusiestHour(
+            hour=current_hour,
+            activity_count=0,
+            activity_type="checkouts",
+            is_peak_now=False,
+            upcoming_peak_in_minutes=None,
+        )
+
+    peak_hour = int(row[0])
+    activity_count = row[1] or 0
+    is_peak_now = peak_hour == current_hour
+
+    # Calculate minutes until peak
+    if not is_peak_now:
+        if peak_hour > current_hour:
+            minutes_to_peak = (peak_hour - current_hour) * 60 - now.minute
+        else:
+            minutes_to_peak = ((24 - current_hour) + peak_hour) * 60 - now.minute
+    else:
+        minutes_to_peak = None
+
+    return BusiestHour(
+        hour=peak_hour,
+        activity_count=activity_count,
+        activity_type="checkouts",
+        is_peak_now=is_peak_now,
+        upcoming_peak_in_minutes=minutes_to_peak if not is_peak_now else None,
+    )
+
+
+@router.get("/active-patrons", response_model=ActivePatronsData)
+async def get_active_patrons(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> ActivePatronsData:
+    """Get active patrons currently using the library."""
+    now = datetime.now(timezone.utc)
+    today = now.date()
+    current_hour = now.hour
+    hour_ago = now - timedelta(hours=1)
+
+    result = await db.execute(
+        text("""
+        SELECT
+            -- Active patrons today (has activity in last 24 hours)
+            (SELECT COUNT(DISTINCT user_id) FROM checkouts
+                WHERE DATE(checked_out_at) = :today
+                OR (DATE(returned_at) = :today AND returned_at IS NOT NULL)) AS active_today,
+            -- Active this hour
+            (SELECT COUNT(DISTINCT user_id) FROM checkouts
+                WHERE checked_out_at >= :hour_ago
+                OR returned_at >= :hour_ago) AS active_this_hour,
+            -- Peak hour prediction
+            (SELECT EXTRACT(HOUR FROM checked_out_at) AS peak_hour
+                FROM checkouts c
+                WHERE DATE(c.checked_out_at) >= :today - interval '7 days'
+                GROUP BY EXTRACT(HOUR FROM checked_out_at)
+                ORDER BY COUNT(*) DESC
+                LIMIT 1) AS peak_hour
+        """),
+        {
+            "today": today,
+            "hour_ago": hour_ago,
+        },
+    )
+
+    row = result.fetchone()
+
+    return ActivePatronsData(
+        active_today=row[0] or 0,
+        active_this_hour=row[1] or 0,
+        peak_hour_expected=int(row[2]) if row[2] else None,
     )
