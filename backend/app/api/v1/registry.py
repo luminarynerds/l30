@@ -278,7 +278,13 @@ def register_additional_staff_routers(app: FastAPI) -> None:
 def register_reading_extended_routers(app: FastAPI) -> None:
     """Register extended reading program routers."""
     reading_minutes = _lazy_import('app.api.v1.reading_minutes')
+    reading_prizes = _lazy_import('app.api.v1.reading_prizes')
+    reading_certificates = _lazy_import('app.api.v1.reading_certificates')
+    reading_leaderboards = _lazy_import('app.api.v1.reading_leaderboards')
     app.include_router(reading_minutes.router, prefix="/api/v1")
+    app.include_router(reading_prizes.router, prefix="/api/v1")
+    app.include_router(reading_certificates.router, prefix="/api/v1")
+    app.include_router(reading_leaderboards.router, prefix="/api/v1")
 
 
 def register_integration_extended_routers(app: FastAPI) -> None:
