@@ -17,6 +17,7 @@ import { ItemActions } from './components/ItemActions'
 import { ItemReviews } from './components/ItemReviews'
 import { RelatedItems } from './components/RelatedItems'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
+import VariantCoverGallery, { type VariantCover } from './components/VariantCoverGallery'
 import StreamingAvailability from '@/components/StreamingAvailability'
 
 // Text-to-Speech utilities
@@ -313,6 +314,40 @@ export default function CatalogItemPage(): React.ReactElement {
         catalogItemId={item.id}
         catalogItemTitle={item.title}
       />
+
+      {/* Variant Cover Gallery - for graphic novels/comics */}
+      {(item.item_type === 'book' || item.subjects?.toLowerCase().includes('comic')) && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
+          <VariantCoverGallery
+            variants={[
+              {
+                id: '1',
+                type: 'standard',
+                artist: 'Jim Lee',
+                imageUrl: undefined,
+              },
+              {
+                id: '2',
+                type: 'variant',
+                artist: 'Greg Capullo',
+                printRun: 'Limited to 5,000 copies',
+              },
+              {
+                id: '3',
+                type: 'virgin_art',
+                artist: 'Arturo Lozzi',
+                retailerExclusive: 'Comic Book Store',
+              },
+              {
+                id: '4',
+                type: 'photo',
+                retailerExclusive: 'Amazon Exclusive',
+              },
+            ]}
+            seriesTitle={item.title}
+          />
+        </div>
+      )}
 
       {/* Similar available now */}
       <RelatedItems items={similarAvailableNow} />
