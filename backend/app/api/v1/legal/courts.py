@@ -11,8 +11,6 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.exceptions import ResourceNotFoundError
-from ....core.error_codes import ErrorCode
 from ....models.user import User
 from ....schemas.legal import (
     CourtLocationCreate, CourtLocationUpdate, CourtLocationResponse,
@@ -20,6 +18,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from .helpers import paginated_response, require_resource
 
 router = APIRouter(tags=["legal-compliance"])
 
@@ -50,12 +49,14 @@ async def list_courts(
         city=city, state=state, has_self_help=has_self_help,
         e_filing=e_filing, skip=offset, limit=limit
     )
-    return {
-        "courts": [_court_to_summary(c) for c in courts],
-        "total": total,
-        "limit": limit,
-        "offset": offset
-    }
+    return paginated_response(
+        key="courts",
+        items=courts,
+        total=total,
+        limit=limit,
+        offset=offset,
+        mapper=_court_to_summary,
+    )
 
 
 @router.get("/courts/{court_id}", response_model=CourtLocationResponse)
@@ -69,12 +70,10 @@ async def get_court(
     Includes filing hours, what to bring, dress code, parking,
     and remote hearing information.
     """
-    court = await legal_service.get_court_by_id(db, court_id)
-    if not court:
-        raise ResourceNotFoundError(
-            code=ErrorCode.RESOURCE_NOT_FOUND,
-            message="Court location not found"
-        )
+    court = require_resource(
+        await legal_service.get_court_by_id(db, court_id),
+        message="Court location not found",
+    )
     return _court_to_response(court)
 
 
