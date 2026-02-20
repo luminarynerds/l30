@@ -1,0 +1,379 @@
+import React, { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { useToast } from '@/hooks/use-toast'
+import { getFocusTimeAnalytics, getFocusTimeBlocks } from '@/api/focus-time-api'
+import {
+  BarChart3,
+  TrendingUp,
+  Clock,
+  Target,
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+
+interface AnalyticsMetrics {
+  totalBlocks: number
+  completedBlocks: number
+  cancelledBlocks: number
+  overriddenBlocks: number
+  totalHours: number
+  completionRate: number
+  interruptionRate: number
+  avgDuration: number
+}
+
+export const FocusTimeAnalyticsDashboard: React.FC = () => {
+  const { toast } = useToast()
+  const [period, setPeriod] = useState('30') // days
+
+  // Fetch analytics data
+  const { data: analyticsData, isLoading: analyticsLoading } = useQuery({
+    queryKey: ['focusTimeAnalytics', period],
+    queryFn: () => {
+      const now = new Date()
+      const startDate = new Date(now.getTime() - parseInt(period) * 24 * 60 * 60 * 1000)
+      return getFocusTimeAnalytics({
+        start_date: startDate.toISOString(),
+        end_date: now.toISOString(),
+      })
+    },
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  })
+
+  // Fetch blocks for detailed metrics
+  const { data: blocksData } = useQuery({
+    queryKey: ['focusTimeBlocks', period],
+    queryFn: () => getFocusTimeBlocks(),
+    staleTime: 1000 * 60 * 5,
+  })
+
+  // Calculate additional metrics
+  const calculateMetrics = (): AnalyticsMetrics => {
+    const summary = analyticsData?.summary
+    if (!summary) {
+      return {
+        totalBlocks: 0,
+        completedBlocks: 0,
+        cancelledBlocks: 0,
+        overriddenBlocks: 0,
+        totalHours: 0,
+        completionRate: 0,
+        interruptionRate: 0,
+        avgDuration: 0,
+      }
+    }
+
+    const total = summary.total_blocks || 1
+    const interrupted = summary.overridden_blocks || 0
+    const avgDuration = total > 0 ? summary.total_hours / total : 0
+
+    return {
+      totalBlocks: summary.total_blocks,
+      completedBlocks: summary.completed_blocks,
+      cancelledBlocks: summary.cancelled_blocks,
+      overriddenBlocks: summary.overridden_blocks,
+      totalHours: summary.total_hours,
+      completionRate: summary.completion_rate,
+      interruptionRate: total > 0 ? (interrupted / total) * 100 : 0,
+      avgDuration: avgDuration,
+    }
+  }
+
+  const metrics = calculateMetrics()
+
+  const MetricCard: React.FC<{
+    icon: React.ReactNode
+    label: string
+    value: string | number
+    unit?: string
+    trend?: number
+    color?: 'green' | 'blue' | 'orange' | 'red'
+  }> = ({ icon, label, value, unit = '', trend, color = 'blue' }) => {
+    const bgColor = {
+      green: 'bg-green-50 border-green-200',
+      blue: 'bg-blue-50 border-blue-200',
+      orange: 'bg-orange-50 border-orange-200',
+      red: 'bg-red-50 border-red-200',
+    }[color]
+
+    const textColor = {
+      green: 'text-green-900',
+      blue: 'text-blue-900',
+      orange: 'text-orange-900',
+      red: 'text-red-900',
+    }[color]
+
+    const iconColor = {
+      green: 'text-green-600',
+      blue: 'text-blue-600',
+      orange: 'text-orange-600',
+      red: 'text-red-600',
+    }[color]
+
+    return (
+      <Card className={`${bgColor} border`}>
+        <CardContent className="pt-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm text-gray-600 mb-1">{label}</p>
+              <div className={`text-2xl font-bold ${textColor}`}>
+                {value}
+                {unit && <span className="text-sm ml-1">{unit}</span>}
+              </div>
+              {trend !== undefined && (
+                <p className="text-xs text-gray-600 mt-1">
+                  {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}% from last period
+                </p>
+              )}
+            </div>
+            <div className={`${iconColor} p-2`}>{icon}</div>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h2 className="text-2xl font-bold mb-2">Focus Time Analytics</h2>
+        <p className="text-gray-600">Track your deep work patterns and productivity metrics</p>
+      </div>
+
+      {/* Period Selector */}
+      <div className="flex gap-2">
+        <span className="text-sm font-semibold text-gray-700 py-2">Time Period:</span>
+        <Select value={period} onValueChange={setPeriod}>
+          <SelectTrigger className="w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7">Last 7 Days</SelectItem>
+            <SelectItem value="30">Last 30 Days</SelectItem>
+            <SelectItem value="90">Last 90 Days</SelectItem>
+            <SelectItem value="365">Last Year</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Key Metrics */}
+      {analyticsLoading ? (
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-gray-500 text-center">Loading analytics...</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <MetricCard
+              icon={<Target className="w-6 h-6" />}
+              label="Total Blocks"
+              value={metrics.totalBlocks}
+              color="blue"
+            />
+            <MetricCard
+              icon={<CheckCircle2 className="w-6 h-6" />}
+              label="Completed"
+              value={metrics.completedBlocks}
+              color="green"
+            />
+            <MetricCard
+              icon={<AlertCircle className="w-6 h-6" />}
+              label="Interrupted"
+              value={metrics.overriddenBlocks}
+              color="orange"
+            />
+            <MetricCard
+              icon={<Clock className="w-6 h-6" />}
+              label="Total Hours"
+              value={metrics.totalHours.toFixed(1)}
+              unit="h"
+              color="blue"
+            />
+          </div>
+
+          {/* Success Rate */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5" />
+                Completion Rate
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm font-semibold">Success Rate</span>
+                  <span className="text-sm font-bold text-green-600">
+                    {metrics.completionRate.toFixed(1)}%
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-3">
+                  <div
+                    className="bg-green-600 h-3 rounded-full transition-all duration-300"
+                    style={{ width: `${Math.min(metrics.completionRate, 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm font-semibold">Interruption Rate</span>
+                  <span className="text-sm font-bold text-orange-600">
+                    {metrics.interruptionRate.toFixed(1)}%
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-3">
+                  <div
+                    className="bg-orange-600 h-3 rounded-full transition-all duration-300"
+                    style={{ width: `${Math.min(metrics.interruptionRate, 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="pt-4 border-t">
+                <p className="text-sm text-gray-600">
+                  {metrics.completionRate > 80
+                    ? '✓ Great job protecting your focus time! You maintain high completion rates.'
+                    : metrics.completionRate > 60
+                      ? '✓ Good progress. Consider scheduling focus blocks at less-interrupted times.'
+                      : '⚠ Your focus time is frequently interrupted. Consider longer advance notice or different times.'}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Work Type Breakdown */}
+          {blocksData?.blocks && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5" />
+                  Focus Work Breakdown
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {(() => {
+                  const workTypeStats: Record<string, { count: number; hours: number }> = {}
+
+                  blocksData.blocks.forEach((block) => {
+                    const type = block.work_type || 'Other'
+                    if (!workTypeStats[type]) {
+                      workTypeStats[type] = { count: 0, hours: 0 }
+                    }
+                    workTypeStats[type].count++
+                    const duration =
+                      (new Date(block.end_time).getTime() -
+                        new Date(block.start_time).getTime()) /
+                      (1000 * 60 * 60)
+                    workTypeStats[type].hours += duration
+                  })
+
+                  const types = Object.entries(workTypeStats)
+                    .sort((a, b) => b[1].hours - a[1].hours)
+                    .slice(0, 6)
+
+                  if (types.length === 0) {
+                    return <p className="text-gray-500">No focus blocks yet</p>
+                  }
+
+                  const maxHours = Math.max(...types.map((t) => t[1].hours))
+
+                  return (
+                    <div className="space-y-3">
+                      {types.map(([type, stats]) => (
+                        <div key={type}>
+                          <div className="flex justify-between mb-1">
+                            <span className="text-sm font-semibold capitalize">
+                              {type.replace(/_/g, ' ')}
+                            </span>
+                            <span className="text-sm text-gray-600">
+                              {stats.count} blocks · {stats.hours.toFixed(1)}h
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div
+                              className="bg-blue-600 h-2 rounded-full"
+                              style={{
+                                width: `${(stats.hours / maxHours) * 100}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })()}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Insights */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Insights & Recommendations</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="space-y-2">
+                {metrics.completionRate > 80 && (
+                  <div className="flex gap-3 p-3 bg-green-50 border border-green-200 rounded">
+                    <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-green-900">
+                      <strong>Excellent protection:</strong> You've successfully completed{' '}
+                      {metrics.completionRate.toFixed(0)}% of your focus blocks. Keep up this
+                      pattern!
+                    </p>
+                  </div>
+                )}
+
+                {metrics.interruptionRate > 30 && (
+                  <div className="flex gap-3 p-3 bg-orange-50 border border-orange-200 rounded">
+                    <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-orange-900">
+                      <strong>High interruption rate:</strong> {metrics.interruptionRate.toFixed(0)}
+                      % of your blocks are interrupted. Consider scheduling during slower periods
+                      or extending advance notice to managers.
+                    </p>
+                  </div>
+                )}
+
+                {metrics.avgDuration < 1 && (
+                  <div className="flex gap-3 p-3 bg-blue-50 border border-blue-200 rounded">
+                    <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-blue-900">
+                      <strong>Short blocks:</strong> Your average focus block is{' '}
+                      {(metrics.avgDuration * 60).toFixed(0)} minutes. Consider scheduling longer
+                      blocks (2+ hours) to build better momentum.
+                    </p>
+                  </div>
+                )}
+
+                {metrics.totalBlocks < 4 && (
+                  <div className="flex gap-3 p-3 bg-blue-50 border border-blue-200 rounded">
+                    <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-blue-900">
+                      <strong>Low volume:</strong> You're scheduling less than 1 block per week.
+                      Consider using focus time more regularly for better workflow.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
+    </div>
+  )
+}
