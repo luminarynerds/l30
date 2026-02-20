@@ -55,7 +55,7 @@ from ...schemas.immigrant_services import (
     ImpactStoryCreate, ImpactStoryUpdate, ImpactStoryResponse,
     ImpactStoryListResponse,
 )
-from ..auth import get_current_user
+from .auth import get_current_user
 from ...models.user import User
 
 router = APIRouter(prefix="/immigrant-services", tags=["immigrant-services"])
