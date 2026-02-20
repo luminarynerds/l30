@@ -186,7 +186,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
         {/* Top Platform */}
         <div className={clsx(
-          'p-6 rounded-xl border backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:scale-105 transform',
+          'p-6 rounded-xl border transition-all duration-300 hover:shadow-lg hover:scale-105 transform',
           isDarkMode
             ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
             : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
@@ -216,7 +216,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Share Trends Line Chart */}
         <div className={clsx(
-          'lg:col-span-2 p-8 rounded-xl border backdrop-blur-sm transition-all duration-300 shadow-sm hover:shadow-md',
+          'lg:col-span-2 p-8 rounded-xl border transition-all duration-300 shadow-sm hover:shadow-md',
           isDarkMode
             ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
             : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
@@ -276,7 +276,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
         {/* Platform Breakdown Pie Chart */}
         <div className={clsx(
-          'p-8 rounded-xl border backdrop-blur-sm transition-all duration-300 shadow-sm hover:shadow-md',
+          'p-8 rounded-xl border transition-all duration-300 shadow-sm hover:shadow-md',
           isDarkMode
             ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
             : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
@@ -323,7 +323,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
       {/* Top Shared Resources */}
       <div className={clsx(
-        'p-8 rounded-xl border backdrop-blur-sm transition-all duration-300 shadow-sm hover:shadow-md',
+        'p-8 rounded-xl border transition-all duration-300 shadow-sm hover:shadow-md',
         isDarkMode
           ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
           : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
@@ -369,7 +369,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 <tr
                   key={`${resource.resource_type}-${resource.resource_id}`}
                   className={clsx(
-                    'transition-colors duration-150 hover:',
+                    'transition-colors duration-150',
                     index % 2 === 0
                       ? isDarkMode ? 'bg-slate-800 hover:bg-slate-700' : 'bg-slate-50 hover:bg-slate-100'
                       : isDarkMode ? 'bg-slate-900 hover:bg-slate-800' : 'bg-white hover:bg-slate-50',
@@ -417,7 +417,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
       {/* Top Sharers */}
       <div className={clsx(
-        'p-8 rounded-xl border backdrop-blur-sm transition-all duration-300 shadow-sm hover:shadow-md',
+        'p-8 rounded-xl border transition-all duration-300 shadow-sm hover:shadow-md',
         isDarkMode
           ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
           : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
@@ -463,7 +463,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 <tr
                   key={sharer.user_id}
                   className={clsx(
-                    'transition-colors duration-150 hover:',
+                    'transition-colors duration-150',
                     index % 2 === 0
                       ? isDarkMode ? 'bg-slate-800 hover:bg-slate-700' : 'bg-slate-50 hover:bg-slate-100'
                       : isDarkMode ? 'bg-slate-900 hover:bg-slate-800' : 'bg-white hover:bg-slate-50',
@@ -574,7 +574,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
 
   return (
     <div className={clsx(
-      'p-6 rounded-xl border backdrop-blur-sm transition-all duration-300 transform hover:scale-105 hover:shadow-lg',
+      'p-6 rounded-xl border transition-all duration-300 transform hover:scale-105 hover:shadow-lg',
       isDarkMode
         ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
         : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
