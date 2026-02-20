@@ -137,12 +137,12 @@ const EmotionalSupportPanel: React.FC = () => {
     setSubmissions((current) => current + 1);
   };
 
-<<<<<<< HEAD
   const handleCelebrationShare = () => {
     if (!celebrationNote.trim()) return;
     setCelebrationShared(true);
     setCelebrationNote('');
-=======
+  };
+
   const handleRecognitionShare = () => {
     if (!giverName.trim() || !recipientName.trim() || !recognitionMessage.trim()) return;
 
@@ -159,7 +159,6 @@ const EmotionalSupportPanel: React.FC = () => {
     ]);
     setSubmissions((current) => current + 1);
     setRecognitionMessage('');
->>>>>>> origin/main
   };
 
   return (
