@@ -170,7 +170,7 @@ class CitizenshipResource(Base, TimestampMixin):
     citizenship_type = Column(String(100), nullable=True)  # naturalization, green card, etc.
     availability_notes = Column(Text, nullable=True)
     tags = Column(ARRAY(String), default=list)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
     is_active = Column(Boolean, default=True, index=True)
 
     __table_args__ = (
@@ -210,7 +210,7 @@ class ESLClass(Base, TimestampMixin):
     contact_phone = Column(String(20), nullable=True)
     is_virtual = Column(Boolean, default=False)
     is_in_person = Column(Boolean, default=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     conversations = relationship("ConversationCircle", back_populates="esl_class", foreign_keys="ConversationCircle.esl_class_id")
     enrollments = relationship("ESLEnrollment", back_populates="esl_class")
@@ -269,7 +269,7 @@ class ConversationCircle(Base, TimestampMixin):
     is_free = Column(Boolean, default=True)
     is_active = Column(Boolean, default=True, index=True)
     esl_class_id = Column(Integer, ForeignKey("esl_classes.id"), nullable=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     esl_class = relationship("ESLClass", back_populates="conversations", foreign_keys=[esl_class_id])
     sessions = relationship("ConversationCircleSession", back_populates="circle")
@@ -349,7 +349,7 @@ class CulturalProgram(Base, TimestampMixin):
     status = Column(String(50), default="planned", index=True)  # planned, confirmed, completed, cancelled
     contact_email = Column(String(255), nullable=True)
     contact_phone = Column(String(20), nullable=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     registrations = relationship("CulturalProgramRegistration", back_populates="program")
 
@@ -403,7 +403,7 @@ class TranslationService(Base, TimestampMixin):
     is_active = Column(Boolean, default=True, index=True)
     service_area = Column(String(500), nullable=True)
     notes = Column(Text, nullable=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     requests = relationship("TranslationRequest", back_populates="service")
 
@@ -466,7 +466,7 @@ class CommunityLiaisonContact(Base, TimestampMixin):
     is_active = Column(Boolean, default=True, index=True)
     notes = Column(Text, nullable=True)
     last_contact_date = Column(Date, nullable=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     __table_args__ = (
         UniqueConstraint('email', 'organization', name='uq_liaison_email_org'),
@@ -497,7 +497,7 @@ class MultilingualResource(Base, TimestampMixin):
     community_request = Column(Boolean, default=False)
     acquisition_date = Column(Date, nullable=True)
     is_active = Column(Boolean, default=True, index=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     __table_args__ = (
         Index('idx_multilingual_language', 'language'),
@@ -523,7 +523,7 @@ class WelcomePacket(Base, TimestampMixin):
     creation_date = Column(Date, nullable=False)
     last_updated_date = Column(Date, nullable=True)
     is_active = Column(Boolean, default=True, index=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     assemblies = relationship("WelcomePacketAssembly", back_populates="packet")
     distributions = relationship("WelcomePacketDistribution", back_populates="packet")
@@ -609,7 +609,7 @@ class PartnerOrganization(Base, TimestampMixin):
     eligibility_requirements = Column(Text, nullable=True)
     accessibility_notes = Column(Text, nullable=True)
     notes = Column(Text, nullable=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     impact_stories = relationship("ImpactStory", back_populates="partner")
 
@@ -649,7 +649,7 @@ class ImpactStory(Base, TimestampMixin):
     reviewer_name = Column(String(300), nullable=True)
     review_date = Column(Date, nullable=True)
     review_notes = Column(Text, nullable=True)
-    metadata = Column(JSONB, default=dict)
+    custom_metadata = Column(JSONB, default=dict)
 
     partner = relationship("PartnerOrganization", back_populates="impact_stories")
 
