@@ -1254,13 +1254,39 @@
         "description": "Local services, all in one place"
       }
     },
-    "featured": {
-      "comingUp": "Coming Up",
-      "seeAllEvents": "See all events",
-      "noEventsScheduled": "No upcoming events scheduled.",
-      "viewAllEvents": "View all events",
-      "justAdded": "Just Added to the Catalog",
-      "browseFullCatalog": "Browse the full catalog"
+  "featured": {
+    "comingUp": "Coming Up",
+    "seeAllEvents": "See all events",
+    "noEventsScheduled": "No upcoming events scheduled.",
+    "viewAllEvents": "View all events",
+    "justAdded": "Just Added to the Catalog",
+    "browseFullCatalog": "Browse the full catalog"
+  },
+  "nonBookLending": {
+    "title": "Library of Things",
+    "description": "Borrow more than books with community-shared tools, games, instruments, and practical items.",
+    "browseAction": "Browse shareable items",
+    "categoriesTitle": "What you can borrow",
+    "programTitle": "How non-book lending works",
+    "tagline": "More than books, community resource sharing.",
+    "categories": {
+      "cakePans": "Cake pans",
+      "tools": "Tools",
+      "games": "Games",
+      "instruments": "Instruments"
+    },
+    "features": {
+      "conditionTracking": "Condition tracking with photos",
+      "specialAgreements": "Special checkout agreements",
+      "cleaningMaintenance": "Cleaning and maintenance between loans",
+      "tutorialLinks": "Tutorial links for complex items",
+      "replacementCost": "Replacement cost shown before checkout",
+      "longerLoanPeriods": "Longer loan periods for specialty items",
+      "specialHoldShelf": "Specialized hold shelf for non-book items",
+      "usageStats": "Usage statistics for planning",
+      "newItemSuggestions": "Patron suggestions for new item types",
+      "expansionWishlist": "Wishlist for future expansion"
     }
   }
+}
 }
