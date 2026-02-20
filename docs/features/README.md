@@ -149,6 +149,30 @@ Complete documentation of the indie ebook publishing platform covering:
 - Version history with rollback capability
 - Unified search with main catalog
 
+
+---
+
+### 6. Print Management System
+**File**: `print-management-system.md`
+
+Complete documentation of the print management system covering:
+- Device-agnostic print submission
+- Release station workflows with card scan
+- Payment handling (card, cash, account balance)
+- Cost preview and color/B&W pricing
+- Scan-to-email and copy machine integration
+- Quota tracking, staff alerts, and refunds
+
+**Key Models**: PrintJob, Printer, PrintPricing, PrintQuota, PrintRefund, PrintReleaseStation
+
+**Key Endpoints**: `/print/*`
+
+**Highlights**:
+- Pre-release visibility into cost and job details
+- Release controls that support card scan and release code
+- Operational alerts for low paper and toner
+- Refund workflow for failed print jobs
+
 ---
 
 
