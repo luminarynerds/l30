@@ -80,7 +80,8 @@ docs/
 │   ├── acquisitions-system.md
 │   ├── learning-system.md
 │   ├── governance-system.md
-│   └── indie-author-program.md
+│   ├── indie-author-program.md
+│   └── volunteer-management-system.md
 │
 ├── policies/            # Organizational policies
 ├── audits/              # Compliance audits

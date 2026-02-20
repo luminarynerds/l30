@@ -151,6 +151,33 @@ Complete documentation of the indie ebook publishing platform covering:
 
 ---
 
+
+### 6. Volunteer Management System
+**File**: `volunteer-management-system.md`
+
+Complete documentation of volunteer lifecycle management covering:
+- Application, onboarding, and staff review
+- Background check tracking and renewal
+- Training assignment and completion
+- Shift scheduling, sign-up, and attendance
+- Hour logging and verification
+- Skills and opportunity matching
+- Milestones, appreciation, and reference letters
+- Volunteer communications and availability preferences
+
+**Key Models**: Volunteer, VolunteerApplication, BackgroundCheck, TrainingRecord, VolunteerShift, GeneralVolunteerHourLog
+
+**Key Endpoints**: `/volunteers/*`
+
+**Highlights**:
+- End-to-end lifecycle from applicant to recognized contributor
+- Compliance tracking for background checks and training
+- Auditable hours with staff verification workflows
+- Recognition-first design including milestone and appreciation records
+- Structured references to support volunteer career and education goals
+
+---
+
 ## System-Wide Features
 
 ### Cross-Cutting Concerns
