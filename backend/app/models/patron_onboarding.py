@@ -90,6 +90,6 @@ class OnboardingAnalyticsEvent(Base):
     event_type = Column(String(50), nullable=False)  # step_started, step_completed, step_skipped, flow_completed, flow_abandoned
     step_number = Column(Integer, nullable=True)      # 1-5
     step_name = Column(String(50), nullable=True)     # welcome, preferences, branch, tour, complete
-    metadata = Column(Text, nullable=True)            # JSON for extra data (time_spent, selections made, etc.)
+    event_metadata = Column(Text, nullable=True)            # JSON for extra data (time_spent, selections made, etc.)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

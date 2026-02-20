@@ -531,7 +531,7 @@ class ComputerSystemLog(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Additional context
-    metadata = Column(JSONB, nullable=True, default=dict)
+    system_metadata = Column(JSONB, nullable=True, default=dict)
 
     # Severity for monitoring
     severity = Column(String(20), default="info")  # "debug", "info", "warning", "error", "critical"
