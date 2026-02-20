@@ -48,8 +48,9 @@ from ...schemas.onboarding import (
 )
 from ...services.onboarding_service import (
     StaffOnboardingService, PreArrivalChecklistService,
-    TrainingModuleService, PolicyService, SystemAccessService,
-    CheckInMeetingService, OnboardingFeedbackService, ProbationService
+    OrientationScheduleService, TrainingModuleService, PolicyService,
+    SystemAccessService, CheckInMeetingService, OnboardingFeedbackService,
+    ProbationService
 )
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
@@ -275,22 +276,42 @@ async def create_orientation_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Create an orientation schedule item (staff only)."""
-    from ...models.onboarding import OrientationSchedule, ChecklistItemStatus
+    try:
+        schedule = await OrientationScheduleService.create_item(
+            db=db,
+            onboarding_id=onboarding_id,
+            activity_title=request.activity_title,
+            scheduled_time=request.scheduled_time,
+            duration_minutes=request.duration_minutes,
+            description=request.description,
+            location=request.location,
+            facilitator_id=request.facilitator_id,
+        )
+        return schedule
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
-    schedule = OrientationSchedule(
-        onboarding_id=onboarding_id,
-        activity_title=request.activity_title,
-        description=request.description,
-        scheduled_time=request.scheduled_time,
-        duration_minutes=request.duration_minutes,
-        location=request.location,
-        facilitator_id=request.facilitator_id,
-        status=ChecklistItemStatus.not_started,
-    )
-    db.add(schedule)
-    await db.commit()
-    await db.refresh(schedule)
-    return schedule
+
+@router.patch("/{onboarding_id}/orientation/{item_id}", response_model=OrientationScheduleResponse)
+async def update_orientation_item(
+    onboarding_id: int,
+    item_id: int,
+    request: OrientationScheduleUpdateRequest,
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update an orientation schedule item."""
+    try:
+        item = await OrientationScheduleService.update_item(
+            db=db,
+            item_id=item_id,
+            status=request.status,
+            notes=request.notes,
+        )
+        await StaffOnboardingService.update_progress(db, onboarding_id)
+        return item
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 # ============================================================================
@@ -554,6 +575,87 @@ async def complete_check_in_meeting(
         return meeting
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+# ============================================================================
+# Introduction Announcement Endpoints
+# ============================================================================
+
+@router.post("/{onboarding_id}/introduction-announcements", status_code=status.HTTP_201_CREATED, response_model=IntroductionAnnouncementResponse)
+async def create_introduction_announcement(
+    onboarding_id: int,
+    request: IntroductionAnnouncementCreateRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create an introduction announcement for a new staff member (staff only)."""
+    announcement = IntroductionAnnouncement(
+        onboarding_id=onboarding_id,
+        title=request.title,
+        content=request.content,
+        announcement_type=request.announcement_type,
+        scheduled_date=request.scheduled_date,
+        distributed_to=request.distributed_to,
+        created_by_id=current_user.id,
+    )
+    db.add(announcement)
+    await db.commit()
+    await db.refresh(announcement)
+    return announcement
+
+
+@router.get("/{onboarding_id}/introduction-announcements", response_model=List[IntroductionAnnouncementResponse])
+async def list_introduction_announcements(
+    onboarding_id: int,
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all introduction announcements for an onboarding record."""
+    result = await db.execute(
+        select(IntroductionAnnouncement).where(
+            IntroductionAnnouncement.onboarding_id == onboarding_id
+        )
+    )
+    return result.scalars().all()
+
+
+@router.patch("/{onboarding_id}/introduction-announcements/{announcement_id}", response_model=IntroductionAnnouncementResponse)
+async def update_introduction_announcement(
+    onboarding_id: int,
+    announcement_id: int,
+    request: IntroductionAnnouncementUpdateRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update an introduction announcement (staff only)."""
+    result = await db.execute(
+        select(IntroductionAnnouncement).where(IntroductionAnnouncement.id == announcement_id)
+    )
+    announcement = result.scalar_one_or_none()
+    if not announcement:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Announcement not found"
+        )
+
+    if request.title:
+        announcement.title = request.title
+    if request.content:
+        announcement.content = request.content
+    if request.announcement_type:
+        announcement.announcement_type = request.announcement_type
+    if request.scheduled_date:
+        announcement.scheduled_date = request.scheduled_date
+    if request.distributed_to is not None:
+        announcement.distributed_to = request.distributed_to
+    if request.published_at:
+        announcement.published_at = request.published_at
+    if request.published_by_id:
+        announcement.published_by_id = request.published_by_id
+
+    await db.commit()
+    await db.refresh(announcement)
+    return announcement
 
 
 # ============================================================================
