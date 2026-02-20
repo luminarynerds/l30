@@ -50,6 +50,13 @@ class EventBase(BaseModel):
     def validate_times(self) -> "EventBase":
         if self.end_time is not None and self.end_time <= self.start_time:
             raise ValueError("end_time must be after start_time")
+
+        if self.is_virtual and not self.virtual_link:
+            raise ValueError("virtual_link is required when is_virtual is true")
+
+        if bool(self.series_id) != bool(self.series_name):
+            raise ValueError("series_id and series_name must be provided together")
+
         return self
 
 
@@ -97,6 +104,15 @@ class EventUpdate(BaseModel):
         # Only validate if both times are provided
         if self.start_time is not None and self.end_time is not None and self.end_time <= self.start_time:
             raise ValueError("end_time must be after start_time")
+
+        if self.is_virtual is True and self.virtual_link is None:
+            raise ValueError("virtual_link is required when is_virtual is true")
+
+        # Only validate series field consistency if at least one series field is being updated
+        if self.series_id is not None or self.series_name is not None:
+            if bool(self.series_id) != bool(self.series_name):
+                raise ValueError("series_id and series_name must be provided together")
+
         return self
 
 
