@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.security import get_current_user
+from ..dependencies import get_current_user
 from ....models.user import User
 from ....services.staff_search_service import (
     get_staff_search_service,
