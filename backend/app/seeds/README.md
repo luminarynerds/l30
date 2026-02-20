@@ -87,6 +87,49 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 - Maximum fine: $15.00
 - Self-checkout: Enabled
 
+### Events
+Comprehensive event data covering all event types, timings, categories, and statuses:
+
+**Event Timing Coverage:**
+- Past events (30+ days ago): Reading challenges, STEM workshops, author talks, movie nights
+- Today's events: Story time, networking events
+- This week: Book clubs, crafts, gaming tournaments
+- This month: Author workshops, STEM series, movie screenings
+- Next month+: Summer programs, coding bootcamps, author festivals
+
+**Event Types:**
+- In-person events (10+)
+- Virtual events (2+)
+- Hybrid events (1+)
+- Multi-day events (Author workshops, festivals)
+- Recurring series (Science Exploration - 4 part series)
+- One-time events (majority)
+
+**Event Categories (10 types):**
+- Children's programs
+- Teen programs
+- Adult programs
+- All-ages events
+- Author visits
+- Book clubs
+- STEM programs
+- Crafts and maker events
+- Movie screenings
+- Community meetings
+
+**Event Statuses:**
+- Published and open for registration
+- Draft/not visible to public
+- Cancelled events
+- Full/at capacity
+- Waitlist enabled
+
+**Event Data:**
+- 15+ events with realistic details
+- Event registrations: confirmed, waitlisted, cancelled statuses
+- Event reviews: 1-5 star ratings with moderation (pending, approved, rejected)
+- Attendance tracking through registrations and reviews
+
 ## Directory Structure
 
 ```
@@ -95,8 +138,10 @@ app/seeds/
 ├── README.md                        # This file
 ├── SEEDING.md                       # Detailed seeding documentation
 ├── INTEGRATION.md                   # Integration guide
+├── INDEX.md                         # Seed data index
 ├── bootstrap_library_system.py      # Core bootstrap logic
 ├── seeder.py                        # Orchestration layer
+├── seed_event_data.py               # Event seed data (15+ events with registrations, reviews)
 └── cli.py                           # Command-line interface
 ```
 
@@ -134,6 +179,22 @@ Key features:
 - Required vs. optional task designation
 - Atomic transaction handling
 - Comprehensive result tracking
+
+### seed_event_data.py
+**Event seeding logic** (~400 lines)
+
+Provides comprehensive event data seeding with:
+- `seed_events_and_related_data()` main function
+- `_seed_events()` for 15+ events covering all types and timings
+- `_seed_event_registrations()` for event registrations with multiple statuses
+- `_seed_event_reviews()` for post-event reviews and ratings
+
+Event coverage includes:
+- **Timing**: Past, today, this week, this month, future events
+- **Types**: In-person, virtual, hybrid, multi-day, recurring series, one-time
+- **Categories**: All 10 library event categories
+- **Statuses**: Published, draft, cancelled, full, waitlist
+- **Data**: Registrations (confirmed, waitlisted, cancelled), reviews (1-5 stars)
 
 ### cli.py
 **Command-line interface** (~180 lines)

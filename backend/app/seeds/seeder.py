@@ -16,6 +16,7 @@ from typing import Callable, List, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.seeds.bootstrap_library_system import LibrarySystemBootstrap
+from app.seeds.seed_event_data import seed_events_and_related_data
 
 logger = logging.getLogger(__name__)
 
@@ -213,6 +214,14 @@ async def initialize_database(
         func=lambda: seed_bootstrap_library_system(session, dry_run, verbose),
         description="Create main library system, regions, and branches",
         required=True,
+    )
+
+    seeder.register_task(
+        name="seed_events",
+        priority=SeedPriority.IMPORTANT,
+        func=lambda: seed_events_and_related_data(session),
+        description="Create comprehensive event seed data with registrations, reviews, and attendance info",
+        required=False,
     )
 
     # Execute all tasks
