@@ -366,6 +366,22 @@ from .print import (
     PrintJobStatus, ColorMode, PaperSize, PrinterStatus,
     ScanToEmailStatus, PrintRefundStatus
 )
+from .immigrant_services import (
+    # Core Models
+    CitizenshipResource, ESLClass, ESLEnrollment,
+    ConversationCircle, ConversationCircleSession, ConversationCircleParticipant,
+    CulturalProgram, CulturalProgramRegistration,
+    TranslationService, TranslationRequest,
+    CommunityLiaisonContact,
+    MultilingualResource,
+    WelcomePacket, WelcomePacketAssembly, WelcomePacketDistribution,
+    PartnerOrganization,
+    ImpactStory,
+    # Enums
+    ResourceCategory, ESLLevel, ClassScheduleStatus, CircleType,
+    ProgramType, TranslationServiceType, TranslationStatus, ContactRole,
+    PacketType, ImpactStoryStatus, PartnerStatus
+)
 
 __all__ = [
     # Base
@@ -742,4 +758,18 @@ __all__ = [
     # Print Management - Enums
     'PrintJobStatus', 'ColorMode', 'PaperSize', 'PrinterStatus',
     'ScanToEmailStatus', 'PrintRefundStatus',
+    # Immigrant Services - Core Models
+    'CitizenshipResource', 'ESLClass', 'ESLEnrollment',
+    'ConversationCircle', 'ConversationCircleSession', 'ConversationCircleParticipant',
+    'CulturalProgram', 'CulturalProgramRegistration',
+    'TranslationService', 'TranslationRequest',
+    'CommunityLiaisonContact',
+    'MultilingualResource',
+    'WelcomePacket', 'WelcomePacketAssembly', 'WelcomePacketDistribution',
+    'PartnerOrganization',
+    'ImpactStory',
+    # Immigrant Services - Enums
+    'ResourceCategory', 'ESLLevel', 'ClassScheduleStatus', 'CircleType',
+    'ProgramType', 'TranslationServiceType', 'TranslationStatus', 'ContactRole',
+    'PacketType', 'ImpactStoryStatus', 'PartnerStatus',
 ]
