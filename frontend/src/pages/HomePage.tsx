@@ -1,20 +1,38 @@
 import { useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
 import api from '@/api/client'
 import {
   BookOpen, Calendar, Monitor, Briefcase,
-  CreditCard, ArrowRight, Target,
+  CreditCard, Target,
   Cpu, Building2, Scale, Users, Laptop, MessageCircle, Bookmark, Globe
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
-import { clsx } from '@/utils/helpers'
+import HomePageSection from '../components/HomePageSection'
+import HomePageCard from '../components/HomePageCard'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { HOMEPAGE_SECTIONS, shouldRenderSection } from '@/config/homepage-config'
+
+// Genre labels for personalization display
+const GENRE_LABELS: Record<string, string> = {
+  fiction: 'Fiction',
+  mystery: 'Mystery & Thriller',
+  'sci-fi': 'Sci-Fi & Fantasy',
+  romance: 'Romance',
+  biography: 'Biography & Memoir',
+  history: 'History',
+  children: "Children's",
+  art: 'Art & Design',
+  travel: 'Travel & Culture',
+  science: 'Science & Nature',
+  adventure: 'Action & Adventure',
+  music: 'Music & Film',
+}
 
 // Check if library is currently open based on hours
 function isLibraryOpen(): boolean {
@@ -40,13 +58,6 @@ interface OnboardingStatus {
   home_branch_name?: string
 }
 
-const GENRE_LABELS: Record<string, string> = {
-  fiction: 'Fiction', mystery: 'Mystery & Thriller', 'sci-fi': 'Sci-Fi & Fantasy',
-  romance: 'Romance', biography: 'Biography & Memoir', history: 'History',
-  children: "Children's", art: 'Art & Design', travel: 'Travel & Culture',
-  science: 'Science & Nature', adventure: 'Action & Adventure', music: 'Music & Film',
-}
-
 export default function HomePage(): React.ReactElement {
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -67,6 +78,8 @@ export default function HomePage(): React.ReactElement {
     enabled: isAuthenticated && !!user?.onboarding_completed_at,
   })
 
+  // Primary quick links (6 main services - most used/discoverable)
+  // Note: Business Services, Book Clubs moved to Resource Centers for clarity
   const quickLinks = [
     {
       icon: BookOpen,
@@ -87,40 +100,22 @@ export default function HomePage(): React.ReactElement {
       link: '/programs',
     },
     {
-      icon: Monitor,
-      titleKey: 'home.quickLinks.digitalResources.title',
-      descKey: 'home.quickLinks.digitalResources.description',
-      link: '/digital',
-    },
-    {
       icon: MessageCircle,
       titleKey: 'home.quickLinks.askLibrarian.title',
       descKey: 'home.quickLinks.askLibrarian.description',
       link: '/ask-librarian',
     },
     {
+      icon: Monitor,
+      titleKey: 'home.quickLinks.digitalResources.title',
+      descKey: 'home.quickLinks.digitalResources.description',
+      link: '/digital',
+    },
+    {
       icon: Cpu,
       titleKey: 'home.quickLinks.makerspace.title',
       descKey: 'home.quickLinks.makerspace.description',
       link: '/makerspace',
-    },
-    {
-      icon: Briefcase,
-      titleKey: 'home.quickLinks.businessServices.title',
-      descKey: 'home.quickLinks.businessServices.description',
-      link: '/business',
-    },
-    {
-      icon: CreditCard,
-      titleKey: 'home.quickLinks.libraryCard.title',
-      descKey: 'home.quickLinks.libraryCard.description',
-      link: '/account',
-    },
-    {
-      icon: Users,
-      titleKey: 'home.quickLinks.bookClubs.title',
-      descKey: 'home.quickLinks.bookClubs.description',
-      link: '/book-clubs',
     },
   ]
 
@@ -170,8 +165,8 @@ export default function HomePage(): React.ReactElement {
   const upcomingEvent = eventsData?.data?.[0]
 
   return (
-    <div className="space-y-10">
-      {/* Welcome Section - Modern Heritage Hero */}
+    <div className="space-y-12">
+      {/* Hero + Search - Primary entry point */}
       <HeroSection
         onSearch={(query) => {
           navigate(`/catalog?q=${encodeURIComponent(query)}`)
@@ -180,38 +175,53 @@ export default function HomePage(): React.ReactElement {
 
       {/* Personalized welcome for onboarded patrons */}
       {isAuthenticated && user?.onboarding_completed_at && (
-        <section className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
-            Welcome back, {user.first_name}
-          </h2>
+        <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-orange/20 dark:border-lsc-orange/10">
+          <div className="flex items-baseline justify-between mb-4">
+            <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+              Welcome back, {user.first_name}
+            </h2>
+            <Link
+              to="/account/preferences"
+              className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
+            >
+              Customize →
+            </Link>
+          </div>
+
+          {/* Personalization items grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {/* Genre shortcuts */}
             {onboardingStatus?.preferred_genres?.slice(0, 3).map((genre) => (
               <Link
                 key={genre}
                 to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/10 transition-colors"
+                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
               >
-                <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <BookOpen className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
                   {GENRE_LABELS[genre] || genre}
                 </span>
               </Link>
             ))}
+
+            {/* Reading goal */}
             {onboardingStatus?.reading_goal && (
-              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown">
-                <Target className="w-4 h-4 text-sage-600" aria-hidden="true" />
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-lsc-orange/20">
+                <Target className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                   Goal: {onboardingStatus.reading_goal === 'casual' ? '1-2' : onboardingStatus.reading_goal === 'regular' ? '3-4' : '5+'}/month
                 </span>
               </div>
             )}
+
+            {/* Home branch */}
             {onboardingStatus?.home_branch_name && (
               <Link
                 to="/branches"
-                className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 transition-colors"
+                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
               >
-                <Building2 className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-                <span className="text-sm text-lsc-dark dark:text-lsc-cream">{onboardingStatus.home_branch_name}</span>
+                <Building2 className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">{onboardingStatus.home_branch_name}</span>
               </Link>
             )}
           </div>
@@ -224,80 +234,31 @@ export default function HomePage(): React.ReactElement {
         <InfoCard type="location" />
       </section>
 
-      {/* Quick Links */}
-      <section>
-        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
-          {t('home.quickLinks.title')}
-        </h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {quickLinks.map((item) => (
-            <Link
-              key={item.titleKey}
-              to={item.link}
-              className="group flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange"
-            >
-              {item.icon && (
-                <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-                  <item.icon aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
-                  {t(item.titleKey)}
-                </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
-                  {t(item.descKey)}
-                </p>
-              </div>
-              <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* Quick Links - Primary discovery section */}
+      <HomePageSection sectionKey="quickLinks" showViewAll={false}>
+        {quickLinks.map((item) => (
+          <HomePageCard
+            key={item.titleKey}
+            cardType="browse"
+            icon={item.icon}
+            title={t(item.titleKey)}
+            description={t(item.descKey)}
+            href={item.link}
+          />
+        ))}
+      </HomePageSection>
 
-      {/* Resource Centers */}
-      <section>
-        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-2">
-          {t('home.resourceCenters.title')}
-        </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          {t('home.resourceCenters.subtitle')}
-        </p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {resourceCenters.map((item) => (
-            <Link
-              key={item.titleKey}
-              to={item.link}
-              className="group bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-all border border-lsc-border hover:border-lsc-orange dark:border-earth-700 dark:hover:border-lsc-orange"
-            >
-              <div className={clsx('w-12 h-12 rounded-xl flex items-center justify-center mb-4', item.bgColor)}>
-                <item.icon aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-              </div>
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors mb-1">
-                {t(item.titleKey)}
-              </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                {t(item.descKey)}
-              </p>
-              <div className="mt-3 flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                {t('home.resourceCenters.learnMore')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured / What's New */}
+      {/* Discovery Section - What's happening now (repositioned higher for prominence) */}
       <section className="grid md:grid-cols-2 gap-6">
-        {/* Upcoming Event */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        {/* Upcoming Event - Hero card styling */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
           <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             {t('home.featured.comingUp')}
           </h2>
           {upcomingEvent ? (
             <div className="flex gap-4">
               <div className="text-center flex-shrink-0">
-                <div className="w-14 h-14 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex flex-col items-center justify-center border border-lsc-border dark:border-earth-700">
+                <div className="w-14 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/10 rounded-xl flex flex-col items-center justify-center border border-lsc-orange/30">
                   <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
                     {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
@@ -307,21 +268,21 @@ export default function HomePage(): React.ReactElement {
                 </div>
               </div>
               <div>
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange">
                   {upcomingEvent.title}
                 </h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                   {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
                   {upcomingEvent.location && `• ${upcomingEvent.location}`}
                 </p>
-                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
-                  {t('home.featured.seeAllEvents')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+                  {t('home.featured.seeAllEvents')} →
                 </Link>
               </div>
             </div>
           ) : (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              {t('home.featured.noEventsScheduled')} <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">{t('home.featured.viewAllEvents')}</Link>
+              {t('home.featured.noEventsScheduled')} <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">{t('home.featured.viewAllEvents')}</Link>
             </p>
           )}
         </div>
@@ -338,7 +299,7 @@ export default function HomePage(): React.ReactElement {
                   <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange transition-colors">{item.title}</p>
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || ''}</p>
                 </div>
               </Link>
@@ -349,11 +310,29 @@ export default function HomePage(): React.ReactElement {
               </p>
             )}
           </div>
-          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
-            {t('home.featured.browseFullCatalog')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
+          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+            {t('home.featured.browseFullCatalog')} →
           </Link>
         </div>
       </section>
+
+      {/* Resource Centers - Specialty collections with visual distinction */}
+      <HomePageSection
+        sectionKey="resourceCenters"
+        backgroundColor={HOMEPAGE_SECTIONS.resourceCenters.backgroundColor}
+      >
+        {resourceCenters.map((item) => (
+          <HomePageCard
+            key={item.titleKey}
+            cardType="specialty"
+            icon={item.icon}
+            title={t(item.titleKey)}
+            description={t(item.descKey)}
+            href={item.link}
+          />
+        ))}
+      </HomePageSection>
+
     </div>
   )
 }
