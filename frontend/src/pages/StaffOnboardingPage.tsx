@@ -21,6 +21,11 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  BookOpenCheck,
+  ArrowRight,
+  ShieldAlert,
+  UserCog,
+  UsersRound,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { onboardingApi } from '@/api/onboarding-api';
@@ -42,6 +47,46 @@ export default function StaffOnboardingPage() {
 
   const [selectedOnboarding, setSelectedOnboarding] = useState<any>(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+
+  const roleDuties = [
+    {
+      role: 'Front Desk',
+      owns: 'Check-ins, account updates, routine renewals, and first response questions.',
+      notOwns: 'Policy exceptions, legal questions, or safety incidents that need supervisor review.',
+      escalation: 'Escalate to Shift Lead after 10 minutes or when safety/policy risk appears.',
+      authority: 'Can resolve routine account and circulation requests.',
+      policyRef: 'Circulation Policy §2.1 and Patron Account Policy §1.4',
+    },
+    {
+      role: 'Shift Lead',
+      owns: 'Exceptions, disputes, incident triage, and same-day staffing changes.',
+      notOwns: 'HR discipline actions or multi-branch policy changes.',
+      escalation: 'Escalate to Manager on Duty for incidents, legal requests, or service shutdown decisions.',
+      authority: 'Can approve one-time exceptions and direct floor assignments.',
+      policyRef: 'Incident Response Policy §3 and Service Continuity Policy §2',
+    },
+    {
+      role: 'Manager on Duty',
+      owns: 'Final call on closures, critical incidents, and cross-team resource decisions.',
+      notOwns: 'Board-only governance and budget reallocations.',
+      escalation: 'Escalate to Director for legal/media incidents or unresolved safety threats.',
+      authority: 'Has final operational decision authority for the shift.',
+      policyRef: 'Emergency Operations Policy §1 and Governance Charter §4',
+    },
+  ];
+
+  const crossTrainingCoverage = [
+    { area: 'Circulation desk', primary: 'Front Desk Team', backup: 'Youth Services', status: 'Ready now' },
+    { area: 'Incident documentation', primary: 'Shift Lead', backup: 'Manager on Duty', status: 'Ready now' },
+    { area: 'Patron de-escalation', primary: 'All public service staff', backup: 'Security liaison', status: 'Quarterly drill due' },
+  ];
+
+  const whenInDoubtSteps = [
+    'Pause and check: Is this clearly listed as your role in the duty guide?',
+    'If no, stop and ask your Shift Lead before acting.',
+    'If urgency or safety risk is present, escalate immediately to Manager on Duty.',
+    'Log the handoff so the next staff member can cover the gap without rework.',
+  ];
 
   // Fetch onboarding progress summary
   const { data: summary, isLoading: summaryLoading } = useQuery({
@@ -183,6 +228,104 @@ export default function StaffOnboardingPage() {
           </Card>
         </div>
       )}
+
+      <Card className="mb-8 border-l-4 border-l-blue-500">
+        <CardHeader>
+          <CardTitle className="text-xl flex items-center gap-2">
+            <BookOpenCheck className="w-5 h-5 text-blue-600" />
+            Role Clarity Toolkit
+          </CardTitle>
+          <p className="text-sm text-earth-600">Know what you are supposed to do and who to call next.</p>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
+            <Card className="border-dashed">
+              <CardContent className="pt-6">
+                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><UserCog className="w-4 h-4 text-earth-500" />Decision authority</p>
+                <p className="text-sm text-earth-600">Each role card shows what that role can decide without waiting for approval.</p>
+              </CardContent>
+            </Card>
+            <Card className="border-dashed">
+              <CardContent className="pt-6">
+                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-earth-500" />Escalation path</p>
+                <p className="text-sm text-earth-600">Follow the listed chain when issues become risky, unclear, or time-sensitive.</p>
+              </CardContent>
+            </Card>
+            <Card className="border-dashed">
+              <CardContent className="pt-6">
+                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><UsersRound className="w-4 h-4 text-earth-500" />Cross-training visibility</p>
+                <p className="text-sm text-earth-600">See who can cover each gap so service stays stable when someone is out.</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="space-y-4">
+            {roleDuties.map((duty) => (
+              <Card key={duty.role}>
+                <CardContent className="pt-6 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-semibold">{duty.role}</h3>
+                    <Badge variant="secondary">Policy at point of need</Badge>
+                  </div>
+                  <p className="text-sm"><strong>This is your responsibility:</strong> {duty.owns}</p>
+                  <p className="text-sm"><strong>This is not your responsibility:</strong> {duty.notOwns}</p>
+                  <p className="text-sm"><strong>Escalation:</strong> {duty.escalation}</p>
+                  <p className="text-sm"><strong>Decision authority:</strong> {duty.authority}</p>
+                  <p className="text-xs text-earth-500">Reference: {duty.policyRef}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="mt-6 bg-earth-50">
+            <CardContent className="pt-6">
+              <p className="text-sm font-semibold mb-3">When in doubt decision tree</p>
+              <ol className="space-y-2">
+                {whenInDoubtSteps.map((step, index) => (
+                  <li key={step} className="text-sm flex items-start gap-2">
+                    <Badge variant="outline">{index + 1}</Badge>
+                    <span className="flex-1">{step}</span>
+                    {index < whenInDoubtSteps.length - 1 && (
+                      <ArrowRight className="w-4 h-4 text-earth-400 mt-0.5" />
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </CardContent>
+          </Card>
+
+          <Card className="mt-4">
+            <CardHeader>
+              <CardTitle className="text-base">Manager backup and cross-training coverage</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead>
+                    <tr className="text-left border-b">
+                      <th className="py-2 pr-4">Coverage Area</th>
+                      <th className="py-2 pr-4">Primary</th>
+                      <th className="py-2 pr-4">Backup</th>
+                      <th className="py-2">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {crossTrainingCoverage.map((item) => (
+                      <tr key={item.area} className="border-b last:border-b-0">
+                        <td className="py-2 pr-4">{item.area}</td>
+                        <td className="py-2 pr-4">{item.primary}</td>
+                        <td className="py-2 pr-4">{item.backup}</td>
+                        <td className="py-2"><Badge variant="outline">{item.status}</Badge></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-earth-500 mt-3">Goal: cover each other&apos;s gaps without dropping service quality.</p>
+            </CardContent>
+          </Card>
+        </CardContent>
+      </Card>
 
       {/* Filters */}
       <Card className="mb-8">
