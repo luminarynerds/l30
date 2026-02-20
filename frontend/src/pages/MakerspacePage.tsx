@@ -34,6 +34,8 @@ import {
   uploadJobFile,
   getQueueStatus,
   getResourceOperatingHours,
+  getWorkshops,
+  type Workshop,
 } from '@/api/makerspace-api'
 import RegistrationModal from '@/components/RegistrationModal'
 import toast from 'react-hot-toast'
@@ -202,10 +204,10 @@ export default function MakerspacePage(): React.ReactElement {
     enabled: !!token,
   })
 
-  // Fetch makerspace workshops from the events API
-  const { data: eventsData, isLoading: eventsLoading } = useQuery({
-    queryKey: ['events', 'makerspace'],
-    queryFn: () => getEvents({ category: 'Makerspace', upcoming: true, per_page: 10 }),
+  // Fetch makerspace workshops from the makerspace API
+  const { data: workshopsData, isLoading: workshopsLoading } = useQuery({
+    queryKey: ['makerspace', 'workshops'],
+    queryFn: () => getWorkshops(),
   })
 
   // Fetch queue status
@@ -1096,13 +1098,13 @@ export default function MakerspacePage(): React.ReactElement {
               </p>
             </div>
 
-            {eventsLoading ? (
+            {workshopsLoading ? (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading workshops...</p>
               </div>
-            ) : eventsData?.data && eventsData.data.length > 0 ? (
-              eventsData.data.map((event) => (
+            ) : workshopsData?.items && workshopsData.items.length > 0 ? (
+              workshopsData.items.map((event: Workshop) => (
                 <div
                   key={event.id}
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
@@ -1113,19 +1115,21 @@ export default function MakerspacePage(): React.ReactElement {
                         <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">
                           {event.title}
                         </h3>
-                        {event.audience && (
+                        {event.skill_level && (
                           <span
-                            className={`px-2 py-0.5 rounded text-xs font-medium ${
-                              event.audience === 'Beginner'
+                            className={`px-2 py-0.5 rounded text-xs font-medium capitalize ${
+                              event.skill_level === 'beginner'
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                                : event.skill_level === 'intermediate'
+                                ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
                                 : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
                             }`}
                           >
-                            {event.audience}
+                            {event.skill_level}
                           </span>
                         )}
                       </div>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{event.description}</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{event.short_description || event.description}</p>
                       <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                         <span className="flex items-center gap-1">
                           <Calendar aria-hidden="true" className="w-4 h-4" />
