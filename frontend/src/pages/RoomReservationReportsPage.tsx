@@ -16,6 +16,14 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
+  getNoShowReport,
+  getPopularTimesReport,
+  getRoomUtilizationReport,
+  type NoShowReport,
+  type PopularTimesReport,
+  type RoomUtilizationReport,
+} from "../api/staff-rooms-api"
+import {
   BarChart,
   Bar,
   LineChart,
@@ -107,13 +115,96 @@ interface RoomReportsResponse {
 }
 
 // API function to fetch all room reports
-async function fetchAllRoomReports(_params: {
+async function fetchAllRoomReports(token: string, params: {
   start_date?: string
   end_date?: string
 }): Promise<RoomReportsResponse> {
-  // This is a placeholder - in a real implementation, this would call the actual API
-  // For now, we'll throw an error that will be caught and handled
-  throw new Error("API not implemented")
+  if (!params.start_date || !params.end_date) {
+    throw new Error("Start and end dates are required")
+  }
+
+  const [utilizationData, popularTimesData, noShowsData] = await Promise.all([
+    getRoomUtilizationReport(token, params.start_date, params.end_date),
+    getPopularTimesReport(token, params.start_date, params.end_date),
+    getNoShowReport(token, params.start_date, params.end_date),
+  ])
+
+  return {
+    utilization: normalizeUtilizationResponse(utilizationData),
+    popularTimes: normalizePopularTimesResponse(popularTimesData),
+    noShows: normalizeNoShowResponse(noShowsData),
+  }
+}
+
+function normalizeUtilizationResponse(data: RoomUtilizationReport[]): RoomUtilizationResponse {
+  const totalReservations = data.reduce((sum, room) => sum + room.total_reservations, 0)
+  const confirmedReservations = data.reduce((sum, room) => sum + room.completed_reservations, 0)
+  const noShowReservations = data.reduce((sum, room) => sum + room.no_show_count, 0)
+  const totalHoursBooked = data.reduce((sum, room) => sum + room.total_hours_booked, 0)
+
+  return {
+    summary: {
+      total_reservations: totalReservations,
+      confirmed_reservations: confirmedReservations,
+      no_show_reservations: noShowReservations,
+      total_hours_booked: totalHoursBooked,
+    },
+    by_room: data.map((room) => ({
+      room_id: room.room_id,
+      room_name: room.room_name,
+      room_type: "General", // TODO: Get actual room_type from room metadata
+      total_reservations: room.total_reservations,
+      confirmed_reservations: room.completed_reservations,
+      hours_booked: room.total_hours_booked,
+      utilization_rate: room.utilization_rate,
+    })),
+  }
+}
+
+function normalizePopularTimesResponse(data: PopularTimesReport): PopularTimesResponse {
+  const byHour = Object.entries(data.hourly_distribution)
+    .map(([hour, bookings]) => {
+      const numericHour = Number(hour)
+      return {
+        hour: numericHour,
+        hour_label: `${numericHour.toString().padStart(2, "0")}:00`,
+        bookings,
+      }
+    })
+    .sort((a, b) => a.hour - b.hour)
+
+  const dayOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+  const byDay = dayOrder.map((dayName, index) => ({
+    day_number: index + 1,
+    day_name: dayName,
+    bookings: data.day_of_week[dayName] ?? 0,
+  }))
+
+  return {
+    by_hour: byHour,
+    by_day: byDay,
+  }
+}
+
+function normalizeNoShowResponse(data: NoShowReport): NoShowTrackingResponse {
+  return {
+    summary: {
+      total_reservations: data.total_reservations,
+      no_show_count: data.no_show_count,
+      checked_in_count: data.total_reservations - data.no_show_count,
+      no_show_rate: data.no_show_rate,
+    },
+    top_no_show_patrons: data.repeat_no_show_patrons.map((patron) => ({
+      patron_id: patron.patron_id,
+      patron_name: patron.name,
+      patron_email: patron.email,
+      no_show_count: patron.no_show_count,
+    })),
+    weekly_trend: data.by_day_of_week.map((day) => ({
+      day: day.day_name,
+      no_shows: day.no_show_count,
+    })),
+  }
 }
 
 export default function RoomReservationReportsPage(): React.ReactElement {
@@ -138,7 +229,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
         ...(appliedStartDate && { start_date: appliedStartDate }),
         ...(appliedEndDate && { end_date: appliedEndDate }),
       }
-      const reports = await fetchAllRoomReports(params)
+      const reports = await fetchAllRoomReports(token, params)
       setUtilization(reports.utilization)
       setPopularTimes(reports.popularTimes)
       setNoShows(reports.noShows)
