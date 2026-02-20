@@ -171,7 +171,7 @@ export async function getAgentByName(agentName: string, token?: string): Promise
 
 export async function createAgent(token: string, data: AgentCreateData): Promise<LibraryAgent> {
   try {
-    return await fetchApi<LibraryAgent>('/library-agents/', {
+    return await fetchApi<LibraryAgent>('/api/v1/library-agents/', {
       method: 'POST',
       token,
       body: data,
@@ -271,7 +271,7 @@ export async function submitAgentFeedback(
   note?: string
 ): Promise<{ message: string }> {
   try {
-    return await fetchApi<{ message: string }>('/library-agents/feedback', {
+    return await fetchApi<{ message: string }>('/api/v1/library-agents/feedback', {
       method: 'POST',
       body: {
         conversation_id: conversationId,
@@ -318,7 +318,7 @@ export async function createKnowledgeBaseEntry(
   data: KnowledgeBaseCreateData
 ): Promise<KnowledgeBaseEntry> {
   try {
-    return await fetchApi<KnowledgeBaseEntry>('/library-agents/knowledge', {
+    return await fetchApi<KnowledgeBaseEntry>('/api/v1/library-agents/knowledge', {
       method: 'POST',
       token,
       body: data,
@@ -369,7 +369,7 @@ export async function deleteKnowledgeBaseEntry(token: string, entryId: number): 
 
 export async function getAgentStats(token: string): Promise<AgentStats> {
   try {
-    return await fetchApi<AgentStats>('/library-agents/admin/stats', { token })
+    return await fetchApi<AgentStats>('/api/v1/library-agents/admin/stats', { token })
   } catch (error: unknown) {
     // Return default stats if endpoint doesn't exist yet
     if (isApiError(error) && error.status === 404) {
