@@ -1,0 +1,106 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Search } from 'lucide-react'
+import { siteSearch, type SiteSearchResponse } from '@/api/site-search-api'
+
+export default function SiteSearchPage(): React.ReactElement {
+  const [searchParams] = useSearchParams()
+  const query = searchParams.get('q')?.trim() || ''
+  const page = Number(searchParams.get('page') || '1')
+
+  const [result, setResult] = useState<SiteSearchResponse | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!query) {
+      setResult(null)
+      return
+    }
+
+    setLoading(true)
+    setError(null)
+
+    siteSearch(query, page, 20)
+      .then(setResult)
+      .catch(() => setError('Unable to search the full site right now. Please try again.'))
+      .finally(() => setLoading(false))
+  }, [query, page])
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-bold text-lsc-brown dark:text-lsc-cream">Site Search</h1>
+        <p className="text-lsc-brown/70 dark:text-lsc-cream/70">
+          Search catalog, events, and announcements from one place.
+        </p>
+      </header>
+
+      {!query && (
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
+          Enter a query in the header search and select <strong>Site Search</strong>.
+        </div>
+      )}
+
+      {query && (
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-4">
+          <p className="text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
+            Results for <span className="font-semibold text-lsc-brown dark:text-lsc-cream">“{query}”</span>
+          </p>
+        </div>
+      )}
+
+      {loading && (
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
+          Searching site content...
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/20 dark:text-red-300">
+          {error}
+        </div>
+      )}
+
+      {result && !loading && (
+        <div className="space-y-3">
+          <p className="text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
+            {result.total_results} result{result.total_results === 1 ? '' : 's'}
+          </p>
+
+          {result.results.length === 0 ? (
+            <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
+              No results found.
+            </div>
+          ) : (
+            result.results.map((item) => (
+              <Link
+                to={item.url}
+                key={item.id}
+                className="block rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-4 hover:border-lsc-orange/60 hover:shadow-sm transition"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 text-lsc-orange">
+                    <Search className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-base font-semibold text-lsc-brown dark:text-lsc-cream">{item.title}</h2>
+                      <span className="text-xs uppercase tracking-wide px-2 py-0.5 rounded bg-lsc-orange/10 text-lsc-orange">
+                        {item.entity_type}
+                      </span>
+                    </div>
+                    {item.snippet && (
+                      <p className="mt-1 text-sm text-lsc-brown/75 dark:text-lsc-cream/75 line-clamp-2">{item.snippet}</p>
+                    )}
+                    <p className="mt-2 text-xs text-lsc-brown/60 dark:text-lsc-cream/60">{item.url}</p>
+                  </div>
+                </div>
+              </Link>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
