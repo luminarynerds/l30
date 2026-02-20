@@ -277,10 +277,11 @@ This document explains the key technology choices and architectural decisions ma
 
 ---
 
-**Last Updated:** January 28, 2026
+**Last Updated:** February 20, 2026
 **Next Review:** July 28, 2026
 
 **See Also:**
 - [Architecture Overview](./overview.md)
 - [Backend Architecture](./backend.md)
 - [Frontend Architecture](./frontend.md)
+- [Architecture Decision Records (ADR Index)](./adr/README.md)
