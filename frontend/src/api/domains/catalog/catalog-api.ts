@@ -116,6 +116,8 @@ export interface SearchFacets {
   status: FacetValue[]
   publication_year: FacetValue[]
   location: FacetValue[]
+  character?: FacetValue[]
+  publisher?: FacetValue[]
 }
 
 export interface CatalogSearchResult {
@@ -139,6 +141,8 @@ export interface CatalogSearchParams {
   location?: string
   is_new?: boolean
   is_large_print?: boolean
+  character?: string
+  publisher?: string
   page?: number
   per_page?: number
   sort_by?: CatalogSortBy
@@ -159,6 +163,8 @@ export async function searchCatalog(
   if (params.year_min) urlParams.set('year_min', params.year_min)
   if (params.year_max) urlParams.set('year_max', params.year_max)
   if (params.location) urlParams.set('location', params.location)
+  if (params.character) urlParams.set('character', params.character)
+  if (params.publisher) urlParams.set('publisher', params.publisher)
   if (params.is_new) urlParams.set('is_new', 'true')
   if (params.is_large_print) urlParams.set('is_large_print', 'true')
   if (params.page) urlParams.set('page', params.page.toString())
