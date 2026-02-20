@@ -238,3 +238,63 @@ export async function updateMe(token: string, data: UpdateProfileData): Promise<
     throw error
   }
 }
+
+export async function checkDuplicate(email?: string, phone?: string): Promise<MessageResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (email) params.append('email', email)
+    if (phone) params.append('phone', phone)
+
+    return await fetchApi<MessageResponse>(`/auth/check-duplicate?${params.toString()}`, {
+      method: 'POST',
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Duplicate check failed')
+    }
+    throw error
+  }
+}
+
+export async function saveRegistrationPreferences(
+  token: string,
+  cardDelivery?: string,
+  autoEnrollSummerReading: boolean = true
+): Promise<MessageResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (cardDelivery) params.append('card_delivery', cardDelivery)
+    params.append('auto_enroll_summer_reading', String(autoEnrollSummerReading))
+
+    return await fetchApi<MessageResponse>(`/auth/registration-preferences?${params.toString()}`, {
+      method: 'POST',
+      token,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to save preferences')
+    }
+    throw error
+  }
+}
+
+export interface AddressSuggestion {
+  address: string
+  city?: string
+  state?: string
+  zip_code?: string
+}
+
+export async function getAddressSuggestions(partial: string): Promise<{ suggestions: AddressSuggestion[] }> {
+  try {
+    const params = new URLSearchParams()
+    params.append('partial', partial)
+
+    return await fetchApi<{ suggestions: AddressSuggestion[] }>(`/auth/address-suggestions?${params.toString()}`, {
+      method: 'GET',
+    })
+  } catch (error: unknown) {
+    // Silently fail for address suggestions - not critical
+    return { suggestions: [] }
+  }
+}
