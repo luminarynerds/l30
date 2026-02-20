@@ -63,6 +63,7 @@ const OurStoryPage = lazy(() => import('../pages/OurStoryPage'))
 const ReleaseRadarPage = lazy(() => import('../pages/ReleaseRadarPage'))
 const StrategicPlanPage = lazy(() => import('../pages/StrategicPlanPage'))
 const AskLibrarianPage = lazy(() => import('../pages/AskLibrarianPage'))
+const YouthPage = lazy(() => import('../pages/YouthPage'))
 // Indie author registration alias
 const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterPage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
@@ -330,6 +331,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="emergency-operations/community-hubs" element={<RequireAuth><EmergencyOperationsCommunityHubPage /></RequireAuth>} />
 
               {/* Youth */}
+              <Route path="youth" element={<YouthPage />} />
               <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
               <Route path="youth/coding-tracks" element={<YouthCodingTracksPage />} />
               <Route path="youth/teen-mentors" element={<YouthTeenMentorsPage />} />
