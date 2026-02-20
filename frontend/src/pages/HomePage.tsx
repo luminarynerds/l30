@@ -104,7 +104,7 @@ export default function HomePage(): React.ReactElement {
       icon: Baby,
       titleKey: 'home.quickLinks.kidsAndTeens.title',
       descKey: 'home.quickLinks.kidsAndTeens.description',
-      link: '/youth/homework-help',
+      link: '/youth',
     },
     {
       icon: Bookmark,
