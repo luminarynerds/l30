@@ -252,6 +252,29 @@ Documentation of LSC's digital equity lending operations covering:
 
 ---
 
+
+### 6. Device Lending Program
+**File**: `device-lending-program.md`
+
+Documentation of LSC's digital equity lending operations covering:
+- Hotspots, laptops, tablets, and e-readers
+- Charger/cable lending support
+- Agreement signature capture and checkout governance
+- Overdue alerting and damage assessment workflows
+- Replacement cost tracking and expansion analytics
+
+**Key Models**: Equipment, EquipmentCheckout, EquipmentAgreement, EquipmentAlert, EquipmentConditionLog
+
+**Key Endpoints**: `/equipment/*`, `/equipment/agreements/*`, `/equipment/reports/demand-analytics`
+
+**Highlights**:
+- Strong patron accountability via signed lending agreements
+- Return inspections and deposit deduction reasoning for damage handling
+- Demand scoring and recommended additional units by device type
+- Mission focus on bridging the digital divide
+
+---
+
 ## System-Wide Features
 
 ### Cross-Cutting Concerns
