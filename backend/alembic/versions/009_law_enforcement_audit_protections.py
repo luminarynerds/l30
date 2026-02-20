@@ -20,7 +20,7 @@ from sqlalchemy import text
 
 # revision identifiers, used by Alembic.
 revision = '009_law_enforcement_audit_protections'
-down_revision = '007_create_board_audit_logs'
+down_revision = '009_create_book_challenge_tables'
 branch_labels = None
 depends_on = None
 
