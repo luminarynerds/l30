@@ -11,7 +11,7 @@ import toast from "react-hot-toast"
 // Auto-refresh interval in milliseconds (5 minutes)
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000
 
-type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2"
+type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2"
 
 interface SidebarCategory {
   id: string
@@ -71,6 +71,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         items: [
           { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
           { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
+          { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
         ]
       },
       {
@@ -131,6 +132,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       items: [
         { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
         { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
+        { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
       ]
     },
     {
