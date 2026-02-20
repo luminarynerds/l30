@@ -159,6 +159,8 @@
     "getLibraryCard": "Get a Library Card",
     "getCardCta": "Get a Library Card",
     "supportLibrary": "Support the Library",
+    "donate": "Donate",
+    "boardMeetings": "Board Meetings",
     "contactUs": "Contact Us",
     "privacyPolicy": "Privacy Policy",
     "privacy": "Privacy Policy",
@@ -1231,6 +1233,10 @@
       "bookClubs": {
         "title": "Book Clubs",
         "description": "Join a reading community"
+      },
+      "kidsAndTeens": {
+        "title": "Kids & Teens",
+        "description": "Homework help, coding, and more"
       }
     },
     "resourceCenters": {
@@ -1287,6 +1293,26 @@
       "newItemSuggestions": "Patron suggestions for new item types",
       "expansionWishlist": "Wishlist for future expansion"
     }
+  },
+  "welcome": {
+    "greeting": "Welcome back, {{name}}",
+    "customize": "Customize",
+    "myHolds": "My Holds",
+    "renewItems": "Checked Out"
+  },
+  "announcements": {
+    "label": "Library announcements"
+  },
+  "about": {
+    "title": "Your Community Library",
+    "mission": "The Little Schitt Creek Regional Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
+    "learnMore": "About us",
+    "boardMeetings": "Board meetings"
+  },
+  "support": {
+    "title": "Support Your Library",
+    "description": "Your donations keep programs running, shelves stocked, and doors open. Every gift makes a difference.",
+    "donateButton": "Make a Gift"
   }
 }
 }
