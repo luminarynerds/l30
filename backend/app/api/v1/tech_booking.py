@@ -10,14 +10,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.tech_booking import (
-    BookingStatus, TechAssistanceBooking, TechTopic, TechVolunteerTutor,
-    SkillLevel, TechResourceHandout, TechSessionNote, TechSkillImpact,
+    BookingStatus, FollowUpStatus, TechAssistanceBooking, TechTopic,
+    TechVolunteerTutor, SkillLevel, TechFollowUpBooking,
+    TechResourceHandout, TechSessionNote, TechSkillImpact,
 )
 from ...models.user import User
 from ...schemas.tech_booking import (
-    BookingDetailResponse, TechAssistanceBookingCreate,
+    AvailabilityResponse, AvailabilitySlot,
+    BookingDetailResponse, CancelBookingRequest,
+    ImpactSummaryResponse, PatronBookingHistoryResponse,
+    TechAssistanceBookingCreate,
     TechAssistanceBookingListResponse, TechAssistanceBookingResponse,
-    TechAssistanceBookingUpdate, TechResourceHandoutResponse,
+    TechAssistanceBookingUpdate, TechFollowUpBookingResponse,
+    TechResourceHandoutResponse,
     TechSessionNoteResponse, TechSkillImpactResponse,
     TechVolunteerTutorResponse,
 )
@@ -465,3 +470,250 @@ async def record_impact(
     await db.refresh(impact)
 
     return TechSkillImpactResponse.model_validate(impact)
+
+
+# ============================================================================
+# Availability
+# ============================================================================
+
+@router.get("/availability", response_model=AvailabilityResponse)
+@limiter.limit("60/minute")
+async def get_availability(
+    request: Request,
+    topic: str | None = Query(None, description="Filter by topic"),
+    date_start: str | None = Query(None, description="Start date (YYYY-MM-DD)"),
+    date_end: str | None = Query(None, description="End date (YYYY-MM-DD)"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get available time slots for tech assistance booking."""
+    from datetime import datetime as dt
+
+    start = None
+    end = None
+    if date_start:
+        start = dt.fromisoformat(date_start + "T00:00:00+00:00")
+    if date_end:
+        end = dt.fromisoformat(date_end + "T23:59:59+00:00")
+
+    slots = await tech_booking_service.get_available_slots(
+        db, topic=topic, date_start=start, date_end=end
+    )
+
+    return AvailabilityResponse(
+        slots=[AvailabilitySlot(**s) for s in slots],
+        topic=topic,
+        date_range_start=date_start or "",
+        date_range_end=date_end or "",
+    )
+
+
+# ============================================================================
+# Cancel Booking
+# ============================================================================
+
+@router.post("/{booking_id}/cancel")
+@limiter.limit("20/minute")
+async def cancel_booking(
+    request: Request,
+    booking_id: int,
+    cancel_data: CancelBookingRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Cancel a tech assistance booking."""
+    result = await db.execute(
+        select(TechAssistanceBooking).where(TechAssistanceBooking.id == booking_id)
+    )
+    booking = result.scalar_one_or_none()
+
+    if not booking:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Booking not found",
+        )
+
+    if booking.patron_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to cancel this booking",
+        )
+
+    if booking.status in [BookingStatus.completed, BookingStatus.no_show, BookingStatus.cancelled]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel a booking with status: {booking.status.value}",
+        )
+
+    booking.status = BookingStatus.cancelled
+    booking.cancelled_at = datetime.now(timezone.utc)
+    booking.cancelled_by = current_user.id
+    booking.cancellation_reason = cancel_data.reason or "Cancelled by patron"
+
+    await db.commit()
+
+    return {"message": "Booking cancelled successfully", "booking_id": booking.id}
+
+
+# ============================================================================
+# Patron History and Continuity
+# ============================================================================
+
+@router.get("/history", response_model=PatronBookingHistoryResponse)
+@limiter.limit("60/minute")
+async def get_booking_history(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get patron's booking history with session notes for continuity.
+
+    Returns all past bookings with their notes, resources, and impact data
+    so staff can prepare for future sessions.
+    """
+    bookings = await tech_booking_service.get_patron_booking_history(
+        db, current_user.id, limit=50
+    )
+
+    # Load related data for each booking
+    detail_responses = []
+    topics_covered = set()
+    for b in bookings:
+        await db.refresh(b, ["session_notes", "resources", "follow_ups", "impact_tracking", "assigned_staff"])
+        detail_responses.append(BookingDetailResponse.model_validate(b))
+        topics_covered.add(b.topic)
+
+    # Get impact summary
+    impact = await tech_booking_service.get_impact_summary(db, current_user.id)
+
+    return PatronBookingHistoryResponse(
+        bookings=detail_responses,
+        total_sessions=len(bookings),
+        topics_covered=list(topics_covered),
+        impact_summary=ImpactSummaryResponse(**impact),
+    )
+
+
+# ============================================================================
+# Impact Summary
+# ============================================================================
+
+@router.get("/impact-summary", response_model=ImpactSummaryResponse)
+@limiter.limit("60/minute")
+async def get_my_impact_summary(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get patron's skill impact summary across all sessions."""
+    impact = await tech_booking_service.get_impact_summary(db, current_user.id)
+    return ImpactSummaryResponse(**impact)
+
+
+# ============================================================================
+# Follow-Up Acceptance
+# ============================================================================
+
+@router.post("/{booking_id}/follow-up/{follow_up_id}/accept")
+@limiter.limit("20/minute")
+async def accept_follow_up(
+    request: Request,
+    booking_id: int,
+    follow_up_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Accept a follow-up session recommendation."""
+    # Verify booking belongs to patron
+    result = await db.execute(
+        select(TechAssistanceBooking).where(TechAssistanceBooking.id == booking_id)
+    )
+    booking = result.scalar_one_or_none()
+
+    if not booking:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Booking not found",
+        )
+
+    if booking.patron_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized",
+        )
+
+    # Get follow-up record
+    result = await db.execute(
+        select(TechFollowUpBooking).where(
+            TechFollowUpBooking.id == follow_up_id,
+            TechFollowUpBooking.original_booking_id == booking_id,
+        )
+    )
+    follow_up = result.scalar_one_or_none()
+
+    if not follow_up:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Follow-up not found",
+        )
+
+    follow_up.patron_agreed = True
+    follow_up.patron_agreed_at = datetime.now(timezone.utc)
+    follow_up.status = FollowUpStatus.scheduled
+
+    await db.commit()
+
+    return {
+        "message": "Follow-up accepted",
+        "follow_up_id": follow_up.id,
+        "suggested_timing": follow_up.suggested_timing,
+    }
+
+
+@router.post("/{booking_id}/follow-up/{follow_up_id}/decline")
+@limiter.limit("20/minute")
+async def decline_follow_up(
+    request: Request,
+    booking_id: int,
+    follow_up_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Decline a follow-up session recommendation."""
+    result = await db.execute(
+        select(TechAssistanceBooking).where(TechAssistanceBooking.id == booking_id)
+    )
+    booking = result.scalar_one_or_none()
+
+    if not booking:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Booking not found",
+        )
+
+    if booking.patron_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized",
+        )
+
+    result = await db.execute(
+        select(TechFollowUpBooking).where(
+            TechFollowUpBooking.id == follow_up_id,
+            TechFollowUpBooking.original_booking_id == booking_id,
+        )
+    )
+    follow_up = result.scalar_one_or_none()
+
+    if not follow_up:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Follow-up not found",
+        )
+
+    follow_up.patron_agreed = False
+    follow_up.status = FollowUpStatus.declined
+
+    await db.commit()
+
+    return {"message": "Follow-up declined", "follow_up_id": follow_up.id}

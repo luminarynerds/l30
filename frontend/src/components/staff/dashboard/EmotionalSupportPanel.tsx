@@ -1,0 +1,447 @@
+import React, { useMemo, useState } from 'react';
+import {
+  HeartHandshake,
+  Wind,
+  Tag,
+  BellRing,
+  BookHeart,
+  NotebookPen,
+  MessageSquareHeart,
+  ExternalLink,
+  ShieldAlert,
+  Sparkles,
+  Gift,
+  Trophy,
+  CalendarDays,
+  Users,
+} from 'lucide-react';
+
+type StressTag = 'verbally upset' | 'policy conflict' | 'high volume' | 'safety concern';
+
+type Script = {
+  title: string;
+  line: string;
+};
+
+type RecognitionChannel =
+  | 'peer kudos'
+  | 'manager appreciation'
+  | 'work anniversary'
+  | 'caught doing good'
+  | 'patron appreciation'
+  | 'monthly highlight';
+
+type PraiseVisibility = 'public' | 'private';
+
+type RewardOption = 'coffee card' | 'extra break pass' | 'team lunch raffle' | 'no reward';
+
+type RecognitionEntry = {
+  id: number;
+  from: string;
+  to: string;
+  channel: RecognitionChannel;
+  visibility: PraiseVisibility;
+  reward: RewardOption;
+};
+
+const deEscalationScripts: Script[] = [
+  {
+    title: 'Validate + Slow Down',
+    line: 'I can hear that this is frustrating. Let me slow down and walk through options with you.',
+  },
+  {
+    title: 'Boundaries + Help',
+    line: 'I want to help, and I need us to keep this respectful so we can solve it together.',
+  },
+  {
+    title: 'Pause + Supervisor Support',
+    line: 'I am going to bring in a colleague so we can support you quickly and safely.',
+  },
+];
+
+const reflectionPrompts = [
+  'What went well in how you handled this interaction?',
+  'What boundary helped you stay grounded?',
+  'What support would help before your next patron interaction?',
+];
+
+const eapLinks = [
+  { label: '24/7 EAP hotline', href: 'tel:+18005551234' },
+  { label: 'Schedule counseling session', href: '/staff/eap/counseling' },
+  { label: 'Stress recovery resources', href: '/staff/eap/resources' },
+];
+
+const EmotionalSupportPanel: React.FC = () => {
+  const [flaggedInteraction, setFlaggedInteraction] = useState(false);
+  const [stressTags, setStressTags] = useState<StressTag[]>([]);
+  const [breakRequested, setBreakRequested] = useState(false);
+  const [peerMessage, setPeerMessage] = useState('Sarah had a rough one');
+  const [ventEntry, setVentEntry] = useState('');
+  const [reflection, setReflection] = useState('');
+  const [submissions, setSubmissions] = useState(0);
+  const [giverName, setGiverName] = useState('Front Desk Team');
+  const [recipientName, setRecipientName] = useState('Sarah');
+  const [recognitionMessage, setRecognitionMessage] = useState('Thanks for staying calm during a difficult interaction.');
+  const [recognitionChannel, setRecognitionChannel] = useState<RecognitionChannel>('peer kudos');
+  const [praiseVisibility, setPraiseVisibility] = useState<PraiseVisibility>('public');
+  const [rewardOption, setRewardOption] = useState<RewardOption>('coffee card');
+  const [recognitionLog, setRecognitionLog] = useState<RecognitionEntry[]>([]);
+
+  const emotionalLaborScore = useMemo(() => {
+    const tagWeight = stressTags.length * 2;
+    const flaggedWeight = flaggedInteraction ? 3 : 0;
+    return tagWeight + flaggedWeight + submissions;
+  }, [flaggedInteraction, stressTags.length, submissions]);
+
+  const handleStressTagToggle = (tag: StressTag) => {
+    setStressTags((current) =>
+      current.includes(tag) ? current.filter((currentTag) => currentTag !== tag) : [...current, tag]
+    );
+  };
+
+  const handleAnonymousVent = () => {
+    if (!ventEntry.trim()) return;
+    setVentEntry('');
+    setSubmissions((current) => current + 1);
+  };
+
+  const handleReflectionSave = () => {
+    if (!reflection.trim()) return;
+    setReflection('');
+    setSubmissions((current) => current + 1);
+  };
+
+  const handleRecognitionShare = () => {
+    if (!giverName.trim() || !recipientName.trim() || !recognitionMessage.trim()) return;
+
+    setRecognitionLog((current) => [
+      {
+        id: Date.now(),
+        from: giverName,
+        to: recipientName,
+        channel: recognitionChannel,
+        visibility: praiseVisibility,
+        reward: rewardOption,
+      },
+      ...current,
+    ]);
+    setSubmissions((current) => current + 1);
+    setRecognitionMessage('');
+  };
+
+  return (
+    <section className="bg-white dark:bg-slate-800 rounded-lg shadow-lg overflow-hidden">
+      <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-4">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <HeartHandshake className="h-5 w-5 text-rose-500" />
+          Emotional Support & Recovery
+        </h2>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Acknowledge the emotional toll, support recovery, and normalize asking for backup.
+        </p>
+      </div>
+
+      <div className="p-6 grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div className="space-y-4">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
+              <ShieldAlert className="h-4 w-4 text-amber-500" /> Post-Interaction Support
+            </div>
+            <label className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={flaggedInteraction}
+                onChange={(event) => setFlaggedInteraction(event.target.checked)}
+                className="mt-0.5"
+              />
+              <span>
+                Flagged interaction
+                {flaggedInteraction && (
+                  <span className="block mt-1 font-medium text-amber-700 dark:text-amber-400">
+                    <Wind className="inline h-4 w-4 mr-1" />
+                    Take a breather: step away for 3 minutes, hydrate, and reset.
+                  </span>
+                )}
+              </span>
+            </label>
+
+            <div>
+              <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">
+                Quick stress tag for patron encounter
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {(['verbally upset', 'policy conflict', 'high volume', 'safety concern'] as StressTag[]).map(
+                  (tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => handleStressTagToggle(tag)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                        stressTags.includes(tag)
+                          ? 'bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700'
+                          : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600'
+                      }`}
+                    >
+                      <Tag className="inline h-3 w-3 mr-1" />
+                      {tag}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setBreakRequested(true)}
+              className="w-full px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium"
+            >
+              Automatic coverage request for break
+            </button>
+            {breakRequested && (
+              <p className="text-xs text-indigo-700 dark:text-indigo-300">
+                Coverage ping sent to desk queue. You can take a short recovery break now.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
+              <BellRing className="h-4 w-4 text-sky-500" /> Peer Support
+            </div>
+            <label className="text-sm text-slate-700 dark:text-slate-300 block">
+              Peer support notification
+              <input
+                value={peerMessage}
+                onChange={(event) => setPeerMessage(event.target.value)}
+                className="mt-2 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+              />
+            </label>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Suggested message preview: “{peerMessage || 'Sarah had a rough one'}”
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
+              <Trophy className="h-4 w-4 text-amber-500" /> Recognition & Appreciation
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Feeling valued reduces stress. Make appreciation visible, consistent, and easy to share.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                From (track giver)
+                <input
+                  value={giverName}
+                  onChange={(event) => setGiverName(event.target.value)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                />
+              </label>
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                To
+                <input
+                  value={recipientName}
+                  onChange={(event) => setRecipientName(event.target.value)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                Recognition program
+                <select
+                  value={recognitionChannel}
+                  onChange={(event) => setRecognitionChannel(event.target.value as RecognitionChannel)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                >
+                  <option value="peer kudos">Peer-to-peer kudos</option>
+                  <option value="manager appreciation">Manager appreciation</option>
+                  <option value="work anniversary">Milestone celebration (work anniversary)</option>
+                  <option value="caught doing good">Caught doing good</option>
+                  <option value="patron appreciation">Patron appreciation forwarding</option>
+                  <option value="monthly highlight">Monthly recognition highlight</option>
+                </select>
+              </label>
+
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                Praise visibility
+                <select
+                  value={praiseVisibility}
+                  onChange={(event) => setPraiseVisibility(event.target.value as PraiseVisibility)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                >
+                  <option value="public">Public praise</option>
+                  <option value="private">Private praise</option>
+                </select>
+              </label>
+
+              <label className="text-sm text-slate-700 dark:text-slate-300">
+                Small reward option
+                <select
+                  value={rewardOption}
+                  onChange={(event) => setRewardOption(event.target.value as RewardOption)}
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                >
+                  <option value="coffee card">Coffee card</option>
+                  <option value="extra break pass">Extra break pass</option>
+                  <option value="team lunch raffle">Team lunch raffle</option>
+                  <option value="no reward">No reward needed</option>
+                </select>
+              </label>
+            </div>
+
+            <label className="text-sm text-slate-700 dark:text-slate-300 block">
+              Appreciation note
+              <textarea
+                rows={3}
+                value={recognitionMessage}
+                onChange={(event) => setRecognitionMessage(event.target.value)}
+                placeholder="Call out what was done well and why it mattered."
+                className="mt-1 w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={handleRecognitionShare}
+              className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium"
+            >
+              Share recognition
+            </button>
+
+            <div className="rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 p-3 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200 flex items-center gap-1">
+                <Users className="h-3.5 w-3.5" /> Build appreciation culture
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                Mix daily kudos, manager appreciation, and monthly highlights so recognition is routine—not random.
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                <CalendarDays className="h-3.5 w-3.5" /> Celebrate work anniversaries and "caught doing good" moments quickly.
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                <Gift className="h-3.5 w-3.5" /> Pair praise with small rewards when it helps reinforce great service.
+              </p>
+            </div>
+
+            {recognitionLog.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs uppercase tracking-wide text-slate-500">Recent recognition activity</p>
+                <ul className="space-y-2">
+                  {recognitionLog.slice(0, 4).map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-700 dark:text-slate-300"
+                    >
+                      <span className="font-medium">{entry.from}</span> recognized{' '}
+                      <span className="font-medium">{entry.to}</span> via {entry.channel} ({entry.visibility}) · reward:{' '}
+                      {entry.reward}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
+              <BookHeart className="h-4 w-4 text-emerald-500" /> De-escalation Script Library
+            </div>
+            <ul className="space-y-2">
+              {deEscalationScripts.map((script) => (
+                <li key={script.title} className="text-sm text-slate-700 dark:text-slate-300">
+                  <p className="font-medium">{script.title}</p>
+                  <p className="text-slate-600 dark:text-slate-400">“{script.line}”</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
+              <NotebookPen className="h-4 w-4 text-violet-500" /> Post-Interaction Reflection
+            </div>
+            <ul className="list-disc list-inside text-sm text-slate-700 dark:text-slate-300 space-y-1">
+              {reflectionPrompts.map((prompt) => (
+                <li key={prompt}>{prompt}</li>
+              ))}
+            </ul>
+            <textarea
+              rows={3}
+              value={reflection}
+              onChange={(event) => setReflection(event.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+              placeholder="Capture a short reflection for yourself or your supervisor."
+            />
+            <button
+              type="button"
+              onClick={handleReflectionSave}
+              className="px-4 py-2 rounded-lg border border-violet-300 text-violet-700 dark:text-violet-300 text-sm font-medium"
+            >
+              Save reflection
+            </button>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
+              <MessageSquareHeart className="h-4 w-4 text-pink-500" /> Anonymous Venting Channel
+            </div>
+            <textarea
+              rows={3}
+              value={ventEntry}
+              onChange={(event) => setVentEntry(event.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+              placeholder="Share what happened. This entry is anonymous to peers."
+            />
+            <button
+              type="button"
+              onClick={handleAnonymousVent}
+              className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white text-sm font-medium"
+            >
+              Submit anonymous vent
+            </button>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white mb-2">
+              EAP Quick Links
+            </p>
+            <div className="space-y-2 mb-4">
+              {eapLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="flex items-center justify-between text-sm text-blue-700 dark:text-blue-300 hover:underline"
+                >
+                  {link.label}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              ))}
+            </div>
+
+            <div className="rounded-md bg-slate-50 dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-700">
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                Cumulative emotional labor score: {emotionalLaborScore}
+              </p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                Based on flagged interactions, stress tags, and support submissions.
+              </p>
+              {emotionalLaborScore >= 6 && (
+                <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                  <Sparkles className="inline h-3.5 w-3.5 mr-1" />
+                  Hard day recognized. Thank you for showing up with care today.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default EmotionalSupportPanel;

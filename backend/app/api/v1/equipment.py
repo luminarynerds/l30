@@ -42,6 +42,7 @@ from ...schemas.equipment import (
     EquipmentCreate,
     EquipmentListResponse,
     EquipmentReportSummary,
+    EquipmentDemandAnalytics,
     EquipmentResponse,
     EquipmentUpdate,
     EquipmentUtilizationReport,
@@ -1515,6 +1516,18 @@ async def get_popular_equipment_report(
     )
     return [PopularEquipmentReport(**item) for item in data]
 
+
+
+
+@router.get("/reports/demand-analytics", response_model=list[EquipmentDemandAnalytics])
+async def get_demand_analytics_report(
+    lookback_days: int = Query(90, ge=7, le=365),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Get demand analytics and suggested device expansion quantities. Staff only."""
+    data = await reports.get_demand_analytics(db=db, lookback_days=lookback_days)
+    return [EquipmentDemandAnalytics(**item) for item in data]
 
 @router.get("/reports/condition-trends")
 async def get_condition_trends_report(

@@ -92,6 +92,7 @@ Complete documentation of the board governance system covering:
 - AI-generated meeting briefs for staff preparation
 - Immutable approved minutes for legal compliance
 - Action item tracking with status updates
+- Capacity-aware governance: explicit trade-offs, stop/start decisions, and budget/staffing reality checks
 
 ---
 
@@ -199,6 +200,55 @@ Complete documentation of volunteer lifecycle management covering:
 - Auditable hours with staff verification workflows
 - Recognition-first design including milestone and appreciation records
 - Structured references to support volunteer career and education goals
+
+---
+
+### 6. Curbside Service
+**File**: `curbside-service.md`
+
+Complete documentation of curbside pickup operations covering:
+- Patron "I'm here" arrival notifications
+- Parking spot assignment and occupancy tracking
+- Staff pickup queue display and prioritization
+- Order assembly and delivery-to-car workflow
+- Contactless handoff preferences
+- Wait time estimates with peak-hour handling
+- SMS communication lifecycle
+- No-show handling and recovery
+- Service statistics and branch performance reporting
+
+**Key Models**: curbside_pickups, curbside_arrivals, curbside_parking_spots, curbside_status_events
+
+**Key Endpoints**: `/curbside/*`, `/staff/curbside/*`, `/reports/curbside/*`
+
+**Highlights**:
+- Designed for convenience that remained important post-pandemic
+- End-to-end workflow from check-in to car delivery confirmation
+- Real-time operational queueing for front desk and runners
+- Built-in analytics for staffing and service-level optimization
+
+---
+
+
+### 6. Device Lending Program
+**File**: `device-lending-program.md`
+
+Documentation of LSC's digital equity lending operations covering:
+- Hotspots, laptops, tablets, and e-readers
+- Charger/cable lending support
+- Agreement signature capture and checkout governance
+- Overdue alerting and damage assessment workflows
+- Replacement cost tracking and expansion analytics
+
+**Key Models**: Equipment, EquipmentCheckout, EquipmentAgreement, EquipmentAlert, EquipmentConditionLog
+
+**Key Endpoints**: `/equipment/*`, `/equipment/agreements/*`, `/equipment/reports/demand-analytics`
+
+**Highlights**:
+- Strong patron accountability via signed lending agreements
+- Return inspections and deposit deduction reasoning for damage handling
+- Demand scoring and recommended additional units by device type
+- Mission focus on bridging the digital divide
 
 ---
 
