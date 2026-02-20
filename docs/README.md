@@ -1,118 +1,39 @@
-# LSC Library System - Documentation
+# LSC Documentation Index
 
-All technical documentation organized by topic.
+This directory contains the maintained documentation set for the current `0.1.x` codebase.
 
-**Last Updated:** February 7, 2026
+## Start here by role
 
----
+### New contributor
+1. [Project README](../README.md)
+2. [Development setup](./development/setup.md)
+3. [Architecture overview](./architecture/overview.md)
+4. [Contributing](./development/CONTRIBUTING.md)
 
-## Quick Navigation
+### Backend/frontend developer
+- [API docs index](./api/README.md)
+- [Architecture docs](./architecture/)
+- [Testing guide](./development/testing.md)
 
-### For New Team Members
-1. Start with [README.md](../README.md) - System overview and quick start
-2. Review [Getting Started Guide](./guides/getting-started.md) - Development environment setup
-3. Check [Architecture Overview](./architecture/overview.md) - System design and components
-4. Read [Contributing Guidelines](./development/CONTRIBUTING.md) - Development workflow
+### Operations/on-call
+- [Deployment guide](./operations/DEPLOYMENT.md)
+- [Runbooks](./operations/RUNBOOKS.md)
+- [Environment variables](./operations/ENVIRONMENT_VARIABLES.md)
+- [Monitoring docs](./operations/monitoring/)
 
-### For Developers
-- [Development Guides](./development/) - Local setup, testing, debugging
-- [API Documentation](./api/) - Endpoint reference and schemas
-- [Architecture Docs](./architecture/) - System design and technical decisions
+## Documentation quality notes
 
-### For Operations Teams
-- [Deployment Guide](./operations/DEPLOYMENT.md) - Production deployment procedures
-- [Runbooks](./operations/RUNBOOKS.md) - Incident response and troubleshooting
-- [Monitoring](./operations/monitoring/) - Observability and alerting
+- Canonical API contract is generated from FastAPI at runtime (`/docs`, `/openapi.json`).
+- Some historical docs in this repo were written for earlier scopes and may be archival/reference material rather than current runbooks.
+- If a conflict exists between prose docs and executable config/code, **code wins**. Please open a docs fix PR quickly.
 
-### For Security Reviews
-- [Security Documentation](./security/) - Security architecture and practices
-- [Incident Response](./security/incident-response.md) - Security incident procedures
+## Maintenance checklist
 
----
+Before merging docs changes:
 
-## Structure
+1. Verify commands in docs against current scripts/config.
+2. Validate local markdown links.
+3. Check that environment variable names match `.env.example` and `backend/app/core/config.py`.
+4. Update “last reviewed” date in changed operational docs.
 
-```
-docs/
-├── guides/              # User-focused guides
-│   ├── getting-started.md
-│   ├── quick-reference.md
-│   └── troubleshooting.md
-│
-├── architecture/        # System design
-│   ├── overview.md
-│   ├── backend.md
-│   ├── frontend.md
-│   ├── database.md
-│   ├── authentication.md
-│   └── design-decisions.md
-│
-├── api/                 # API reference
-│   ├── overview.md
-│   ├── authentication.md
-│   ├── catalog.md
-│   ├── circulation.md
-│   ├── staff.md
-│   └── schemas.md
-│
-├── development/         # Dev process
-│   ├── CONTRIBUTING.md
-│   ├── setup.md
-│   └── testing.md
-│
-├── operations/          # Production ops
-│   ├── DEPLOYMENT.md
-│   ├── DEPLOYMENT_CHECKLIST.md
-│   ├── PRODUCTION_CHECKLIST.md
-│   ├── RUNBOOKS.md
-│   ├── monitoring/
-│   └── backup/
-│
-├── security/            # Security
-│   ├── overview.md
-│   ├── practices.md
-│   ├── incident-response.md
-│   ├── compliance.md
-│   └── secrets-management.md
-│
-├── features/            # Feature specs
-│   ├── circulation-system.md
-│   ├── acquisitions-system.md
-│   ├── learning-system.md
-│   ├── governance-system.md
-│   ├── indie-author-program.md
-│   └── volunteer-management-system.md
-│
-├── policies/            # Organizational policies
-├── audits/              # Compliance audits
-├── training-plans/      # Training materials
-└── release-notes/       # Release history
-```
-
----
-
-## By Role
-
-**New Developer:**
-1. [Getting Started Guide](./guides/getting-started.md)
-2. [Development Setup](./development/setup.md)
-3. [Contributing Guidelines](./development/CONTRIBUTING.md)
-4. [Architecture Overview](./architecture/overview.md)
-
-**Site Reliability Engineer:**
-1. [Deployment Guide](./operations/DEPLOYMENT.md)
-2. [Runbooks](./operations/RUNBOOKS.md)
-3. [Monitoring](./operations/monitoring/MONITORING.md)
-4. [Backup Procedures](./operations/backup/BACKUP_README.md)
-
-**Security Reviewer:**
-1. [Security Overview](./security/overview.md)
-2. [Incident Response](./security/incident-response.md)
-3. [Security Practices](./security/practices.md)
-4. [Compliance](./security/compliance.md)
-
----
-
-**Maintained by:** Development Team
-**Review Cycle:** Quarterly
-**Next Review:** May 2026
+**Last reviewed:** 2026-02-20

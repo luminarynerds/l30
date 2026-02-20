@@ -1,150 +1,91 @@
-# LSC Library - Deployment Guide
+# Deployment Guide
 
----
-
-## TL;DR - Quick Start
-
-**Total Time: ~30-45 minutes**
-
-- Clone repository and configure environment
-- Generate secrets securely
-- Build and start Docker services
-- Run verification tests
-- Verify all health checks pass
-
----
+This runbook matches the current `docker-compose.yml` in repo root.
 
 ## Prerequisites
 
-**Required Tools:**
-- Docker 20.10+
-- Docker Compose 1.29+
-- PostgreSQL 16 client
+- Docker Engine 20.10+
+- Docker Compose v2 (`docker compose` command)
 - Git
-- Bash shell
 
-**Verify:**
-```bash
-docker --version && docker-compose --version
-psql --version && git --version
-```
-
----
-
-## Server Requirements
-
-**Minimum:** 2+ CPU, 4GB RAM, 20GB SSD, Ubuntu 20.04+
-**Recommended:** 4+ CPU, 8GB+ RAM, 100GB+ SSD, Ubuntu 22.04 LTS
-
----
-
-## Setup Steps
-
-**Phase 1: Clone Repository**
+## 1) Prepare host
 
 ```bash
-git clone https://github.com/luminarynerds/lsc.git && cd lsc
-cp .env.example .env.production
+git clone https://github.com/luminarynerds/lsc.git
+cd lsc
+cp .env.example .env.prod
+chmod 600 .env.prod
 ```
 
----
+> The backend service explicitly loads `.env.prod` via `env_file` in compose.
 
-**Phase 2: Generate Secrets**
+## 2) Configure secrets and required values
+
+At minimum set these in `.env.prod`:
+
+- `DATABASE_URL`
+- `DB_PASSWORD`
+- `REDIS_PASSWORD`
+- `REDIS_URL`
+- `SECRET_KEY`
+- `JWT_SECRET`
+- `CORS_ORIGINS`
+
+Generate secure values:
 
 ```bash
-python -c "import secrets; print('SECRET_KEY=' + secrets.token_urlsafe(32))"
-python -c "import secrets; print('DB_PASSWORD=' + secrets.token_urlsafe(24))"
-python -c "import secrets; print('REDIS_PASSWORD=' + secrets.token_urlsafe(24))"
+python3 - <<'PY'
+import secrets
+print('SECRET_KEY=' + secrets.token_urlsafe(48))
+print('JWT_SECRET=' + secrets.token_urlsafe(48))
+print('DB_PASSWORD=' + secrets.token_urlsafe(24))
+print('REDIS_PASSWORD=' + secrets.token_urlsafe(24))
+PY
 ```
 
-Copy outputs to `.env.production`
-
----
-
-**Phase 3: Configure Environment**
+## 3) Build and launch
 
 ```bash
-# Edit .env.production with your values
-nano .env.production
-chmod 600 .env.production
+docker compose up -d --build
+docker compose ps
 ```
 
-> **Critical:** Never commit `.env.production` to version control
+Expected container names include:
 
----
+- `lsc-database`
+- `lsc-redis`
+- `lsc-backend`
+- `lsc-frontend`
+- `lsc-nginx`
 
-**Phase 4: Setup Database**
+## 4) Post-deploy verification
 
 ```bash
-# Create PostgreSQL user and database
-psql -U postgres -h your-db-host << SQL
-CREATE USER lsc WITH PASSWORD 'YOUR_PASSWORD';
-CREATE DATABASE lsc_library OWNER lsc;
-\c lsc_library
-CREATE EXTENSION IF NOT EXISTS vector;
-SQL
+# backend health
+curl -f http://localhost:8000/health
 
-# Run migrations
-export $(cat .env.production | grep DATABASE_URL)
-cd backend && alembic upgrade head && cd ..
+# reverse proxy and frontend
+curl -I http://localhost:8080/
+
+# service status
+docker compose ps
 ```
 
----
+OpenAPI should be reachable at `http://localhost:8000/docs`.
 
-**Phase 5: Build and Deploy**
+## 5) Logs and rollback
 
 ```bash
-docker-compose build
-docker-compose up -d
-docker-compose ps
+# logs
+ docker compose logs --tail=200 backend
+
+# restart single service
+ docker compose restart backend
+
+# full teardown
+ docker compose down
 ```
 
----
+For incident handling, use [RUNBOOKS.md](./RUNBOOKS.md).
 
-## Verification
-
-```bash
-# Health check
-curl http://localhost:8000/health
-
-# Check services
-docker-compose ps
-
-# View logs
-docker-compose logs -f
-```
-
----
-
-## Troubleshooting
-
-**Services won't start:**
-```bash
-docker-compose logs
-docker-compose build --no-cache && docker-compose up -d
-```
-
-**Database connection error:**
-```bash
-docker exec backend psql "$DATABASE_URL" -c "SELECT 1;"
-```
-
-**Out of memory:**
-```bash
-docker stats --no-stream
-docker-compose restart backend
-```
-
----
-
-## Rollback
-
-```bash
-git checkout PREVIOUS_VERSION
-docker-compose build && docker-compose up -d
-alembic upgrade head
-```
-
----
-
-**Last Updated:** January 28, 2026
+**Last reviewed:** 2026-02-20
