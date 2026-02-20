@@ -10,7 +10,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.v1._core.dependencies import get_db, get_current_user
+from app.api.v1.dependencies import get_db, get_current_user
 from app.services.perfectionism_antidotes_service import PerfectionismAntidotesService
 from app.models.perfectionism_antidotes import AntidoteType
 
