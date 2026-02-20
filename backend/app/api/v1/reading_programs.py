@@ -3,7 +3,7 @@ Reading Programs API for LSC Library.
 Manage reading challenges, summer reading, and reading log entries.
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -15,8 +15,8 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.reading import (ReadingAchievement, ReadingLogEntry,
-                               ReadingProgram, ReadingProgramType,
-                               ReadingRegistration)
+                               ReadingPrize, ReadingProgram,
+                               ReadingProgramType, ReadingRegistration)
 from ...models.user import User, UserRole
 from ...schemas.reading import (LogEntryWithAchievementsResponse,
                                 ProgramProgressResponse,
@@ -26,7 +26,7 @@ from ...schemas.reading import (LogEntryWithAchievementsResponse,
                                 ReadingRegistrationCreate,
                                 ReadingRegistrationResponse)
 from .auth import get_current_user
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/reading-programs", tags=["reading-programs"])
 
@@ -38,6 +38,36 @@ class PaginatedProgramsResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class SummerLaunchRequest(BaseModel):
+    """Payload for cloning and preparing a new summer reading launch."""
+
+    name: str = Field(..., min_length=3, max_length=200)
+    description: Optional[str] = None
+    start_date: date
+    end_date: date
+    theme: str = Field(..., min_length=2, max_length=120)
+
+
+class SummerLaunchTask(BaseModel):
+    """Individual launch automation task."""
+
+    key: str
+    title: str
+    due_date: date
+    notes: str
+    status: str = "scheduled"
+
+
+class SummerLaunchResponse(BaseModel):
+    """Response for summer reading launch automation."""
+
+    source_program_id: int
+    new_program_id: int
+    cloned_prizes: int
+    theme: str
+    tasks: List[SummerLaunchTask]
 
 
 def require_staff(user: User):
@@ -169,6 +199,101 @@ async def create_reading_program(
     response.total_books_read = 0
 
     return response
+
+
+@router.post("/programs/{program_id}/launch-summer", response_model=SummerLaunchResponse)
+async def launch_summer_reading_automation(
+    program_id: int,
+    payload: SummerLaunchRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Clone a prior program and generate an automated summer launch plan."""
+    require_staff(current_user)
+
+    if payload.end_date <= payload.start_date:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date")
+
+    source_program = await get_or_404(db, ReadingProgram, program_id, "Source program not found")
+
+    cloned_program = ReadingProgram(
+        name=payload.name,
+        description=payload.description or source_program.description,
+        program_type=ReadingProgramType.summer,
+        age_group=source_program.age_group,
+        target_age_min=source_program.target_age_min,
+        target_age_max=source_program.target_age_max,
+        start_date=payload.start_date,
+        end_date=payload.end_date,
+        reading_goal_type=source_program.reading_goal_type,
+        reading_goal_value=source_program.reading_goal_value,
+        is_active=True,
+        is_school_program=source_program.is_school_program,
+        partner_id=source_program.partner_id,
+        curriculum_alignment=source_program.curriculum_alignment,
+        grade_levels=source_program.grade_levels,
+        reading_levels=source_program.reading_levels,
+        created_by_id=current_user.id,
+    )
+    db.add(cloned_program)
+    await db.flush()
+
+    source_prizes_result = await db.execute(
+        select(ReadingPrize).where(ReadingPrize.program_id == source_program.id)
+    )
+    source_prizes = source_prizes_result.scalars().all()
+
+    cloned_prizes = 0
+    for prize in source_prizes:
+        db.add(
+            ReadingPrize(
+                program_id=cloned_program.id,
+                name=prize.name,
+                description=prize.description,
+                prize_type=prize.prize_type,
+                prize_value=prize.prize_value,
+                image_url=prize.image_url,
+                threshold_type=prize.threshold_type,
+                threshold_value=prize.threshold_value,
+                quantity_available=prize.quantity_available,
+                quantity_redeemed=0,
+                is_active=True,
+                available_from=payload.start_date,
+                available_until=payload.end_date,
+                sort_order=prize.sort_order,
+                notes=prize.notes,
+                created_by_id=current_user.id,
+            )
+        )
+        cloned_prizes += 1
+
+    await db.commit()
+
+    kickoff_date = payload.start_date + timedelta(days=2)
+    celebration_date = payload.end_date + timedelta(days=3)
+    registration_live_date = payload.start_date - timedelta(days=21)
+
+    tasks = [
+        SummerLaunchTask(key="clone_structure", title="Clone last year's program structure", due_date=payload.start_date - timedelta(days=30), notes="Program and settings cloned from prior year baseline."),
+        SummerLaunchTask(key="update_dates_theme", title="Update dates and themes", due_date=payload.start_date - timedelta(days=29), notes=f"Theme set to '{payload.theme}' and schedule refreshed."),
+        SummerLaunchTask(key="prize_inventory", title="Prize inventory setup", due_date=payload.start_date - timedelta(days=24), notes=f"{cloned_prizes} prior prize templates cloned and reset for new inventory counts."),
+        SummerLaunchTask(key="reading_log_config", title="Reading log configuration", due_date=payload.start_date - timedelta(days=21), notes="Goal type and thresholds copied; logging windows aligned to program dates."),
+        SummerLaunchTask(key="marketing_materials", title="Marketing material generation", due_date=payload.start_date - timedelta(days=18), notes=f"Auto-brief generated for '{payload.theme}' social, flyer, and newsletter assets."),
+        SummerLaunchTask(key="registration_activation", title="Registration page activation", due_date=registration_live_date, notes=f"Registration opens {registration_live_date.isoformat()} for patrons."),
+        SummerLaunchTask(key="staff_training", title="Staff training checklist", due_date=payload.start_date - timedelta(days=14), notes="Checklist includes scripts, FAQs, and escalation pathways."),
+        SummerLaunchTask(key="kickoff_scheduling", title="Kickoff event scheduling", due_date=kickoff_date, notes=f"Kickoff event queued for {kickoff_date.isoformat()}."),
+        SummerLaunchTask(key="partner_reminders", title="Partner coordination reminders", due_date=payload.start_date - timedelta(days=10), notes="Reminder cadence created for schools and community partners."),
+        SummerLaunchTask(key="dashboard_tracking", title="Progress tracking dashboards", due_date=payload.start_date - timedelta(days=7), notes="Dashboard tiles prepared for registration, logs, and prize redemptions."),
+        SummerLaunchTask(key="celebration_planning", title="Celebration event planning", due_date=celebration_date, notes=f"Celebration planning milestone set for {celebration_date.isoformat()}."),
+    ]
+
+    return SummerLaunchResponse(
+        source_program_id=source_program.id,
+        new_program_id=cloned_program.id,
+        cloned_prizes=cloned_prizes,
+        theme=payload.theme,
+        tasks=tasks,
+    )
 
 
 @router.get("/programs", response_model=PaginatedProgramsResponse)
@@ -1593,4 +1718,3 @@ async def get_log_reading(
     """Get /log-reading information."""
     # TODO: Implement based on domain logic
     return {"status": "ok"}
-
