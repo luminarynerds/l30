@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom'
+import { BrowserRouter, Navigate, Routes, Route, useParams } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useTranslation } from '../i18n/I18nContext'
 import ErrorBoundary from './ErrorBoundary'
@@ -231,6 +231,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/*" element={<StaffRoutes />} />
               <Route path="admin/*" element={<AdminRoutes />} />
               <Route path="board/*" element={<BoardRoutes />} />
+              <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
               <Route path="indie/*" element={<IndieRoutes />} />
               <Route path="learn/*" element={<LearnRoutes />} />
 
