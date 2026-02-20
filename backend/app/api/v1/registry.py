@@ -115,12 +115,14 @@ def register_staff_routers(app: FastAPI) -> None:
     staff_makerspace = _lazy_import('app.api.v1.staff_makerspace')
     staff_tech_booking = _lazy_import('app.api.v1.staff_tech_booking')
     staff_search = _lazy_import('app.api.v1.staff.staff_search')
+    staff_positivity = _lazy_import('app.api.v1.staff_positivity')
     app.include_router(staff_catalog.router, prefix="/api/v1")
     app.include_router(staff_dashboard.router, prefix="/api/v1")
     app.include_router(staff_lost_damaged.router, prefix="/api/v1")
     app.include_router(staff_makerspace.router, prefix="/api/v1")
     app.include_router(staff_tech_booking.router, prefix="/api/v1")
     app.include_router(staff_search.router, prefix="/api/v1")
+    app.include_router(staff_positivity.router, prefix="/api/v1")
 
 
 def register_strategic_board_routers(app: FastAPI) -> None:
