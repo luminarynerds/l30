@@ -403,7 +403,18 @@ async def update_event(
                 detail=f"Cannot reduce capacity below current registration count ({current_count})",
             )
 
-    for field, value in event_in.model_dump().items():
+    update_fields = event_in.model_dump(exclude_unset=True)
+
+    # Validate partial time updates against existing event data
+    proposed_start_time = update_fields.get("start_time", event.start_time)
+    proposed_end_time = update_fields.get("end_time", event.end_time)
+    if proposed_end_time is not None and proposed_end_time <= proposed_start_time:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="end_time must be after start_time",
+        )
+
+    for field, value in update_fields.items():
         setattr(event, field, value)
 
     await db.commit()
