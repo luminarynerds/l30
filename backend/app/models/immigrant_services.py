@@ -227,7 +227,7 @@ class ESLEnrollment(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True, index=True)
     esl_class_id = Column(Integer, ForeignKey("esl_classes.id"), nullable=False, index=True)
-    patron_id = Column(Integer, ForeignKey("patrons.id"), nullable=False, index=True)
+    patron_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     enrollment_date = Column(Date, nullable=False)
     completion_date = Column(Date, nullable=True)
     status = Column(String(50), default="enrolled", index=True)  # enrolled, completed, dropped, auditing
@@ -307,7 +307,7 @@ class ConversationCircleParticipant(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True, index=True)
     circle_id = Column(Integer, ForeignKey("conversation_circles.id"), nullable=False, index=True)
-    patron_id = Column(Integer, ForeignKey("patrons.id"), nullable=True)
+    patron_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     name = Column(String(300), nullable=True)  # if not patron
     email = Column(String(255), nullable=True)
     phone = Column(String(20), nullable=True)
@@ -365,7 +365,7 @@ class CulturalProgramRegistration(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True, index=True)
     program_id = Column(Integer, ForeignKey("cultural_programs.id"), nullable=False, index=True)
-    patron_id = Column(Integer, ForeignKey("patrons.id"), nullable=True)
+    patron_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     name = Column(String(300), nullable=True)
     email = Column(String(255), nullable=True)
     phone = Column(String(20), nullable=True)
@@ -419,7 +419,7 @@ class TranslationRequest(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True, index=True)
     service_id = Column(Integer, ForeignKey("translation_services.id"), nullable=True)
-    patron_id = Column(Integer, ForeignKey("patrons.id"), nullable=True)
+    patron_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     request_date = Column(Date, nullable=False, index=True)
     required_date = Column(Date, nullable=True)
     service_type = Column(SQLEnum(TranslationServiceType), nullable=False)
@@ -559,7 +559,7 @@ class WelcomePacketDistribution(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True, index=True)
     packet_id = Column(Integer, ForeignKey("welcome_packets.id"), nullable=False, index=True)
-    patron_id = Column(Integer, ForeignKey("patrons.id"), nullable=True)
+    patron_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     distribution_date = Column(Date, nullable=False, index=True)
     quantity_distributed = Column(Integer, default=1)
     distribution_method = Column(String(100), nullable=True)  # in_person, mail, email, digital
