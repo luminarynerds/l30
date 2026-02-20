@@ -160,6 +160,8 @@ services:
     restart: always
     networks:
       - lsc_network
+    ports:
+      - "127.0.0.1:8801:8000"  # LSC backend (Atlas uses 8800)
     deploy:
       resources:
         limits:
