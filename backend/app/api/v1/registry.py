@@ -274,11 +274,13 @@ def register_additional_staff_routers(app: FastAPI) -> None:
     staff_rooms = _lazy_import('app.api.v1.staff_rooms')
     staff_training = _lazy_import('app.api.v1.staff.training')
     genealogy_research = _lazy_import('app.api.v1.genealogy_research')
+    focus_time = _lazy_import('app.api.v1.focus_time')
     app.include_router(staff_patrons_account.router, prefix="/api/v1")
     app.include_router(staff_reports.router, prefix="/api/v1")
     app.include_router(staff_rooms.router, prefix="/api/v1")
     app.include_router(staff_training.router, prefix="/api/v1")
     app.include_router(genealogy_research.router, prefix="/api/v1")
+    app.include_router(focus_time.router, prefix="/api/v1")
     staff_command_search = _lazy_import('app.api.v1.staff_command_search')
     app.include_router(staff_command_search.router, prefix="/api/v1")
 
