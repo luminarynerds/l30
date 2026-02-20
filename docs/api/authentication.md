@@ -4,6 +4,8 @@
 
 The Authentication API handles user registration, login, password management, email verification, and session management. All endpoints are under `/api/v1/auth`.
 
+> Legacy compatibility note: a small set of `GET` auth routes remain available for older clients and return `{"status":"ok"}` with deprecation headers. New and existing integrations should use the documented `POST` routes for `login`, `logout`, `forgot-password`, and `change-password` actions.
+
 ## Table of Contents
 
 1. [Register](#register)
