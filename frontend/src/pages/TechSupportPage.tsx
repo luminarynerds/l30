@@ -32,6 +32,66 @@ interface QuickAccessSection {
   links: QuickLink[]
 }
 
+interface TechResource {
+  title: string
+  description: string
+  category: string
+  format: string
+  duration: string
+  href: string
+}
+
+const techResourceCatalog: TechResource[] = [
+  {
+    title: 'Computer Basics: Getting Started',
+    description: 'Learn to use a mouse, keyboard, desktop windows, and common settings at your own pace.',
+    category: 'basics',
+    format: 'Self-paced guide',
+    duration: '20 min',
+    href: '/tech-support?guide=computer-basics',
+  },
+  {
+    title: 'Internet Safety Checklist',
+    description: 'Simple steps to avoid scams, create stronger passwords, and protect your personal information online.',
+    category: 'safety',
+    format: 'Printable PDF',
+    duration: '10 min',
+    href: '/guides/scam-recognition',
+  },
+  {
+    title: 'Email Essentials',
+    description: 'Practice creating an email account, organizing inbox folders, and identifying suspicious messages.',
+    category: 'internet',
+    format: 'Interactive lesson',
+    duration: '30 min',
+    href: '/guides/email-account',
+  },
+  {
+    title: 'Smartphone Basics for Android & iPhone',
+    description: 'Get confident with app installs, notifications, photos, updates, and accessibility settings.',
+    category: 'mobile',
+    format: 'Video + worksheet',
+    duration: '25 min',
+    href: '/tech-support?guide=smartphone-basics',
+  },
+  {
+    title: 'Job Search with Library Computers',
+    description: 'Use browser bookmarks, cloud storage, and resume templates to streamline your applications.',
+    category: 'apps',
+    format: 'Step-by-step guide',
+    duration: '35 min',
+    href: '/tech-support?guide=job-search',
+  },
+  {
+    title: 'Printing & Scanning Help',
+    description: 'Find instructions for wireless printing, scan-to-email, and troubleshooting print queue issues.',
+    category: 'apps',
+    format: 'Quick reference',
+    duration: '15 min',
+    href: '/guides/library-card',
+  },
+]
+
 const sectionIconMap: Record<string, React.ReactNode> = {
   'Internet & WiFi': <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
   'Devices': <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
@@ -93,6 +153,17 @@ export default function TechSupportPage(): React.ReactElement {
     { id: 'classes', label: 'Classes & Workshops', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
     { id: 'help', label: 'Get Help', icon: <HelpCircle aria-hidden="true" className="w-4 h-4" /> },
   ]
+
+  const filteredResources = techResourceCatalog.filter((resource) => {
+    const matchesCategory = !activeCategory || resource.category === activeCategory
+    const normalizedSearch = searchQuery.toLowerCase().trim()
+    const matchesSearch =
+      !normalizedSearch ||
+      resource.title.toLowerCase().includes(normalizedSearch) ||
+      resource.description.toLowerCase().includes(normalizedSearch)
+
+    return matchesCategory && matchesSearch
+  })
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
@@ -274,16 +345,34 @@ export default function TechSupportPage(): React.ReactElement {
               </div>
             </div>
 
-            {/* Empty State */}
-            <div className="text-center py-16">
-              <Monitor aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-              <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                No tech resources found
-              </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Try adjusting your search or filters, or check back soon for new resources.
-              </p>
-            </div>
+            {filteredResources.length > 0 ? (
+              <div className="grid md:grid-cols-2 gap-4">
+                {filteredResources.map((resource) => (
+                  <a
+                    key={resource.title}
+                    href={resource.href}
+                    className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-orange/40 transition-colors"
+                  >
+                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{resource.title}</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
+                    <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <span>{resource.format}</span>
+                      <span>{resource.duration}</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16">
+                <Monitor aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                  No tech resources found
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Try adjusting your search or filters, or check back soon for new resources.
+                </p>
+              </div>
+            )}
           </div>
         )}
 
