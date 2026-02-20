@@ -29,44 +29,12 @@ from ...models.end_of_day import (
 )
 from ...models.user import User, UserRole
 from ...services.end_of_day_service import EndOfDayService
-from .auth import get_current_user
-from .dependencies import require_staff, require_admin
+from .dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/end-of-day", tags=["end-of-day"])
 
-
-# =============================================================================
-# Permission Checks
-# =============================================================================
-
-async def require_manager_or_admin(current_user: User = Depends(get_current_user)) -> User:
-    """
-    Require manager or admin role for EOD closing operations.
-
-    Only managers and admins can initiate closing sessions to prevent
-    staff from accidentally starting procedures outside their authority.
-    """
-    if not current_user.is_staff:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required"
-        )
-
-    # Check if user is manager or admin
-    is_manager_or_admin = current_user.role in ['MANAGER', 'ADMIN', 'SUPER_ADMIN']
-
-    if not is_manager_or_admin:
-        logger.warning(
-            f"Unauthorized EOD access attempt by {current_user.email} (role: {current_user.role})",
-        )
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Manager or Admin role required to initiate closing sessions"
-        )
-
-    return current_user
 
 
 # =============================================================================
@@ -186,18 +154,15 @@ class EODStatisticsResponse(BaseModel):
 @router.post("/sessions", response_model=EODSessionResponse, status_code=status.HTTP_201_CREATED)
 async def create_closing_session(
     request: CreateSessionRequest,
-    current_user: User = Depends(require_manager_or_admin),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
     Create a new end-of-day closing session.
 
-    Requires: Manager or Admin role
-
     Starts a new EOD session with automated task generation based on
     the branch's closing template. Tasks are ready to execute one-by-one.
 
-    Only managers and admins can initiate closing to ensure proper oversight.
     """
     try:
         session = await EndOfDayService.create_closing_session(
@@ -510,18 +475,15 @@ async def list_statistics(
 async def quick_close(
     branch_location: str = Query(..., description="Branch location to close"),
     skip_overdue_notices: bool = Query(False, description="Skip overdue notices"),
-    current_user: User = Depends(require_manager_or_admin),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
     One-click EOD closing that executes all tasks automatically.
 
-    Requires: Manager or Admin role
-
     Executes critical tasks in sequence (registers, holds, backup, security)
     and optionally skips lower-priority tasks. Should complete in under 5 minutes.
 
-    Only managers and admins can execute quick-close to ensure accountability.
     """
     try:
         # Create session
