@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from .dependencies import require_staff, require_admin, get_current_user
-from ...models.task_batching import TaskBatchType
+from ...models.task_batching import TaskBatchType, TaskPriorityLevel
 from ...models.user import User
 from app.services.task_batching_service import TaskBatchingService
 
@@ -48,6 +48,15 @@ async def get_batch_suggestions(
                 "task_count": s.task_count,
                 "estimated_time_minutes": s.estimated_time_minutes,
                 "estimated_savings_minutes": s.estimated_savings_minutes,
+                "priority_level": s.priority_level,
+                "manager_priority_note": s.manager_priority_note,
+                "can_wait_until": s.can_wait_until.isoformat() if s.can_wait_until else None,
+                "deadline_at": s.deadline_at.isoformat() if s.deadline_at else None,
+                "drop_everything": s.drop_everything,
+                "protected_time_recommended": s.protected_time_recommended,
+                "distraction_deflection_script": s.distraction_deflection_script,
+                "completed_tasks_count": s.completed_tasks_count,
+                "priority_completed_at": s.priority_completed_at.isoformat() if s.priority_completed_at else None,
                 "location_hint": s.location_hint,
                 "timing_hint": s.timing_hint,
                 "prerequisites": s.prerequisites,
@@ -88,9 +97,46 @@ async def refresh_batch_suggestions(
                 "task_count": s.task_count,
                 "estimated_time_minutes": s.estimated_time_minutes,
                 "estimated_savings_minutes": s.estimated_savings_minutes,
+                "priority_level": s.priority_level,
+                "drop_everything": s.drop_everything,
+                "deadline_at": s.deadline_at.isoformat() if s.deadline_at else None,
             }
             for s in suggestions
         ],
+    }
+
+
+@router.get("/staff/priorities/today")
+async def get_today_priorities(
+    limit: int = Query(3, ge=1, le=10, description="How many most-important items to return"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Get today's most-important priorities with conflict guidance."""
+    snapshot = await TaskBatchingService.get_daily_priority_snapshot(
+        db=db,
+        organization_id=current_user.organization_id,
+        limit=limit,
+    )
+
+    return {
+        "generated_at": snapshot["generated_at"].isoformat(),
+        "most_important": [
+            {
+                "id": s.id,
+                "title": s.title,
+                "batch_type": s.batch_type,
+                "priority_level": s.priority_level,
+                "drop_everything": s.drop_everything,
+                "deadline_at": s.deadline_at.isoformat() if s.deadline_at else None,
+                "manager_priority_note": s.manager_priority_note,
+                "conflict_resolution_note": s.conflict_resolution_note,
+                "protected_time_recommended": s.protected_time_recommended,
+                "distraction_deflection_script": s.distraction_deflection_script,
+            }
+            for s in snapshot["most_important"]
+        ],
+        "conflicts": snapshot["conflicts"],
     }
 
 
@@ -158,6 +204,57 @@ async def dismiss_batch_suggestion(
         }
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.patch("/staff/batch-suggestions/{suggestion_id}/manager-priority")
+async def set_manager_priority(
+    suggestion_id: int,
+    priority_level: TaskPriorityLevel,
+    manager_priority_note: Optional[str] = None,
+    deadline_at: Optional[str] = None,
+    can_wait_until: Optional[str] = None,
+    drop_everything: bool = False,
+    protected_time_recommended: bool = False,
+    conflict_resolution_note: Optional[str] = None,
+    distraction_deflection_script: Optional[str] = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Set manager priority metadata so staff can see what matters most now."""
+    from datetime import datetime
+    from sqlalchemy import select
+    from ...models.task_batching import TaskBatchSuggestion
+
+    result = await db.execute(select(TaskBatchSuggestion).where(TaskBatchSuggestion.id == suggestion_id))
+    suggestion = result.scalar_one_or_none()
+    if not suggestion:
+        raise HTTPException(status_code=404, detail="Suggestion not found")
+
+    suggestion.priority_level = priority_level
+    suggestion.manager_priority_note = manager_priority_note
+    suggestion.manager_set_by_id = current_user.id
+    suggestion.drop_everything = drop_everything
+    suggestion.protected_time_recommended = protected_time_recommended
+    suggestion.conflict_resolution_note = conflict_resolution_note
+    suggestion.distraction_deflection_script = distraction_deflection_script
+    suggestion.deadline_at = datetime.fromisoformat(deadline_at) if deadline_at else None
+    suggestion.can_wait_until = datetime.fromisoformat(can_wait_until) if can_wait_until else None
+
+    await db.commit()
+    await db.refresh(suggestion)
+
+    return {
+        "message": "Manager priority updated",
+        "suggestion": {
+            "id": suggestion.id,
+            "priority_level": suggestion.priority_level,
+            "manager_priority_note": suggestion.manager_priority_note,
+            "deadline_at": suggestion.deadline_at.isoformat() if suggestion.deadline_at else None,
+            "can_wait_until": suggestion.can_wait_until.isoformat() if suggestion.can_wait_until else None,
+            "drop_everything": suggestion.drop_everything,
+            "protected_time_recommended": suggestion.protected_time_recommended,
+        },
+    }
 
 
 @router.post("/staff/batch-sessions")
