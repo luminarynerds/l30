@@ -3,10 +3,6 @@
  */
 import { api as baseApi } from './api';
 
-// ============================================================================
-// API Client Wrapper (axios-like interface for compatibility)
-// ============================================================================
-
 interface RequestConfig {
   params?: Record<string, unknown> | undefined;
   responseType?: 'blob' | undefined;
@@ -26,13 +22,18 @@ function buildQueryString(params: Record<string, unknown>): string {
   return searchParams.toString();
 }
 
+function withQueryParams(url: string, config?: RequestConfig): string {
+  if (!config?.params) {
+    return url;
+  }
+
+  const qs = buildQueryString(config.params);
+  return qs ? `${url}?${qs}` : url;
+}
+
 const api = {
   async get<T = unknown>(url: string, config?: RequestConfig): Promise<AxiosResponse<T>> {
-    let fullUrl = url;
-    if (config?.params) {
-      const qs = buildQueryString(config.params);
-      fullUrl = qs ? `${url}?${qs}` : url;
-    }
+    const fullUrl = withQueryParams(url, config);
 
     if (config?.responseType === 'blob') {
       const response = await fetch(fullUrl);
@@ -46,21 +47,13 @@ const api = {
   },
 
   async post<T = unknown>(url: string, body?: unknown, config?: RequestConfig): Promise<AxiosResponse<T>> {
-    let fullUrl = url;
-    if (config?.params) {
-      const qs = buildQueryString(config.params);
-      fullUrl = qs ? `${url}?${qs}` : url;
-    }
+    const fullUrl = withQueryParams(url, config);
     const data = await baseApi.post<T>(fullUrl, body) as T;
     return { data };
   },
 
   async patch<T = unknown>(url: string, body?: unknown, config?: RequestConfig): Promise<AxiosResponse<T>> {
-    let fullUrl = url;
-    if (config?.params) {
-      const qs = buildQueryString(config.params);
-      fullUrl = qs ? `${url}?${qs}` : url;
-    }
+    const fullUrl = withQueryParams(url, config);
     const data = await baseApi.patch<T>(fullUrl, body) as T;
     return { data };
   },
@@ -69,10 +62,6 @@ const api = {
     await baseApi.delete(url);
   },
 };
-
-// ============================================================================
-// Types
-// ============================================================================
 
 export type HomeDeliveryApplicationStatus =
   | 'pending'
