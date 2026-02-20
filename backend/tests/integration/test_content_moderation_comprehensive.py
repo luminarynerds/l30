@@ -64,15 +64,17 @@ class TestContentFlagSubmission:
 
         # Analyze and flag
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
         assert analysis.should_flag is True
-        assert analysis.confidence_score > 70
-        assert FlagType.SPAM in [flag["flag_type"] for flag in analysis.flags]
+        assert analysis.overall_score > 70
+        assert any(flag.flag_type == FlagType.SPAM for flag in analysis.flags)
 
     @pytest.mark.asyncio
     async def test_flag_creation_on_hate_speech_review(self, test_db: AsyncSession):
@@ -97,14 +99,16 @@ class TestContentFlagSubmission:
         await test_db.refresh(review)
 
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
         # Note: exact flagging depends on detection thresholds
-        assert analysis.confidence_score >= 0
+        assert analysis.overall_score >= 0
 
     @pytest.mark.asyncio
     async def test_flag_creation_with_excessive_caps(self, test_db: AsyncSession):
@@ -128,13 +132,15 @@ class TestContentFlagSubmission:
         await test_db.refresh(review)
 
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
-        assert FlagType.EXCESSIVE_CAPS in [flag["flag_type"] for flag in analysis.flags]
+        assert any(flag.flag_type == FlagType.EXCESSIVE_CAPS for flag in analysis.flags)
 
     @pytest.mark.asyncio
     async def test_flag_creation_clean_review(self, test_db: AsyncSession):
@@ -158,13 +164,15 @@ class TestContentFlagSubmission:
         await test_db.refresh(review)
 
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
-        assert analysis.should_flag is False or analysis.confidence_score <= 70
+        assert analysis.should_flag is False or analysis.overall_score <= 70
 
     @pytest.mark.asyncio
     async def test_save_flag_to_database(self, test_db: AsyncSession):
@@ -188,14 +196,17 @@ class TestContentFlagSubmission:
         await test_db.refresh(review)
 
         service = ContentFlaggingService()
-        analysis = service.analyze_review(
+        analysis = await service.analyze_review(
+            db=test_db,
+            text=review.comment,
+            user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review",
-            comment=review.comment
+            review_type="event_review"
         )
 
         # Save flag
-        service.save_flags(
+        await service.save_flags(
+            db=test_db,
             review_id=review.id,
             review_type="event_review",
             analysis=analysis
@@ -239,16 +250,19 @@ class TestModerationQueue:
             await test_db.refresh(review)
 
             service = ContentFlaggingService()
-            analysis = service.analyze_review(
+            analysis = await service.analyze_review(
+                db=test_db,
+                text=review.comment,
+                user_email=review.patron_email,
                 review_id=review.id,
-                review_type="event_review",
-                comment=review.comment
+                review_type="event_review"
             )
-            service.save_flags(review.id, "event_review", analysis)
+            await service.save_flags(test_db, review.id, "event_review", analysis)
 
         # Retrieve pending flags
         service = ContentFlaggingService()
-        pending_flags = service.get_pending_flags(
+        pending_flags = await service.get_pending_flags(
+            db=test_db,
             review_type="event_review",
             min_score=70,
             page=1,
