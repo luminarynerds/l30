@@ -24,6 +24,7 @@ const CatalogPage = lazy(() => import('../pages/CatalogPage'))
 const BibframeCatalogPage = lazy(() => import('../pages/BibframeCatalogPage'))
 const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
 const SemanticSearchPage = lazy(() => import('../pages/SemanticSearchPage'))
+const SiteSearchPage = lazy(() => import('../pages/SiteSearchPage'))
 const EventsPage = lazy(() => import('../pages/EventsPage'))
 const ReadingProgramsPage = lazy(() => import('../pages/ReadingProgramsPage'))
 const ReadingLogsPage = lazy(() => import('../pages/ReadingLogsPage'))
@@ -226,6 +227,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="catalog/bibframe" element={<BibframeCatalogPage />} />
               <Route path="catalog/search" element={<SemanticSearchPage />} />
               <Route path="catalog/:id" element={<CatalogItemPage />} />
+              <Route path="search" element={<SiteSearchPage />} />
 
               {/* Events & Programs */}
               <Route path="events" element={<EventsPage />} />

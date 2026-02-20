@@ -99,7 +99,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
   const [query, setQuery] = useState('')
   const [recentSearches, setRecentSearches] = useState<string[]>(getRecentSearches)
   const [isListening, setIsListening] = useState(false)
-  const [searchScope, setSearchScope] = useState<'catalog' | 'staff'>('catalog')
+  const [searchScope, setSearchScope] = useState<'catalog' | 'site' | 'staff'>('catalog')
   const [staffResults, setStaffResults] = useState<StaffSearchResult[]>([])
   const [isStaffSearching, setIsStaffSearching] = useState(false)
   const [staffFilter, setStaffFilter] = useState<'all' | StaffSearchEntityType>('all')
@@ -298,6 +298,9 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
       if (filteredStaffResults[0]) {
         navigate(filteredStaffResults[0].route)
       }
+    } else if (searchScope === 'site') {
+      const params = new URLSearchParams({ q: query.trim() })
+      navigate(`/search?${params.toString()}`)
     } else {
       const params = new URLSearchParams({ q: query.trim() })
       if (catalogFacetFilter) params.set('item_type', catalogFacetFilter)
@@ -315,6 +318,9 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
     setQuery(searchQuery)
     if (searchScope === 'catalog') {
       navigate(`/catalog?q=${encodeURIComponent(searchQuery)}`)
+      setIsExpanded(false)
+    } else if (searchScope === 'site') {
+      navigate(`/search?q=${encodeURIComponent(searchQuery)}`)
       setIsExpanded(false)
     }
   }, [navigate, searchScope])
@@ -451,7 +457,11 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                       type="search"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder={searchScope === 'staff' ? 'Search barcode, ISBN, patron ID, phone, email, name...' : t('catalog.searchPlaceholder')}
+                      placeholder={searchScope === 'staff'
+                        ? 'Search barcode, ISBN, patron ID, phone, email, name...'
+                        : searchScope === 'site'
+                          ? 'Search catalog, events, announcements...'
+                          : t('catalog.searchPlaceholder')}
                       className={clsx(
                         'w-full pl-10 py-3 bg-white/10 text-white placeholder:text-lsc-cream/60 text-base rounded-full focus:outline-none focus:ring-2 focus:ring-lsc-orange',
                         query ? 'pr-10' : 'pr-12'
@@ -492,6 +502,13 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                   className={clsx('px-3 py-1.5 rounded-full text-sm', searchScope === 'catalog' ? 'bg-lsc-orange text-white' : 'bg-white/5 text-lsc-cream')}
                 >
                   Catalog Search
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchScope('site')}
+                  className={clsx('px-3 py-1.5 rounded-full text-sm', searchScope === 'site' ? 'bg-lsc-orange text-white' : 'bg-white/5 text-lsc-cream')}
+                >
+                  Site Search
                 </button>
                 {isStaffUser && (
                   <button
