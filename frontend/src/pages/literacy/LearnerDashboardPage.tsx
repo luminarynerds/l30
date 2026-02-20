@@ -1,0 +1,329 @@
+/**
+ * Learner Dashboard Page
+ *
+ * Main dashboard for literacy learners showing:
+ * - Current proficiency level and progress
+ * - Upcoming sessions
+ * - Active goals and milestones
+ * - Recommended resources
+ * - Quick actions
+ */
+
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import {
+  BarChart, Bar, LineChart, Line, XAxis, YAxis,
+  CartesianGrid, Tooltip, ResponsiveContainer
+} from 'recharts';
+import { BookOpen, Target, Calendar, Award, Zap } from 'lucide-react';
+
+interface LearnerDashboardData {
+  learnerId: number;
+  currentLevel: string;
+  totalHoursAttended: number;
+  totalSessionsCompleted: number;
+  latestScore: number;
+  improvementPercentage: number;
+  completedGoals: number;
+  activeGoals: number;
+  readingSpeedWpm: number;
+}
+
+interface UpcomingSession {
+  id: number;
+  scheduledDate: string;
+  startTime: string;
+  tutorName: string;
+  location: string;
+}
+
+interface ActiveGoal {
+  id: number;
+  goalStatement: string;
+  targetLevel: string;
+  progressPercentage: number;
+  daysRemaining: number;
+}
+
+interface RecommendedResource {
+  id: number;
+  title: string;
+  type: string;
+  author: string;
+  level: string;
+  score: number;
+}
+
+export const LearnerDashboardPage: React.FC = () => {
+  const { learnerId } = useParams<{ learnerId: string }>();
+  const [learnerData, setLearnerData] = useState<LearnerDashboardData | null>(null);
+  const [upcomingSessions, setUpcomingSessions] = useState<UpcomingSession[]>([]);
+  const [activeGoals, setActiveGoals] = useState<ActiveGoal[]>([]);
+  const [recommendations, setRecommendations] = useState<RecommendedResource[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        // Fetch learner progress
+        const progressRes = await fetch(`/api/v1/literacy/learners/${learnerId}/progress`);
+        const progress = await progressRes.json();
+        setLearnerData(progress);
+
+        // Fetch upcoming sessions (placeholder - would come from actual API)
+        setUpcomingSessions([
+          {
+            id: 1,
+            scheduledDate: '2026-02-27',
+            startTime: '10:00',
+            tutorName: 'Sarah Johnson',
+            location: 'Main Library - Room 202'
+          },
+          {
+            id: 2,
+            scheduledDate: '2026-03-01',
+            startTime: '14:00',
+            tutorName: 'Sarah Johnson',
+            location: 'Remote (Zoom)'
+          }
+        ]);
+
+        // Fetch active goals
+        const goalsRes = await fetch(`/api/v1/literacy/learners/${learnerId}/goals`);
+        const goals = await goalsRes.json();
+        setActiveGoals(goals.filter((g: any) => g.status === 'active').slice(0, 3));
+
+        // Fetch recommendations
+        const recsRes = await fetch(`/api/v1/literacy/learners/${learnerId}/recommendations`);
+        const recs = await recsRes.json();
+        setRecommendations(recs.slice(0, 5));
+
+        setLoading(false);
+      } catch (error) {
+        console.error('Failed to fetch dashboard data:', error);
+        setLoading(false);
+      }
+    };
+
+    if (learnerId) {
+      fetchDashboardData();
+    }
+  }, [learnerId]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading your dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white shadow">
+        <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+          <h1 className="text-3xl font-bold text-gray-900">Welcome Back!</h1>
+          <p className="mt-2 text-gray-600">Your literacy learning journey continues here.</p>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        {/* Level and Progress Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          {/* Current Level Card */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-600 text-sm font-medium">Current Level</p>
+                <p className="text-3xl font-bold text-blue-600 mt-2">
+                  {learnerData?.currentLevel?.replace(/_/g, ' ').toUpperCase()}
+                </p>
+              </div>
+              <BookOpen className="h-12 w-12 text-blue-300" />
+            </div>
+          </div>
+
+          {/* Hours Attended Card */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-600 text-sm font-medium">Total Hours</p>
+                <p className="text-3xl font-bold text-green-600 mt-2">
+                  {Math.round(learnerData?.totalHoursAttended || 0)}
+                </p>
+              </div>
+              <Zap className="h-12 w-12 text-green-300" />
+            </div>
+          </div>
+
+          {/* Sessions Completed Card */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-600 text-sm font-medium">Sessions</p>
+                <p className="text-3xl font-bold text-purple-600 mt-2">
+                  {learnerData?.totalSessionsCompleted}
+                </p>
+              </div>
+              <Calendar className="h-12 w-12 text-purple-300" />
+            </div>
+          </div>
+
+          {/* Goals Completed Card */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-600 text-sm font-medium">Goals Completed</p>
+                <p className="text-3xl font-bold text-amber-600 mt-2">
+                  {learnerData?.completedGoals}
+                </p>
+              </div>
+              <Award className="h-12 w-12 text-amber-300" />
+            </div>
+          </div>
+        </div>
+
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          {/* Progress Chart */}
+          <div className="lg:col-span-2 bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Progress Over Time</h2>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={[
+                { month: 'Jan', score: 45 },
+                { month: 'Feb', score: 52 },
+                { month: 'Mar', score: 61 },
+                { month: 'Apr', score: 68 },
+                { month: 'May', score: 75 }
+              ]}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis />
+                <Tooltip />
+                <Line type="monotone" dataKey="score" stroke="#2563eb" strokeWidth={2} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Quick Stats */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Stats</h2>
+            <div className="space-y-4">
+              <div>
+                <div className="flex justify-between mb-1">
+                  <p className="text-gray-700 font-medium">Improvement</p>
+                  <p className="text-gray-900 font-bold">{learnerData?.improvementPercentage}%</p>
+                </div>
+                <div className="bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-green-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(learnerData?.improvementPercentage || 0, 100)}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-gray-700 font-medium mb-2">Reading Speed</p>
+                <p className="text-2xl font-bold text-blue-600">{learnerData?.readingSpeedWpm} WPM</p>
+              </div>
+
+              <div>
+                <p className="text-gray-700 font-medium mb-2">Active Goals</p>
+                <p className="text-2xl font-bold text-purple-600">{learnerData?.activeGoals}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Upcoming Sessions */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Sessions */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
+              <Calendar className="h-6 w-6 mr-2 text-blue-600" />
+              Upcoming Sessions
+            </h2>
+            <div className="space-y-4">
+              {upcomingSessions.length > 0 ? (
+                upcomingSessions.map((session) => (
+                  <div key={session.id} className="border border-gray-200 rounded-lg p-4">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="font-semibold text-gray-900">{session.tutorName}</p>
+                        <p className="text-gray-600 text-sm">{session.scheduledDate} at {session.startTime}</p>
+                        <p className="text-gray-500 text-sm mt-1">{session.location}</p>
+                      </div>
+                      <button className="px-3 py-1 bg-blue-100 text-blue-700 rounded text-sm font-medium hover:bg-blue-200">
+                        View Details
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray-500">No upcoming sessions scheduled</p>
+              )}
+            </div>
+          </div>
+
+          {/* Active Goals */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
+              <Target className="h-6 w-6 mr-2 text-green-600" />
+              Active Learning Goals
+            </h2>
+            <div className="space-y-4">
+              {activeGoals.length > 0 ? (
+                activeGoals.map((goal) => (
+                  <div key={goal.id} className="border border-gray-200 rounded-lg p-4">
+                    <p className="font-semibold text-gray-900 mb-2">{goal.goalStatement}</p>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <p className="text-gray-600">Progress</p>
+                        <p className="text-gray-900 font-medium">{goal.progressPercentage}%</p>
+                      </div>
+                      <div className="bg-gray-200 rounded-full h-2">
+                        <div
+                          className="bg-green-500 h-2 rounded-full"
+                          style={{ width: `${goal.progressPercentage}%` }}
+                        ></div>
+                      </div>
+                      <p className="text-gray-500 text-xs">{goal.daysRemaining} days remaining</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray-500">No active goals. <a href="#" className="text-blue-600 hover:underline">Create one</a></p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Recommended Resources */}
+        <div className="mt-8 bg-white rounded-lg shadow p-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">Recommended for You</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            {recommendations.map((resource) => (
+              <div key={resource.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-shadow">
+                <p className="font-semibold text-gray-900 text-sm mb-2">{resource.title}</p>
+                <p className="text-gray-600 text-xs mb-1">{resource.author}</p>
+                <div className="flex justify-between items-center text-xs mb-2">
+                  <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded">{resource.level}</span>
+                  <span className="text-yellow-500">★ {resource.score.toFixed(1)}</span>
+                </div>
+                <button className="w-full px-3 py-2 bg-blue-600 text-white rounded text-sm font-medium hover:bg-blue-700">
+                  View
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LearnerDashboardPage;
