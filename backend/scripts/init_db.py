@@ -27,14 +27,15 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:password@loca
 
 async def init_database(drop_first: bool = False):
     """Initialize database schema from SQLAlchemy models."""
-    from tests.database_setup import initialize_test_database, drop_all_tables
+    from tests.database_setup import initialize_test_database, drop_all_tables, create_tables_from_models
 
     if drop_first:
         print("Dropping all tables...")
         await drop_all_tables(DATABASE_URL)
 
     print(f"Initializing database ({DATABASE_URL.split('://')[0]})...")
-    success = await initialize_test_database(DATABASE_URL, use_alembic=False)
+    # Skip Alembic entirely due to migration branching issues - use direct model creation
+    success = await create_tables_from_models(DATABASE_URL)
     if success:
         import app.models  # noqa: F401
         from app.core.database import Base
