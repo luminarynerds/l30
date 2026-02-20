@@ -1066,9 +1066,11 @@ async def get_login(
 @router.get("/logout")
 async def get_logout(
     response: Response,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """Legacy GET compatibility endpoint for logout."""
+    """Legacy GET compatibility endpoint for logout.
+
+    Intentionally public to match login/forgot-password for consistency,
+    though logout typically requires authentication in the POST variant.
+    """
     add_deprecated_get_headers(response, replacement_method="POST")
     return {"status": "ok"}

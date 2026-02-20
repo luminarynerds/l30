@@ -163,6 +163,8 @@ class TestAuthLegacyGetCompatibility:
         assert resp.json() == {'status': 'ok'}
         assert resp.headers.get('X-Deprecated') == 'true'
         assert resp.headers.get('X-Replacement-Method') == 'POST'
+        # Verify RFC 7234 Warning header
+        assert '299' in resp.headers.get('Warning', '')
 
     def test_legacy_get_forgot_password_sets_deprecation_headers(self, client):
         resp = client.get('/api/v1/auth/forgot-password')
@@ -171,12 +173,28 @@ class TestAuthLegacyGetCompatibility:
         assert resp.json() == {'status': 'ok'}
         assert resp.headers.get('X-Deprecated') == 'true'
         assert resp.headers.get('X-Replacement-Method') == 'POST'
+        # Verify RFC 7234 Warning header
+        assert '299' in resp.headers.get('Warning', '')
 
-    def test_legacy_get_logout_sets_deprecation_headers(self, client, test_patron):
-        headers = _patron_headers(test_patron)
-        resp = client.get('/api/v1/auth/logout', headers=headers)
+    def test_legacy_get_logout_sets_deprecation_headers(self, client):
+        # GET /logout is now public for consistency with login/forgot-password
+        resp = client.get('/api/v1/auth/logout')
 
         assert resp.status_code == 200
         assert resp.json() == {'status': 'ok'}
         assert resp.headers.get('X-Deprecated') == 'true'
         assert resp.headers.get('X-Replacement-Method') == 'POST'
+        # Verify RFC 7234 Warning header
+        assert '299' in resp.headers.get('Warning', '')
+
+    def test_legacy_get_change_password_sets_deprecation_headers(self, client, test_patron):
+        # GET /change-password requires authentication (unlike login/forgot-password)
+        headers = _patron_headers(test_patron)
+        resp = client.get('/api/v1/auth/change-password', headers=headers)
+
+        assert resp.status_code == 200
+        assert resp.json() == {'status': 'ok'}
+        assert resp.headers.get('X-Deprecated') == 'true'
+        assert resp.headers.get('X-Replacement-Method') == 'POST'
+        # Verify RFC 7234 Warning header
+        assert '299' in resp.headers.get('Warning', '')
