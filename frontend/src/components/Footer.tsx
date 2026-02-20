@@ -184,7 +184,7 @@ export default function Footer() {
 
           {/* Row 2: Horizontal nav links */}
           <nav aria-label={t('footer.footerNavigation')}>
-            <ul className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+            <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5">
               {navLinks.map(({ to, label }) => (
                 <li key={to}>
                   <Link
