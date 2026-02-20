@@ -31,6 +31,9 @@ class TaskBatchType(str, Enum):
     WEEDING_DECISIONS = "weeding_decisions"
     PROGRAM_PREP = "program_prep"
     TECH_SUPPORT = "tech_support"
+    CONSOLIDATE_NOTIFICATIONS = "consolidate_notifications"
+    RETURN_PHONE_CALLS = "return_phone_calls"
+    BATCH_EMAIL_RESPONSES = "batch_email_responses"
 
 
 class BatchSuggestReason(str, Enum):
