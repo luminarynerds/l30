@@ -30,6 +30,8 @@ from ...schemas.circulation import (
     LocationGroup,
     PullListItem,
     PullListResponse,
+    ProblemResolutionRequest,
+    ProblemResolutionResponse,
 )
 from ...schemas.common import JobResponse
 from ...schemas.fine import FineResponse, FineSummary
@@ -1214,6 +1216,57 @@ async def job_process_overdue_fines(
         "reading_minutes_added": reading_minutes_added,
         "triggered_by": admin_user.email,
     }
+
+
+@router.post("/resolve-problem")
+async def resolve_checkout_problem(
+    request: ProblemResolutionRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Execute a one-click resolution for a checkout problem.
+
+    Staff endpoint to resolve checkout issues like:
+    - Override holds, expired cards, fines, checkout limits
+    - Waive outstanding fines
+    - Record fine payments
+    - Swap items (return one, checkout new)
+    - Renew patron's library card
+    - Update item status
+
+    Args:
+        request: ProblemResolutionRequest with problem_type, action_type, and input_data
+        staff_user: The staff user performing the action
+        db: Database session
+
+    Returns:
+        ProblemResolutionResponse with success status and message
+    """
+    from ...services.checkout_resolution_actions import ResolutionActionHandler
+
+    # Get patron_id from input_data (frontend sends it)
+    patron_id = request.input_data.get("patron_id") if request.input_data else None
+    if not patron_id:
+        raise HTTPException(status_code=400, detail="patron_id required in input_data")
+
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
+
+    handler = ResolutionActionHandler(db)
+    success, message, additional_data = await handler.execute_action(
+        problem_type=request.problem_type,
+        action_type=request.action_type,
+        patron=patron,
+        input_data=request.input_data,
+    )
+
+    return ProblemResolutionResponse(
+        success=success,
+        message=message,
+        action_type=request.action_type,
+        problem_type=request.problem_type,
+        additional_data=additional_data,
+    )
 
 
 @router.get("/checkin")

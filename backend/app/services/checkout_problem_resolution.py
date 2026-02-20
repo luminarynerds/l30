@@ -312,7 +312,7 @@ class CheckoutProblemResolver:
 
         # Get active checkouts to show what they have
         stmt = select(Checkout).where(
-            (Checkout.user_id == patron.id) & (Checkout.returned_at == None)
+            (Checkout.user_id == patron.id) & (Checkout.returned_at.is_(None))
         )
         result = await self.session.execute(stmt)
         checkouts = result.scalars().all()
@@ -426,7 +426,7 @@ class CheckoutProblemResolver:
 
         # Find who has it checked out
         stmt = select(Checkout).where(
-            (Checkout.item_id == item.id) & (Checkout.returned_at == None)
+            (Checkout.item_id == item.id) & (Checkout.returned_at.is_(None))
         )
         checkout = (await self.session.execute(stmt)).scalars().first()
 
