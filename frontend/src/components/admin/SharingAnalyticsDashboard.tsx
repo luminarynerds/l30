@@ -53,16 +53,18 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
   // Detect system dark mode preference
   useEffect(() => {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    // Use a microtask to avoid synchronous setState in effect
-    Promise.resolve().then(() => {
-      setIsDarkMode(prefersDark);
+    // Check if dark mode is enabled via HTML class
+    const htmlElement = document.documentElement;
+    const hasDarkClass = htmlElement.classList.contains('dark');
+    setIsDarkMode(hasDarkClass);
+
+    // Watch for changes
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(htmlElement.classList.contains('dark'));
     });
 
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e: MediaQueryListEvent) => setIsDarkMode(e.matches);
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
+    observer.observe(htmlElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
   }, []);
 
   // Fetch dashboard data
@@ -73,34 +75,24 @@ const SharingAnalyticsDashboard: React.FC = () => {
     gcTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  const textColor = isDarkMode ? '#F3F4F6' : '#111827';
-  const gridColor = isDarkMode ? '#374151' : '#E5E7EB';
-  const cardBg = isDarkMode ? '#1F2937' : '#FFFFFF';
-  const borderColor = isDarkMode ? '#374151' : '#E5E7EB';
+  const textColor = isDarkMode ? '#FFF4E6' : '#1F2937';
+  const gridColor = isDarkMode ? '#523F2F' : '#E5E7EB';
+  const cardBg = isDarkMode ? '#1F1915' : '#FFFFFF';
+  const borderColor = isDarkMode ? '#523F2F' : '#E5E7EB';
 
   if (error) {
     return (
-      <div className={clsx(
-        'p-6 rounded-lg border-l-4',
-        isDarkMode
-          ? 'bg-red-900 border-red-500 text-red-100'
-          : 'bg-red-50 border-red-500 text-red-900'
-      )}>
-        <div className="flex items-start">
-          <AlertCircle className="w-5 h-5 mt-0.5 mr-3 flex-shrink-0" />
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+        <div className="flex items-start gap-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-semibold text-sm">Error Loading Data</h3>
-            <p className="text-sm mt-1 opacity-90">
+            <h3 className="font-semibold text-sm text-red-900 dark:text-red-200">Error Loading Data</h3>
+            <p className="text-sm mt-1 text-red-800 dark:text-red-300">
               {error instanceof Error ? error.message : 'Failed to load sharing analytics'}
             </p>
             <button
               onClick={() => refetch()}
-              className={clsx(
-                'mt-3 px-3 py-2 text-xs font-medium rounded transition-colors',
-                isDarkMode
-                  ? 'bg-red-800 hover:bg-red-700'
-                  : 'bg-red-200 hover:bg-red-300'
-              )}
+              className="mt-3 px-3 py-2 text-xs font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
             >
               Try Again
             </button>
@@ -115,37 +107,29 @@ const SharingAnalyticsDashboard: React.FC = () => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header with Title and Filters */}
-      <div className="flex flex-col gap-6 md:gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className={clsx(
-            'text-4xl md:text-5xl font-bold tracking-tight',
-            isDarkMode ? 'text-white' : 'text-slate-900'
-          )}>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Social Sharing Analytics
           </h1>
-          <p className={clsx(
-            'text-base mt-2',
-            isDarkMode ? 'text-slate-400' : 'text-slate-600'
-          )}>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             Track and analyze social media sharing metrics across the library
           </p>
         </div>
 
         {/* Date Range Selector */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
           {DATE_RANGES.map((range) => (
             <button
               key={range.days}
               onClick={() => setSelectedDays(range.days)}
               className={clsx(
-                'px-4 py-2 text-xs font-semibold rounded-lg transition-all duration-200 transform hover:scale-105',
+                'px-4 py-2 text-xs font-semibold rounded-lg transition-colors',
                 selectedDays === range.days
-                  ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-lg'
-                  : isDarkMode
-                    ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                    : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
+                  ? 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               )}
             >
               {range.label}
@@ -155,7 +139,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
       </div>
 
       {/* Key Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Shares */}
         <MetricCard
           title="Total Shares"
@@ -163,7 +147,6 @@ const SharingAnalyticsDashboard: React.FC = () => {
           icon={Share2}
           trend={data.shares_trend}
           isDarkMode={isDarkMode}
-          gradient="from-blue-500 to-cyan-500"
         />
 
         {/* Unique Sharers */}
@@ -172,7 +155,6 @@ const SharingAnalyticsDashboard: React.FC = () => {
           value={data.unique_sharers}
           icon={Users}
           isDarkMode={isDarkMode}
-          gradient="from-purple-500 to-pink-500"
         />
 
         {/* Avg Shares per User */}
@@ -181,32 +163,17 @@ const SharingAnalyticsDashboard: React.FC = () => {
           value={data.avg_shares_per_user.toFixed(2)}
           icon={TrendingUp}
           isDarkMode={isDarkMode}
-          gradient="from-green-500 to-emerald-500"
         />
 
         {/* Top Platform */}
-        <div className={clsx(
-          'p-6 rounded-xl border transition-all duration-300 hover:shadow-lg hover:scale-105 transform',
-          isDarkMode
-            ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
-            : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
-        )}>
-          <p className={clsx(
-            'text-xs font-semibold uppercase tracking-widest',
-            isDarkMode ? 'text-slate-400' : 'text-slate-600'
-          )}>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+          <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/60">
             Top Platform
           </p>
-          <p className={clsx(
-            'text-3xl font-bold mt-3',
-            isDarkMode ? 'text-white' : 'text-slate-900'
-          )}>
+          <p className="text-2xl font-bold mt-2 text-lsc-dark dark:text-lsc-cream">
             {getPlatformDisplayName(data.top_platform)}
           </p>
-          <p className={clsx(
-            'text-sm mt-2 font-medium',
-            isDarkMode ? 'text-slate-400' : 'text-slate-600'
-          )}>
+          <p className="text-sm mt-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
             {data.top_platform_percentage.toFixed(1)}% of total shares
           </p>
         </div>
@@ -215,16 +182,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Share Trends Line Chart */}
-        <div className={clsx(
-          'lg:col-span-2 p-8 rounded-xl border transition-all duration-300 shadow-sm hover:shadow-md',
-          isDarkMode
-            ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
-            : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
-        )}>
-          <h2 className={clsx(
-            'text-xl font-bold mb-6',
-            isDarkMode ? 'text-white' : 'text-slate-900'
-          )}>
+        <div className="lg:col-span-2 bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Share Trends
           </h2>
           <ResponsiveContainer width="100%" height={300}>
@@ -275,16 +234,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
         </div>
 
         {/* Platform Breakdown Pie Chart */}
-        <div className={clsx(
-          'p-8 rounded-xl border transition-all duration-300 shadow-sm hover:shadow-md',
-          isDarkMode
-            ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
-            : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
-        )}>
-          <h2 className={clsx(
-            'text-xl font-bold mb-6',
-            isDarkMode ? 'text-white' : 'text-slate-900'
-          )}>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
             Platform Breakdown
           </h2>
           <ResponsiveContainer width="100%" height={300}>
@@ -322,44 +273,24 @@ const SharingAnalyticsDashboard: React.FC = () => {
       </div>
 
       {/* Top Shared Resources */}
-      <div className={clsx(
-        'p-8 rounded-xl border transition-all duration-300 shadow-sm hover:shadow-md',
-        isDarkMode
-          ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
-          : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
-      )}>
-        <h2 className={clsx(
-          'text-xl font-bold mb-6',
-          isDarkMode ? 'text-white' : 'text-slate-900'
-        )}>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Top Shared Resources
         </h2>
-        <div className="overflow-x-auto rounded-lg border" style={{ borderColor: isDarkMode ? '#4B5563' : '#E2E8F0' }}>
+        <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
           <table className="w-full text-sm">
-            <thead className={isDarkMode ? 'bg-slate-700' : 'bg-slate-100'}>
+            <thead className="bg-lsc-cream dark:bg-earth-700">
               <tr>
-                <th className={clsx(
-                  'text-left py-4 px-6 font-semibold',
-                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
-                )}>
+                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
                   Title
                 </th>
-                <th className={clsx(
-                  'text-left py-4 px-6 font-semibold',
-                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
-                )}>
+                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
                   Type
                 </th>
-                <th className={clsx(
-                  'text-left py-4 px-6 font-semibold',
-                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
-                )}>
+                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
                   Author
                 </th>
-                <th className={clsx(
-                  'text-right py-4 px-6 font-semibold',
-                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
-                )}>
+                <th className="text-right py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
                   Shares
                 </th>
               </tr>
@@ -369,43 +300,24 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 <tr
                   key={`${resource.resource_type}-${resource.resource_id}`}
                   className={clsx(
-                    'transition-colors duration-150',
+                    'transition-colors duration-150 border-b border-lsc-border dark:border-earth-700',
                     index % 2 === 0
-                      ? isDarkMode ? 'bg-slate-800 hover:bg-slate-700' : 'bg-slate-50 hover:bg-slate-100'
-                      : isDarkMode ? 'bg-slate-900 hover:bg-slate-800' : 'bg-white hover:bg-slate-50',
-                    'border-b',
-                    isDarkMode ? 'border-slate-700' : 'border-slate-200'
+                      ? 'bg-lsc-white dark:bg-earth-800'
+                      : 'bg-lsc-cream/50 dark:bg-earth-700/50'
                   )}
                 >
-                  <td className={clsx(
-                    'py-4 px-6 font-medium',
-                    isDarkMode ? 'text-slate-100' : 'text-slate-900'
-                  )}>
+                  <td className="py-3 px-4 font-medium text-lsc-dark dark:text-lsc-cream">
                     {resource.title}
                   </td>
-                  <td className={clsx(
-                    'py-4 px-6',
-                    isDarkMode ? 'text-slate-300' : 'text-slate-600'
-                  )}>
-                    <span className={clsx(
-                      'px-3 py-1 rounded-full text-xs font-semibold',
-                      isDarkMode
-                        ? 'bg-slate-700 text-slate-200'
-                        : 'bg-blue-100 text-blue-700'
-                    )}>
+                  <td className="py-3 px-4">
+                    <span className="px-2 py-1 rounded-full text-xs font-semibold bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20">
                       {resource.resource_type}
                     </span>
                   </td>
-                  <td className={clsx(
-                    'py-4 px-6',
-                    isDarkMode ? 'text-slate-400' : 'text-slate-600'
-                  )}>
+                  <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {resource.author || '—'}
                   </td>
-                  <td className={clsx(
-                    'py-4 px-6 text-right font-bold',
-                    isDarkMode ? 'text-blue-400' : 'text-blue-600'
-                  )}>
+                  <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
                     {resource.share_count}
                   </td>
                 </tr>
@@ -416,44 +328,24 @@ const SharingAnalyticsDashboard: React.FC = () => {
       </div>
 
       {/* Top Sharers */}
-      <div className={clsx(
-        'p-8 rounded-xl border transition-all duration-300 shadow-sm hover:shadow-md',
-        isDarkMode
-          ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
-          : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
-      )}>
-        <h2 className={clsx(
-          'text-xl font-bold mb-6',
-          isDarkMode ? 'text-white' : 'text-slate-900'
-        )}>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Top Active Sharers
         </h2>
-        <div className="overflow-x-auto rounded-lg border" style={{ borderColor: isDarkMode ? '#4B5563' : '#E2E8F0' }}>
+        <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
           <table className="w-full text-sm">
-            <thead className={isDarkMode ? 'bg-slate-700' : 'bg-slate-100'}>
+            <thead className="bg-lsc-cream dark:bg-earth-700">
               <tr>
-                <th className={clsx(
-                  'text-left py-4 px-6 font-semibold',
-                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
-                )}>
+                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
                   Name
                 </th>
-                <th className={clsx(
-                  'text-left py-4 px-6 font-semibold',
-                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
-                )}>
+                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
                   Email
                 </th>
-                <th className={clsx(
-                  'text-left py-4 px-6 font-semibold',
-                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
-                )}>
+                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
                   Favorite Platform
                 </th>
-                <th className={clsx(
-                  'text-right py-4 px-6 font-semibold',
-                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
-                )}>
+                <th className="text-right py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
                   Total Shares
                 </th>
               </tr>
@@ -463,47 +355,28 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 <tr
                   key={sharer.user_id}
                   className={clsx(
-                    'transition-colors duration-150',
+                    'transition-colors duration-150 border-b border-lsc-border dark:border-earth-700',
                     index % 2 === 0
-                      ? isDarkMode ? 'bg-slate-800 hover:bg-slate-700' : 'bg-slate-50 hover:bg-slate-100'
-                      : isDarkMode ? 'bg-slate-900 hover:bg-slate-800' : 'bg-white hover:bg-slate-50',
-                    'border-b',
-                    isDarkMode ? 'border-slate-700' : 'border-slate-200'
+                      ? 'bg-lsc-white dark:bg-earth-800'
+                      : 'bg-lsc-cream/50 dark:bg-earth-700/50'
                   )}
                 >
-                  <td className={clsx(
-                    'py-4 px-6 font-medium',
-                    isDarkMode ? 'text-slate-100' : 'text-slate-900'
-                  )}>
+                  <td className="py-3 px-4 font-medium text-lsc-dark dark:text-lsc-cream">
                     {sharer.user_name}
                   </td>
-                  <td className={clsx(
-                    'py-4 px-6',
-                    isDarkMode ? 'text-slate-400' : 'text-slate-600'
-                  )}>
+                  <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {sharer.email}
                   </td>
-                  <td className={clsx(
-                    'py-4 px-6',
-                    isDarkMode ? 'text-slate-400' : 'text-slate-600'
-                  )}>
+                  <td className="py-3 px-4">
                     {sharer.favorite_platform ? (
-                      <span className={clsx(
-                        'px-3 py-1 rounded-full text-xs font-semibold',
-                        isDarkMode
-                          ? 'bg-slate-700 text-slate-200'
-                          : 'bg-purple-100 text-purple-700'
-                      )}>
+                      <span className="px-2 py-1 rounded-full text-xs font-semibold bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20">
                         {getPlatformDisplayName(sharer.favorite_platform)}
                       </span>
                     ) : (
-                      '—'
+                      <span className="text-lsc-dark/50 dark:text-lsc-cream/50">—</span>
                     )}
                   </td>
-                  <td className={clsx(
-                    'py-4 px-6 text-right font-bold',
-                    isDarkMode ? 'text-purple-400' : 'text-purple-600'
-                  )}>
+                  <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
                     {sharer.total_shares}
                   </td>
                 </tr>
@@ -514,12 +387,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
       </div>
 
       {/* Metadata Footer */}
-      <div className={clsx(
-        'py-4 px-6 rounded-lg text-xs font-medium',
-        isDarkMode
-          ? 'bg-slate-800 border border-slate-700 text-slate-400'
-          : 'bg-slate-100 border border-slate-300 text-slate-600'
-      )}>
+      <div className="bg-lsc-cream/50 dark:bg-earth-700/50 border border-lsc-border dark:border-earth-700 rounded-lg py-3 px-4 text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
         <span>Last updated: {new Date(data.metadata.generated_at).toLocaleString()} (UTC)</span>
         {data.metadata.cached && <span className="ml-3 opacity-75">• Cached data</span>}
       </div>
@@ -539,7 +407,6 @@ interface MetricCardProps {
     change_percentage: number;
   };
   isDarkMode: boolean;
-  gradient?: string;
 }
 
 const MetricCard: React.FC<MetricCardProps> = ({
@@ -548,7 +415,6 @@ const MetricCard: React.FC<MetricCardProps> = ({
   icon: Icon,
   trend,
   isDarkMode,
-  gradient = 'from-slate-500 to-slate-600',
 }) => {
   const getTrendColor = (direction: string) => {
     switch (direction) {
@@ -557,7 +423,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
       case 'down':
         return isDarkMode ? 'text-red-400' : 'text-red-600';
       default:
-        return isDarkMode ? 'text-slate-400' : 'text-slate-600';
+        return isDarkMode ? 'text-lsc-cream/60' : 'text-lsc-dark/60';
     }
   };
 
@@ -573,31 +439,20 @@ const MetricCard: React.FC<MetricCardProps> = ({
   };
 
   return (
-    <div className={clsx(
-      'p-6 rounded-xl border transition-all duration-300 transform hover:scale-105 hover:shadow-lg',
-      isDarkMode
-        ? 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700'
-        : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
-    )}>
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <p className={clsx(
-            'text-xs font-semibold uppercase tracking-widest',
-            isDarkMode ? 'text-slate-400' : 'text-slate-600'
-          )}>
+          <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/60">
             {title}
           </p>
-          <p className={clsx(
-            'text-3xl font-bold mt-3',
-            isDarkMode ? 'text-white' : 'text-slate-900'
-          )}>
+          <p className="text-2xl font-bold mt-2 text-lsc-dark dark:text-lsc-cream">
             {typeof value === 'number' && value > 999
               ? `${(value / 1000).toFixed(1)}K`
               : value}
           </p>
           {trend && (
             <div className={clsx(
-              'text-xs mt-3 flex items-center gap-1 font-semibold',
+              'text-xs mt-2 flex items-center gap-1 font-semibold',
               getTrendColor(trend.direction)
             )}>
               {getTrendIcon(trend.direction)}
@@ -610,12 +465,8 @@ const MetricCard: React.FC<MetricCardProps> = ({
           )}
         </div>
         {Icon && (
-          <div className={clsx(
-            'p-3 rounded-lg bg-gradient-to-br',
-            gradient,
-            'ml-4'
-          )}>
-            <Icon className="w-6 h-6 text-white" />
+          <div className="p-2 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 ml-3">
+            <Icon className="w-5 h-5 text-lsc-orange" />
           </div>
         )}
       </div>

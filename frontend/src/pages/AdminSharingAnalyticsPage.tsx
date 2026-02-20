@@ -4,15 +4,46 @@
  */
 
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { StaffSidebar } from './StaffDashboardPage';
+import { Loader2 } from 'lucide-react';
 import SharingAnalyticsDashboard from '../components/admin/SharingAnalyticsDashboard';
+import toast from 'react-hot-toast';
 
 const AdminSharingAnalyticsPage: React.FC = () => {
-  return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <SharingAnalyticsDashboard />
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  React.useEffect(() => {
+    if (!authLoading && (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role))) {
+      toast.error('Admin access required');
+      navigate('/account');
+    }
+  }, [authLoading, isAuthenticated, user, navigate]);
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
-    </main>
+    );
+  }
+
+  if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    return <></>;
+  }
+
+  return (
+    <div className="min-h-screen">
+      <div className="flex flex-col lg:flex-row gap-6">
+        <StaffSidebar activeTab="sharing-analytics" />
+
+        <section className="flex-1 min-w-0">
+          <SharingAnalyticsDashboard />
+        </section>
+      </div>
+    </div>
   );
 };
 
