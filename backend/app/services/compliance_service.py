@@ -106,6 +106,38 @@ class ComplianceService:
                     "priority": "critical" if (pci.next_assessment_due - date.today()).days <= 14 else "high"
                 })
 
+        # State library requirements tracking
+        state_result = await db.execute(
+            select(StateLibraryRequirement).where(
+                StateLibraryRequirement.organization_id == organization_id
+            )
+        )
+        state_requirements = state_result.scalars().all()
+        for requirement in state_requirements:
+            if requirement.compliance_deadline:
+                days_until = (requirement.compliance_deadline - date.today()).days
+                if days_until <= 120:
+                    dashboard["upcoming_deadlines"].append({
+                        "type": "State Library Requirement",
+                        "state": requirement.state_code,
+                        "requirement": requirement.requirement_name,
+                        "due_date": requirement.compliance_deadline.isoformat(),
+                        "days_until": days_until,
+                        "priority": "critical" if days_until <= 14 else "high" if days_until <= 30 else "normal"
+                    })
+
+            if requirement.annual_report_required and requirement.annual_report_due_date:
+                days_until = (requirement.annual_report_due_date - date.today()).days
+                if days_until <= 120 and not requirement.annual_report_submitted:
+                    dashboard["upcoming_deadlines"].append({
+                        "type": "State Annual Report",
+                        "state": requirement.state_code,
+                        "requirement": requirement.requirement_name,
+                        "due_date": requirement.annual_report_due_date.isoformat(),
+                        "days_until": days_until,
+                        "priority": "critical" if days_until <= 14 else "high" if days_until <= 30 else "normal"
+                    })
+
         # Insurance expiration tracking
         insurance_result = await db.execute(
             select(InsurancePolicy).where(
@@ -193,6 +225,30 @@ class ComplianceService:
                     "priority": "high" if days_until <= 30 else "normal"
                 })
 
+        # Audit readiness checklist schedule
+        audit_result = await db.execute(
+            select(AuditReadinessChecklist).where(
+                and_(
+                    AuditReadinessChecklist.organization_id == organization_id,
+                    AuditReadinessChecklist.created_for_audit_date.isnot(None),
+                    AuditReadinessChecklist.created_for_audit_date >= date.today(),
+                    AuditReadinessChecklist.audit_completed == False,
+                )
+            ).order_by(AuditReadinessChecklist.created_for_audit_date)
+        )
+        audits = audit_result.scalars().all()
+        for audit in audits:
+            if audit.created_for_audit_date:
+                days_until = (audit.created_for_audit_date - date.today()).days
+                if days_until <= 120:
+                    dashboard["upcoming_deadlines"].append({
+                        "type": "Audit Readiness Check",
+                        "audit_type": audit.audit_type,
+                        "due_date": audit.created_for_audit_date.isoformat(),
+                        "days_until": days_until,
+                        "priority": "critical" if days_until <= 14 else "high" if days_until <= 30 else "normal",
+                    })
+
         # Sort deadlines by days_until
         dashboard["upcoming_deadlines"] = sorted(
             dashboard["upcoming_deadlines"],
@@ -218,6 +274,95 @@ class ComplianceService:
         """
         alerts_created = []
         today = date.today()
+
+        # Core compliance framework deadlines
+        ada_result = await db.execute(
+            select(ADACompliance).where(
+                and_(
+                    ADACompliance.organization_id == organization_id,
+                    ADACompliance.next_assessment_due.isnot(None),
+                    ADACompliance.next_assessment_due >= today,
+                    ADACompliance.next_assessment_due <= today + timedelta(days=120),
+                )
+            )
+        )
+        for ada in ada_result.scalars().all():
+            alert = await _create_or_update_alert(
+                db=db,
+                organization_id=organization_id,
+                alert_type="ada_assessment_due",
+                source_model="ADACompliance",
+                source_id=ada.id,
+                deadline_date=ada.next_assessment_due,
+                recipient_emails=[]
+            )
+            alerts_created.append(alert)
+
+        cipa_result = await db.execute(
+            select(CIPACompliance).where(
+                and_(
+                    CIPACompliance.organization_id == organization_id,
+                    CIPACompliance.next_check_due.isnot(None),
+                    CIPACompliance.next_check_due >= today,
+                    CIPACompliance.next_check_due <= today + timedelta(days=120),
+                )
+            )
+        )
+        for cipa in cipa_result.scalars().all():
+            alert = await _create_or_update_alert(
+                db=db,
+                organization_id=organization_id,
+                alert_type="cipa_filtering_review_due",
+                source_model="CIPACompliance",
+                source_id=cipa.id,
+                deadline_date=cipa.next_check_due,
+                recipient_emails=[]
+            )
+            alerts_created.append(alert)
+
+        coppa_result = await db.execute(
+            select(COPPACompliance).where(
+                and_(
+                    COPPACompliance.organization_id == organization_id,
+                    COPPACompliance.next_training_due.isnot(None),
+                    COPPACompliance.next_training_due >= today,
+                    COPPACompliance.next_training_due <= today + timedelta(days=120),
+                )
+            )
+        )
+        for coppa in coppa_result.scalars().all():
+            alert = await _create_or_update_alert(
+                db=db,
+                organization_id=organization_id,
+                alert_type="coppa_training_due",
+                source_model="COPPACompliance",
+                source_id=coppa.id,
+                deadline_date=coppa.next_training_due,
+                recipient_emails=[]
+            )
+            alerts_created.append(alert)
+
+        pci_result = await db.execute(
+            select(PCICompliance).where(
+                and_(
+                    PCICompliance.organization_id == organization_id,
+                    PCICompliance.next_assessment_due.isnot(None),
+                    PCICompliance.next_assessment_due >= today,
+                    PCICompliance.next_assessment_due <= today + timedelta(days=120),
+                )
+            )
+        )
+        for pci in pci_result.scalars().all():
+            alert = await _create_or_update_alert(
+                db=db,
+                organization_id=organization_id,
+                alert_type="pci_assessment_due",
+                source_model="PCICompliance",
+                source_id=pci.id,
+                deadline_date=pci.next_assessment_due,
+                recipient_emails=[]
+            )
+            alerts_created.append(alert)
 
         # Check insurance policies
         insurance_result = await db.execute(
@@ -304,6 +449,77 @@ class ComplianceService:
                 source_model="PolicyReview",
                 source_id=policy.id,
                 deadline_date=policy.next_review_due,
+                recipient_emails=[]
+            )
+            alerts_created.append(alert)
+
+        # State library requirements and filings
+        state_result = await db.execute(
+            select(StateLibraryRequirement).where(
+                and_(
+                    StateLibraryRequirement.organization_id == organization_id,
+                    StateLibraryRequirement.compliance_deadline.isnot(None),
+                    StateLibraryRequirement.compliance_deadline >= today,
+                    StateLibraryRequirement.compliance_deadline <= today + timedelta(days=120),
+                )
+            )
+        )
+        for requirement in state_result.scalars().all():
+            alert = await _create_or_update_alert(
+                db=db,
+                organization_id=organization_id,
+                alert_type=f"state_requirement_due_{requirement.state_code.lower()}",
+                source_model="StateLibraryRequirement",
+                source_id=requirement.id,
+                deadline_date=requirement.compliance_deadline,
+                recipient_emails=[]
+            )
+            alerts_created.append(alert)
+
+        annual_report_result = await db.execute(
+            select(StateLibraryRequirement).where(
+                and_(
+                    StateLibraryRequirement.organization_id == organization_id,
+                    StateLibraryRequirement.annual_report_required == True,
+                    StateLibraryRequirement.annual_report_submitted == False,
+                    StateLibraryRequirement.annual_report_due_date.isnot(None),
+                    StateLibraryRequirement.annual_report_due_date >= today,
+                    StateLibraryRequirement.annual_report_due_date <= today + timedelta(days=120),
+                )
+            )
+        )
+        for requirement in annual_report_result.scalars().all():
+            alert = await _create_or_update_alert(
+                db=db,
+                organization_id=organization_id,
+                alert_type=f"state_annual_report_due_{requirement.state_code.lower()}",
+                source_model="StateLibraryRequirement",
+                source_id=requirement.id,
+                deadline_date=requirement.annual_report_due_date,
+                recipient_emails=[]
+            )
+            alerts_created.append(alert)
+
+        # Audit readiness schedule
+        audit_result = await db.execute(
+            select(AuditReadinessChecklist).where(
+                and_(
+                    AuditReadinessChecklist.organization_id == organization_id,
+                    AuditReadinessChecklist.created_for_audit_date.isnot(None),
+                    AuditReadinessChecklist.created_for_audit_date >= today,
+                    AuditReadinessChecklist.created_for_audit_date <= today + timedelta(days=120),
+                    AuditReadinessChecklist.audit_completed == False,
+                )
+            )
+        )
+        for checklist in audit_result.scalars().all():
+            alert = await _create_or_update_alert(
+                db=db,
+                organization_id=organization_id,
+                alert_type=f"audit_readiness_due_{checklist.audit_type.lower().replace(' ', '_')}",
+                source_model="AuditReadinessChecklist",
+                source_id=checklist.id,
+                deadline_date=checklist.created_for_audit_date,
                 recipient_emails=[]
             )
             alerts_created.append(alert)
