@@ -4,6 +4,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../api/api"
 import { getEnhancedDashboardStats } from "@/api/reports-api"
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
+import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
 import type { EnhancedDashboardStats } from "@/api/reports-api"
 import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper } from "lucide-react"
 import toast from "react-hot-toast"
@@ -536,13 +537,20 @@ export default function StaffDashboardPage(): React.ReactElement {
           {showEnhancedStats ? (
             <EnhancedStatsPanel stats={enhancedStats} isLoading={isLoadingEnhanced} />
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts Today</p></div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Returns Today</p></div>
-              <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Holds Ready</p></Link>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overdue Items</p></div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Holds</p></div>
-            </div>
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts Today</p></div>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Returns Today</p></div>
+                <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Holds Ready</p></Link>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><AlertTriangle aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_items || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overdue Items</p></div>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Holds</p></div>
+              </div>
+
+              {/* Library Stats Overview - Instant Situational Awareness */}
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+                <LibraryStatsOverview />
+              </div>
+            </>
           )}
 
           {/* Actionable Alerts Section */}
