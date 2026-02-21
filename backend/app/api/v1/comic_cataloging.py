@@ -113,7 +113,7 @@ async def get_comic_series(
             detail="Comic series not found",
         )
 
-    response = ComicSeriesDetailResponse.from_attributes(series)
+    response = ComicSeriesDetailResponse.model_validate(series)
     response.issue_count = len(series.issues) if series.issues else 0
     response.story_arc_count = len(series.story_arcs) if series.story_arcs else 0
     return response
@@ -239,9 +239,9 @@ async def get_comic_issue(
     )
     advisories = advisories_result.scalars().all()
 
-    response = ComicIssueDetailResponse.from_attributes(issue)
+    response = ComicIssueDetailResponse.model_validate(issue)
     response.content_advisories = [
-        ComicContentAdvisoryResponse.from_attributes(a) for a in advisories
+        ComicContentAdvisoryResponse.model_validate(a) for a in advisories
     ]
     return response
 

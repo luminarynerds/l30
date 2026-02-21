@@ -438,5 +438,5 @@ async def batch_update_records_with_field(
         logger.error(f"Batch update error: {e}", exc_info=True)
         raise HTTPException(
             status_code=400,
-            detail=f"Batch update failed: {str(e)}"
+            detail="Batch update failed"
         )
