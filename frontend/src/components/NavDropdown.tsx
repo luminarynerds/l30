@@ -268,7 +268,7 @@ export default function NavDropdown({
             ref={menuRef}
             className={clsx(
               'absolute top-full mt-2 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[16px] rounded-2xl shadow-soft-xl border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
-              'min-w-[240px] max-w-[360px]',
+              'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[360px]',
               'motion-safe:animate-menu-enter',
               alignmentClasses[align]
             )}
@@ -285,8 +285,8 @@ export default function NavDropdown({
             className={clsx(
               'absolute top-full mt-2 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[16px] rounded-2xl shadow-soft-xl border border-lsc-border dark:border-earth-700 z-50 overflow-y-auto max-h-[calc(100vh-120px)]',
               isMegaMenu
-                ? 'min-w-[320px] max-w-[420px] py-1'
-                : 'min-w-[220px] max-w-[320px] py-1',
+                ? 'min-w-[280px] max-w-[calc(100vw-2rem)] sm:max-w-[420px] py-1'
+                : 'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[320px] py-1',
               'motion-safe:animate-menu-enter',
               alignmentClasses[align]
             )}

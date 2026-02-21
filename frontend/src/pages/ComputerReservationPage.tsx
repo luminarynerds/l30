@@ -1,4 +1,4 @@
-"""Page for public computer reservation."""
+/** Page for public computer reservation. */
 
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -181,7 +181,7 @@ export function ComputerReservationPage() {
       )}
 
       {/* Info Section */}
-      <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
         <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
           <h3 className="font-bold text-gray-900 mb-2">1 Hour Sessions</h3>
           <p className="text-sm text-gray-700">

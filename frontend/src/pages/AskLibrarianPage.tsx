@@ -168,7 +168,7 @@ export default function AskLibrarianPage() {
               </div>
 
               {/* Messages */}
-              <div className="h-96 overflow-y-auto p-6 space-y-4">
+              <div className="h-64 sm:h-80 md:h-96 overflow-y-auto p-4 sm:p-6 space-y-4">
                 {chatSession.messages.map((message) => (
                   <div
                     key={message.id}
@@ -177,7 +177,7 @@ export default function AskLibrarianPage() {
                     }`}
                   >
                     <div
-                      className={`max-w-xs px-4 py-2 rounded-lg ${
+                      className={`max-w-[80%] sm:max-w-xs px-4 py-2 rounded-lg ${
                         message.sender === "user"
                           ? "bg-lsc-orange text-white rounded-br-none"
                           : "bg-lsc-border dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-bl-none"

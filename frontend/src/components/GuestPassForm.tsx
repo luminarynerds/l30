@@ -1,4 +1,4 @@
-"""React component for guest pass creation and usage."""
+/** React component for guest pass creation and usage. */
 
 import React, { useState } from "react";
 import { Users, Mail, Phone, Ticket } from "lucide-react";

@@ -1,4 +1,4 @@
-"""Staff page for computer management and statistics."""
+/** Staff page for computer management and statistics. */
 
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";

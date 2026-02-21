@@ -363,14 +363,14 @@ export default function AdminDashboardPage() {
             <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Recent Changes Log</h2>
             <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[640px]">
                   <thead>
                     <tr className="border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30">
-                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Timestamp</th>
-                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Admin</th>
-                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Configuration Changed</th>
-                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Change</th>
-                      <th className="px-4 py-3 text-center font-semibold text-lsc-dark dark:text-lsc-cream">Action</th>
+                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">Timestamp</th>
+                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">Admin</th>
+                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">Config Changed</th>
+                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">Change</th>
+                      <th className="px-4 py-3 text-center font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">Action</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -1,4 +1,4 @@
-"""TypeScript types for computer management system."""
+/** TypeScript types for computer management system. */
 
 export type ComputerType = "kids" | "teen" | "adult" | "accessible";
 export type ComputerStatus = "available" | "in_use" | "maintenance" | "offline" | "reserved";

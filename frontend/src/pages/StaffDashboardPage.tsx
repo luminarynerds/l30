@@ -168,7 +168,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
   }
 
   return (
-    <aside className="w-full lg:w-64 lg:flex-shrink-0">
+    <aside className="w-full lg:w-64 lg:flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm overflow-hidden">
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
@@ -515,9 +515,9 @@ export default function StaffDashboardPage(): React.ReactElement {
       <div className="flex flex-col lg:flex-row gap-6">
         <StaffSidebar activeTab="dashboard" />
         <section className="flex-1 min-w-0 space-y-6">
-          <div className="flex items-center justify-between">
-            <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Dashboard</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/80">Welcome back, {user.first_name}!</p></div>
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h1 className="text-xl sm:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Dashboard</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/80">Welcome back, {user.first_name}!</p></div>
+            <div className="flex items-center gap-2 flex-wrap">
               {lastUpdated && (
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   Updated {formatLastUpdated(lastUpdated)}
@@ -536,7 +536,7 @@ export default function StaffDashboardPage(): React.ReactElement {
             <EnhancedStatsPanel stats={enhancedStats} isLoading={isLoadingEnhanced} />
           ) : (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogOut aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.checkouts_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checkouts Today</p></div>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><LogIn aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.returns_today || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Returns Today</p></div>
                 <Link to="/staff/circulation?tab=holds" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm hover:ring-2 hover:ring-lsc-orange/50 transition-all cursor-pointer"><Bell aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mb-3" /><p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats?.ready_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Holds Ready</p></Link>

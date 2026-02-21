@@ -438,7 +438,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
 
       {isExpanded && (
         <div className="fixed inset-0 z-50 bg-lsc-brown/95 dark:bg-earth-950/95 backdrop-blur-sm">
-          <div className="mx-auto max-w-4xl px-3 py-3 lg:pt-20">
+          <div className="mx-auto max-w-4xl px-3 py-2 sm:py-3 lg:pt-20">
             <div className="rounded-xl border border-white/10 bg-lsc-brown dark:bg-earth-950 shadow-lg overflow-hidden">
               <div className="flex items-center gap-2 px-2 py-2 border-b border-white/10">
                 <button

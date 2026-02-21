@@ -142,10 +142,10 @@ export default function ConfirmDialog({
             aria-modal="true"
             aria-labelledby={dialogId}
             aria-describedby={descriptionId}
-            className="bg-white dark:bg-earth-800 rounded-xl max-w-sm w-full shadow-lg"
+            className="bg-white dark:bg-earth-800 rounded-xl max-w-[calc(100vw-2rem)] sm:max-w-sm w-full shadow-lg"
           >
             {/* Icon & Title */}
-            <div className="p-6 text-center">
+            <div className="p-4 sm:p-6 text-center">
               <div
                 className={`w-12 h-12 rounded-full ${variants.iconBg} flex items-center justify-center mx-auto mb-4`}
               >
@@ -170,11 +170,11 @@ export default function ConfirmDialog({
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 p-6 border-t border-lsc-200 dark:border-lsc-700">
+            <div className="flex flex-col-reverse sm:flex-row gap-3 p-4 sm:p-6 border-t border-lsc-200 dark:border-lsc-700">
               <button
                 onClick={() => !isLoading && onCancel()}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="flex-1 px-4 py-2.5 sm:py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
                 {cancelText}
               </button>
@@ -182,7 +182,7 @@ export default function ConfirmDialog({
                 ref={confirmButtonRef}
                 onClick={handleConfirm}
                 disabled={isLoading}
-                className={`flex-1 px-4 py-2 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed font-medium ${variants.bg} ${reduceMotion ? '' : 'transition-colors'}`}
+                className={`flex-1 px-4 py-2.5 sm:py-2 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed font-medium ${variants.bg} ${reduceMotion ? '' : 'transition-colors'}`}
               >
                 {confirmText}
               </button>
