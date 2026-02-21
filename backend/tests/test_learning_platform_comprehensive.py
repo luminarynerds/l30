@@ -13,7 +13,7 @@ Tests for all 5 phases:
 
 import pytest
 from datetime import date, datetime, timedelta
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
 from app.models.learning import Course, Module, Lesson, Enrollment
@@ -39,7 +39,7 @@ from app.services.learning_platform_service import LearningPlatformService
 # ============================================================================
 
 @pytest.fixture
-def test_user(db: Session) -> User:
+async def test_user(db: AsyncSession) -> User:
     """Create a test user"""
     user = User(
         username=f"testuser_{datetime.now().timestamp()}",
@@ -50,13 +50,13 @@ def test_user(db: Session) -> User:
     )
     user.set_password("testpass123")
     db.add(user)
-    db.commit()
-    db.refresh(user)
+    await db.commit()
+    await db.refresh(user)
     return user
 
 
 @pytest.fixture
-def test_course(db: Session) -> Course:
+async def test_course(db: AsyncSession) -> Course:
     """Create a test course"""
     course = Course(
         title="Test Course",
@@ -65,8 +65,8 @@ def test_course(db: Session) -> Course:
         xp_reward=100
     )
     db.add(course)
-    db.commit()
-    db.refresh(course)
+    await db.commit()
+    await db.refresh(course)
     return course
 
 
@@ -80,8 +80,8 @@ def test_module(db: Session, test_course: Course) -> Module:
         sort_order=1
     )
     db.add(module)
-    db.commit()
-    db.refresh(module)
+    await db.commit()
+    await db.refresh(module)
     return module
 
 
@@ -96,13 +96,13 @@ def test_lesson(db: Session, test_module: Module) -> Lesson:
         xp_reward=10
     )
     db.add(lesson)
-    db.commit()
-    db.refresh(lesson)
+    await db.commit()
+    await db.refresh(lesson)
     return lesson
 
 
 @pytest.fixture
-def platform_service(db: Session) -> LearningPlatformService:
+async def platform_service(db: AsyncSession) -> LearningPlatformService:
     """Create platform service"""
     return LearningPlatformService(db)
 
@@ -114,7 +114,7 @@ def platform_service(db: Session) -> LearningPlatformService:
 class TestMilestones:
     """Test milestone functionality"""
 
-    def test_create_milestone(self, db: Session):
+    async def test_create_milestone(self, db: AsyncSession):
         """Test creating a milestone"""
         milestone = Milestone(
             title="Test Milestone",
@@ -125,13 +125,13 @@ class TestMilestones:
             is_active=True
         )
         db.add(milestone)
-        db.commit()
+        await db.commit()
 
         assert milestone.id is not None
         assert milestone.title == "Test Milestone"
         assert milestone.criteria["courses"] == [1, 2, 3]
 
-    def test_get_user_milestones(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_get_user_milestones(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test getting user milestones with progress"""
         # Create milestone
         milestone = Milestone(
@@ -142,10 +142,10 @@ class TestMilestones:
             is_active=True
         )
         db.add(milestone)
-        db.commit()
+        await db.commit()
 
         # Get user milestones
-        result = platform_service.get_user_milestones(test_user.id)
+        result = await platform_service.get_user_milestones(test_user.id)
 
         assert len(result) > 0
         assert any(m["title"] == "Test Milestone" for m in result)
@@ -162,10 +162,10 @@ class TestMilestones:
             is_active=True
         )
         db.add(milestone)
-        db.commit()
+        await db.commit()
 
         # Initially 0% progress
-        result = platform_service.get_user_milestones(test_user.id)
+        result = await platform_service.get_user_milestones(test_user.id)
         milestone_data = next(m for m in result if m["title"] == "Complete Course")
         assert milestone_data["progress_percentage"] == 0
 
@@ -176,10 +176,10 @@ class TestMilestones:
             completed_at=datetime.now()
         )
         db.add(enrollment)
-        db.commit()
+        await db.commit()
 
         # Should be 100% progress
-        result = platform_service.get_user_milestones(test_user.id)
+        result = await platform_service.get_user_milestones(test_user.id)
         milestone_data = next(m for m in result if m["title"] == "Complete Course")
         assert milestone_data["progress_percentage"] == 100
         assert milestone_data["is_completed"] == True
@@ -188,7 +188,7 @@ class TestMilestones:
 class TestObjectives:
     """Test learning objectives"""
 
-    def test_create_objective(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_create_objective(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test creating a learning objective"""
         objective_data = {
             "title": "Learn Python",
@@ -205,7 +205,7 @@ class TestObjectives:
         assert objective.status == ObjectiveStatus.NOT_STARTED
         assert objective.user_id == test_user.id
 
-    def test_update_objective_status(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_update_objective_status(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test updating objective status"""
         # Create objective
         objective = LearningObjective(
@@ -214,7 +214,7 @@ class TestObjectives:
             status=ObjectiveStatus.NOT_STARTED
         )
         db.add(objective)
-        db.commit()
+        await db.commit()
 
         # Update to in progress
         updated = platform_service.update_objective(objective.id, {"status": ObjectiveStatus.IN_PROGRESS})
@@ -237,7 +237,7 @@ class TestObjectives:
 class TestStreaks:
     """Test learning streaks"""
 
-    def test_create_streak(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_create_streak(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test creating a new streak"""
         streak = platform_service.get_or_create_streak(test_user.id)
 
@@ -246,7 +246,7 @@ class TestStreaks:
         assert streak.longest_streak == 0
         assert streak.total_active_days == 0
 
-    def test_update_streak_first_day(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_update_streak_first_day(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test updating streak on first activity"""
         streak = platform_service.update_streak(test_user.id)
 
@@ -255,7 +255,7 @@ class TestStreaks:
         assert streak.last_activity_date == date.today()
         assert streak.total_active_days == 1
 
-    def test_streak_continues(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_streak_continues(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test streak continuation"""
         # Day 1
         platform_service.update_streak(test_user.id)
@@ -263,7 +263,7 @@ class TestStreaks:
         # Simulate day 2
         streak = db.query(LearningStreak).filter(LearningStreak.user_id == test_user.id).first()
         streak.last_activity_date = date.today() - timedelta(days=1)
-        db.commit()
+        await db.commit()
 
         # Update for today
         streak = platform_service.update_streak(test_user.id)
@@ -272,12 +272,12 @@ class TestStreaks:
         assert streak.longest_streak == 2
         assert streak.total_active_days == 2
 
-    def test_streak_freeze(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_streak_freeze(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test using a streak freeze"""
         # Create streak
         streak = platform_service.get_or_create_streak(test_user.id)
         streak.current_streak = 5
-        db.commit()
+        await db.commit()
 
         # Use freeze
         remaining = platform_service.use_streak_freeze(test_user.id)
@@ -304,7 +304,7 @@ class TestStudySessions:
         assert session.focus_mode_enabled == True
         assert session.session_date == date.today()
 
-    def test_end_session(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_end_session(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test ending a study session"""
         # Start session
         session = platform_service.start_study_session(test_user.id)
@@ -329,7 +329,7 @@ class TestStudySessions:
 class TestCheckpoints:
     """Test progress checkpoints"""
 
-    def test_create_checkpoint(self, db: Session, test_course: Course):
+    async def test_create_checkpoint(self, db: AsyncSession, test_course: Course):
         """Test creating a checkpoint"""
         checkpoint = ProgressCheckpoint(
             course_id=test_course.id,
@@ -340,7 +340,7 @@ class TestCheckpoints:
             xp_reward=50
         )
         db.add(checkpoint)
-        db.commit()
+        await db.commit()
 
         assert checkpoint.id is not None
         assert checkpoint.title == "Midterm Checkpoint"
@@ -357,11 +357,11 @@ class TestCheckpoints:
             xp_reward=50
         )
         db.add(checkpoint)
-        db.commit()
+        await db.commit()
 
         # Submit
         submission_data = {"answer": "My submission"}
-        result = platform_service.submit_checkpoint(
+        result = await platform_service.submit_checkpoint(
             test_user.id,
             checkpoint.id,
             submission_data,
@@ -381,7 +381,7 @@ class TestCheckpoints:
 class TestAssessments:
     """Test assessment functionality"""
 
-    def test_create_assessment(self, db: Session, test_course: Course, platform_service: LearningPlatformService):
+    async def test_create_assessment(self, db: AsyncSession, test_course: Course, platform_service: LearningPlatformService):
         """Test creating an assessment"""
         assessment_data = {
             "course_id": test_course.id,
@@ -413,7 +413,7 @@ class TestAssessments:
             passing_score=70.0
         )
         db.add(assessment)
-        db.commit()
+        await db.commit()
 
         # Start attempt
         attempt = platform_service.start_assessment_attempt(test_user.id, assessment.id)
@@ -464,7 +464,7 @@ class TestAssessments:
             points=1.0
         )
         db.add_all([q1, q2])
-        db.commit()
+        await db.commit()
 
         # Start attempt
         attempt = platform_service.start_assessment_attempt(test_user.id, assessment.id)
@@ -475,7 +475,7 @@ class TestAssessments:
             {"question_id": q2.id, "answer": 1}   # Correct
         ]
 
-        result = platform_service.submit_assessment_attempt(attempt.id, test_user.id, answers)
+        result = await platform_service.submit_assessment_attempt(attempt.id, test_user.id, answers)
 
         assert result is not None
         assert result["score"] == 2.0
@@ -495,7 +495,7 @@ class TestAssessments:
             max_attempts=2
         )
         db.add(assessment)
-        db.commit()
+        await db.commit()
 
         # First attempt
         attempt1 = platform_service.start_assessment_attempt(test_user.id, assessment.id)
@@ -513,7 +513,7 @@ class TestAssessments:
 class TestBadges:
     """Test badge functionality"""
 
-    def test_create_badge(self, db: Session):
+    async def test_create_badge(self, db: AsyncSession):
         """Test creating a badge"""
         badge = Badge(
             name="Test Badge",
@@ -525,12 +525,12 @@ class TestBadges:
             is_active=True
         )
         db.add(badge)
-        db.commit()
+        await db.commit()
 
         assert badge.id is not None
         assert badge.name == "Test Badge"
 
-    def test_award_badge(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_award_badge(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test awarding a badge to a user"""
         # Create badge
         badge = Badge(
@@ -543,7 +543,7 @@ class TestBadges:
             is_active=True
         )
         db.add(badge)
-        db.commit()
+        await db.commit()
 
         # Award badge
         user_badge = platform_service.award_badge(test_user.id, badge.id, "First login!")
@@ -553,7 +553,7 @@ class TestBadges:
         assert user_badge.badge_id == badge.id
         assert user_badge.earned_for == "First login!"
 
-    def test_badge_already_earned(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_badge_already_earned(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test that the same badge can't be earned twice"""
         # Create and award badge
         badge = Badge(
@@ -564,7 +564,7 @@ class TestBadges:
             is_active=True
         )
         db.add(badge)
-        db.commit()
+        await db.commit()
 
         # First award
         user_badge1 = platform_service.award_badge(test_user.id, badge.id)
@@ -590,7 +590,7 @@ class TestRecommendations:
         # Should generate recommendations even if empty
         assert isinstance(recommendations, list)
 
-    def test_add_user_interest(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_add_user_interest(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test adding user interests"""
         interest = platform_service.add_user_interest(
             test_user.id,
@@ -603,7 +603,7 @@ class TestRecommendations:
         assert interest.interest_level == InterestLevel.HIGH
         assert interest.source == "explicit"
 
-    def test_update_existing_interest(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_update_existing_interest(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test updating an existing interest"""
         # Add interest
         interest1 = platform_service.add_user_interest(test_user.id, "Python", InterestLevel.MEDIUM)
@@ -623,7 +623,7 @@ class TestRecommendations:
 class TestAnalytics:
     """Test analytics and reporting"""
 
-    def test_get_platform_analytics(self, db: Session, platform_service: LearningPlatformService):
+    async def test_get_platform_analytics(self, db: AsyncSession, platform_service: LearningPlatformService):
         """Test getting platform-wide analytics"""
         analytics = platform_service.get_platform_analytics()
 
@@ -632,7 +632,7 @@ class TestAnalytics:
         assert "total_completions" in analytics
         assert "average_completion_rate" in analytics
 
-    def test_generate_user_report(self, db: Session, test_user: User, platform_service: LearningPlatformService):
+    async def test_generate_user_report(self, db: AsyncSession, test_user: User, platform_service: LearningPlatformService):
         """Test generating a user learning report"""
         # Create some study sessions
         session = StudySession(
@@ -645,7 +645,7 @@ class TestAnalytics:
             xp_earned=30
         )
         db.add(session)
-        db.commit()
+        await db.commit()
 
         # Generate report
         report = platform_service.generate_user_report(test_user.id, "weekly")
@@ -678,7 +678,7 @@ class TestAnalytics:
 class TestCourseAnalytics:
     """Test course-specific analytics"""
 
-    def test_create_course_analytics(self, db: Session, test_course: Course):
+    async def test_create_course_analytics(self, db: AsyncSession, test_course: Course):
         """Test creating course analytics"""
         analytics = CourseAnalytics(
             course_id=test_course.id,
@@ -690,7 +690,7 @@ class TestCourseAnalytics:
             average_quiz_score=85.5
         )
         db.add(analytics)
-        db.commit()
+        await db.commit()
 
         assert analytics.id is not None
         assert analytics.course_id == test_course.id
@@ -759,7 +759,7 @@ class TestIntegration:
             points=1.0
         )
         db.add(question)
-        db.commit()
+        await db.commit()
 
         # Create badge for perfect score
         badge = Badge(
@@ -770,11 +770,11 @@ class TestIntegration:
             is_active=True
         )
         db.add(badge)
-        db.commit()
+        await db.commit()
 
         # Take assessment
         attempt = platform_service.start_assessment_attempt(test_user.id, assessment.id)
-        result = platform_service.submit_assessment_attempt(
+        result = await platform_service.submit_assessment_attempt(
             attempt.id,
             test_user.id,
             [{"question_id": question.id, "answer": 0}]
