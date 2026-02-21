@@ -249,7 +249,7 @@ export default function StaffOperationsStatistics({
                 Total Checkouts
               </span>
               <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {stats.total_checkouts_this_month.toLocaleString()}
+                {stats.total_checkouts_this_month?.toLocaleString() || '0'}
               </span>
             </div>
             <div className="flex items-center justify-between py-3 border-b border-lsc-border dark:border-earth-700">
@@ -265,7 +265,7 @@ export default function StaffOperationsStatistics({
                 Currently Checked Out
               </span>
               <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {stats.items_checked_out.toLocaleString()}
+                {stats.items_checked_out?.toLocaleString() || '0'}
               </span>
             </div>
           </div>

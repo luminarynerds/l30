@@ -148,7 +148,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
         <StatCard
           icon={Play}
           label="Checkouts This Month"
-          value={stats.total_checkouts_this_month.toLocaleString()}
+          value={stats.total_checkouts_this_month?.toLocaleString() || '0'}
           color="blue"
         />
         <StatCard
