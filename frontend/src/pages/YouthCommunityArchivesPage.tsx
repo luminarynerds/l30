@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+import { Button } from '@/components/ui/Button'
   Archive,
   Plus,
   Search,
@@ -227,18 +228,13 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
               { id: 'submit', label: 'Submit Materials', icon: <Plus aria-hidden="true" className="w-4 h-4" /> },
               { id: 'genealogy', label: 'Genealogy Resources', icon: <BookOpen aria-hidden="true" className="w-4 h-4" /> },
             ].map((tab) => (
-              <button
+              <Button variant="secondary"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as 'browse' | 'submit' | 'genealogy')}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
-                  activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
-                }`}
               >
                 {tab.icon}
-                <span className="font-medium">{tab.label}</span>
-              </button>
+                <span>{tab.label}</span>
+              </Button>
             ))}
           </nav>
         </div>
@@ -299,17 +295,16 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                       </div>
 
                       {submission.status === 'approved' && (
-                        <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-800/50 rounded-lg transition-colors">
-                          <Download aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                        </button>
+                        <Button variant="secondary" size="sm">
+                          <Download aria-hidden="true" />
+                        </Button>
                       )}
                       {submission.status === 'pending' && (
-                        <button
+                        <Button variant="danger" size="sm"
                           onClick={() => deleteSubmission(submission.id)}
-                          className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                         >
-                          <Trash2 aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
-                        </button>
+                          <Trash2 aria-hidden="true" />
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -341,13 +336,12 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 max-w-2xl mx-auto">
                   Share photographs, documents, audio recordings, or videos that tell the story of our community. Your contributions help preserve our shared history.
                 </p>
-                <button
+                <Button variant="primary"
                   onClick={() => setShowSubmissionForm(true)}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
                 >
-                  <Plus aria-hidden="true" className="w-5 h-5" />
+                  <Plus aria-hidden="true" />
                   Start Submission
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
@@ -426,13 +420,12 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                     >
                       Submit
                     </button>
-                    <button
+                    <Button variant="secondary"
                       type="button"
                       onClick={() => setShowSubmissionForm(false)}
-                      className="flex-1 px-6 py-3 bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-xl font-semibold hover:bg-lsc-cream transition-colors"
                     >
                       Cancel
-                    </button>
+                    </Button>
                   </div>
                 </form>
               </div>

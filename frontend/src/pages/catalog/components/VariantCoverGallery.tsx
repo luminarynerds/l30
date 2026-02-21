@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Image, X } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { Button } from '@/components/ui/Button'
 
 export interface VariantCover {
   id: string
@@ -57,43 +58,41 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
 
         <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
           {allCovers.map((cover, index) => (
-            <button
+            <Button variant="secondary"
               key={cover.id || `variant-${index}`}
               onClick={() => setSelectedVariant(cover)}
-              className="group relative aspect-[3/4] rounded-lg overflow-hidden border-2 border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               aria-label={`${VARIANT_TYPE_LABELS[cover.type] || cover.type}${cover.artist ? ` by ${cover.artist}` : ''}`}
             >
               {/* Cover Image or Placeholder */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#4A6fa5] to-[#6B5B95] flex items-center justify-center">
+              <div>
                 {cover.imageUrl ? (
                   <img
                     src={cover.imageUrl}
                     alt={VARIANT_TYPE_LABELS[cover.type] || cover.type}
-                    className="w-full h-full object-cover"
                     loading="lazy"
                   />
                 ) : (
-                  <div className="flex flex-col items-center justify-center text-center text-white/70 p-2">
-                    <Image className="w-8 h-8 mb-1" aria-hidden="true" />
-                    <span className="text-xs font-medium">{VARIANT_TYPE_LABELS[cover.type] || cover.type}</span>
+                  <div>
+                    <Image aria-hidden="true" />
+                    <span>{VARIANT_TYPE_LABELS[cover.type] || cover.type}</span>
                   </div>
                 )}
               </div>
 
               {/* Overlay on hover */}
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                <span className="text-xs font-medium text-white">
+              <div>
+                <span>
                   {VARIANT_TYPE_LABELS[cover.type] || cover.type}
                 </span>
               </div>
 
               {/* Badge */}
               {cover.retailerExclusive && (
-                <div className="absolute top-1 right-1 px-2 py-1 bg-lsc-orange text-white text-xs font-semibold rounded">
+                <div>
                   Exclusive
                 </div>
               )}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -116,13 +115,12 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
               <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {VARIANT_TYPE_LABELS[selectedVariant.type] || selectedVariant.type}
               </h2>
-              <button
+              <Button variant="primary" size="sm"
                 onClick={() => setSelectedVariant(null)}
-                className="p-2 hover:bg-lsc-orange/10 rounded-lg transition-colors"
                 aria-label="Close variant cover details"
               >
-                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
-              </button>
+                <X aria-hidden="true" />
+              </Button>
             </div>
 
             {/* Content */}

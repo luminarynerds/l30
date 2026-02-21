@@ -74,9 +74,9 @@ describe('Volunteer Configuration Service', () => {
       await getVolunteerRoles(token);
 
       expect(mockFetchApi).toHaveBeenCalledWith(
-        expect.any(String),
+        '/volunteers/config/roles',
         expect.objectContaining({
-          headers: { Authorization: `Bearer ${token}` }
+          token
         })
       );
     });
@@ -166,9 +166,9 @@ describe('Volunteer Configuration Service', () => {
       await getSkillLevels(token);
 
       expect(mockFetchApi).toHaveBeenCalledWith(
-        expect.any(String),
+        '/volunteers/config/skill-levels',
         expect.objectContaining({
-          headers: { Authorization: `Bearer ${token}` }
+          token
         })
       );
     });

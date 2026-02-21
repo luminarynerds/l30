@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, CheckCircle, Mail, Check, AlertCircle, Upload } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { validateRegistration, validateEmail, validatePassword, validateName, validatePhone } from '../utils/authValidation'
@@ -510,6 +510,14 @@ export default function RegisterPage(): React.ReactElement {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Cross-link: card application */}
+              <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-700 rounded-lg p-3 text-sm text-earth-600 dark:text-earth-300 mb-4">
+                Looking for a library card?{' '}
+                <Link to="/card-application" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+                  Apply for a library card
+                </Link>
+              </div>
+
               {/* Step 1: Account Details */}
               {registrationStep === 1 && (<>
               {/* Name Fields */}

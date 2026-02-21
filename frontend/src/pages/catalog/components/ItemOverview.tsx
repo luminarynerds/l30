@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
+import { Button } from '@/components/ui/Button'
 
 // Format icons mapping
 const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
@@ -49,12 +50,11 @@ function DescriptionWithToggle({ description }: { description: string }): React.
         {displayText}
       </p>
       {needsTruncation && (
-        <button
+        <Button variant="tertiary"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="mt-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus:underline"
         >
           {isExpanded ? 'Show less' : 'Show more'}
-        </button>
+        </Button>
       )}
     </div>
   )

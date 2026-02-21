@@ -4,6 +4,7 @@ import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
 import { useItemReviews, type SimilarItemsPreferences } from '../hooks/useItemReviews'
 import { FORMAT_ICONS } from './ItemOverview'
+import { Button } from '@/components/ui/Button'
 
 interface ItemReviewsProps {
   item: CatalogItem
@@ -23,13 +24,12 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
     <div className="mb-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Similar Items Settings</h3>
-        <button
+        <Button variant="tertiary" size="sm"
           onClick={() => setShowSettings(false)}
-          className="p-1 rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors"
           aria-label="Close settings"
         >
-          <X className="w-4 h-4" />
-        </button>
+          <X />
+        </Button>
       </div>
 
       <div className="space-y-4">
@@ -40,18 +40,12 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           </label>
           <div className="flex gap-2">
             {[3, 6, 9].map((count) => (
-              <button
+              <Button variant="primary"
                 key={count}
                 onClick={() => handlePreferenceChange({ count: count as 3 | 6 | 9 })}
-                className={clsx(
-                  'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                  preferences.count === count
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10'
-                )}
               >
                 {count}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -63,38 +57,26 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           </label>
           <div className="grid grid-cols-2 gap-2">
             {similarItemStrategies.map((strategy) => (
-              <button
+              <Button variant="secondary"
                 key={strategy.value}
                 onClick={() => handlePreferenceChange({ strategy: strategy.value })}
-                className={clsx(
-                  'p-3 rounded-lg text-left text-sm transition-colors',
-                  preferences.strategy === strategy.value
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10'
-                )}
               >
-                <div className="font-medium">{strategy.label}</div>
-                <div className={clsx(
-                  'text-xs mt-1',
-                  preferences.strategy === strategy.value
-                    ? 'text-white/90'
-                    : 'text-lsc-dark/60 dark:text-lsc-cream/60'
-                )}>
+                <div>{strategy.label}</div>
+                <div>
                   {strategy.desc}
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* Toggle similar items */}
         <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
-          <button
+          <Button variant="danger"
             onClick={() => handlePreferenceChange({ enabled: false })}
-            className="w-full px-4 py-2 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors text-sm font-medium"
           >
             Hide Similar Items Section
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -119,13 +101,12 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             No similar items found at this time.
           </p>
-          <button
+          <Button variant="secondary" size="sm"
             onClick={() => setShowSettings(!showSettings)}
-            className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
             aria-label="Similar items settings"
           >
-            <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          </button>
+            <Settings />
+          </Button>
         </div>
         {showSettings && renderSettingsPanel()}
       </div>
@@ -138,13 +119,12 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Found {similarItems.length} similar item{similarItems.length !== 1 ? 's' : ''}
         </p>
-        <button
+        <Button variant="secondary" size="sm"
           onClick={() => setShowSettings(!showSettings)}
-          className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
           aria-label="Similar items settings"
         >
-          <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-        </button>
+          <Settings />
+        </Button>
       </div>
 
       {showSettings && renderSettingsPanel()}

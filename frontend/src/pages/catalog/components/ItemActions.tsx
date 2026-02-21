@@ -11,6 +11,7 @@ import {
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
 import type { CatalogItem, ReadingList, User } from '@/api/api'
+import { Button } from '@/components/ui/Button'
 
 interface ItemActionsProps {
   item: CatalogItem
@@ -71,16 +72,12 @@ export function ItemActions({
 }: ItemActionsProps): React.ReactElement {
   return (
     <div className="flex flex-wrap items-center gap-3 mb-1">
-      <button
+      <Button variant="secondary"
         onClick={onPlaceHold}
-        className={clsx(
-          'inline-flex items-center gap-2 px-8 py-3 rounded-2xl bg-green-800 hover:bg-green-700 text-white text-lg md:text-xl font-semibold disabled:opacity-50',
-          reduceMotion ? 'transition-none' : 'transition-colors'
-        )}
       >
-        <Clock aria-hidden="true" className="w-5 h-5" />
+        <Clock aria-hidden="true" />
         Place Hold
-      </button>
+      </Button>
 
       {/* Share Button */}
       <ShareButton
@@ -96,74 +93,55 @@ export function ItemActions({
       />
 
       {/* Text-to-Speech Button */}
-      <button
+      <Button variant="secondary"
         onClick={onSpeak}
-        className={clsx(
-          'inline-flex items-center gap-2 px-4 py-3 rounded-xl border font-medium',
-          isSpeaking
-            ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-orange'
-            : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown',
-          reduceMotion ? 'transition-none' : 'transition-colors'
-        )}
         aria-label={isSpeaking ? 'Stop reading aloud' : 'Read page content aloud'}
       >
         {isSpeaking ? (
           <>
-            <VolumeX className="w-5 h-5" aria-hidden="true" />
+            <VolumeX aria-hidden="true" />
             Stop
           </>
         ) : (
           <>
-            <Volume2 className="w-5 h-5" aria-hidden="true" />
+            <Volume2 aria-hidden="true" />
             Read Aloud
           </>
         )}
-      </button>
+      </Button>
 
       {/* Favorite Button */}
       {user && token && (
-        <button
+        <Button variant="secondary"
           onClick={onToggleFavorite}
           disabled={isLoadingFavorite}
-          className={clsx(
-            'inline-flex items-center gap-2 px-6 py-3 rounded-xl border font-medium',
-            isFavorited
-              ? 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-900/20 text-rose-500'
-              : 'border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown',
-            reduceMotion ? 'transition-none' : 'transition-colors'
-          )}
           aria-pressed={isFavorited}
           aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
         >
           {isLoadingFavorite ? (
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+            <Loader2 aria-hidden="true" />
           ) : (
             <Heart
               aria-hidden="true"
-              className={clsx('w-5 h-5', isFavorited && 'fill-current')}
             />
           )}
           {isFavorited ? 'Favorited' : 'Favorite'}
-        </button>
+        </Button>
       )}
 
       {/* Add to List Dropdown */}
       {user && token && (
         <div className="relative" ref={dropdownRef}>
-          <button
+          <Button variant="secondary"
             ref={addToListButtonRef}
             onClick={() => setShowListDropdown(!showListDropdown)}
-            className={clsx(
-              'inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown font-medium',
-              reduceMotion ? 'transition-none' : 'transition-colors'
-            )}
             aria-expanded={showListDropdown}
             aria-haspopup="menu"
             aria-controls="add-to-list-menu"
           >
-            <List aria-hidden="true" className="w-5 h-5" />
+            <List aria-hidden="true" />
             Add to List
-          </button>
+          </Button>
 
           {/* Dropdown Menu */}
           {showListDropdown && (
@@ -183,24 +161,20 @@ export function ItemActions({
                   {lists.map((list: ReadingList) => {
                     const isInList = listsWithItem.has(list.id)
                     return (
-                      <button
+                      <Button variant="secondary"
                         key={list.id}
                         onClick={() => onAddToList(list.id)}
                         disabled={isInList}
                         data-list-item
                         role="menuitem"
-                        className={clsx(
-                          'w-full px-4 py-2 text-left flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors',
-                          isInList && 'opacity-50 cursor-not-allowed'
-                        )}
                       >
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream/80 truncate">
+                        <span>
                           {list.name}
                         </span>
                         {isInList && (
-                          <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+                          <Check aria-hidden="true" />
                         )}
-                      </button>
+                      </Button>
                     )
                   })}
                 </div>
@@ -228,39 +202,36 @@ export function ItemActions({
                       }}
                     />
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button variant="primary"
                         onClick={onCreateListSubmit}
                         disabled={creatingList || !newListName.trim()}
-                        className="flex-1 px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-1"
                       >
                         {creatingList ? (
-                          <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
+                          <Loader2 aria-hidden="true" />
                         ) : (
                           <>
-                            <Plus aria-hidden="true" className="w-4 h-4" />
+                            <Plus aria-hidden="true" />
                             Create & Add
                           </>
                         )}
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="secondary"
                         onClick={onCancelCreateList}
                         disabled={creatingList}
-                        className="px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
                       >
                         Cancel
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ) : (
-                  <button
+                  <Button variant="secondary"
                     onClick={onCreateNewList}
                     data-list-item
                     role="menuitem"
-                    className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors text-sm text-lsc-orange dark:text-lsc-orange-light font-medium"
                   >
-                    <Plus aria-hidden="true" className="w-4 h-4" />
+                    <Plus aria-hidden="true" />
                     Create New List
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

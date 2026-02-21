@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
+import { Button } from '@/components/ui/Button'
 
 interface PublishedSubmission {
   id: number
@@ -83,31 +84,30 @@ const submissionSteps: Step[] = [
 function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: boolean; onToggle: () => void }) {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
-      <button
+      <Button variant="secondary"
         onClick={onToggle}
-        className="w-full p-5 flex items-start gap-4 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
         aria-expanded={isExpanded}
         aria-controls={`step-${step.id}`}
       >
-        <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0 font-serif font-semibold text-lsc-orange dark:text-lsc-orange-light">
+        <div>
           {step.id.charAt(0).toUpperCase()}
         </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div>
+          <h3>
             {step.title}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p>
             {step.description}
           </p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div>
           {isExpanded ? (
-            <ChevronUp className="w-5 h-5" aria-hidden="true" />
+            <ChevronUp aria-hidden="true" />
           ) : (
-            <ChevronDown className="w-5 h-5" aria-hidden="true" />
+            <ChevronDown aria-hidden="true" />
           )}
         </div>
-      </button>
+      </Button>
 
       {isExpanded && (
         <div id={`step-${step.id}`} className="px-5 pb-5 border-t border-lsc-border dark:border-earth-700 space-y-4">
@@ -310,22 +310,21 @@ export default function CommunityArchivesPage(): React.ReactElement {
               key={faq.id}
               className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden"
             >
-              <button
+              <Button variant="secondary"
                 onClick={() => setFaqOpen(prev => ({ ...prev, [faq.id]: !prev[faq.id] }))}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
                 aria-expanded={faqOpen[faq.id]}
               >
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream pr-4">
+                <span>
                   {faq.question}
                 </span>
-                <div className="flex-shrink-0">
+                <div>
                   {faqOpen[faq.id] ? (
-                    <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                    <ChevronUp aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                    <ChevronDown aria-hidden="true" />
                   )}
                 </div>
-              </button>
+              </Button>
 
               {faqOpen[faq.id] && (
                 <div className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80">
@@ -403,15 +402,14 @@ export default function CommunityArchivesPage(): React.ReactElement {
           Bring your items to the library, or start an online submission. Our team will help you prepare your contribution.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
+          <Button variant="primary"
             onClick={() => {
               // Scroll to submission form or navigate
               window.location.href = '#submission-form'
             }}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
           >
             Start a Submission
-          </button>
+          </Button>
           <a
             href="/genealogy/ask-genealogist"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors border border-lsc-border dark:border-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"

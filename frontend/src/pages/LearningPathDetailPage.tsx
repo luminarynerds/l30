@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
 import { useAuth } from "../contexts/AuthContext";
 import api from "../api/api";
+import { Button } from '@/components/ui/Button'
 
 export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -65,24 +66,22 @@ export default function LearningPathDetailPage() {
         <div className="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg">
           {error || "Learning path not found"}
         </div>
-        <button
+        <Button variant="tertiary"
           onClick={() => navigate("/learning-paths")}
-          className="mt-4 text-indigo-600 hover:underline"
         >
           ← Back to Learning Paths
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <button
+      <Button variant="tertiary"
         onClick={() => navigate("/learning-paths")}
-        className="mb-4 text-indigo-600 hover:underline"
       >
         ← Back to Learning Paths
-      </button>
+      </Button>
 
       <LearningPathDetail {...path} isAuthenticated={isAuthenticated} onEnroll={handleEnroll} />
     </div>

@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { Search, ChevronLeft, ChevronRight, AlertCircle, Loader, BookOpen, User } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { getRandomLoadingMessage } from '@/constants/brandMessages'
+import { Button } from '@/components/ui/Button'
 
 // ==================== Types ====================
 
@@ -716,27 +717,21 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
             {/* Filters Toolbar */}
             <div className="flex flex-wrap gap-2">
               {showAdvancedFilters && (
-                <button
+                <Button variant="primary"
                   onClick={() => setExpandedFilters(!expandedFilters)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    expandedFilters
-                      ? 'bg-lsc-orange text-white'
-                      : 'bg-lsc-cream border border-lsc-border text-lsc-dark hover:bg-lsc-border/50'
-                  }`}
                   aria-expanded={expandedFilters}
                   aria-label="Toggle advanced filters"
                 >
                   Advanced Filters
-                </button>
+                </Button>
               )}
               {hasActiveFilters && (
-                <button
+                <Button variant="secondary"
                   onClick={handleResetFilters}
-                  className="px-4 py-2 rounded-lg text-sm font-medium bg-lsc-cream border border-lsc-border text-lsc-dark hover:bg-lsc-border/50 transition-colors"
                   aria-label="Clear all filters"
                 >
                   Clear Filters
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -864,31 +859,28 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                 const bgColor = getCategoryColor(item.category)
 
                 return (
-                  <button
+                  <Button variant="secondary"
                     key={item.id}
                     onClick={() => handleSelectItem(item)}
-                    className="group relative flex flex-col h-full text-left transition-all duration-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 rounded-lg overflow-hidden bg-white border border-lsc-border hover:border-lsc-orange"
                     aria-label={`${item.title} by ${item.author}`}
                   >
                     {/* Book Cover */}
-                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-lsc-cream">
+                    <div>
                       {hasCover ? (
                         <img
                           src={item.cover_url}
                           alt={`Cover of ${item.title}`}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           loading="lazy"
                         />
                       ) : (
                         <div
-                          className={`w-full h-full ${bgColor} flex flex-col items-center justify-center p-4`}
                           aria-hidden="true"
                         >
-                          <div className="text-white/60 text-center">
-                            <p className="text-xs uppercase tracking-widest font-semibold mb-2">
+                          <div>
+                            <p>
                               {item.category || 'Book'}
                             </p>
-                            <p className="text-2xl font-serif opacity-40">Aa</p>
+                            <p>Aa</p>
                           </div>
                         </div>
                       )}
@@ -896,9 +888,6 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                       {/* Availability Badge */}
                       {itemAvailability && (
                         <div
-                          className={`absolute top-2 right-2 px-2 py-1 rounded text-xs font-semibold ${getAvailabilityColor(
-                            itemAvailability.status
-                          )}`}
                           role="status"
                         >
                           {itemAvailability.status === 'available'
@@ -911,34 +900,34 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     </div>
 
                     {/* Item Details */}
-                    <div className="flex flex-col flex-1 p-4 gap-2">
+                    <div>
                       {/* Title */}
-                      <h3 className="font-bold text-sm leading-tight text-lsc-dark group-hover:text-lsc-orange transition-colors line-clamp-2">
+                      <h3>
                         {item.title}
                       </h3>
 
                       {/* Author */}
-                      <p className="text-xs text-lsc-dark/70 truncate">{item.author || 'Unknown Author'}</p>
+                      <p>{item.author || 'Unknown Author'}</p>
 
                       {/* Publication Year */}
                       {item.publication_year && (
-                        <p className="text-xs text-lsc-dark/60">Published {item.publication_year}</p>
+                        <p>Published {item.publication_year}</p>
                       )}
 
                       {/* Divider */}
-                      <div className="flex-1" />
+                      <div />
 
                       {/* Availability Info */}
                       {itemAvailability && (
-                        <div className="pt-2 border-t border-lsc-border">
-                          <p className="text-xs font-medium text-lsc-dark">
+                        <div>
+                          <p>
                             {getAvailabilityLabel(itemAvailability)}
                           </p>
                           {itemAvailability.next_available_date && itemAvailability.status !== 'available' && (
                             (() => {
                               const nextDate = parseAvailabilityDate(itemAvailability.next_available_date)
                               return nextDate ? (
-                                <p className="text-xs text-lsc-dark/60 mt-1">
+                                <p>
                                   Next: {nextDate}
                                 </p>
                               ) : null
@@ -948,13 +937,13 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                       )}
 
                       {/* CTA */}
-                      <div className="pt-2">
-                        <p className="text-xs font-bold text-lsc-orange group-hover:underline">
+                      <div>
+                        <p>
                           View Details
                         </p>
                       </div>
                     </div>
-                  </button>
+                  </Button>
                 )
               })}
             </div>
@@ -962,15 +951,14 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
             {/* Pagination */}
             {searchResults.total_pages > 1 && (
               <div className="flex items-center justify-between px-2 py-4">
-                <button
+                <Button variant="secondary"
                   onClick={handlePrevPage}
                   disabled={currentPage === 1}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-cream border border-lsc-border text-lsc-dark hover:bg-lsc-border disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px]"
                   aria-label="Previous page"
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span className="hidden sm:inline text-sm font-medium">Previous</span>
-                </button>
+                  <ChevronLeft />
+                  <span>Previous</span>
+                </Button>
 
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-lsc-dark">
@@ -979,15 +967,14 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                   </span>
                 </div>
 
-                <button
+                <Button variant="secondary"
                   onClick={handleNextPage}
                   disabled={currentPage >= searchResults.total_pages}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-cream border border-lsc-border text-lsc-dark hover:bg-lsc-border disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px]"
                   aria-label="Next page"
                 >
-                  <span className="hidden sm:inline text-sm font-medium">Next</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                  <span>Next</span>
+                  <ChevronRight />
+                </Button>
               </div>
             )}
           </>
@@ -1002,13 +989,12 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
               Try adjusting your search criteria or clearing some filters to find what you're looking for.
             </p>
             {hasActiveFilters && (
-              <button
+              <Button variant="primary"
                 onClick={handleResetFilters}
-                className="px-6 py-2 rounded-lg bg-lsc-orange text-white font-medium hover:bg-[#8B4A1F] transition-colors"
                 aria-label="Clear all filters"
               >
                 Clear All Filters
-              </button>
+              </Button>
             )}
           </div>
         )}

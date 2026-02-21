@@ -1,5 +1,6 @@
 import { BookOpen, Calendar, Target, Users, CheckCircle, Sun, Snowflake, PartyPopper, Pause, Clock, TrendingUp, Flame, type LucideIcon } from 'lucide-react'
 import { ReadingProgram, ReadingRegistration } from '@/api/api'
+import { Button } from '@/components/ui/Button'
 
 interface ProgramCardProps {
   program: ReadingProgram
@@ -203,15 +204,14 @@ export default function ProgramCard({
 
         {/* Action button */}
         {!isRegistered && program.is_active && (
-          <button
+          <Button variant="primary"
             onClick={(e) => {
               e.stopPropagation()
               onRegister(program)
             }}
-            className="w-full px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors text-sm font-semibold shadow-sm hover:shadow"
           >
             Join Program
-          </button>
+          </Button>
         )}
       </div>
     </div>
