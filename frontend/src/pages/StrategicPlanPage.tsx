@@ -330,7 +330,7 @@ export default function StrategicPlanPage() {
                   {/* Goal Header */}
                   <div
                     className="flex items-start gap-4 cursor-pointer"
-                    onClick={() => toggleGoal(goal.id)}
+                    onClick={() => toggleGoal(goal.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => toggleGoal(goal.id))(); } }}
                   >
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">

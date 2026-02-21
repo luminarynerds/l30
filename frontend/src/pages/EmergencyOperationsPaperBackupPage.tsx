@@ -294,7 +294,8 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                       className="flex-1 cursor-pointer"
                       onClick={() =>
                         setExpandedSubmission(expandedSubmission === submission.id ? null : submission.id)
-                      }
+                      } tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() =>
+                        setExpandedSubmission(expandedSubmission === submission.id ? null : submission.id))(); } }}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3 flex-1">

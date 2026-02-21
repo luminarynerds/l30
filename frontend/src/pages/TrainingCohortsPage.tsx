@@ -223,7 +223,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                 {cohortsData?.items.map((cohort) => (
                   <div
                     key={cohort.id}
-                    onClick={() => setSelectedCohort(cohort)}
+                    onClick={() => setSelectedCohort(cohort)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedCohort(cohort))(); } }}
                     className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm border p-4 cursor-pointer transition-all ${
                       selectedCohort?.id === cohort.id
                         ? 'border-lsc-orange ring-2 ring-lsc-orange/20'

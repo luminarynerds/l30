@@ -321,7 +321,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                 >
                   <div
                     className="cursor-pointer"
-                    onClick={() => setExpandedItem(expandedItem === item.id ? null : item.id)}
+                    onClick={() => setExpandedItem(expandedItem === item.id ? null : item.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setExpandedItem(expandedItem === item.id ? null : item.id))(); } }}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3 flex-1">

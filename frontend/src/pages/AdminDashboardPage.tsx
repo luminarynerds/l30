@@ -330,7 +330,7 @@ export default function AdminDashboardPage() {
                 <div
                   key={card.id}
                   className="group relative overflow-hidden rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all cursor-pointer"
-                  onClick={() => card.link && window.location.href(card.link)}
+                  onClick={() => card.link && window.location.href(card.link)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => card.link && window.location.href(card.link))(); } }}
                 >
                   {/* Gradient background */}
                   <div className={`absolute inset-0 bg-gradient-to-br ${card.color} opacity-0 group-hover:opacity-5 dark:opacity-10 dark:group-hover:opacity-20 transition-opacity`} />

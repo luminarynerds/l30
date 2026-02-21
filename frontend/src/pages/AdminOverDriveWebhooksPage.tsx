@@ -743,7 +743,8 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                           className="flex items-center justify-between cursor-pointer"
                           onClick={() =>
                             setExpandedEventId(expandedEventId === event.id ? null : event.id)
-                          }
+                          } tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() =>
+                            setExpandedEventId(expandedEventId === event.id ? null : event.id))(); } }}
                         >
                           <div className="flex items-center gap-3">
                             <div

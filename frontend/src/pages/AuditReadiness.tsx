@@ -209,7 +209,7 @@ export default function AuditReadiness(): React.ReactElement {
                 >
                   <div
                     className="flex items-start gap-4 cursor-pointer"
-                    onClick={() => toggleExpandItem(item.id)}
+                    onClick={() => toggleExpandItem(item.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => toggleExpandItem(item.id))(); } }}
                   >
                     <div className="mt-1">
                       {expandedItems.has(item.id) ? (

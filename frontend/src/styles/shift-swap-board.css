@@ -634,7 +634,7 @@
 
 .notification-item .icon {
   font-size: 18px;
-  min-width: 20px;
+  min-width: 2.75rem;
 }
 
 .notification-item .content {
@@ -828,5 +828,73 @@
   .notifications-panel {
     left: -150px;
     right: auto;
+  }
+}
+
+/* Mobile responsive improvements */
+@media (max-width: 640px) {
+  .shift-swap-board {
+    padding: 0.5rem;
+  }
+
+  .listing-card {
+    min-width: 100%;
+    padding: 0.75rem;
+  }
+
+  .listing-card .card-footer {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .listing-card .card-footer .btn,
+  .modal-actions .btn {
+    min-height: 44px;
+    min-width: 44px;
+    width: 100%;
+  }
+
+  .filters {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .filter-group {
+    width: 100%;
+  }
+
+  .board-header {
+    gap: 0.75rem;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .notification-item .icon {
+    min-height: 2.75rem;
+  }
+
+  .notifications-panel {
+    width: calc(100vw - 1rem);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* Tablet adjustments */
+@media (max-width: 1024px) and (min-width: 641px) {
+  .listings-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .listing-card {
+    min-width: calc(50% - 0.5rem);
   }
 }
