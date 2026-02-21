@@ -386,9 +386,9 @@ function ItemCard({
           )}
         </div>
 
-        <div className="hidden md:flex shrink-0 items-center self-center">
+        <div className="flex shrink-0 items-center self-center">
           <span className={clsx(
-            'px-6 py-3 rounded-xl border text-base font-semibold',
+            'px-4 py-2 md:px-6 md:py-3 rounded-xl border text-sm md:text-base font-semibold',
             item.status === 'available'
               ? 'bg-[#4f6458] border-[#4f6458] text-white'
               : 'bg-white border-[#d8d3cc] text-[#4f6458]'
@@ -1029,7 +1029,7 @@ export default function CatalogPage(): React.ReactElement {
       <div className="max-w-3xl mx-auto flex flex-wrap justify-center gap-2">
         <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm font-semibold text-lsc-dark">Most Popular</button>
         <button onClick={() => setFilters(prev => ({ ...prev, status: 'available' }))} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
-        <button onClick={() => setShowNewArrivals(true)} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Staff Picks</button>
+        <button onClick={() => setShowNewArrivals(true)} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">New Arrivals</button>
       </div>
 
       {/* Sort and View Controls */}
