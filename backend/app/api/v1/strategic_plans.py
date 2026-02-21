@@ -138,7 +138,25 @@ async def list_plans(
     db: AsyncSession = Depends(get_db),
 ):
     """List all strategic plans with pagination. Public sees only active, staff sees all."""
-    query = select(StrategicPlan).options(selectinload(StrategicPlan.goals))
+    # Build goal stats as a subquery instead of eager-loading all goals
+    goal_stats = (
+        select(
+            StrategicGoal.plan_id,
+            func.count(StrategicGoal.id).label("goal_count"),
+            func.coalesce(func.avg(StrategicGoal.progress), 0).label("avg_progress"),
+        )
+        .group_by(StrategicGoal.plan_id)
+        .subquery()
+    )
+
+    query = (
+        select(
+            StrategicPlan,
+            func.coalesce(goal_stats.c.goal_count, 0).label("goal_count"),
+            func.coalesce(goal_stats.c.avg_progress, 0).label("avg_progress"),
+        )
+        .outerjoin(goal_stats, StrategicPlan.id == goal_stats.c.plan_id)
+    )
     count_query = select(func.count(StrategicPlan.id))
 
     # Non-authenticated or regular users only see active plans
@@ -157,7 +175,7 @@ async def list_plans(
     offset = (page - 1) * per_page
     query = query.order_by(StrategicPlan.period_start.desc()).offset(offset).limit(per_page)
     result = await db.execute(query)
-    plans = result.scalars().all()
+    rows = result.all()
 
     items = [
         PlanSummary(
@@ -166,12 +184,10 @@ async def list_plans(
             status=p.status.value if hasattr(p.status, "value") else p.status,
             period_start=p.period_start,
             period_end=p.period_end,
-            goal_count=len(p.goals),
-            overall_progress=(
-                sum(g.progress for g in p.goals) // len(p.goals) if p.goals else 0
-            ),
+            goal_count=int(goal_count),
+            overall_progress=int(avg_progress),
         )
-        for p in plans
+        for p, goal_count, avg_progress in rows
     ]
 
     return PaginatedPlanSummary(
