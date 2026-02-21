@@ -66,7 +66,7 @@ export default function AtRiskPatronsPanel({
       const response = await fetch("/api/v1/reports/at-risk-patrons")
       if (!response.ok) throw new Error("Failed to fetch at-risk patrons")
       const data = await response.json()
-      setPatrons(data.patrons || data)
+      setPatrons(Array.isArray(data) ? data : (Array.isArray(data?.patrons) ? data.patrons : []))
       onRefresh?.()
     } catch (error: unknown) {
       console.error("Error fetching at-risk patrons:", error)
