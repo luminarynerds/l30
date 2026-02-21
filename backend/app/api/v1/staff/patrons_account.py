@@ -11,7 +11,6 @@ Related modules:
 - staff.py: Basic patron management
 - staff_fines.py: Fines management
 """
-import hashlib
 import logging
 import secrets
 import string
@@ -29,7 +28,7 @@ from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....core.email import send_email, COLORS
 from ....core.rate_limit import limiter
-from ....core.security import hash_password
+from ....core.security import hash_password, hash_reset_token
 from ....models.audit_log import AuditAction, AuditLog
 from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
@@ -253,7 +252,7 @@ async def reset_patron_password(
 
     # Generate reset token
     reset_token = secrets.token_urlsafe(32)
-    patron.reset_token = reset_token
+    patron.reset_token = hash_reset_token(reset_token)
     patron.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=24)
 
     if reset_request.send_email:
@@ -302,7 +301,7 @@ async def reset_patron_password(
         # Generate a 6-character temporary access code
         temp_code = ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
         # Store hashed version
-        patron.reset_token = hashlib.sha256(temp_code.encode()).hexdigest()
+        patron.reset_token = hash_reset_token(temp_code)
         patron.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=4)
 
     # Get last password change date from history
