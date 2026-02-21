@@ -130,7 +130,16 @@ async def send_email(
 
     Returns True if email was sent successfully, False otherwise.
     """
+    # Derive template name from subject for tracking
+    _template = (categories[0] if categories else subject[:50]).lower().replace(" ", "_")
+
     if not settings.sendgrid_api_key:
+        if settings.environment == "production":
+            logger.error(
+                "CRITICAL: SendGrid not configured in production - emails will not be delivered",
+                extra={"to_email": to_email, "subject": subject},
+            )
+            return False
         logger.info(
             "SendGrid not configured - email not sent",
             extra={"to_email": to_email, "subject": subject, "attachment": attachment_filename},
@@ -183,17 +192,36 @@ async def send_email(
                 },
                 json=payload,
             )
-            return response.status_code in (200, 201, 202)
+            sent_ok = response.status_code in (200, 201, 202)
+
+            if sent_ok:
+                await _track_email(_template, to_email, success=True, subject=subject)
+            else:
+                await _track_email(
+                    _template, to_email, success=False, subject=subject,
+                    error=f"SendGrid returned {response.status_code}",
+                    error_type="api_error", http_status_code=response.status_code,
+                )
+
+            return sent_ok
     except httpx.TimeoutException:
         logger.warning(
             "Email send timeout",
             extra={"to_email": to_email, "subject": subject},
+        )
+        await _track_email(
+            _template, to_email, success=False, subject=subject,
+            error="SendGrid request timeout", error_type="timeout",
         )
         return False
     except httpx.RequestError as e:
         logger.error(
             "Email request error",
             extra={"to_email": to_email, "subject": subject, "error": str(e)},
+        )
+        await _track_email(
+            _template, to_email, success=False, subject=subject,
+            error=str(e), error_type="request_error",
         )
         return False
     except (ValueError, KeyError, TypeError, AttributeError) as e:
@@ -208,7 +236,20 @@ async def send_email(
             },
             exc_info=True,
         )
+        await _track_email(
+            _template, to_email, success=False, subject=subject,
+            error=str(e), error_type=type(e).__name__,
+        )
         return False
+
+
+async def _track_email(template: str, recipient: str, *, success: bool, subject: str = "", **kwargs) -> None:
+    """Record email delivery outcome. Never raises."""
+    try:
+        from .notification_tracker import track_notification
+        await track_notification("email", template, recipient, success=success, subject=subject, **kwargs)
+    except Exception:
+        pass  # Tracking must never break email sending
 
 
 async def send_password_reset_email(
