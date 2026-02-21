@@ -60,19 +60,28 @@ function getSimulatedDueDate(enrolledAt: string): Date {
 }
 
 function getTrainingStatus(progress: CourseProgress): 'completed' | 'in_progress' | 'not_started' | 'overdue' {
-  if (progress.enrollment.completed_at) return 'completed';
-  if (progress.progress_percentage > 0) {
-    const dueDate = getSimulatedDueDate(progress.enrollment.enrolled_at);
-    if (new Date() > dueDate) return 'overdue';
-    return 'in_progress';
+  try {
+    if (!progress?.enrollment) return 'not_started';
+    if (progress.enrollment.completed_at) return 'completed';
+    if (progress.progress_percentage > 0) {
+      const dueDate = getSimulatedDueDate(progress.enrollment.enrolled_at);
+      if (new Date() > dueDate) return 'overdue';
+      return 'in_progress';
+    }
+    return 'not_started';
+  } catch (_err) {
+    return 'not_started';
   }
-  return 'not_started';
 }
 
 function getDaysUntilDue(enrolledAt: string): number {
-  const dueDate = getSimulatedDueDate(enrolledAt);
-  const now = new Date();
-  return Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  try {
+    const dueDate = getSimulatedDueDate(enrolledAt);
+    const now = new Date();
+    return Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  } catch (_err) {
+    return 0;
+  }
 }
 
 export default function StaffTrainingDashboard(): React.ReactElement {
@@ -173,9 +182,13 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   });
 
   const availableCourses = useMemo(() => {
-    if (!allCourses || !courses) return [];
-    const enrolledIds = new Set(courses.map((c: CourseProgress) => c.course.id));
-    return allCourses.filter((c: CourseListItem) => !enrolledIds.has(c.id));
+    try {
+      if (!allCourses?.length || !courses?.length) return [];
+      const enrolledIds = new Set(courses.map((c: CourseProgress) => c.course?.id).filter(Boolean));
+      return allCourses.filter((c: CourseListItem) => !enrolledIds.has(c.id));
+    } catch (_err) {
+      return [];
+    }
   }, [allCourses, courses]);
   useEffect(() => {
     if (!authLoading && (!user || user.role === 'PATRON')) {
