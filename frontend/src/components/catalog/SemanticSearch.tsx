@@ -124,6 +124,7 @@ function SearchResultCard({
             <button
               className="text-xs text-blue-600 hover:underline mt-0.5"
               onClick={() => onAuthorClick?.(result.author!)}
+              aria-label={`Search by author ${result.author}`}
             >
               {result.author}
             </button>
@@ -152,6 +153,7 @@ function SearchResultCard({
             <button
               onClick={() => onFindSimilar(result)}
               className="text-xs text-indigo-600 hover:text-indigo-800 mt-2 inline-flex items-center gap-1"
+              aria-label={`Find items similar to ${result.title}`}
             >
               <Sparkles className="w-3 h-3" />
               Find similar
@@ -258,6 +260,7 @@ function AutocompleteDropdown({
           key={`${s.id}-${i}`}
           className="w-full text-left px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700 border-b border-earth-100 dark:border-earth-700 last:border-0 flex items-center gap-3"
           onClick={() => onSelect(s)}
+          aria-label={`Select suggestion: ${s.title || s.name || ""}`}
         >
           <div className="flex-shrink-0 w-8 h-10 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center">
             {s.cover_url ? (
@@ -481,6 +484,8 @@ export function SemanticSearch() {
                 setSimilarAuthors([])
                 setError(null)
               }}
+              aria-label={`Switch to ${m.label} search mode`}
+              aria-pressed={mode === m.id}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-indigo-600 text-white'
@@ -538,6 +543,7 @@ export function SemanticSearch() {
             onClick={executeSearch}
             disabled={loading}
             className="absolute right-2 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
+            aria-label="Search catalog"
           >
             Search
           </button>

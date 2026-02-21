@@ -73,6 +73,7 @@ export default function NotFoundPage(): React.ReactElement {
           <button
             type="submit"
             className="px-5 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors"
+            aria-label="Search the catalog"
           >
             Search
           </button>

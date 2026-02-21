@@ -724,6 +724,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                       : 'bg-lsc-cream border border-lsc-border text-lsc-dark hover:bg-lsc-border/50'
                   }`}
                   aria-expanded={expandedFilters}
+                  aria-label="Toggle advanced filters"
                 >
                   Advanced Filters
                 </button>
@@ -1004,6 +1005,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
               <button
                 onClick={handleResetFilters}
                 className="px-6 py-2 rounded-lg bg-lsc-orange text-white font-medium hover:bg-[#8B4A1F] transition-colors"
+                aria-label="Clear all filters"
               >
                 Clear All Filters
               </button>

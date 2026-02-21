@@ -385,6 +385,8 @@ function RelatedEventsSection({
             key={relatedEvent.id}
             className="flex items-center gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-800 cursor-pointer transition-colors group"
             onClick={() => onEventClick(relatedEvent)}
+            tabIndex={0}
+            onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(relatedEvent); } }}
             role="article"
             aria-label={`Related event: ${relatedEvent.title}`}
           >
@@ -768,6 +770,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {canRegister && !isPastEvent && (
                 <button
                   onClick={() => onRegister(event)}
+                  aria-label={isFull ? "Join event waitlist" : "Register for this event"}
                   className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
                     isFull
                       ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
@@ -813,6 +816,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                           className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
                           tabIndex={-1}
+                          aria-label="Add to Google Calendar"
                         >
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
                           Google Calendar
@@ -822,6 +826,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                           className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
                           tabIndex={-1}
+                          aria-label="Add to Outlook Calendar"
                         >
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
                           Outlook Calendar
@@ -831,6 +836,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                           className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
                           tabIndex={-1}
+                          aria-label="Download iCal file"
                         >
                           <Download className="w-4 h-4" aria-hidden="true" />
                           Download .ics File
@@ -846,6 +852,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 <button
                   onClick={() => setShowReviewForm(true)}
                   className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
+                  aria-label="Leave a review for this event"
                 >
                   <MessageSquare className="w-5 h-5" aria-hidden="true" />
                   Leave a Review
