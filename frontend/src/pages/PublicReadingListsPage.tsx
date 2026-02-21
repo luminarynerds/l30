@@ -1,21 +1,17 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Search,
   Library,
-  Loader2,
   Filter,
-  X,
   ChevronDown,
   Share2,
-  User,
   Calendar,
   BookOpen,
   Zap,
 } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
-import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 
 // Types for public reading lists
@@ -62,12 +58,6 @@ interface BrowseResponse {
     sort: string
     creator_id: number | null
   }
-}
-
-interface Creator {
-  id: number
-  name: string
-  avatar: string | null
 }
 
 interface TrendingListsResponse {
@@ -282,8 +272,10 @@ function ListCardSkeleton({ isDark }: { isDark: boolean }) {
 // Main Page Component
 export default function PublicReadingListsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const { t } = useTranslation()
-  const isDark = document.documentElement.classList.contains('dark')
+  const isDark = useMemo(() => {
+    if (typeof document === 'undefined') return false
+    return document.documentElement.classList.contains('dark')
+  }, [])
 
   // State from URL params
   const searchQuery = searchParams.get('search') || ''
