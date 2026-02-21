@@ -108,12 +108,12 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(
         default=15, alias="ACCESS_TOKEN_EXPIRE_MINUTES"
     )
-    refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
+    refresh_token_expire_days: int = Field(default=3, alias="REFRESH_TOKEN_EXPIRE_DAYS")
 
     # Account security (From time_config and resource_limits_config)
     max_login_attempts: int = Field(default=5, alias="MAX_LOGIN_ATTEMPTS")
     lockout_duration_minutes: int = Field(default=15, alias="LOCKOUT_DURATION_MINUTES")
-    password_min_length: int = Field(default=8, alias="PASSWORD_MIN_LENGTH")
+    password_min_length: int = Field(default=10, alias="PASSWORD_MIN_LENGTH")
 
     # Email (SendGrid)
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
@@ -252,7 +252,7 @@ class Settings(BaseSettings):
 
     # SIP2 (Self-Checkout Kiosk Integration)
     sip2_enabled: bool = Field(default=False, alias="SIP2_ENABLED")
-    sip2_host: str = Field(default="0.0.0.0", alias="SIP2_HOST")
+    sip2_host: str = Field(default="127.0.0.1", alias="SIP2_HOST")
     sip2_port: int = Field(default=6001, alias="SIP2_PORT")
     sip2_institution_id: str = Field(default="LSC", alias="SIP2_INSTITUTION_ID")
     sip2_library_name: str = Field(

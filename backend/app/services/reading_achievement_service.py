@@ -4,7 +4,7 @@ Reading Achievement Service - Automatically awards badges for reading milestones
 This service checks user progress and awards achievements/badges when milestones are hit.
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy import and_, func, select
@@ -242,13 +242,13 @@ class ReadingAchievementService:
 
         # Check if most recent is today or yesterday
         today = date.today()
-        if dates[0] < today - __import__('datetime').timedelta(days=1):
+        if dates[0] < today - timedelta(days=1):
             return 0  # Streak broken
 
         # Count consecutive days
         streak = 1
         for i in range(1, len(dates)):
-            expected = dates[i - 1] - __import__('datetime').timedelta(days=1)
+            expected = dates[i - 1] - timedelta(days=1)
             if dates[i] == expected:
                 streak += 1
             else:

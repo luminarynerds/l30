@@ -6,6 +6,7 @@ Identifies ForeignKey columns without corresponding database indexes
 
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 from collections import defaultdict
 
@@ -130,7 +131,7 @@ def generate_report():
     report = []
     report.append("# LSC Foreign Key Index Analysis Report")
     report.append("")
-    report.append(f"**Generated**: {os.popen('date').read().strip()}")
+    report.append(f"**Generated**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     report.append("")
 
     # Summary
@@ -179,7 +180,7 @@ def generate_report():
     report.append("")
     report.append("```sql")
     report.append("-- LSC Missing Foreign Key Indexes")
-    report.append(f"-- Generated: {os.popen('date').read().strip()}")
+    report.append(f"-- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     report.append(f"-- Total foreign keys analyzed: {analysis_report['total_fks']}")
     report.append(f"-- Missing indexes (raw count): {analysis_report['missing_indexes']}")
     report.append("")

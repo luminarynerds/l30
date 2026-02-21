@@ -11,14 +11,14 @@ Provides services for:
 """
 import logging
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Optional, Tuple
 import hashlib
 import mimetypes
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.indie_audiobooks import (
@@ -267,6 +267,10 @@ class AudioMetadataExtractor:
         import asyncio
         import json
         import subprocess
+
+        # SECURITY: Validate file_path exists and is a regular file before shelling out
+        if not file_path.exists() or not file_path.is_file():
+            raise RuntimeError(f"Invalid audio file path: {file_path}")
 
         def _sync_ffprobe():
             try:
@@ -545,7 +549,7 @@ class AudiobookLendingService:
             audiobook_id=audiobook.id,
             user_id=user_id,
             borrowed_at=datetime.now(timezone.utc),
-            due_at=datetime.now(timezone.utc) + __import__('datetime').timedelta(
+            due_at=datetime.now(timezone.utc) + timedelta(
                 days=audiobook.borrow_duration_days or self.BORROW_PERIOD_DAYS
             ),
             access_token=secrets.token_urlsafe(32),
@@ -719,7 +723,7 @@ class AudiobookLendingService:
 
         # Get next position
         result = await db.execute(
-            select(__import__('sqlalchemy').func.max(IndieAudiobookWaitlist.position)).where(
+            select(func.max(IndieAudiobookWaitlist.position)).where(
                 IndieAudiobookWaitlist.audiobook_id == audiobook_id
             )
         )
