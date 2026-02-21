@@ -55,8 +55,12 @@ interface MonthlyCompletion {
 }
 
 function getSimulatedDueDate(enrolledAt: string): Date {
-  const enrolled = new Date(enrolledAt);
-  return new Date(enrolled.getTime() + 30 * 24 * 60 * 60 * 1000);
+  try {
+    const enrolled = new Date(enrolledAt);
+    return new Date(enrolled.getTime() + 30 * 24 * 60 * 60 * 1000);
+  } catch (_err) {
+    return new Date();
+  }
 }
 
 function getTrainingStatus(progress: CourseProgress): 'completed' | 'in_progress' | 'not_started' | 'overdue' {
@@ -150,25 +154,28 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     setSelectedSkill(null);
   };
 
-  const { data: courses, isLoading: coursesLoading } = useQuery({
+  const { data: courses = [], isLoading: coursesLoading } = useQuery({
     queryKey: ['my-courses'],
     queryFn: learningApi.getMyCourses,
     enabled: isAuthenticated,
+    retry: 1,
   });
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['my-stats'],
     queryFn: learningApi.getMyStats,
     enabled: isAuthenticated,
+    retry: 1,
   });
 
 
   const queryClient = useQueryClient();
 
-  const { data: allCourses, isLoading: allCoursesLoading } = useQuery({
+  const { data: allCourses = [], isLoading: allCoursesLoading } = useQuery({
     queryKey: ["all-courses"],
     queryFn: () => (learningApi as unknown).getAllCourses(),
     enabled: isAuthenticated,
+    retry: 1,
   });
 
   const enrollMutation = useMutation({
