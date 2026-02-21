@@ -218,9 +218,9 @@ export function AdvancedStaffSearchModal({
         <div className="border-b border-gray-200 p-4">
           <div className="flex items-center gap-2">
             {isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
+              <Loader2 className="h-5 w-5 animate-spin text-gray-500" />
             ) : (
-              <Search className="h-5 w-5 text-gray-400" />
+              <Search className="h-5 w-5 text-gray-500" />
             )}
             <input
               ref={searchInputRef}
@@ -234,8 +234,9 @@ export function AdvancedStaffSearchModal({
               <button
                 onClick={() => setQuery('')}
                 className="p-1 hover:bg-gray-100 rounded"
+                aria-label="Clear search"
               >
-                <X className="h-5 w-5 text-gray-400" />
+                <X className="h-5 w-5 text-gray-500" aria-hidden="true" />
               </button>
             )}
             {isListening ? (
@@ -251,7 +252,7 @@ export function AdvancedStaffSearchModal({
                 className="p-2 hover:bg-gray-100 rounded-lg"
                 title="Voice search (Accessibility)"
               >
-                <Mic className="h-5 w-5 text-gray-400" />
+                <Mic className="h-5 w-5 text-gray-500" />
               </button>
             )}
           </div>
@@ -340,7 +341,7 @@ export function AdvancedStaffSearchModal({
                     className="w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors text-sm text-gray-700"
                   >
                     <div className="flex items-center gap-2">
-                      <Search className="h-4 w-4 text-gray-400" />
+                      <Search className="h-4 w-4 text-gray-500" />
                       {search}
                     </div>
                   </button>

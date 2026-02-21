@@ -376,11 +376,11 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
                     <SectionHeader title="Drifting Items (90-180 days since checkout)" icon={AlertTriangle} />
                     <div className="overflow-x-auto">
-                      <table className="w-full">
+                      <table className="w-full" aria-label="Drifting items - 90 to 180 days since checkout">
                         <thead>
                           <tr className="border-b border-earth-200 dark:border-earth-700">
-                            <th className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Title</th>
-                            <th className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Author</th>
+                            <th scope="col" className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Title</th>
+                            <th scope="col" className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Author</th>
                             <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Days Since Checkout</th>
                             <th className="text-right py-2 text-sm font-medium text-earth-600 dark:text-earth-400">Copies</th>
                           </tr>

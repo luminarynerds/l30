@@ -247,10 +247,10 @@ export default function EventManagementPage(): React.ReactElement {
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full" aria-label="Events management">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                       Title
                     </th>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
