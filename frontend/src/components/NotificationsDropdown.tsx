@@ -271,7 +271,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
         <div
           role="menu"
           aria-label="Notifications"
-          className="absolute top-full right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
+          className="absolute top-full mt-2 right-0 w-[calc(100vw-2rem)] max-w-sm sm:max-w-[384px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-800">

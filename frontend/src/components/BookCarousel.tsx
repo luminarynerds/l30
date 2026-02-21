@@ -133,8 +133,8 @@ const BookCarousel: React.FC<BookCarouselProps> = React.memo(({
 
   return (
     <section id="new-arrivals" className="mb-20">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold font-serif text-[#2C241B]">
+      <div className="flex items-center justify-between gap-2 mb-6">
+        <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#2C241B]">
           {title}
         </h2>
         {viewAllLink && viewAllLink !== '#' ? (
@@ -153,13 +153,13 @@ const BookCarousel: React.FC<BookCarouselProps> = React.memo(({
 
       <div
         ref={scrollContainer}
-        className="flex gap-6 overflow-x-auto pb-6 scrollbar-hide scroll-snap-x"
+        className="flex gap-3 sm:gap-4 md:gap-6 overflow-x-auto pb-6 scrollbar-hide scroll-snap-x -mx-4 px-4 sm:mx-0 sm:px-0"
       >
         {books.map((book) => (
           <Link
             key={book.id}
             to={`/catalog/${book.id}`}
-            className="snap-start shrink-0 w-32 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C67C48] focus-visible:ring-offset-2 rounded-lg"
+            className="snap-start shrink-0 w-28 sm:w-32 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C67C48] focus-visible:ring-offset-2 rounded-lg"
             aria-label={`${book.title} by ${book.author}${book.category ? ` - ${book.category}` : ''}`}
           >
             <BookCover book={book} />

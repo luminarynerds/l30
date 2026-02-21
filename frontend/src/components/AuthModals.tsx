@@ -195,10 +195,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         aria-modal="true"
         aria-labelledby="auth-modal-title"
       >
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 id="auth-modal-title" className="text-2xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-4 sm:p-6 border-b border-lsc-border dark:border-earth-700 z-10">
+          <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {success
               ? (mode === 'login' ? 'Welcome Back!' : 'Welcome to Little Schitt Creek Library!')
               : (mode === 'login' ? 'Sign In' : 'Create Your Account')}
@@ -244,7 +244,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
         {/* Forms */}
         {!success && (
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             {mode === 'login' ? (
               <form onSubmit={handleLoginSubmit} className="space-y-6">
                 {/* Login Method Tabs */}
@@ -437,7 +437,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   <legend className="text-base font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                     Your Name
                   </legend>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="reg-first-name" className="block text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-2">
                         First Name
