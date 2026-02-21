@@ -75,7 +75,7 @@ class IdentifierNormalizer:
         # Check if it's a valid 10-digit ISBN
         elif len(isbn_clean) == 10:
             # Check digit may be X for 10-digit ISBNs
-            if isbn_clean[:-1].isdigit() or (isbn_clean[:-1].isdigit() and isbn_clean[-1] in "Xx"):
+            if isbn_clean[:9].isdigit() and (isbn_clean[-1].isdigit() or isbn_clean[-1] in "Xx"):
                 if IdentifierNormalizer.validate_isbn_checksum(isbn_clean):
                     isbn_10 = isbn_clean.upper()
                     # Convert to ISBN-13
@@ -116,15 +116,11 @@ class IdentifierNormalizer:
                 total += int(digit) * (10 - i)
 
             check_digit = isbn[9]
-            if check_digit == 'X':
-                check_digit_val = 10
-            else:
-                check_digit_val = int(check_digit)
+            check_digit_val = 10 if check_digit == 'X' else int(check_digit)
 
-            calculated_check = (10 - (total % 10)) % 10
-            if calculated_check == 10 and check_digit == 'X':
-                return True
-            return calculated_check == check_digit_val
+            # ISBN-10 is valid when weighted sum (including check digit) is divisible by 11
+            total += check_digit_val
+            return total % 11 == 0
 
         elif len(isbn) == 13:
             # ISBN-13 checksum validation
@@ -194,7 +190,7 @@ class IdentifierNormalizer:
             if digit.isdigit():
                 total += int(digit) * (10 - i)
 
-        check = (10 - (total % 10)) % 10
+        check = (11 - (total % 11)) % 11
         if check == 10:
             return isbn9 + "X"
         return isbn9 + str(check)
