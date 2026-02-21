@@ -81,6 +81,20 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
 
 
+def _track_payment(payment_type: str, amount: Decimal, staff_id: int) -> None:
+    """Track payment/waiver events for reconciliation (#26). Never raises."""
+    try:
+        from ...core.metrics import increment
+        increment("payment_total", {"type": payment_type, "status": "success"})
+        increment("payment_amount_cents_total", {"type": payment_type}, int(amount * 100))
+    except Exception:
+        pass
+    logger.info(
+        f"Payment recorded: {payment_type}",
+        extra={"payment_type": payment_type, "amount": str(amount), "staff_id": staff_id},
+    )
+
+
 def generate_receipt_number() -> str:
     """Generate a unique receipt number."""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
@@ -390,6 +404,7 @@ async def waive_fine(
         # Commit the fine update
         await db.commit()
         await db.refresh(fine)
+        _track_payment("waiver", amount_waived, staff_user.id)
 
         # Create audit log entry (after successful commit)
         audit_details = {
@@ -586,6 +601,7 @@ async def record_payment(
         # Commit the payment
         await db.commit()
         await db.refresh(fine)
+        _track_payment("fine_payment", payment_data.amount, staff_user.id)
 
         # Create audit log entry (after successful commit)
         audit_details = {
@@ -914,6 +930,7 @@ async def make_partial_payment(
         await db.commit()
         await db.refresh(fine)
         await db.refresh(payment_record)
+        _track_payment("partial_payment", payment_data.amount, staff_user.id)
 
         # Create audit log entry (after successful commit)
         audit_details = {

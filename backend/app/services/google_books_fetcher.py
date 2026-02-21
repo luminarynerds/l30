@@ -63,10 +63,12 @@ class GoogleBooksFetcher:
             params["key"] = self.api_key
 
         try:
-            async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
-                response = await client.get(self.BASE_URL, params=params)
-                response.raise_for_status()
-                data = response.json()
+            from ..core.external_api_tracker import track_external_call
+            async with track_external_call("google_books", "search_authors"):
+                async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
+                    response = await client.get(self.BASE_URL, params=params)
+                    response.raise_for_status()
+                    data = response.json()
         except httpx.TimeoutException:
             logger.warning(f"Google Books API timeout searching authors: {query}")
             return []
@@ -123,10 +125,12 @@ class GoogleBooksFetcher:
             params["key"] = self.api_key
 
         try:
-            async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
-                response = await client.get(self.BASE_URL, params=params)
-                response.raise_for_status()
-                data = response.json()
+            from ..core.external_api_tracker import track_external_call
+            async with track_external_call("google_books", "fetch_author_books"):
+                async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
+                    response = await client.get(self.BASE_URL, params=params)
+                    response.raise_for_status()
+                    data = response.json()
         except httpx.TimeoutException:
             logger.warning(f"Google Books API timeout fetching author books: {author_name}")
             return []
@@ -194,10 +198,12 @@ class GoogleBooksFetcher:
             params["key"] = self.api_key
 
         try:
-            async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
-                response = await client.get(self.BASE_URL, params=params)
-                response.raise_for_status()
-                data = response.json()
+            from ..core.external_api_tracker import track_external_call
+            async with track_external_call("google_books", "search_books"):
+                async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
+                    response = await client.get(self.BASE_URL, params=params)
+                    response.raise_for_status()
+                    data = response.json()
         except httpx.TimeoutException:
             logger.warning(f"Google Books API timeout searching books: {query}")
             return []

@@ -21,6 +21,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.catalog import CatalogItem
 from ..models.gutenberg import GutenbergBook
+
+
+def _track_parse_error(service: str, field: str, record_id: Any = None) -> None:
+    """Track JSON parse errors for monitoring (#9)."""
+    try:
+        from ..core.metrics import increment
+        increment("data_parse_error_total", {"service": service, "field": field})
+    except Exception:
+        pass
+    logging.getLogger(__name__).warning(
+        f"JSON parse error in {service}",
+        extra={"service": service, "field": field, "record_id": record_id},
+    )
 from ..models.embeddings import TextEmbedding
 
 logger = logging.getLogger(__name__)
@@ -245,7 +258,7 @@ class AutocompleteService:
                             authors_list = json.loads(row.authors) if isinstance(row.authors, str) else row.authors
                             authors_str = ", ".join(a.get("name", "") for a in authors_list)
                         except (ValueError, TypeError):
-                            pass
+                            _track_parse_error("autocomplete", "authors", getattr(row, "gutenberg_id", None))
 
                     suggestions.append({
                         "id": gb_id,
