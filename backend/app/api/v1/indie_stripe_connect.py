@@ -84,16 +84,18 @@ async def stripe_oauth_callback(
         db=db
     )
 
+    # SECURITY: URL-encode the message to prevent parameter injection / XSS
+    from urllib.parse import quote
+    safe_message = quote(str(message), safe="")
+
     if success:
-        # Redirect to success page (or frontend)
         return RedirectResponse(
-            url=f"/author/earnings?stripe_connected=true&message={message}",
+            url=f"/author/earnings?stripe_connected=true&message={safe_message}",
             status_code=302
         )
     else:
-        # Redirect to error page
         return RedirectResponse(
-            url=f"/author/earnings?stripe_error=true&message={message}",
+            url=f"/author/earnings?stripe_error=true&message={safe_message}",
             status_code=302
         )
 

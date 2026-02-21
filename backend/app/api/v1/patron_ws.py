@@ -69,7 +69,8 @@ async def patron_websocket_endpoint(
         while True:
             raw = await websocket.receive_text()
             try:
-                msg = __import__("json").loads(raw)
+                import json as _json
+                msg = _json.loads(raw)
             except (ValueError, TypeError):
                 await websocket.send_json(
                     {"event_type": "error", "message": "Invalid JSON"}
