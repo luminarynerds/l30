@@ -343,7 +343,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                 </p>
                 <button
                   onClick={() => setShowSubmissionForm(true)}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
                 >
                   <Plus aria-hidden="true" className="w-5 h-5" />
                   Start Submission
@@ -422,7 +422,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                   <div className="flex gap-4">
                     <button
                       type="submit"
-                      className="flex-1 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-semibold transition-colors"
+                      className="flex-1 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
                     >
                       Submit
                     </button>
@@ -471,7 +471,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
                   <a
                     href={resource.link}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
                   >
                     <span>Access</span>
                     <ExternalLink aria-hidden="true" className="w-4 h-4" />

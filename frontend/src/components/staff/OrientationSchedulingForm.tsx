@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, Calendar, Clock, MapPin } from 'lucide-react';
 
@@ -51,7 +51,6 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
   items,
   onSuccess,
 }) => {
-  const { toast } = useToast();
   const [showNewForm, setShowNewForm] = useState(false);
   const [formData, setFormData] = useState({
     activity_title: '',
@@ -66,10 +65,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
     mutationFn: (data: CreateOrientationData) =>
       onboardingApi.createOrientationItem(onboardingId, data),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Orientation activity scheduled',
-      });
+      toast.success('Orientation activity scheduled');
       setFormData({
         activity_title: '',
         description: '',
@@ -82,22 +78,14 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to schedule activity',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to schedule activity');
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.activity_title || !formData.scheduled_time || !formData.duration_minutes) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please fill in required fields',
-        variant: 'destructive',
-      });
+      toast.error('Please fill in required fields');
       return;
     }
 

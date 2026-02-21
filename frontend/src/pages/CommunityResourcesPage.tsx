@@ -369,7 +369,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                     </span>
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{opp.description}</p>
-                  <button className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl text-sm font-medium transition-colors">
+                  <button className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors">
                     Learn More
                   </button>
                 </div>

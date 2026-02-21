@@ -7,6 +7,7 @@
  */
 
 import { useState } from 'react'
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
@@ -58,6 +59,8 @@ export function TechBookingPage() {
   const [contactPhone, setContactPhone] = useState<string>('')
   const [description, setDescription] = useState<string>('')
   const [agreeToReminders, setAgreeToReminders] = useState(true)
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false)
+  const [pendingCancelId, setPendingCancelId] = useState<string | null>(null)
 
   // Fetch available topics
   const { data: topics = [], isLoading: topicsLoading } = useQuery({
@@ -511,9 +514,8 @@ function MyTechBookings() {
                   className="text-red-600 border-red-200 hover:bg-red-50"
                   disabled={cancelMutation.isPending}
                   onClick={() => {
-                    if (window.confirm('Are you sure you want to cancel this booking?')) {
-                      cancelMutation.mutate({ id: booking.id })
-                    }
+                    setPendingCancelId(booking.id)
+                    setShowCancelConfirm(true)
                   }}
                 >
                   <XCircle className="w-4 h-4 mr-1" />
@@ -882,6 +884,27 @@ function ProgressView() {
         </CardContent>
       </Card>
     </div>
+
+      <ConfirmDialog
+        isOpen={showCancelConfirm}
+        title="Cancel Booking"
+        message="Are you sure you want to cancel this booking?"
+        confirmText="Yes, cancel booking"
+        cancelText="Go back"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (pendingCancelId) {
+            cancelMutation.mutate({ id: pendingCancelId })
+          }
+          setShowCancelConfirm(false)
+          setPendingCancelId(null)
+        }}
+        onCancel={() => {
+          setShowCancelConfirm(false)
+          setPendingCancelId(null)
+        }}
+        loading={cancelMutation.isPending}
+      />
   )
 }
 

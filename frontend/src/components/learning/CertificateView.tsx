@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
+import toast from 'react-hot-toast';
 import { learningApi } from '@/api/learning-api';
 import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -26,7 +26,6 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
   const [downloading, setDownloading] = useState(false);
   const [showShareOptions, setShowShareOptions] = useState(false);
   const [copied, setCopied] = useState(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     loadCertificate();
@@ -52,17 +51,9 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
     setDownloading(true);
     try {
       await learningApi.downloadCertificatePDF(courseId);
-      toast({
-        title: 'Download Started',
-        description: 'Your certificate PDF is downloading',
-        variant: 'default',
-      });
+      toast.success('Your certificate PDF is downloading');
     } catch (error: any) {
-      toast({
-        title: 'Download Failed',
-        description: error.response?.data?.detail || 'Failed to download certificate',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to download certificate');
     } finally {
       setDownloading(false);
     }

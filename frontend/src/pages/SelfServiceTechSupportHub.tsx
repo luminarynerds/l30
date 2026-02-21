@@ -323,7 +323,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
                   ) : (
                     <Link
                       to={guide.route}
-                      className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium transition-colors bg-lsc-orange hover:bg-lsc-orange text-white"
+                      className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium transition-colors bg-lsc-orange hover:bg-lsc-orange/90 text-white"
                     >
                       Start Guide
                       <ArrowRight className="w-4 h-4" />

@@ -588,7 +588,7 @@ Next steps might be:
 
           <button
             onClick={() => setCurrentStep(currentStep + 1)}
-            className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors"
+            className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors"
           >
             {isLastStep ? 'Done!' : 'Next →'}
           </button>

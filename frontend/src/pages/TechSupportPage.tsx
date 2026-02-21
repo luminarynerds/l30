@@ -417,7 +417,7 @@ export default function TechSupportPage(): React.ReactElement {
                       </span>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
+                  <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
                     Register
                   </button>
                 </div>
@@ -456,7 +456,7 @@ export default function TechSupportPage(): React.ReactElement {
                     </p>
                   )}
                 </div>
-                <button className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl text-sm font-medium transition-colors">
+                <button className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors">
                   {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
                 </button>
               </div>

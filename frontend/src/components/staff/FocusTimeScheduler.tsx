@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { useToast } from '@/hooks/use-toast'
+import toast from 'react-hot-toast';
 import {
   createFocusTimeBlock,
   getFocusTimeBlocks,
@@ -68,7 +68,6 @@ const WORK_TYPE_OPTIONS: { value: FocusWorkType; label: string; icon: React.Reac
 ]
 
 export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSuccess }) => {
-  const { toast } = useToast()
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
     start_time: '',
@@ -99,10 +98,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
     mutationFn: (data: Parameters<typeof createFocusTimeBlock>[0]) =>
       createFocusTimeBlock(data),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Focus time block created successfully',
-      })
+      toast.success('Focus time block created successfully')
       setFormData({
         start_time: '',
         end_time: '',
@@ -117,11 +113,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
       onSuccess?.()
     },
     onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to create focus time block',
-        variant: 'destructive',
-      })
+      toast.error(error.message || 'Failed to create focus time block')
     },
   })
 
@@ -139,11 +131,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
     e.preventDefault()
 
     if (!formData.start_time || !formData.end_time) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please select start and end times',
-        variant: 'destructive',
-      })
+      toast.error('Please select start and end times')
       return
     }
 
@@ -151,11 +139,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
     const endTime = new Date(formData.end_time)
 
     if (endTime <= startTime) {
-      toast({
-        title: 'Validation Error',
-        description: 'End time must be after start time',
-        variant: 'destructive',
-      })
+      toast.error('End time must be after start time')
       return
     }
 
@@ -164,20 +148,12 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
       const durationMinutes = (endTime.getTime() - startTime.getTime()) / (1000 * 60)
 
       if (durationMinutes < settings.min_duration_minutes) {
-        toast({
-          title: 'Validation Error',
-          description: `Minimum duration is ${settings.min_duration_minutes} minutes`,
-          variant: 'destructive',
-        })
+        toast.error(`Minimum duration is ${settings.min_duration_minutes} minutes`)
         return
       }
 
       if (durationMinutes > settings.max_duration_hours * 60) {
-        toast({
-          title: 'Validation Error',
-          description: `Maximum duration is ${settings.max_duration_hours} hours`,
-          variant: 'destructive',
-        })
+        toast.error(`Maximum duration is ${settings.max_duration_hours} hours`)
         return
       }
     }

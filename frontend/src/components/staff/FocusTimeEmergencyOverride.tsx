@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useToast } from '@/hooks/use-toast'
+import toast from 'react-hot-toast';
 import {
   createFocusTimeOverride,
   resolveFocusTimeOverride,
@@ -57,7 +57,6 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
   backupContactId,
   onSuccess,
 }) => {
-  const { toast } = useToast()
   const [showWarning, setShowWarning] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [formData, setFormData] = useState({
@@ -77,11 +76,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
         requires_escalation: formData.requires_escalation,
       }),
     onSuccess: () => {
-      toast({
-        title: 'Emergency Override Created',
-        description: 'Focus time has been interrupted for emergency',
-        variant: 'destructive',
-      })
+      toast.error('Focus time has been interrupted for emergency')
       setFormData({
         reason: '',
         description: '',
@@ -93,11 +88,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
       onSuccess?.()
     },
     onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to create override',
-        variant: 'destructive',
-      })
+      toast.error(error.message || 'Failed to create override')
     },
   })
 
@@ -106,20 +97,12 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
 
   const handleInitiateOverride = () => {
     if (!formData.reason) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please select a reason',
-        variant: 'destructive',
-      })
+      toast.error('Please select a reason')
       return
     }
 
     if (!formData.description.trim()) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please describe the emergency',
-        variant: 'destructive',
-      })
+      toast.error('Please describe the emergency')
       return
     }
 
@@ -375,25 +358,17 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
   override,
   onSuccess,
 }) => {
-  const { toast } = useToast()
   const [resolutionNotes, setResolutionNotes] = useState('')
 
   const resolveMutation = useMutation({
     mutationFn: () => resolveFocusTimeOverride(override.id, resolutionNotes),
     onSuccess: () => {
-      toast({
-        title: 'Override Resolved',
-        description: 'Emergency override has been marked as resolved',
-      })
+      toast.success('Emergency override has been marked as resolved')
       setResolutionNotes('')
       onSuccess?.()
     },
     onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to resolve override',
-        variant: 'destructive',
-      })
+      toast.error(error.message || 'Failed to resolve override')
     },
   })
 

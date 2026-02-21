@@ -323,7 +323,7 @@ export default function ContactPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white font-medium rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white font-medium rounded-xl transition-colors"
           >
             {isSubmitting ? (
               <>

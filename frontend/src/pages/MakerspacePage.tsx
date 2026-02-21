@@ -592,7 +592,7 @@ export default function MakerspacePage(): React.ReactElement {
                         disabled={resource.status !== 'available'}
                         className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                           resource.status === 'available'
-                            ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
+                            ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                             : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                         }`}
                       >
@@ -724,7 +724,7 @@ export default function MakerspacePage(): React.ReactElement {
                   disabled={!selectedEquipment || !selectedDate || !selectedTime || createReservationMutation.isPending}
                   className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
                     selectedEquipment && selectedDate && selectedTime && !createReservationMutation.isPending
-                      ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
+                      ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   }`}
                 >
@@ -1009,7 +1009,7 @@ export default function MakerspacePage(): React.ReactElement {
                   disabled={!selectedJobResource || !jobFile || !jobProjectName || submitJobMutation.isPending}
                   className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
                     selectedJobResource && jobFile && jobProjectName && !submitJobMutation.isPending
-                      ? 'bg-lsc-orange hover:bg-lsc-orange text-white'
+                      ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                       : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   }`}
                 >

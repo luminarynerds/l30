@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import type { FeedbackType } from '@/services/staff-api';
 import { Loader2, MessageCircle, Star } from 'lucide-react';
@@ -49,7 +49,6 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
   availableTypes = [],
   onSuccess,
 }) => {
-  const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [formData, setFormData] = useState({
@@ -62,10 +61,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
     mutationFn: (data: SubmitFeedbackData) =>
       onboardingApi.submitFeedback(onboardingId, data),
     onSuccess: () => {
-      toast({
-        title: 'Thank you!',
-        description: 'Your feedback has been recorded',
-      });
+      toast.success('Your feedback has been recorded');
       setFormData({
         feedback_type: 'general',
         rating: '3',
@@ -76,22 +72,14 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to submit feedback',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to submit feedback');
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.comments.trim()) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please provide feedback comments',
-        variant: 'destructive',
-      });
+      toast.error('Please provide feedback comments');
       return;
     }
 

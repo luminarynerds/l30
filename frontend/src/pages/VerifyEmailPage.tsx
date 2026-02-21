@@ -83,7 +83,7 @@ export default function VerifyEmailPage(): React.ReactElement {
           </p>
           <Link
             to="/account"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl transition-colors"
+            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
           >
             Go to My Account
           </Link>

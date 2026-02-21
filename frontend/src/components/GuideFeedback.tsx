@@ -144,7 +144,7 @@ export default function GuideFeedback({
         <button
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
         </button>
