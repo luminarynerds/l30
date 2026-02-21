@@ -432,6 +432,8 @@ async def send_sms(
                     }
                 )
 
+                await _track_sms("sms_send", to_phone, success=True)
+
                 return {
                     "sid": data.get("sid"),
                     "status": data.get("status"),
@@ -455,17 +457,39 @@ async def send_sms(
                     }
                 )
 
+                await _track_sms(
+                    "sms_send", to_phone, success=False,
+                    error=f"Twilio error {error_code}: {error_message}",
+                    error_type="api_error", http_status_code=response.status_code,
+                )
                 raise SMSDeliveryError(f"Twilio error {error_code}: {error_message}")
 
     except httpx.TimeoutException:
         logger.error("Twilio request timeout", extra={"to_phone": to_phone[-4:]})
+        await _track_sms(
+            "sms_send", to_phone, success=False,
+            error="Twilio request timeout", error_type="timeout",
+        )
         raise SMSDeliveryError("Request timeout")
     except httpx.RequestError as e:
         logger.error(
             "Twilio request error",
             extra={"to_phone": to_phone[-4:], "error": str(e)}
         )
+        await _track_sms(
+            "sms_send", to_phone, success=False,
+            error=str(e), error_type="request_error",
+        )
         raise SMSDeliveryError(f"Request error: {e}")
+
+
+async def _track_sms(template: str, recipient: str, *, success: bool, **kwargs) -> None:
+    """Record SMS delivery outcome. Never raises."""
+    try:
+        from .notification_tracker import track_notification
+        await track_notification("sms", template, recipient, success=success, **kwargs)
+    except Exception:
+        pass  # Tracking must never break SMS sending
 
 
 async def send_verification_sms(

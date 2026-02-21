@@ -511,6 +511,15 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         await db.commit()
         logger.info(f"Data retention jobs completed: {results}")
 
+        # #12: Emit per-type deletion counters for monitoring
+        try:
+            from ..core.metrics import increment
+            for key, count in results.items():
+                if count > 0:
+                    increment("data_retention_records_deleted", {"type": key}, count)
+        except Exception:
+            pass
+
     except Exception as e:
         await db.rollback()
         logger.error(f"Data retention jobs failed: {e}")
