@@ -127,7 +127,7 @@ export default function StreamingPage() {
             {[
               { id: 'browse', label: 'Browse & Search', icon: Search },
               { id: 'checkouts', label: 'My Checkouts', icon: Play },
-              { id: 'limits', label: 'My Limits', icon: Clock },
+              { id: 'limits', label: 'Checkout Limits', icon: Clock },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -195,7 +195,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
       setResults(response.items)
     } catch (error: unknown) {
       console.error('Search failed:', error)
-      toast.error('Search failed. Please try again.')
+      toast.error('We could not run your search. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -473,7 +473,7 @@ function CheckoutsTab({
         {checkouts.length === 0 ? (
           <div className="bg-white rounded-lg shadow p-8 text-center">
             <Play className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-            <p className="text-earth-500">No active checkouts</p>
+            <p className="text-earth-500">You have no active checkouts right now.</p>
             <p className="text-sm text-earth-400 mt-1">
               Search for content to start watching or listening
             </p>
@@ -562,7 +562,7 @@ function CheckoutsTab({
       {/* Recent Activity */}
       {recentCheckouts.filter((c) => c.status !== 'active').length > 0 && (
         <div>
-          <h2 className="text-lg font-semibold text-earth-900 mb-4">Recent History</h2>
+          <h2 className="text-lg font-semibold text-earth-900 mb-4">Checkout History</h2>
           <div className="bg-white rounded-lg shadow divide-y">
             {recentCheckouts
               .filter((c) => c.status !== 'active')
@@ -640,7 +640,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                       / {service.monthly_limit}
                     </span>
                   </p>
-                  <p className="text-sm text-earth-500">remaining</p>
+                  <p className="text-sm text-earth-500">checkouts remaining this month</p>
                 </div>
               </div>
 
