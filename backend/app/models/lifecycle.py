@@ -133,7 +133,6 @@ class ItemLifecycleEvent(Base):
     performed_by = relationship("User")
     related_checkout = relationship("Checkout")
     related_purchase_order = relationship("PurchaseOrder")
-<<<<<<< HEAD
     related_audit = relationship(
         "InventoryAudit", back_populates="lifecycle_events",
         foreign_keys=[related_audit_id],
