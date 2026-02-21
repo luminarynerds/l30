@@ -392,6 +392,7 @@ export default function TreasurerDashboardPage() {
               <input
                 type="text"
                 placeholder="Search invoices, members..."
+                aria-label="Search invoices, members"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-12 pr-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-lsc-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"

@@ -122,7 +122,7 @@ export function PatronHistoryTab({
           <select
             value={activityTypeFilter}
             onChange={(e) => onActivityTypeFilterChange(e.target.value as PatronActivityType | "")}
-            className="text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-2 py-1 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+            className="text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-2 py-1 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
           >
             <option value="">All Activities</option>
             <option value="checkout">Checkouts</option>

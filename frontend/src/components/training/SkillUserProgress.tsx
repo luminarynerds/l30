@@ -122,6 +122,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
           <input
             type="text"
             placeholder="Search staff by name..."
+            aria-label="Search staff by name"
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
             className="w-full rounded-xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-lsc-dark/60 dark:placeholder-lsc-cream/60 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"

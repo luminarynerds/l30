@@ -867,7 +867,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 onChange={(e) => handleFilterChange('title', e.target.value)}
                 maxLength={200}
                 placeholder="Filter by title"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
 
@@ -883,7 +883,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 onChange={(e) => handleFilterChange('author', e.target.value)}
                 maxLength={200}
                 placeholder="Filter by author"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
 
@@ -899,7 +899,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 onChange={(e) => handleFilterChange('subject', e.target.value)}
                 maxLength={200}
                 placeholder="Filter by subject"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
 
@@ -915,7 +915,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 onChange={(e) => handleFilterChange('genre', e.target.value)}
                 maxLength={200}
                 placeholder="e.g. Fiction, Biography"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
 
@@ -928,7 +928,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 id="bf-filter-language"
                 value={filters.language}
                 onChange={(e) => handleFilterChange('language', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="">Any Language</option>
                 {LANGUAGE_OPTIONS.map((l) => (
@@ -956,7 +956,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   max={CURRENT_YEAR + 5}
                   placeholder="From"
                   aria-label="Year from"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
                 <span className="text-lsc-dark/50 dark:text-lsc-cream/50 text-xs flex-shrink-0">—</span>
                 <input
@@ -972,7 +972,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   max={CURRENT_YEAR + 5}
                   placeholder="To"
                   aria-label="Year to"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
               {filters.year_min && filters.year_max && Number(filters.year_min) > Number(filters.year_max) && (
@@ -1017,7 +1017,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             id="bf-sort"
             value={sortValue}
             onChange={(e) => handleSortChange(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/40"
+            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>

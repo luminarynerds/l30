@@ -165,6 +165,8 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
       onMouseLeave={handleMouseUp}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleMouseDown() } }}
+      onKeyUp={(e) => { if (e.key === 'Enter' || e.key === ' ') handleMouseUp() }}
       aria-label="Help"
       title={
         requireHold

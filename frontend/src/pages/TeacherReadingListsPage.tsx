@@ -243,6 +243,7 @@ export default function TeacherReadingListsPage() {
               <input
                 type="text"
                 placeholder="Search lists..."
+                aria-label="Search lists"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"

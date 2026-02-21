@@ -730,7 +730,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                       {scannedTags.map((tag) => (
                         <span key={tag} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm font-mono">
                           {tag}
-                          <button onClick={() => handleRemoveTag(tag)} className="hover:text-red-600"><X className="w-3 h-3" /></button>
+                          <button onClick={() => handleRemoveTag(tag)} className="hover:text-red-600" aria-label={`Remove tag ${tag}`}><X aria-hidden="true" className="w-3 h-3" /></button>
                         </span>
                       ))}
                     </div>
@@ -921,7 +921,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Register RFID Reader</h2>
-              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl" aria-label="Close reader form"><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleCreateReader} className="p-6 space-y-4">
               <div>
@@ -978,7 +978,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Program RFID Tag</h2>
-              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl" aria-label="Close program tag form"><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleProgramTag} className="p-6 space-y-4">
               <div>
@@ -1010,7 +1010,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Resolve Security Alert</h2>
-              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl" aria-label="Close resolve alert form"><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div>

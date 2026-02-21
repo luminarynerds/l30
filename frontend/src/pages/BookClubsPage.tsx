@@ -33,6 +33,7 @@ export default function BookClubsPage(): React.ReactElement {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search book clubs..."
+            aria-label="Search book clubs"
             className="w-full pl-10 pr-4 py-3 bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>

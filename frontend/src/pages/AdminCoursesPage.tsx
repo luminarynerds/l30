@@ -239,7 +239,7 @@ export default function AdminCoursesPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700">
+            <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700" aria-label="Training courses">
               <thead className="bg-lsc-cream dark:bg-earth-700">
                 <tr>
                   <th
