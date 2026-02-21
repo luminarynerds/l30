@@ -1,10 +1,25 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Settings, X, BookOpen, Loader2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
 import { useItemReviews, type SimilarItemsPreferences } from '../hooks/useItemReviews'
-import { FORMAT_ICONS } from './ItemOverview'
 import { Button } from '@/components/ui/Button'
+
+const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
+  book: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Book' },
+  ebook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'E-Book' },
+  audiobook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Audiobook' },
+  dvd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'DVD' },
+  bluray: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Blu-ray' },
+  cd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'CD' },
+  vinyl: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Vinyl' },
+  magazine: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Magazine' },
+  game: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Video Game' },
+  equipment: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Equipment' },
+  kit: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Kit' },
+  other: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
+}
 
 interface ItemReviewsProps {
   item: CatalogItem
@@ -28,7 +43,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           onClick={() => setShowSettings(false)}
           aria-label="Close settings"
         >
-          <X />
+          <X className="w-4 h-4" />
         </Button>
       </div>
 
@@ -57,12 +72,17 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           </label>
           <div className="grid grid-cols-2 gap-2">
             {similarItemStrategies.map((strategy) => (
-              <Button variant="secondary"
+              <Button variant="primary"
                 key={strategy.value}
                 onClick={() => handlePreferenceChange({ strategy: strategy.value })}
               >
-                <div>{strategy.label}</div>
-                <div>
+                <div className="font-medium">{strategy.label}</div>
+                <div className={clsx(
+                  'text-xs mt-1',
+                  preferences.strategy === strategy.value
+                    ? 'text-white/90'
+                    : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+                )}>
                   {strategy.desc}
                 </div>
               </Button>
@@ -105,7 +125,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
             onClick={() => setShowSettings(!showSettings)}
             aria-label="Similar items settings"
           >
-            <Settings />
+            <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </Button>
         </div>
         {showSettings && renderSettingsPanel()}
@@ -123,7 +143,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           onClick={() => setShowSettings(!showSettings)}
           aria-label="Similar items settings"
         >
-          <Settings />
+          <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         </Button>
       </div>
 
