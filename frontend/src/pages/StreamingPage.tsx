@@ -282,7 +282,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
               {results.map((item) => (
                 <div
                   key={item.id}
-                  onClick={() => setSelectedItem(item)}
+                  onClick={() => setSelectedItem(item)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedItem(item))(); } }}
                   className="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
                 >
                   <div className="aspect-[2/3] bg-earth-100 relative">

@@ -188,7 +188,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
               <div
                 key={vendor.id}
                 className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => setSelectedVendor(vendor)}
+                onClick={() => setSelectedVendor(vendor)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedVendor(vendor))(); } }}
               >
                 <div className="flex items-start justify-between mb-3">
                   <div>

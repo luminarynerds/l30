@@ -200,7 +200,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                         ? 'border-purple-400 ring-2 ring-purple-200 dark:ring-purple-800'
                         : 'border-earth-200 dark:border-earth-700'
                     }`}
-                    onClick={() => selectProfile(profile)}
+                    onClick={() => selectProfile(profile)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => selectProfile(profile))(); } }}
                   >
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">

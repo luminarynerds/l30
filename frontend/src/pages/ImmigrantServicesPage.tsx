@@ -224,7 +224,10 @@ function ServiceCard({ service, isSelected, onSelect, onClick }: ServiceCardProp
       onClick={() => {
         onSelect()
         onClick()
-      }}
+      }} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => {
+        onSelect()
+        onClick()
+      })(); } }}
       className={`cursor-pointer transition-all duration-300 rounded-lg overflow-hidden shadow-md hover:shadow-xl ${
         service.color
       } ${isSelected ? 'ring-2 ring-indigo-500' : ''} hover:scale-105`}

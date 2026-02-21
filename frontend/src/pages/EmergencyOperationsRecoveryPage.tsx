@@ -221,7 +221,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
               >
                 <div
                   className="cursor-pointer"
-                  onClick={() => setExpandedProject(expandedProject === project.id ? null : project.id)}
+                  onClick={() => setExpandedProject(expandedProject === project.id ? null : project.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setExpandedProject(expandedProject === project.id ? null : project.id))(); } }}
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>

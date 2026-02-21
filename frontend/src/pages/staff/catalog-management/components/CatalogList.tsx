@@ -31,7 +31,7 @@ export function CatalogList({ items, isLoading, onSelectItem, selectedId }: Cata
       {items.map((item) => (
         <div
           key={item.id}
-          onClick={() => onSelectItem(item)}
+          onClick={() => onSelectItem(item)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => onSelectItem(item))(); } }}
           className={`p-4 rounded-lg cursor-pointer transition-colors ${
             selectedId === item.id
               ? 'bg-lsc-orange/20 dark:bg-lsc-orange/30 border border-lsc-orange/50'

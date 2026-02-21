@@ -195,7 +195,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 {entriesData?.items.map((entry) => (
                   <div
                     key={entry.id}
-                    onClick={() => setSelectedEntry(entry)}
+                    onClick={() => setSelectedEntry(entry)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedEntry(entry))(); } }}
                     className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 cursor-pointer hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-center gap-2 mb-3">
@@ -382,7 +382,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
         {/* Entry Detail Modal */}
         {selectedEntry && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title" onKeyDown={(e) => { if (e.key === 'Escape') setSelectedEntry(null) }}
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title" onKeyDown={(e) => { if (e.key === 'Escape') setSelectedEntry(null) }}>
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <div className="flex items-center gap-2">

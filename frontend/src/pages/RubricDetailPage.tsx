@@ -189,7 +189,7 @@ export default function RubricDetailPage() {
                 <div
                   key={assessment.id}
                   className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 cursor-pointer"
-                  onClick={() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`)}
+                  onClick={() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`))(); } }}
                 >
                   <div className="flex justify-between items-start">
                     <div>

@@ -190,7 +190,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
           >
             <div
               className="cursor-pointer"
-              onClick={() => setExpandedClaim(expandedClaim === claim.id ? null : claim.id)}
+              onClick={() => setExpandedClaim(expandedClaim === claim.id ? null : claim.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setExpandedClaim(expandedClaim === claim.id ? null : claim.id))(); } }}
             >
               <div className="flex items-start justify-between mb-4">
                 <div>

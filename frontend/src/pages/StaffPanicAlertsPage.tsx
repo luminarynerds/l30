@@ -215,7 +215,8 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                 <div
                   onClick={() =>
                     setExpandedAlert(expandedAlert === alert.id ? null : alert.id)
-                  }
+                  } tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() =>
+                    setExpandedAlert(expandedAlert === alert.id ? null : alert.id))(); } }}
                   className="cursor-pointer"
                 >
                   <div className="flex items-start justify-between mb-3">
