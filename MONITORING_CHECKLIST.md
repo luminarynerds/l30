@@ -1,6 +1,6 @@
 # Monitoring Checklist: What Would We Miss?
 
-An audit of silent failure modes in the LSC (Little Schitt Creek Library) system.
+An audit of 30 silent failure modes in the LSC (Little Schitt Creek Library) system.
 This document identifies metrics and logs we are **NOT** tracking but should be,
 organized by severity and failure domain.
 
@@ -383,6 +383,94 @@ exists for jobs that are taking progressively longer over time.
 - [ ] Alert: job duration > 2x its 7-day moving average
 - [ ] Dashboard: job duration trends over time (detect data growth issues early)
 
+### 26. Payment Processing Has No Reconciliation or Fraud Detection
+
+**Current state:** `backend/app/api/v1/staff_fines.py` handles fine payments,
+waivers, and partial payments. `backend/app/services/stripe_connect_service.py`
+handles indie author royalty payouts. No reconciliation or anomaly detection exists.
+
+**What you'd miss:** A staff member waiving an unusual number of fines. A payout
+error sending double payments to indie authors. Settlement amounts drifting from
+expected values over time. No daily financial reconciliation report.
+
+**What to add:**
+- [ ] Counter: `payment_total{type="fine_payment|waiver|partial|payout", status="success|error"}`
+- [ ] Daily reconciliation job: sum of payments collected vs. expected
+- [ ] Alert: waiver rate > 20% of total fines (anomaly)
+- [ ] Alert: payout amount variance > 5% from calculated royalties
+- [ ] Dashboard: daily financial summary (collected, waived, outstanding, payouts)
+- [ ] Audit: track authorizer for every waiver, with dollar amount
+
+### 27. OverDrive Webhooks Have No Replay Detection or Lag Monitoring
+
+**Current state:** `backend/app/api/v1/overdrive_webhooks.py` verifies webhook
+signatures and processes events (hold-ready, checkout-expiration, hold-expiration).
+No idempotency check, no duplicate detection, and no measurement of event lag.
+
+**What you'd miss:** OverDrive sends the same webhook twice due to a retry. The
+system processes it twice, potentially double-notifying patrons or corrupting state.
+Or webhooks arrive hours late and nobody knows the patron experience is degraded.
+
+**What to add:**
+- [ ] Idempotency table: store event_id, processed_at (reject duplicates)
+- [ ] Counter: `webhook_received_total{source="overdrive", event_type="...", status="processed|duplicate|error"}`
+- [ ] Histogram: `webhook_lag_seconds{source="overdrive"}` (event timestamp vs. receipt time)
+- [ ] Alert: webhook lag > 5 minutes (stale events)
+- [ ] Alert: webhook processing errors > 5% over 10 minutes
+
+### 28. Search Quality Metrics Are Completely Absent
+
+**Current state:** Four search implementations exist (`catalog.py`, `postgres_search.py`,
+`unified_search.py`, `semantic_search.py`) with no quality or performance metrics
+beyond generic endpoint latency.
+
+**What you'd miss:** Patrons searching for items that exist but getting zero results.
+Semantic search embedding drift degrading relevance over time. Slow full-text queries
+for specific patterns. No insight into what patrons are looking for but can't find.
+
+**What to add:**
+- [ ] Counter: `search_total{engine="catalog|fulltext|unified|semantic", result_count_bucket="0|1-5|6-20|20+"}`
+- [ ] Gauge: `search_zero_result_rate{engine="..."}`
+- [ ] Histogram: `search_latency_seconds{engine="..."}`
+- [ ] Track: top 100 zero-result queries per day (find catalog gaps)
+- [ ] Alert: zero-result rate > 30% sustained over 1 hour
+
+### 29. Bulk Import / EDI Processing Has No Data Consistency Verification
+
+**Current state:** `backend/app/services/import_service.py` handles bulk CSV/MARC
+imports with dry-run and rollback support. `backend/app/services/edi/edi_processor.py`
+and `edi_reconciliation.py` handle EDI data. No post-import verification exists.
+
+**What you'd miss:** An import of 5,000 catalog records silently drops 200 due to
+encoding issues. EDI reconciliation reports a mismatch but nobody sees it. Imported
+records have truncated fields or missing relationships.
+
+**What to add:**
+- [ ] Counter: `import_records_total{format="csv|marc|edi", status="inserted|updated|skipped|error"}`
+- [ ] Post-import verification: count imported vs. expected, spot-check field integrity
+- [ ] Alert: import skip/error rate > 2%
+- [ ] Dashboard: import history with success rates and error breakdowns
+- [ ] EDI reconciliation mismatch alert: any variance > 0 items
+
+### 30. External API Health Has No Centralized Dashboard
+
+**Current state:** The system integrates with OpenLibrary, Google Books, iTunes,
+MusicBrainz, OMDB, VIAF, Library of Congress, OverDrive, Stripe, Twilio, SendGrid,
+Mailchimp, and geocoding services. Each is called independently with no unified
+view of external dependency health.
+
+**What you'd miss:** Google Books API starts returning 429s. The metadata enrichment
+pipeline silently returns partial results. You see "some books missing cover images"
+in patron complaints weeks later.
+
+**What to add:**
+- [ ] Counter: `external_api_call_total{service="...", status="2xx|4xx|5xx|timeout"}`
+- [ ] Histogram: `external_api_latency_seconds{service="..."}`
+- [ ] Alert: any external API error rate > 10% over 5 minutes
+- [ ] Alert: any external API P95 latency > 5 seconds
+- [ ] Dashboard: external dependency health matrix (service x status x latency)
+- [ ] Gauge: `external_api_rate_limit_remaining{service="..."}` (where headers available)
+
 ---
 
 ## Summary Table
@@ -414,6 +502,11 @@ exists for jobs that are taking progressively longer over time.
 | 23 | Hold queue fairness unmonitored | LOW | Stuck holds, patron frustration | Manual queries |
 | 24 | Outreach stats not idempotent | LOW | Duplicate IMLS reports | None |
 | 25 | Job duration trends untracked | LOW | Growing processing times | None |
+| 26 | No payment reconciliation or fraud detection | HIGH | Revenue leaks, unauthorized waivers | Manual audit |
+| 27 | Webhook replay/lag undetected | MEDIUM | Duplicate notifications, stale events | None |
+| 28 | Search quality metrics absent | MEDIUM | Patrons can't find items that exist | Patron complaints |
+| 29 | Import/EDI data consistency unverified | MEDIUM | Silent data loss during imports | Manual spot checks |
+| 30 | External API health not centralized | HIGH | Metadata degradation, silent service failures | Per-service log grep |
 
 ---
 
@@ -422,17 +515,20 @@ exists for jobs that are taking progressively longer over time.
 **Phase 1 - Stop losing data (Week 1):**
 - Items 1, 2, 4, 14: Email/SMS retry queue, batch commit safety, config validation
 - Item 8: Dead man's switch for all critical scheduled jobs
+- Item 26: Payment reconciliation (financial data is irreplaceable)
 
 **Phase 2 - Know when things degrade (Week 2-3):**
 - Items 3, 5, 7: Job failure ratios, Redis fallback metrics, circuit breaker events
 - Item 9: Replace bare `pass` with counters in autocomplete/bibframe services
 - Item 15: Frontend Sentry integration
+- Item 30: External API health dashboard (single pane of glass)
 
 **Phase 3 - Understand system behavior (Week 4+):**
 - Items 6, 10, 16, 22: Recommendation cache metrics, notification effectiveness,
   distributed tracing, domain-segmented error rates
 - Items 11, 12, 13: Notification tracking table, retention verification, transition
   reconciliation
+- Items 27, 28, 29: Webhook idempotency, search quality, import verification
 
 **Phase 4 - Operational excellence (Ongoing):**
 - Items 17-25: Connection pool metrics, cache warming, trending freshness, response
