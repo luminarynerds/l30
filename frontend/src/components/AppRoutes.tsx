@@ -26,6 +26,7 @@ const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
 const SemanticSearchPage = lazy(() => import('../pages/SemanticSearchPage'))
 const SiteSearchPage = lazy(() => import('../pages/SiteSearchPage'))
 const EventsPage = lazy(() => import('../pages/EventsPage'))
+const EventDetailPage = lazy(() => import('../pages/EventDetailPage'))
 const ReadingProgramsPage = lazy(() => import('../pages/ReadingProgramsPage'))
 const ReadingLogsPage = lazy(() => import('../pages/ReadingLogsPage'))
 const ReadingMinutesPage = lazy(() => import('../pages/ReadingMinutesPage'))
@@ -248,6 +249,7 @@ export default function AppRoutes(): React.ReactElement {
               {/* Events & Programs */}
               <Route path="events" element={<EventsPage />} />
               <Route path="events/:seriesSlug" element={<EventsPage />} />
+              <Route path="events/detail/:eventId" element={<EventDetailPage />} />
               <Route path="programs" element={<ReadingProgramsPage />} />
               <Route path="reading-logs" element={<ReadingLogsPage />} />
               <Route path="reading-minutes" element={<RequireAuth><ReadingMinutesPage /></RequireAuth>} />

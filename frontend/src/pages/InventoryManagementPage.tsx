@@ -472,7 +472,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                       <div
                         key={audit.id}
                         className="p-4 hover:bg-earth-50 dark:hover:bg-earth-700/30 cursor-pointer"
-                        onClick={() => setSelectedAudit(audit)}
+                        onClick={() => setSelectedAudit(audit)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedAudit(audit))(); } }}
                       >
                         <div className="flex items-center justify-between">
                           <div>

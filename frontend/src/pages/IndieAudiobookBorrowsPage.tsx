@@ -65,7 +65,7 @@ const BorrowCard: FC<BorrowCardProps> = ({
   <Card className="overflow-hidden">
     <div
       className="p-6 cursor-pointer hover:bg-lsc-cream/50 dark:hover:bg-earth-800/50 transition-colors"
-      onClick={() => onTogglePlayer(borrow.id)}
+      onClick={() => onTogglePlayer(borrow.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => onTogglePlayer(borrow.id))(); } }}
     >
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-start">
         <div className="sm:col-span-1">

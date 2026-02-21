@@ -529,7 +529,7 @@ export default function SelectionListPage(): React.ReactElement {
                       {searchResults.map((result, index) => (
                         <div
                           key={index}
-                          onClick={() => selectFromSearch(result)}
+                          onClick={() => selectFromSearch(result)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => selectFromSearch(result))(); } }}
                           className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700"
                         >
                           <div className="flex items-start gap-3">

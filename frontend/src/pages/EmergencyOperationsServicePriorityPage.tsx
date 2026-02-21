@@ -269,7 +269,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                 <div
                   key={service.id}
                   className={`bg-white rounded-lg border-2 p-6 hover:shadow-lg transition-shadow cursor-pointer ${priorityConfig?.color}`}
-                  onClick={() => setExpandedService(expandedService === service.id ? null : service.id)}
+                  onClick={() => setExpandedService(expandedService === service.id ? null : service.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setExpandedService(expandedService === service.id ? null : service.id))(); } }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">

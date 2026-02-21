@@ -30,7 +30,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
       {staff.map((member) => (
         <div
           key={member.id}
-          onClick={() => onSelectStaff(member)}
+          onClick={() => onSelectStaff(member)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => onSelectStaff(member))(); } }}
           className={`p-4 rounded-lg cursor-pointer transition-colors ${
             selectedId === member.id
               ? 'bg-lsc-orange/20 dark:bg-lsc-orange/30 border border-lsc-orange/50'

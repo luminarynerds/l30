@@ -234,7 +234,7 @@ const EmergencyRouting: React.FC = () => {
               <div
                 key={incident.id}
                 className="border rounded-lg p-4 cursor-pointer hover:bg-earth-50 transition"
-                onClick={() => setSelectedIncidentId(incident.id)}
+                onClick={() => setSelectedIncidentId(incident.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedIncidentId(incident.id))(); } }}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3 flex-1">

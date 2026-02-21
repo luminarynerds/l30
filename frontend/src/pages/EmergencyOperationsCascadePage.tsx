@@ -279,7 +279,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
               <div
                 key={cascade.id}
                 className="bg-white rounded-lg border-2 border-purple-200 p-6 hover:shadow-lg transition-shadow cursor-pointer"
-                onClick={() => setSelectedCascade(cascade)}
+                onClick={() => setSelectedCascade(cascade)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedCascade(cascade))(); } }}
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
