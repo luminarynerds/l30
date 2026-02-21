@@ -105,7 +105,7 @@ function ToastItem({
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="mt-0.5 rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+        className="mt-0.5 rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-600 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-300"
         aria-label="Dismiss notification"
       >
         <X className="h-4 w-4" />
@@ -148,7 +148,7 @@ function NotificationItem({
           >
             {notification.title}
           </p>
-          <span className="flex-shrink-0 text-xs text-gray-400">
+          <span className="flex-shrink-0 text-xs text-gray-500 dark:text-gray-400">
             {formatTimeAgo(notification.timestamp)}
           </span>
         </div>
@@ -159,7 +159,7 @@ function NotificationItem({
       {!notification.read && (
         <button
           onClick={() => onMarkRead(notification.id)}
-          className="mt-1 flex-shrink-0 rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-blue-600 dark:hover:bg-gray-700"
+          className="mt-1 flex-shrink-0 rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-blue-600 dark:text-gray-400 dark:hover:bg-gray-700"
           aria-label="Mark as read"
           title="Mark as read"
         >
@@ -321,7 +321,7 @@ export default function NotificationCenter({
             <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 ? (
                 <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-                  <Bell className="mx-auto mb-2 h-8 w-8 text-gray-300 dark:text-gray-600" />
+                  <Bell className="mx-auto mb-2 h-8 w-8 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                   <p>No notifications yet</p>
                   <p className="mt-1 text-xs">
                     You'll see updates about holds, checkouts, and more here.

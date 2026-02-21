@@ -250,7 +250,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               <input type="text" placeholder="Search vendors..." value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} aria-label="Search vendors" className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full" aria-label="Vendors list">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
                   <tr>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Name</th>

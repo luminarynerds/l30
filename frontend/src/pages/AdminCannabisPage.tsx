@@ -386,7 +386,7 @@ function StrainsTab({
       ) : (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px]">
+            <table className="w-full min-w-[700px]" aria-label="Cannabis strains inventory">
               <thead className="bg-lsc-cream dark:bg-lsc-brown">
                 <tr>
                   {['Strain', 'Type', 'THC/CBD', 'Rating', 'Status', 'Actions'].map((heading) => (
@@ -1534,7 +1534,7 @@ export default function AdminCannabisPage(): React.ReactElement {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId != null && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label="Delete strain confirmation" onKeyDown={(e) => { if (e.key === 'Escape') setDeleteConfirmId(null) }}>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-sm w-full p-6">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
