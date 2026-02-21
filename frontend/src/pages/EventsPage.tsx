@@ -617,6 +617,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
       ref={cardRef}
       className={`group relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border-l-4 ${getCategoryBorderClasses(event.category)}`}
       onClick={onClick}
+      onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(e as unknown as React.MouseEvent); } }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onFocus={handleMouseEnter}
@@ -876,6 +877,8 @@ function FeaturedEventsSection({
               key={event.id}
               className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-md hover:shadow-lg transition-all cursor-pointer border-l-4 border-lsc-orange"
               onClick={() => onEventClick(event)}
+              tabIndex={0}
+              onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
               role="article"
               aria-label={t('events.featuredEventLabel', { title: event.title })}
             >
@@ -968,6 +971,8 @@ function HappeningNowSection({
                 key={event.id}
                 className="flex-1 min-w-[250px] max-w-md bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer"
                 onClick={() => onEventClick(event)}
+                tabIndex={0}
+                onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
                 role="article"
               >
                 <div className="flex items-start gap-3">
@@ -1025,6 +1030,8 @@ function HappeningNowSection({
                 key={event.id}
                 className="flex items-center gap-2 bg-lsc-white dark:bg-earth-800 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all cursor-pointer"
                 onClick={() => onEventClick(event)}
+                tabIndex={0}
+                onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
                 role="article"
               >
                 <div className="text-center">
@@ -1103,6 +1110,8 @@ function SeriesEventGroup({
             key={event.id}
             className="flex items-center gap-4 p-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/30 cursor-pointer transition-colors"
             onClick={() => onEventClick(event)}
+            tabIndex={0}
+            onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
             role="article"
           >
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-cream dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">

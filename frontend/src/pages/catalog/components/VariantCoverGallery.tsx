@@ -107,6 +107,9 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
           <div
             className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
+            tabIndex={0}
+            onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); } }}
+            role="button"
           >
             {/* Header */}
             <div className="sticky top-0 flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-lsc-dark/50">
