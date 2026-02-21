@@ -216,12 +216,12 @@ class TestLogoutTokenRevocation:
                 assert "Redis unavailable" in str(e)
 
     def test_is_token_revoked_without_redis(self):
-        """Without Redis, tokens fall back to JWT validation (fail-open for availability)."""
+        """Without Redis, tokens are treated as revoked (fail-closed for security)."""
         with patch("app.core.security.get_redis_client", return_value=None):
             result = is_token_revoked("test-token")
-            # Returns False to allow JWT signature validation when Redis is down
-            # This is fail-open for availability (prioritizes service availability)
-            assert result is False
+            # Returns True — token treated as revoked when Redis is unavailable
+            # This is fail-closed for security (prioritizes safety over availability)
+            assert result is True
 
     def test_revoke_token_with_mock_redis(self):
         """Revocation should work with Redis available."""
@@ -296,15 +296,14 @@ class TestLogoutTokenRevocation:
                 assert "revocation failed" in str(e).lower()
 
     def test_is_revoked_handles_redis_exception(self):
-        """is_token_revoked should handle Redis exceptions gracefully."""
+        """is_token_revoked should treat token as revoked on Redis exceptions (fail-closed)."""
         mock_redis = MagicMock()
         mock_redis.exists = MagicMock(side_effect=Exception("Connection timeout"))
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
             result = is_token_revoked("test-token")
-            # On Redis error, returns False to allow JWT signature validation
-            # This maintains service availability while ensuring signature integrity
-            assert result is False
+            # On Redis error, returns True — token treated as revoked (fail-closed)
+            assert result is True
 
 
 @pytest.mark.unit
@@ -575,13 +574,11 @@ class TestAccountLockoutFlow:
         assert "number" in str(exc.value)
 
     def test_password_validation_common_passwords(self):
-        """Common passwords should be rejected."""
-        # These are actual passwords in the COMMON_PASSWORDS set and meet min requirements
-        common_passwords = ["password123", "trustno1", "password1"]
-        for pwd in common_passwords:
-            with pytest.raises(PasswordValidationError) as exc:
-                validate_password(pwd)
-            assert "common" in str(exc.value).lower()
+        """Common passwords should be rejected (when they meet other requirements)."""
+        # "Password123!" lowered → "password123!" which is in COMMON_PASSWORDS
+        with pytest.raises(PasswordValidationError) as exc:
+            validate_password("Password123!")
+        assert "common" in str(exc.value).lower()
 
     def test_password_validation_valid(self):
         """Valid password should pass validation."""

@@ -172,7 +172,7 @@ class TestJWTTokenAggressive:
         token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
 
         with pytest.raises(Exception):  # JWTClaimsError or JWTError
-            verify_token(token)
+            verify_token(token, check_revocation=False)
 
     def test_token_none_algorithm_attack(self):
         """Token with 'none' algorithm should be rejected"""
@@ -183,7 +183,7 @@ class TestJWTTokenAggressive:
             token = jwt.encode({"sub": "user123"}, "", algorithm="none")
             # If encoding succeeds, verify should reject
             with pytest.raises(Exception):  # jwt.InvalidAlgorithmError or JWTError
-                verify_token(token)
+                verify_token(token, check_revocation=False)
         except Exception:
             # Some JWT libraries reject 'none' at encode time, that's fine
             pass
@@ -202,7 +202,7 @@ class TestJWTTokenAggressive:
 
         # Verify with correct key should fail
         with pytest.raises(JWTError):
-            verify_token(token)
+            verify_token(token, check_revocation=False)
 
     def test_token_hs256_rs256_algorithm_confusion(self):
         """HS256 tokens should work when app expects HS256"""
@@ -222,7 +222,7 @@ class TestJWTTokenAggressive:
 
         # Should succeed since app uses HS256
         try:
-            payload = verify_token(token_hs)
+            payload = verify_token(token_hs, check_revocation=False)
             assert payload["sub"] == "user123"
         except JWTError:
             # If it fails, that's also acceptable depending on implementation
@@ -266,7 +266,7 @@ class TestJWTTokenAggressive:
             algorithm="HS256",
         )
 
-        payload = verify_token(forged_token)
+        payload = verify_token(forged_token, check_revocation=False)
 
         # App should only use 'role' claim, not 'injected_admin'
         assert payload["role"] == "patron"
