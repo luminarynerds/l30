@@ -50,7 +50,7 @@ export function UndoNotification({
     return () => clearInterval(interval);
   }, []);
 
-  // Auto-dismiss after 10 seconds on success
+  // Auto-dismiss after 3 seconds on success
   useEffect(() => {
     if (success) {
       const timer = setTimeout(onDismiss, 3000);
