@@ -178,6 +178,7 @@ async def get_cached(key: str) -> Optional[Any]:
         client = await get_redis()
         if client is None:
             logger.warning("Redis client is None, cache unavailable")
+            _track_cache_fallback("redis_unavailable")
             return None
         value = await client.get(key)
         if value:
@@ -188,6 +189,7 @@ async def get_cached(key: str) -> Optional[Any]:
             f"Cache get error for key {key}: {str(e)}",
             extra={"error_type": type(e).__name__, "key": key},
         )
+        _track_cache_fallback(type(e).__name__)
         return None
 
 
@@ -203,6 +205,7 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
         client = await get_redis()
         if client is None:
             logger.warning("Redis client is None, cannot cache")
+            _track_cache_fallback("redis_unavailable")
             return
         serialized = json.dumps(value, default=_json_serializer)
         await client.setex(key, ttl_seconds, serialized)
@@ -211,6 +214,16 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
             f"Cache set error for key {key}: {str(e)}",
             extra={"error_type": type(e).__name__, "key": key},
         )
+        _track_cache_fallback(type(e).__name__)
+
+
+def _track_cache_fallback(reason: str) -> None:
+    """Track cache fallback events for monitoring (#5)."""
+    try:
+        from .metrics import increment
+        increment("cache_fallback_total", {"reason": reason})
+    except Exception:
+        pass
 
 
 async def invalidate_cache(pattern: str) -> int:

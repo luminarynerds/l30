@@ -619,7 +619,14 @@ class RecommendationService:
             except Exception as e:
                 logger.warning(f"Failed to get from Redis cache: {e}")
 
-        # Fallback to in-memory cache
+        # Fallback to in-memory cache (#6: track when Redis is unavailable)
+        try:
+            from ..core.metrics import increment, set_gauge
+            set_gauge("recommendation_cache_backend", 0, {"type": "memory"})
+            increment("recommendation_cache_fallback_total")
+            set_gauge("recommendation_cache_size", len(self._cache))
+        except Exception:
+            pass
         cache_key = f"ebook_rec_{ebook_id}_{limit}"
         if cache_key in self._cache:
             cached_data, cached_time = self._cache[cache_key]
