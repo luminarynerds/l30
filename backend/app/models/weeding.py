@@ -123,3 +123,7 @@ class WeedingCandidate(Base):
     reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
     rejected_by = relationship("User", foreign_keys=[rejected_by_id])
+    lifecycle_events = relationship(
+        "ItemLifecycleEvent", back_populates="related_weeding",
+        foreign_keys="[ItemLifecycleEvent.related_weeding_id]",
+    )

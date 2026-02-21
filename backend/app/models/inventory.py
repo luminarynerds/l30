@@ -110,6 +110,10 @@ class ItemCopy(Base):
         "ConditionChange", back_populates="item_copy", cascade="all, delete-orphan"
     )
     checkouts = relationship("Checkout", back_populates="item_copy")
+    lifecycle_events = relationship(
+        "ItemLifecycleEvent", back_populates="item_copy",
+        foreign_keys="[ItemLifecycleEvent.item_copy_id]",
+    )
 
     @property
     def is_available(self) -> bool:
@@ -191,6 +195,10 @@ class InventoryAudit(Base):
     created_by = relationship("User")
     scanned_items = relationship(
         "AuditScan", back_populates="audit", cascade="all, delete-orphan"
+    )
+    lifecycle_events = relationship(
+        "ItemLifecycleEvent", back_populates="related_audit",
+        foreign_keys="[ItemLifecycleEvent.related_audit_id]",
     )
 
 
