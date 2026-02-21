@@ -9,10 +9,14 @@ import {
   Bookmark,
   CheckSquare,
   Square,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
 } from "lucide-react"
 import type { Patron } from "../../../../api/api"
 import type { PatronDetail } from "../types"
 import { BulkOperationsPanel, type BulkAction, type BulkOperationResult } from "../../../../components/staff"
+import type { PatronSortField, SortDirection } from "../../../../services/staff-api/patrons"
 
 interface PatronListTableProps {
   patrons: Patron[]
@@ -33,6 +37,22 @@ interface PatronListTableProps {
   clearBulkSelection: () => void
   activeAlertFilter: "none" | "overdue" | "fines" | "inactive"
   onClearAlertFilter: () => void
+  sortBy?: PatronSortField
+  sortDirection?: SortDirection
+  onSortChange?: (field: PatronSortField) => void
+}
+
+const SORT_OPTIONS: { field: PatronSortField; label: string }[] = [
+  { field: "name", label: "Name" },
+  { field: "member_date", label: "Member Since" },
+  { field: "fines_balance", label: "Fines" },
+  { field: "checkout_count", label: "Checkouts" },
+]
+
+function SortIcon({ field, activeField, direction }: { field: PatronSortField; activeField?: PatronSortField; direction?: SortDirection }) {
+  if (field !== activeField) return <ArrowUpDown className="w-3.5 h-3.5 opacity-40" aria-hidden="true" />
+  if (direction === "asc") return <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+  return <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
 }
 
 export function PatronListTable({
@@ -53,6 +73,9 @@ export function PatronListTable({
   clearBulkSelection,
   activeAlertFilter,
   onClearAlertFilter,
+  sortBy,
+  sortDirection,
+  onSortChange,
 }: PatronListTableProps) {
   const patronListRef = useRef<HTMLDivElement>(null)
 
@@ -127,6 +150,28 @@ export function PatronListTable({
               onResultDismiss={onBulkResultDismiss}
               compact
             />
+          </div>
+        )}
+
+        {/* Sort Bar */}
+        {onSortChange && (
+          <div className="mt-3 flex items-center gap-1 flex-wrap">
+            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mr-1">Sort:</span>
+            {SORT_OPTIONS.map(({ field, label }) => (
+              <button
+                key={field}
+                onClick={() => onSortChange(field)}
+                className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg transition-colors ${
+                  sortBy === field
+                    ? "bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light font-medium"
+                    : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                }`}
+                aria-label={`Sort by ${label}${sortBy === field ? `, currently ${sortDirection === "asc" ? "ascending" : "descending"}` : ""}`}
+              >
+                {label}
+                <SortIcon field={field} activeField={sortBy} direction={sortDirection} />
+              </button>
+            ))}
           </div>
         )}
       </div>
