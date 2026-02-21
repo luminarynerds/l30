@@ -10,7 +10,7 @@ Handles staff actions to resolve checkout failures:
 """
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional, Tuple
 
@@ -359,7 +359,7 @@ class CheckoutResolutionService:
         from ..models.circulation import Checkout
 
         loan_period = await get_checkout_duration(patron, self.session)
-        due_date = datetime.now(timezone.utc) + __import__('datetime').timedelta(days=loan_period)
+        due_date = datetime.now(timezone.utc) + timedelta(days=loan_period)
 
         new_checkout = Checkout(
             user_id=patron_id,

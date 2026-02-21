@@ -26,12 +26,13 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def generate_library_card() -> str:
     """Generate a unique library card number."""
-    import random
     import string
 
     # Format: LSC-XXXX-XXXX where X is alphanumeric
-    part1 = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
-    part2 = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+    # SECURITY: Use secrets module for cryptographically secure generation
+    alphabet = string.ascii_uppercase + string.digits
+    part1 = ''.join(secrets.choice(alphabet) for _ in range(4))
+    part2 = ''.join(secrets.choice(alphabet) for _ in range(4))
     return f"LSC-{part1}-{part2}"
 
 # Number of previous passwords to check for password reuse prevention
@@ -97,50 +98,36 @@ def get_redis_client() -> Optional[redis.Redis]:
 
 
 def is_token_revoked(token: str) -> bool:
-    """Check if token is in the revocation list with fallback to JWT signature validation.
+    """Check if token is in the revocation list.
 
-    When Redis is unavailable, falls back to verifying only the JWT signature
-    without revocation checking. This allows service continuity while maintaining
-    security through signature validation.
+    SECURITY: Fails CLOSED when Redis is unavailable — tokens are treated as
+    revoked when revocation status cannot be confirmed. This prevents logged-out
+    users from retaining access during Redis outages.
 
     Args:
         token: JWT token to check
 
     Returns:
-        True if token is revoked or Redis validation fails, False otherwise
-
-    Security Notes:
-        - When Redis is available: checks revocation list for logout enforcement
-        - When Redis is unavailable: allows token validation via JWT signature only
-        - Logs warnings when Redis unavailability is detected
-        - Returns False for valid JWT signatures even if Redis is down (fail-open for availability)
-        - This is a deliberate trade-off: prioritizes service availability while maintaining
-          signature integrity. Logged-out users may retain access briefly until Redis recovers.
+        True if token is revoked OR revocation status cannot be determined
     """
     try:
         redis_client = get_redis_client()
         if redis_client is None:
-            # Redis unavailable - allow token validation to proceed with JWT signature only
-            logger.warning(
-                "Redis unavailable for token revocation check - proceeding with JWT signature validation only. "
-                "Logged-out users may retain temporary access until Redis recovers."
+            logger.error(
+                "Redis unavailable for token revocation check — treating token as revoked (fail-secure). "
+                "Users must re-authenticate once Redis recovers."
             )
-            # Return False to allow JWT signature validation to proceed
-            # This is fail-open for availability (user tokens remain valid)
-            return False
+            return True
 
         revocation_key = f"token_revocation:{token}"
         is_revoked = redis_client.exists(revocation_key) > 0
         return is_revoked
     except Exception as e:
-        # Redis error occurred - log and fall back to JWT signature validation
-        logger.warning(
-            f"Error checking token revocation (Redis unavailable): {str(e)} - "
-            f"proceeding with JWT signature validation only"
+        logger.error(
+            f"Error checking token revocation (Redis unavailable): {str(e)} — "
+            f"treating token as revoked (fail-secure)"
         )
-        # Return False to allow JWT signature validation to proceed
-        # This maintains service availability while ensuring signature integrity
-        return False
+        return True
 
 
 def revoke_token(token: str, expiry_seconds: int) -> None:
@@ -194,6 +181,15 @@ def validate_password(password: str) -> None:
 
     if not re.search(r"\d", password):
         raise PasswordValidationError("Password must contain at least one number")
+
+    if not re.search(r"[a-z]", password):
+        raise PasswordValidationError("Password must contain at least one lowercase letter")
+
+    if not re.search(r"[A-Z]", password):
+        raise PasswordValidationError("Password must contain at least one uppercase letter")
+
+    if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", password):
+        raise PasswordValidationError("Password must contain at least one special character")
 
     if password.lower() in COMMON_PASSWORDS:
         raise PasswordValidationError(
