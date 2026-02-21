@@ -132,10 +132,10 @@ async def trigger_panic_alert(
         )
 
     except Exception as e:
-        logger.error(f"Failed to trigger panic alert: {str(e)}")
+        logger.exception("Failed to trigger panic alert")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to trigger panic alert: {str(e)}"
+            detail="Failed to trigger panic alert"
         )
 
 

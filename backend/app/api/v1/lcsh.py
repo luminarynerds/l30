@@ -52,7 +52,7 @@ async def autocomplete_subjects(
         logger.error(f"LCSH autocomplete error: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to retrieve subject headings: {str(e)}",
+            detail="Failed to retrieve subject headings",
         )
 
 
@@ -89,7 +89,7 @@ async def validate_subject(
         logger.error(f"LCSH validation error: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to validate subject heading: {str(e)}",
+            detail="Failed to validate subject heading",
         )
 
 
@@ -125,5 +125,5 @@ async def browse_subjects(
         logger.error(f"LCSH browse error: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to browse subject headings: {str(e)}",
+            detail="Failed to browse subject headings",
         )

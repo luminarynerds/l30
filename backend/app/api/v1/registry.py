@@ -206,9 +206,11 @@ def register_facilities_routers(app: FastAPI) -> None:
     branches = _lazy_import('app.api.v1.branches')
     makerspace = _lazy_import('app.api.v1.makerspace')
     rooms = _lazy_import('app.api.v1.rooms')
+    walk_in_rooms = _lazy_import('app.api.v1.walk_in_rooms')
     app.include_router(branches.router, prefix="/api/v1")
     app.include_router(makerspace.router, prefix="/api/v1")
     app.include_router(rooms.router, prefix="/api/v1")
+    app.include_router(walk_in_rooms.router, prefix="/api/v1")
 
 
 def register_computer_management_routers(app: FastAPI) -> None:

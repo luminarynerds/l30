@@ -45,7 +45,9 @@
     "recharts": "^3.6.0"
   },
   "overrides": {
-    "tmp": "^0.2.5"
+    "tmp": "^0.2.5",
+    "minimatch": "^10.0.0",
+    "glob": "^10.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
