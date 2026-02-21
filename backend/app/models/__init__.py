@@ -390,6 +390,19 @@ from .immigrant_services import (
     PacketType, ImpactStoryStatus, PartnerStatus
 )
 from .positivity import PositivityEntry, PositivityEntryType
+from .notification_failure import (
+    FailedNotificationRecord,
+    NotificationMetrics,
+    NotificationChannel,
+    NotificationFailureStatus,
+)
+from .job_failure import (
+    FailedJobRecord,
+    JobExecutionLog,
+    JobAlertThreshold,
+    FailedJobStatus,
+    JobSeverity,
+)
 
 __all__ = [
     # Base
@@ -787,4 +800,10 @@ __all__ = [
     'PacketType', 'ImpactStoryStatus', 'PartnerStatus',
     # Staff Positivity
     'PositivityEntry', 'PositivityEntryType',
+    # Notification Failure Tracking
+    'FailedNotificationRecord', 'NotificationMetrics',
+    'NotificationChannel', 'NotificationFailureStatus',
+    # Job Failure Tracking
+    'FailedJobRecord', 'JobExecutionLog', 'JobAlertThreshold',
+    'FailedJobStatus', 'JobSeverity',
 ]

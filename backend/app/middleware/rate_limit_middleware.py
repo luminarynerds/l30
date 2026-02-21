@@ -176,6 +176,11 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                     "error_type": type(exc).__name__,
                 },
             )
+            try:
+                from ..core.metrics import increment
+                increment("rate_limit_bypassed_total", {"reason": "redis_unavailable"})
+            except Exception:
+                pass
             return await call_next(request)
 
     # ------------------------------------------------------------------

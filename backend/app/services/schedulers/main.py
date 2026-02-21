@@ -59,6 +59,8 @@ from .maintenance_jobs import (
     cleanup_job_logs,
     refresh_caches,
 )
+from .job_heartbeat import check_job_heartbeats
+from .notification_retry_job import process_failed_notification_retries
 from .retention_jobs import (
     run_data_retention_jobs,
 )
@@ -516,6 +518,28 @@ def init_scheduler() -> None:
         name="Compliance Escalation Check",
         replace_existing=True,
         misfire_grace_time=3600,
+    )
+
+    # === MONITORING JOBS ===
+
+    # Job heartbeat monitor (dead man's switch) - every 15 minutes
+    scheduler.add_job(
+        check_job_heartbeats,
+        CronTrigger(minute="*/15"),
+        id="job_heartbeat_monitor",
+        name="Job Heartbeat Monitor (Dead Man's Switch)",
+        replace_existing=True,
+        misfire_grace_time=600,
+    )
+
+    # Notification retry processing (email/SMS DLQ) - every 5 minutes
+    scheduler.add_job(
+        process_failed_notification_retries,
+        CronTrigger(minute="*/5"),
+        id="notification_retry_processing",
+        name="Failed Notification Retry Processing",
+        replace_existing=True,
+        misfire_grace_time=300,
     )
 
     # Initialize tech booking scheduled jobs
