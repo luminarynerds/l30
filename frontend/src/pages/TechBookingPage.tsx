@@ -30,7 +30,7 @@ import {
 import { format, addDays } from 'date-fns'
 
 import * as techBookingAPI from '@/api/tech-booking-api'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -187,19 +187,14 @@ export function TechBookingPage() {
                         </div>
                       ) : (
                         topics.map((topic) => (
-                          <button
+                          <Button variant="secondary"
                             key={topic.value}
                             type="button"
                             onClick={() => setSelectedTopic(topic.value)}
-                            className={`p-3 rounded-lg border-2 text-left transition-all ${
-                              selectedTopic === topic.value
-                                ? 'border-blue-500 bg-blue-50'
-                                : 'border-earth-200 hover:border-earth-300'
-                            }`}
                           >
-                            <div className="font-medium">{topic.name}</div>
-                            <div className="text-sm text-earth-600">{topic.description}</div>
-                          </button>
+                            <div>{topic.name}</div>
+                            <div>{topic.description}</div>
+                          </Button>
                         ))
                       )}
                     </div>
@@ -212,19 +207,14 @@ export function TechBookingPage() {
                         <Label className="text-base font-semibold mb-3">Your Skill Level</Label>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
                           {skillLevels.map((level) => (
-                            <button
+                            <Button variant="secondary"
                               key={level.value}
                               type="button"
                               onClick={() => setSkillLevel(level.value)}
-                              className={`p-3 rounded-lg border-2 text-left transition-all ${
-                                skillLevel === level.value
-                                  ? 'border-blue-500 bg-blue-50'
-                                  : 'border-earth-200 hover:border-earth-300'
-                              }`}
                             >
-                              <div className="font-medium">{level.name}</div>
-                              <div className="text-sm text-earth-600">{level.description}</div>
-                            </button>
+                              <div>{level.name}</div>
+                              <div>{level.description}</div>
+                            </Button>
                           ))}
                         </div>
                       </div>

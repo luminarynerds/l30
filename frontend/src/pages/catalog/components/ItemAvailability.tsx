@@ -2,6 +2,7 @@ import { Users, Sparkles } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
 import { formatItemType } from './ItemOverview'
+import { Button } from '@/components/ui/Button'
 
 interface ShelfStatusInsights {
   branchName: string
@@ -89,13 +90,12 @@ export function ItemAvailability({
         </div>
 
         {isStaffUser && onRequestFromShelf && (
-          <button
+          <Button variant="primary"
             type="button"
             onClick={onRequestFromShelf}
-            className="mt-3 px-3 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
           >
             Request from shelf
-          </button>
+          </Button>
         )}
 
         <p className="mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -12,6 +12,7 @@ import { searchCatalog } from '@/api/api'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { useDebounce } from '@/hooks/useDebounce'
+import { Button } from '@/components/ui/Button'
 
 interface StoryArcInfo {
   name: string
@@ -110,14 +111,13 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
               className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {searchQuery && (
-              <button
+              <Button variant="secondary" size="sm"
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream p-2 min-w-[44px] min-h-[44px] flex items-center justify-center touch-manipulation"
                 aria-label="Clear search"
               >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
+                <X aria-hidden="true" />
+              </Button>
             )}
           </div>
         </div>
