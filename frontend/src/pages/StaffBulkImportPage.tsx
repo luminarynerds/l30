@@ -523,7 +523,7 @@ function PreviewStep({ job, preview, dryRun, loading, onDryRun, onExecute, onBac
                     {row.status}
                   </span>
                   {row.is_duplicate && (
-                    <span style={{ fontSize: 11, color: '#f59e0b', marginLeft: 4 }}>
+                    <span style={{ fontSize: 11, color: '#b45309', marginLeft: 4 }}>
                       DUP ({Math.round((row.duplicate_score || 0) * 100)}%)
                     </span>
                   )}
