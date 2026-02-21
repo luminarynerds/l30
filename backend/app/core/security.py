@@ -3,14 +3,18 @@ import logging
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 try:
-    import redis
+    import redis as redis_module
 
     REDIS_AVAILABLE = True
 except ImportError:
+    redis_module = None
     REDIS_AVAILABLE = False
+
+if TYPE_CHECKING:
+    import redis
 
 import jwt
 from jwt.exceptions import PyJWTError as JWTError
@@ -74,10 +78,10 @@ COMMON_PASSWORDS = {
 }
 
 # Redis client for token revocation list
-_redis_client: Optional[redis.Redis] = None
+_redis_client: Optional["redis.Redis"] = None
 
 
-def get_redis_client() -> Optional[redis.Redis]:
+def get_redis_client() -> Optional["redis.Redis"]:
     """Get or create Redis client for token revocation list.
 
     Returns:
@@ -89,7 +93,7 @@ def get_redis_client() -> Optional[redis.Redis]:
 
     if _redis_client is None:
         try:
-            _redis_client = redis.from_url(settings.redis_url, decode_responses=True)
+            _redis_client = redis_module.from_url(settings.redis_url, decode_responses=True)
             _redis_client.ping()
         except Exception as e:
             logger.warning(f"Failed to connect to Redis for token revocation list: {str(e)}")
@@ -343,8 +347,12 @@ def verify_reset_token(plain_token: str, hashed_token: str) -> bool:
 
     Returns:
         bool: True if tokens match, False otherwise
+
+    Security:
+        Uses constant-time comparison to reduce timing side channels.
     """
-    return hash_reset_token(plain_token) == hashed_token
+    computed_hash = hash_reset_token(plain_token)
+    return secrets.compare_digest(computed_hash, hashed_token)
 
 
 def create_verification_token() -> str:
