@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { Button } from '@/components/ui/Button'
 
 interface LibraryVisit {
   id: string
@@ -188,37 +189,26 @@ export default function LibraryVisitSchedulingPage() {
             </div>
 
             <div className="flex gap-2 w-full md:w-auto">
-              <button
+              <Button variant="primary"
                 onClick={() => setView('scheduled')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
-                  view === 'scheduled'
-                    ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
-                }`}
               >
                 Scheduled Visits
-              </button>
-              <button
+              </Button>
+              <Button variant="danger"
                 onClick={() => setView('requests')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition relative ${
-                  view === 'requests'
-                    ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
-                }`}
               >
                 My Requests
                 {requests.filter((r) => r.status === 'pending').length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  <span>
                     {requests.filter((r) => r.status === 'pending').length}
                   </span>
                 )}
-              </button>
-              <button
+              </Button>
+              <Button variant="primary"
                 onClick={() => setShowRequestModal(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
               >
                 Request Visit
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -381,12 +371,11 @@ export default function LibraryVisitSchedulingPage() {
                         </td>
                         <td className="px-6 py-4 text-right">
                           {request.status === 'pending' && (
-                            <button
+                            <Button variant="danger"
                               onClick={() => handleCancelRequest(request.id)}
-                              className="px-3 py-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition text-sm"
                             >
                               Cancel
-                            </button>
+                            </Button>
                           )}
                         </td>
                       </tr>
@@ -474,18 +463,16 @@ export default function LibraryVisitSchedulingPage() {
               </div>
 
               <div className="flex gap-4">
-                <button
+                <Button variant="primary"
                   onClick={() => setShowRequestModal(false)}
-                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button variant="primary"
                   onClick={handleSubmitRequest}
-                  className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-medium"
                 >
                   Submit Request
-                </button>
+                </Button>
               </div>
             </div>
           </div>

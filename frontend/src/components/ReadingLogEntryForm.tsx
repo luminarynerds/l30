@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { Loader2, CheckCircle, BookOpen, Clock, Award } from 'lucide-react'
 import { createLogEntry, type ReadingRegistration, type ReadingProgram } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
+import { Button } from '@/components/ui/Button'
 
 interface ReadingLogEntryFormProps {
   registration: ReadingRegistration
@@ -105,7 +106,7 @@ export default function ReadingLogEntryForm({
         </div>
 
         <div className="flex gap-3 pt-4">
-          <button
+          <Button variant="primary"
             onClick={() => {
               // Reset form for next entry
               setSuccess(false)
@@ -117,19 +118,17 @@ export default function ReadingLogEntryForm({
               setRating('')
               setNotes('')
             }}
-            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors font-medium"
           >
             Log More Reading
-          </button>
+          </Button>
           {onSuccess && (
-            <button
+            <Button variant="secondary"
               onClick={() => {
                 onSuccess()
               }}
-              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
             >
               Done
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -178,7 +177,7 @@ export default function ReadingLogEntryForm({
       <div className="space-y-3">
         <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">How much did you read?</label>
         <div className="grid grid-cols-2 gap-3">
-          <button
+          <Button variant="secondary"
             onClick={() => {
               setMode('quick')
               setBooksRead('')
@@ -188,29 +187,19 @@ export default function ReadingLogEntryForm({
               setRating('')
               setNotes('')
             }}
-            className={`p-3 rounded-lg border-2 transition-colors ${
-              mode === 'quick'
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
-            }`}
           >
-            <Clock className="w-5 h-5 mx-auto mb-1" aria-hidden="true" />
-            <div className="text-sm font-medium">Quick Entry</div>
-            <div className="text-xs opacity-75">Minutes only</div>
-          </button>
+            <Clock aria-hidden="true" />
+            <div>Quick Entry</div>
+            <div>Minutes only</div>
+          </Button>
 
-          <button
+          <Button variant="secondary"
             onClick={() => setMode('detailed')}
-            className={`p-3 rounded-lg border-2 transition-colors ${
-              mode === 'detailed'
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
-            }`}
           >
-            <BookOpen className="w-5 h-5 mx-auto mb-1" aria-hidden="true" />
-            <div className="text-sm font-medium">Detailed Entry</div>
-            <div className="text-xs opacity-75">Add book info</div>
-          </button>
+            <BookOpen aria-hidden="true" />
+            <div>Detailed Entry</div>
+            <div>Add book info</div>
+          </Button>
         </div>
       </div>
 
@@ -254,13 +243,12 @@ export default function ReadingLogEntryForm({
 
           <div className="flex gap-3">
             {onCancel && (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={onCancel}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
               >
                 Cancel
-              </button>
+              </Button>
             )}
             <button
               type="submit"
@@ -415,13 +403,12 @@ export default function ReadingLogEntryForm({
 
           <div className="flex gap-3">
             {onCancel && (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={onCancel}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
               >
                 Cancel
-              </button>
+              </Button>
             )}
             <button
               type="submit"

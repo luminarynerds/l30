@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import {
+
+
   Users,
   ExternalLink,
   Heart,
@@ -209,18 +210,13 @@ export default function CommunityResourcesPage(): React.ReactElement {
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
           <nav className="flex gap-6">
             {tabs.map((tab) => (
-              <button
+              <Button variant="secondary"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
-                  activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
-                }`}
               >
                 {tab.icon}
-                <span className="font-medium">{tab.label}</span>
-              </button>
+                <span>{tab.label}</span>
+              </Button>
             ))}
           </nav>
         </div>
@@ -247,18 +243,13 @@ export default function CommunityResourcesPage(): React.ReactElement {
             {/* Categories */}
             <div className="flex flex-wrap gap-2 mb-8">
               {categories.map((cat) => (
-                <button
+                <Button variant="secondary"
                   key={cat.id}
                   onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
-                    activeCategory === cat.id
-                      ? 'bg-lsc-orange text-white border-lsc-600'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
-                  }`}
                 >
                   {cat.icon}
-                  <span className="text-sm font-medium">{cat.label}</span>
-                </button>
+                  <span>{cat.label}</span>
+                </Button>
               ))}
             </div>
 
@@ -369,9 +360,9 @@ export default function CommunityResourcesPage(): React.ReactElement {
                     </span>
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{opp.description}</p>
-                  <button className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors">
+                  <Button variant="primary">
                     Learn More
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>

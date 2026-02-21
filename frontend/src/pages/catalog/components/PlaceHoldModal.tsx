@@ -6,6 +6,7 @@ import { placeHold, type CatalogItem } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { formatItemType } from './ItemOverview'
+import { Button } from '@/components/ui/Button'
 
 interface PlaceHoldModalProps {
   item: CatalogItem
@@ -124,29 +125,27 @@ export function PlaceHoldModal({
           </div>
         </div>
         <div className="flex gap-3 justify-end">
-          <button
+          <Button variant="secondary"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending}
-            className="px-4 py-2 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
           >
             {mutation.isPending ? (
               <>
-                <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
+                <Loader2 aria-hidden="true" />
                 Placing Hold...
               </>
             ) : (
               <>
-                <Check aria-hidden="true" className="w-4 h-4" />
+                <Check aria-hidden="true" />
                 Confirm Hold
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

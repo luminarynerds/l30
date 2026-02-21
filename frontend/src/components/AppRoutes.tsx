@@ -317,7 +317,7 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="strategic-plan" element={<StrategicPlanPage />} />
               <Route path="ask-librarian" element={<AskLibrarianPage />} />
               <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
-              <Route path="apply-for-card" element={<CardApplicationPage />} />
+              <Route path="apply-for-card" element={<Navigate to="/card-application" replace />} />
               <Route path="card-application" element={<CardApplicationPage />} />
               <Route path="status" element={<StatusPage />} />
               <Route path="system-status" element={<SystemStatusPage />} />

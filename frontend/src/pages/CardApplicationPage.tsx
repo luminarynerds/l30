@@ -179,6 +179,19 @@ export default function CardApplicationPage(): React.ReactElement {
         </div>
       </section>
 
+      {/* Cross-link: account login/register */}
+      <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-sm text-earth-600 dark:text-earth-300">
+        Already have an account?{' '}
+        <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+          Sign in
+        </Link>
+        {' | '}
+        Need to create an account first?{' '}
+        <Link to="/register" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+          Register
+        </Link>
+      </div>
+
       {/* Tabs */}
       <div className="flex border-b border-lsc-border dark:border-earth-700">
         <button

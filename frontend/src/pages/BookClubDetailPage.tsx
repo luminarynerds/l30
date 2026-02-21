@@ -5,6 +5,7 @@ import {
   ArrowLeft, Clock, UserPlus, UserMinus
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
+import { Button } from '@/components/ui/Button'
 
 type DetailTab = 'about' | 'discussions' | 'meetings'
 
@@ -50,12 +51,11 @@ export default function BookClubDetailPage(): React.ReactElement {
               </span>
             </div>
           </div>
-          <button
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+          <Button variant="primary"
           >
-            <UserPlus className="w-5 h-5" />
+            <UserPlus />
             Join Club
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -65,18 +65,13 @@ export default function BookClubDetailPage(): React.ReactElement {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
           return (
-            <button
+            <Button variant="secondary"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-lsc-orange text-white'
-                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
-              }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon />
               {tab.label}
-            </button>
+            </Button>
           )
         })}
       </div>
