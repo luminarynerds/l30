@@ -262,7 +262,7 @@ export default function NotificationsPage(): React.ReactElement {
         <div className="flex items-center gap-2">
           <span>Notification deleted</span>
         </div>,
-        { duration: 3000 }
+        { duration: 5000 }
       )
     } catch {
       toast.error('Failed to delete notification')

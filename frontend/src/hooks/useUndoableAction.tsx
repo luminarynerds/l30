@@ -106,7 +106,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
               </div>
             ),
             {
-              duration: Math.min(duration, 8000), // Max 8 seconds for toast display
+              duration: Math.min(duration, 15000), // Cap toast at 15s, but allow longer undo windows
               position: 'bottom-center',
             }
           )

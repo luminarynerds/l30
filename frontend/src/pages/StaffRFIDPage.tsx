@@ -310,7 +310,7 @@ export default function StaffRFIDPage(): React.ReactElement {
         if (activeTab === "dashboard") {
           loadDashboard()
         }
-        toast.success(`Tag scanned: ${event.item_title || event.tag_id}`, { duration: 2000 })
+        toast.success(`Tag scanned: ${event.item_title || event.tag_id}`, { duration: 4000 })
         break
 
       case "security_alert":
@@ -334,9 +334,9 @@ export default function StaffRFIDPage(): React.ReactElement {
       case "reader_status":
         // Reader came online/offline - update readers list and dashboard
         if (event.status === "offline") {
-          toast.error(`Reader offline: ${event.reader_name}`, { duration: 3000 })
+          toast.error(`Reader offline: ${event.reader_name}`, { duration: 5000 })
         } else if (event.status === "online") {
-          toast.success(`Reader online: ${event.reader_name}`, { duration: 3000 })
+          toast.success(`Reader online: ${event.reader_name}`, { duration: 5000 })
         }
         if (activeTab === "readers") {
           loadReaders()

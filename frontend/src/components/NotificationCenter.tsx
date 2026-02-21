@@ -337,6 +337,17 @@ export default function NotificationCenter({
                 ))
               )}
             </div>
+
+            {/* View all link */}
+            <div className="border-t border-gray-200 dark:border-gray-700 px-4 py-2">
+              <Link
+                to="/notifications"
+                className="block text-center text-sm font-medium text-lsc-orange hover:text-lsc-orange/80"
+                onClick={() => setIsOpen(false)}
+              >
+                View all notifications
+              </Link>
+            </div>
           </div>
         )}
       </div>

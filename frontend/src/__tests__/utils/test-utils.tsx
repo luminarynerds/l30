@@ -12,6 +12,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { vi } from "vitest"
 import { createContext, useContext, useState, useCallback } from "react"
 import type { User, RegisterData, UpdateProfileData } from "../../api/api"
+import { UnifiedAccessibilityProvider } from "../../features/accessibility/context/UnifiedAccessibilityContext"
+import { I18nProvider } from "../../i18n/I18nContext"
 
 // Create a fresh QueryClient for each test
 function createTestQueryClient() {
@@ -386,15 +388,19 @@ function AllProviders({ children, _routerProps }: AllProvidersProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TestAuthProvider>
-        <TestPreferencesProvider>
-          <TestAccessibilityProvider>
-            <TestOrganizationFeaturesProvider>
-              {children}
-            </TestOrganizationFeaturesProvider>
-          </TestAccessibilityProvider>
-        </TestPreferencesProvider>
-      </TestAuthProvider>
+      <I18nProvider>
+        <UnifiedAccessibilityProvider>
+          <TestAuthProvider>
+            <TestPreferencesProvider>
+              <TestAccessibilityProvider>
+                <TestOrganizationFeaturesProvider>
+                  {children}
+                </TestOrganizationFeaturesProvider>
+              </TestAccessibilityProvider>
+            </TestPreferencesProvider>
+          </TestAuthProvider>
+        </UnifiedAccessibilityProvider>
+      </I18nProvider>
     </QueryClientProvider>
   )
 }
