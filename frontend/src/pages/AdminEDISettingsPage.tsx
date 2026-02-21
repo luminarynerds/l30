@@ -22,6 +22,7 @@ import {
   Clock,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import ConfirmDialog from "../components/ConfirmDialog"
 import * as ediApi from "../api/edi-api"
 
 export default function AdminEDISettingsPage(): React.ReactElement {
@@ -36,6 +37,8 @@ export default function AdminEDISettingsPage(): React.ReactElement {
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [editingProfile, setEditingProfile] = useState<ediApi.VendorEDIProfile | null>(null)
   const [isTesting, setIsTesting] = useState<number | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const [profileForm, setProfileForm] = useState<ediApi.VendorEDIProfileCreate>({
     vendor_id: 0,
@@ -139,13 +142,16 @@ export default function AdminEDISettingsPage(): React.ReactElement {
   }
 
   const handleDeleteProfile = async (profileId: number) => {
-    if (!confirm("Delete this EDI profile?")) return
+    setIsDeleting(true)
     try {
       await ediApi.deleteEDIProfile(profileId)
       toast.success("Profile deleted")
       fetchProfiles()
     } catch (error: unknown) {
       toast.error("Failed to delete profile")
+    } finally {
+      setIsDeleting(false)
+      setDeleteConfirm(null)
     }
   }
 
@@ -444,8 +450,9 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDeleteProfile(profile.id)}
+                            onClick={() => setDeleteConfirm(profile.id)}
                             className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                            title="Delete profile"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -652,6 +659,18 @@ export default function AdminEDISettingsPage(): React.ReactElement {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={deleteConfirm !== null}
+        title="Delete this EDI profile?"
+        message="This will permanently remove this EDI profile and its configuration. This action cannot be undone."
+        confirmText="Yes, delete it"
+        cancelText="Keep it"
+        confirmVariant="danger"
+        onConfirm={() => deleteConfirm !== null && handleDeleteProfile(deleteConfirm)}
+        onCancel={() => setDeleteConfirm(null)}
+        loading={isDeleting}
+      />
     </div>
   )
 }
