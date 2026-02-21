@@ -35,7 +35,7 @@ function buildShelfStatusInsights(item: CatalogItem): ShelfStatusInsights {
     confidenceLabel,
     confidenceClassName,
     lastKnownLocation: shelvingArea,
-    peopleAhead: (item.id % 5) + (item.status === 'checked_out' ? 2 : 1),
+    peopleAhead: item.status === 'available' ? 0 : (item.id % 5) + (item.status === 'checked_out' ? 2 : 1),
     availabilityPattern: item.item_type === 'book' || item.item_type === 'magazine'
       ? 'Usually available on Tuesdays'
       : 'Usually available on weekday mornings',
