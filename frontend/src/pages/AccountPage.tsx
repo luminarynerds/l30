@@ -1324,7 +1324,7 @@ export default function AccountPage(): React.ReactElement {
                       </p>
 
                       {/* Revoke All Other Sessions */}
-                      {sessions.sessions.filter(s => !s.is_current).length > 0 && (
+                      {Array.isArray(sessions.sessions) && sessions.sessions.filter(s => !s.is_current).length > 0 && (
                         <div className="mb-4 p-3 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
