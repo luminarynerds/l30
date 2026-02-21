@@ -310,8 +310,8 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO catalog_items (title, author, item_type, status, isbn, publisher, publication_year, description, subjects, page_count, dewey_decimal, location, barcode, cataloging_status, share_count, sensitivity_level) "
-                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b, 'CATALOGED', 0, 'public')"
+                    "INSERT INTO catalog_items (title, author, item_type, status, isbn, publisher, publication_year, description, subjects, page_count, dewey_decimal, location, barcode, cataloging_status, share_count, sensitivity_level, total_checkouts) "
+                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b, 'CATALOGED', 0, 'public', 0)"
                 ), {
                     "t": item["title"],
                     "a": item.get("author"),
