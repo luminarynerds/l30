@@ -1,4 +1,6 @@
+import { useEffect } from "react"
 import { Search, Filter, Loader2 } from "lucide-react"
+import { useAdaptiveDebounce } from "../../../../hooks/useAdaptiveDebounce"
 import type { StatusFilter } from "../types"
 
 interface PatronSearchPanelProps {
@@ -9,6 +11,7 @@ interface PatronSearchPanelProps {
   onSearch: (e: React.FormEvent) => void
   isSearching: boolean
   onPageChange?: (page: number) => void
+  onDebouncedSearch?: (query: string) => void
 }
 
 export function PatronSearchPanel({
@@ -19,7 +22,17 @@ export function PatronSearchPanel({
   onSearch,
   isSearching,
   onPageChange,
+  onDebouncedSearch,
 }: PatronSearchPanelProps) {
+  // Debounced live search: triggers API call as user types
+  const debouncedQuery = useAdaptiveDebounce(searchQuery)
+
+  useEffect(() => {
+    if (onDebouncedSearch) {
+      onDebouncedSearch(debouncedQuery)
+    }
+  }, [debouncedQuery, onDebouncedSearch])
+
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
       <form onSubmit={onSearch} className="flex flex-col sm:flex-row gap-4">
@@ -33,6 +46,9 @@ export function PatronSearchPanel({
             aria-label="Search patrons"
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
+          {isSearching && (
+            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+          )}
         </div>
         <div className="flex gap-2">
           <div className="relative">
