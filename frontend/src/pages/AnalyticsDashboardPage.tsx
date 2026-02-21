@@ -234,7 +234,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 {/* Top Readers */}
                 <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
                   <SectionHeader title="Top Readers" icon={Award} />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                     {topReaders?.readers?.slice(0, 5).map((reader, index) => (
                       <div key={reader.user_id} className="text-center p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                         <div className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center text-white font-bold ${

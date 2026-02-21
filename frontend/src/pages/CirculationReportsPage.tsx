@@ -418,7 +418,7 @@ export default function CirculationReportsPage(): React.ReactElement {
           )}
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
@@ -477,7 +477,7 @@ export default function CirculationReportsPage(): React.ReactElement {
           </div>
 
           {/* Secondary Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</p>
               <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -683,7 +683,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 <Package aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
                 Inventory Summary
               </h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Titles</p>
                   <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -712,7 +712,7 @@ export default function CirculationReportsPage(): React.ReactElement {
               <DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
               Fine Collection Summary
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
                 <p className="text-xl font-semibold text-red-600 dark:text-red-400">

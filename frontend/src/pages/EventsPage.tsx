@@ -721,7 +721,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
                   {event.location && (
                     <span className="flex items-center gap-1">
                       <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span className="truncate max-w-[120px] sm:max-w-none">{event.location}</span>
+                      <span className="truncate max-w-[180px] sm:max-w-none">{event.location}</span>
                     </span>
                   )}
                   {event.audience && (

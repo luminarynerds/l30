@@ -1,4 +1,4 @@
-"""React component for displaying session timer with warnings."""
+/** React component for displaying session timer with warnings. */
 
 import React, { useEffect, useState } from "react";
 import { ComputerSession } from "../types/computer";
