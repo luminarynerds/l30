@@ -281,7 +281,7 @@ async def startup_event():
     # relationship references haven't been resolved yet.
     try:
         from sqlalchemy.orm import configure_mappers
-        import app.models  # noqa: F401 — force all model imports
+        from . import models as _  # noqa: F401 — force all model imports
         configure_mappers()
         logger.info("SQLAlchemy mappers configured successfully")
     except Exception as e:
