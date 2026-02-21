@@ -991,9 +991,10 @@ export function getAtomFeedUrl(genre?: string): string {
 }
 
 // Helper to generate slug from title and id
-export function generateSlug(title: string, id: number): string {
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50)
-  return `${slug}-${id}`
+export function generateSlug(title: string | null | undefined, id: number): string {
+  const safeTitle = typeof title === 'string' ? title : ''
+  const slug = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50)
+  return `${slug || 'item'}-${id}`
 }
 
 // ==================== Ebook Version History API ====================
