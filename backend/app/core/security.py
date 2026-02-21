@@ -42,6 +42,7 @@ PASSWORD_HISTORY_COUNT = 5
 COMMON_PASSWORDS = {
     "password",
     "password123",
+    "password123!",
     "123456",
     "12345678",
     "qwerty",
