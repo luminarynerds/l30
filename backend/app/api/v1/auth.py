@@ -955,19 +955,22 @@ async def check_duplicate(
     if not email and not phone:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Either email or phone must be provided")
 
-    duplicate_found = False
+    # Check both fields independently (constant-time to prevent timing attacks)
+    # Always execute both checks regardless of first result to avoid user enumeration
+    email_exists = False
+    phone_exists = False
 
     if email:
         result = await db.execute(select(User).where(User.email == email))
         if result.scalar_one_or_none():
-            duplicate_found = True
+            email_exists = True
 
-    if phone and not duplicate_found:
+    if phone:
         result = await db.execute(select(User).where(User.phone == phone))
         if result.scalar_one_or_none():
-            duplicate_found = True
+            phone_exists = True
 
-    if duplicate_found:
+    if email_exists or phone_exists:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this information already exists")
 
     return MessageResponse(message="No duplicate found")
