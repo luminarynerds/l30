@@ -15,6 +15,7 @@ Supported formats:
 """
 
 import json
+import logging
 from datetime import datetime
 from typing import Any, Optional
 
@@ -32,6 +33,18 @@ from ..models.bibframe import (
     MediaType,
     WorkType,
 )
+
+_bibframe_logger = logging.getLogger(__name__)
+
+
+def _track_bibframe_parse_error() -> None:
+    """Track JSON parse errors in BIBFRAME RDF serialization (#9)."""
+    try:
+        from ..core.metrics import increment
+        increment("data_parse_error_total", {"service": "bibframe", "field": "json_field"})
+    except Exception:
+        pass
+    _bibframe_logger.warning("BIBFRAME JSON field parse error during RDF serialization")
 
 
 class BibframeRdfService:
@@ -247,7 +260,7 @@ class BibframeRdfService:
                 if variants:
                     title_node["bf:variantTitle"] = variants
             except (json.JSONDecodeError, TypeError):
-                pass
+                _track_bibframe_parse_error()
         jsonld["bf:title"] = title_node
 
         # Content type
@@ -287,7 +300,7 @@ class BibframeRdfService:
                         {"@type": "bf:GenreForm", "rdfs:label": g} for g in genres
                     ]
             except (json.JSONDecodeError, TypeError):
-                pass
+                _track_bibframe_parse_error()
 
         # Classification
         classifications = []
@@ -332,7 +345,7 @@ class BibframeRdfService:
                         {"@type": "bf:Note", "rdfs:label": n} for n in notes
                     ]
             except (json.JSONDecodeError, TypeError):
-                pass
+                _track_bibframe_parse_error()
 
         # Contributors
         if work.contributors:
@@ -543,7 +556,7 @@ class BibframeRdfService:
                         {"@type": "bf:Note", "rdfs:label": n} for n in notes
                     ]
             except (json.JSONDecodeError, TypeError):
-                pass
+                _track_bibframe_parse_error()
 
         # Instance-specific contributors
         if instance.contributors:
@@ -752,7 +765,7 @@ class BibframeRdfService:
                 if alt_names:
                     jsonld["schema:alternateName"] = alt_names
             except (json.JSONDecodeError, TypeError):
-                pass
+                _track_bibframe_parse_error()
 
         # Biography
         if contributor.biography:

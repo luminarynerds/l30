@@ -13,12 +13,15 @@ States:
 """
 
 import asyncio
+import logging
 import time
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Callable, Generic, Optional, TypeVar
 
 T = TypeVar("T")
+
+_cb_logger = logging.getLogger(__name__)
 
 
 class CircuitBreakerState(str, Enum):
@@ -101,6 +104,20 @@ class CircuitBreaker(Generic[T]):
 
         return (datetime.now(timezone.utc) - self.last_failure_time).total_seconds() > timeout
 
+    def _emit_state_change(self, from_state: str, to_state: str, reason: str = "") -> None:
+        """Emit a metric and log on circuit breaker state transition."""
+        try:
+            from ..core.metrics import increment
+            increment("circuit_breaker_state_change_total", {
+                "breaker": self.name, "from": from_state, "to": to_state,
+            })
+        except Exception:
+            pass  # Metrics must never break the breaker
+        _cb_logger.warning(
+            f"Circuit breaker '{self.name}' state change: {from_state} -> {to_state}",
+            extra={"breaker": self.name, "from_state": from_state, "to_state": to_state, "reason": reason},
+        )
+
     def _on_success(self) -> None:
         """Called when a call succeeds."""
         self.failure_count = 0
@@ -108,9 +125,10 @@ class CircuitBreaker(Generic[T]):
         if self.state == CircuitBreakerState.HALF_OPEN:
             self.success_count += 1
             if self.success_count >= self.success_threshold:
+                prev = self.state.value
                 self.state = CircuitBreakerState.CLOSED
                 self.success_count = 0
-                print(f"[{self.name}] Circuit breaker closed - service recovered")
+                self._emit_state_change(prev, "closed", "service recovered")
 
     def _on_failure(self) -> None:
         """Called when a call fails."""
@@ -118,17 +136,17 @@ class CircuitBreaker(Generic[T]):
         self.last_failure_time = datetime.now(timezone.utc)
 
         if self.state == CircuitBreakerState.HALF_OPEN:
-            # Failure during recovery attempt - open again
+            prev = self.state.value
             self.state = CircuitBreakerState.OPEN
             self.success_count = 0
             self.opened_at = datetime.now(timezone.utc)
-            print(f"[{self.name}] Circuit breaker opened - service still failing")
+            self._emit_state_change(prev, "open", "failure during recovery attempt")
 
         elif self.state == CircuitBreakerState.CLOSED and self.failure_count >= self.failure_threshold:
-            # Too many failures - open the circuit
+            prev = self.state.value
             self.state = CircuitBreakerState.OPEN
             self.opened_at = datetime.now(timezone.utc)
-            print(f"[{self.name}] Circuit breaker opened after {self.failure_count} failures")
+            self._emit_state_change(prev, "open", f"{self.failure_count} consecutive failures")
 
     async def call(self, func: Callable[..., Any], *args, **kwargs) -> Any:
         """
@@ -140,9 +158,10 @@ class CircuitBreaker(Generic[T]):
         """
         # Check if we should attempt recovery
         if self._should_attempt_reset():
+            prev = self.state.value
             self.state = CircuitBreakerState.HALF_OPEN
             self.success_count = 0
-            print(f"[{self.name}] Circuit breaker half-open - attempting recovery")
+            self._emit_state_change(prev, "half_open", "attempting recovery")
 
         # Open circuit - fail immediately
         if self.state == CircuitBreakerState.OPEN:

@@ -2,8 +2,6 @@
 
 import json
 import logging
-import os
-import random
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -16,16 +14,6 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
 logger = logging.getLogger("app")
-
-# Production logging configuration:
-# - LOG_SAMPLE_RATE: Fraction of successful requests to log (0.0-1.0).
-#   Default 0.1 (10%) in production, 1.0 (100%) in development.
-# - LOG_REQUEST_BODY: Whether to read and log request bodies.
-#   Default False in production to avoid CPU/memory overhead.
-_ENVIRONMENT = os.environ.get("ENVIRONMENT", "development")
-_IS_PRODUCTION = _ENVIRONMENT in ("production", "staging")
-LOG_SAMPLE_RATE = float(os.environ.get("LOG_SAMPLE_RATE", "0.1" if _IS_PRODUCTION else "1.0"))
-LOG_REQUEST_BODY = os.environ.get("LOG_REQUEST_BODY", "false" if _IS_PRODUCTION else "true").lower() == "true"
 
 # HTTP 405 Method Not Allowed error tracking - thread-safe circular buffer
 class HTTP405Tracker:
@@ -315,13 +303,11 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         # Record start time
         start_time = time.time()
 
-        # Determine if this request should be logged (sampling)
-        should_log = random.random() < LOG_SAMPLE_RATE
-
-        # Get request body if present — only when body logging is enabled
+        # Get request body if present
         body = None
         original_body = None
-        if LOG_REQUEST_BODY and method in ["POST", "PUT", "PATCH"] and "/auth/login" not in path and "/auth/register" not in path:
+        # Skip body reading for auth endpoints to avoid middleware conflicts
+        if method in ["POST", "PUT", "PATCH"] and "/auth/login" not in path and "/auth/register" not in path:
             try:
                 original_body = await request.body()
                 body = original_body
@@ -355,19 +341,18 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
             request._receive = receive
 
-        # Log request (sampled)
-        if should_log:
-            logger.info(
-                f"request.started",
-                extra={
-                    "request_id": request_id,
-                    "method": method,
-                    "path": path,
-                    "query_params": query_params,
-                    "client": request.client[0] if request.client else None,
-                    "user_agent": request.headers.get("user-agent", ""),
-                },
-            )
+        # Log request
+        logger.info(
+            f"request.started",
+            extra={
+                "request_id": request_id,
+                "method": method,
+                "path": path,
+                "query_params": query_params,
+                "client": request.client[0] if request.client else None,
+                "user_agent": request.headers.get("user-agent", ""),
+            },
+        )
 
         # Process request
         try:
@@ -449,25 +434,58 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                     },
                 )
 
-        # Log response (sampled for 2xx/3xx, always for 4xx/5xx)
-        if should_log or response.status_code >= 400:
-            logger.info(
-                f"request.completed",
-                extra={
-                    "request_id": request_id,
-                    "method": method,
-                    "path": path,
-                    "status_code": response.status_code,
-                    "duration_ms": round(duration * 1000, 2),
-                    "content_length": response.headers.get("content-length", 0),
-                },
-            )
+        # #21: Track response size and #22: error rates by category
+        content_length = int(response.headers.get("content-length", 0))
+        try:
+            from ..core.metrics import increment
+            # #22: Track error rates by endpoint category
+            if response.status_code >= 500:
+                category = _categorize_path(path)
+                increment("http_error_total", {"category": category, "status": str(response.status_code)})
+            # #21: Track oversized responses
+            if content_length > 1_000_000:  # > 1MB
+                increment("http_oversized_response_total", {"path": path[:100]})
+        except Exception:
+            pass
 
-        # Add performance headers
+        # Log response
+        logger.info(
+            f"request.completed",
+            extra={
+                "request_id": request_id,
+                "method": method,
+                "path": path,
+                "status_code": response.status_code,
+                "duration_ms": round(duration * 1000, 2),
+                "content_length": content_length,
+            },
+        )
+
+        # Add performance headers (#16: propagate request ID end-to-end)
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Process-Time"] = str(duration)
 
         return response
+
+
+def _categorize_path(path: str) -> str:
+    """Categorize a URL path into a business domain for error tracking (#22)."""
+    path = path.lower()
+    if "/auth/" in path or "/login" in path or "/register" in path:
+        return "auth"
+    if "/catalog" in path or "/search" in path:
+        return "catalog"
+    if "/checkout" in path or "/circulation" in path or "/hold" in path:
+        return "circulation"
+    if "/fine" in path or "/payment" in path:
+        return "finance"
+    if "/user" in path or "/patron" in path or "/staff" in path:
+        return "users"
+    if "/room" in path:
+        return "rooms"
+    if "/indie" in path:
+        return "indie"
+    return "other"
 
 
 def mask_sensitive_data(data: Any) -> Any:

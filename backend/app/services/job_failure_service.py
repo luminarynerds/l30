@@ -244,6 +244,34 @@ class JobExecutionContext:
             await self._session_ctx.__aexit__(None, None, None)
 
         duration = (self.completed_at - self.started_at).total_seconds()
+
+        # #3: Emit partial failure ratio metric
+        failure_ratio = 0.0
+        if self.items_processed > 0:
+            failure_ratio = self.items_failed / self.items_processed
+        try:
+            from ..core.metrics import increment, set_gauge
+            set_gauge("job_partial_failure_ratio", failure_ratio, {"job": self.job_id})
+            increment("job_items_processed_total", {"job": self.job_id}, self.items_processed)
+            increment("job_items_failed_total", {"job": self.job_id}, self.items_failed)
+            set_gauge("job_duration_seconds", duration, {"job": self.job_id})
+        except Exception:
+            pass
+
+        # #3: Alert if item-level failure rate exceeds 5%
+        if self.items_processed > 0 and failure_ratio > 0.05:
+            logger.error(
+                f"HIGH PARTIAL FAILURE RATE in {self.job_name}: "
+                f"{self.items_failed}/{self.items_processed} items failed "
+                f"({failure_ratio:.1%})",
+                extra={
+                    "job_id": self.job_id,
+                    "failure_ratio": failure_ratio,
+                    "items_failed": self.items_failed,
+                    "items_processed": self.items_processed,
+                },
+            )
+
         log_extra = {
             "job_id": self.job_id,
             "success": self.success,
@@ -251,6 +279,7 @@ class JobExecutionContext:
             "items_processed": self.items_processed,
             "items_succeeded": self.items_succeeded,
             "items_failed": self.items_failed,
+            "failure_ratio": failure_ratio,
             **self.metrics,
         }
 
