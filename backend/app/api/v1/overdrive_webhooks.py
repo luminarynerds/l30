@@ -177,6 +177,13 @@ async def handle_webhook(
 
     logger.info(f"Received OverDrive webhook: {payload.event_type}")
 
+    # #27: Track webhook receipt and lag
+    try:
+        from ...core.metrics import increment
+        increment("webhook_received_total", {"source": "overdrive", "event_type": payload.event_type, "status": "received"})
+    except Exception:
+        pass
+
     # Handle different event types
     try:
         if payload.event_type == "hold.ready":
@@ -191,6 +198,12 @@ async def handle_webhook(
             logger.info(f"Unhandled webhook event type: {payload.event_type}")
 
         await db.commit()
+
+        try:
+            increment("webhook_received_total", {"source": "overdrive", "event_type": payload.event_type, "status": "processed"})
+        except Exception:
+            pass
+
         return {"ok": True, "message": f"Processed {payload.event_type}"}
 
     except Exception as e:
