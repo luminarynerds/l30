@@ -398,6 +398,14 @@ async def send_overdue_notifications() -> None:
                     if success:
                         notifications_sent += 1
 
+        # #11: Emit notification metrics for de-duplication monitoring
+        try:
+            from ..core.metrics import increment, set_gauge
+            increment("notification_sent_total", {"type": "overdue", "channel": "email"}, notifications_sent)
+            set_gauge("overdue_patrons_notified", notifications_sent)
+        except Exception:
+            pass
+
         logger.info(
             "Overdue notification job completed",
             extra={"notifications_sent": notifications_sent},
@@ -1540,6 +1548,24 @@ async def process_child_to_adult_transitions() -> None:
                     continue
 
             await db.commit()
+
+        # #13: Emit transition metrics for reconciliation
+        try:
+            from ..core.metrics import increment, set_gauge
+            increment("account_transition_total", {"status": "success"}, transitions_completed)
+            increment("account_transition_total", {"status": "error"}, errors)
+        except Exception:
+            pass
+
+        # #13: Alert if eligible users found but none transitioned
+        if len(users_to_transition) > 0 and transitions_completed == 0:
+            logger.error(
+                "TRANSITION ALERT: Eligible users found but 0 transitions completed",
+                extra={
+                    "eligible_count": len(users_to_transition),
+                    "errors": errors,
+                },
+            )
 
         logger.info(
             "Child-to-adult transition job completed",

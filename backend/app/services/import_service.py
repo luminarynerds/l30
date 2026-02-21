@@ -521,6 +521,17 @@ class ImportService:
         job.completed_at = datetime.now(timezone.utc)
         await db.flush()
 
+        # #29: Emit import metrics for monitoring
+        try:
+            from ..core.metrics import increment
+            fmt = job.job_type.value if hasattr(job.job_type, 'value') else str(job.job_type)
+            increment("import_records_total", {"format": fmt, "status": "created"}, job.created_rows)
+            increment("import_records_total", {"format": fmt, "status": "updated"}, job.updated_rows)
+            increment("import_records_total", {"format": fmt, "status": "skipped"}, job.skipped_rows)
+            increment("import_records_total", {"format": fmt, "status": "error"}, job.error_rows)
+        except Exception:
+            pass
+
         logger.info(
             "Import completed",
             extra={
