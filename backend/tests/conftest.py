@@ -486,6 +486,40 @@ async def admin_user(test_db):
     return user
 
 
+# ==================== Token Helper Functions ====================
+# These helpers are used in tests to get authentication tokens
+
+
+async def get_admin_token(client, test_admin_data):
+    """Helper to get admin authentication token."""
+    login_data = {
+        "username": test_admin_data["email"],
+        "password": test_admin_data["password"],
+    }
+    response = client.post("/api/v1/auth/login", json=login_data)
+    return response.json()["access_token"]
+
+
+async def get_staff_token(client, test_staff_data):
+    """Helper to get staff authentication token."""
+    login_data = {
+        "username": test_staff_data["email"],
+        "password": test_staff_data["password"],
+    }
+    response = client.post("/api/v1/auth/login", json=login_data)
+    return response.json()["access_token"]
+
+
+async def get_patron_token(client, test_patron_data):
+    """Helper to get patron authentication token."""
+    login_data = {
+        "username": test_patron_data["email"],
+        "password": test_patron_data["password"],
+    }
+    response = client.post("/api/v1/auth/login", json=login_data)
+    return response.json()["access_token"]
+
+
 # ==================== Import Advanced Fixtures ====================
 # Import composite fixtures from fixtures.py to make them available
 # to all tests without explicit imports
