@@ -99,6 +99,14 @@ export default function StaffCatalogingPage(): React.ReactElement {
   // Cover fetch state
   const [isFetchingCover, setIsFetchingCover] = useState(false)
 
+  // Bulk action modal state (replaces window.prompt)
+  const [bulkModal, setBulkModal] = useState<{
+    type: 'status' | 'location'
+    ids: number[]
+  } | null>(null)
+  const [bulkModalValue, setBulkModalValue] = useState("")
+  const [isBulkUpdating, setIsBulkUpdating] = useState(false)
+
   // Bulk selection
   const { selectedIds, setSelectedIds, toggleSelection, isSelected, selectedCount } = useBulkSelection()
 
@@ -356,6 +364,30 @@ export default function StaffCatalogingPage(): React.ReactElement {
     }
   }
 
+  // Bulk modal submit handler
+  const handleBulkModalSubmit = async () => {
+    if (!bulkModal || !bulkModalValue.trim() || !token) return
+    setIsBulkUpdating(true)
+    try {
+      const updatePayload = bulkModal.type === 'status'
+        ? { status: bulkModalValue }
+        : { location: bulkModalValue.trim() }
+      const result = await bulkUpdateCatalogItems(token, bulkModal.ids, updatePayload)
+      await handleSearch(currentPage)
+      if (result.failure_count === 0) {
+        toast.success(`Updated ${result.success_count} items`)
+      } else {
+        toast.error(`${result.failure_count} items failed to update`)
+      }
+    } catch {
+      toast.error("Bulk update failed")
+    } finally {
+      setIsBulkUpdating(false)
+      setBulkModal(null)
+      setBulkModalValue("")
+    }
+  }
+
   // Bulk actions
   const bulkActions: BulkAction[] = [
     {
@@ -364,23 +396,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
       icon: <Tag className="w-4 h-4" />,
       description: 'Update status for selected items',
       onExecute: async (ids) => {
-        const newStatus = prompt("Enter new status (available, checked_out, on_hold, in_transit, lost, damaged):")
-        if (!newStatus || !token) {
-          return { success: false, successCount: 0, failureCount: ids.length, message: "Cancelled" }
-        }
-        try {
-          const result = await bulkUpdateCatalogItems(token, ids, { status: newStatus })
-          await handleSearch(currentPage)
-          return {
-            success: result.failure_count === 0,
-            successCount: result.success_count,
-            failureCount: result.failure_count,
-            message: `Updated ${result.success_count} items`,
-            errors: result.errors.map(e => ({ id: e.id, error: e.error })),
-          }
-        } catch {
-          return { success: false, successCount: 0, failureCount: ids.length, message: "Update failed" }
-        }
+        setBulkModal({ type: 'status', ids })
+        setBulkModalValue("")
+        return { success: true, successCount: 0, failureCount: 0, message: "Select a status" }
       },
       confirmMessage: (count) => `Change status for ${count} selected items?`,
     },
@@ -390,22 +408,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
       icon: <MapPin className="w-4 h-4" />,
       description: 'Update location for selected items',
       onExecute: async (ids) => {
-        const newLocation = prompt("Enter new location:")
-        if (!newLocation || !token) {
-          return { success: false, successCount: 0, failureCount: ids.length, message: "Cancelled" }
-        }
-        try {
-          const result = await bulkUpdateCatalogItems(token, ids, { location: newLocation })
-          await handleSearch(currentPage)
-          return {
-            success: result.failure_count === 0,
-            successCount: result.success_count,
-            failureCount: result.failure_count,
-            message: `Updated ${result.success_count} items`,
-          }
-        } catch {
-          return { success: false, successCount: 0, failureCount: ids.length, message: "Update failed" }
-        }
+        setBulkModal({ type: 'location', ids })
+        setBulkModalValue("")
+        return { success: true, successCount: 0, failureCount: 0, message: "Enter a location" }
       },
     },
   ]
@@ -845,6 +850,73 @@ export default function StaffCatalogingPage(): React.ReactElement {
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
                 {isDeleting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Trash2 className="w-4 h-4" />}
                 Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bulk Action Modal (replaces window.prompt) */}
+      {bulkModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              {bulkModal.type === 'status' ? 'Change Status' : 'Change Location'}
+            </h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              Updating {bulkModal.ids.length} selected item{bulkModal.ids.length !== 1 ? 's' : ''}
+            </p>
+
+            {bulkModal.type === 'status' ? (
+              <div>
+                <label htmlFor="bulk-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  New Status
+                </label>
+                <select
+                  id="bulk-status"
+                  value={bulkModalValue}
+                  onChange={(e) => setBulkModalValue(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  autoFocus
+                >
+                  <option value="">Select a status...</option>
+                  {ITEM_STATUSES.map((s) => (
+                    <option key={s.value} value={s.value}>{s.label}</option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div>
+                <label htmlFor="bulk-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  New Location
+                </label>
+                <input
+                  id="bulk-location"
+                  type="text"
+                  value={bulkModalValue}
+                  onChange={(e) => setBulkModalValue(e.target.value)}
+                  placeholder="e.g., Main Library, Children's Section"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  maxLength={100}
+                  autoFocus
+                />
+              </div>
+            )}
+
+            <div className="flex gap-3 justify-end mt-6">
+              <button
+                onClick={() => { setBulkModal(null); setBulkModalValue("") }}
+                className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown font-medium transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleBulkModalSubmit}
+                disabled={!bulkModalValue.trim() || isBulkUpdating}
+                className="px-4 py-2 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white font-medium flex items-center gap-2 transition-colors"
+              >
+                {isBulkUpdating ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />}
+                Apply
               </button>
             </div>
           </div>

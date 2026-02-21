@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import {
@@ -45,6 +46,7 @@ type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'equipment' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
 
 export default function AccountPage(): React.ReactElement {
+  const navigate = useNavigate()
   const { user, token, isLoading, isAuthenticated, login, register, logout, updateProfile } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [mode, setMode] = useState<AuthMode>('login')
@@ -239,98 +241,17 @@ export default function AccountPage(): React.ReactElement {
     )
   }
 
+  // Redirect unauthenticated users to the full login page
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/login', { state: { from: '/account' }, replace: true })
+    }
+  }, [isLoading, isAuthenticated, navigate])
+
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-cream py-12 px-4">
-        <div className="max-w-md mx-auto">
-          <div className="bg-white rounded-xl shadow-md p-8">
-            <div className="flex items-center justify-center mb-6">
-              <User className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
-            </div>
-            <h2 className="text-2xl font-bold text-lsc-dark text-center mb-6">
-              {mode === 'login' ? 'Sign In' : 'Create Account'}
-            </h2>
-            
-            <form onSubmit={handleAuthSubmit} className="space-y-4">
-              {mode === 'register' && (
-                <div>
-                  <label className="block text-sm font-medium text-lsc-dark mb-1">Name</label>
-                  <input
-                    type="text"
-                    placeholder="Your name"
-                    value={formData.first_name}
-                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                    required
-                  />
-                </div>
-              )}
-              
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark mb-1">Email</label>
-                <input
-                  type="email"
-                  placeholder="your@email.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark mb-1">Password</label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 hover:text-lsc-dark"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
-                  </button>
-                </div>
-              </div>
-              
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {isSubmitting ? (
-                  <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                ) : mode === 'login' ? (
-                  <>
-                    <LogIn className="w-5 h-5" />
-                    Sign In
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-5 h-5" />
-                    Create Account
-                  </>
-                )}
-              </button>
-            </form>
-            
-            <div className="mt-4 text-center">
-              <button
-                onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-                className="text-lsc-dark/70 hover:text-lsc-dark text-sm"
-              >
-                {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-              </button>
-            </div>
-          </div>
-        </div>
+      <div className="min-h-screen bg-cream flex items-center justify-center">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
       </div>
     )
   }

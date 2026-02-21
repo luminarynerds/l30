@@ -493,7 +493,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 Undo Last
               </button>
               <button
-                onClick={handleReset}
+                onClick={handleCheckoutComplete}
                 className="flex items-center gap-2 px-4 py-2 bg-earth-700 hover:bg-earth-800 dark:bg-earth-600 dark:hover:bg-earth-500 text-white rounded-lg transition-colors"
               >
                 <LogOut size={20} />
