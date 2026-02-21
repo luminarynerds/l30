@@ -47,9 +47,9 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Rate limiting (DISABLED for minimal v0.1 - no Redis available)
-# app.state.limiter = limiter
-# app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+# Rate limiting via slowapi (per-endpoint @limiter.limit() decorators)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 # Global exception handlers for consistent error responses
@@ -361,11 +361,9 @@ async def status_redirect():
 
 @app.get("/api/v1/health")
 async def api_health():
-    """Detailed API health check endpoint."""
+    """API health check endpoint."""
     return {
         "status": "ok",
-        "version": settings.app_version,
-        "environment": settings.environment,
     }
 
 
@@ -375,30 +373,21 @@ async def database_health():
 
     Returns connection pool status, query latency, and overall database health.
     Use this for monitoring dashboards and alerting.
+
+    SECURITY: Strips detailed pool metrics. Detailed DB health should be
+    exposed via authenticated admin endpoints or monitoring infrastructure only.
     """
     import time
     from sqlalchemy import text
     from .core.database import engine as async_engine, AsyncSessionLocal as async_session_factory
 
+    # SECURITY: Only expose status and connectivity — no pool metrics, no error details
     health_status = {
         "status": "healthy",
         "database": "unknown",
-        "connection_pool": {},
-        "query_latency_ms": None,
-        "errors": [],
     }
 
     try:
-        # Check connection pool status
-        pool = async_engine.pool
-        health_status["connection_pool"] = {
-            "size": pool.size(),
-            "checked_in": pool.checkedin(),
-            "checked_out": pool.checkedout(),
-            "overflow": pool.overflow(),
-            "invalid": pool.invalidatedcount() if hasattr(pool, 'invalidatedcount') else 0,
-        }
-
         # Test query latency with a simple query
         start_time = time.perf_counter()
         async with async_session_factory() as session:
@@ -407,24 +396,23 @@ async def database_health():
         end_time = time.perf_counter()
 
         latency_ms = (end_time - start_time) * 1000
-        health_status["query_latency_ms"] = round(latency_ms, 2)
         health_status["database"] = "connected"
 
         # Warn if latency is high
         if latency_ms > 100:
             health_status["status"] = "degraded"
-            health_status["errors"].append(f"High query latency: {latency_ms:.2f}ms")
 
-        # Warn if pool is exhausted
-        pool_info = health_status["connection_pool"]
-        if pool_info["checked_out"] >= pool_info["size"] + pool_info["overflow"]:
+        # Log pool metrics server-side only (not exposed to unauthenticated callers)
+        pool = async_engine.pool
+        pool_checked_out = pool.checkedout()
+        pool_total = pool.size() + pool.overflow()
+        if pool_checked_out >= pool_total:
             health_status["status"] = "degraded"
-            health_status["errors"].append("Connection pool exhausted")
+            logger.warning("Database connection pool exhausted")
 
     except Exception as e:
         health_status["status"] = "unhealthy"
         health_status["database"] = "disconnected"
-        health_status["errors"].append(str(e))
         logger.error(f"Database health check failed: {e}")
 
     # Return appropriate HTTP status code
