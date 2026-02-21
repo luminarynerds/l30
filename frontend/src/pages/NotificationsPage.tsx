@@ -11,7 +11,6 @@ import api from '../api/api'
 import toast from 'react-hot-toast'
 import { clsx } from '../utils/helpers'
 import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'
-import { Button } from '@/components/ui/Button'
 
 // View density options for different user preferences
 type ViewDensity = 'comfortable' | 'compact'
@@ -451,36 +450,49 @@ export default function NotificationsPage(): React.ReactElement {
             <div className="flex items-center gap-2">
               {/* View Mode Toggle */}
               <div className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
-                <Button variant="secondary"
+                <button
                   onClick={() => setViewMode('list')}
+                  className={clsx(
+                    'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                    viewMode === 'list'
+                      ? 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                      : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  )}
                   aria-label="List view"
                   title="List view - see all notifications"
                 >
-                  <List />
-                  <span>List</span>
-                </Button>
-                <Button variant="secondary"
+                  <List className="w-4 h-4" />
+                  <span className="hidden sm:inline">List</span>
+                </button>
+                <button
                   onClick={() => setViewMode('focus')}
+                  className={clsx(
+                    'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                    viewMode === 'focus'
+                      ? 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                      : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  )}
                   aria-label="Focus view"
                   title="Focus view - one notification at a time (reduces overwhelm)"
                 >
-                  <Eye />
-                  <span>Focus</span>
-                </Button>
+                  <Eye className="w-4 h-4" />
+                  <span className="hidden sm:inline">Focus</span>
+                </button>
               </div>
 
               {/* Density Toggle */}
-              <Button variant="secondary" size="sm"
+              <button
                 onClick={() => setViewDensity(prev => prev === 'comfortable' ? 'compact' : 'comfortable')}
+                className="p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
                 aria-label={viewDensity === 'comfortable' ? 'Switch to compact view' : 'Switch to comfortable view'}
                 title={viewDensity === 'comfortable' ? 'Compact view (less spacing)' : 'Comfortable view (more spacing)'}
               >
                 {viewDensity === 'comfortable' ? (
-                  <Minimize2 />
+                  <Minimize2 className="w-4 h-4" />
                 ) : (
-                  <Maximize2 />
+                  <Maximize2 className="w-4 h-4" />
                 )}
-              </Button>
+              </button>
 
               {/* Settings Link */}
               <Link
@@ -511,17 +523,18 @@ export default function NotificationsPage(): React.ReactElement {
                     </p>
                   </div>
                 </div>
-                <Button variant="primary"
+                <button
                   onClick={handleMarkAllRead}
                   disabled={markingAllRead}
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
                 >
                   {markingAllRead ? (
-                    <Loader2 />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                   ) : (
-                    <CheckCheck />
+                    <CheckCheck className="w-4 h-4" />
                   )}
                   Clear all
-                </Button>
+                </button>
               </div>
             </div>
           )}
@@ -533,13 +546,14 @@ export default function NotificationsPage(): React.ReactElement {
                 <Trash2 className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <span>Notification deleted</span>
               </div>
-              <Button variant="secondary"
+              <button
                 onClick={handleUndoDelete}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-lg text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
               >
-                <Undo2 />
+                <Undo2 className="w-4 h-4" />
                 Undo
-                <span>(Ctrl+Z)</span>
-              </Button>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">(Ctrl+Z)</span>
+              </button>
             </div>
           )}
         </div>
@@ -580,15 +594,16 @@ export default function NotificationsPage(): React.ReactElement {
                 ))}
               </select>
 
-              <Button variant="secondary"
+              <button
                 onClick={fetchNotifications}
                 disabled={loading}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors border border-transparent hover:border-lsc-border dark:hover:border-earth-600"
                 aria-label="Refresh notifications"
                 title="Refresh (R)"
               >
-                <RefreshCw />
-                <span>Refresh</span>
-              </Button>
+                <RefreshCw className={clsx('w-4 h-4', loading && 'motion-safe:animate-spin')} />
+                <span className="text-sm">Refresh</span>
+              </button>
             </div>
 
             {/* Count indicator */}
@@ -636,11 +651,12 @@ export default function NotificationsPage(): React.ReactElement {
                   : EMPTY_STATE_MESSAGES.notifications.noNotifications.suggestion}
               </p>
               {(typeFilter !== 'all' || readFilter !== 'all') && (
-                <Button variant="primary"
+                <button
                   onClick={() => { setTypeFilter('all'); setReadFilter('all'); }}
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors text-sm"
                 >
                   {EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.ctaText}
-                </Button>
+                </button>
               )}
             </div>
           ) : viewMode === 'focus' ? (
@@ -655,3 +671,371 @@ export default function NotificationsPage(): React.ReactElement {
                     </span>
                     <div className="flex items-center gap-1">
                       {notifications.map((_, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => setFocusIndex(idx)}
+                          className={clsx(
+                            'w-2 h-2 rounded-full transition-colors',
+                            idx === focusIndex
+                              ? 'bg-lsc-orange'
+                              : notifications[idx]!.is_read
+                                ? 'bg-lsc-dark/20 dark:bg-lsc-cream/20'
+                                : 'bg-lsc-orange/40'
+                          )}
+                          aria-label={`Go to notification ${idx + 1}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Current notification */}
+                  {(() => {
+                    const notification = notifications[focusIndex]
+                    if (!notification) return null
+                    const { icon: Icon, colorClass, bgClass, label } = getNotificationIcon(notification.type)
+                    const isProcessing = processingIds.has(notification.id)
+
+                    return (
+                      <div
+                        className={clsx(
+                          'p-6 rounded-xl border-2 transition-colors',
+                          notification.is_read
+                            ? 'border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800'
+                            : 'border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                        )}
+                      >
+                        <div className="flex items-start gap-4 mb-4">
+                          <div className={clsx('w-12 h-12 rounded-xl flex items-center justify-center', bgClass)}>
+                            <Icon className={clsx('w-6 h-6', colorClass)} />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className={clsx('px-2 py-0.5 rounded text-xs font-medium', bgClass, colorClass)}>
+                                {label}
+                              </span>
+                              {!notification.is_read && (
+                                <span className="px-2 py-0.5 rounded text-xs font-medium bg-lsc-orange/20 text-lsc-orange">
+                                  Unread
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+                              {notification.title}
+                            </h3>
+                          </div>
+                        </div>
+
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4 text-base">
+                          {notification.message}
+                        </p>
+
+                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
+                          {formatDateTime(notification.created_at)}
+                        </div>
+
+                        {/* Actions - clear labels */}
+                        <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                          {(notification.link_url || notification.related_goal_id || notification.related_milestone_id) && (
+                            <button
+                              onClick={() => handleNotificationClick(notification)}
+                              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors"
+                            >
+                              View details
+                            </button>
+                          )}
+                          <button
+                            onClick={() => handleMarkAsRead(notification)}
+                            disabled={isProcessing}
+                            className={clsx(
+                              'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors border',
+                              notification.is_read
+                                ? 'border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                                : 'border-lsc-orange text-lsc-orange hover:bg-lsc-orange/10'
+                            )}
+                          >
+                            {isProcessing ? (
+                              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                            ) : notification.is_read ? (
+                              <>
+                                <Circle className="w-4 h-4" />
+                                Mark unread
+                              </>
+                            ) : (
+                              <>
+                                <Check className="w-4 h-4" />
+                                Mark as read
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={() => handleDelete(notification)}
+                            disabled={isProcessing}
+                            className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors border border-transparent hover:border-red-200 dark:hover:border-red-800"
+                          >
+                            {isProcessing ? (
+                              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                            ) : (
+                              <>
+                                <Trash2 className="w-4 h-4" />
+                                Delete
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })()}
+
+                  {/* Navigation */}
+                  <div className="flex items-center justify-between mt-6">
+                    <button
+                      onClick={() => handleFocusNavigation('prev')}
+                      disabled={focusIndex === 0}
+                      className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      Previous
+                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(↑/k)</span>
+                    </button>
+                    <button
+                      onClick={() => handleFocusNavigation('next')}
+                      disabled={focusIndex === notifications.length - 1}
+                      className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Next
+                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(↓/j)</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            // List mode with date grouping
+            <div>
+              {Array.from(groupedNotifications.entries()).map(([dateGroup, groupNotifications]) => (
+                <div key={dateGroup}>
+                  {/* Date group header */}
+                  <div className="px-4 sm:px-6 py-3 bg-lsc-cream/50 dark:bg-earth-700/50 border-b border-lsc-border dark:border-earth-700">
+                    <h2 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {dateGroup}
+                      <span className="ml-2 font-normal text-lsc-dark/70 dark:text-lsc-cream/70">
+                        ({groupNotifications.length})
+                      </span>
+                    </h2>
+                  </div>
+
+                  <ul role="list" className="divide-y divide-lsc-border dark:divide-earth-700">
+                    {groupNotifications.map((notification) => {
+                      const { icon: Icon, colorClass, bgClass, label } = getNotificationIcon(notification.type)
+                      const isProcessing = processingIds.has(notification.id)
+
+                      return (
+                        <li
+                          key={notification.id}
+                          className={clsx(
+                            'relative transition-colors',
+                            notification.is_read
+                              ? 'bg-white dark:bg-earth-800'
+                              : 'bg-lsc-cream/30 dark:bg-earth-700/30'
+                          )}
+                        >
+                          <div className={clsx(
+                            'flex items-start gap-4',
+                            viewDensity === 'comfortable' ? 'p-4 sm:p-6' : 'p-3 sm:p-4'
+                          )}>
+                            {/* Icon */}
+                            <div
+                              className={clsx(
+                                'rounded-lg flex items-center justify-center flex-shrink-0',
+                                viewDensity === 'comfortable' ? 'w-10 h-10' : 'w-8 h-8',
+                                bgClass
+                              )}
+                            >
+                              <Icon className={clsx(viewDensity === 'comfortable' ? 'w-5 h-5' : 'w-4 h-4', colorClass)} />
+                            </div>
+
+                            {/* Content */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-4">
+                                <div className="flex-1 min-w-0">
+                                  <button
+                                    onClick={() => handleNotificationClick(notification)}
+                                    className="text-left group w-full"
+                                  >
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <h3
+                                        className={clsx(
+                                          'font-medium group-hover:text-lsc-orange transition-colors leading-snug',
+                                          viewDensity === 'comfortable' ? 'text-base' : 'text-sm',
+                                          notification.is_read
+                                            ? 'text-lsc-dark/80 dark:text-lsc-cream/80'
+                                            : 'text-lsc-dark dark:text-lsc-cream'
+                                        )}
+                                      >
+                                        {notification.title}
+                                      </h3>
+                                      {!notification.is_read && (
+                                        <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0" aria-label="Unread" />
+                                      )}
+                                    </div>
+                                  </button>
+                                  <p className={clsx(
+                                    'text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 leading-relaxed',
+                                    viewDensity === 'comfortable' ? 'text-sm' : 'text-xs'
+                                  )}>
+                                    {notification.message}
+                                  </p>
+                                  <div className={clsx(
+                                    'flex items-center gap-3',
+                                    viewDensity === 'comfortable' ? 'mt-2' : 'mt-1.5'
+                                  )}>
+                                    <span
+                                      className={clsx(
+                                        'inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium',
+                                        bgClass,
+                                        colorClass
+                                      )}
+                                    >
+                                      {label}
+                                    </span>
+                                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                                      {formatDateTime(notification.created_at)}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {/* Actions with labels on hover */}
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    onClick={() => handleMarkAsRead(notification)}
+                                    disabled={isProcessing}
+                                    className={clsx(
+                                      'p-2 rounded-lg transition-colors group/btn',
+                                      notification.is_read
+                                        ? 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                                        : 'text-lsc-orange hover:bg-lsc-orange/10'
+                                    )}
+                                    aria-label={notification.is_read ? 'Mark as unread' : 'Mark as read (x)'}
+                                    title={notification.is_read ? 'Mark as unread' : 'Mark as read (x)'}
+                                  >
+                                    {isProcessing ? (
+                                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                                    ) : notification.is_read ? (
+                                      <Circle className="w-4 h-4" />
+                                    ) : (
+                                      <Check className="w-4 h-4" />
+                                    )}
+                                  </button>
+                                  <button
+                                    onClick={() => handleDelete(notification)}
+                                    disabled={isProcessing}
+                                    className="p-2 rounded-lg text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                    aria-label="Delete notification"
+                                    title="Delete notification"
+                                  >
+                                    {isProcessing ? (
+                                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                                    ) : (
+                                      <Trash2 className="w-4 h-4" />
+                                    )}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {totalPages > 1 && viewMode === 'list' && (
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-800/50">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1 || loading}
+                className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Previous
+              </button>
+
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                Page {page} of {totalPages}
+              </span>
+
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages || loading}
+                className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Keyboard Shortcuts Help - collapsible for those who want it */}
+        <details className="mt-6 bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
+          <summary className="px-4 py-3 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors list-none flex items-center gap-2">
+            <span className="text-xs bg-lsc-cream dark:bg-earth-700 px-2 py-0.5 rounded font-mono">?</span>
+            Keyboard shortcuts
+          </summary>
+          <div className="px-4 pb-4 pt-2 border-t border-lsc-border dark:border-earth-700">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div className="space-y-2">
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Navigation</h4>
+                <div className="space-y-1 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2">
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">↑</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">k</kbd>
+                    <span>Previous notification (focus mode)</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">↓</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">j</kbd>
+                    <span>Next notification (focus mode)</span>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Actions</h4>
+                <div className="space-y-1 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2">
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">x</kbd>
+                    <span>Toggle read status (focus mode)</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">Enter</kbd>
+                    <span>View details (focus mode)</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">r</kbd>
+                    <span>Refresh notifications</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">Ctrl</kbd>
+                    <span>+</span>
+                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">z</kbd>
+                    <span>Undo delete</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        {/* Accessibility note */}
+        <p className="mt-4 text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+          Use Focus mode for a calmer, one-at-a-time view. Your preferences are saved automatically.
+        </p>
+      </div>
+    </div>
+  )
+}

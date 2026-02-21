@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-import { Button } from '@/components/ui/Button'
   Archive,
   Plus,
   Search,
@@ -18,6 +17,7 @@ import { Button } from '@/components/ui/Button'
   User,
   ExternalLink,
 } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
 
 interface Submission {
   id: string
