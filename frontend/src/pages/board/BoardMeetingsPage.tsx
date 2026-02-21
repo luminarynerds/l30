@@ -18,6 +18,14 @@ interface BoardMeeting {
   is_cancelled: boolean;
 }
 
+type MeetingListResponse =
+  | BoardMeeting[]
+  | {
+      meetings?: BoardMeeting[];
+      results?: BoardMeeting[];
+      items?: BoardMeeting[];
+    };
+
 const meetingTypeLabels: Record<string, string> = {
   regular: "Regular Meeting",
   special: "Special Meeting",
@@ -76,16 +84,37 @@ export default function BoardMeetingsPage() {
 
   // Initial load of all meetings (no filters)
   useEffect(() => {
+    const getMeetingDate = (meeting: BoardMeeting): Date | null => {
+      const dateValue = meeting.scheduled_date;
+      if (!dateValue) return null;
+      const parsed = new Date(dateValue);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    };
+
+    const extractMeetings = (response: MeetingListResponse): BoardMeeting[] => {
+      if (Array.isArray(response)) return response;
+      if (Array.isArray(response.meetings)) return response.meetings;
+      if (Array.isArray(response.results)) return response.results;
+      if (Array.isArray(response.items)) return response.items;
+      return [];
+    };
+
     const fetchMeetings = async () => {
       try {
-        const data = await api.get("/api/v1/board/meetings?limit=50");
-        const meetings = Array.isArray(data) ? data : (data.meetings || []);
+        const data = await api.get("/api/v1/board/meetings?limit=50") as MeetingListResponse;
+        const meetings = extractMeetings(data);
         const now = new Date();
         const upcoming = meetings.filter(
-          (m: BoardMeeting) => new Date(m.scheduled_date) >= now && !m.is_cancelled
+          (m: BoardMeeting) => {
+            const meetingDate = getMeetingDate(m);
+            return meetingDate !== null && meetingDate >= now && !m.is_cancelled;
+          }
         );
         const past = meetings.filter(
-          (m: BoardMeeting) => new Date(m.scheduled_date) < now || m.is_cancelled
+          (m: BoardMeeting) => {
+            const meetingDate = getMeetingDate(m);
+            return meetingDate === null || meetingDate < now || m.is_cancelled;
+          }
         );
         setUpcomingMeetings(upcoming);
         setPastMeetings(past.slice(0, 10));
