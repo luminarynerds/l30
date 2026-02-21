@@ -270,20 +270,33 @@ export default function AccountPage(): React.ReactElement {
   ).length
   const readyHoldsCount = holds.holds.filter((h) => h.status === 'ready').length
 
-  const tabs = [
+  const [showMoreTabs, setShowMoreTabs] = useState(false)
+
+  // Primary tabs - the ones most patrons need
+  const primaryTabs = [
     { id: 'overview' as const, label: 'Overview', icon: User, badge: undefined, urgent: false },
     ...(selfCheckoutEnabled ? [{ id: 'self-checkout' as const, label: 'Self-Checkout', icon: ScanBarcode, badge: undefined, urgent: false }] : []),
     { id: 'checkouts' as const, label: 'Checkouts', icon: Book, badge: activeCheckoutsCount > 0 ? activeCheckoutsCount : undefined, urgent: overdueCount > 0 },
-    { id: 'equipment' as const, label: 'Equipment', icon: Laptop, badge: undefined, urgent: false },
     { id: 'holds' as const, label: 'Holds', icon: Clock, badge: activeHoldsCount > 0 ? activeHoldsCount : undefined, urgent: readyHoldsCount > 0 },
+    { id: 'history' as const, label: 'History', icon: History, badge: undefined, urgent: false },
+    { id: 'settings' as const, label: 'Settings', icon: Settings, badge: undefined, urgent: false },
+  ]
+
+  // Secondary tabs - less frequently used, hidden behind "More"
+  const secondaryTabs = [
     { id: 'favorites' as const, label: 'Favorites', icon: Heart, badge: undefined, urgent: false },
     { id: 'lists' as const, label: 'Lists', icon: List, badge: undefined, urgent: false },
-    { id: 'history' as const, label: 'History', icon: History, badge: undefined, urgent: false },
-    { id: 'accessibility' as const, label: 'Accessibility', icon: UserCog, badge: undefined, urgent: false },
-    { id: 'settings' as const, label: 'Settings', icon: Settings, badge: undefined, urgent: false },
+    { id: 'equipment' as const, label: 'Equipment', icon: Laptop, badge: undefined, urgent: false },
     { id: 'notifications' as const, label: 'Notifications', icon: Bell, badge: undefined, urgent: false },
     { id: 'security' as const, label: 'Security', icon: Shield, badge: undefined, urgent: false },
+    { id: 'accessibility' as const, label: 'Accessibility', icon: UserCog, badge: undefined, urgent: false },
   ]
+
+  // Auto-expand "More" if the active tab is a secondary one
+  const isSecondaryTabActive = secondaryTabs.some(t => t.id === activeTab)
+  const visibleSecondaryTabs = (showMoreTabs || isSecondaryTabActive) ? secondaryTabs : []
+
+  const tabs = [...primaryTabs, ...visibleSecondaryTabs]
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent, tabIndex: number) => {
@@ -395,6 +408,17 @@ export default function AccountPage(): React.ReactElement {
                   )
                 })}
               </nav>
+
+              {/* More tabs toggle */}
+              {!isSecondaryTabActive && (
+                <button
+                  onClick={() => setShowMoreTabs(!showMoreTabs)}
+                  className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors rounded-xl hover:bg-sage/10"
+                >
+                  {showMoreTabs ? 'Show less' : 'More options'}
+                  <ChevronRight className={`w-4 h-4 transition-transform ${showMoreTabs ? 'rotate-90' : ''}`} aria-hidden="true" />
+                </button>
+              )}
 
               {/* Keyboard shortcut hint */}
               <div className="mt-4 pt-4 border-t border-sage/20 dark:border-earth-700">
