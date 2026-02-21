@@ -67,7 +67,7 @@ export default function RegisterPage(): React.ReactElement {
   const { register } = useAuth()
   const { t } = useTranslation()
   const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [registrationStep, setRegistrationStep] = useState<1 | 2>(1)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -90,7 +90,6 @@ export default function RegisterPage(): React.ReactElement {
     last_name: useRef<HTMLInputElement>(null),
     email: useRef<HTMLInputElement>(null),
     password: useRef<HTMLInputElement>(null),
-    confirm_password: useRef<HTMLInputElement>(null),
   }
 
   // Field-level errors for inline validation
@@ -103,7 +102,6 @@ export default function RegisterPage(): React.ReactElement {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    confirm_password: '',
     first_name: '',
     last_name: '',
     phone: '',
@@ -140,15 +138,6 @@ export default function RegisterPage(): React.ReactElement {
         break
       case 'password':
         result = validatePassword(value)
-        break
-      case 'confirm_password':
-        if (!value) {
-          result = { isValid: false, error: 'Please confirm your password' }
-        } else if (value !== formData.password) {
-          result = { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_MISMATCH }
-        } else {
-          result = { isValid: true }
-        }
         break
       case 'phone':
         result = validatePhone(value)
@@ -208,25 +197,6 @@ export default function RegisterPage(): React.ReactElement {
       setValidFields(prev => ({ ...prev, [fieldName]: !error && value.length > 0 }))
     }
 
-    // Also revalidate confirm_password when password changes
-    if (fieldName === 'password' && touchedFields.confirm_password) {
-      const confirmError = formData.confirm_password && value !== formData.confirm_password
-        ? AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_MISMATCH
-        : undefined
-      setFieldErrors(prev => {
-        if (confirmError) {
-          return { ...prev, confirm_password: confirmError }
-        } else if (formData.confirm_password) {
-          const { confirm_password: _, ...rest } = prev
-          return rest
-        }
-        return prev
-      })
-      setValidFields(prev => ({
-        ...prev,
-        confirm_password: !confirmError && formData.confirm_password.length > 0 && value === formData.confirm_password
-      }))
-    }
   }
 
   // Accept email suggestion
@@ -317,7 +287,7 @@ export default function RegisterPage(): React.ReactElement {
 
   // Focus first field with error
   const focusFirstError = (errors: Record<string, string>) => {
-    const fieldOrder = ['first_name', 'last_name', 'email', 'password', 'confirm_password']
+    const fieldOrder = ['first_name', 'last_name', 'email', 'password']
     for (const field of fieldOrder) {
       if (errors[field] && fieldRefs[field as keyof typeof fieldRefs]?.current) {
         fieldRefs[field as keyof typeof fieldRefs]!.current?.focus()
@@ -325,6 +295,35 @@ export default function RegisterPage(): React.ReactElement {
         break
       }
     }
+  }
+
+  // Validate step 1 fields and advance to step 2
+  const handleStepContinue = () => {
+    setError('')
+    const step1Fields = ['first_name', 'last_name', 'email', 'password'] as const
+    const touched: Record<string, boolean> = {}
+    const errors: Record<string, string> = {}
+
+    for (const field of step1Fields) {
+      touched[field] = true
+      const err = validateField(field, formData[field])
+      if (err) errors[field] = err
+    }
+    setTouchedFields(prev => ({ ...prev, ...touched }))
+
+    if (duplicateError) {
+      setError('This email is already registered. Please log in or use "Forgot Password" to reset your account.')
+      return
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(prev => ({ ...prev, ...errors }))
+      setError(Object.values(errors)[0]!)
+      focusFirstError(errors)
+      return
+    }
+
+    setRegistrationStep(2)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -343,34 +342,23 @@ export default function RegisterPage(): React.ReactElement {
       last_name: true,
       email: true,
       password: true,
-      confirm_password: true,
     }
     setTouchedFields(requiredTouched)
 
-    // Validate confirm password
-    const confirmPasswordError = formData.confirm_password !== formData.password
-      ? AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_MISMATCH
-      : undefined
-
     // Validate form before submission
     const validationResult = validateRegistration(formData)
-    const allErrors = {
-      ...validationResult.errors,
-      ...(confirmPasswordError ? { confirm_password: confirmPasswordError } : {})
-    }
 
-    if (!validationResult.isValid || confirmPasswordError) {
-      setFieldErrors(allErrors)
-      setError(Object.values(allErrors)[0] || t('auth.genericRegisterError'))
-      focusFirstError(allErrors)
+    if (!validationResult.isValid) {
+      setFieldErrors(validationResult.errors)
+      setError(Object.values(validationResult.errors)[0] || t('auth.genericRegisterError'))
+      focusFirstError(validationResult.errors)
       return
     }
 
     setIsLoading(true)
 
     try {
-      // Don't send confirm_password to the API
-      const { confirm_password: _, ...registrationData } = formData
+      const registrationData = formData
       const newUser = await register(registrationData)
       setLibraryCard(newUser.library_card || '')
 
@@ -445,7 +433,7 @@ export default function RegisterPage(): React.ReactElement {
             {success ? t('auth.welcome') : t('auth.joinOurLibrary')}
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-border">
-            {success ? t('auth.accountCreated') : t('auth.createFreeAccount')}
+            {success ? t('auth.accountCreated') : registrationStep === 1 ? t('auth.createFreeAccount') : 'Almost done! Set your preferences.'}
           </p>
         </div>
 
@@ -504,7 +492,26 @@ export default function RegisterPage(): React.ReactElement {
         ) : (
           /* Registration Form */
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+            {/* Step Indicator */}
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <div className={`flex items-center gap-2 ${registrationStep === 1 ? 'text-lsc-orange font-medium' : 'text-green-600'}`}>
+                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 1 ? 'bg-lsc-orange text-white' : 'bg-green-600 text-white'}`}>
+                  {registrationStep > 1 ? <Check className="w-4 h-4" /> : '1'}
+                </div>
+                <span className="text-sm hidden sm:inline">Account</span>
+              </div>
+              <div className={`w-8 h-0.5 ${registrationStep >= 2 ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} />
+              <div className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/40'}`}>
+                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 2 ? 'bg-lsc-orange text-white' : 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50'}`}>
+                  2
+                </div>
+                <span className="text-sm hidden sm:inline">Preferences</span>
+              </div>
+            </div>
+
             <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Step 1: Account Details */}
+              {registrationStep === 1 && (<>
               {/* Name Fields */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -705,46 +712,39 @@ export default function RegisterPage(): React.ReactElement {
                 )}
               </div>
 
-              {/* Confirm Password */}
-              <div>
-                <label htmlFor="confirm-password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                  Confirm Password <span className="text-red-600" aria-label="required">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    ref={fieldRefs.confirm_password}
-                    id="confirm-password"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    required
-                    aria-required="true"
-                    aria-invalid={!!fieldErrors.confirm_password}
-                    aria-describedby={fieldErrors.confirm_password ? 'confirm-password-error' : undefined}
-                    value={formData.confirm_password}
-                    onChange={(e) => handleChange('confirm_password', e.target.value)}
-                    onBlur={() => handleBlur('confirm_password')}
-                    className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('confirm_password')}`}
-                    placeholder="Re-enter your password"
-                    minLength={8}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
-                    aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-                  >
-                    {showConfirmPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
-                  </button>
-                  {validFields.confirm_password && touchedFields.confirm_password && (
-                    <Check className="absolute right-10 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" aria-hidden="true" />
-                  )}
+              {/* Step 1 Error */}
+              {error && (
+                <div
+                  className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
+                  role="alert"
+                  aria-live="polite"
+                >
+                  <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
                 </div>
-                {fieldErrors.confirm_password && touchedFields.confirm_password && (
-                  <p id="confirm-password-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
-                    {fieldErrors.confirm_password}
-                  </p>
-                )}
+              )}
+
+              {/* Step 1 Continue Button */}
+              <button
+                type="button"
+                onClick={handleStepContinue}
+                className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+              >
+                Continue
+              </button>
+
+              {/* Switch to Login */}
+              <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
+                <p className="text-lsc-dark/70 dark:text-lsc-border">
+                  {t('auth.alreadyHaveAccount')}{' '}
+                  <a href="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+                    {t('auth.login')}
+                  </a>
+                </p>
               </div>
+              </>)}
+
+              {/* Step 2: Preferences */}
+              {registrationStep === 2 && (<>
 
               {/* Card Delivery Preference */}
               <div className="bg-lsc-cream/30 dark:bg-lsc-dark/50 p-4 rounded-lg border border-lsc-border dark:border-earth-700">
@@ -883,31 +883,35 @@ export default function RegisterPage(): React.ReactElement {
                 </div>
               )}
 
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
-                    {t('auth.creatingAccount')}
-                  </>
-                ) : (
-                  t('auth.registerButton')
-                )}
-              </button>
-
-              {/* Switch to Login */}
-              <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-                <p className="text-lsc-dark/70 dark:text-lsc-border">
-                  {t('auth.alreadyHaveAccount')}{' '}
-                  <a href="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
-                    {t('auth.login')}
-                  </a>
-                </p>
+              {/* Step 2 Actions */}
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => { setRegistrationStep(1); setError('') }}
+                  className="px-6 py-4 border-2 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream font-medium text-lg rounded-lg transition-colors hover:bg-lsc-cream dark:hover:bg-earth-700 focus:ring-4 focus:ring-lsc-border"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="flex-1 py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+                      {t('auth.creatingAccount')}
+                    </>
+                  ) : (
+                    t('auth.registerButton')
+                  )}
+                </button>
               </div>
+
+              <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/40">
+                You can update these preferences anytime in your account settings.
+              </p>
+              </>)}
             </form>
           </div>
         )}
