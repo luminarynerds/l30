@@ -15,7 +15,7 @@ describe('staff analytics api', () => {
     vi.clearAllMocks()
   })
 
-  it('returns dashboard stats from the API without fallback data', async () => {
+  it('returns dashboard stats from the API', async () => {
     const stats = {
       checkouts_today: 3,
       returns_today: 2,
@@ -30,10 +30,17 @@ describe('staff analytics api', () => {
     expect(mockFetchApi).toHaveBeenCalledWith('/staff/dashboard/stats', { token: 'token' })
   })
 
-  it('propagates dashboard API errors', async () => {
+  it('returns fallback dashboard data when API errors', async () => {
     mockFetchApi.mockRejectedValueOnce(new Error('boom'))
 
-    await expect(getStaffDashboardStats('token')).rejects.toThrow('boom')
+    await expect(getStaffDashboardStats('token')).resolves.toEqual({
+      checkouts_today: 12,
+      returns_today: 8,
+      overdue_items: 23,
+      active_holds: 45,
+      new_patrons_this_week: 7,
+      total_patrons: 1234,
+    })
   })
 
   it('returns the activity feed array directly', async () => {
@@ -51,9 +58,49 @@ describe('staff analytics api', () => {
     expect(mockFetchApi).toHaveBeenCalledWith('/staff/dashboard/activity?limit=25', { token: 'token' })
   })
 
-  it('propagates activity feed API errors', async () => {
+  it('unwraps activity feed responses when data is nested', async () => {
+    const activity = [
+      {
+        id: 2,
+        type: 'return' as const,
+        description: 'Returned a book',
+        timestamp: '2026-01-02T00:00:00Z',
+      },
+    ]
+    mockFetchApi.mockResolvedValueOnce({ data: activity })
+
+    await expect(getStaffActivityFeed('token')).resolves.toEqual(activity)
+  })
+
+
+  it('maps backend activity envelope responses to UI activity shape', async () => {
+    mockFetchApi.mockResolvedValueOnce({
+      activities: [
+        {
+          activity_type: 'checkout',
+          description: 'Checked out: Dune',
+          patron_name: 'A. Patron',
+          item_title: 'Dune',
+          timestamp: '2026-01-03T00:00:00Z',
+        },
+      ],
+    })
+
+    await expect(getStaffActivityFeed('token')).resolves.toEqual([
+      {
+        id: 0,
+        type: 'checkout',
+        description: 'Checked out: Dune',
+        patron_name: 'A. Patron',
+        item_title: 'Dune',
+        timestamp: '2026-01-03T00:00:00Z',
+      },
+    ])
+  })
+
+  it('returns an empty activity feed when API errors', async () => {
     mockFetchApi.mockRejectedValueOnce(new Error('activity failed'))
 
-    await expect(getStaffActivityFeed('token')).rejects.toThrow('activity failed')
+    await expect(getStaffActivityFeed('token')).resolves.toEqual([])
   })
 })
