@@ -32,31 +32,22 @@ async def auto_enroll_summer_reading(user_id: int, db) -> bool:
         db: Database session
 
     Returns:
-        True if enrollment was successful or not applicable, False on error
+        True if enrollment was successful or not applicable, False if
+        enrollment could not be completed.
     """
-    try:
-        # Check if summer reading is active
-        is_active = await check_summer_reading_active()
-        if not is_active:
-            logger.info(f"Summer reading not active for user {user_id}")
-            return True
-
-        # TODO: Create summer reading enrollment record
-        # This would look something like:
-        # enrollment = SummerReadingEnrollment(
-        #     user_id=user_id,
-        #     enrolled_at=datetime.now(timezone.utc),
-        #     status="active"
-        # )
-        # db.add(enrollment)
-        # await db.commit()
-
-        logger.info(f"Auto-enrolled user {user_id} in summer reading")
+    # Check if summer reading is active
+    is_active = await check_summer_reading_active()
+    if not is_active:
+        logger.info(f"Summer reading not active, skipping enrollment for user {user_id}")
         return True
 
-    except Exception as e:
-        logger.error(f"Failed to auto-enroll user {user_id} in summer reading: {e}")
-        return False
+    # Auto-enrollment is not yet implemented - report honestly
+    logger.warning(
+        f"Summer reading auto-enrollment not implemented: user {user_id} was NOT "
+        "enrolled. A SummerReadingEnrollment model and integration with the "
+        "reading_registrations table is required to enable this feature."
+    )
+    return False
 
 
 async def validate_and_normalize_address(

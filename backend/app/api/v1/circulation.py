@@ -1166,6 +1166,7 @@ async def job_process_overdue_fines(
     fines_created = 0
     fines_updated = 0
     reading_minutes_added = 0
+    errors = []
 
     for checkout in overdue_checkouts:
         # User is already loaded via selectinload
@@ -1174,31 +1175,42 @@ async def job_process_overdue_fines(
         if not user:
             continue
 
-        # Track reading minutes before
-        old_minutes = user.reading_minutes_owed
+        try:
+            # Track reading minutes before
+            old_minutes = user.reading_minutes_owed
 
-        # Check for existing fine
-        existing_fine_result = await db.execute(
-            select(Fine).where(
-                Fine.checkout_id == checkout.id,
-                Fine.fine_type == FineType.overdue,
+            # Check for existing fine
+            existing_fine_result = await db.execute(
+                select(Fine).where(
+                    Fine.checkout_id == checkout.id,
+                    Fine.fine_type == FineType.overdue,
+                )
             )
-        )
-        existing_fine = existing_fine_result.scalar_one_or_none()
-        old_fine_amount = existing_fine.amount if existing_fine else None
+            existing_fine = existing_fine_result.scalar_one_or_none()
+            old_fine_amount = existing_fine.amount if existing_fine else None
 
-        # Process the checkout
-        fine = await check_and_create_overdue_fine(checkout, db, user)
+            # Process the checkout
+            fine = await check_and_create_overdue_fine(checkout, db, user)
 
-        # Track what changed
-        if fine:
-            if old_fine_amount is None:
-                fines_created += 1
-            elif fine.amount > old_fine_amount:
-                fines_updated += 1
+            # Track what changed
+            if fine:
+                if old_fine_amount is None:
+                    fines_created += 1
+                elif fine.amount > old_fine_amount:
+                    fines_updated += 1
 
-        if user.reading_minutes_owed > old_minutes:
-            reading_minutes_added += user.reading_minutes_owed - old_minutes
+            if user.reading_minutes_owed > old_minutes:
+                reading_minutes_added += user.reading_minutes_owed - old_minutes
+        except Exception as e:
+            logger.error(
+                f"Failed to process overdue fine for checkout {checkout.id} "
+                f"(user {user.id}): {e}"
+            )
+            errors.append({
+                "checkout_id": checkout.id,
+                "user_id": user.id,
+                "error": str(e),
+            })
 
     try:
         await db.commit()
@@ -1207,8 +1219,8 @@ async def job_process_overdue_fines(
         logger.exception("Failed to commit overdue fine batch processing")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
-    return {
-        "ok": True,
+    result = {
+        "ok": len(errors) == 0,
         "message": f"Processed {len(overdue_checkouts)} overdue checkout(s)",
         "checkouts_processed": len(overdue_checkouts),
         "fines_created": fines_created,
@@ -1216,6 +1228,15 @@ async def job_process_overdue_fines(
         "reading_minutes_added": reading_minutes_added,
         "triggered_by": admin_user.email,
     }
+
+    if errors:
+        result["message"] = (
+            f"Processed {len(overdue_checkouts)} overdue checkout(s) "
+            f"with {len(errors)} error(s)"
+        )
+        result["errors"] = errors
+
+    return result
 
 
 @router.post("/resolve-problem")

@@ -288,6 +288,9 @@ class PatronWebSocketManager:
         Broadcast a message to ALL connected users subscribed to a channel.
 
         Used for system-wide notifications (e.g., new book added to catalog).
+        Sends to all connected clients concurrently so one slow client doesn't
+        block delivery to others.
+
         Returns total connections that received or queued the message.
         """
         message = {
@@ -297,7 +300,6 @@ class PatronWebSocketManager:
             "timestamp": _utc_now_iso(),
         }
 
-        delivered = 0
         failed_ws: list[WebSocket] = []
 
         async with self._lock:
@@ -307,24 +309,38 @@ class PatronWebSocketManager:
                 for conn in conns
             ]
 
+        # Separate connected (need async send) from disconnected (queue locally)
+        to_send: list[PatronConnection] = []
+        queued = 0
         for conn in all_connections:
             if channel not in conn.channels and "all" not in conn.channels:
                 continue
             if conn.is_connected and conn.websocket:
-                try:
-                    await conn.websocket.send_json(message)
-                    self._total_messages_sent += 1
-                    delivered += 1
-                except Exception:
-                    failed_ws.append(conn.websocket)
+                to_send.append(conn)
             else:
                 conn.queue_message(message, channel)
-                delivered += 1
+                queued += 1
+
+        # Send to all connected clients concurrently
+        async def _send(conn: PatronConnection) -> bool:
+            try:
+                await conn.websocket.send_json(message)
+                return True
+            except Exception:
+                failed_ws.append(conn.websocket)
+                return False
+
+        results = await asyncio.gather(
+            *[_send(conn) for conn in to_send],
+            return_exceptions=True,
+        )
+        sent = sum(1 for r in results if r is True)
+        self._total_messages_sent += sent
 
         for ws in failed_ws:
             await self.disconnect(ws)
 
-        return delivered
+        return sent + queued
 
     # --- Stats ---
 

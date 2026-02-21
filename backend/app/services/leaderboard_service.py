@@ -160,7 +160,9 @@ class LeaderboardService:
         """
         Recalculate all rankings for a leaderboard.
 
-        This should be called when new reading logs are added or at scheduled intervals.
+        Uses in-place updates instead of delete-and-rewrite to avoid a window
+        where the leaderboard appears empty to concurrent readers. Tracks
+        previous ranks so users can see rank movement.
 
         Args:
             leaderboard_id: Leaderboard ID
@@ -176,16 +178,15 @@ class LeaderboardService:
         # Get all aggregated scores for the period
         scores = await self._get_period_scores(leaderboard)
 
-        # Delete existing entries (will be recalculated)
-        delete_query = select(LeaderboardEntry).where(
+        # Snapshot existing entries keyed by user_id for rank-change tracking
+        existing_query = select(LeaderboardEntry).where(
             LeaderboardEntry.leaderboard_id == leaderboard_id
         )
-        result = await self.session.execute(delete_query)
-        existing_entries = result.scalars().all()
-        for entry in existing_entries:
-            await self.session.delete(entry)
+        result = await self.session.execute(existing_query)
+        existing_entries = {e.user_id: e for e in result.scalars().all()}
+        previous_ranks = {uid: e.rank for uid, e in existing_entries.items()}
 
-        # Create new ranked entries
+        # Build new ranked entries
         entries_updated = 0
         total_participants = len(scores)
 
@@ -196,12 +197,17 @@ class LeaderboardService:
             reverse=True,
         )
 
+        # Track which user_ids have current scores (to remove stale entries later)
+        ranked_user_ids = set()
+
         # Assign ranks
         current_rank = 1
         for idx, (user_id, score_data) in enumerate(sorted_scores):
             # Skip if below minimum entries requirement
             if score_data["entries_count"] < leaderboard.min_entries_to_rank:
                 continue
+
+            ranked_user_ids.add(user_id)
 
             # Check for ties
             is_tied = False
@@ -223,24 +229,47 @@ class LeaderboardService:
             is_top_100 = current_rank <= 100
             is_champion = current_rank == 1
 
-            entry = LeaderboardEntry(
-                leaderboard_id=leaderboard_id,
-                user_id=user_id,
-                rank=current_rank,
-                score=score_data["score"],
-                percentile=percentile,
-                is_tied=is_tied,
-                is_new_entry=score_data.get("is_new", False),
-                previous_rank=None,  # TODO: Track previous rankings
-                rank_change=None,  # TODO: Calculate rank change
-                is_top_10=is_top_10,
-                is_top_50=is_top_50,
-                is_top_100=is_top_100,
-                is_champion=is_champion,
-                entries_count=score_data["entries_count"],
-                last_entry_at=score_data.get("last_entry_at"),
-            )
-            self.session.add(entry)
+            # Rank-change tracking
+            prev_rank = previous_ranks.get(user_id)
+            rank_change = (prev_rank - current_rank) if prev_rank is not None else None
+            is_new = user_id not in previous_ranks
+
+            # Update existing entry in-place or create new one
+            if user_id in existing_entries:
+                entry = existing_entries[user_id]
+                entry.rank = current_rank
+                entry.score = score_data["score"]
+                entry.percentile = percentile
+                entry.is_tied = is_tied
+                entry.is_new_entry = False
+                entry.previous_rank = prev_rank
+                entry.rank_change = rank_change
+                entry.is_top_10 = is_top_10
+                entry.is_top_50 = is_top_50
+                entry.is_top_100 = is_top_100
+                entry.is_champion = is_champion
+                entry.entries_count = score_data["entries_count"]
+                entry.last_entry_at = score_data.get("last_entry_at")
+                entry.updated_at = datetime.utcnow()
+            else:
+                entry = LeaderboardEntry(
+                    leaderboard_id=leaderboard_id,
+                    user_id=user_id,
+                    rank=current_rank,
+                    score=score_data["score"],
+                    percentile=percentile,
+                    is_tied=is_tied,
+                    is_new_entry=is_new,
+                    previous_rank=prev_rank,
+                    rank_change=rank_change,
+                    is_top_10=is_top_10,
+                    is_top_50=is_top_50,
+                    is_top_100=is_top_100,
+                    is_champion=is_champion,
+                    entries_count=score_data["entries_count"],
+                    last_entry_at=score_data.get("last_entry_at"),
+                )
+                self.session.add(entry)
             entries_updated += 1
 
             if not is_tied or idx < len(sorted_scores) - 1:
@@ -252,6 +281,11 @@ class LeaderboardService:
                         current_rank = idx + 2
                 else:
                     current_rank = idx + 2
+
+        # Remove stale entries (users no longer qualifying) after new ranks are set
+        for user_id, entry in existing_entries.items():
+            if user_id not in ranked_user_ids:
+                await self.session.delete(entry)
 
         await self.session.flush()
         return entries_updated
@@ -320,6 +354,7 @@ class LeaderboardService:
         Save a historical snapshot of current leaderboard rankings.
 
         Should be called at period end to preserve ranking history.
+        Uses batched fetching to avoid loading unbounded result sets.
 
         Args:
             leaderboard_id: Leaderboard ID
@@ -327,24 +362,32 @@ class LeaderboardService:
         Returns:
             Number of history records created
         """
-        # Get all current entries
-        entries = await self.get_entries(leaderboard_id, limit=9999)
-
-        # Create history records
         history_count = 0
-        for entry in entries:
-            history = LeaderboardHistory(
-                leaderboard_id=leaderboard_id,
-                user_id=entry.user_id,
-                rank=entry.rank,
-                score=entry.score,
-                snapshot_date=date.today(),
-                snapshot_time=datetime.utcnow(),
-            )
-            self.session.add(history)
-            history_count += 1
+        batch_size = 200
+        offset = 0
 
-        await self.session.flush()
+        while True:
+            entries = await self.get_entries(
+                leaderboard_id, limit=batch_size, offset=offset
+            )
+            if not entries:
+                break
+
+            for entry in entries:
+                history = LeaderboardHistory(
+                    leaderboard_id=leaderboard_id,
+                    user_id=entry.user_id,
+                    rank=entry.rank,
+                    score=entry.score,
+                    snapshot_date=date.today(),
+                    snapshot_time=datetime.utcnow(),
+                )
+                self.session.add(history)
+                history_count += 1
+
+            await self.session.flush()
+            offset += batch_size
+
         return history_count
 
     async def get_history_for_user(
@@ -493,8 +536,18 @@ class LeaderboardService:
             )
 
         if leaderboard.age_group:
-            # TODO: Filter by age group when user age data is available
-            pass
+            query = query.join(
+                User, ReadingRegistration.user_id == User.id,
+            )
+            age_group = leaderboard.age_group.lower()
+            if age_group == "child":
+                query = query.where(User.patron_type == "child")
+            elif age_group == "teen":
+                query = query.where(User.patron_type == "teen")
+            elif age_group == "adult":
+                query = query.where(User.patron_type == "adult")
+            else:
+                query = query.where(User.patron_type == age_group)
 
         query = query.group_by(ReadingRegistration.user_id)
 
