@@ -1702,3 +1702,24 @@ textarea,
 .a11y-debug [data-focus-order]::after {
   opacity: 1;
 }
+
+/* Minimum tap targets for touch devices (WCAG 2.5.8) */
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  a,
+  input[type="checkbox"],
+  input[type="radio"],
+  select,
+  .cursor-pointer {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Ensure inline links in prose don't get oversized */
+  p a, li a, td a, span a {
+    min-height: auto;
+    min-width: auto;
+    padding-block: 0.25rem;
+  }
+}

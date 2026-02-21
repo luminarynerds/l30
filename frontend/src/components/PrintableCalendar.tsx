@@ -315,6 +315,9 @@ export default function PrintableCalendar({
         <div
           className="bg-white dark:bg-earth-800 rounded-xl max-w-4xl w-full max-h-[90vh] overflow-auto shadow-lg"
           onClick={e => e.stopPropagation()}
+          tabIndex={0}
+          onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); } }}
+          role="button"
         >
           {/* Modal header */}
           <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between z-10 no-print">
