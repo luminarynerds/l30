@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Volume2, RotateCcw, LogOut, Printer } from 'lucide-react';
+import { AlertCircle, Volume2, RotateCcw, LogOut, Printer, Search, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuth } from '../contexts/AuthContext';
 import { checkoutAPI } from '../api/circulation-api';
@@ -30,6 +30,10 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
   // State management
   const [mode, setMode] = useState<'patron' | 'items' | 'done'>('patron');
+  const [patronLookupMode, setPatronLookupMode] = useState<'scan' | 'search'>('scan');
+  const [nameQuery, setNameQuery] = useState('');
+  const [nameResults, setNameResults] = useState<any[]>([]);
+  const [isSearchingByName, setIsSearchingByName] = useState(false);
   const [patronCard, setPatronCard] = useState('');
   const [patronInfo, setPatronInfo] = useState<any>(null);
   const [checkedOutItems, setCheckedOutItems] = useState<CheckoutItem[]>([]);
@@ -154,6 +158,75 @@ export const StreamlinedCheckoutPage: React.FC = () => {
         timestamp: Date.now()
       }]);
       setPatronCard('');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Handle patron name search
+  const handleNameSearch = async () => {
+    if (!nameQuery.trim()) return;
+    setIsSearchingByName(true);
+    setNameResults([]);
+    try {
+      const searchResults = await staffCirculationAPI.searchPatrons(nameQuery.trim());
+      setNameResults(searchResults);
+      if (searchResults.length === 0) {
+        playSound('error');
+      }
+    } catch {
+      playSound('error');
+      setNameResults([]);
+    } finally {
+      setIsSearchingByName(false);
+    }
+  };
+
+  // Handle selecting a patron from name search results
+  const handleSelectPatron = async (patron: any) => {
+    setIsProcessing(true);
+    try {
+      if (patron.status === 'BLOCKED' || patron.status === 'SUSPENDED') {
+        playSound('error');
+        setErrors([...errors, {
+          barcode: patron.name,
+          message: `Patron account ${patron.status.toLowerCase()}: ${patron.block_reason || patron.suspended_until || 'No reason specified'}`,
+          type: 'patron_blocked',
+          timestamp: Date.now()
+        }]);
+        return;
+      }
+
+      const checkouts = await staffCirculationAPI.getPatronCheckouts(patron.id);
+      const fines = await staffCirculationAPI.getPatronFineHistory(patron.id);
+      const totalUnpaidFines = fines
+        .filter((f: any) => f.status === 'unpaid')
+        .reduce((sum: number, f: any) => sum + f.amount - f.amount_paid, 0);
+
+      playSound('success');
+      setPatronInfo({
+        id: patron.id,
+        name: patron.name,
+        email: patron.email,
+        checkoutCount: checkouts.length,
+        fineBalance: totalUnpaidFines,
+        cardExpiry: patron.card_expires_at
+      });
+      setPatronCard('');
+      setMode('items');
+      setTotalFines(totalUnpaidFines);
+      setErrors([]);
+      setCurrentBarcode('');
+      setNameQuery('');
+      setNameResults([]);
+    } catch {
+      playSound('error');
+      setErrors([...errors, {
+        barcode: patron.name,
+        message: 'Error loading patron details. Try again.',
+        type: 'invalid',
+        timestamp: Date.now()
+      }]);
     } finally {
       setIsProcessing(false);
     }
@@ -322,20 +395,62 @@ export const StreamlinedCheckoutPage: React.FC = () => {
     `;
   };
 
-  // Print receipt
+  // Print receipt using hidden iframe (avoids popup blockers)
   const printReceipt = () => {
     if (!receipt) return;
 
     setPrintInProgress(true);
-    const printWindow = window.open('', '', 'width=400,height=600');
-    if (printWindow) {
-      printWindow.document.write(receipt);
-      printWindow.document.close();
-      printWindow.print();
+
+    // Remove any previous print iframe
+    const existingFrame = document.getElementById('receipt-print-frame');
+    if (existingFrame) existingFrame.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'receipt-print-frame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = 'none';
+    document.body.appendChild(iframe);
+
+    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+    if (iframeDoc) {
+      iframeDoc.open();
+      iframeDoc.write(receipt);
+      iframeDoc.close();
+
+      // Wait for content to render before printing
+      iframe.onload = () => {
+        try {
+          iframe.contentWindow?.print();
+        } catch {
+          // Fallback: try window.print() if iframe print fails
+          window.print();
+        }
+        setTimeout(() => {
+          iframe.remove();
+          setPrintInProgress(false);
+        }, 1000);
+      };
+
+      // Trigger onload for inline content
       setTimeout(() => {
-        printWindow.close();
-        setPrintInProgress(false);
-      }, 1000);
+        if (document.getElementById('receipt-print-frame')) {
+          try {
+            iframe.contentWindow?.print();
+          } catch {
+            // Silent fallback
+          }
+          setTimeout(() => {
+            iframe.remove();
+            setPrintInProgress(false);
+          }, 1000);
+        }
+      }, 500);
+    } else {
+      setPrintInProgress(false);
     }
   };
 
@@ -414,27 +529,97 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               Fast Checkout
             </h1>
             <p className="text-center text-earth-600 dark:text-earth-300 mb-8">
-              Scan patron card to begin
+              {patronLookupMode === 'scan' ? 'Scan patron card to begin' : 'Search for patron by name'}
             </p>
 
-            <div className="mb-6">
-              <input
-                ref={barcodeInputRef}
-                type="text"
-                value={currentBarcode}
-                onChange={handleBarcodeChange}
-                onKeyDown={handleBarcodeKeyDown}
-                placeholder="Scan patron card..."
-                disabled={isProcessing}
-                className="w-full px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
-                autoFocus
-              />
-            </div>
+            {patronLookupMode === 'scan' ? (
+              <>
+                <div className="mb-4">
+                  <input
+                    ref={barcodeInputRef}
+                    type="text"
+                    value={currentBarcode}
+                    onChange={handleBarcodeChange}
+                    onKeyDown={handleBarcodeKeyDown}
+                    placeholder="Scan patron card..."
+                    disabled={isProcessing}
+                    className="w-full px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
+                    autoFocus
+                  />
+                </div>
+                <button
+                  onClick={() => setPatronLookupMode('search')}
+                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-earth-600 dark:text-earth-400 hover:text-accent-orange transition-colors"
+                >
+                  <Search size={16} />
+                  No card? Search by name
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="mb-4">
+                  <form
+                    onSubmit={(e) => { e.preventDefault(); handleNameSearch(); }}
+                    className="flex gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={nameQuery}
+                      onChange={(e) => setNameQuery(e.target.value)}
+                      placeholder="Enter patron name or email..."
+                      disabled={isSearchingByName}
+                      className="flex-1 px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
+                      autoFocus
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSearchingByName || !nameQuery.trim()}
+                      className="px-6 py-4 bg-accent-orange hover:bg-amber-600 text-white rounded-lg font-semibold disabled:bg-earth-400 dark:disabled:bg-earth-600 disabled:cursor-not-allowed transition-colors"
+                    >
+                      {isSearchingByName ? <Loader2 size={24} className="animate-spin" /> : <Search size={24} />}
+                    </button>
+                  </form>
+                </div>
+
+                {/* Name search results */}
+                {nameResults.length > 0 && (
+                  <div className="mb-6 space-y-2">
+                    <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+                      {nameResults.length} patron{nameResults.length !== 1 ? 's' : ''} found — select one:
+                    </p>
+                    {nameResults.map((patron: any) => (
+                      <button
+                        key={patron.id}
+                        onClick={() => handleSelectPatron(patron)}
+                        disabled={isProcessing}
+                        className="w-full text-left p-4 bg-earth-50 dark:bg-earth-700 border-2 border-earth-200 dark:border-earth-600 rounded-lg hover:border-accent-orange transition-colors disabled:opacity-50"
+                      >
+                        <p className="font-bold text-earth-800 dark:text-earth-100">{patron.name}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-400">{patron.email}</p>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {nameResults.length === 0 && nameQuery && !isSearchingByName && (
+                  <p className="mb-6 text-center text-earth-500 dark:text-earth-400 text-sm">
+                    No patrons found. Try a different name or email.
+                  </p>
+                )}
+
+                <button
+                  onClick={() => { setPatronLookupMode('scan'); setNameQuery(''); setNameResults([]); }}
+                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-earth-600 dark:text-earth-400 hover:text-accent-orange transition-colors"
+                >
+                  Back to card scan
+                </button>
+              </>
+            )}
 
             {/* Error Messages */}
             {errors.length > 0 && (
               <div className="mb-6 space-y-2">
-                {errors.map((error, idx) => (
+                {errors.map((error) => (
                   <div
                     key={error.timestamp}
                     className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 flex justify-between items-start"
@@ -457,11 +642,13 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               </div>
             )}
 
-            <div className="bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-lg p-4 text-center">
-              <p className="text-earth-700 dark:text-earth-200">
-                Position scanner or barcode reader to receive scan
-              </p>
-            </div>
+            {patronLookupMode === 'scan' && (
+              <div className="bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-lg p-4 text-center">
+                <p className="text-earth-700 dark:text-earth-200">
+                  Position scanner or barcode reader to receive scan
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
