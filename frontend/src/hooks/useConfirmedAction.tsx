@@ -182,6 +182,7 @@ export function ConfirmationDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
+      onKeyDown={(e) => { if (e.key === 'Escape') handleCancel() }}
     >
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4">
         {/* Icon */}

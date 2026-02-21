@@ -1177,6 +1177,7 @@ export default function AdminCourseFormPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="lesson-form-title"
+          onKeyDown={(e) => { if (e.key === 'Escape') setEditingLesson(null) }}
         >
           {/* Backdrop */}
           <div
