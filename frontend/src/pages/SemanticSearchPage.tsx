@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Search,
@@ -700,6 +700,7 @@ function CollectionFilter({
 // ==================== Main Page ====================
 
 export default function SemanticSearchPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [mode, setMode] = useState<SearchMode>('hybrid')
   const [query, setQuery] = useState('')
   const [authorQuery, setAuthorQuery] = useState('')
@@ -735,6 +736,7 @@ export default function SemanticSearchPage() {
   const searchInputRef = useRef<HTMLDivElement>(null)
   const autocompleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
+  const hasInitializedFromUrl = useRef(false)
 
   // Health check for semantic readiness
   const { data: health } = useQuery({
@@ -784,7 +786,7 @@ export default function SemanticSearchPage() {
   }, [])
 
   // Execute search
-  const executeSearch = useCallback(async () => {
+  const executeSearch = useCallback(async (overrideQuery?: string) => {
     setShowSuggestions(false)
     setError(null)
     setHasSearched(true)
@@ -832,12 +834,17 @@ export default function SemanticSearchPage() {
       return
     }
 
-    if (!query.trim()) return
+    const trimmedQuery = (overrideQuery ?? query).trim()
+    if (!trimmedQuery) return
+
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.set('q', trimmedQuery)
+    setSearchParams(nextParams, { replace: true })
 
     setLoading(true)
     try {
       if (mode === 'cross-collection') {
-        const result = await crossCollectionSearch(query.trim(), 30)
+        const result = await crossCollectionSearch(trimmedQuery, 30)
         setCrossData(result)
         setResults(result.results)
         setTotalResults(result.total_results)
@@ -847,7 +854,7 @@ export default function SemanticSearchPage() {
         setSimilarAuthors([])
       } else if (mode === 'semantic') {
         const result = await semanticSearch({
-          query: query.trim(),
+          query: trimmedQuery,
           limit: 30,
           sources: selectedSources.length < 3 ? selectedSources : undefined,
           minSimilarity,
@@ -862,7 +869,7 @@ export default function SemanticSearchPage() {
       } else {
         // hybrid
         const result = await hybridSearch({
-          query: query.trim(),
+          query: trimmedQuery,
           limit: 30,
           semanticWeight,
           keywordWeight: 1 - semanticWeight,
@@ -886,7 +893,35 @@ export default function SemanticSearchPage() {
     setTimeout(() => {
       resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 150)
-  }, [mode, query, authorQuery, gemSubject, gemSource, semanticWeight, selectedSources, minSimilarity])
+  }, [
+    mode,
+    query,
+    authorQuery,
+    gemSubject,
+    gemSource,
+    semanticWeight,
+    selectedSources,
+    minSimilarity,
+    searchParams,
+    setSearchParams,
+  ])
+
+  // Initialize search from URL query (?q=...)
+  useEffect(() => {
+    if (hasInitializedFromUrl.current) return
+
+    const initialQuery = searchParams.get('q')?.trim()
+    if (!initialQuery) {
+      hasInitializedFromUrl.current = true
+      return
+    }
+
+    hasInitializedFromUrl.current = true
+    setQuery(initialQuery)
+    setTimeout(() => {
+      void executeSearch(initialQuery)
+    }, 0)
+  }, [searchParams, executeSearch])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
