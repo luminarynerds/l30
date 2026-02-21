@@ -10,6 +10,7 @@ This module provides endpoints for:
 """
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from difflib import SequenceMatcher
 from enum import Enum
 from typing import Optional
 
@@ -33,6 +34,59 @@ from ....schemas.user import UserResponse, UserUpdate
 from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-operations"])
+
+
+def _normalized_contact_search(column, search_text: str):
+    """Normalize punctuation in phone/card-like text before matching."""
+    return func.replace(
+        func.replace(
+            func.replace(
+                func.replace(
+                    func.replace(func.lower(func.coalesce(column, "")), "-", ""),
+                    "(",
+                    "",
+                ),
+                ")",
+                "",
+            ),
+            " ",
+            "",
+        ),
+        ".",
+        "",
+    ).ilike(f"%{search_text}%")
+
+
+def _build_patron_search_filter(search: str):
+    """Build broad text search across patron identity and contact fields."""
+    search_normalized = search.strip().lower()
+    compact_search = "".join(ch for ch in search_normalized if ch.isalnum())
+
+    fields = [
+        User.first_name,
+        User.last_name,
+        User.email,
+        User.library_card,
+        User.phone,
+        User.address,
+        User.address_line1,
+        User.address_line2,
+        User.city,
+        User.state,
+        User.zip_code,
+    ]
+
+    text_filters = [field.ilike(f"%{search_normalized}%") for field in fields]
+
+    if compact_search:
+        text_filters.extend(
+            [
+                _normalized_contact_search(User.phone, compact_search),
+                _normalized_contact_search(User.library_card, compact_search),
+            ]
+        )
+
+    return or_(*text_filters)
 
 
 # =============================================================================
@@ -504,13 +558,10 @@ async def list_patrons(
     count_query = select(func.count(User.id)).where(User.role == UserRole.PATRON)
 
     # Text search filter
-    if search:
-        search_filter = or_(
-            User.first_name.ilike(f"%{search}%"),
-            User.last_name.ilike(f"%{search}%"),
-            User.email.ilike(f"%{search}%"),
-            User.library_card.ilike(f"%{search}%"),
-        )
+    normalized_search = search.strip() if search else None
+
+    if normalized_search:
+        search_filter = _build_patron_search_filter(normalized_search)
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
 
@@ -683,6 +734,37 @@ async def list_patrons(
     # Execute main query with pagination
     result = await db.execute(query.offset(offset).limit(limit))
     patrons = result.scalars().all()
+
+    # Fuzzy fallback for minor misspellings in names when normal search has no results.
+    if not patrons and normalized_search and len(normalized_search) >= 3:
+        fuzzy_base_query = select(User).where(User.role == UserRole.PATRON)
+        if is_active is not None:
+            fuzzy_base_query = fuzzy_base_query.where(User.is_active == is_active)
+
+        candidate_query = fuzzy_base_query.where(
+            or_(
+                func.lower(User.first_name).startswith(normalized_search[0].lower()),
+                func.lower(User.last_name).startswith(normalized_search[0].lower()),
+            )
+        ).limit(400)
+
+        candidate_result = await db.execute(candidate_query)
+        candidates = candidate_result.scalars().all()
+
+        fuzzy_matches = []
+        for candidate in candidates:
+            full_name = f"{candidate.first_name} {candidate.last_name}".lower()
+            first_ratio = SequenceMatcher(None, normalized_search.lower(), candidate.first_name.lower()).ratio()
+            last_ratio = SequenceMatcher(None, normalized_search.lower(), candidate.last_name.lower()).ratio()
+            full_ratio = SequenceMatcher(None, normalized_search.lower(), full_name).ratio()
+            score = max(first_ratio, last_ratio, full_ratio)
+            if score >= 0.72:
+                fuzzy_matches.append((score, candidate))
+
+        fuzzy_matches.sort(key=lambda item: item[0], reverse=True)
+        fuzzy_patrons = [candidate for _, candidate in fuzzy_matches]
+        total_count = len(fuzzy_patrons)
+        patrons = fuzzy_patrons[offset:offset + limit]
 
     return PatronListResponse(
         patrons=[UserResponse.model_validate(p) for p in patrons],
