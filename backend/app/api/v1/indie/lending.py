@@ -31,7 +31,6 @@ from ....schemas.indie_author import (
 from ....services.indie_ebook_service import get_file_service, get_lending_service
 from ....utils.range_response import create_range_response
 from ..auth import get_current_user
-from ..auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
