@@ -578,3 +578,73 @@ groups:
         annotations:
           summary: "Recommendation service using in-memory fallback cache"
           description: "Redis is unavailable for recommendations. In-memory cache is limited to 1000 entries with insertion-order eviction."
+
+      # Item #12: Data retention anomaly
+      - alert: DataRetentionAnomaly
+        expr: |
+          sum(increase(data_retention_records_deleted{type="scheduled_deletions_processed"}[24h])) > 50
+        for: 5m
+        labels:
+          severity: high
+          component: data_retention
+        annotations:
+          summary: "Unusually high data retention deletions: {{ $value }} in 24 hours"
+          description: "More than 50 account deletions processed in 24 hours. Verify this matches pending deletion requests."
+
+      # Item #13: Account transitions with zero completions
+      - alert: AccountTransitionFailure
+        expr: |
+          (sum(increase(account_transition_total{status="error"}[24h])) > 0)
+          and
+          (sum(increase(account_transition_total{status="success"}[24h])) == 0)
+        for: 5m
+        labels:
+          severity: high
+          component: patron_lifecycle
+        annotations:
+          summary: "Account transitions failing - eligible users found but none transitioned"
+          description: "The child-to-adult transition job found eligible users but could not process any. Check for database errors."
+
+      # Item #22: Circulation endpoint error rate
+      - alert: CirculationHighErrorRate
+        expr: |
+          (
+            sum(increase(http_error_total{category="circulation"}[10m]))
+            /
+            sum(increase(http_request_total{category="circulation"}[10m]))
+          ) > 0.01
+        for: 5m
+        labels:
+          severity: high
+          component: circulation
+        annotations:
+          summary: "Circulation endpoint error rate is {{ $value | humanizePercentage }}"
+          description: "More than 1% of checkout/hold/circulation requests are failing."
+
+      # Item #25: Job duration trending up
+      - alert: JobDurationSpike
+        expr: |
+          job_duration_seconds > 2 * avg_over_time(job_duration_seconds[7d])
+        for: 10m
+        labels:
+          severity: warning
+          component: scheduler
+        annotations:
+          summary: "Job {{ $labels.job }} duration has doubled vs 7-day average"
+          description: "A scheduled job is taking significantly longer. This may indicate data growth issues."
+
+      # Item #29: Import error rate
+      - alert: ImportHighErrorRate
+        expr: |
+          (
+            sum(increase(import_records_total{status="error"}[1h]))
+            /
+            sum(increase(import_records_total[1h]))
+          ) > 0.02
+        for: 5m
+        labels:
+          severity: warning
+          component: imports
+        annotations:
+          summary: "Import error rate is {{ $value | humanizePercentage }}"
+          description: "More than 2% of imported records are failing. Check data quality."

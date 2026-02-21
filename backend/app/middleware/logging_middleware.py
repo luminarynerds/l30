@@ -434,6 +434,20 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                     },
                 )
 
+        # #21: Track response size and #22: error rates by category
+        content_length = int(response.headers.get("content-length", 0))
+        try:
+            from ..core.metrics import increment
+            # #22: Track error rates by endpoint category
+            if response.status_code >= 500:
+                category = _categorize_path(path)
+                increment("http_error_total", {"category": category, "status": str(response.status_code)})
+            # #21: Track oversized responses
+            if content_length > 1_000_000:  # > 1MB
+                increment("http_oversized_response_total", {"path": path[:100]})
+        except Exception:
+            pass
+
         # Log response
         logger.info(
             f"request.completed",
@@ -443,15 +457,35 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                 "path": path,
                 "status_code": response.status_code,
                 "duration_ms": round(duration * 1000, 2),
-                "content_length": response.headers.get("content-length", 0),
+                "content_length": content_length,
             },
         )
 
-        # Add performance headers
+        # Add performance headers (#16: propagate request ID end-to-end)
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Process-Time"] = str(duration)
 
         return response
+
+
+def _categorize_path(path: str) -> str:
+    """Categorize a URL path into a business domain for error tracking (#22)."""
+    path = path.lower()
+    if "/auth/" in path or "/login" in path or "/register" in path:
+        return "auth"
+    if "/catalog" in path or "/search" in path:
+        return "catalog"
+    if "/checkout" in path or "/circulation" in path or "/hold" in path:
+        return "circulation"
+    if "/fine" in path or "/payment" in path:
+        return "finance"
+    if "/user" in path or "/patron" in path or "/staff" in path:
+        return "users"
+    if "/room" in path:
+        return "rooms"
+    if "/indie" in path:
+        return "indie"
+    return "other"
 
 
 def mask_sensitive_data(data: Any) -> Any:
