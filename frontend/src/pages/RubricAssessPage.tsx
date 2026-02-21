@@ -48,7 +48,7 @@ export default function RubricAssessPage() {
 
   const showToast = (message: string, type: 'success' | 'error') => {
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    setTimeout(() => setToast(null), 5000);
   };
 
   const handleComplete = (assessment: RubricAssessmentType) => {

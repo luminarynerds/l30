@@ -21,7 +21,7 @@
  * ```
  */
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import toast from 'react-hot-toast'
 import {
   ConfirmationConfig,
@@ -51,7 +51,9 @@ export function useConfirmedAction(): UseConfirmedActionReturn & {
       if (!confirmActions && config.type !== 'destructive') {
         setIsLoading(true)
         try {
-          return await action()
+          const result = await action()
+          toast.success(config.title || 'Done!')
+          return result
         } catch (error: unknown) {
           console.error('Action execution failed:', error)
           toast.error(
@@ -149,6 +151,35 @@ export function ConfirmationDialog({
   onConfirm,
   onCancel,
 }: ConfirmationDialogProps): React.ReactElement | null {
+  const confirmButtonRef = useRef<HTMLButtonElement>(null)
+  const previousActiveElement = useRef<HTMLElement | null>(null)
+
+  // Focus management: store previous focus and auto-focus confirm button
+  useEffect(() => {
+    if (isOpen) {
+      previousActiveElement.current = document.activeElement as HTMLElement
+      const timer = setTimeout(() => {
+        confirmButtonRef.current?.focus()
+      }, 0)
+      return () => clearTimeout(timer)
+    } else if (previousActiveElement.current) {
+      previousActiveElement.current.focus()
+      previousActiveElement.current = null
+    }
+  }, [isOpen])
+
+  // Handle Escape key to close dialog
+  useEffect(() => {
+    if (!isOpen) return
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !isLoading) {
+        onCancel()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, isLoading, onCancel])
+
   if (!isOpen) return null
 
   const getTypeStyles = () => {
@@ -182,8 +213,9 @@ export function ConfirmationDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
+      onClick={() => !isLoading && onCancel()}
     >
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
         {/* Icon */}
         <div className={`inline-flex items-center justify-center w-12 h-12 rounded-full ${styles.icon}`}>
           {type === 'destructive' ? (
@@ -231,6 +263,7 @@ export function ConfirmationDialog({
             {cancelText}
           </button>
           <button
+            ref={confirmButtonRef}
             onClick={onConfirm}
             disabled={isLoading}
             className={`flex-1 px-4 py-2 rounded-lg font-medium text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${styles.button}`}
