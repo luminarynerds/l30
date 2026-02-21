@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BookOpen,
@@ -13,10 +12,11 @@ import {
   MapPin,
   Clock,
   BookText,
+  Eye,
+  AlertTriangle,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
-import { Button } from '@/components/ui/Button'
 
 // Format icons mapping
 const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
@@ -32,32 +32,6 @@ const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
   equipment: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Equipment' },
   kit: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Kit' },
   other: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
-}
-
-// Description component with show more/less toggle
-function DescriptionWithToggle({ description }: { description: string }): React.ReactElement {
-  const [isExpanded, setIsExpanded] = useState(false)
-  const CHAR_LIMIT = 180
-
-  const needsTruncation = description.length > CHAR_LIMIT
-  const displayText = needsTruncation && !isExpanded
-    ? description.slice(0, CHAR_LIMIT) + '...'
-    : description
-
-  return (
-    <div className="mb-5">
-      <p className="text-lg text-lsc-dark/75 dark:text-lsc-cream/85 leading-relaxed">
-        {displayText}
-      </p>
-      {needsTruncation && (
-        <Button variant="tertiary"
-          onClick={() => setIsExpanded(!isExpanded)}
-        >
-          {isExpanded ? 'Show less' : 'Show more'}
-        </Button>
-      )}
-    </div>
-  )
 }
 
 // Sensory warnings for different media types
@@ -214,16 +188,16 @@ export function ItemOverview({
   const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
 
   return (
-    <div className="flex flex-col md:flex-row gap-6">
+    <div className="flex flex-col md:flex-row gap-8">
       {/* Cover image placeholder */}
       {showImages !== false && (
         <div className="flex-shrink-0">
-          <div className="w-48 h-72 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center shadow-md">
+          <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md">
             {item.cover_url ? (
               <img
                 src={item.cover_url}
                 alt={`${item.title} cover`}
-                className="w-full h-full object-cover rounded-lg"
+                className="w-full h-full object-cover rounded-xl"
               />
             ) : (
               <>
@@ -238,7 +212,7 @@ export function ItemOverview({
       {/* Item details */}
       <div className="flex-1 min-w-0">
         {/* Title and badges */}
-        <div className="mb-3">
+        <div className="mb-4">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded-full font-medium flex items-center gap-1">
               {FORMAT_ICONS[item.item_type] ? (
@@ -260,11 +234,11 @@ export function ItemOverview({
               </span>
             )}
           </div>
-          <h1 className="text-3xl md:text-5xl leading-tight font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {item.title}
           </h1>
           {item.author && (
-            <p className="text-xl md:text-2xl text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
               by {item.author}
             </p>
           )}
@@ -282,7 +256,7 @@ export function ItemOverview({
         </div>
 
         {/* Quick info */}
-        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
           {item.publication_year && (
             <div className="flex items-center gap-1">
               <Calendar aria-hidden="true" className="w-4 h-4" />
@@ -325,9 +299,19 @@ export function ItemOverview({
 
         {/* Sensory warnings */}
         {sensoryWarnings && !simplifiedView && (
-          <p className="mb-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {sensoryWarnings[0]}
-          </p>
+          <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="font-medium text-amber-800 dark:text-amber-200 text-sm mb-1">Sensory Information</p>
+                <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                  {sensoryWarnings.map((warning, idx) => (
+                    <li key={idx}>• {warning}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* Status description */}
@@ -341,11 +325,21 @@ export function ItemOverview({
         )}
 
         {/* Description */}
-        {item.description && <DescriptionWithToggle description={item.description} />}
+        {item.description && (
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+              <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              Description
+            </h2>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+              {item.description}
+            </p>
+          </div>
+        )}
 
         {/* Subjects/Genres */}
         {subjects.length > 0 && (
-          <div className="mb-2">
+          <div className="mb-6">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Subjects
             </h2>
@@ -367,4 +361,4 @@ export function ItemOverview({
   )
 }
 
-export { FORMAT_ICONS, SENSORY_WARNINGS, getStatusConfig, formatItemType, getItemIcon, getReadingTimeEstimate, getComplexityRating }
+export { getStatusConfig, formatItemType, getItemIcon }

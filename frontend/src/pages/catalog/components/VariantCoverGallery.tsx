@@ -64,31 +64,32 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
               aria-label={`${VARIANT_TYPE_LABELS[cover.type] || cover.type}${cover.artist ? ` by ${cover.artist}` : ''}`}
             >
               {/* Cover Image or Placeholder */}
-              <div>
+              <div className="absolute inset-0 bg-gradient-to-br from-[#4A6fa5] to-[#6B5B95] flex items-center justify-center">
                 {cover.imageUrl ? (
                   <img
                     src={cover.imageUrl}
                     alt={VARIANT_TYPE_LABELS[cover.type] || cover.type}
+                    className="w-full h-full object-cover"
                     loading="lazy"
                   />
                 ) : (
-                  <div>
-                    <Image aria-hidden="true" />
-                    <span>{VARIANT_TYPE_LABELS[cover.type] || cover.type}</span>
+                  <div className="flex flex-col items-center justify-center text-center text-white/70 p-2">
+                    <Image className="w-8 h-8 mb-1" aria-hidden="true" />
+                    <span className="text-xs font-medium">{VARIANT_TYPE_LABELS[cover.type] || cover.type}</span>
                   </div>
                 )}
               </div>
 
               {/* Overlay on hover */}
-              <div>
-                <span>
+              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                <span className="text-xs font-medium text-white">
                   {VARIANT_TYPE_LABELS[cover.type] || cover.type}
                 </span>
               </div>
 
               {/* Badge */}
               {cover.retailerExclusive && (
-                <div>
+                <div className="absolute top-1 right-1 px-2 py-1 bg-lsc-orange text-white text-xs font-semibold rounded">
                   Exclusive
                 </div>
               )}
@@ -119,7 +120,7 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
                 onClick={() => setSelectedVariant(null)}
                 aria-label="Close variant cover details"
               >
-                <X aria-hidden="true" />
+                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
               </Button>
             </div>
 

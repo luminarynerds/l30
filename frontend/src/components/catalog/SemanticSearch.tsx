@@ -124,7 +124,6 @@ function SearchResultCard({
           {result.author && (
             <Button variant="tertiary"
               onClick={() => onAuthorClick?.(result.author!)}
-              aria-label={`Search by author ${result.author}`}
             >
               {result.author}
             </Button>
@@ -152,9 +151,8 @@ function SearchResultCard({
           {onFindSimilar && (
             <Button variant="tertiary"
               onClick={() => onFindSimilar(result)}
-              aria-label={`Find items similar to ${result.title}`}
             >
-              <Sparkles />
+              <Sparkles className="w-3 h-3" />
               Find similar
             </Button>
           )}
@@ -258,25 +256,28 @@ function AutocompleteDropdown({
         <Button variant="tertiary"
           key={`${s.id}-${i}`}
           onClick={() => onSelect(s)}
-          aria-label={`Select suggestion: ${s.title || s.name || ""}`}
         >
-          <div>
+          <div className="flex-shrink-0 w-8 h-10 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center">
             {s.cover_url ? (
-              <img src={s.cover_url} alt="" />
+              <img src={s.cover_url} alt="" className="w-full h-full object-cover rounded" />
             ) : (
-              <BookOpen />
+              <BookOpen className="w-4 h-4 text-earth-400" />
             )}
           </div>
-          <div>
-            <div>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
               {s.title}
             </div>
             {s.author && (
-              <div>{s.author}</div>
+              <div className="text-xs text-earth-500 truncate">{s.author}</div>
             )}
           </div>
-          <div>
-            <span>
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <span className={`text-xs px-1.5 py-0.5 rounded ${
+              s.match_type === 'prefix' ? 'bg-green-100 text-green-700'
+              : s.match_type === 'fuzzy' ? 'bg-yellow-100 text-yellow-700'
+              : 'bg-earth-100 text-earth-600'
+            }`}>
               {s.match_type === 'prefix' ? 'exact' : `${Math.round(s.similarity_score * 100)}%`}
             </span>
             <SourceBadge source={s.source} />
@@ -345,7 +346,7 @@ export function SemanticSearch() {
     if (mode === 'hidden-gems') {
       setLoading(true)
       try {
-        const result = await getHiddenGems({ ...(gemSubject ? { subject: gemSubject } : {}), limit: 20 })
+        const result = await getHiddenGems({ subject: gemSubject || undefined, limit: 20 })
         setGems(result.gems)
         setTotalResults(result.total)
         setSearchTime(result.search_time_ms)
@@ -469,7 +470,7 @@ export function SemanticSearch() {
           const Icon = m.icon
           const isActive = mode === m.id
           return (
-            <Button variant="secondary"
+            <Button variant="primary"
               key={m.id}
               onClick={() => {
                 setMode(m.id)
@@ -478,10 +479,8 @@ export function SemanticSearch() {
                 setSimilarAuthors([])
                 setError(null)
               }}
-              aria-label={`Switch to ${m.label} search mode`}
-              aria-pressed={mode === m.id}
             >
-              <Icon />
+              <Icon className="w-3.5 h-3.5" />
               {m.label}
             </Button>
           )
@@ -531,7 +530,6 @@ export function SemanticSearch() {
           <Button variant="primary"
             onClick={executeSearch}
             disabled={loading}
-            aria-label="Search catalog"
           >
             Search
           </Button>
