@@ -21,6 +21,7 @@ import {
   AlertCircle,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import ConfirmDialog from "../components/ConfirmDialog"
 
 interface MetaTag {
   id: number
@@ -64,6 +65,8 @@ export default function AdminMetaTagsPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState("")
   const [showEditModal, setShowEditModal] = useState(false)
   const [editingTag, setEditingTag] = useState<MetaTag | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [formData, setFormData] = useState<MetaTagFormData>({
     page_path: "",
     page_name: "",
@@ -176,7 +179,8 @@ export default function AdminMetaTagsPage(): React.ReactElement {
   }
 
   const handleDelete = async (tagId: number) => {
-    if (!token || !confirm("Are you sure you want to delete this meta tag?")) return
+    if (!token) return
+    setIsDeleting(true)
     try {
       const response = await fetch(`/api/v1/meta-tags/${tagId}`, {
         method: "DELETE",
@@ -187,6 +191,9 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       fetchMetaTags()
     } catch (error: unknown) {
       toast.error("Failed to delete meta tag")
+    } finally {
+      setIsDeleting(false)
+      setDeleteConfirm(null)
     }
   }
 
@@ -312,7 +319,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleDelete(tag.id)}
+                          onClick={() => setDeleteConfirm(tag.id)}
                           className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
                           title="Delete"
                         >
@@ -527,6 +534,18 @@ export default function AdminMetaTagsPage(): React.ReactElement {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={deleteConfirm !== null}
+        title="Delete this meta tag?"
+        message="This will permanently remove this meta tag configuration. This action cannot be undone."
+        confirmText="Yes, delete it"
+        cancelText="Keep it"
+        confirmVariant="danger"
+        onConfirm={() => deleteConfirm !== null && handleDelete(deleteConfirm)}
+        onCancel={() => setDeleteConfirm(null)}
+        loading={isDeleting}
+      />
     </div>
   )
 }

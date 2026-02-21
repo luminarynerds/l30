@@ -30,9 +30,13 @@ export default function AdminLearningPathsPage() {
     try {
       await api.delete(`/learning-paths/${id}`);
       setDeleteConfirm(null);
+      toast.success("Learning path deleted");
       fetchPaths();
     } catch (err: unknown) {
-      toast.error(err.response?.data?.detail || "Failed to delete");
+      const errorMessage = err && typeof err === 'object' && 'response' in err
+        ? (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
+        : undefined;
+      toast.error(errorMessage || "Failed to delete learning path");
     }
   };
 
