@@ -20,9 +20,9 @@ import {
   getDailyStats,
   getHoldsStats,
   getFineStats,
-  getPopularItems,
+  getPopularItemsFromReports,
   getOverdueItems,
-  getCirculationTrends,
+  getCirculationTrendsFromReports,
   getDailyDetails,
   getCirculationTrendsWithComparison,
   getInventorySummary,
@@ -205,7 +205,7 @@ describe('Reports API', () => {
 
   // ==================== Popular Items Tests ====================
 
-  describe('getPopularItems', () => {
+  describe('getPopularItemsFromReports', () => {
     it('should return popular items', async () => {
       const mockResponse = {
         items: [
@@ -215,7 +215,7 @@ describe('Reports API', () => {
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResponse)
 
-      const result = await getPopularItems()
+      const result = await getPopularItemsFromReports()
 
       expect(result).toEqual(mockResponse.items)
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/reports/circulation/popular', {
@@ -226,7 +226,7 @@ describe('Reports API', () => {
     it('should support days parameter', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({ items: [] })
 
-      await getPopularItems({ days: 7 })
+      await getPopularItemsFromReports({ days: 7 })
 
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/reports/circulation/popular?days=7', {
         token: 'test-token',
@@ -236,7 +236,7 @@ describe('Reports API', () => {
     it('should support limit parameter', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({ items: [] })
 
-      await getPopularItems({ limit: 5 })
+      await getPopularItemsFromReports({ limit: 5 })
 
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/reports/circulation/popular?limit=5', {
         token: 'test-token',
@@ -246,7 +246,7 @@ describe('Reports API', () => {
     it('should support both parameters', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({ items: [] })
 
-      await getPopularItems({ days: 30, limit: 10 })
+      await getPopularItemsFromReports({ days: 30, limit: 10 })
 
       expect(apiClient.fetchApi).toHaveBeenCalledWith(
         expect.stringContaining('days=30'),
@@ -261,7 +261,7 @@ describe('Reports API', () => {
     it('should return empty array when response has no items', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({})
 
-      const result = await getPopularItems()
+      const result = await getPopularItemsFromReports()
 
       expect(result).toEqual([])
     })
@@ -271,7 +271,7 @@ describe('Reports API', () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(getPopularItems()).rejects.toThrow('Query timeout')
+      await expect(getPopularItemsFromReports()).rejects.toThrow('Query timeout')
     })
   })
 
@@ -335,7 +335,7 @@ describe('Reports API', () => {
 
   // ==================== Circulation Trends Tests ====================
 
-  describe('getCirculationTrends', () => {
+  describe('getCirculationTrendsFromReports', () => {
     it('should return trend data', async () => {
       const mockResponse = {
         data: [
@@ -346,7 +346,7 @@ describe('Reports API', () => {
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResponse)
 
-      const result = await getCirculationTrends()
+      const result = await getCirculationTrendsFromReports()
 
       expect(result).toEqual(mockResponse.data)
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/reports/circulation/trends', {
@@ -357,7 +357,7 @@ describe('Reports API', () => {
     it('should support days parameter', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({ data: [] })
 
-      await getCirculationTrends({ days: 7 })
+      await getCirculationTrendsFromReports({ days: 7 })
 
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/reports/circulation/trends?days=7', {
         token: 'test-token',
@@ -367,7 +367,7 @@ describe('Reports API', () => {
     it('should support comparison parameters', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({ data: [] })
 
-      await getCirculationTrends({ compare_previous_period: true, compare_previous_year: true })
+      await getCirculationTrendsFromReports({ compare_previous_period: true, compare_previous_year: true })
 
       expect(apiClient.fetchApi).toHaveBeenCalledWith(
         expect.stringContaining('compare_previous_period=true'),
@@ -382,7 +382,7 @@ describe('Reports API', () => {
     it('should return empty array when no data', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({})
 
-      const result = await getCirculationTrends()
+      const result = await getCirculationTrendsFromReports()
 
       expect(result).toEqual([])
     })
@@ -392,7 +392,7 @@ describe('Reports API', () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(getCirculationTrends()).rejects.toThrow('Database timeout')
+      await expect(getCirculationTrendsFromReports()).rejects.toThrow('Database timeout')
     })
   })
 
