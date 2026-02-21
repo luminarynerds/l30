@@ -280,14 +280,14 @@ export async function searchPatrons(
   query: string,
   page = 1,
   advancedFilters?: PatronAdvancedFilters,
-  statusFilter?: 'all' | 'active' | 'blocked'
+  statusFilter?: 'all' | 'active' | 'blocked',
+  perPage = 20
 ): Promise<PatronSearchResult> {
   try {
     const params = new URLSearchParams()
     if (query) params.set('search', query)
 
     // Pagination - backend uses limit/offset, convert from page
-    const perPage = 20
     params.set('limit', perPage.toString())
     params.set('offset', ((page - 1) * perPage).toString())
 
@@ -333,7 +333,7 @@ export async function searchPatrons(
       per_page: perPage,
     }
   } catch {
-    return { patrons: [], total: 0, page: 1, per_page: 20 }
+    return { patrons: [], total: 0, page: 1, per_page: perPage }
   }
 }
 
