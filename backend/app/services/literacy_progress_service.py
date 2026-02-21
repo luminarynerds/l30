@@ -9,7 +9,7 @@ This service handles:
 """
 
 from typing import List, Optional, Dict
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, func
@@ -287,7 +287,7 @@ class ProgressTrackingService:
         else:
             period_end = date(session_date.year, session_date.month + 1, 1)
         period_end = date(period_end.year, period_end.month, period_end.day) - \
-                     __import__('datetime').timedelta(days=1)
+                     timedelta(days=1)
 
         progress = await self.db.scalar(
             select(LiteracyProgress).where(

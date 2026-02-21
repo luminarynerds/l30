@@ -274,9 +274,10 @@ async def get_incident_report(
     service = StaffSafetyService(db)
 
     from sqlalchemy import select
+    from ....models.staff_safety import StaffIncidentReport
     result = await db.execute(
-        select(__import__('....models.staff_safety', fromlist=['StaffIncidentReport']).StaffIncidentReport)
-        .where(__import__('....models.staff_safety', fromlist=['StaffIncidentReport']).StaffIncidentReport.id == report_id)
+        select(StaffIncidentReport)
+        .where(StaffIncidentReport.id == report_id)
     )
     report = result.scalar_one_or_none()
 

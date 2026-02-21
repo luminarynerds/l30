@@ -193,9 +193,9 @@ def generate_library_card() -> str:
     Format: LSC followed by 6 digits (e.g., LSC123456)
     This matches frontend validation pattern /^LSC\\d{6}$/
     """
-    import random
-    # Generate 6 random digits
-    random_digits = ''.join(str(random.randint(0, 9)) for _ in range(6))
+    import secrets
+    # SECURITY: Use secrets module for cryptographically secure generation
+    random_digits = ''.join(str(secrets.randbelow(10)) for _ in range(6))
     return f"LSC{random_digits}"
 
 
@@ -207,10 +207,10 @@ async def register(
     request: Request, user_in: UserCreate, db: AsyncSession = Depends(get_db)
 ):
     """Register a new patron account."""
-    # Check if email exists
+    # Check if email exists — use generic message to prevent user enumeration
     result = await db.execute(select(User).where(User.email == user_in.email))
     if result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration failed. Please check your information and try again.")
 
     # Check if email is blocked from re-registration (90-day fraud prevention)
     from .privacy import check_email_blocked
@@ -228,7 +228,7 @@ async def register(
     except PasswordValidationError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
-    # Generate verification token
+    # Generate verification token — store hashed, send plain (like reset tokens)
     verification_token = create_verification_token()
 
     # Create user
@@ -242,14 +242,14 @@ async def register(
         role=UserRole.PATRON,
         library_card=generate_library_card(),
         email_verified=False,
-        verification_token=verification_token,
+        verification_token=hash_reset_token(verification_token),
         verification_token_expires=get_verification_token_expiry(),
     )
     db.add(user)
     await db.commit()
     await db.refresh(user)
 
-    # Send verification email (non-blocking, don't crash if email fails)
+    # Send the plain token to user via email (they need this to verify)
     try:
         await send_verification_email(user.email, verification_token, user.first_name)
     except Exception as e:
@@ -351,7 +351,11 @@ async def login(
             ip_address=ip_address,
             severity="WARNING",
         )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account is inactive")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     # Email verification check: Ensure email is verified before login
     if not user.email_verified:
@@ -761,8 +765,10 @@ async def verify_email(
     request: Request, verify_request: VerifyEmailRequest, db: AsyncSession = Depends(get_db)
 ):
     """Verify email address using token."""
+    # SECURITY: Hash incoming token to compare against stored hash
+    hashed_token = hash_reset_token(verify_request.token)
     result = await db.execute(
-        select(User).where(User.verification_token == verify_request.token)
+        select(User).where(User.verification_token == hashed_token)
     )
     user = result.scalar_one_or_none()
 
@@ -798,7 +804,8 @@ async def resend_verification(
 
     if user and not user.email_verified:
         verification_token = create_verification_token()
-        user.verification_token = verification_token
+        # SECURITY: Store hashed token, send plain token to user
+        user.verification_token = hash_reset_token(verification_token)
         user.verification_token_expires = get_verification_token_expiry()
         await db.commit()
         try:
@@ -930,7 +937,7 @@ async def revoke_all_other_sessions(
 
 
 @router.post("/check-duplicate", response_model=MessageResponse)
-@limiter.limit("20/minute")
+@limiter.limit("5/minute")
 async def check_duplicate(
     request: Request,
     db: AsyncSession = Depends(get_db),
@@ -941,19 +948,27 @@ async def check_duplicate(
 
     Used for real-time duplicate detection during registration.
     Returns success message if no duplicate found, otherwise returns error.
+
+    SECURITY: Rate-limited aggressively (5/min) to mitigate user enumeration.
+    Uses generic error messages that don't distinguish email vs phone conflicts.
     """
     if not email and not phone:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Either email or phone must be provided")
 
+    duplicate_found = False
+
     if email:
         result = await db.execute(select(User).where(User.email == email))
         if result.scalar_one_or_none():
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
+            duplicate_found = True
 
-    if phone:
+    if phone and not duplicate_found:
         result = await db.execute(select(User).where(User.phone == phone))
         if result.scalar_one_or_none():
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Phone number already registered")
+            duplicate_found = True
+
+    if duplicate_found:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this information already exists")
 
     return MessageResponse(message="No duplicate found")
 

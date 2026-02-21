@@ -1168,7 +1168,7 @@ async def get_registration_streak(
         current_streak = 1
         check_date = last_log
         for i in range(1, len(unique_dates)):
-            expected = check_date - __import__('datetime').timedelta(days=1)
+            expected = check_date - timedelta(days=1)
             if unique_dates[i] == expected:
                 current_streak += 1
                 check_date = unique_dates[i]
