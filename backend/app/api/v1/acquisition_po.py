@@ -498,9 +498,8 @@ async def submit_for_approval(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to submit purchase order for approval"
-        )
+        logger.exception("Failed to submit purchase order for approval")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/purchase-orders/{po_id}/approve", response_model=PurchaseOrderResponse)

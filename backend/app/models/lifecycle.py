@@ -16,6 +16,8 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.models.inventory import InventoryAudit  # noqa: F401 — needed for ORM mapper
+from app.models.weeding import WeedingCandidate  # noqa: F401 — needed for ORM mapper
 
 
 class LifecycleEventType(str, enum.Enum):
@@ -131,6 +133,7 @@ class ItemLifecycleEvent(Base):
     performed_by = relationship("User")
     related_checkout = relationship("Checkout")
     related_purchase_order = relationship("PurchaseOrder")
+<<<<<<< HEAD
     related_audit = relationship(
         "InventoryAudit", back_populates="lifecycle_events",
         foreign_keys=[related_audit_id],

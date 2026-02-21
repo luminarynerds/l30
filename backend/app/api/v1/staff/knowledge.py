@@ -165,7 +165,7 @@ async def search_articles(
 
     return SearchResponse(
         total=total,
-        results=[ArticleSearchResult.from_attributes(a) for a in articles],
+        results=[ArticleSearchResult.model_validate(a) for a in articles],
     )
 
 

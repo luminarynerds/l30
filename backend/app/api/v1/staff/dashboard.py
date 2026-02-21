@@ -120,6 +120,7 @@ class ActivePatronsData(BaseModel):
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.get("/stats", response_model=DashboardStats)
+@router.get("/metrics", response_model=DashboardStats)
 async def get_dashboard_stats(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_staff),
