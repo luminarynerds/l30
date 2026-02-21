@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import { useBulkSelection, type BulkAction } from "../components/staff"
 import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
+import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { Barcode } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -71,10 +72,24 @@ export default function StaffPatronsPage(): React.ReactElement {
     setStatusFilter,
     patrons,
     totalPatrons,
+    currentPage,
+    perPage,
+    totalPages,
     setCurrentPage,
+    setPerPage,
     isSearching,
     handleSearch,
+    performSearch,
+    sortBy,
+    sortDirection,
+    updateSort,
   } = usePatronSearch(token, isAuthenticated)
+
+  // Debounced search callback - triggers search when debounced query changes
+  const handleDebouncedSearch = useCallback((_query: string) => {
+    setCurrentPage(1)
+    performSearch()
+  }, [setCurrentPage, performSearch])
 
   const {
     selectedPatron,
@@ -205,6 +220,7 @@ export default function StaffPatronsPage(): React.ReactElement {
             onSearch={handleSearch}
             isSearching={isSearching}
             onPageChange={setCurrentPage}
+            onDebouncedSearch={handleDebouncedSearch}
           />
 
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -229,6 +245,19 @@ export default function StaffPatronsPage(): React.ReactElement {
                 clearBulkSelection={clearBulkSelection}
                 activeAlertFilter={activeAlertFilter}
                 onClearAlertFilter={() => setActiveAlertFilter("none")}
+                sortBy={sortBy}
+                sortDirection={sortDirection}
+                onSortChange={updateSort}
+              />
+              <PatronPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalPatrons}
+                perPage={perPage}
+                onPrevious={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                onNext={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                onPageChange={setCurrentPage}
+                onPerPageChange={setPerPage}
               />
             </div>
 

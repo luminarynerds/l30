@@ -8,7 +8,7 @@
  * - Results summary with success/failure counts
  */
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import FocusTrap from 'focus-trap-react'
 import {
   CheckSquare,
@@ -623,12 +623,18 @@ export function useBulkSelection(initialIds: number[] = []) {
   const [selectedIds, setSelectedIds] = useState<number[]>(initialIds)
   const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null)
 
+  // O(1) lookup set, derived from selectedIds
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds])
+
   const toggleSelection = useCallback((id: number) => {
     setSelectedIds((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((i) => i !== id)
+      const set = new Set(prev)
+      if (set.has(id)) {
+        set.delete(id)
+      } else {
+        set.add(id)
       }
-      return [...prev, id]
+      return Array.from(set)
     })
   }, [])
 
@@ -646,7 +652,6 @@ export function useBulkSelection(initialIds: number[] = []) {
     shiftKey: boolean = false
   ) => {
     if (shiftKey && lastSelectedIndex !== null && lastSelectedIndex !== index) {
-      // Range selection: select all items between lastSelectedIndex and current index
       const start = Math.min(lastSelectedIndex, index)
       const end = Math.max(lastSelectedIndex, index)
       const rangeIds = allIds.slice(start, end + 1)
@@ -656,12 +661,14 @@ export function useBulkSelection(initialIds: number[] = []) {
         return Array.from(newSet)
       })
     } else {
-      // Single toggle
       setSelectedIds((prev) => {
-        if (prev.includes(id)) {
-          return prev.filter((i) => i !== id)
+        const set = new Set(prev)
+        if (set.has(id)) {
+          set.delete(id)
+        } else {
+          set.add(id)
         }
-        return [...prev, id]
+        return Array.from(set)
       })
     }
     setLastSelectedIndex(index)
@@ -678,8 +685,8 @@ export function useBulkSelection(initialIds: number[] = []) {
   }, [])
 
   const isSelected = useCallback((id: number) => {
-    return selectedIds.includes(id)
-  }, [selectedIds])
+    return selectedSet.has(id)
+  }, [selectedSet])
 
   return {
     selectedIds,
