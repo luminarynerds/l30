@@ -540,6 +540,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearchAuthors()}
                 placeholder="Search by author name..."
+                aria-label="Search by author name"
                 className="flex-1 min-w-[200px] px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
               />
               <button

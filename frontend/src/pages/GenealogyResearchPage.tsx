@@ -708,6 +708,7 @@ function DocumentsTab({ projectId }: { projectId: number }) {
               onChange={e => setSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && loadDocuments()}
               placeholder="Search documents..."
+              aria-label="Search documents"
               className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm"
             />
           </div>
@@ -970,6 +971,7 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Filter notes..."
+            aria-label="Filter notes"
             className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white"
           />
         </div>
@@ -1566,6 +1568,7 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder="Search names, dates, places, document text, notes..."
+              aria-label="Search names, dates, places, document text, notes"
               className="w-full pl-10 pr-4 py-2.5 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>

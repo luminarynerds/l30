@@ -480,6 +480,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search equipment..."
+                      aria-label="Search equipment"
                       className="pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm w-64"
                     />
                   </div>

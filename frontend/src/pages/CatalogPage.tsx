@@ -1058,7 +1058,7 @@ export default function CatalogPage(): React.ReactElement {
             value={currentSortValue}
             onChange={(e) => handleSortChange(e.target.value)}
             aria-label="Sort results by"
-            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange cursor-pointer"
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -1158,7 +1158,7 @@ export default function CatalogPage(): React.ReactElement {
                 id="filter-format"
                 value={filters.item_type || ''}
                 onChange={(e) => setFilters({ ...filters, item_type: e.target.value || null })}
-                className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="">Any Format</option>
                 <optgroup label="Books & Reading">
@@ -1193,7 +1193,7 @@ export default function CatalogPage(): React.ReactElement {
                 id="filter-status"
                 value={filters.status || ''}
                 onChange={(e) => setFilters({ ...filters, status: e.target.value || null })}
-                className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="">Any Status</option>
                 <option value="available">Available Now</option>
@@ -1266,7 +1266,7 @@ export default function CatalogPage(): React.ReactElement {
                   min={MIN_YEAR}
                   max={MAX_YEAR}
                   placeholder="e.g., 2020"
-                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -1282,7 +1282,7 @@ export default function CatalogPage(): React.ReactElement {
                   min={MIN_YEAR}
                   max={MAX_YEAR}
                   placeholder="e.g., 2025"
-                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -1306,7 +1306,7 @@ export default function CatalogPage(): React.ReactElement {
                   onChange={(e) => setFilters({ ...filters, location: e.target.value.slice(0, 50) })}
                   maxLength={50}
                   placeholder="e.g., Main Library, Branch..."
-                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -1322,7 +1322,7 @@ export default function CatalogPage(): React.ReactElement {
                   onChange={(e) => setFilters({ ...filters, character: e.target.value.slice(0, 100) })}
                   maxLength={100}
                   placeholder="e.g., Spider-Man, Batman..."
-                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -1338,7 +1338,7 @@ export default function CatalogPage(): React.ReactElement {
                   onChange={(e) => setFilters({ ...filters, publisher: e.target.value.slice(0, 100) })}
                   maxLength={100}
                   placeholder="e.g., DC Comics, Marvel..."
-                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange/30"
+                  className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 

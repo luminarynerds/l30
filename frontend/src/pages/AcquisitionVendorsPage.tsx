@@ -160,6 +160,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search vendors..."
+              aria-label="Search vendors"
               className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
             />
           </div>

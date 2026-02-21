@@ -222,7 +222,7 @@
 .staff-info {
   margin: 10px 0;
   font-size: 12px;
-  color: #999;
+  color: #767676; /* WCAG AA: 4.5:1 on white */
 }
 
 .card-footer {
@@ -278,7 +278,7 @@
 .loading {
   text-align: center;
   padding: 40px;
-  color: #999;
+  color: #767676; /* WCAG AA: 4.5:1 on white */
 }
 
 /* Empty State */
@@ -296,7 +296,7 @@
 }
 
 .empty-state .text-muted {
-  color: #999;
+  color: #767676; /* WCAG AA: 4.5:1 on white */
   font-size: 14px;
 }
 
@@ -656,7 +656,7 @@
 }
 
 .notification-item small {
-  color: #999;
+  color: #767676; /* WCAG AA: 4.5:1 on white */
   font-size: 11px;
 }
 
