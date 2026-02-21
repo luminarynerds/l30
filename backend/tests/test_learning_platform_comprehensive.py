@@ -71,7 +71,7 @@ async def test_course(db: AsyncSession) -> Course:
 
 
 @pytest.fixture
-def test_module(db: Session, test_course: Course) -> Module:
+async def test_module(db: AsyncSession, test_course: Course) -> Module:
     """Create a test module"""
     module = Module(
         course_id=test_course.id,
@@ -86,7 +86,7 @@ def test_module(db: Session, test_course: Course) -> Module:
 
 
 @pytest.fixture
-def test_lesson(db: Session, test_module: Module) -> Lesson:
+async def test_lesson(db: AsyncSession, test_module: Module) -> Lesson:
     """Create a test lesson"""
     lesson = Lesson(
         module_id=test_module.id,
@@ -150,7 +150,7 @@ class TestMilestones:
         assert len(result) > 0
         assert any(m["title"] == "Test Milestone" for m in result)
 
-    def test_milestone_progress_calculation(self, db: Session, test_user: User, test_course: Course,
+    async def test_milestone_progress_calculation(self, db: AsyncSession, test_user: User, test_course: Course,
                                            platform_service: LearningPlatformService):
         """Test milestone progress calculation"""
         # Create course completion milestone
@@ -289,7 +289,7 @@ class TestStreaks:
 class TestStudySessions:
     """Test study sessions"""
 
-    def test_start_session(self, db: Session, test_user: User, test_course: Course,
+    async def test_start_session(self, db: AsyncSession, test_user: User, test_course: Course,
                           platform_service: LearningPlatformService):
         """Test starting a study session"""
         session = platform_service.start_study_session(
@@ -345,7 +345,7 @@ class TestCheckpoints:
         assert checkpoint.id is not None
         assert checkpoint.title == "Midterm Checkpoint"
 
-    def test_submit_checkpoint(self, db: Session, test_user: User, test_course: Course,
+    async def test_submit_checkpoint(self, db: AsyncSession, test_user: User, test_course: Course,
                               platform_service: LearningPlatformService):
         """Test submitting a checkpoint"""
         # Create checkpoint
@@ -400,7 +400,7 @@ class TestAssessments:
         assert assessment.title == "Final Exam"
         assert assessment.passing_score == 70.0
 
-    def test_start_assessment_attempt(self, db: Session, test_user: User, test_course: Course,
+    async def test_start_assessment_attempt(self, db: AsyncSession, test_user: User, test_course: Course,
                                       platform_service: LearningPlatformService):
         """Test starting an assessment attempt"""
         # Create assessment
@@ -424,7 +424,7 @@ class TestAssessments:
         assert attempt.attempt_number == 1
         assert attempt.is_completed == False
 
-    def test_submit_assessment_attempt(self, db: Session, test_user: User, test_course: Course,
+    async def test_submit_assessment_attempt(self, db: AsyncSession, test_user: User, test_course: Course,
                                        platform_service: LearningPlatformService):
         """Test submitting and grading an assessment"""
         # Create assessment with questions
@@ -483,7 +483,7 @@ class TestAssessments:
         assert result["percentage"] == 100.0
         assert result["passed"] == True
 
-    def test_max_attempts_limit(self, db: Session, test_user: User, test_course: Course,
+    async def test_max_attempts_limit(self, db: AsyncSession, test_user: User, test_course: Course,
                                platform_service: LearningPlatformService):
         """Test that max attempts are enforced"""
         # Create assessment with max 2 attempts
@@ -582,7 +582,7 @@ class TestBadges:
 class TestRecommendations:
     """Test recommendation system"""
 
-    def test_generate_course_recommendations(self, db: Session, test_user: User,
+    async def test_generate_course_recommendations(self, db: AsyncSession, test_user: User,
                                             platform_service: LearningPlatformService):
         """Test generating course recommendations"""
         recommendations = platform_service.get_course_recommendations(test_user.id, limit=5)
@@ -655,7 +655,7 @@ class TestAnalytics:
         assert report.total_time_minutes >= 60
         assert report.lessons_completed >= 3
 
-    def test_track_engagement_event(self, db: Session, test_user: User, test_course: Course,
+    async def test_track_engagement_event(self, db: AsyncSession, test_user: User, test_course: Course,
                                     platform_service: LearningPlatformService):
         """Test tracking engagement events"""
         platform_service.track_event(
@@ -704,7 +704,7 @@ class TestCourseAnalytics:
 class TestIntegration:
     """Integration tests covering multiple phases"""
 
-    def test_complete_learning_journey(self, db: Session, test_user: User, test_course: Course,
+    async def test_complete_learning_journey(self, db: AsyncSession, test_user: User, test_course: Course,
                                        platform_service: LearningPlatformService):
         """Test a complete learning journey from start to finish"""
         # 1. Start study session
@@ -734,7 +734,7 @@ class TestIntegration:
         report = platform_service.generate_user_report(test_user.id)
         assert report.total_time_minutes > 0
 
-    def test_assessment_with_badge_award(self, db: Session, test_user: User, test_course: Course,
+    async def test_assessment_with_badge_award(self, db: AsyncSession, test_user: User, test_course: Course,
                                          platform_service: LearningPlatformService):
         """Test completing assessment and earning badge"""
         # Create assessment

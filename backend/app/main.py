@@ -275,6 +275,18 @@ async def startup_event():
     from .services.rfid_websocket import rfid_ws_manager as _rfid_ws_manager
     from .core.websocket import patron_ws_manager as _patron_ws_manager
 
+    # Ensure all SQLAlchemy mappers are fully configured before the scheduler
+    # starts executing jobs. Without this, the first scheduled job to fire
+    # triggers mapper configuration, which can fail if string-based
+    # relationship references haven't been resolved yet.
+    try:
+        from sqlalchemy.orm import configure_mappers
+        import app.models  # noqa: F401 — force all model imports
+        configure_mappers()
+        logger.info("SQLAlchemy mappers configured successfully")
+    except Exception as e:
+        logger.error(f"SQLAlchemy mapper configuration failed: {e}", exc_info=True)
+
     # Initialize background job scheduler
     _init_scheduler()
 

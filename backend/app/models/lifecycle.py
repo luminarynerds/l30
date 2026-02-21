@@ -8,7 +8,7 @@ import enum
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Column, DateTime
+from sqlalchemy import CheckConstraint, Column, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -70,6 +70,18 @@ class ItemLifecycleEvent(Base):
     """Complete audit trail of all events in an item copy's lifecycle"""
 
     __tablename__ = "item_lifecycle_events"
+    __table_args__ = (
+        CheckConstraint(
+            """
+            (event_type NOT IN (
+                'marked_for_weeding', 'weeding_approved',
+                'weeding_rejected', 'weeded', 'disposed'
+            ))
+            OR related_weeding_id IS NOT NULL
+            """,
+            name="ck_lifecycle_weeding_events_require_weeding_id",
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
 
@@ -103,18 +115,27 @@ class ItemLifecycleEvent(Base):
     # Related record IDs for cross-referencing (optional)
     related_checkout_id = Column(Integer, ForeignKey("checkouts.id"))
     related_po_id = Column(Integer, ForeignKey("purchase_orders.id"))
-    related_audit_id = Column(Integer, ForeignKey("inventory_audits.id"))
-    related_weeding_id = Column(Integer, ForeignKey("weeding_candidates.id"))
+    related_audit_id = Column(
+        Integer, ForeignKey("inventory_audits.id", ondelete="SET NULL")
+    )
+    related_weeding_id = Column(
+        Integer, ForeignKey("weeding_candidates.id", ondelete="SET NULL")
+    )
 
     # Timestamps
     event_timestamp = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    item_copy = relationship("ItemCopy")
+    item_copy = relationship("ItemCopy", back_populates="lifecycle_events")
     performed_by = relationship("User")
     related_checkout = relationship("Checkout")
     related_purchase_order = relationship("PurchaseOrder")
-    # Commented out until weeding and audit models are fixed
-    # related_audit = relationship("InventoryAudit")
-    # related_weeding = relationship("WeedingCandidate")
+    related_audit = relationship(
+        "InventoryAudit", back_populates="lifecycle_events",
+        foreign_keys=[related_audit_id],
+    )
+    related_weeding = relationship(
+        "WeedingCandidate", back_populates="lifecycle_events",
+        foreign_keys=[related_weeding_id],
+    )
