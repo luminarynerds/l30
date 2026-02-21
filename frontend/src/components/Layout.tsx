@@ -597,7 +597,7 @@ export default function Layout(): React.ReactElement {
                 key={to}
                 to={to}
                 className={clsx(
-                  'flex flex-col items-center justify-center gap-1.5 px-4 py-2.5 min-w-[68px] min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
+                  'flex flex-col items-center justify-center gap-1.5 px-2 sm:px-4 py-2.5 min-w-[56px] sm:min-w-[68px] min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
                   isActive(to, exact)
                     ? 'text-lsc-orange dark:text-lsc-orange-light'
                     : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange active:bg-lsc-border/30 dark:active:bg-lsc-dark/30'
