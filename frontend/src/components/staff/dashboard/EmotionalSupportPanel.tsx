@@ -17,6 +17,7 @@ import {
 
   Users,
   CalendarDays,
+  Gift,
 } from 'lucide-react';
 
 type StressTag = 'verbally upset' | 'policy conflict' | 'high volume' | 'safety concern';

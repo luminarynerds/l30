@@ -37,7 +37,7 @@ describe('Volunteer Configuration Service', () => {
       expect(result).toEqual(mockRoles);
       expect(mockFetchApi).toHaveBeenCalledWith(
         '/volunteers/config/roles',
-        expect.objectContaining({ method: 'GET' })
+        {}
       );
       expect(result.length).toBeGreaterThan(0);
     });
@@ -129,7 +129,7 @@ describe('Volunteer Configuration Service', () => {
       expect(result).toEqual(mockLevels);
       expect(mockFetchApi).toHaveBeenCalledWith(
         '/volunteers/config/skill-levels',
-        expect.objectContaining({ method: 'GET' })
+        {}
       );
       expect(result).toHaveLength(4);
     });

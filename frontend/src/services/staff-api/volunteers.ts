@@ -21,9 +21,10 @@ export interface SkillLevelOption {
  */
 export async function getVolunteerRoles(token?: string): Promise<VolunteerRoleOption[]> {
   try {
-    return await fetchApi<VolunteerRoleOption[]>('/volunteers/config/roles', {
+    const result = await fetchApi<VolunteerRoleOption[]>('/volunteers/config/roles', {
       ...(token && { token }),
     })
+    return result || []
   } catch (error) {
     console.error('Failed to fetch volunteer roles:', error)
     return [] // Graceful fallback to empty array
@@ -35,9 +36,10 @@ export async function getVolunteerRoles(token?: string): Promise<VolunteerRoleOp
  */
 export async function getSkillLevels(token?: string): Promise<SkillLevelOption[]> {
   try {
-    return await fetchApi<SkillLevelOption[]>('/volunteers/config/skill-levels', {
+    const result = await fetchApi<SkillLevelOption[]>('/volunteers/config/skill-levels', {
       ...(token && { token }),
     })
+    return result || []
   } catch (error) {
     console.error('Failed to fetch skill levels:', error)
     return [] // Graceful fallback to empty array
