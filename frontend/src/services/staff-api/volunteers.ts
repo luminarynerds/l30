@@ -1,4 +1,4 @@
-import { fetchApi } from '@/lib/api-client'
+import { fetchApi } from '@/api/fetchApi'
 
 // ==================== Types ====================
 
@@ -19,10 +19,10 @@ export interface SkillLevelOption {
 /**
  * Fetch all available volunteer role options for form population
  */
-export async function getVolunteerRoles(token: string): Promise<VolunteerRoleOption[]> {
+export async function getVolunteerRoles(token?: string): Promise<VolunteerRoleOption[]> {
   try {
     return await fetchApi<VolunteerRoleOption[]>('/volunteers/config/roles', {
-      token,
+      ...(token && { token }),
     })
   } catch (error) {
     console.error('Failed to fetch volunteer roles:', error)
@@ -33,10 +33,10 @@ export async function getVolunteerRoles(token: string): Promise<VolunteerRoleOpt
 /**
  * Fetch all available skill proficiency levels for form population
  */
-export async function getSkillLevels(token: string): Promise<SkillLevelOption[]> {
+export async function getSkillLevels(token?: string): Promise<SkillLevelOption[]> {
   try {
     return await fetchApi<SkillLevelOption[]>('/volunteers/config/skill-levels', {
-      token,
+      ...(token && { token }),
     })
   } catch (error) {
     console.error('Failed to fetch skill levels:', error)
