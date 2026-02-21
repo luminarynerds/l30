@@ -6,8 +6,11 @@ Provides endpoints for:
 - Converting selection items to purchase orders
 - Collection development intelligence report
 """
+import logging
 from collections import defaultdict
 from datetime import datetime, timezone
+
+logger = logging.getLogger(__name__)
 from decimal import Decimal
 import re
 
@@ -493,6 +496,7 @@ async def convert_to_purchase_order(
         return po
     except Exception as e:
         await db.rollback()
+        logger.exception("Failed to convert to purchase order")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Failed to convert to purchase order: {str(e)}"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to convert to purchase order"
         )
