@@ -104,7 +104,9 @@ export default function GettingStartedChecklist({
           isComplete && 'bg-green-50 dark:bg-green-900/20'
         )}
         onClick={() => setIsExpanded(!isExpanded)}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setIsExpanded(!isExpanded) } }}
         role="button"
+        tabIndex={0}
         aria-expanded={isExpanded}
         aria-controls="checklist-content"
       >

@@ -363,6 +363,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search works by title, contributor, or subject..."
+                    aria-label="Search works by title, contributor, or subject"
                     className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>

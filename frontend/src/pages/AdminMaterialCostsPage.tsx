@@ -377,6 +377,7 @@ function CostEntriesTab({
           <input
             type="text"
             placeholder="Search cost entries..."
+            aria-label="Search cost entries"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"

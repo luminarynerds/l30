@@ -509,6 +509,7 @@ export function SearchableResources() {
         <input
           type="text"
           placeholder="Search resources..."
+          aria-label="Search resources"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full px-4 py-3 rounded-xl border-2 border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:border-lsc-orange"

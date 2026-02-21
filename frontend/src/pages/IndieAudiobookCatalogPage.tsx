@@ -115,6 +115,7 @@ export function IndieAudiobookCatalogPage() {
               <input
                 type="text"
                 placeholder="Search audiobooks, authors, narrators..."
+                aria-label="Search audiobooks, authors, narrators"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value)

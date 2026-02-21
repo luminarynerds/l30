@@ -182,6 +182,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                 <input
                   type="text"
                   placeholder="Filter by location..."
+                  aria-label="Filter by location"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

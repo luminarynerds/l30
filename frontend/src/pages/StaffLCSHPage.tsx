@@ -140,6 +140,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search subject headings (e.g., 'Climate change', 'American literature')..."
+                aria-label="Search subject headings"
                 className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>

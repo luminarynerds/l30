@@ -192,6 +192,7 @@ export function BranchFinder({
           <input
             type="text"
             placeholder="Search by name, city, or ZIP code..."
+            aria-label="Search by name, city, or ZIP code"
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
             className="w-full px-4 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"

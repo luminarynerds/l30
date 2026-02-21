@@ -74,6 +74,7 @@ export default function FAQPage(): React.ReactElement {
             id="faq-search"
             type="text"
             placeholder="Search FAQs..."
+            aria-label="Search FAQs"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-12 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"

@@ -1033,7 +1033,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create Simulated Reader</h2>
-              <button onClick={() => setShowCreateReaderForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowCreateReaderForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl" aria-label="Close create reader form"><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleCreateReader} className="p-6 space-y-4">
               <div>

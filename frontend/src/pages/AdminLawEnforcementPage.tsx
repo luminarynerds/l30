@@ -795,7 +795,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full" aria-label="Law enforcement requests">
                   <thead className="bg-lsc-cream dark:bg-earth-700">
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
@@ -866,14 +866,14 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   <button
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
-                    className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
-                    className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -886,13 +886,13 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
       {/* Detail Panel Slide-Over */}
       {showDetailPanel && selectedRequest && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setShowDetailPanel(false)} />
-          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto flex flex-col">
+        <div className="fixed inset-0 z-50 overflow-hidden" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape') setShowDetailPanel(false) }}>
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowDetailPanel(false)} aria-hidden="true" />
+          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto flex flex-col" role="dialog" aria-modal="true" aria-labelledby="detail-panel-title">
             {/* Header */}
             <div className="sticky top-0 border-b border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 flex items-center justify-between">
               <div className="flex-1">
-                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <h2 id="detail-panel-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {selectedRequest.tracking_number}
                 </h2>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -902,6 +902,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
               <button
                 onClick={() => setShowDetailPanel(false)}
                 className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                aria-label="Close detail panel"
               >
                 <X className="w-6 h-6" />
               </button>
