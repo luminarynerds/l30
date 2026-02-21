@@ -98,26 +98,13 @@ async def send_card_via_sms(
         logger.warning("No phone number provided for SMS delivery")
         return False
 
-    try:
-        # TODO: Integrate with actual SMS service (Twilio, AWS SNS, etc.)
-        # For now, just log the action
-        message = (
-            f"Welcome to Little Schitt Creek Library! Your card number is {library_card_number}. "
-            f"You can start borrowing immediately. Visit our website to download the app."
-        )
-
-        logger.info(
-            f"SMS delivery requested for patron: {patron_name}, phone: {phone_number}, "
-            f"card: {library_card_number}"
-        )
-
-        # Placeholder for actual SMS service
-        # await send_sms_service.send(phone_number, message)
-
-        return True
-    except Exception as e:
-        logger.error(f"Failed to send SMS to {phone_number}: {e}")
-        return False
+    # SMS delivery is not yet configured - report honestly
+    logger.warning(
+        "SMS delivery not configured: no SMS provider integrated. "
+        f"Card {library_card_number} for {patron_name} was NOT sent to {phone_number}. "
+        "Configure an SMS provider (Twilio, AWS SNS, etc.) to enable this feature."
+    )
+    return False
 
 
 async def process_card_delivery(
@@ -173,7 +160,10 @@ async def process_card_delivery(
             if sms_success:
                 result["message"] = f"Card sent via SMS to {phone_number}"
             else:
-                result["message"] = "Failed to send SMS. Card available in account."
+                result["message"] = (
+                    "SMS delivery is not currently configured. "
+                    "Your card number is available in your account."
+                )
 
     except Exception as e:
         logger.error(f"Card delivery failed: {e}")

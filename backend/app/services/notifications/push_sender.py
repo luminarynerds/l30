@@ -36,11 +36,10 @@ class PushSenderService:
             logger.warning("Push notifications are not enabled")
             return False
 
-        try:
-            # TODO: Implement push notification delivery
-            # This could integrate with Firebase Cloud Messaging, OneSignal, etc.
-            logger.info(f"Push notification queued for user {user_id}: {title}")
-            return True
-        except Exception as e:
-            logger.error(f"Failed to send push notification: {e}")
-            return False
+        # Push delivery is not yet configured - report honestly
+        logger.warning(
+            "Push notifications not configured: no push provider integrated. "
+            f"Notification '{title}' for user {user_id} was NOT sent. "
+            "Configure a push provider (FCM, OneSignal, etc.) to enable this feature."
+        )
+        return False

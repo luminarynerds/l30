@@ -53,10 +53,10 @@ class SMSSenderService:
         # Simple SMS template for hold ready notification
         message = f"Hold Ready: {item_title} is available for pickup by {expires_date}."
 
-        try:
-            # TODO: Implement SMS delivery integration (Twilio, AWS SNS, etc.)
-            logger.info(f"SMS notification queued for user {user_id}: {message}")
-            return True
-        except Exception as e:
-            logger.warning(f"Failed to queue hold ready SMS: {e}")
-            return False
+        # SMS delivery is not yet configured - report honestly
+        logger.warning(
+            "SMS delivery not configured: no SMS provider integrated. "
+            f"Hold-ready notification for user {user_id} was NOT sent. "
+            "Configure an SMS provider (Twilio, AWS SNS, etc.) to enable this feature."
+        )
+        return False
