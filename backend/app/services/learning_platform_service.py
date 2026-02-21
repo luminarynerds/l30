@@ -14,8 +14,8 @@ Business logic for all learning platform operations including:
 from datetime import date, datetime, timedelta
 from typing import List, Optional, Dict, Any
 
-from sqlalchemy import and_, func, desc, or_
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, func, desc, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
 from app.models.learning import Course, Enrollment
@@ -40,31 +40,50 @@ from app.models.learning_platform_enhanced import (
 class LearningPlatformService:
     """Service for learning platform operations"""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
 
     # ========================================================================
     # PHASE 1: PROGRESS TRACKING
     # ========================================================================
 
-    def get_user_milestones(self, user_id: int, include_hidden: bool = False) -> List[Dict]:
-        """Get all milestones with user progress"""
-        query = self.db.query(Milestone).filter(Milestone.is_active == True)
+    async def get_user_milestones(self, user_id: int, include_hidden: bool = False) -> List[Dict]:
+        """Get all milestones with user progress.
 
+        Uses batch loading to avoid N+1 queries: loads all milestones and all
+        user milestones in two queries, then joins in Python.
+        """
+        # Query 1: Load all active milestones
+        milestone_query = select(Milestone).where(Milestone.is_active == True)
         if not include_hidden:
-            query = query.filter(Milestone.is_hidden == False)
+            milestone_query = milestone_query.where(Milestone.is_hidden == False)
+        milestone_query = milestone_query.order_by(Milestone.sort_order)
 
-        milestones = query.order_by(Milestone.sort_order).all()
+        milestone_result = await self.db.execute(milestone_query)
+        milestones = milestone_result.scalars().all()
 
-        result = []
-        for milestone in milestones:
-            # Get or create user milestone
-            user_milestone = self.db.query(UserMilestone).filter(
+        if not milestones:
+            return []
+
+        milestone_ids = [m.id for m in milestones]
+
+        # Query 2: Batch-load ALL user milestones for this user in one query (fixes N+1)
+        um_result = await self.db.execute(
+            select(UserMilestone).where(
                 and_(
                     UserMilestone.user_id == user_id,
-                    UserMilestone.milestone_id == milestone.id
+                    UserMilestone.milestone_id.in_(milestone_ids)
                 )
-            ).first()
+            )
+        )
+        user_milestones_by_id = {
+            um.milestone_id: um for um in um_result.scalars().all()
+        }
+
+        result = []
+        new_milestones = []
+        for milestone in milestones:
+            user_milestone = user_milestones_by_id.get(milestone.id)
 
             if not user_milestone:
                 user_milestone = UserMilestone(
@@ -74,20 +93,20 @@ class LearningPlatformService:
                     is_completed=False
                 )
                 self.db.add(user_milestone)
+                new_milestones.append(user_milestone)
 
             # Calculate progress
-            progress = self._calculate_milestone_progress(user_id, milestone)
+            progress = await self._calculate_milestone_progress(user_id, milestone)
             user_milestone.progress_percentage = progress
 
             # Check completion
             if progress >= 100 and not user_milestone.is_completed:
                 user_milestone.is_completed = True
                 user_milestone.achieved_at = datetime.now()
-                # Award XP and badge
                 if milestone.xp_reward > 0:
-                    self._award_xp(user_id, milestone.xp_reward)
+                    await self._award_xp(user_id, milestone.xp_reward)
                 if milestone.badge_id:
-                    self.award_badge(user_id, milestone.badge_id, f"Achieved milestone: {milestone.title}")
+                    await self.award_badge(user_id, milestone.badge_id, f"Achieved milestone: {milestone.title}")
 
             result.append({
                 "id": milestone.id,
@@ -100,10 +119,10 @@ class LearningPlatformService:
                 "icon_url": milestone.icon_url
             })
 
-        self.db.commit()
+        await self.db.commit()
         return result
 
-    def _calculate_milestone_progress(self, user_id: int, milestone: Milestone) -> int:
+    async def _calculate_milestone_progress(self, user_id: int, milestone: Milestone) -> int:
         """Calculate progress percentage for a milestone"""
         criteria = milestone.criteria
 
@@ -112,44 +131,48 @@ class LearningPlatformService:
             if not required_courses:
                 return 0
 
-            completed = self.db.query(Enrollment).filter(
-                and_(
-                    Enrollment.user_id == user_id,
-                    Enrollment.course_id.in_(required_courses),
-                    Enrollment.completed_at.isnot(None)
+            result = await self.db.execute(
+                select(func.count()).select_from(Enrollment).where(
+                    and_(
+                        Enrollment.user_id == user_id,
+                        Enrollment.course_id.in_(required_courses),
+                        Enrollment.completed_at.isnot(None)
+                    )
                 )
-            ).count()
-
+            )
+            completed = result.scalar()
             return int((completed / len(required_courses)) * 100)
 
         elif milestone.milestone_type == MilestoneType.XP_THRESHOLD:
             required_xp = criteria.get("min_xp", 0)
-            current_xp = self._get_user_xp(user_id)
-            return min(int((current_xp / required_xp) * 100), 100)
+            current_xp = await self._get_user_xp(user_id)
+            return min(int((current_xp / required_xp) * 100), 100) if required_xp > 0 else 0
 
         elif milestone.milestone_type == MilestoneType.STREAK_ACHIEVEMENT:
             required_streak = criteria.get("min_streak", 0)
-            streak = self.get_or_create_streak(user_id)
-            return min(int((streak.current_streak / required_streak) * 100), 100)
+            streak = await self.get_or_create_streak(user_id)
+            return min(int((streak.current_streak / required_streak) * 100), 100) if required_streak > 0 else 0
 
         elif milestone.milestone_type == MilestoneType.ASSESSMENT_PASSED:
             required_assessments = criteria.get("assessments", [])
             if not required_assessments:
                 return 0
 
-            passed = self.db.query(AssessmentAttempt).filter(
-                and_(
-                    AssessmentAttempt.user_id == user_id,
-                    AssessmentAttempt.assessment_id.in_(required_assessments),
-                    AssessmentAttempt.passed == True
+            result = await self.db.execute(
+                select(func.count(func.distinct(AssessmentAttempt.assessment_id))).where(
+                    and_(
+                        AssessmentAttempt.user_id == user_id,
+                        AssessmentAttempt.assessment_id.in_(required_assessments),
+                        AssessmentAttempt.passed == True
+                    )
                 )
-            ).distinct(AssessmentAttempt.assessment_id).count()
-
+            )
+            passed = result.scalar()
             return int((passed / len(required_assessments)) * 100)
 
         return 0
 
-    def create_objective(self, user_id: int, objective_data: Dict) -> LearningObjective:
+    async def create_objective(self, user_id: int, objective_data: Dict) -> LearningObjective:
         """Create a new learning objective"""
         objective = LearningObjective(
             user_id=user_id,
@@ -162,16 +185,17 @@ class LearningPlatformService:
         )
 
         self.db.add(objective)
-        self.db.commit()
-        self.db.refresh(objective)
+        await self.db.commit()
+        await self.db.refresh(objective)
 
         return objective
 
-    def update_objective(self, objective_id: int, updates: Dict) -> LearningObjective:
+    async def update_objective(self, objective_id: int, updates: Dict) -> LearningObjective:
         """Update a learning objective"""
-        objective = self.db.query(LearningObjective).filter(
-            LearningObjective.id == objective_id
-        ).first()
+        result = await self.db.execute(
+            select(LearningObjective).where(LearningObjective.id == objective_id)
+        )
+        objective = result.scalar_one_or_none()
 
         if not objective:
             return None
@@ -188,8 +212,8 @@ class LearningPlatformService:
             objective.completed_at = datetime.now()
             objective.progress_percentage = 100
 
-        self.db.commit()
-        self.db.refresh(objective)
+        await self.db.commit()
+        await self.db.refresh(objective)
 
         return objective
 
@@ -197,11 +221,12 @@ class LearningPlatformService:
     # PHASE 2: ENGAGEMENT FEATURES
     # ========================================================================
 
-    def get_or_create_streak(self, user_id: int) -> LearningStreak:
+    async def get_or_create_streak(self, user_id: int) -> LearningStreak:
         """Get or create user's learning streak"""
-        streak = self.db.query(LearningStreak).filter(
-            LearningStreak.user_id == user_id
-        ).first()
+        result = await self.db.execute(
+            select(LearningStreak).where(LearningStreak.user_id == user_id)
+        )
+        streak = result.scalar_one_or_none()
 
         if not streak:
             streak = LearningStreak(
@@ -212,14 +237,14 @@ class LearningPlatformService:
                 total_active_days=0
             )
             self.db.add(streak)
-            self.db.commit()
-            self.db.refresh(streak)
+            await self.db.commit()
+            await self.db.refresh(streak)
 
         return streak
 
-    def update_streak(self, user_id: int) -> LearningStreak:
+    async def update_streak(self, user_id: int) -> LearningStreak:
         """Update user's streak based on today's activity"""
-        streak = self.get_or_create_streak(user_id)
+        streak = await self.get_or_create_streak(user_id)
         today = date.today()
 
         # If already active today, no update needed
@@ -231,20 +256,15 @@ class LearningPlatformService:
             days_diff = (today - streak.last_activity_date).days
 
             if days_diff == 1:
-                # Streak continues
                 streak.current_streak += 1
                 streak.total_active_days += 1
             elif days_diff > 1:
-                # Streak broken - check for freeze
                 if self._can_use_auto_freeze(streak):
-                    # Auto-use freeze
                     streak.freeze_count += 1
                     streak.last_freeze_used = today
-                    streak.current_streak += 1  # Maintain streak
+                    streak.current_streak += 1
                 else:
-                    # Reset streak
                     if streak.current_streak > 0:
-                        # Save to history
                         history = streak.streak_history or []
                         history.append({
                             "end_date": str(streak.last_activity_date),
@@ -255,35 +275,32 @@ class LearningPlatformService:
                     streak.current_streak = 1
                     streak.total_active_days += 1
         else:
-            # First activity
             streak.current_streak = 1
             streak.total_active_days = 1
 
-        # Update longest streak
         if streak.current_streak > streak.longest_streak:
             streak.longest_streak = streak.current_streak
 
         streak.last_activity_date = today
-        self.db.commit()
+        await self.db.commit()
 
-        # Check for streak badges
-        self._check_streak_badges(user_id, streak.current_streak)
+        await self._check_streak_badges(user_id, streak.current_streak)
 
         return streak
 
-    def use_streak_freeze(self, user_id: int) -> Optional[int]:
+    async def use_streak_freeze(self, user_id: int) -> Optional[int]:
         """Manually use a streak freeze"""
-        streak = self.get_or_create_streak(user_id)
+        streak = await self.get_or_create_streak(user_id)
 
         if streak.freeze_count >= streak.max_freezes:
             return None
 
         if streak.last_freeze_used and (date.today() - streak.last_freeze_used).days < 7:
-            return None  # Can only use one freeze per week
+            return None
 
         streak.freeze_count += 1
         streak.last_freeze_used = date.today()
-        self.db.commit()
+        await self.db.commit()
 
         return streak.max_freezes - streak.freeze_count
 
@@ -299,7 +316,7 @@ class LearningPlatformService:
 
         return True
 
-    def start_study_session(self, user_id: int, course_id: Optional[int] = None,
+    async def start_study_session(self, user_id: int, course_id: Optional[int] = None,
                            focus_mode: bool = False) -> StudySession:
         """Start a new study session"""
         session = StudySession(
@@ -312,19 +329,22 @@ class LearningPlatformService:
         )
 
         self.db.add(session)
-        self.db.commit()
-        self.db.refresh(session)
+        await self.db.commit()
+        await self.db.refresh(session)
 
         return session
 
-    def end_study_session(self, session_id: int, user_id: int, session_data: Dict) -> Optional[StudySession]:
+    async def end_study_session(self, session_id: int, user_id: int, session_data: Dict) -> Optional[StudySession]:
         """End a study session"""
-        session = self.db.query(StudySession).filter(
-            and_(
-                StudySession.id == session_id,
-                StudySession.user_id == user_id
+        result = await self.db.execute(
+            select(StudySession).where(
+                and_(
+                    StudySession.id == session_id,
+                    StudySession.user_id == user_id
+                )
             )
-        ).first()
+        )
+        session = result.scalar_one_or_none()
 
         if not session:
             return None
@@ -336,13 +356,11 @@ class LearningPlatformService:
         session.quizzes_taken = session_data.get("quizzes_taken", 0)
         session.xp_earned = session_data.get("xp_earned", 0)
 
-        self.db.commit()
+        await self.db.commit()
 
-        # Update streak
-        self.update_streak(user_id)
+        await self.update_streak(user_id)
 
-        # Track engagement event
-        self.track_event(user_id, EventType.LESSON_COMPLETE, {
+        await self.track_event(user_id, EventType.LESSON_COMPLETE, {
             "session_id": session_id,
             "duration": session.duration_minutes,
             "lessons": session.lessons_completed
@@ -350,23 +368,26 @@ class LearningPlatformService:
 
         return session
 
-    def submit_checkpoint(self, user_id: int, checkpoint_id: int,
+    async def submit_checkpoint(self, user_id: int, checkpoint_id: int,
                          submission_data: Dict, score: Optional[float] = None) -> Dict:
         """Submit a checkpoint"""
-        checkpoint = self.db.query(ProgressCheckpoint).filter(
-            ProgressCheckpoint.id == checkpoint_id
-        ).first()
+        result = await self.db.execute(
+            select(ProgressCheckpoint).where(ProgressCheckpoint.id == checkpoint_id)
+        )
+        checkpoint = result.scalar_one_or_none()
 
         if not checkpoint:
             return {"error": "Checkpoint not found"}
 
-        # Get or create user checkpoint
-        user_checkpoint = self.db.query(UserCheckpoint).filter(
-            and_(
-                UserCheckpoint.user_id == user_id,
-                UserCheckpoint.checkpoint_id == checkpoint_id
+        result = await self.db.execute(
+            select(UserCheckpoint).where(
+                and_(
+                    UserCheckpoint.user_id == user_id,
+                    UserCheckpoint.checkpoint_id == checkpoint_id
+                )
             )
-        ).first()
+        )
+        user_checkpoint = result.scalar_one_or_none()
 
         if not user_checkpoint:
             user_checkpoint = UserCheckpoint(
@@ -381,11 +402,9 @@ class LearningPlatformService:
         if score is not None:
             user_checkpoint.score = score
 
-            # Check if better than previous
             if user_checkpoint.best_score is None or score > user_checkpoint.best_score:
                 user_checkpoint.best_score = score
 
-            # Check completion
             passing_criteria = checkpoint.passing_criteria or {}
             min_score = passing_criteria.get("min_score", 70)
 
@@ -393,11 +412,10 @@ class LearningPlatformService:
                 user_checkpoint.is_completed = True
                 user_checkpoint.completed_at = datetime.now()
 
-                # Award XP
                 if checkpoint.xp_reward > 0:
-                    self._award_xp(user_id, checkpoint.xp_reward)
+                    await self._award_xp(user_id, checkpoint.xp_reward)
 
-        self.db.commit()
+        await self.db.commit()
 
         return {
             "checkpoint_id": checkpoint_id,
@@ -410,35 +428,37 @@ class LearningPlatformService:
     # PHASE 3: ASSESSMENTS & RECOGNITION
     # ========================================================================
 
-    def create_assessment(self, assessment_data: Dict) -> Assessment:
+    async def create_assessment(self, assessment_data: Dict) -> Assessment:
         """Create a new assessment"""
         assessment = Assessment(**assessment_data)
         self.db.add(assessment)
-        self.db.commit()
-        self.db.refresh(assessment)
+        await self.db.commit()
+        await self.db.refresh(assessment)
         return assessment
 
-    def start_assessment_attempt(self, user_id: int, assessment_id: int) -> Optional[AssessmentAttempt]:
+    async def start_assessment_attempt(self, user_id: int, assessment_id: int) -> Optional[AssessmentAttempt]:
         """Start a new assessment attempt"""
-        assessment = self.db.query(Assessment).filter(
-            Assessment.id == assessment_id
-        ).first()
+        result = await self.db.execute(
+            select(Assessment).where(Assessment.id == assessment_id)
+        )
+        assessment = result.scalar_one_or_none()
 
         if not assessment or not assessment.is_published:
             return None
 
-        # Check attempt limit
-        attempt_count = self.db.query(AssessmentAttempt).filter(
-            and_(
-                AssessmentAttempt.user_id == user_id,
-                AssessmentAttempt.assessment_id == assessment_id
+        count_result = await self.db.execute(
+            select(func.count()).select_from(AssessmentAttempt).where(
+                and_(
+                    AssessmentAttempt.user_id == user_id,
+                    AssessmentAttempt.assessment_id == assessment_id
+                )
             )
-        ).count()
+        )
+        attempt_count = count_result.scalar()
 
         if attempt_count >= assessment.max_attempts:
             return None
 
-        # Check availability
         now = datetime.now()
         if assessment.available_from and now < assessment.available_from:
             return None
@@ -454,33 +474,40 @@ class LearningPlatformService:
         )
 
         self.db.add(attempt)
-        self.db.commit()
-        self.db.refresh(attempt)
+        await self.db.commit()
+        await self.db.refresh(attempt)
 
         return attempt
 
-    def submit_assessment_attempt(self, attempt_id: int, user_id: int,
+    async def submit_assessment_attempt(self, attempt_id: int, user_id: int,
                                   answers: List[Dict]) -> Optional[Dict]:
         """Submit and grade an assessment attempt"""
-        attempt = self.db.query(AssessmentAttempt).filter(
-            and_(
-                AssessmentAttempt.id == attempt_id,
-                AssessmentAttempt.user_id == user_id,
-                AssessmentAttempt.is_completed == False
+        result = await self.db.execute(
+            select(AssessmentAttempt).where(
+                and_(
+                    AssessmentAttempt.id == attempt_id,
+                    AssessmentAttempt.user_id == user_id,
+                    AssessmentAttempt.is_completed == False
+                )
             )
-        ).first()
+        )
+        attempt = result.scalar_one_or_none()
 
         if not attempt:
             return None
 
-        assessment = self.db.query(Assessment).filter(
-            Assessment.id == attempt.assessment_id
-        ).first()
+        result = await self.db.execute(
+            select(Assessment).where(Assessment.id == attempt.assessment_id)
+        )
+        assessment = result.scalar_one_or_none()
 
         # Get all questions
-        questions = self.db.query(AssessmentQuestion).filter(
-            AssessmentQuestion.assessment_id == assessment.id
-        ).all()
+        q_result = await self.db.execute(
+            select(AssessmentQuestion).where(
+                AssessmentQuestion.assessment_id == assessment.id
+            )
+        )
+        questions = q_result.scalars().all()
 
         question_map = {q.id: q for q in questions}
 
@@ -522,15 +549,13 @@ class LearningPlatformService:
         attempt.is_graded = True
         attempt.answers = graded_answers
 
-        self.db.commit()
+        await self.db.commit()
 
-        # Award XP if passed
         if attempt.passed and assessment.xp_reward > 0:
-            self._award_xp(user_id, assessment.xp_reward)
+            await self._award_xp(user_id, assessment.xp_reward)
 
-        # Check for assessment badges
         if attempt.passed:
-            self._check_assessment_badges(user_id, assessment.id)
+            await self._check_assessment_badges(user_id, assessment.id)
 
         return {
             "attempt_id": attempt.id,
@@ -557,27 +582,30 @@ class LearningPlatformService:
                 return True, question.points
             return False, 0
 
-        # For other types, manual grading needed
         return False, 0
 
-    def award_badge(self, user_id: int, badge_id: int, reason: str = "") -> Optional[UserBadge]:
+    async def award_badge(self, user_id: int, badge_id: int, reason: str = "") -> Optional[UserBadge]:
         """Award a badge to a user"""
-        # Check if already earned
-        existing = self.db.query(UserBadge).filter(
-            and_(
-                UserBadge.user_id == user_id,
-                UserBadge.badge_id == badge_id
+        result = await self.db.execute(
+            select(UserBadge).where(
+                and_(
+                    UserBadge.user_id == user_id,
+                    UserBadge.badge_id == badge_id
+                )
             )
-        ).first()
+        )
+        existing = result.scalar_one_or_none()
 
         if existing:
             return existing
 
-        badge = self.db.query(Badge).filter(Badge.id == badge_id).first()
+        result = await self.db.execute(
+            select(Badge).where(Badge.id == badge_id)
+        )
+        badge = result.scalar_one_or_none()
         if not badge or not badge.is_active:
             return None
 
-        # Check limits
         if badge.max_awards and badge.current_awards >= badge.max_awards:
             return None
 
@@ -589,30 +617,33 @@ class LearningPlatformService:
 
         self.db.add(user_badge)
         badge.current_awards += 1
-        self.db.commit()
+        await self.db.commit()
 
-        # Award XP
         if badge.xp_value > 0:
-            self._award_xp(user_id, badge.xp_value)
+            await self._award_xp(user_id, badge.xp_value)
 
         return user_badge
 
-    def get_user_badges(self, user_id: int) -> List[Dict]:
+    async def get_user_badges(self, user_id: int) -> List[Dict]:
         """Get all badges with earned status"""
-        all_badges = self.db.query(Badge).filter(Badge.is_active == True).all()
+        result = await self.db.execute(
+            select(Badge).where(Badge.is_active == True)
+        )
+        all_badges = result.scalars().all()
 
-        earned_badges = self.db.query(UserBadge).filter(
-            UserBadge.user_id == user_id
-        ).all()
+        result = await self.db.execute(
+            select(UserBadge).where(UserBadge.user_id == user_id)
+        )
+        earned_badges = result.scalars().all()
 
         earned_ids = {ub.badge_id: ub.earned_at for ub in earned_badges}
 
-        result = []
+        result_list = []
         for badge in all_badges:
             if badge.is_secret and badge.id not in earned_ids:
                 continue
 
-            result.append({
+            result_list.append({
                 "id": badge.id,
                 "name": badge.name,
                 "description": badge.description,
@@ -622,94 +653,97 @@ class LearningPlatformService:
                 "earned_at": earned_ids.get(badge.id)
             })
 
-        return result
+        return result_list
 
-    def _check_streak_badges(self, user_id: int, current_streak: int):
+    async def _check_streak_badges(self, user_id: int, current_streak: int):
         """Check and award streak-based badges"""
         streak_milestones = [7, 14, 30, 60, 100]
 
         for milestone in streak_milestones:
             if current_streak == milestone:
-                # Find badge for this streak
-                badge = self.db.query(Badge).filter(
-                    and_(
-                        Badge.badge_type == BadgeType.STREAK,
-                        Badge.criteria["streak_days"].astext == str(milestone)
+                result = await self.db.execute(
+                    select(Badge).where(
+                        and_(
+                            Badge.badge_type == BadgeType.STREAK,
+                            Badge.criteria["streak_days"].astext == str(milestone)
+                        )
                     )
-                ).first()
+                )
+                badge = result.scalar_one_or_none()
 
                 if badge:
-                    self.award_badge(user_id, badge.id, f"{milestone}-day learning streak!")
+                    await self.award_badge(user_id, badge.id, f"{milestone}-day learning streak!")
 
-    def _check_assessment_badges(self, user_id: int, assessment_id: int):
+    async def _check_assessment_badges(self, user_id: int, assessment_id: int):
         """Check and award assessment-related badges"""
-        # Example: Award badge for passing certain assessments
         pass
 
     # ========================================================================
     # PHASE 4: RECOMMENDATIONS
     # ========================================================================
 
-    def get_course_recommendations(self, user_id: int, limit: int = 10) -> List[Dict]:
+    async def get_course_recommendations(self, user_id: int, limit: int = 10) -> List[Dict]:
         """Get personalized course recommendations"""
-        # Get existing recommendations
-        existing = self.db.query(CourseRecommendation).filter(
-            and_(
-                CourseRecommendation.user_id == user_id,
-                CourseRecommendation.is_dismissed == False
-            )
-        ).order_by(CourseRecommendation.relevance_score.desc()).limit(limit).all()
+        result = await self.db.execute(
+            select(CourseRecommendation).where(
+                and_(
+                    CourseRecommendation.user_id == user_id,
+                    CourseRecommendation.is_dismissed == False
+                )
+            ).order_by(CourseRecommendation.relevance_score.desc()).limit(limit)
+        )
+        existing = result.scalars().all()
 
         if len(existing) >= limit:
             return existing
 
-        # Generate new recommendations
-        self._generate_course_recommendations(user_id)
+        await self._generate_course_recommendations(user_id)
 
-        # Fetch again
-        recommendations = self.db.query(CourseRecommendation).filter(
-            and_(
-                CourseRecommendation.user_id == user_id,
-                CourseRecommendation.is_dismissed == False
-            )
-        ).order_by(CourseRecommendation.relevance_score.desc()).limit(limit).all()
+        result = await self.db.execute(
+            select(CourseRecommendation).where(
+                and_(
+                    CourseRecommendation.user_id == user_id,
+                    CourseRecommendation.is_dismissed == False
+                )
+            ).order_by(CourseRecommendation.relevance_score.desc()).limit(limit)
+        )
+        recommendations = result.scalars().all()
 
         return recommendations
 
-    def _generate_course_recommendations(self, user_id: int):
+    async def _generate_course_recommendations(self, user_id: int):
         """Generate course recommendations based on user data"""
-        # Get user's completed courses
-        completed_courses = self.db.query(Enrollment.course_id).filter(
-            and_(
-                Enrollment.user_id == user_id,
-                Enrollment.completed_at.isnot(None)
-            )
-        ).all()
-
-        completed_ids = [c[0] for c in completed_courses]
-
-        # Get user interests
-        interests = self.db.query(UserInterest).filter(
-            UserInterest.user_id == user_id
-        ).all()
-
-        # Find courses not yet taken
-        available_courses = self.db.query(Course).filter(
-            and_(
-                Course.is_published == True,
-                ~Course.id.in_(completed_ids)
-            )
-        ).limit(20).all()
-
-        # Simple recommendation logic
-        for course in available_courses:
-            # Skip if already recommended
-            existing = self.db.query(CourseRecommendation).filter(
+        result = await self.db.execute(
+            select(Enrollment.course_id).where(
                 and_(
-                    CourseRecommendation.user_id == user_id,
-                    CourseRecommendation.course_id == course.id
+                    Enrollment.user_id == user_id,
+                    Enrollment.completed_at.isnot(None)
                 )
-            ).first()
+            )
+        )
+        completed_courses = result.scalars().all()
+        completed_ids = list(completed_courses)
+
+        result = await self.db.execute(
+            select(Course).where(
+                and_(
+                    Course.is_published == True,
+                    ~Course.id.in_(completed_ids) if completed_ids else True
+                )
+            ).limit(20)
+        )
+        available_courses = result.scalars().all()
+
+        for course in available_courses:
+            existing_result = await self.db.execute(
+                select(CourseRecommendation).where(
+                    and_(
+                        CourseRecommendation.user_id == user_id,
+                        CourseRecommendation.course_id == course.id
+                    )
+                )
+            )
+            existing = existing_result.scalar_one_or_none()
 
             if existing:
                 continue
@@ -718,34 +752,39 @@ class LearningPlatformService:
                 user_id=user_id,
                 course_id=course.id,
                 recommendation_source=RecommendationSource.PERSONALIZED,
-                relevance_score=0.5,  # Default score
+                relevance_score=0.5,
                 reason="Based on your learning interests"
             )
 
             self.db.add(recommendation)
 
-        self.db.commit()
+        await self.db.commit()
 
-    def get_path_recommendations(self, user_id: int, limit: int = 5) -> List[Dict]:
+    async def get_path_recommendations(self, user_id: int, limit: int = 5) -> List[Dict]:
         """Get learning path recommendations"""
-        # Similar to course recommendations
-        recommendations = self.db.query(LearningPathRecommendation).filter(
-            and_(
-                LearningPathRecommendation.user_id == user_id,
-                LearningPathRecommendation.is_dismissed == False
-            )
-        ).order_by(LearningPathRecommendation.relevance_score.desc()).limit(limit).all()
+        result = await self.db.execute(
+            select(LearningPathRecommendation).where(
+                and_(
+                    LearningPathRecommendation.user_id == user_id,
+                    LearningPathRecommendation.is_dismissed == False
+                )
+            ).order_by(LearningPathRecommendation.relevance_score.desc()).limit(limit)
+        )
+        recommendations = result.scalars().all()
 
         return recommendations
 
-    def add_user_interest(self, user_id: int, topic: str, interest_level: str = "medium") -> UserInterest:
+    async def add_user_interest(self, user_id: int, topic: str, interest_level: str = "medium") -> UserInterest:
         """Add or update a user interest"""
-        interest = self.db.query(UserInterest).filter(
-            and_(
-                UserInterest.user_id == user_id,
-                UserInterest.topic == topic
+        result = await self.db.execute(
+            select(UserInterest).where(
+                and_(
+                    UserInterest.user_id == user_id,
+                    UserInterest.topic == topic
+                )
             )
-        ).first()
+        )
+        interest = result.scalar_one_or_none()
 
         if interest:
             interest.interest_level = interest_level
@@ -761,14 +800,14 @@ class LearningPlatformService:
             )
             self.db.add(interest)
 
-        self.db.commit()
+        await self.db.commit()
         return interest
 
     # ========================================================================
     # PHASE 5: ANALYTICS & REPORTING
     # ========================================================================
 
-    def get_platform_analytics(self, start_date: Optional[date] = None,
+    async def get_platform_analytics(self, start_date: Optional[date] = None,
                                end_date: Optional[date] = None) -> Dict:
         """Get platform-wide analytics"""
         if not end_date:
@@ -776,37 +815,51 @@ class LearningPlatformService:
         if not start_date:
             start_date = end_date - timedelta(days=30)
 
-        # Total users
-        total_users = self.db.query(User).count()
+        total_users_result = await self.db.execute(
+            select(func.count()).select_from(User)
+        )
+        total_users = total_users_result.scalar()
 
-        # Enrollments in period
-        enrollments = self.db.query(Enrollment).filter(
-            Enrollment.enrolled_at >= start_date
-        ).count()
-
-        # Completions in period
-        completions = self.db.query(Enrollment).filter(
-            and_(
-                Enrollment.completed_at >= start_date,
-                Enrollment.completed_at <= end_date
+        enrollments_result = await self.db.execute(
+            select(func.count()).select_from(Enrollment).where(
+                Enrollment.enrolled_at >= start_date
             )
-        ).count()
+        )
+        enrollments = enrollments_result.scalar()
 
-        # Average completion rate
-        total_enrollments = self.db.query(Enrollment).count()
-        total_completions = self.db.query(Enrollment).filter(
-            Enrollment.completed_at.isnot(None)
-        ).count()
+        completions_result = await self.db.execute(
+            select(func.count()).select_from(Enrollment).where(
+                and_(
+                    Enrollment.completed_at >= start_date,
+                    Enrollment.completed_at <= end_date
+                )
+            )
+        )
+        completions = completions_result.scalar()
+
+        total_enrollments_result = await self.db.execute(
+            select(func.count()).select_from(Enrollment)
+        )
+        total_enrollments = total_enrollments_result.scalar()
+
+        total_completions_result = await self.db.execute(
+            select(func.count()).select_from(Enrollment).where(
+                Enrollment.completed_at.isnot(None)
+            )
+        )
+        total_completions = total_completions_result.scalar()
 
         completion_rate = (total_completions / total_enrollments * 100) if total_enrollments > 0 else 0
 
-        # Total time spent
-        total_time = self.db.query(func.sum(StudySession.duration_minutes)).filter(
-            and_(
-                StudySession.session_date >= start_date,
-                StudySession.session_date <= end_date
+        total_time_result = await self.db.execute(
+            select(func.sum(StudySession.duration_minutes)).where(
+                and_(
+                    StudySession.session_date >= start_date,
+                    StudySession.session_date <= end_date
+                )
             )
-        ).scalar() or 0
+        )
+        total_time = total_time_result.scalar() or 0
 
         return {
             "total_users": total_users,
@@ -817,7 +870,7 @@ class LearningPlatformService:
             "period": {"start": str(start_date), "end": str(end_date)}
         }
 
-    def generate_user_report(self, user_id: int, report_type: str = "weekly") -> UserLearningReport:
+    async def generate_user_report(self, user_id: int, report_type: str = "weekly") -> UserLearningReport:
         """Generate a learning report for a user"""
         today = date.today()
 
@@ -827,52 +880,59 @@ class LearningPlatformService:
         elif report_type == "weekly":
             period_start = today - timedelta(days=7)
             period_end = today
-        else:  # monthly
+        else:
             period_start = today - timedelta(days=30)
             period_end = today
 
-        # Get metrics
-        sessions = self.db.query(StudySession).filter(
-            and_(
-                StudySession.user_id == user_id,
-                StudySession.session_date >= period_start,
-                StudySession.session_date <= period_end
+        result = await self.db.execute(
+            select(StudySession).where(
+                and_(
+                    StudySession.user_id == user_id,
+                    StudySession.session_date >= period_start,
+                    StudySession.session_date <= period_end
+                )
             )
-        ).all()
+        )
+        sessions = result.scalars().all()
 
         total_time = sum(s.duration_minutes for s in sessions)
         lessons_completed = sum(s.lessons_completed for s in sessions)
         xp_earned = sum(s.xp_earned for s in sessions)
 
-        # Courses completed
-        courses_completed = self.db.query(Enrollment).filter(
-            and_(
-                Enrollment.user_id == user_id,
-                Enrollment.completed_at >= period_start,
-                Enrollment.completed_at <= period_end
+        courses_result = await self.db.execute(
+            select(func.count()).select_from(Enrollment).where(
+                and_(
+                    Enrollment.user_id == user_id,
+                    Enrollment.completed_at >= period_start,
+                    Enrollment.completed_at <= period_end
+                )
             )
-        ).count()
+        )
+        courses_completed = courses_result.scalar()
 
-        # Badges earned
-        badges_earned = self.db.query(UserBadge).filter(
-            and_(
-                UserBadge.user_id == user_id,
-                UserBadge.earned_at >= period_start,
-                UserBadge.earned_at <= period_end
+        badges_result = await self.db.execute(
+            select(func.count()).select_from(UserBadge).where(
+                and_(
+                    UserBadge.user_id == user_id,
+                    UserBadge.earned_at >= period_start,
+                    UserBadge.earned_at <= period_end
+                )
             )
-        ).count()
+        )
+        badges_earned = badges_result.scalar()
 
-        # Streak
-        streak = self.get_or_create_streak(user_id)
+        streak = await self.get_or_create_streak(user_id)
 
-        # Active days
-        active_days = self.db.query(func.count(func.distinct(StudySession.session_date))).filter(
-            and_(
-                StudySession.user_id == user_id,
-                StudySession.session_date >= period_start,
-                StudySession.session_date <= period_end
+        active_days_result = await self.db.execute(
+            select(func.count(func.distinct(StudySession.session_date))).where(
+                and_(
+                    StudySession.user_id == user_id,
+                    StudySession.session_date >= period_start,
+                    StudySession.session_date <= period_end
+                )
             )
-        ).scalar()
+        )
+        active_days = active_days_result.scalar()
 
         report = UserLearningReport(
             user_id=user_id,
@@ -890,11 +950,11 @@ class LearningPlatformService:
         )
 
         self.db.add(report)
-        self.db.commit()
+        await self.db.commit()
 
         return report
 
-    def track_event(self, user_id: int, event_type: str, event_data: Optional[Dict] = None,
+    async def track_event(self, user_id: int, event_type: str, event_data: Optional[Dict] = None,
                    course_id: Optional[int] = None, lesson_id: Optional[int] = None):
         """Track an engagement event"""
         event = EngagementEvent(
@@ -908,20 +968,21 @@ class LearningPlatformService:
         )
 
         self.db.add(event)
-        self.db.commit()
+        await self.db.commit()
 
     # ========================================================================
     # HELPER METHODS
     # ========================================================================
 
-    def _award_xp(self, user_id: int, xp_amount: int):
+    async def _award_xp(self, user_id: int, xp_amount: int):
         """Award XP to a user and persist it in the UserStats table."""
         if xp_amount <= 0:
             return
 
-        stats = self.db.query(UserStats).filter(
-            UserStats.user_id == user_id
-        ).first()
+        result = await self.db.execute(
+            select(UserStats).where(UserStats.user_id == user_id)
+        )
+        stats = result.scalar_one_or_none()
 
         if not stats:
             stats = UserStats(
@@ -934,46 +995,50 @@ class LearningPlatformService:
                 labs_completed=0,
             )
             self.db.add(stats)
-            self.db.flush()  # Ensure the row is visible before updating
+            await self.db.flush()
 
         stats.total_xp += xp_amount
-        self.db.flush()
+        await self.db.flush()
 
-        # Check if the newly accumulated XP unlocks any XP_THRESHOLD milestones
-        # that have not yet been completed, so badge/XP chains trigger correctly.
-        self._check_xp_milestone_badges(user_id, stats.total_xp)
+        await self._check_xp_milestone_badges(user_id, stats.total_xp)
 
-    def _check_xp_milestone_badges(self, user_id: int, current_xp: int):
+    async def _check_xp_milestone_badges(self, user_id: int, current_xp: int):
         """Award badges tied to XP thresholds that the user just crossed."""
-        xp_badges = self.db.query(Badge).filter(
-            and_(
-                Badge.badge_type == BadgeType.MILESTONE,
-                Badge.is_active == True
+        result = await self.db.execute(
+            select(Badge).where(
+                and_(
+                    Badge.badge_type == BadgeType.MILESTONE,
+                    Badge.is_active == True
+                )
             )
-        ).all()
+        )
+        xp_badges = result.scalars().all()
 
         for badge in xp_badges:
             criteria = badge.criteria or {}
             min_xp = criteria.get("min_xp")
             if min_xp and current_xp >= min_xp:
-                # Only award if not already earned
-                already_earned = self.db.query(UserBadge).filter(
-                    and_(
-                        UserBadge.user_id == user_id,
-                        UserBadge.badge_id == badge.id
+                already_result = await self.db.execute(
+                    select(UserBadge).where(
+                        and_(
+                            UserBadge.user_id == user_id,
+                            UserBadge.badge_id == badge.id
+                        )
                     )
-                ).first()
+                )
+                already_earned = already_result.scalar_one_or_none()
                 if not already_earned:
-                    self.award_badge(
+                    await self.award_badge(
                         user_id,
                         badge.id,
                         f"Reached {min_xp} XP"
                     )
 
-    def _get_user_xp(self, user_id: int) -> int:
+    async def _get_user_xp(self, user_id: int) -> int:
         """Get user's total XP from the canonical UserStats table."""
-        stats = self.db.query(UserStats).filter(
-            UserStats.user_id == user_id
-        ).first()
+        result = await self.db.execute(
+            select(UserStats).where(UserStats.user_id == user_id)
+        )
+        stats = result.scalar_one_or_none()
 
         return stats.total_xp if stats else 0
