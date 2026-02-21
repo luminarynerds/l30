@@ -906,6 +906,7 @@ async def merge_patron_records(
         primary_patron_id=primary.id,
         secondary_patron_id=secondary.id,
         merged_by_id=staff_user.id,
+        merged_at=datetime.now(timezone.utc),
         data_transferred=data_transferred,
         data_archived=data_archived,
         checkouts_transferred=checkouts_transferred,
