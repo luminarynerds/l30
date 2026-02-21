@@ -166,7 +166,7 @@ export default function StaffOperationsStatistics({
     },
     {
       title: "Total Fines Owed",
-      value: `$${stats.total_fine_amount.toFixed(2)}`,
+      value: `$${(stats.total_fine_amount ?? 0).toFixed(2)}`,
       icon: <BarChart3 className="w-5 h-5" />,
       color: "orange",
     },

@@ -313,9 +313,9 @@ export async function fetchAllCirculationReports(trendDays: number = 30): Promis
     getDailyStats(),
     getHoldsStats(),
     getFineStats(),
-    getPopularItems({ days: trendDays, limit: 10 }),
+    getPopularItemsFromReports({ days: trendDays, limit: 10 }),
     getOverdueItems({ per_page: 10 }),
-    getCirculationTrends({ days: trendDays }),
+    getCirculationTrendsFromReports({ days: trendDays }),
     getInventorySummary(),
   ])
 
