@@ -257,44 +257,66 @@ class QueryAnalyzer:
     def _validate_sql_for_explain(self, sql: str) -> bool:
         """
         Validate SQL query before passing to EXPLAIN to prevent SQL injection.
-        
-        Security fix: Only allow SELECT statements and block dangerous keywords.
+
+        SECURITY: Only SELECT statements are allowed. All DML/DDL keywords,
+        semicolons (statement chaining), and comment syntax are blocked.
         """
         sql_upper = sql.strip().upper()
-        
+
         if not sql_upper.startswith("SELECT"):
             logger.warning("EXPLAIN validation failed: Query must start with SELECT")
             return False
-        
+
+        # Block semicolons — prevents statement chaining
+        if ";" in sql:
+            logger.warning("EXPLAIN validation failed: Semicolons not allowed")
+            return False
+
+        # Block SQL comment syntax — prevents filter evasion
+        if "--" in sql or "/*" in sql:
+            logger.warning("EXPLAIN validation failed: SQL comments not allowed")
+            return False
+
         dangerous_keywords = [
             r'\bDROP\b', r'\bDELETE\b', r'\bUPDATE\b', r'\bINSERT\b',
             r'\bALTER\b', r'\bCREATE\b', r'\bTRUNCATE\b', r'\bGRANT\b',
-            r'\bREVOKE\b', r'\bEXECUTE\b', r'\bCALL\b'
+            r'\bREVOKE\b', r'\bEXECUTE\b', r'\bCALL\b', r'\bCOPY\b',
+            r'\bSET\b\s+\bROLE\b', r'\bSET\b\s+\bSESSION\b',
         ]
-        
+
         for keyword_pattern in dangerous_keywords:
             if re.search(keyword_pattern, sql_upper):
                 logger.warning(f"EXPLAIN validation failed: Dangerous keyword found: {keyword_pattern}")
                 return False
-        
+
         return True
 
     async def _get_query_plan(
         self, db: AsyncSession, sql: str
     ) -> Optional[QueryPlan]:
-        """Run EXPLAIN ANALYZE on a query and parse the plan."""
+        """Run EXPLAIN ANALYZE on a query and parse the plan.
+
+        SECURITY: Uses SET TRANSACTION READ ONLY to prevent any data modification
+        even if validation is bypassed. Rolls back after EXPLAIN.
+        """
         try:
-            # Security fix: Validate SQL before EXPLAIN to prevent injection
             if not self._validate_sql_for_explain(sql):
                 return None
 
-            result = await db.execute(text(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) {sql}"))
+            # Run inside a read-only transaction for defense-in-depth
+            await db.execute(text("SET TRANSACTION READ ONLY"))
+            result = await db.execute(text("EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) " + sql))
             plan_rows = [row[0] for row in result.fetchall()]
             raw_plan = "\n".join(plan_rows)
+            await db.rollback()
 
             return self._parse_plan(raw_plan)
         except Exception as e:
             logger.debug(f"Could not get query plan: {e}")
+            try:
+                await db.rollback()
+            except Exception:
+                pass
             return None
 
     def _parse_plan(self, raw_plan: str) -> QueryPlan:

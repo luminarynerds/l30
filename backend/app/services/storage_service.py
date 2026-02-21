@@ -117,10 +117,16 @@ class LocalStorageBackend(StorageBackend):
         self.base_path.mkdir(parents=True, exist_ok=True)
 
     def _get_full_path(self, key: str) -> Path:
-        """Get the full filesystem path for a key."""
-        # Sanitize key to prevent path traversal
-        safe_key = key.lstrip("/").replace("..", "")
-        return self.base_path / safe_key
+        """Get the full filesystem path for a key.
+
+        SECURITY: Uses resolve() and prefix check to prevent path traversal.
+        The previous replace('..', '') approach was bypassable with '....//'.
+        """
+        candidate = (self.base_path / key).resolve()
+        base_resolved = self.base_path.resolve()
+        if not str(candidate).startswith(str(base_resolved) + "/") and candidate != base_resolved:
+            raise ValueError(f"Path traversal detected: key '{key}' resolves outside storage directory")
+        return candidate
 
     async def upload(
         self,
