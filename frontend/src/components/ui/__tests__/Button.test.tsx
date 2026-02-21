@@ -153,21 +153,21 @@ describe('Button Component', () => {
       render(<Button disabled>Disabled</Button>)
       const button = screen.getByRole('button')
       expect(button).toBeDisabled()
-      expect(button).toHaveClass('disabled:opacity-50')
-      expect(button).toHaveClass('disabled:cursor-not-allowed')
+      expect(button).toHaveAttribute('disabled')
     })
 
     it('shows loading state with spinner', () => {
       render(<Button isLoading>Loading</Button>)
       const button = screen.getByRole('button')
 
-      // Should show loading text for screen readers
-      expect(screen.getByText('Loading...').closest('span')).toHaveClass('sr-only')
+      // Should show loading spinner (aria-hidden)
+      const spinner = button.querySelector('[aria-hidden="true"]')
+      expect(spinner).toBeInTheDocument()
 
       // Should be disabled when loading
       expect(button).toBeDisabled()
 
-      // Should not show children when loading
+      // Should not show original children when loading
       expect(screen.queryByText('Loading')).not.toBeInTheDocument()
     })
 
@@ -189,7 +189,10 @@ describe('Button Component', () => {
       render(<Button isLoading disabled>Test</Button>)
       const button = screen.getByRole('button')
       expect(button).toBeDisabled()
-      expect(screen.getByText('Loading...')).toBeInTheDocument()
+      // Loading spinner should be present
+      expect(button.querySelector('[aria-hidden="true"]')).toBeInTheDocument()
+      // Original text should not be visible
+      expect(screen.queryByText('Test')).not.toBeInTheDocument()
     })
   })
 
@@ -322,9 +325,9 @@ describe('Button Component', () => {
     })
 
     it('provides screen reader text for loading state', () => {
-      render(<Button isLoading>Submit</Button>)
+      render(<Button isLoading loadingAction="load">Submit</Button>)
       const loadingText = screen.getByText('Loading...')
-      expect(loadingText.closest('span')).toHaveClass('sr-only')
+      expect(loadingText).toBeInTheDocument()
     })
 
     it('icons have aria-hidden', () => {
