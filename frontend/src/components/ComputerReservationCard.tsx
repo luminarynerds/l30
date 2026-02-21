@@ -1,4 +1,4 @@
-"""React component for displaying and booking a computer."""
+/** React component for displaying and booking a computer. */
 
 import React, { useState } from "react";
 import { Computer, ComputerType } from "../types/computer";

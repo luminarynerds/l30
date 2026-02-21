@@ -1,4 +1,4 @@
-"""Page for public computer reservation."""
+/** Page for public computer reservation. */
 
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
