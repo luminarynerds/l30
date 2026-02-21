@@ -93,7 +93,7 @@ async def search_z3950(
         logger.error(f"Z39.50 search error: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail=f"Z39.50 search failed: {str(e)}",
+            detail="Z39.50 search failed",
         )
 
 
@@ -180,5 +180,5 @@ async def get_z3950_record(
         logger.error(f"Z39.50 record retrieval error: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to retrieve record: {str(e)}",
+            detail="Failed to retrieve record",
         )
