@@ -453,6 +453,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
             <form onSubmit={handleSearchSubmit} className="flex gap-2">
               <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by title, author, ISBN, or barcode..."
+                aria-label="Search by title, author, ISBN, or barcode"
                 className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none" />
               <button type="submit" disabled={isSearching}
                 className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">

@@ -226,6 +226,7 @@ export function AdvancedStaffSearchModal({
               ref={searchInputRef}
               type="text"
               placeholder="Search patrons, items, checkouts, events... (Ctrl+K)"
+              aria-label="Search patrons, items, checkouts, events"
               value={query}
               onChange={e => setQuery(e.target.value)}
               className="flex-1 bg-transparent outline-none text-lg"

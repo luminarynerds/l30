@@ -307,6 +307,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search indie ebooks..."
+              aria-label="Search indie ebooks"
               className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
           </div>

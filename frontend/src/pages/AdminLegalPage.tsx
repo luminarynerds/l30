@@ -686,6 +686,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <input
           type="text"
           placeholder="Search providers..."
+          aria-label="Search providers"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm"
@@ -756,6 +757,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <input
           type="text"
           placeholder="Search forms by title or number..."
+          aria-label="Search forms by title or number"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm"

@@ -233,7 +233,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, sharing_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
 
@@ -253,7 +253,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, share_buttons_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
 
@@ -273,7 +273,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, share_counts_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
                     </div>
@@ -394,7 +394,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, utm_tracking_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
 

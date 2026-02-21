@@ -66,6 +66,7 @@ export default function StaffCatalogPage() {
               <input
                 type="text"
                 placeholder="Search by title, author, ISBN, or barcode..."
+                aria-label="Search by title, author, ISBN, or barcode"
                 value={localSearchQuery}
                 onChange={(e) => setLocalSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}

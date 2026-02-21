@@ -221,6 +221,7 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
           <input type="text" value={filterPublisher}
             onChange={e => setFilterPublisher(e.target.value)}
             placeholder="Filter by publisher..."
+            aria-label="Filter by publisher"
             className="w-full pl-9 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm" />
         </div>
         <span className="text-sm text-earth-500 self-center">{filtered.length} series</span>

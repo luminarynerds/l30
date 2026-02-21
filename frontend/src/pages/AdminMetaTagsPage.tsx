@@ -250,6 +250,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by page name or path..."
+              aria-label="Search by page name or path"
               className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
