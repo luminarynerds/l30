@@ -113,8 +113,8 @@ export default function Footer() {
   ]
 
   const socialLinks = [
-    { href: 'https://facebook.com/lakeshorelibrary', label: t('footer.facebook'), icon: Facebook },
-    { href: 'https://instagram.com/lakeshorelibrary', label: t('footer.instagram'), icon: Instagram },
+    { href: 'https://facebook.com/littleschitt', label: t('footer.facebook'), icon: Facebook },
+    { href: 'https://instagram.com/littleschitt', label: t('footer.instagram'), icon: Instagram },
     { href: 'mailto:howdy@littleschitt.com', label: t('footer.emailUs'), icon: Mail },
   ]
 
