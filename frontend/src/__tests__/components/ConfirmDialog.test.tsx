@@ -1,16 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render } from "@testing-library/react"
-import { screen } from "@testing-library/react"
-import userEvent from '@testing-library/user-event'
+import { render, screen, userEvent } from '../utils/test-utils'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { a11yPatterns } from '../utils/accessibility'
-
-// Mock the accessibility hook since we're testing outside the provider
-vi.mock('../../features/accessibility/hooks/useAccessibility', () => ({
-  useAccessibility: () => {
-    throw new Error('Not in provider')
-  },
-}))
 
 // Mock focus-trap-react for test environment - FocusTrap doesn't work well in jsdom
 vi.mock('focus-trap-react', () => ({
@@ -53,7 +44,7 @@ describe('ConfirmDialog', () => {
     it('should render confirm button that can receive focus', () => {
       render(<ConfirmDialog {...defaultProps} />)
 
-      const confirmButton = screen.getByRole('button', { name: /confirm/i })
+      const confirmButton = screen.getByRole('button', { name: /yes, proceed/i })
       // Confirm button should exist and be focusable
       expect(confirmButton).toBeInTheDocument()
       expect(confirmButton).not.toBeDisabled()
@@ -72,8 +63,8 @@ describe('ConfirmDialog', () => {
     it('should have focusable buttons in dialog', () => {
       render(<ConfirmDialog {...defaultProps} />)
 
-      const cancelButton = screen.getByRole('button', { name: /cancel/i })
-      const confirmButton = screen.getByRole('button', { name: /confirm/i })
+      const cancelButton = screen.getByRole('button', { name: /go back/i })
+      const confirmButton = screen.getByRole('button', { name: /yes, proceed/i })
 
       // Both buttons should be focusable
       expect(cancelButton).not.toBeDisabled()
@@ -113,7 +104,7 @@ describe('ConfirmDialog', () => {
 
       render(<ConfirmDialog {...defaultProps} onConfirm={onConfirm} />)
 
-      await user.click(screen.getByRole('button', { name: /confirm/i }))
+      await user.click(screen.getByRole('button', { name: /yes, proceed/i }))
       expect(onConfirm).toHaveBeenCalled()
     })
 
@@ -123,7 +114,7 @@ describe('ConfirmDialog', () => {
 
       render(<ConfirmDialog {...defaultProps} onCancel={onCancel} />)
 
-      await user.click(screen.getByRole('button', { name: /cancel/i }))
+      await user.click(screen.getByRole('button', { name: /go back/i }))
       expect(onCancel).toHaveBeenCalled()
     })
 
@@ -143,21 +134,21 @@ describe('ConfirmDialog', () => {
     it('should disable buttons during loading', () => {
       render(<ConfirmDialog {...defaultProps} loading={true} />)
 
-      expect(screen.getByRole('button', { name: /cancel/i })).toBeDisabled()
-      expect(screen.getByRole('button', { name: /confirm/i })).toBeDisabled()
+      expect(screen.getByRole('button', { name: /go back/i })).toBeDisabled()
+      expect(screen.getByRole('button', { name: /yes, proceed/i })).toBeDisabled()
     })
   })
 
   describe('Variants', () => {
     it('should render danger variant', () => {
       render(<ConfirmDialog {...defaultProps} confirmVariant="danger" />)
-      const confirmButton = screen.getByRole('button', { name: /confirm/i })
+      const confirmButton = screen.getByRole('button', { name: /yes, proceed/i })
       expect(confirmButton).toHaveClass('bg-red-600')
     })
 
     it('should render success variant', () => {
       render(<ConfirmDialog {...defaultProps} confirmVariant="success" />)
-      const confirmButton = screen.getByRole('button', { name: /confirm/i })
+      const confirmButton = screen.getByRole('button', { name: /yes, proceed/i })
       expect(confirmButton).toHaveClass('bg-green-600')
     })
   })
