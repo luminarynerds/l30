@@ -146,23 +146,23 @@ async def secondary_patron_favorite(test_db, secondary_patron, test_catalog_item
     return favorite
 
 
-def get_admin_token(client, test_admin_data):
+async def get_admin_token(client, test_admin_data):
     """Helper to get admin authentication token."""
     login_data = {
         "username": test_admin_data["email"],
         "password": test_admin_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -179,7 +179,7 @@ class TestPatronMergeAudit:
         secondary_patron,
     ):
         """Test that merging patrons creates an audit record."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -212,7 +212,7 @@ class TestPatronMergeAudit:
         from app.models.patron_merge_audit import PatronMergeAudit
         from sqlalchemy import select
 
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -254,7 +254,7 @@ class TestPatronMergeAudit:
         from app.models.circulation import Checkout
         from sqlalchemy import select
 
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -291,7 +291,7 @@ class TestPatronMergeAudit:
         from app.models.reading_list import ReadingList
         from sqlalchemy import select
 
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -338,7 +338,7 @@ class TestPatronMergeAudit:
         test_db.add(existing_favorite)
         await test_db.commit()
 
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -379,7 +379,7 @@ class TestPatronMergeAudit:
         secondary_patron_favorite,
     ):
         """Test that merge preview shows correct counts for all data types."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -412,7 +412,7 @@ class TestPatronMergeAudit:
     ):
         """Test merge history endpoint returns merge records."""
         # First, perform a merge
-        admin_token = get_admin_token(client, test_admin_data)
+        admin_token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -426,7 +426,7 @@ class TestPatronMergeAudit:
         assert merge_response.status_code == 200
 
         # Now check merge history for primary patron
-        staff_token = get_staff_token(client, test_staff_data)
+        staff_token = await get_staff_token(client, test_staff_data)
         history_response = client.get(
             f"/api/v1/staff/patrons/{test_patron.id}/merge-history",
             headers={"Authorization": f"Bearer {staff_token}"},
@@ -455,7 +455,7 @@ class TestPatronMergeAudit:
         secondary_patron_checkout,
     ):
         """Test merge audit details endpoint returns full archived data."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
 
         # First, perform a merge
         merge_data = {
@@ -501,7 +501,7 @@ class TestPatronMergeAudit:
         secondary_id = secondary_patron.id
 
         # Perform the merge
-        admin_token = get_admin_token(client, test_admin_data)
+        admin_token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_id,
@@ -515,7 +515,7 @@ class TestPatronMergeAudit:
         assert merge_response.status_code == 200
 
         # Now check merge history for the deleted patron
-        staff_token = get_staff_token(client, test_staff_data)
+        staff_token = await get_staff_token(client, test_staff_data)
         history_response = client.get(
             f"/api/v1/staff/patrons/{secondary_id}/merge-history",
             headers={"Authorization": f"Bearer {staff_token}"},
@@ -537,7 +537,7 @@ class TestPatronMergeAudit:
         secondary_patron,
     ):
         """Test that merge requires admin privileges."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -563,7 +563,7 @@ class TestPatronMergeAudit:
     ):
         """Test that merge audit details endpoint requires admin."""
         # First perform merge as admin
-        admin_token = get_admin_token(client, test_admin_data)
+        admin_token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": secondary_patron.id,
@@ -578,7 +578,7 @@ class TestPatronMergeAudit:
         audit_id = merge_response.json()["audit_log_id"]
 
         # Try to get audit details as staff (should fail)
-        staff_token = get_staff_token(client, test_staff_data)
+        staff_token = await get_staff_token(client, test_staff_data)
         details_response = client.get(
             f"/api/v1/staff/patrons/merge-audit/{audit_id}",
             headers={"Authorization": f"Bearer {staff_token}"},
@@ -594,7 +594,7 @@ class TestPatronMergeAudit:
         test_patron,
     ):
         """Test that merging a patron with itself is rejected."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": test_patron.id,
@@ -617,7 +617,7 @@ class TestPatronMergeAudit:
         test_patron,
     ):
         """Test that merging with a nonexistent patron returns 404."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         merge_data = {
             "primary_patron_id": test_patron.id,
             "secondary_patron_id": 99999,

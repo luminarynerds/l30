@@ -106,6 +106,18 @@
           "title": "Failed Login Attempts",
           "type": "integer"
         },
+        "home_branch_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Home Branch Id"
+        },
         "first_name": {
           "title": "First Name",
           "type": "string"
@@ -129,6 +141,24 @@
           ],
           "default": null,
           "title": "Language Preference"
+        },
+        "onboarding_completed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Onboarding Completed At"
+        },
+        "onboarding_skipped": {
+          "default": false,
+          "title": "Onboarding Skipped",
+          "type": "boolean"
         },
         "last_login": {
           "anyOf": [

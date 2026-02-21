@@ -36,6 +36,7 @@ from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.favorite import Favorite
 from ...models.fine import Fine, FineStatus
 from ...models.notification import NotificationPreferences
+from ...models.patron_communication import PatronNote
 from ...models.patron_merge_audit import PatronMergeAudit
 from ...models.reading_list import ReadingList, ListItem
 from ...models.user import User, UserRole, PasswordHistory, PatronStatus
@@ -385,6 +386,7 @@ async def find_duplicate_patrons(
         "email": patron.email,
         "name": f"{patron.first_name} {patron.last_name}",
         "phone": patron.phone,
+        "address": patron.address,
     }
 
     # Search for duplicates (exclude the source patron)
@@ -406,6 +408,17 @@ async def find_duplicate_patrons(
             func.lower(User.last_name) == func.lower(patron.last_name),
         )
     )
+
+    # Same first and last name + same normalized address
+    if patron.address:
+        normalized_address = patron.address.strip().lower()
+        conditions.append(
+            and_(
+                func.lower(User.first_name) == func.lower(patron.first_name),
+                func.lower(User.last_name) == func.lower(patron.last_name),
+                func.lower(func.trim(User.address)) == normalized_address,
+            )
+        )
 
     # Same phone number (if exists)
     if patron.phone:
@@ -435,6 +448,15 @@ async def find_duplicate_patrons(
         if dup.email.lower() == patron.email.lower():
             match_type = "email"
             match_score = 1.0
+        elif (
+            dup.first_name.lower() == patron.first_name.lower()
+            and dup.last_name.lower() == patron.last_name.lower()
+            and dup.address
+            and patron.address
+            and dup.address.strip().lower() == patron.address.strip().lower()
+        ):
+            match_type = "name_address"
+            match_score = 0.95
         elif dup.first_name.lower() == patron.first_name.lower() and dup.last_name.lower() == patron.last_name.lower():
             match_type = "name"
             match_score = 0.9
@@ -535,6 +557,9 @@ async def preview_patron_merge(
     favorite_count = await db.execute(
         select(func.count(Favorite.id)).where(Favorite.user_id == secondary.id)
     )
+    note_count = await db.execute(
+        select(func.count(PatronNote.id)).where(PatronNote.patron_id == secondary.id)
+    )
 
     return MergePreview(
         primary_patron={
@@ -554,7 +579,7 @@ async def preview_patron_merge(
         checkouts_to_transfer=checkout_count.scalar() or 0,
         holds_to_transfer=hold_count.scalar() or 0,
         fines_to_transfer=fine_count.scalar() or 0,
-        history_records_to_transfer=0,  # Would add reading history count
+        history_records_to_transfer=note_count.scalar() or 0,
         reading_lists_to_transfer=reading_list_count.scalar() or 0,
         favorites_to_transfer=favorite_count.scalar() or 0,
     )
@@ -636,6 +661,7 @@ async def merge_patron_records(
         "fines": [],
         "reading_lists": [],
         "favorites": [],
+        "notes": [],
     }
 
     data_archived = {
@@ -645,6 +671,7 @@ async def merge_patron_records(
         "fines": [],
         "reading_lists": [],
         "favorites": [],
+        "notes": [],
     }
 
     # =========================================================================
@@ -791,8 +818,37 @@ async def merge_patron_records(
                 # Delete duplicate favorite (will be deleted with patron anyway)
                 await db.delete(favorite)
 
+
     # =========================================================================
-    # Step 7: Create audit record BEFORE deleting secondary patron
+    # Step 7: Transfer patron notes/flags (with archiving)
+    # =========================================================================
+    notes_transferred = 0
+    notes_result = await db.execute(
+        select(PatronNote).where(PatronNote.patron_id == secondary.id)
+    )
+    notes = notes_result.scalars().all()
+
+    for note in notes:
+        note_data = {
+            "id": note.id,
+            "content": note.content,
+            "category": note.category.value if note.category else None,
+            "priority": note.priority.value if note.priority else None,
+            "is_deleted": note.is_deleted,
+        }
+        data_archived["notes"].append(note_data)
+
+        if merge_request.merge_history:
+            note.patron_id = primary.id
+            data_transferred["notes"].append(note_data)
+            notes_transferred += 1
+
+    # Keep stricter account flag if either patron is blocked/suspended
+    if primary.patron_status == PatronStatus.ACTIVE and secondary.patron_status != PatronStatus.ACTIVE:
+        primary.patron_status = secondary.patron_status
+
+    # =========================================================================
+    # Step 8: Create audit record BEFORE deleting secondary patron
     # =========================================================================
 
     # Get IP address and user agent for security tracking
@@ -811,6 +867,7 @@ async def merge_patron_records(
         fines_transferred=fines_transferred,
         reading_lists_transferred=reading_lists_transferred,
         favorites_transferred=favorites_transferred,
+        notes=f"Notes transferred: {notes_transferred}",
         ip_address=ip_address,
         user_agent=user_agent[:500] if user_agent and len(user_agent) > 500 else user_agent,
     )
@@ -831,6 +888,8 @@ async def merge_patron_records(
             "fines_transferred": fines_transferred,
             "reading_lists_transferred": reading_lists_transferred,
             "favorites_transferred": favorites_transferred,
+            "notes_transferred": notes_transferred,
+            "primary_patron_status": primary.patron_status.value if primary.patron_status else None,
         },
         ip_address=ip_address,
         user_agent=user_agent[:500] if user_agent and len(user_agent) > 500 else user_agent,
@@ -842,7 +901,7 @@ async def merge_patron_records(
     audit_log_id = merge_audit.id
 
     # =========================================================================
-    # Step 8: Delete the secondary patron
+    # Step 9: Delete the secondary patron
     # =========================================================================
     await db.delete(secondary)
 
@@ -860,6 +919,7 @@ async def merge_patron_records(
             "fines": fines_transferred,
             "reading_lists": reading_lists_transferred,
             "favorites": favorites_transferred,
+            "notes": notes_transferred,
         }
     )
 
@@ -870,7 +930,7 @@ async def merge_patron_records(
         checkouts_transferred=checkouts_transferred,
         holds_transferred=holds_transferred,
         fines_transferred=fines_transferred,
-        history_transferred=0,
+        history_transferred=notes_transferred,
         reading_lists_transferred=reading_lists_transferred,
         favorites_transferred=favorites_transferred,
         audit_log_id=audit_log_id,
