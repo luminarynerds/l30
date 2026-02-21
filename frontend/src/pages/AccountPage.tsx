@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import {
@@ -45,6 +46,7 @@ type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'equipment' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
 
 export default function AccountPage(): React.ReactElement {
+  const navigate = useNavigate()
   const { user, token, isLoading, isAuthenticated, login, register, logout, updateProfile } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [mode, setMode] = useState<AuthMode>('login')
@@ -239,98 +241,17 @@ export default function AccountPage(): React.ReactElement {
     )
   }
 
+  // Redirect unauthenticated users to the full login page
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/login', { state: { from: '/account' }, replace: true })
+    }
+  }, [isLoading, isAuthenticated, navigate])
+
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-cream py-12 px-4">
-        <div className="max-w-md mx-auto">
-          <div className="bg-white rounded-xl shadow-md p-8">
-            <div className="flex items-center justify-center mb-6">
-              <User className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
-            </div>
-            <h2 className="text-2xl font-bold text-lsc-dark text-center mb-6">
-              {mode === 'login' ? 'Sign In' : 'Create Account'}
-            </h2>
-            
-            <form onSubmit={handleAuthSubmit} className="space-y-4">
-              {mode === 'register' && (
-                <div>
-                  <label className="block text-sm font-medium text-lsc-dark mb-1">Name</label>
-                  <input
-                    type="text"
-                    placeholder="Your name"
-                    value={formData.first_name}
-                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                    required
-                  />
-                </div>
-              )}
-              
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark mb-1">Email</label>
-                <input
-                  type="email"
-                  placeholder="your@email.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark mb-1">Password</label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 hover:text-lsc-dark"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
-                  </button>
-                </div>
-              </div>
-              
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {isSubmitting ? (
-                  <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                ) : mode === 'login' ? (
-                  <>
-                    <LogIn className="w-5 h-5" />
-                    Sign In
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-5 h-5" />
-                    Create Account
-                  </>
-                )}
-              </button>
-            </form>
-            
-            <div className="mt-4 text-center">
-              <button
-                onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-                className="text-lsc-dark/70 hover:text-lsc-dark text-sm"
-              >
-                {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-              </button>
-            </div>
-          </div>
-        </div>
+      <div className="min-h-screen bg-cream flex items-center justify-center">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
       </div>
     )
   }
@@ -349,20 +270,33 @@ export default function AccountPage(): React.ReactElement {
   ).length
   const readyHoldsCount = holds.holds.filter((h) => h.status === 'ready').length
 
-  const tabs = [
+  const [showMoreTabs, setShowMoreTabs] = useState(false)
+
+  // Primary tabs - the ones most patrons need
+  const primaryTabs = [
     { id: 'overview' as const, label: 'Overview', icon: User, badge: undefined, urgent: false },
     ...(selfCheckoutEnabled ? [{ id: 'self-checkout' as const, label: 'Self-Checkout', icon: ScanBarcode, badge: undefined, urgent: false }] : []),
     { id: 'checkouts' as const, label: 'Checkouts', icon: Book, badge: activeCheckoutsCount > 0 ? activeCheckoutsCount : undefined, urgent: overdueCount > 0 },
-    { id: 'equipment' as const, label: 'Equipment', icon: Laptop, badge: undefined, urgent: false },
     { id: 'holds' as const, label: 'Holds', icon: Clock, badge: activeHoldsCount > 0 ? activeHoldsCount : undefined, urgent: readyHoldsCount > 0 },
+    { id: 'history' as const, label: 'History', icon: History, badge: undefined, urgent: false },
+    { id: 'settings' as const, label: 'Settings', icon: Settings, badge: undefined, urgent: false },
+  ]
+
+  // Secondary tabs - less frequently used, hidden behind "More"
+  const secondaryTabs = [
     { id: 'favorites' as const, label: 'Favorites', icon: Heart, badge: undefined, urgent: false },
     { id: 'lists' as const, label: 'Lists', icon: List, badge: undefined, urgent: false },
-    { id: 'history' as const, label: 'History', icon: History, badge: undefined, urgent: false },
-    { id: 'accessibility' as const, label: 'Accessibility', icon: UserCog, badge: undefined, urgent: false },
-    { id: 'settings' as const, label: 'Settings', icon: Settings, badge: undefined, urgent: false },
+    { id: 'equipment' as const, label: 'Equipment', icon: Laptop, badge: undefined, urgent: false },
     { id: 'notifications' as const, label: 'Notifications', icon: Bell, badge: undefined, urgent: false },
     { id: 'security' as const, label: 'Security', icon: Shield, badge: undefined, urgent: false },
+    { id: 'accessibility' as const, label: 'Accessibility', icon: UserCog, badge: undefined, urgent: false },
   ]
+
+  // Auto-expand "More" if the active tab is a secondary one
+  const isSecondaryTabActive = secondaryTabs.some(t => t.id === activeTab)
+  const visibleSecondaryTabs = (showMoreTabs || isSecondaryTabActive) ? secondaryTabs : []
+
+  const tabs = [...primaryTabs, ...visibleSecondaryTabs]
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent, tabIndex: number) => {
@@ -474,6 +408,17 @@ export default function AccountPage(): React.ReactElement {
                   )
                 })}
               </nav>
+
+              {/* More tabs toggle */}
+              {!isSecondaryTabActive && (
+                <button
+                  onClick={() => setShowMoreTabs(!showMoreTabs)}
+                  className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors rounded-xl hover:bg-sage/10"
+                >
+                  {showMoreTabs ? 'Show less' : 'More options'}
+                  <ChevronRight className={`w-4 h-4 transition-transform ${showMoreTabs ? 'rotate-90' : ''}`} aria-hidden="true" />
+                </button>
+              )}
 
               {/* Keyboard shortcut hint */}
               <div className="mt-4 pt-4 border-t border-sage/20 dark:border-earth-700">

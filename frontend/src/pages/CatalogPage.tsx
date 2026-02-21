@@ -386,9 +386,9 @@ function ItemCard({
           )}
         </div>
 
-        <div className="hidden md:flex shrink-0 items-center self-center">
+        <div className="flex shrink-0 items-center self-center">
           <span className={clsx(
-            'px-6 py-3 rounded-xl border text-base font-semibold',
+            'px-4 py-2 md:px-6 md:py-3 rounded-xl border text-sm md:text-base font-semibold',
             item.status === 'available'
               ? 'bg-[#4f6458] border-[#4f6458] text-white'
               : 'bg-white border-[#d8d3cc] text-[#4f6458]'
@@ -605,6 +605,11 @@ export default function CatalogPage(): React.ReactElement {
     publisher: '',
   })
 
+  // Debounced search query for search-as-you-type
+  const debouncedSearchQuery = useDebounce(searchQuery, FILTER_DEBOUNCE_DELAY)
+  // The active query is whichever updated most recently: debounced typing or explicit submit
+  const activeQuery = submittedQuery !== debouncedSearchQuery ? debouncedSearchQuery : submittedQuery
+
   // Debounced filter values for API calls - immediate UI feedback, reduced API calls
   const debouncedYearMin = useDebounce(filters.year_min, FILTER_DEBOUNCE_DELAY)
   const debouncedYearMax = useDebounce(filters.year_max, FILTER_DEBOUNCE_DELAY)
@@ -772,10 +777,10 @@ export default function CatalogPage(): React.ReactElement {
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
 
   const { data, isLoading, error } = useQuery({
-    // Use debouncedFilters in query key to prevent excessive API calls
-    queryKey: ['catalog', submittedQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
+    // Use debouncedFilters and activeQuery to prevent excessive API calls
+    queryKey: ['catalog', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
     queryFn: () => searchCatalog({
-      query: submittedQuery || undefined,
+      query: activeQuery || undefined,
       item_type: debouncedFilters.item_type || undefined,
       status: debouncedFilters.status || undefined,
       year_min: debouncedFilters.year_min || undefined,
@@ -808,11 +813,11 @@ export default function CatalogPage(): React.ReactElement {
 
   // Announce results to screen reader
   useEffect(() => {
-    if (data && (submittedQuery || hasActiveFilters)) {
+    if (data && (activeQuery || hasActiveFilters)) {
       const message = getGentleResultsMessage(data.total, hasActiveFilters)
       announceToScreenReader(message)
     }
-  }, [data, submittedQuery, hasActiveFilters, announceToScreenReader])
+  }, [data, activeQuery, hasActiveFilters, announceToScreenReader])
 
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault()
@@ -847,6 +852,11 @@ export default function CatalogPage(): React.ReactElement {
     searchInputRef.current?.focus()
     announceToScreenReader('Search cleared')
   }
+
+  // Keep submittedQuery in sync with debounced typing so activeQuery stays consistent
+  useEffect(() => {
+    setSubmittedQuery(debouncedSearchQuery)
+  }, [debouncedSearchQuery])
 
   const handleBrowseFormat = (formatType: string) => {
     setSearchQuery('')
@@ -1029,7 +1039,7 @@ export default function CatalogPage(): React.ReactElement {
       <div className="max-w-3xl mx-auto flex flex-wrap justify-center gap-2">
         <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm font-semibold text-lsc-dark">Most Popular</button>
         <button onClick={() => setFilters(prev => ({ ...prev, status: 'available' }))} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
-        <button onClick={() => setShowNewArrivals(true)} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Staff Picks</button>
+        <button onClick={() => setShowNewArrivals(true)} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">New Arrivals</button>
       </div>
 
       {/* Sort and View Controls */}
@@ -1358,7 +1368,7 @@ export default function CatalogPage(): React.ReactElement {
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {isLoading
           ? 'Loading results...'
-          : data && (submittedQuery || hasActiveFilters)
+          : data && (activeQuery || hasActiveFilters)
             ? `${data.total} ${data.total === 1 ? 'result' : 'results'} found`
             : ''}
       </div>
@@ -1509,12 +1519,12 @@ export default function CatalogPage(): React.ReactElement {
           </div>
         )}
 
-        {data && data.items.length === 0 && (submittedQuery || hasActiveFilters) && (
+        {data && data.items.length === 0 && (activeQuery || hasActiveFilters) && (
           <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
             <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
             <p className="mb-4 text-lg">{getGentleResultsMessage(0, hasActiveFilters)}</p>
 
-            {submittedQuery && (
+            {activeQuery && (
               <p className="text-sm mb-4">
                 Try checking your spelling, or search with fewer or different words.
               </p>
@@ -1551,7 +1561,7 @@ export default function CatalogPage(): React.ReactElement {
         )}
       </div>
 
-      {!submittedQuery && !hasActiveFilters && !isLoading && (!data || data.items.length === 0) && (
+      {!activeQuery && !hasActiveFilters && !isLoading && (!data || data.items.length === 0) && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-2 text-lg">Ready when you are</p>

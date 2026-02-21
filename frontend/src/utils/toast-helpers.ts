@@ -262,7 +262,7 @@ export const toastError = {
    * From API error object
    */
   fromApiError: (error: unknown) => {
-    let message = BRAND_ERROR_MESSAGES.fallback.generic
+    let message: string = BRAND_ERROR_MESSAGES.fallback.generic
 
     if (error && typeof error === 'object' && 'status' in error) {
       const status = (error as { status: number }).status
@@ -300,7 +300,7 @@ export const toastError = {
       message = error.message
     }
 
-    return toast.error(message, errorOptions)
+    return toast.error(message as any, errorOptions)
   },
 }
 
