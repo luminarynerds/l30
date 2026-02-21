@@ -112,6 +112,86 @@ services:
         max-size: "50m"
         max-file: "5"
 
+  pgbouncer:
+    image: edoburu/pgbouncer:1.22.0
+    container_name: lsc-pgbouncer
+    environment:
+      - DATABASE_URL=postgresql://${DB_USER:-lsc}:${DB_PASSWORD}@database:5432/${DB_NAME:-lsc_library}
+      - POOL_MODE=transaction
+      - DEFAULT_POOL_SIZE=40
+      - MAX_CLIENT_CONN=400
+      - MIN_POOL_SIZE=10
+      - RESERVE_POOL_SIZE=10
+      - RESERVE_POOL_TIMEOUT=3
+      - SERVER_IDLE_TIMEOUT=300
+      - SERVER_LIFETIME=3600
+      - LOG_CONNECTIONS=0
+      - LOG_DISCONNECTIONS=0
+      - LOG_POOLER_ERRORS=1
+      - AUTH_TYPE=scram-sha-256
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "6432"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: always
+    networks:
+      - lsc_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: lsc-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - cluster.name=lsc-search
+    volumes:
+      - lsc_elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    networks:
+      - lsc_network
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+
   backend:
     build:
       context: ./backend
@@ -119,7 +199,8 @@ services:
     container_name: lsc-backend
     env_file: .env.prod
     environment:
-      - DATABASE_URL=${DATABASE_URL}
+      # Route DB connections through PgBouncer for connection pooling
+      - DATABASE_URL=postgresql+asyncpg://${DB_USER:-lsc}:${DB_PASSWORD}@pgbouncer:6432/${DB_NAME:-lsc_library}
       - REDIS_URL=${REDIS_URL}
       - SECRET_KEY=${SECRET_KEY}
       - JWT_SECRET=${JWT_SECRET}
@@ -130,8 +211,12 @@ services:
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
       - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
-      - WORKERS=4
+      - WORKERS=8
       - RATE_LIMIT_ENABLED=false
+      # Elasticsearch for search offloading from PostgreSQL
+      - SEARCH_ENGINE=${SEARCH_ENGINE:-elasticsearch}
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - ELASTICSEARCH_ENABLED=true
       # Storage configuration for horizontal scaling
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
       - STORAGE_LOCAL_PATH=/app/uploads
@@ -148,9 +233,11 @@ services:
       # For multi-instance deployments, use S3 or mount a shared NFS volume
       - lsc_uploads:/app/uploads
     depends_on:
-      database:
+      pgbouncer:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      elasticsearch:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "-H", "X-Forwarded-Proto: https", "http://localhost:8000/health"]
@@ -166,10 +253,10 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '2'
+          cpus: '4'
           memory: 8G
         reservations:
-          cpus: '1'
+          cpus: '2'
           memory: 5G
     security_opt:
       - no-new-privileges:true
@@ -267,6 +354,8 @@ volumes:
   lsc_redis_data_prod:
     driver: local
   lsc_nginx_cache:
+    driver: local
+  lsc_elasticsearch_data:
     driver: local
   lsc_uploads:
     driver: local

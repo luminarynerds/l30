@@ -2,6 +2,8 @@
 
 import json
 import logging
+import os
+import random
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -14,6 +16,16 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
 logger = logging.getLogger("app")
+
+# Production logging configuration:
+# - LOG_SAMPLE_RATE: Fraction of successful requests to log (0.0-1.0).
+#   Default 0.1 (10%) in production, 1.0 (100%) in development.
+# - LOG_REQUEST_BODY: Whether to read and log request bodies.
+#   Default False in production to avoid CPU/memory overhead.
+_ENVIRONMENT = os.environ.get("ENVIRONMENT", "development")
+_IS_PRODUCTION = _ENVIRONMENT in ("production", "staging")
+LOG_SAMPLE_RATE = float(os.environ.get("LOG_SAMPLE_RATE", "0.1" if _IS_PRODUCTION else "1.0"))
+LOG_REQUEST_BODY = os.environ.get("LOG_REQUEST_BODY", "false" if _IS_PRODUCTION else "true").lower() == "true"
 
 # HTTP 405 Method Not Allowed error tracking - thread-safe circular buffer
 class HTTP405Tracker:
@@ -303,11 +315,13 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         # Record start time
         start_time = time.time()
 
-        # Get request body if present
+        # Determine if this request should be logged (sampling)
+        should_log = random.random() < LOG_SAMPLE_RATE
+
+        # Get request body if present — only when body logging is enabled
         body = None
         original_body = None
-        # Skip body reading for auth endpoints to avoid middleware conflicts
-        if method in ["POST", "PUT", "PATCH"] and "/auth/login" not in path and "/auth/register" not in path:
+        if LOG_REQUEST_BODY and method in ["POST", "PUT", "PATCH"] and "/auth/login" not in path and "/auth/register" not in path:
             try:
                 original_body = await request.body()
                 body = original_body
@@ -341,18 +355,19 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
             request._receive = receive
 
-        # Log request
-        logger.info(
-            f"request.started",
-            extra={
-                "request_id": request_id,
-                "method": method,
-                "path": path,
-                "query_params": query_params,
-                "client": request.client[0] if request.client else None,
-                "user_agent": request.headers.get("user-agent", ""),
-            },
-        )
+        # Log request (sampled)
+        if should_log:
+            logger.info(
+                f"request.started",
+                extra={
+                    "request_id": request_id,
+                    "method": method,
+                    "path": path,
+                    "query_params": query_params,
+                    "client": request.client[0] if request.client else None,
+                    "user_agent": request.headers.get("user-agent", ""),
+                },
+            )
 
         # Process request
         try:
@@ -434,18 +449,19 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                     },
                 )
 
-        # Log response
-        logger.info(
-            f"request.completed",
-            extra={
-                "request_id": request_id,
-                "method": method,
-                "path": path,
-                "status_code": response.status_code,
-                "duration_ms": round(duration * 1000, 2),
-                "content_length": response.headers.get("content-length", 0),
-            },
-        )
+        # Log response (sampled for 2xx/3xx, always for 4xx/5xx)
+        if should_log or response.status_code >= 400:
+            logger.info(
+                f"request.completed",
+                extra={
+                    "request_id": request_id,
+                    "method": method,
+                    "path": path,
+                    "status_code": response.status_code,
+                    "duration_ms": round(duration * 1000, 2),
+                    "content_length": response.headers.get("content-length", 0),
+                },
+            )
 
         # Add performance headers
         response.headers["X-Request-ID"] = request_id

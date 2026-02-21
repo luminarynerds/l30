@@ -14,8 +14,8 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import and_, func, desc, or_
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import and_, func, desc, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.dependencies import get_current_user, get_db
 from app.core.authorization import require_role
@@ -250,33 +250,39 @@ class AssessmentResponse(BaseModel):
 # ============================================================================
 
 @router.get("/milestones", response_model=List[MilestoneResponse])
-def get_available_milestones(
-    db: Session = Depends(get_db),
+async def get_available_milestones(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
     include_hidden: bool = False
 ):
     """Get all available milestones with user progress"""
     service = LearningPlatformService(db)
-    return service.get_user_milestones(current_user.id, include_hidden)
+    return await service.get_user_milestones(current_user.id, include_hidden)
 
 
 @router.get("/milestones/{milestone_id}", response_model=MilestoneDetailResponse)
-def get_milestone_detail(
+async def get_milestone_detail(
     milestone_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get detailed milestone information"""
-    milestone = db.query(Milestone).filter(Milestone.id == milestone_id).first()
+    result = await db.execute(
+        select(Milestone).where(Milestone.id == milestone_id)
+    )
+    milestone = result.scalar_one_or_none()
     if not milestone:
         raise HTTPException(status_code=404, detail="Milestone not found")
 
-    user_milestone = db.query(UserMilestone).filter(
-        and_(
-            UserMilestone.user_id == current_user.id,
-            UserMilestone.milestone_id == milestone_id
+    um_result = await db.execute(
+        select(UserMilestone).where(
+            and_(
+                UserMilestone.user_id == current_user.id,
+                UserMilestone.milestone_id == milestone_id
+            )
         )
-    ).first()
+    )
+    user_milestone = um_result.scalar_one_or_none()
 
     return {
         "milestone": milestone,
@@ -286,53 +292,60 @@ def get_milestone_detail(
 
 
 @router.post("/objectives", response_model=ObjectiveResponse)
-def create_learning_objective(
+async def create_learning_objective(
     objective: ObjectiveCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Create a new learning objective"""
     service = LearningPlatformService(db)
-    return service.create_objective(current_user.id, objective.model_dump())
+    return await service.create_objective(current_user.id, objective.model_dump())
 
 
 @router.get("/objectives", response_model=List[ObjectiveResponse])
-def get_learning_objectives(
+async def get_learning_objectives(
     status: Optional[str] = None,
-    db: Session = Depends(get_db),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Get user's learning objectives"""
-    query = db.query(LearningObjective).filter(
+    """Get user's learning objectives with pagination"""
+    query = select(LearningObjective).where(
         LearningObjective.user_id == current_user.id
     )
 
     if status:
-        query = query.filter(LearningObjective.status == status)
+        query = query.where(LearningObjective.status == status)
 
-    return query.order_by(LearningObjective.created_at.desc()).all()
+    query = query.order_by(LearningObjective.created_at.desc()).limit(limit).offset(offset)
+    result = await db.execute(query)
+    return result.scalars().all()
 
 
 @router.patch("/objectives/{objective_id}", response_model=ObjectiveResponse)
-def update_learning_objective(
+async def update_learning_objective(
     objective_id: int,
     update: ObjectiveUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Update a learning objective"""
-    objective = db.query(LearningObjective).filter(
-        and_(
-            LearningObjective.id == objective_id,
-            LearningObjective.user_id == current_user.id
+    result = await db.execute(
+        select(LearningObjective).where(
+            and_(
+                LearningObjective.id == objective_id,
+                LearningObjective.user_id == current_user.id
+            )
         )
-    ).first()
+    )
+    objective = result.scalar_one_or_none()
 
     if not objective:
         raise HTTPException(status_code=404, detail="Objective not found")
 
     service = LearningPlatformService(db)
-    return service.update_objective(objective_id, update.model_dump(exclude_unset=True))
+    return await service.update_objective(objective_id, update.model_dump(exclude_unset=True))
 
 
 # ============================================================================
@@ -340,23 +353,23 @@ def update_learning_objective(
 # ============================================================================
 
 @router.get("/streak", response_model=StreakResponse)
-def get_learning_streak(
-    db: Session = Depends(get_db),
+async def get_learning_streak(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get user's learning streak"""
     service = LearningPlatformService(db)
-    return service.get_or_create_streak(current_user.id)
+    return await service.get_or_create_streak(current_user.id)
 
 
 @router.post("/streak/freeze")
-def use_streak_freeze(
-    db: Session = Depends(get_db),
+async def use_streak_freeze(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Use a streak freeze to protect against losing streak"""
     service = LearningPlatformService(db)
-    result = service.use_streak_freeze(current_user.id)
+    result = await service.use_streak_freeze(current_user.id)
     if not result:
         raise HTTPException(
             status_code=400,
@@ -366,14 +379,14 @@ def use_streak_freeze(
 
 
 @router.post("/sessions/start", response_model=SessionStartResponse)
-def start_study_session(
+async def start_study_session(
     session_data: SessionCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Start a new study session"""
     service = LearningPlatformService(db)
-    session = service.start_study_session(
+    session = await service.start_study_session(
         current_user.id,
         course_id=session_data.course_id,
         focus_mode=session_data.focus_mode_enabled
@@ -382,15 +395,15 @@ def start_study_session(
 
 
 @router.post("/sessions/{session_id}/end", response_model=SessionEndResponse)
-def end_study_session(
+async def end_study_session(
     session_id: int,
     session_end: SessionEnd,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """End a study session"""
     service = LearningPlatformService(db)
-    session = service.end_study_session(
+    session = await service.end_study_session(
         session_id,
         current_user.id,
         session_end.model_dump()
@@ -406,34 +419,37 @@ def end_study_session(
 
 
 @router.get("/sessions/history", response_model=List[StudySessionResponse])
-def get_study_sessions(
+async def get_study_sessions(
     days: int = Query(30, ge=1, le=365),
-    db: Session = Depends(get_db),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Get recent study sessions"""
+    """Get recent study sessions with pagination"""
     start_date = datetime.now() - timedelta(days=days)
 
-    sessions = db.query(StudySession).filter(
-        and_(
-            StudySession.user_id == current_user.id,
-            StudySession.started_at >= start_date
-        )
-    ).order_by(StudySession.started_at.desc()).all()
-
-    return sessions
+    result = await db.execute(
+        select(StudySession).where(
+            and_(
+                StudySession.user_id == current_user.id,
+                StudySession.started_at >= start_date
+            )
+        ).order_by(StudySession.started_at.desc()).limit(limit).offset(offset)
+    )
+    return result.scalars().all()
 
 
 @router.post("/checkpoints/{checkpoint_id}/submit")
-def submit_checkpoint(
+async def submit_checkpoint(
     checkpoint_id: int,
     submission: CheckpointSubmit,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Submit work for a checkpoint"""
     service = LearningPlatformService(db)
-    result = service.submit_checkpoint(
+    result = await service.submit_checkpoint(
         current_user.id,
         checkpoint_id,
         submission.submission_data,
@@ -447,53 +463,62 @@ def submit_checkpoint(
 # ============================================================================
 
 @router.post("/assessments", dependencies=[Depends(require_role(UserRole.STAFF))])
-def create_assessment(
+async def create_assessment(
     assessment: AssessmentCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Create a new assessment (staff only)"""
     service = LearningPlatformService(db)
-    return service.create_assessment(assessment.model_dump())
+    return await service.create_assessment(assessment.model_dump())
 
 
 @router.get("/assessments", response_model=List[AssessmentResponse])
-def get_available_assessments(
+async def get_available_assessments(
     course_id: Optional[int] = None,
-    db: Session = Depends(get_db),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Get available assessments"""
-    query = db.query(Assessment).filter(Assessment.is_published == True)
+    """Get available assessments with pagination"""
+    query = select(Assessment).where(Assessment.is_published == True)
 
     if course_id:
-        query = query.filter(Assessment.course_id == course_id)
+        query = query.where(Assessment.course_id == course_id)
 
-    return query.all()
+    query = query.limit(limit).offset(offset)
+    result = await db.execute(query)
+    return result.scalars().all()
 
 
 @router.post("/assessments/{assessment_id}/start")
-def start_assessment_attempt(
+async def start_assessment_attempt(
     assessment_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Start an assessment attempt"""
     service = LearningPlatformService(db)
-    attempt = service.start_assessment_attempt(current_user.id, assessment_id)
+    attempt = await service.start_assessment_attempt(current_user.id, assessment_id)
     if not attempt:
         raise HTTPException(
             status_code=400,
             detail="Cannot start assessment (max attempts reached or not available)"
         )
 
-    # Get questions (without correct answers)
-    assessment = db.query(Assessment).filter(Assessment.id == assessment_id).first()
-    questions = db.query(AssessmentQuestion).filter(
-        AssessmentQuestion.assessment_id == assessment_id
-    ).order_by(AssessmentQuestion.sort_order).all()
+    result = await db.execute(
+        select(Assessment).where(Assessment.id == assessment_id)
+    )
+    assessment = result.scalar_one_or_none()
 
-    # Remove correct answers from response
+    q_result = await db.execute(
+        select(AssessmentQuestion).where(
+            AssessmentQuestion.assessment_id == assessment_id
+        ).order_by(AssessmentQuestion.sort_order)
+    )
+    questions = q_result.scalars().all()
+
     questions_data = []
     for q in questions:
         q_data = {
@@ -514,15 +539,15 @@ def start_assessment_attempt(
 
 
 @router.post("/assessments/attempts/{attempt_id}/submit")
-def submit_assessment_attempt(
+async def submit_assessment_attempt(
     attempt_id: int,
     submission: AssessmentAttemptSubmit,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Submit an assessment attempt"""
     service = LearningPlatformService(db)
-    result = service.submit_assessment_attempt(
+    result = await service.submit_assessment_attempt(
         attempt_id,
         current_user.id,
         submission.answers
@@ -534,56 +559,63 @@ def submit_assessment_attempt(
 
 
 @router.get("/badges", response_model=List[BadgeResponse])
-def get_available_badges(
-    db: Session = Depends(get_db),
+async def get_available_badges(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get all available badges with earned status"""
     service = LearningPlatformService(db)
-    return service.get_user_badges(current_user.id)
+    return await service.get_user_badges(current_user.id)
 
 
 @router.get("/badges/earned", response_model=List[BadgeResponse])
-def get_earned_badges(
-    db: Session = Depends(get_db),
+async def get_earned_badges(
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Get badges earned by user"""
-    earned_badges = db.query(Badge, UserBadge).join(
-        UserBadge, Badge.id == UserBadge.badge_id
-    ).filter(
-        UserBadge.user_id == current_user.id
-    ).order_by(UserBadge.earned_at.desc()).all()
+    """Get badges earned by user with pagination"""
+    result = await db.execute(
+        select(Badge, UserBadge).join(
+            UserBadge, Badge.id == UserBadge.badge_id
+        ).where(
+            UserBadge.user_id == current_user.id
+        ).order_by(UserBadge.earned_at.desc()).limit(limit).offset(offset)
+    )
 
     return [
         {
             **badge.__dict__,
             "earned_at": user_badge.earned_at
         }
-        for badge, user_badge in earned_badges
+        for badge, user_badge in result.all()
     ]
 
 
 @router.post("/badges/{badge_id}/showcase")
-def toggle_badge_showcase(
+async def toggle_badge_showcase(
     badge_id: int,
     showcase: bool = True,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Toggle badge showcase on user profile"""
-    user_badge = db.query(UserBadge).filter(
-        and_(
-            UserBadge.user_id == current_user.id,
-            UserBadge.badge_id == badge_id
+    result = await db.execute(
+        select(UserBadge).where(
+            and_(
+                UserBadge.user_id == current_user.id,
+                UserBadge.badge_id == badge_id
+            )
         )
-    ).first()
+    )
+    user_badge = result.scalar_one_or_none()
 
     if not user_badge:
         raise HTTPException(status_code=404, detail="Badge not earned")
 
     user_badge.is_showcased = showcase
-    db.commit()
+    await db.commit()
 
     return {"message": "Badge showcase updated"}
 
@@ -593,60 +625,63 @@ def toggle_badge_showcase(
 # ============================================================================
 
 @router.get("/recommendations/courses", response_model=List[RecommendationResponse])
-def get_course_recommendations(
+async def get_course_recommendations(
     limit: int = Query(10, ge=1, le=50),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get personalized course recommendations"""
     service = LearningPlatformService(db)
-    return service.get_course_recommendations(current_user.id, limit)
+    return await service.get_course_recommendations(current_user.id, limit)
 
 
 @router.get("/recommendations/paths")
-def get_path_recommendations(
+async def get_path_recommendations(
     limit: int = Query(5, ge=1, le=20),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get learning path recommendations"""
     service = LearningPlatformService(db)
-    return service.get_path_recommendations(current_user.id, limit)
+    return await service.get_path_recommendations(current_user.id, limit)
 
 
 @router.post("/recommendations/{recommendation_id}/dismiss")
-def dismiss_recommendation(
+async def dismiss_recommendation(
     recommendation_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Dismiss a recommendation"""
-    recommendation = db.query(CourseRecommendation).filter(
-        and_(
-            CourseRecommendation.id == recommendation_id,
-            CourseRecommendation.user_id == current_user.id
+    result = await db.execute(
+        select(CourseRecommendation).where(
+            and_(
+                CourseRecommendation.id == recommendation_id,
+                CourseRecommendation.user_id == current_user.id
+            )
         )
-    ).first()
+    )
+    recommendation = result.scalar_one_or_none()
 
     if not recommendation:
         raise HTTPException(status_code=404, detail="Recommendation not found")
 
     recommendation.is_dismissed = True
     recommendation.dismissed_at = datetime.now()
-    db.commit()
+    await db.commit()
 
     return {"message": "Recommendation dismissed"}
 
 
 @router.post("/interests", dependencies=[Depends(get_current_user)])
-def add_user_interest(
+async def add_user_interest(
     interest: InterestCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Add a user interest"""
     service = LearningPlatformService(db)
-    return service.add_user_interest(
+    return await service.add_user_interest(
         current_user.id,
         interest.topic,
         interest.interest_level
@@ -654,16 +689,19 @@ def add_user_interest(
 
 
 @router.get("/interests")
-def get_user_interests(
-    db: Session = Depends(get_db),
+async def get_user_interests(
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Get user's interests"""
-    interests = db.query(UserInterest).filter(
-        UserInterest.user_id == current_user.id
-    ).order_by(UserInterest.interest_level.desc()).all()
-
-    return interests
+    """Get user's interests with pagination"""
+    result = await db.execute(
+        select(UserInterest).where(
+            UserInterest.user_id == current_user.id
+        ).order_by(UserInterest.interest_level.desc()).limit(limit).offset(offset)
+    )
+    return result.scalars().all()
 
 
 # ============================================================================
@@ -671,64 +709,69 @@ def get_user_interests(
 # ============================================================================
 
 @router.get("/analytics/summary", dependencies=[Depends(require_role(UserRole.STAFF))])
-def get_platform_analytics(
+async def get_platform_analytics(
     start_date: Optional[date] = None,
     end_date: Optional[date] = None,
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get platform-wide analytics (staff only)"""
     service = LearningPlatformService(db)
-    return service.get_platform_analytics(start_date, end_date)
+    return await service.get_platform_analytics(start_date, end_date)
 
 
 @router.get("/analytics/courses/{course_id}", dependencies=[Depends(require_role(UserRole.STAFF))])
-def get_course_analytics(
+async def get_course_analytics(
     course_id: int,
     days: int = Query(30, ge=1, le=365),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get analytics for a specific course (staff only)"""
-    end_date = date.today()
-    start_date = end_date - timedelta(days=days)
+    end_dt = date.today()
+    start_dt = end_dt - timedelta(days=days)
 
-    analytics = db.query(CourseAnalytics).filter(
-        and_(
-            CourseAnalytics.course_id == course_id,
-            CourseAnalytics.analytics_date >= start_date,
-            CourseAnalytics.analytics_date <= end_date
-        )
-    ).order_by(CourseAnalytics.analytics_date).all()
-
-    return analytics
+    result = await db.execute(
+        select(CourseAnalytics).where(
+            and_(
+                CourseAnalytics.course_id == course_id,
+                CourseAnalytics.analytics_date >= start_dt,
+                CourseAnalytics.analytics_date <= end_dt
+            )
+        ).order_by(CourseAnalytics.analytics_date)
+    )
+    return result.scalars().all()
 
 
 @router.get("/reports/my-learning", response_model=List[UserReportResponse])
-def get_my_learning_reports(
+async def get_my_learning_reports(
     report_type: str = Query("weekly", pattern="^(daily|weekly|monthly)$"),
     limit: int = Query(10, ge=1, le=52),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get user's learning reports"""
-    reports = db.query(UserLearningReport).filter(
-        and_(
-            UserLearningReport.user_id == current_user.id,
-            UserLearningReport.report_type == report_type
-        )
-    ).order_by(UserLearningReport.report_date.desc()).limit(limit).all()
-
-    return reports
+    result = await db.execute(
+        select(UserLearningReport).where(
+            and_(
+                UserLearningReport.user_id == current_user.id,
+                UserLearningReport.report_type == report_type
+            )
+        ).order_by(UserLearningReport.report_date.desc()).limit(limit)
+    )
+    return result.scalars().all()
 
 
 @router.get("/reports/latest", response_model=UserReportResponse)
-def get_latest_report(
-    db: Session = Depends(get_db),
+async def get_latest_report(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get user's latest learning report"""
-    report = db.query(UserLearningReport).filter(
-        UserLearningReport.user_id == current_user.id
-    ).order_by(UserLearningReport.report_date.desc()).first()
+    result = await db.execute(
+        select(UserLearningReport).where(
+            UserLearningReport.user_id == current_user.id
+        ).order_by(UserLearningReport.report_date.desc()).limit(1)
+    )
+    report = result.scalar_one_or_none()
 
     if not report:
         raise HTTPException(status_code=404, detail="No reports available")
@@ -737,17 +780,17 @@ def get_latest_report(
 
 
 @router.post("/events/track")
-def track_engagement_event(
+async def track_engagement_event(
     event_type: str,
     event_data: Optional[dict] = None,
     course_id: Optional[int] = None,
     lesson_id: Optional[int] = None,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Track an engagement event"""
     service = LearningPlatformService(db)
-    service.track_event(
+    await service.track_event(
         current_user.id,
         event_type,
         event_data or {},
@@ -758,38 +801,49 @@ def track_engagement_event(
 
 
 @router.get("/dashboard")
-def get_learning_dashboard(
-    db: Session = Depends(get_db),
+async def get_learning_dashboard(
+    db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get comprehensive learning dashboard data"""
     service = LearningPlatformService(db)
 
-    # Get all relevant data
-    streak = service.get_or_create_streak(current_user.id)
-    objectives = db.query(LearningObjective).filter(
-        and_(
-            LearningObjective.user_id == current_user.id,
-            LearningObjective.status == ObjectiveStatus.IN_PROGRESS
+    streak = await service.get_or_create_streak(current_user.id)
+
+    obj_result = await db.execute(
+        select(LearningObjective).where(
+            and_(
+                LearningObjective.user_id == current_user.id,
+                LearningObjective.status == ObjectiveStatus.IN_PROGRESS
+            )
+        ).limit(5)
+    )
+    objectives = obj_result.scalars().all()
+
+    badge_result = await db.execute(
+        select(Badge, UserBadge).join(
+            UserBadge, Badge.id == UserBadge.badge_id
+        ).where(
+            UserBadge.user_id == current_user.id
+        ).order_by(UserBadge.earned_at.desc()).limit(3)
+    )
+    recent_badges = badge_result.all()
+
+    recommendations = await service.get_course_recommendations(current_user.id, 5)
+
+    session_result = await db.execute(
+        select(StudySession).where(
+            StudySession.user_id == current_user.id
+        ).order_by(StudySession.started_at.desc()).limit(7)
+    )
+    recent_sessions = session_result.scalars().all()
+
+    xp_result = await db.execute(
+        select(func.sum(StudySession.xp_earned)).where(
+            StudySession.user_id == current_user.id
         )
-    ).limit(5).all()
-
-    recent_badges = db.query(Badge, UserBadge).join(
-        UserBadge, Badge.id == UserBadge.badge_id
-    ).filter(
-        UserBadge.user_id == current_user.id
-    ).order_by(UserBadge.earned_at.desc()).limit(3).all()
-
-    recommendations = service.get_course_recommendations(current_user.id, 5)
-
-    # Get recent activity
-    recent_sessions = db.query(StudySession).filter(
-        StudySession.user_id == current_user.id
-    ).order_by(StudySession.started_at.desc()).limit(7).all()
-
-    total_xp = db.query(func.sum(StudySession.xp_earned)).filter(
-        StudySession.user_id == current_user.id
-    ).scalar() or 0
+    )
+    total_xp = xp_result.scalar() or 0
 
     return {
         "streak": streak,
