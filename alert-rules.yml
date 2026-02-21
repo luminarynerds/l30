@@ -474,3 +474,107 @@ groups:
         annotations:
           summary: "Email provider is not configured"
           description: "SendGrid API key is missing. All emails will fail silently in production."
+
+      # Item #3: Job partial failure ratio too high
+      - alert: JobHighPartialFailureRate
+        expr: |
+          job_partial_failure_ratio > 0.05
+        for: 1m
+        labels:
+          severity: high
+          component: scheduler
+        annotations:
+          summary: "Job {{ $labels.job }} has {{ $value | humanizePercentage }} item failure rate"
+          description: "A scheduled job is partially failing. Some items are processed successfully but others are silently dropped."
+
+      # Item #5: Redis unavailable causing cache bypass
+      - alert: CacheFallbackActive
+        expr: |
+          sum(increase(cache_fallback_total[5m])) > 10
+        for: 2m
+        labels:
+          severity: high
+          component: cache
+        annotations:
+          summary: "Cache fallback active - {{ $value }} fallbacks in 5 minutes"
+          description: "Redis appears to be unavailable. Requests are hitting the database directly and rate limiting is bypassed."
+
+      # Item #5: Rate limiting bypassed
+      - alert: RateLimitBypassed
+        expr: |
+          sum(increase(rate_limit_bypassed_total[5m])) > 0
+        for: 1m
+        labels:
+          severity: critical
+          component: security
+        annotations:
+          summary: "Rate limiting is bypassed due to Redis failure"
+          description: "All rate limits are disabled. The system is vulnerable to abuse until Redis is restored."
+
+      # Item #7: Circuit breaker stuck open
+      - alert: CircuitBreakerOpen
+        expr: |
+          sum(increase(circuit_breaker_state_change_total{to="open"}[5m])) > 0
+        for: 5m
+        labels:
+          severity: high
+          component: external_apis
+        annotations:
+          summary: "Circuit breaker {{ $labels.breaker }} is in OPEN state"
+          description: "Downstream service {{ $labels.breaker }} is failing and the circuit breaker has opened. Requests to this service are being rejected."
+
+      # Item #9: Data parse errors in search/bibframe
+      - alert: DataParseErrors
+        expr: |
+          sum(increase(data_parse_error_total[1h])) > 50
+        for: 5m
+        labels:
+          severity: warning
+          component: search
+        annotations:
+          summary: "{{ $value }} data parse errors in {{ $labels.service }}"
+          description: "Malformed data is causing search results or metadata to be silently incomplete."
+
+      # Item #26: Unusual waiver rate
+      - alert: HighWaiverRate
+        expr: |
+          (
+            sum(increase(payment_total{type="waiver"}[24h]))
+            /
+            (sum(increase(payment_total[24h])) > 0)
+          ) > 0.20
+        for: 1h
+        labels:
+          severity: warning
+          component: finance
+        annotations:
+          summary: "Fine waiver rate is {{ $value | humanizePercentage }} over 24 hours"
+          description: "More than 20% of fine transactions are waivers. This may indicate abuse or a policy issue."
+
+      # Item #30: External API high error rate
+      - alert: ExternalAPIHighErrorRate
+        expr: |
+          (
+            sum(increase(external_api_call_total{status!="success"}[10m])) by (service)
+            /
+            sum(increase(external_api_call_total[10m])) by (service)
+          ) > 0.10
+        for: 5m
+        labels:
+          severity: high
+          component: external_apis
+        annotations:
+          summary: "External API {{ $labels.service }} error rate is {{ $value | humanizePercentage }}"
+          description: "More than 10% of calls to {{ $labels.service }} are failing. Metadata enrichment may be degraded."
+
+      # Item #6: Recommendation cache using in-memory fallback
+      - alert: RecommendationCacheFallback
+        expr: |
+          sum(increase(recommendation_cache_fallback_total[10m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          component: cache
+        annotations:
+          summary: "Recommendation service using in-memory fallback cache"
+          description: "Redis is unavailable for recommendations. In-memory cache is limited to 1000 entries with insertion-order eviction."
