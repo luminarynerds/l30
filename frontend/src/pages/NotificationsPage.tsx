@@ -11,6 +11,7 @@ import api from '../api/api'
 import toast from 'react-hot-toast'
 import { clsx } from '../utils/helpers'
 import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'
+import { Button } from '@/components/ui/Button'
 
 // View density options for different user preferences
 type ViewDensity = 'comfortable' | 'compact'
@@ -450,40 +451,27 @@ export default function NotificationsPage(): React.ReactElement {
             <div className="flex items-center gap-2">
               {/* View Mode Toggle */}
               <div className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
-                <button
+                <Button variant="secondary"
                   onClick={() => setViewMode('list')}
-                  className={clsx(
-                    'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
-                    viewMode === 'list'
-                      ? 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm'
-                      : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
-                  )}
                   aria-label="List view"
                   title="List view - see all notifications"
                 >
                   <List className="w-4 h-4" />
                   <span className="hidden sm:inline">List</span>
-                </button>
-                <button
+                </Button>
+                <Button variant="secondary"
                   onClick={() => setViewMode('focus')}
-                  className={clsx(
-                    'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
-                    viewMode === 'focus'
-                      ? 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm'
-                      : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
-                  )}
                   aria-label="Focus view"
                   title="Focus view - one notification at a time (reduces overwhelm)"
                 >
                   <Eye className="w-4 h-4" />
                   <span className="hidden sm:inline">Focus</span>
-                </button>
+                </Button>
               </div>
 
               {/* Density Toggle */}
-              <button
+              <Button variant="secondary" size="sm"
                 onClick={() => setViewDensity(prev => prev === 'comfortable' ? 'compact' : 'comfortable')}
-                className="p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
                 aria-label={viewDensity === 'comfortable' ? 'Switch to compact view' : 'Switch to comfortable view'}
                 title={viewDensity === 'comfortable' ? 'Compact view (less spacing)' : 'Comfortable view (more spacing)'}
               >
@@ -492,7 +480,7 @@ export default function NotificationsPage(): React.ReactElement {
                 ) : (
                   <Maximize2 className="w-4 h-4" />
                 )}
-              </button>
+              </Button>
 
               {/* Settings Link */}
               <Link
@@ -523,10 +511,9 @@ export default function NotificationsPage(): React.ReactElement {
                     </p>
                   </div>
                 </div>
-                <button
+                <Button variant="primary"
                   onClick={handleMarkAllRead}
                   disabled={markingAllRead}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
                 >
                   {markingAllRead ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -534,7 +521,7 @@ export default function NotificationsPage(): React.ReactElement {
                     <CheckCheck className="w-4 h-4" />
                   )}
                   Clear all
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -546,14 +533,13 @@ export default function NotificationsPage(): React.ReactElement {
                 <Trash2 className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <span>Notification deleted</span>
               </div>
-              <button
+              <Button variant="secondary"
                 onClick={handleUndoDelete}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-lg text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
               >
                 <Undo2 className="w-4 h-4" />
                 Undo
                 <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">(Ctrl+Z)</span>
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -594,16 +580,15 @@ export default function NotificationsPage(): React.ReactElement {
                 ))}
               </select>
 
-              <button
+              <Button variant="secondary"
                 onClick={fetchNotifications}
                 disabled={loading}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors border border-transparent hover:border-lsc-border dark:hover:border-earth-600"
                 aria-label="Refresh notifications"
                 title="Refresh (R)"
               >
                 <RefreshCw className={clsx('w-4 h-4', loading && 'motion-safe:animate-spin')} />
                 <span className="text-sm">Refresh</span>
-              </button>
+              </Button>
             </div>
 
             {/* Count indicator */}
@@ -651,12 +636,11 @@ export default function NotificationsPage(): React.ReactElement {
                   : EMPTY_STATE_MESSAGES.notifications.noNotifications.suggestion}
               </p>
               {(typeFilter !== 'all' || readFilter !== 'all') && (
-                <button
+                <Button variant="primary"
                   onClick={() => { setTypeFilter('all'); setReadFilter('all'); }}
-                  className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors text-sm"
                 >
                   {EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.ctaText}
-                </button>
+                </Button>
               )}
             </div>
           ) : viewMode === 'focus' ? (
@@ -671,17 +655,9 @@ export default function NotificationsPage(): React.ReactElement {
                     </span>
                     <div className="flex items-center gap-1">
                       {notifications.map((_, idx) => (
-                        <button
+                        <Button variant="primary"
                           key={idx}
                           onClick={() => setFocusIndex(idx)}
-                          className={clsx(
-                            'w-2 h-2 rounded-full transition-colors',
-                            idx === focusIndex
-                              ? 'bg-lsc-orange'
-                              : notifications[idx]!.is_read
-                                ? 'bg-lsc-dark/20 dark:bg-lsc-cream/20'
-                                : 'bg-lsc-orange/40'
-                          )}
                           aria-label={`Go to notification ${idx + 1}`}
                         />
                       ))}
@@ -736,22 +712,15 @@ export default function NotificationsPage(): React.ReactElement {
                         {/* Actions - clear labels */}
                         <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                           {(notification.link_url || notification.related_goal_id || notification.related_milestone_id) && (
-                            <button
+                            <Button variant="primary"
                               onClick={() => handleNotificationClick(notification)}
-                              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors"
                             >
                               View details
-                            </button>
+                            </Button>
                           )}
-                          <button
+                          <Button variant="primary"
                             onClick={() => handleMarkAsRead(notification)}
                             disabled={isProcessing}
-                            className={clsx(
-                              'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors border',
-                              notification.is_read
-                                ? 'border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
-                                : 'border-lsc-orange text-lsc-orange hover:bg-lsc-orange/10'
-                            )}
                           >
                             {isProcessing ? (
                               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -766,11 +735,10 @@ export default function NotificationsPage(): React.ReactElement {
                                 Mark as read
                               </>
                             )}
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="danger"
                             onClick={() => handleDelete(notification)}
                             disabled={isProcessing}
-                            className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors border border-transparent hover:border-red-200 dark:hover:border-red-800"
                           >
                             {isProcessing ? (
                               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -780,7 +748,7 @@ export default function NotificationsPage(): React.ReactElement {
                                 Delete
                               </>
                             )}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     )
@@ -788,24 +756,22 @@ export default function NotificationsPage(): React.ReactElement {
 
                   {/* Navigation */}
                   <div className="flex items-center justify-between mt-6">
-                    <button
+                    <Button variant="secondary"
                       onClick={() => handleFocusNavigation('prev')}
                       disabled={focusIndex === 0}
-                      className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       Previous
                       <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(↑/k)</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="secondary"
                       onClick={() => handleFocusNavigation('next')}
                       disabled={focusIndex === notifications.length - 1}
-                      className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Next
                       <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(↓/j)</span>
                       <ChevronRight className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
                 </>
               )}
@@ -859,9 +825,8 @@ export default function NotificationsPage(): React.ReactElement {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-4">
                                 <div className="flex-1 min-w-0">
-                                  <button
+                                  <Button variant="secondary"
                                     onClick={() => handleNotificationClick(notification)}
-                                    className="text-left group w-full"
                                   >
                                     <div className="flex items-center gap-2 flex-wrap">
                                       <h3
@@ -879,7 +844,7 @@ export default function NotificationsPage(): React.ReactElement {
                                         <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0" aria-label="Unread" />
                                       )}
                                     </div>
-                                  </button>
+                                  </Button>
                                   <p className={clsx(
                                     'text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 leading-relaxed',
                                     viewDensity === 'comfortable' ? 'text-sm' : 'text-xs'
@@ -907,15 +872,9 @@ export default function NotificationsPage(): React.ReactElement {
 
                                 {/* Actions with labels on hover */}
                                 <div className="flex items-center gap-1">
-                                  <button
+                                  <Button variant="primary" size="sm"
                                     onClick={() => handleMarkAsRead(notification)}
                                     disabled={isProcessing}
-                                    className={clsx(
-                                      'p-2 rounded-lg transition-colors group/btn',
-                                      notification.is_read
-                                        ? 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:bg-lsc-cream dark:hover:bg-earth-700'
-                                        : 'text-lsc-orange hover:bg-lsc-orange/10'
-                                    )}
                                     aria-label={notification.is_read ? 'Mark as unread' : 'Mark as read (x)'}
                                     title={notification.is_read ? 'Mark as unread' : 'Mark as read (x)'}
                                   >
@@ -926,11 +885,10 @@ export default function NotificationsPage(): React.ReactElement {
                                     ) : (
                                       <Check className="w-4 h-4" />
                                     )}
-                                  </button>
-                                  <button
+                                  </Button>
+                                  <Button variant="danger" size="sm"
                                     onClick={() => handleDelete(notification)}
                                     disabled={isProcessing}
-                                    className="p-2 rounded-lg text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                                     aria-label="Delete notification"
                                     title="Delete notification"
                                   >
@@ -939,7 +897,7 @@ export default function NotificationsPage(): React.ReactElement {
                                     ) : (
                                       <Trash2 className="w-4 h-4" />
                                     )}
-                                  </button>
+                                  </Button>
                                 </div>
                               </div>
                             </div>
@@ -956,27 +914,25 @@ export default function NotificationsPage(): React.ReactElement {
           {/* Pagination */}
           {totalPages > 1 && viewMode === 'list' && (
             <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-800/50">
-              <button
+              <Button variant="secondary"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1 || loading}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Previous
-              </button>
+              </Button>
 
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Page {page} of {totalPages}
               </span>
 
-              <button
+              <Button variant="secondary"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages || loading}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
                 <ChevronRight className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           )}
         </div>

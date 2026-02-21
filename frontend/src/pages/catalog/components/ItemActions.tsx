@@ -1,3 +1,4 @@
+import { useRef, useCallback, useEffect } from 'react'
 import {
   Heart,
   Loader2,
@@ -10,7 +11,7 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
-import type { CatalogItem, ReadingList, User } from '@/api/api'
+import type { CatalogItem, ReadingList } from '@/api/api'
 import { Button } from '@/components/ui/Button'
 
 interface ItemActionsProps {
@@ -34,7 +35,7 @@ interface ItemActionsProps {
   setNewListName: (name: string) => void
   creatingList: boolean
   onPlaceHold: () => void
-  user: User | null
+  user: any
   token: string | null
   reduceMotion: boolean
   onListMenuKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => void
@@ -71,11 +72,11 @@ export function ItemActions({
   addToListButtonRef,
 }: ItemActionsProps): React.ReactElement {
   return (
-    <div className="flex flex-wrap items-center gap-3 mb-1">
-      <Button variant="secondary"
+    <div className="flex flex-wrap gap-3 mb-6">
+      <Button variant="primary"
         onClick={onPlaceHold}
       >
-        <Clock aria-hidden="true" />
+        <Clock aria-hidden="true" className="w-5 h-5" />
         Place Hold
       </Button>
 
@@ -88,23 +89,23 @@ export function ItemActions({
         author={item.author || undefined}
         imageUrl={item.cover_url || undefined}
         variant="default"
-        showCount={false}
+        showCount={true}
         platforms={['copy_link', 'facebook', 'twitter', 'email']}
       />
 
       {/* Text-to-Speech Button */}
-      <Button variant="secondary"
+      <Button variant="primary"
         onClick={onSpeak}
         aria-label={isSpeaking ? 'Stop reading aloud' : 'Read page content aloud'}
       >
         {isSpeaking ? (
           <>
-            <VolumeX aria-hidden="true" />
+            <VolumeX className="w-5 h-5" aria-hidden="true" />
             Stop
           </>
         ) : (
           <>
-            <Volume2 aria-hidden="true" />
+            <Volume2 className="w-5 h-5" aria-hidden="true" />
             Read Aloud
           </>
         )}
@@ -119,10 +120,11 @@ export function ItemActions({
           aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
         >
           {isLoadingFavorite ? (
-            <Loader2 aria-hidden="true" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
           ) : (
             <Heart
               aria-hidden="true"
+              className={clsx('w-5 h-5', isFavorited && 'fill-current')}
             />
           )}
           {isFavorited ? 'Favorited' : 'Favorite'}
@@ -139,7 +141,7 @@ export function ItemActions({
             aria-haspopup="menu"
             aria-controls="add-to-list-menu"
           >
-            <List aria-hidden="true" />
+            <List aria-hidden="true" className="w-5 h-5" />
             Add to List
           </Button>
 
@@ -168,11 +170,11 @@ export function ItemActions({
                         data-list-item
                         role="menuitem"
                       >
-                        <span>
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream/80 truncate">
                           {list.name}
                         </span>
                         {isInList && (
-                          <Check aria-hidden="true" />
+                          <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
                         )}
                       </Button>
                     )
@@ -207,10 +209,10 @@ export function ItemActions({
                         disabled={creatingList || !newListName.trim()}
                       >
                         {creatingList ? (
-                          <Loader2 aria-hidden="true" />
+                          <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
                         ) : (
                           <>
-                            <Plus aria-hidden="true" />
+                            <Plus aria-hidden="true" className="w-4 h-4" />
                             Create & Add
                           </>
                         )}
@@ -229,7 +231,7 @@ export function ItemActions({
                     data-list-item
                     role="menuitem"
                   >
-                    <Plus aria-hidden="true" />
+                    <Plus aria-hidden="true" className="w-4 h-4" />
                     Create New List
                   </Button>
                 )}

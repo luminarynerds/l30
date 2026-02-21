@@ -151,7 +151,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
                 onClick={handleClearSearch}
                 aria-label="Clear search"
               >
-                <X aria-hidden="true" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </Button>
             )}
           </div>

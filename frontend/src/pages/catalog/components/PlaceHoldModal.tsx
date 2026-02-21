@@ -136,12 +136,12 @@ export function PlaceHoldModal({
           >
             {mutation.isPending ? (
               <>
-                <Loader2 aria-hidden="true" />
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                 Placing Hold...
               </>
             ) : (
               <>
-                <Check aria-hidden="true" />
+                <Check aria-hidden="true" className="w-4 h-4" />
                 Confirm Hold
               </>
             )}

@@ -1,0 +1,154 @@
+import { useEffect, useRef } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import { Check, Loader2 } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { placeHold, type CatalogItem } from '@/api/api'
+import { useAuth } from '@/contexts/AuthContext'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+import { formatItemType } from './ItemOverview'
+
+interface PlaceHoldModalProps {
+  item: CatalogItem
+  onClose: () => void
+  onSuccess: () => void
+}
+
+export function PlaceHoldModal({
+  item,
+  onClose,
+  onSuccess,
+}: PlaceHoldModalProps): React.ReactElement {
+  const { explicitConfirmations, announceToScreenReader } = useUnifiedAccessibility()
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  // Focus trap
+  useEffect(() => {
+    const modal = modalRef.current
+    if (!modal) return
+
+    const focusableElements = modal.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    )
+    const firstElement = focusableElements[0]
+    const lastElement = focusableElements[focusableElements.length - 1]
+
+    firstElement?.focus()
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+      }
+      if (e.key === 'Tab') {
+        if (e.shiftKey && document.activeElement === firstElement) {
+          e.preventDefault()
+          lastElement?.focus()
+        } else if (!e.shiftKey && document.activeElement === lastElement) {
+          e.preventDefault()
+          firstElement?.focus()
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
+  const { token } = useAuth()
+
+  const mutation = useMutation({
+    mutationFn: () => placeHold(token!, item.id),
+    onSuccess: () => {
+      toast.success('Hold placed successfully!')
+      announceToScreenReader('Hold placed successfully')
+      onSuccess()
+      onClose()
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to place hold')
+      announceToScreenReader('Failed to place hold')
+    },
+  })
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="hold-modal-title"
+    >
+      <div
+        ref={modalRef}
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
+      >
+        <h2 id="hold-modal-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          Place Hold
+        </h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          Would you like to place a hold on "{item.title}"?
+        </p>
+        {item.status !== 'available' && (
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+            This item is currently {item.status.replace('_', ' ')}. You will be notified when it
+            becomes available. No pressure - take your time deciding.
+          </p>
+        )}
+        {explicitConfirmations && (
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+            You can cancel this hold at any time from your account page.
+          </p>
+        )}
+        <div className="space-y-4 mb-4">
+          <div>
+            <label htmlFor="hold-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Format
+            </label>
+            <select
+              id="hold-format"
+              defaultValue={formatItemType(item.item_type)}
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            >
+              <option value={formatItemType(item.item_type)}>{formatItemType(item.item_type)}</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="pickup-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Pickup location
+            </label>
+            <select
+              id="pickup-location"
+              defaultValue={item.location || 'Main Library'}
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            >
+              <option value={item.location || 'Main Library'}>{item.location || 'Main Library'}</option>
+            </select>
+          </div>
+        </div>
+        <div className="flex gap-3 justify-end">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => mutation.mutate()}
+            disabled={mutation.isPending}
+            className="px-4 py-2 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+          >
+            {mutation.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
+                Placing Hold...
+              </>
+            ) : (
+              <>
+                <Check aria-hidden="true" className="w-4 h-4" />
+                Confirm Hold
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
