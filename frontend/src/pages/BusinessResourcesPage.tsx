@@ -479,7 +479,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 href={resource.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl text-sm font-medium transition-colors text-center flex items-center justify-center gap-2"
+                className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors text-center flex items-center justify-center gap-2"
               >
                 Access Resource
                 <ExternalLink aria-hidden="true" className="w-4 h-4" />

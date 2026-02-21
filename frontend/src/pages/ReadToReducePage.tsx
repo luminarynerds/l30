@@ -187,7 +187,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2 print:hidden">
               <button onClick={() => setExportData(null)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-xl transition-colors">Back</button>
-              <button onClick={() => window.print()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl transition-colors flex items-center gap-2"><Printer className="w-4 h-4" />Print Report</button>
+              <button onClick={() => window.print()} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors flex items-center gap-2"><Printer className="w-4 h-4" />Print Report</button>
             </div>
           </div>
         )}

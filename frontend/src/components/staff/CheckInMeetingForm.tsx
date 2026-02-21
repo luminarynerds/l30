@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import type { CheckInPeriod } from '@/services/staff-api';
 import {
@@ -74,7 +74,6 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   availablePeriods = [],
   onSuccess,
 }) => {
-  const { toast } = useToast();
   const [showNewForm, setShowNewForm] = useState(false);
   const [editingMeetingId, setEditingMeetingId] = useState<number | null>(null);
 
@@ -97,10 +96,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
     mutationFn: (data: ScheduleMeetingData) =>
       onboardingApi.scheduleCheckInMeeting(onboardingId, data),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Check-in meeting scheduled',
-      });
+      toast.success('Check-in meeting scheduled');
       setFormData({
         period: '30_day',
         scheduled_date: '',
@@ -112,11 +108,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to schedule meeting',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to schedule meeting');
     },
   });
 
@@ -124,10 +116,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
     mutationFn: (data: CompleteMeetingData) =>
       onboardingApi.completeCheckInMeeting(onboardingId, data.meetingId, data.updates),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Meeting marked as completed',
-      });
+      toast.success('Meeting marked as completed');
       setEditingMeetingId(null);
       setCompletionData({
         meeting_notes: '',
@@ -138,22 +127,14 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to complete meeting',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to complete meeting');
     },
   });
 
   const handleSchedule = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.period || !formData.scheduled_date) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please fill in required fields',
-        variant: 'destructive',
-      });
+      toast.error('Please fill in required fields');
       return;
     }
 

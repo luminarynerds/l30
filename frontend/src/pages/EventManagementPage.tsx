@@ -176,7 +176,7 @@ export default function EventManagementPage(): React.ReactElement {
               setEditingEvent(null)
               setShowModal(true)
             }}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-orange"
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-orange"
           >
             <Plus className="w-5 h-5" />
             Create New Event

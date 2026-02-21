@@ -130,7 +130,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
+                className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
               >
                 {loading ? (
                   <>

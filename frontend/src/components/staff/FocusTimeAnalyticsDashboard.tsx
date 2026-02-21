@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { useToast } from '@/hooks/use-toast'
+import toast from 'react-hot-toast';
 import { getFocusTimeAnalytics, getFocusTimeBlocks } from '@/api/focus-time-api'
 import {
   BarChart3,
@@ -33,7 +33,6 @@ interface AnalyticsMetrics {
 }
 
 export const FocusTimeAnalyticsDashboard: React.FC = () => {
-  const { toast } = useToast()
   const [period, setPeriod] = useState('30') // days
 
   // Fetch analytics data

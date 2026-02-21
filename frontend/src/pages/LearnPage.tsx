@@ -302,7 +302,7 @@ export default function LearnPage() {
             )}
             <Link
               to="/learn/catalog"
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-2.5 rounded-xl font-medium"
+              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-2.5 rounded-xl font-medium"
             >
               <Sparkles aria-hidden="true" className="w-5 h-5" />
               Browse Courses
@@ -618,7 +618,7 @@ export default function LearnPage() {
                   <>
                     <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Ready to start learning?</h2>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Explore our courses and find something that interests you.</p>
-                    <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-3 rounded-xl font-medium">
+                    <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-3 rounded-xl font-medium">
                       Explore Courses
                       <ChevronRight aria-hidden="true" className="w-5 h-5" />
                     </Link>
@@ -630,7 +630,7 @@ export default function LearnPage() {
                       Browse our courses freely. Create a free account to enroll in classes and track your progress.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                      <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange text-white px-6 py-3 rounded-xl font-medium">
+                      <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-3 rounded-xl font-medium">
                         Create Free Account
                         <ChevronRight aria-hidden="true" className="w-5 h-5" />
                       </Link>
@@ -667,7 +667,7 @@ export default function LearnPage() {
                 </p>
                 <Link
                   to="/account"
-                  className="block w-full text-center bg-lsc-orange hover:bg-lsc-orange text-white px-4 py-2.5 rounded-xl font-medium"
+                  className="block w-full text-center bg-lsc-orange hover:bg-lsc-orange/90 text-white px-4 py-2.5 rounded-xl font-medium"
                 >
                   Sign Up Free
                 </Link>

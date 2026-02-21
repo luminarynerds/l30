@@ -882,7 +882,7 @@ export default function LessonViewerPage() {
                   <button
                     onClick={handleQuizSubmit}
                     disabled={Object.keys(quizAnswers).length < lesson.quiz_questions.length}
-                    className="w-full md:w-auto bg-lsc-orange hover:bg-lsc-orange disabled:bg-earth-400 text-white px-8 py-3 rounded-xl font-medium transition-colors"
+                    className="w-full md:w-auto bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white px-8 py-3 rounded-xl font-medium transition-colors"
                   >
                     Submit Answers
                   </button>

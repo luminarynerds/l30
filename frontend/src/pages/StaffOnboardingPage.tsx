@@ -29,14 +29,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { onboardingApi } from '@/api/onboarding-api';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { OnboardingProgressCard } from '@/components/staff/OnboardingProgressCard';
 import { StaffOnboardingDetailsModal } from '@/components/staff/StaffOnboardingDetailsModal';
 
 export default function StaffOnboardingPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [filters, setFilters] = useState({

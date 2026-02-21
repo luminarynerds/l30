@@ -226,7 +226,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Acquisition Management</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage vendors, purchase orders, and acquisition funds</p>
           </div>
-          <button onClick={() => { setShowForm(true); }} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors">
+          <button onClick={() => { setShowForm(true); }} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Plus className="w-5 h-5" />
             Add New
           </button>
@@ -403,7 +403,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl disabled:opacity-50">
                   Cancel
                 </button>
-                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 disabled:opacity-50">
+                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 disabled:opacity-50">
                   {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />}
                   {isSubmitting ? 'Saving...' : 'Save'}
                 </button>

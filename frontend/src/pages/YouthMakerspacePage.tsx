@@ -310,7 +310,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   className={`w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                     item.available === 0
                       ? 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed'
-                      : 'bg-lsc-orange hover:bg-lsc-orange text-white'
+                      : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                   }`}
                 >
                   {item.available === 0 ? (
@@ -371,13 +371,13 @@ export default function YouthMakerspacePage(): React.ReactElement {
 
                 <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                   {cert.status === 'not_started' && (
-                    <button className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+                    <button className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
                       <Plus aria-hidden="true" className="w-4 h-4" />
                       Enroll
                     </button>
                   )}
                   {cert.status === 'in_progress' && (
-                    <button className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+                    <button className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
                       <ArrowRight aria-hidden="true" className="w-4 h-4" />
                       Continue
                     </button>
@@ -465,7 +465,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium transition-colors"
+                      className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
                     >
                       Confirm Reservation
                     </button>

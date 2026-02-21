@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import {
   Loader2,
@@ -47,7 +47,6 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
   onboarding,
   onSuccess,
 }) => {
-  const { toast } = useToast();
   const [showOutcomeForm, setShowOutcomeForm] = useState(false);
   const [outcome, setOutcome] = useState<'passed' | 'failed' | null>(null);
   const [notes, setNotes] = useState('');
@@ -56,32 +55,21 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
     mutationFn: (data: ProbationUpdateData) =>
       onboardingApi.updateOnboarding(onboarding.id, data),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Probation outcome recorded',
-      });
+      toast.success('Probation outcome recorded');
       setShowOutcomeForm(false);
       setOutcome(null);
       setNotes('');
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to update probation',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to update probation');
     },
   });
 
   const handleSubmitOutcome = (e: React.FormEvent) => {
     e.preventDefault();
     if (!outcome) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please select an outcome',
-        variant: 'destructive',
-      });
+      toast.error('Please select an outcome');
       return;
     }
 

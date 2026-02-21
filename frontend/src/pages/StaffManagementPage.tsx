@@ -120,7 +120,7 @@ export default function StaffManagementPage(): React.ReactElement {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff Management</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage library staff members</p>
           </div>
-          <button onClick={openAddForm} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors">
+          <button onClick={openAddForm} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Plus className="w-5 h-5" />
             Add Staff
           </button>
@@ -129,7 +129,7 @@ export default function StaffManagementPage(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
           <div className="flex gap-2">
             <input type="text" placeholder="Search by name or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search staff" className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-            <button onClick={handleSearch} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2">
+            <button onClick={handleSearch} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2">
               <Search className="w-5 h-5" />
               Search
             </button>
@@ -249,7 +249,7 @@ export default function StaffManagementPage(): React.ReactElement {
                 <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium disabled:opacity-50">
                   Cancel
                 </button>
-                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50">
+                <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50">
                   {isSubmitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />}
                   {isSubmitting ? 'Saving...' : 'Save'}
                 </button>

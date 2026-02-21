@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
+import toast from 'react-hot-toast';
 import { learningApi } from '@/api/learning-api';
 import { ArrowRight, CheckCircle, Clock } from 'lucide-react';
 
@@ -25,7 +25,6 @@ interface ProgressDashboardProps {
 export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, onLessonSelect }) => {
   const [progress, setProgress] = useState<ProgressData | null>(null);
   const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
 
   useEffect(() => {
     loadProgress();
@@ -37,11 +36,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
       const data = await learningApi.getCourseProgress(courseId);
       setProgress(data);
     } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: 'Failed to load progress data',
-        variant: 'destructive',
-      });
+      toast.error('Failed to load progress data');
     } finally {
       setLoading(false);
     }

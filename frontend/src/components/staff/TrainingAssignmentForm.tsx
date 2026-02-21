@@ -12,7 +12,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle, BookOpen } from 'lucide-react';
 import type { TrainingModule } from '@/services/staff-api';
@@ -58,7 +58,6 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
   availableModules = [],
   onSuccess,
 }) => {
-  const { toast } = useToast();
   const [showNewForm, setShowNewForm] = useState(false);
   const [selectedModuleId, setSelectedModuleId] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -67,32 +66,21 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
     mutationFn: (data: AssignTrainingData) =>
       onboardingApi.assignTrainingModule(onboardingId, data),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Training module assigned',
-      });
+      toast.success('Training module assigned');
       setSelectedModuleId('');
       setDueDate('');
       setShowNewForm(false);
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to assign training',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to assign training');
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedModuleId || !dueDate) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please select a module and due date',
-        variant: 'destructive',
-      });
+      toast.error('Please select a module and due date');
       return;
     }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog";
 import { Plus, Edit2, Trash2, Star, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import toast from "react-hot-toast";
@@ -21,6 +22,8 @@ export default function BoardReportTemplatesPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
 
   useEffect(() => {
     fetchTemplates();
@@ -39,12 +42,16 @@ export default function BoardReportTemplatesPage() {
     }
   };
 
-  const deleteTemplate = async (id: number) => {
-    if (!window.confirm("Are you sure you want to delete this template?")) return;
+  const deleteTemplate = (id: number) => {
+    setPendingDeleteId(id);
+    setShowDeleteConfirm(true);
+  };
 
+  const confirmDeleteTemplate = async () => {
+    if (pendingDeleteId === null) return;
     try {
-      setDeleting(id);
-      await api.delete(`/api/v1/board/reports/templates/${id}`);
+      setDeleting(pendingDeleteId);
+      await api.delete(`/api/v1/board/reports/templates/${pendingDeleteId}`);
       toast.success("Template deleted");
       fetchTemplates();
     } catch (error: unknown) {
@@ -52,6 +59,8 @@ export default function BoardReportTemplatesPage() {
       toast.error("Failed to delete template");
     } finally {
       setDeleting(null);
+      setShowDeleteConfirm(false);
+      setPendingDeleteId(null);
     }
   };
 
@@ -360,5 +369,14 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
         </div>
       </div>
     </div>
+
+      <DestructiveActionDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Template"
+        message="Are you sure you want to delete this template? This action cannot be undone."
+        isLoading={deleting !== null}
+        onConfirm={confirmDeleteTemplate}
+        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
+      />
   );
 }

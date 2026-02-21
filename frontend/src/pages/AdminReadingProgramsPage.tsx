@@ -120,7 +120,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
               setEditingProgram(null)
               setShowForm(true)
             }}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors font-medium"
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors font-medium"
           >
             <Plus className="w-5 h-5" />
             Create Program

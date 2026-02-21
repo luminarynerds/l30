@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2 } from 'lucide-react';
 
@@ -42,7 +42,6 @@ interface CreateOnboardingFormProps {
 
 export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSuccess }) => {
   const navigate = useNavigate();
-  const { toast } = useToast();
 
   const [formData, setFormData] = useState({
     user_id: '',
@@ -58,19 +57,12 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
   const createMutation = useMutation({
     mutationFn: (data: CreateOnboardingData) => onboardingApi.createOnboarding(data),
     onSuccess: (data) => {
-      toast({
-        title: 'Success',
-        description: 'Onboarding created successfully',
-      });
+      toast.success('Onboarding created successfully');
       onSuccess?.();
       navigate(`/staff-onboarding/${data.id}`);
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to create onboarding',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to create onboarding');
     },
   });
 
@@ -78,11 +70,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
     e.preventDefault();
 
     if (!formData.user_id || !formData.position || !formData.department || !formData.start_date || !formData.expected_completion_date) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please fill in all required fields',
-        variant: 'destructive',
-      });
+      toast.error('Please fill in all required fields');
       return;
     }
 

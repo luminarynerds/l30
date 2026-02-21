@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, CheckCircle2, Clock, AlertCircle, Server } from 'lucide-react';
 
@@ -51,7 +51,6 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
   provisioning,
   onSuccess,
 }) => {
-  const { toast } = useToast();
   const [showRequestForm, setShowRequestForm] = useState(false);
   const [selectedSystem, setSelectedSystem] = useState<number | null>(null);
 
@@ -66,20 +65,13 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
     mutationFn: (systemId: number) =>
       onboardingApi.requestSystemAccess(onboardingId, systemId),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'System access requested',
-      });
+      toast.success('System access requested');
       setShowRequestForm(false);
       setSelectedSystem(null);
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to request access',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to request access');
     },
   });
 
