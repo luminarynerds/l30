@@ -161,19 +161,30 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     retry: 1,
   });
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
-    queryKey: ['my-stats'],
-    queryFn: learningApi.getMyStats,
-    enabled: isAuthenticated,
-    retry: 1,
-  });
+  // Compute stats from courses data
+  const stats = React.useMemo(() => {
+    if (!courses.length) {
+      return { total_xp: 0, courses_completed: 0, lessons_completed: 0 };
+    }
+
+    const coursesCompleted = courses.filter(c => c.enrollment.completed_at).length;
+    const lessonsCompleted = courses.reduce((acc, c) => acc + (c.completed_lessons || 0), 0);
+
+    return {
+      total_xp: coursesCompleted * 100, // Simplified: 100 XP per completed course
+      courses_completed: coursesCompleted,
+      lessons_completed: lessonsCompleted
+    };
+  }, [courses]);
+
+  const statsLoading = false;
 
 
   const queryClient = useQueryClient();
 
   const { data: allCourses = [], isLoading: allCoursesLoading } = useQuery({
     queryKey: ["all-courses"],
-    queryFn: () => (learningApi as unknown).getAllCourses(),
+    queryFn: learningApi.getAllCourses,
     enabled: isAuthenticated,
     retry: 1,
   });
