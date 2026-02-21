@@ -9,28 +9,28 @@ export const digitalCategory: FAQCategory = {
   id: 'digital',
   title: 'Digital Resources',
   icon: <Smartphone className="w-5 h-5" />,
-  description: 'eBooks, audiobooks, and online databases',
+  description: 'eBooks, audiobooks, streaming, and online databases',
   items: [
     {
       question: 'How do I access eBooks and audiobooks?',
-      quickAnswer: 'Use Hoopla (instant borrowing) or browse Project Gutenberg for free classics.',
+      quickAnswer: 'Use Hoopla (instant borrowing), Project Gutenberg (free classics), or browse Indie Authors.',
       answer: (
         <div className="space-y-3">
-          <p className="font-medium">Two great options:</p>
+          <p className="font-medium">Multiple options, no single vendor:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Download the <strong>Hoopla</strong> app (free) - newer titles, audiobooks, movies, music</li>
-            <li>Visit <strong>Project Gutenberg</strong> - 70,000+ free classic eBooks, no account needed</li>
+            <li>Download the <strong>Hoopla</strong> app (free) - newer titles, audiobooks, movies, music. 10 items/month, no waitlists.</li>
+            <li>Visit <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks, no account needed, keep forever</li>
             <li>Browse our <strong>Indie Author</strong> catalog - staff-vetted independent writers</li>
           </ol>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Hoopla limit:</strong> Up to 10 items per month, always available instantly
+            <strong>Want films and documentaries?</strong> Try <strong>Kanopy</strong> - indie films, docs, and educational content. 10 plays/month.
           </p>
         </div>
       ),
     },
     {
       question: 'What digital resources are available?',
-      quickAnswer: 'eBooks, movies, courses, languages, research databases, and more.',
+      quickAnswer: 'eBooks, movies, documentaries, courses, languages, music, research databases, and more.',
       answer: (
         <div className="space-y-3">
           <div className="grid gap-2 text-sm">
@@ -38,10 +38,16 @@ export const digitalCategory: FAQCategory = {
               <strong>Hoopla</strong> - eBooks, audiobooks, movies, music, comics
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <strong>Project Gutenberg</strong> - 70,000+ free classic eBooks
+              <strong>Kanopy</strong> - Independent films, documentaries, educational content
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Indie Authors</strong> - Staff-vetted independent writers
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Freegal Music</strong> - Stream and download music (keep downloads forever)
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>LinkedIn Learning</strong> - Professional courses
@@ -51,6 +57,9 @@ export const digitalCategory: FAQCategory = {
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Consumer Reports</strong> - Product reviews
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>PressReader</strong> - 7,000+ newspapers and magazines
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Ancestry Library Edition</strong> - Genealogy (in-library only)
@@ -65,10 +74,11 @@ export const digitalCategory: FAQCategory = {
       quickAnswer: 'Most yes! Some (like Ancestry) are in-library only.',
       answer: (
         <div className="space-y-3">
-          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card.</p>
+          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Hoopla, Kanopy, Gutenberg, Freegal, PressReader, LinkedIn Learning, and Mango Languages all work from home.</p>
           <p className="font-medium mt-3">In-library only:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Ancestry Library Edition</li>
+            <li>AI Writing Assistant</li>
             <li>Some specialized research databases</li>
           </ul>
           <p className="text-sm mt-3">(These have licensing rules that require in-person use.)</p>
@@ -77,16 +87,16 @@ export const digitalCategory: FAQCategory = {
     },
     {
       question: "Why can't I find a specific eBook?",
-      quickAnswer: "Digital licensing is limited. You can request we buy it or join the waitlist.",
+      quickAnswer: "It may not be available on our current services. You can request a purchase.",
       answer: (
         <div className="space-y-3">
           <p className="font-medium">Common reasons:</p>
           <ul className="list-disc list-inside space-y-2 ml-2">
-            <li><strong>Publisher didn't make it available</strong> to libraries</li>
-            <li><strong>There's a waitlist</strong> - you can place a hold</li>
+            <li><strong>Publisher didn't make it available</strong> to libraries on the services we carry</li>
+            <li><strong>It's a newer title</strong> - check Hoopla first, as their catalog is the broadest for recent releases</li>
             <li><strong>We don't own it yet</strong> - you can request a purchase</li>
           </ul>
-          <p className="mt-4 text-sm">Digital books work differently than physical ones. Publishers often limit how many copies libraries can lend.</p>
+          <p className="mt-4 text-sm">Most of our services (Hoopla, Kanopy, Gutenberg, Freegal) don't have waitlists - content is either available instantly or not in the catalog. If you can't find something, ask us and we'll help track it down.</p>
         </div>
       ),
     },

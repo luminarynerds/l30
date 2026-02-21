@@ -253,6 +253,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
           >
             <option value="">All Services</option>
             <option value="hoopla">Hoopla</option>
+            <option value="kanopy">Kanopy</option>
           </select>
           <button
             onClick={handleSearch}

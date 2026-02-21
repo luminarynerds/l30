@@ -98,6 +98,7 @@ const ExitStrategySection = React.forwardRef<
     ref
   ) => {
     const [isExpanded, setIsExpanded] = useState(defaultExpanded)
+    const sanitizedServiceId = service.replace(/\s+/g, '-').toLowerCase()
 
     return (
       <div
@@ -115,7 +116,7 @@ const ExitStrategySection = React.forwardRef<
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           aria-expanded={isExpanded}
-          aria-controls={`exit-strategy-content-${service}`}
+          aria-controls={`exit-strategy-content-${sanitizedServiceId}`}
           className={`
             w-full px-5 sm:px-6 py-4 sm:py-5
             flex items-center gap-3 justify-between
@@ -149,7 +150,7 @@ const ExitStrategySection = React.forwardRef<
         {/* Expanded Content */}
         {isExpanded && (
           <div
-            id={`exit-strategy-content-${service}`}
+            id={`exit-strategy-content-${sanitizedServiceId}`}
             className="border-t-2 border-lsc-border dark:border-earth-700 px-5 sm:px-6 py-4 sm:py-5 space-y-5"
           >
             {/* Steps Section */}
