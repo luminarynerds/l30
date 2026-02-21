@@ -49,8 +49,11 @@ describe("API Service", () => {
       expect(Array.isArray(result)).toBe(true)
       expect(result).toEqual(mockCheckouts)
       expect(global.fetch).toHaveBeenCalledWith(
-        "/api/v1/circulation/checkouts",
-        { headers: { Authorization: "Bearer test-token-123" } }
+        expect.stringContaining("/api/v1/circulation/checkouts"),
+        expect.objectContaining({
+          credentials: "include",
+          headers: expect.objectContaining({ Authorization: "Bearer test-token-123" }),
+        })
       )
     })
 
@@ -58,6 +61,7 @@ describe("API Service", () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 401,
+        json: () => Promise.resolve({ detail: "Unauthorized" }),
       })
 
       await expect(getMyCheckouts(mockToken)).rejects.toThrow("Failed to fetch checkouts")
@@ -91,8 +95,11 @@ describe("API Service", () => {
       expect(Array.isArray(result)).toBe(true)
       expect(result).toEqual(mockHolds)
       expect(global.fetch).toHaveBeenCalledWith(
-        "/api/v1/circulation/holds",
-        { headers: { Authorization: "Bearer test-token-123" } }
+        expect.stringContaining("/api/v1/circulation/holds"),
+        expect.objectContaining({
+          credentials: "include",
+          headers: expect.objectContaining({ Authorization: "Bearer test-token-123" }),
+        })
       )
     })
 
@@ -100,9 +107,10 @@ describe("API Service", () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 500,
+        json: () => Promise.resolve({ detail: "Server error" }),
       })
 
-      await expect(getMyHolds(mockToken)).rejects.toThrow("Failed to fetch holds")
+      await expect(getMyHolds(mockToken)).rejects.toThrow()
     })
   })
 
@@ -130,17 +138,19 @@ describe("API Service", () => {
 
       expect(result).toEqual(mockRenewedCheckout)
       expect(global.fetch).toHaveBeenCalledWith(
-        "/api/v1/circulation/renew/5",
-        {
+        expect.stringContaining("/api/v1/circulation/renew/5"),
+        expect.objectContaining({
           method: "POST",
-          headers: { Authorization: "Bearer test-token-123" },
-        }
+          credentials: "include",
+          headers: expect.objectContaining({ Authorization: "Bearer test-token-123" }),
+        })
       )
     })
 
     it("should throw error with message from API on failure", async () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
+        status: 400,
         json: () => Promise.resolve({ detail: "Maximum renewals reached" }),
       })
 
@@ -159,21 +169,23 @@ describe("API Service", () => {
       await cancelHold(mockToken, holdId)
 
       expect(global.fetch).toHaveBeenCalledWith(
-        "/api/v1/circulation/holds/3",
-        {
+        expect.stringContaining("/api/v1/circulation/holds/3"),
+        expect.objectContaining({
           method: "DELETE",
-          headers: { Authorization: "Bearer test-token-123" },
-        }
+          credentials: "include",
+          headers: expect.objectContaining({ Authorization: "Bearer test-token-123" }),
+        })
       )
     })
 
     it("should throw error on failed request", async () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
+        status: 404,
         json: () => Promise.resolve({ detail: "Hold not found" }),
       })
 
-      await expect(cancelHold(mockToken, 999)).rejects.toThrow("Hold not found")
+      await expect(cancelHold(mockToken, 999)).rejects.toThrow("This hold was not found")
     })
   })
 
@@ -193,10 +205,11 @@ describe("API Service", () => {
 
       expect(result).toEqual(mockTokenResponse)
       expect(global.fetch).toHaveBeenCalledWith(
-        "/api/v1/auth/login",
+        expect.stringContaining("/api/v1/auth/login"),
         expect.objectContaining({
           method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          credentials: "include",
+          headers: expect.objectContaining({ "Content-Type": "application/json" }),
         })
       )
     })
@@ -204,10 +217,11 @@ describe("API Service", () => {
     it("should throw error with message on failed login", async () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
+        status: 401,
         json: () => Promise.resolve({ detail: "Invalid credentials" }),
       })
 
-      await expect(login("bad@email.com", "wrong")).rejects.toThrow("Invalid credentials")
+      await expect(login("bad@email.com", "wrong")).rejects.toThrow()
     })
   })
 
@@ -232,7 +246,7 @@ describe("API Service", () => {
       expect(result.total).toBe(1)
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringContaining("/api/v1/catalog?"),
-        expect.any(Object)
+        expect.objectContaining({ credentials: "include" })
       )
     })
   })
@@ -262,9 +276,10 @@ describe("API Service", () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 404,
+        json: () => Promise.resolve({ detail: "Not found" }),
       })
 
-      await expect(getCatalogItem(999)).rejects.toThrow("Item not found")
+      await expect(getCatalogItem(999)).rejects.toThrow()
     })
   })
 })

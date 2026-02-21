@@ -13,7 +13,20 @@ from app.models.user import PatronStatus, User, UserRole
 
 @pytest.mark.integration
 async def test_patron_account_operations_workflow(client, test_db, test_staff, test_admin, test_catalog_item):
-    """Smoke-test the full patron account operations workflow used by staff."""
+    """Smoke-test the full patron account operations workflow used by staff.
+
+    Coverage checklist (requested staff operations):
+    - create adult/child/teen accounts, including guardian link
+    - update contact details
+    - update preferred branch
+    - change patron type/role
+    - merge duplicate accounts
+    - block/unblock/suspend/unsuspend account
+    - add staff note
+    - view checkout / hold / fine history
+    - reset password from staff
+    - print replacement card
+    """
 
     async def override_require_staff():
         return test_staff
@@ -110,6 +123,10 @@ async def test_patron_account_operations_workflow(client, test_db, test_staff, t
         json={"phone": "555-1212", "address": "123 Library Lane", "patron_type": "adult"},
     )
     assert update_resp.status_code == 200
+    update_payload = update_resp.json()
+    assert update_payload["phone"] == "555-1212"
+    assert update_payload["address"] == "123 Library Lane"
+    assert update_payload["patron_type"] == "adult"
 
     adult.home_branch_id = branch.id
     teen.patron_type = "adult"
@@ -146,6 +163,9 @@ async def test_patron_account_operations_workflow(client, test_db, test_staff, t
         },
     )
     assert merge_resp.status_code == 200
+    merge_payload = merge_resp.json()
+    assert merge_payload["merged_patron_id"] == adult.id
+    assert merge_payload["deleted_patron_id"] == duplicate.id
 
     # Block, unblock, suspend, unsuspend
     block_resp = await client.post(
@@ -153,24 +173,28 @@ async def test_patron_account_operations_workflow(client, test_db, test_staff, t
         json={"action": "block", "reason": "Policy violation"},
     )
     assert block_resp.status_code == 200
+    assert block_resp.json()["patron_status"] == PatronStatus.BLOCKED.value
 
     unblock_resp = await client.post(
         f"/api/v1/staff/patrons/{adult.id}/status",
         json={"action": "unblock"},
     )
     assert unblock_resp.status_code == 200
+    assert unblock_resp.json()["patron_status"] == PatronStatus.ACTIVE.value
 
     suspend_resp = await client.post(
         f"/api/v1/staff/patrons/{adult.id}/status",
         json={"action": "suspend", "reason": "Billing hold"},
     )
     assert suspend_resp.status_code == 200
+    assert suspend_resp.json()["patron_status"] == PatronStatus.SUSPENDED.value
 
     unsuspend_resp = await client.post(
         f"/api/v1/staff/patrons/{adult.id}/status",
         json={"action": "unsuspend"},
     )
     assert unsuspend_resp.status_code == 200
+    assert unsuspend_resp.json()["patron_status"] == PatronStatus.ACTIVE.value
 
     # Add staff note
     note_resp = await client.post(
@@ -178,6 +202,8 @@ async def test_patron_account_operations_workflow(client, test_db, test_staff, t
         json={"content": "Verified address with patron", "category": "general", "priority": "normal"},
     )
     assert note_resp.status_code == 201
+    note_payload = note_resp.json()
+    assert note_payload["content"] == "Verified address with patron"
 
     # View checkout / hold / fine history via detail and activity endpoints
     detail_resp = await client.get(f"/api/v1/staff/patrons/{adult.id}")
@@ -196,7 +222,9 @@ async def test_patron_account_operations_workflow(client, test_db, test_staff, t
         json={"send_email": False, "generate_temp_code": True},
     )
     assert reset_resp.status_code == 200
-    assert reset_resp.json()["temp_code"]
+    reset_payload = reset_resp.json()
+    assert reset_payload["temp_code"]
+    assert reset_payload["email_sent"] is False
 
     # Print replacement card
     card_resp = await client.post(
@@ -204,6 +232,8 @@ async def test_patron_account_operations_workflow(client, test_db, test_staff, t
         json={"card_type": "standard", "is_replacement": True, "reason": "Lost card"},
     )
     assert card_resp.status_code == 201
+    card_payload = card_resp.json()
+    assert card_payload["print_count"] >= 1
 
     await test_db.refresh(adult)
     await test_db.refresh(teen)
