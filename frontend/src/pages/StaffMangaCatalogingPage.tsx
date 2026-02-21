@@ -778,6 +778,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <input type="text" value={volumeSearchSeries}
                   onChange={e => setVolumeSearchSeries(e.target.value)}
                   placeholder="Filter by series title..."
+                  aria-label="Filter by series title"
                   className="flex-1 max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
                 <button onClick={() => loadVolumes(volumeSearchSeries)}
                   className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2">

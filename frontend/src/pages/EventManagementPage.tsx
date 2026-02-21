@@ -224,6 +224,7 @@ export default function EventManagementPage(): React.ReactElement {
                 <input
                   type="text"
                   placeholder="Search by title..."
+                  aria-label="Search by title"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

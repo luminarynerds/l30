@@ -19,6 +19,7 @@ export default function KnowledgeBaseSearch({
           value={query}
           onChange={e => onQueryChange(e.target.value)}
           placeholder="Search policies, procedures, how-to guides..."
+          aria-label="Search policies, procedures, how-to guides"
           className="w-full pl-10 pr-10 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         {query && (

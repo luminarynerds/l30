@@ -205,6 +205,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                       value={staffEmail}
                       onChange={(e) => setStaffEmail(e.target.value)}
                       placeholder="Search by staff email..."
+                      aria-label="Search by staff email"
                       className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     />
                   </div>

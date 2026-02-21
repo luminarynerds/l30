@@ -63,6 +63,7 @@ export default function StaffDirectoryPage() {
               <input
                 type="text"
                 placeholder="Search by name, email, or role..."
+                aria-label="Search by name, email, or role"
                 value={localSearchQuery}
                 onChange={(e) => setLocalSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}

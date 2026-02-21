@@ -245,6 +245,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
             <input
               type="text"
               placeholder="Search campaigns..."
+              aria-label="Search campaigns"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -780,6 +781,7 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
           <input
             type="text"
             placeholder="Search by email or name..."
+            aria-label="Search by email or name"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
