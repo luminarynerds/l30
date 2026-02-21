@@ -34,7 +34,7 @@ import { BRAND_ERROR_MESSAGES, SUCCESS_MESSAGES } from '@/constants/brandMessage
 // ============================================================================
 
 const defaultOptions: ToastOptions = {
-  duration: 4000,
+  duration: 5000,
   position: 'top-right',
   style: {
     background: '#2C241B',
@@ -48,7 +48,7 @@ const defaultOptions: ToastOptions = {
 
 const errorOptions: ToastOptions = {
   ...defaultOptions,
-  duration: 6000, // Longer for errors so users have time to read
+  duration: 7000, // Longer for errors so users have time to read
   style: {
     ...defaultOptions.style,
     background: '#7f1d1d', // red-900
@@ -77,7 +77,7 @@ const successOptions: ToastOptions = {
 
 const warningOptions: ToastOptions = {
   ...defaultOptions,
-  duration: 5000,
+  duration: 6000,
   style: {
     ...defaultOptions.style,
     background: '#78350f', // amber-900
