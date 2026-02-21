@@ -136,7 +136,7 @@ function getStatusConfig(status: string): { label: string; className: string; de
   }
 }
 
-function getReadingTimeEstimate(pageCount: number | null, itemType: string): string | null {
+export function getReadingTimeEstimate(pageCount: number | null, itemType: string): string | null {
   if (!pageCount) return null
 
   const wordsPerPage = 250
@@ -152,7 +152,7 @@ function getReadingTimeEstimate(pageCount: number | null, itemType: string): str
   }
 }
 
-function getComplexityRating(pageCount: number | null, itemType: string): { label: string; level: 'easy' | 'medium' | 'complex'; description: string } | null {
+export function getComplexityRating(pageCount: number | null, itemType: string): { label: string; level: 'easy' | 'medium' | 'complex'; description: string } | null {
   if (!pageCount) return null
 
   if (itemType === 'magazine') {

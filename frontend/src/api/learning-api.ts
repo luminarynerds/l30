@@ -200,6 +200,13 @@ export async function getMyCourses(): Promise<EnrolledCourse[]> {
   return authFetch<EnrolledCourse[]>(`${API_BASE}/learning/my-courses`)
 }
 
+/**
+ * Get all available courses (filtered by user role)
+ */
+export async function getAllCourses(): Promise<CourseListItem[]> {
+  return authFetch<CourseListItem[]>(`${API_BASE}/learning/courses`)
+}
+
 // ============ EXTERNAL RESOURCES API ============
 
 /**
