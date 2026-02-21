@@ -5,8 +5,11 @@ Provides endpoints for:
 - Selection list (wishlist) management
 - Converting selection items to purchase orders
 """
+import logging
 from datetime import datetime, timezone
 from decimal import Decimal
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
@@ -228,6 +231,7 @@ async def convert_to_purchase_order(
         return po
     except Exception as e:
         await db.rollback()
+        logger.exception("Failed to convert to purchase order")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Failed to convert to purchase order: {str(e)}"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to convert to purchase order"
         )

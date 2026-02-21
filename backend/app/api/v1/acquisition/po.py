@@ -22,7 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....core.email import send_email
-from ....core.exceptions import APIError
+from ....core.error_codes import ErrorCode
+from ....core.exceptions import APIError, InternalServerError
 from ....models.user import User, UserRole
 from ....schemas.acquisition import (
     POItemCreate, POItemResponse, POItemUpdate,
@@ -497,9 +498,8 @@ async def submit_for_approval(
     except (HTTPException, APIError):
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to submit purchase order for approval"
-        )
+        logger.exception("Failed to submit purchase order for approval")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
 @router.get("/purchase-orders/{po_id}/approve", response_model=PurchaseOrderResponse)

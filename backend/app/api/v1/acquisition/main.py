@@ -257,8 +257,9 @@ async def rollover_funds(
         )
     except Exception as e:
         await db.rollback()
+        logger.exception("Failed to rollover funds")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Failed to rollover funds: {str(e)}"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to rollover funds"
         )
 
 
