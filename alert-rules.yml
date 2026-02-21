@@ -410,3 +410,67 @@ groups:
         database_connection_pool_active
         /
         (database_connection_pool_active + database_connection_pool_idle)
+
+  # Monitoring Checklist Alerts - Notification Delivery & Job Health
+  - name: monitoring_checklist_alerts
+    interval: 60s
+    rules:
+      # Item #1/#2: Notification DLQ is growing (email or SMS)
+      - alert: NotificationDLQGrowing
+        expr: |
+          sum(failed_notification_records_pending) > 50
+        for: 10m
+        labels:
+          severity: warning
+          component: notifications
+        annotations:
+          summary: "Notification dead letter queue has {{ $value }} pending items"
+          description: "Failed email/SMS notifications are accumulating. Check SendGrid/Twilio status."
+
+      # Item #1/#2: Notification DLQ critical (many abandoned)
+      - alert: NotificationDLQAbandoned
+        expr: |
+          sum(increase(failed_notification_records_abandoned[1h])) > 10
+        for: 5m
+        labels:
+          severity: critical
+          component: notifications
+        annotations:
+          summary: "{{ $value }} notifications permanently abandoned in the last hour"
+          description: "Notifications have exhausted all retries. Patrons are not receiving emails/SMS."
+
+      # Item #8: Critical scheduled job has not run
+      - alert: ScheduledJobMissing
+        expr: |
+          (time() - job_last_successful_run_timestamp{job_id=~"daily_fine_calculation|daily_overdue_notifications|hourly_hold_expiration"}) > 93600
+        for: 5m
+        labels:
+          severity: critical
+          component: scheduler
+        annotations:
+          summary: "Scheduled job {{ $labels.job_id }} has not run successfully"
+          description: "A critical scheduled job has not completed successfully within its expected interval. The scheduler may have stopped."
+
+      # Item #4: Batch commit failure detected
+      - alert: BatchCommitFailure
+        expr: |
+          sum(increase(batch_commit_failure_total[1h])) > 0
+        for: 1m
+        labels:
+          severity: high
+          component: scheduler
+        annotations:
+          summary: "Batch commit failure in job {{ $labels.job_name }}"
+          description: "{{ $value }} batch commit failures detected. Some processed items may have been rolled back."
+
+      # Item #14: SendGrid not configured in production
+      - alert: EmailProviderNotConfigured
+        expr: |
+          email_provider_configured == 0
+        for: 5m
+        labels:
+          severity: critical
+          component: email
+        annotations:
+          summary: "Email provider is not configured"
+          description: "SendGrid API key is missing. All emails will fail silently in production."
