@@ -8,6 +8,8 @@ import BulkOperationsPanel, { BulkAction, useBulkSelection } from "../components
 import { Search, Plus, Edit, Trash2, X, Loader2, Book, Disc, Headphones, Newspaper, Film, Gamepad2, Package, Check, AlertTriangle, ChevronLeft, ChevronRight, Library, AlertCircle, ExternalLink, Image, RefreshCw, MapPin, Tag } from "lucide-react"
 import toast from "react-hot-toast"
 
+const CATALOGING_DRAFT_KEY = 'lsc_cataloging_draft'
+
 const ITEM_TYPES = [
   { value: "book", label: "Book", icon: Book },
   { value: "audiobook", label: "Audiobook", icon: Headphones },
@@ -107,6 +109,10 @@ export default function StaffCatalogingPage(): React.ReactElement {
   const [bulkModalValue, setBulkModalValue] = useState("")
   const [isBulkUpdating, setIsBulkUpdating] = useState(false)
 
+  // Draft autosave state
+  const [draftRestored, setDraftRestored] = useState(false)
+  const draftSaveTimeout = useRef<NodeJS.Timeout | null>(null)
+
   // Bulk selection
   const { selectedIds, setSelectedIds, toggleSelection, isSelected, selectedCount } = useBulkSelection()
 
@@ -116,6 +122,36 @@ export default function StaffCatalogingPage(): React.ReactElement {
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
+
+  // Autosave form draft to localStorage (debounced)
+  useEffect(() => {
+    if (!showAddForm || editingItem) return
+    // Only save if there's meaningful data
+    const hasData = formData.title || formData.author || formData.isbn
+    if (!hasData) {
+      localStorage.removeItem(CATALOGING_DRAFT_KEY)
+      return
+    }
+    if (draftSaveTimeout.current) clearTimeout(draftSaveTimeout.current)
+    draftSaveTimeout.current = setTimeout(() => {
+      localStorage.setItem(CATALOGING_DRAFT_KEY, JSON.stringify(formData))
+    }, 1000)
+    return () => {
+      if (draftSaveTimeout.current) clearTimeout(draftSaveTimeout.current)
+    }
+  }, [formData, showAddForm, editingItem])
+
+  // Warn before navigating away with unsaved form data
+  useEffect(() => {
+    if (!showAddForm) return
+    const hasData = formData.title || formData.author || formData.isbn
+    if (!hasData) return
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [showAddForm, formData.title, formData.author, formData.isbn])
 
   const handleSearch = useCallback(async (page = 1) => {
     if (!token) return
@@ -245,7 +281,24 @@ export default function StaffCatalogingPage(): React.ReactElement {
   }
 
   const openAddForm = () => {
-    setFormData(emptyForm)
+    // Try to restore a saved draft
+    const savedDraft = localStorage.getItem(CATALOGING_DRAFT_KEY)
+    if (savedDraft) {
+      try {
+        const parsed = JSON.parse(savedDraft) as FormData
+        setFormData({ ...emptyForm, ...parsed })
+        setDraftRestored(true)
+        setShowZ3950Search(false) // Skip import panel if restoring draft
+      } catch {
+        setFormData(emptyForm)
+        setDraftRestored(false)
+        setShowZ3950Search(true)
+      }
+    } else {
+      setFormData(emptyForm)
+      setDraftRestored(false)
+      setShowZ3950Search(true) // Show Z39.50 import by default for new items
+    }
     setEditingItem(null)
     setDuplicates([])
     setShowDuplicateWarning(false)
@@ -280,6 +333,8 @@ export default function StaffCatalogingPage(): React.ReactElement {
     setShowDuplicateWarning(false)
     setShowZ3950Search(false)
     setZ3950Results([])
+    setDraftRestored(false)
+    localStorage.removeItem(CATALOGING_DRAFT_KEY)
   }
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -577,39 +632,51 @@ export default function StaffCatalogingPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between z-10">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingItem ? "Edit Item" : "Add New Item"}</h2>
-              <div className="flex items-center gap-2">
-                {!editingItem && (
-                  <button onClick={() => setShowZ3950Search(!showZ3950Search)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-sm bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
-                    title="Search Library of Congress">
-                    <Library className="w-4 h-4" />
-                    Copy Catalog
-                  </button>
-                )}
-                <button onClick={closeForm} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-orange">
-                  <X aria-hidden="true" className="w-5 h-5" />
-                </button>
-              </div>
+              <button onClick={closeForm} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+                <X aria-hidden="true" className="w-5 h-5" />
+              </button>
             </div>
 
-            {/* Z39.50 Search Panel */}
-            {showZ3950Search && (
-              <div className="px-6 py-4 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-medium text-blue-800 dark:text-blue-300 flex items-center gap-2">
-                    <Library className="w-4 h-4" />
-                    Search Library of Congress
+            {/* Z39.50 Import Panel */}
+            {showZ3950Search && !editingItem && (
+              <div className="px-6 py-5 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800">
+                <div className="flex items-center gap-2 mb-2">
+                  <Library className="w-5 h-5 text-blue-700 dark:text-blue-300" />
+                  <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-200">
+                    Import from Library of Congress
                   </h3>
+                </div>
+                <p className="text-sm text-blue-700 dark:text-blue-400 mb-4">
+                  Save time by importing catalog data. Enter an ISBN or title to search.
+                </p>
+
+                {/* Quick search within the import panel */}
+                <div className="flex gap-2 mb-3">
+                  <input
+                    type="text"
+                    value={formData.isbn || formData.title}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      // If it looks like an ISBN (digits/dashes), put it in isbn; otherwise title
+                      if (/^[\d\-X]+$/.test(val.replace(/\s/g, ''))) {
+                        setFormData(prev => ({ ...prev, isbn: val, title: '' }))
+                      } else {
+                        setFormData(prev => ({ ...prev, title: val, isbn: '' }))
+                      }
+                    }}
+                    placeholder="Enter ISBN (e.g., 978-0-123456-78-9) or title..."
+                    className="flex-1 px-4 py-2.5 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    autoFocus
+                  />
                   <button onClick={handleZ3950Search} disabled={isSearchingZ3950 || (!formData.isbn && !formData.title)}
-                    className="px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg flex items-center gap-2 transition-colors">
+                    className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg flex items-center gap-2 font-medium transition-colors">
                     {isSearchingZ3950 ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
                     Search
                   </button>
                 </div>
-                <p className="text-sm text-blue-700 dark:text-blue-400 mb-3">Enter ISBN or title below, then click Search to find records.</p>
 
                 {z3950Results.length > 0 && (
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                  <div className="space-y-2 max-h-48 overflow-y-auto mb-3">
                     {z3950Results.map((record, idx) => (
                       <div key={idx} className="p-3 bg-white dark:bg-earth-800 rounded-lg flex items-start justify-between gap-3 border border-blue-200 dark:border-blue-800">
                         <div className="min-w-0 flex-1">
@@ -626,6 +693,14 @@ export default function StaffCatalogingPage(): React.ReactElement {
                     ))}
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowZ3950Search(false)}
+                  className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  Skip, enter details manually
+                </button>
               </div>
             )}
 
@@ -666,6 +741,40 @@ export default function StaffCatalogingPage(): React.ReactElement {
             )}
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              {/* Draft restored notice */}
+              {draftRestored && (
+                <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                  <p className="text-sm text-green-800 dark:text-green-300 flex items-center gap-2">
+                    <Check className="w-4 h-4" />
+                    Draft restored from your last session.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormData(emptyForm)
+                      setDraftRestored(false)
+                      setShowZ3950Search(true)
+                      localStorage.removeItem(CATALOGING_DRAFT_KEY)
+                    }}
+                    className="text-sm text-green-700 dark:text-green-400 hover:underline font-medium"
+                  >
+                    Discard draft
+                  </button>
+                </div>
+              )}
+
+              {/* Re-open import option */}
+              {!showZ3950Search && !editingItem && (
+                <button
+                  type="button"
+                  onClick={() => setShowZ3950Search(true)}
+                  className="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  <Library className="w-4 h-4" />
+                  Import from Library of Congress instead
+                </button>
+              )}
+
               {/* Cover Preview */}
               {(editingItem || formData.cover_url) && (
                 <div className="flex items-start gap-4 p-4 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl">
