@@ -229,7 +229,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="p-2 rounded-full hover:bg-sage/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-2 rounded-full hover:bg-sage/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -269,7 +269,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
               <button
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="p-2 rounded-full hover:bg-sage/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-2 rounded-full hover:bg-sage/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 aria-label="Next page"
               >
                 <ChevronRight className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />

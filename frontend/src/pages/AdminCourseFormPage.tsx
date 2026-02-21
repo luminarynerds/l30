@@ -928,7 +928,7 @@ export default function AdminCourseFormPage() {
                             className="
                               p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                               hover:bg-lsc-cream dark:hover:bg-earth-600
-                              disabled:opacity-30 disabled:cursor-not-allowed
+                              disabled:opacity-50 disabled:cursor-not-allowed
                               focus:outline-none focus:ring-2 focus:ring-lsc-orange
                               min-w-[44px] min-h-[44px] flex items-center justify-center
                             "
@@ -945,7 +945,7 @@ export default function AdminCourseFormPage() {
                             className="
                               p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
                               hover:bg-lsc-cream dark:hover:bg-earth-600
-                              disabled:opacity-30 disabled:cursor-not-allowed
+                              disabled:opacity-50 disabled:cursor-not-allowed
                               focus:outline-none focus:ring-2 focus:ring-lsc-orange
                               min-w-[44px] min-h-[44px] flex items-center justify-center
                             "
