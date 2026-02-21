@@ -235,7 +235,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                     </div>
 
                     <div className="flex gap-3">
-                      <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-medium transition-colors">
+                      <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
                         <Heart aria-hidden="true" className="w-4 h-4" />
                         Request Mentoring
                       </button>
@@ -265,7 +265,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                 </p>
                 <button
                   onClick={() => setShowApplicationForm(true)}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
                 >
                   <Heart aria-hidden="true" className="w-5 h-5" />
                   Apply Now
@@ -352,7 +352,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                   <div className="flex gap-4">
                     <button
                       type="submit"
-                      className="flex-1 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-semibold transition-colors"
+                      className="flex-1 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
                     >
                       Submit Application
                     </button>
@@ -409,7 +409,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                 </div>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-medium transition-colors"
+                  className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
                 >
                   Log Hours
                 </button>

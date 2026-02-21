@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
 
@@ -35,7 +35,6 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
   acknowledgedPolicies,
   onSuccess,
 }) => {
-  const { toast } = useToast();
   const [expandedPolicyId, setExpandedPolicyId] = useState<number | null>(null);
   const [checkedPolicies, setCheckedPolicies] = useState<Set<number>>(
     new Set(acknowledgedPolicies.map((p) => p.policy_id))
@@ -52,18 +51,11 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
     mutationFn: (policyId: number) =>
       onboardingApi.acknowledgePolicy(onboardingId, policyId),
     onSuccess: (data) => {
-      toast({
-        title: 'Success',
-        description: 'Policy acknowledged successfully',
-      });
+      toast.success('Policy acknowledged successfully');
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to acknowledge policy',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to acknowledge policy');
     },
   });
 

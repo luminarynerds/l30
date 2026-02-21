@@ -121,7 +121,7 @@ function StaffPatronsPageContent() {
             </div>
             <button
               onClick={() => setIsCardScanOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
             >
               <Barcode className="w-5 h-5" />
               Scan Card

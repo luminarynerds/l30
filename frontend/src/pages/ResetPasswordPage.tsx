@@ -85,7 +85,7 @@ export default function ResetPasswordPage(): React.ReactElement {
           </p>
           <Link
             to="/login"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg transition-colors"
+            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
           >
             {t('auth.signInNow')}
           </Link>

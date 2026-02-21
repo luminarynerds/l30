@@ -21,7 +21,7 @@ import {
   User,
 } from 'lucide-react';
 import { onboardingApi } from '@/api/onboarding-api';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 
 interface CheckInMeeting {
   id: number
@@ -136,25 +136,17 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
   isOpen,
   onClose,
 }) => {
-  const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
   const acknowledgePolicy = async (policyId: number) => {
     try {
       setIsLoading(true);
       await onboardingApi.acknowledgePolicy(onboarding.id, policyId);
-      toast({
-        title: 'Success',
-        description: 'Policy acknowledged successfully',
-      });
+      toast.success('Policy acknowledged successfully');
       // Refresh onboarding data
     } catch (error: unknown) {
       const apiError = error as ApiError;
-      toast({
-        title: 'Error',
-        description: apiError.response?.data?.detail || 'Failed to acknowledge policy',
-        variant: 'destructive',
-      });
+      toast.error(apiError.response?.data?.detail || 'Failed to acknowledge policy');
     } finally {
       setIsLoading(false);
     }

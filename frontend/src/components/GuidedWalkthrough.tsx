@@ -246,7 +246,7 @@ export default function GuidedWalkthrough({
             </button>
             <button
               onClick={handleMarkComplete}
-              className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange text-white font-medium transition-colors"
+              className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors"
             >
               {isLastStep ? 'Complete' : 'Next Step'}
             </button>

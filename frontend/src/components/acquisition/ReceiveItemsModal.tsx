@@ -146,7 +146,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Items to Receive</h3>
                   {remainingItems.length > 0 && (
-                    <button onClick={handleReceiveAll} className="text-sm px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange text-white rounded-lg font-medium transition-colors">
+                    <button onClick={handleReceiveAll} className="text-sm px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors">
                       Receive All
                     </button>
                   )}

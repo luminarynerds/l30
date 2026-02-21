@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { DestructiveActionDialog } from '@/components/dialogs/DestructiveActionDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useInsurancePolicies, useCreateInsurancePolicy, useUpdateInsurancePolicy, useDeleteInsurancePolicy } from '../hooks/useComplianceApi';
 import {
@@ -77,6 +78,8 @@ export default function InsuranceManagement(): React.ReactElement {
   });
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const filteredPolicies = policies.filter((policy) => {
     const matchesSearch = policy.policy_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -178,13 +181,20 @@ export default function InsuranceManagement(): React.ReactElement {
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this policy?')) {
-      try {
-        await deletePolicy.mutateAsync(id);
-      } catch (err: unknown) {
-        // Error handling is done in the mutation
-      }
+  const handleDelete = (id: string) => {
+    setPendingDeleteId(id);
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDeleteId) return;
+    try {
+      await deletePolicy.mutateAsync(pendingDeleteId);
+    } catch (err: unknown) {
+      // Error handling is done in the mutation
+    } finally {
+      setShowDeleteConfirm(false);
+      setPendingDeleteId(null);
     }
   };
 
@@ -667,5 +677,13 @@ export default function InsuranceManagement(): React.ReactElement {
         </div>
       )}
     </div>
+
+      <DestructiveActionDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Policy"
+        message="Are you sure you want to delete this policy? This action cannot be undone."
+        onConfirm={confirmDelete}
+        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
+      />
   );
 }

@@ -126,7 +126,7 @@ export default function FinancialReportsPage(): React.ReactElement {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Financial Reports</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Revenue, expenses, and fund management</p>
           </div>
-          <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl flex items-center gap-2 transition-colors">
+          <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Download className="w-5 h-5" />
             Export CSV
           </button>

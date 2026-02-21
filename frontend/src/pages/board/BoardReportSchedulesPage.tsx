@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog";
 import { Plus, Edit2, Trash2, Clock, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import toast from "react-hot-toast";
@@ -43,6 +44,8 @@ export default function BoardReportSchedulesPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
 
   useEffect(() => {
     fetchSchedules();
@@ -61,12 +64,16 @@ export default function BoardReportSchedulesPage() {
     }
   };
 
-  const deleteSchedule = async (id: number) => {
-    if (!window.confirm("Are you sure you want to delete this schedule?")) return;
+  const deleteSchedule = (id: number) => {
+    setPendingDeleteId(id);
+    setShowDeleteConfirm(true);
+  };
 
+  const confirmDeleteSchedule = async () => {
+    if (pendingDeleteId === null) return;
     try {
-      setDeleting(id);
-      await api.delete(`/api/v1/board/reports/schedules/${id}`);
+      setDeleting(pendingDeleteId);
+      await api.delete(`/api/v1/board/reports/schedules/${pendingDeleteId}`);
       toast.success("Schedule deleted");
       fetchSchedules();
     } catch (error: unknown) {
@@ -74,6 +81,8 @@ export default function BoardReportSchedulesPage() {
       toast.error("Failed to delete schedule");
     } finally {
       setDeleting(null);
+      setShowDeleteConfirm(false);
+      setPendingDeleteId(null);
     }
   };
 
@@ -496,5 +505,14 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
         </div>
       </div>
     </div>
+
+      <DestructiveActionDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Schedule"
+        message="Are you sure you want to delete this schedule? This action cannot be undone."
+        isLoading={deleting !== null}
+        onConfirm={confirmDeleteSchedule}
+        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
+      />
   );
 }

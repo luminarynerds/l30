@@ -91,7 +91,7 @@ export default function EscalationModal({
       <div>
         <button
           onClick={() => setShowModal(true)}
-          className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-medium transition-colors"
+          className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
         >
           Contact Support
         </button>
@@ -268,7 +268,7 @@ export default function EscalationModal({
           <button
             onClick={handleSubmit}
             disabled={!selectedMethod || isSubmitting}
-            className="px-6 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Request'}
           </button>

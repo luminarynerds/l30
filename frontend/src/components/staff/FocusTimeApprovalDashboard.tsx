@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { useToast } from '@/hooks/use-toast'
+import toast from 'react-hot-toast';
 import {
   getPendingFocusTimeApprovals,
   approveFocusTimeRequest,
@@ -40,7 +40,6 @@ interface ApprovalWithDetails extends FocusTimeApproval {
 }
 
 export const FocusTimeApprovalDashboard: React.FC = () => {
-  const { toast } = useToast()
   const [selectedApprovalId, setSelectedApprovalId] = useState<number | null>(null)
   const [decisionComment, setDecisionComment] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -61,10 +60,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
         decision_comment: decisionComment || undefined,
       }),
     onSuccess: () => {
-      toast({
-        title: 'Approved',
-        description: 'Focus time request approved successfully',
-      })
+      toast.success('Focus time request approved successfully')
       setDecisionComment('')
       setSelectedApprovalId(null)
       setIsModalOpen(false)
@@ -72,11 +68,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
       refetchApprovals()
     },
     onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to approve focus time',
-        variant: 'destructive',
-      })
+      toast.error(error.message || 'Failed to approve focus time')
     },
   })
 
@@ -85,10 +77,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
     mutationFn: (approvalId: number) =>
       rejectFocusTimeRequest(approvalId, decisionComment),
     onSuccess: () => {
-      toast({
-        title: 'Rejected',
-        description: 'Focus time request rejected',
-      })
+      toast.success('Focus time request rejected')
       setDecisionComment('')
       setSelectedApprovalId(null)
       setIsModalOpen(false)
@@ -96,11 +85,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
       refetchApprovals()
     },
     onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to reject focus time',
-        variant: 'destructive',
-      })
+      toast.error(error.message || 'Failed to reject focus time')
     },
   })
 
@@ -134,11 +119,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
     if (!selectedApprovalId || !pendingAction) return
 
     if (pendingAction === 'reject' && !decisionComment.trim()) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please provide a reason for rejection',
-        variant: 'destructive',
-      })
+      toast.error('Please provide a reason for rejection')
       return
     }
 

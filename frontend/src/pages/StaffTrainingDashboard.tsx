@@ -522,7 +522,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => navigate(`/learn/course/${alert.courseId}`)} className={clsx('px-3 py-1.5 text-sm font-medium rounded-xl transition-colors', alert.type === 'overdue' ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-lsc-orange hover:bg-lsc-orange text-white')}>Resume</button>
+                      <button onClick={() => navigate(`/learn/course/${alert.courseId}`)} className={clsx('px-3 py-1.5 text-sm font-medium rounded-xl transition-colors', alert.type === 'overdue' ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white')}>Resume</button>
                       <button onClick={() => dismissAlert(alert.id)} className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown" aria-label="Dismiss alert"><X aria-hidden="true" className="w-4 h-4" /></button>
                     </div>
                   </div>
@@ -662,7 +662,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                     <button
                       onClick={() => enrollMutation.mutate(course.id)}
                       disabled={enrollMutation.isPending}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-xl font-medium text-sm transition-colors"
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl font-medium text-sm transition-colors"
                     >
                       <Plus aria-hidden="true" className="w-4 h-4" />
                       Enroll Now

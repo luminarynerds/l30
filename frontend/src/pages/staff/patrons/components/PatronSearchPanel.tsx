@@ -70,7 +70,7 @@ export function PatronSearchPanel({
           <button
             type="submit"
             disabled={isSearching}
-            className="px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
+            className="px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
           >
             {isSearching ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

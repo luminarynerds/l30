@@ -13,7 +13,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
+import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import type { ChecklistCategory } from '@/services/staff-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -69,7 +69,6 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
   onSuccess,
   availableCategories = [],
 }) => {
-  const { toast } = useToast();
   const [showNewForm, setShowNewForm] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
@@ -95,10 +94,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
     mutationFn: (data: CreateChecklistData) =>
       onboardingApi.createChecklistItem(onboardingId, data),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Checklist item created',
-      });
+      toast.success('Checklist item created');
       setFormData({
         title: '',
         category: availableCategories.length > 0 ? availableCategories[0].key : 'office',
@@ -110,11 +106,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to create item',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to create item');
     },
   });
 
@@ -122,29 +114,18 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
     mutationFn: (data: UpdateChecklistData) =>
       onboardingApi.updateChecklistItem(onboardingId, data.itemId, data.updates),
     onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'Checklist item updated',
-      });
+      toast.success('Checklist item updated');
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast({
-        title: 'Error',
-        description: error.response?.data?.detail || 'Failed to update item',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to update item');
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title || !formData.category) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please fill in required fields',
-        variant: 'destructive',
-      });
+      toast.error('Please fill in required fields');
       return;
     }
 

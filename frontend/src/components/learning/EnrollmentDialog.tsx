@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
+import toast from 'react-hot-toast';
 import { learningApi } from '@/api/learning-api';
 
 interface EnrollmentDialogProps {
@@ -26,25 +26,16 @@ export const EnrollmentDialog: React.FC<EnrollmentDialogProps> = ({
   onSuccess,
 }) => {
   const [loading, setLoading] = useState(false);
-  const { toast } = useToast();
 
   const handleEnroll = async () => {
     setLoading(true);
     try {
       await learningApi.enrollInCourse(courseId);
-      toast({
-        title: 'Enrolled Successfully',
-        description: `You are now enrolled in ${courseTitle}`,
-        variant: 'default',
-      });
+      toast.success(`You are now enrolled in ${courseTitle}`);
       onOpenChange(false);
       onSuccess?.();
     } catch (error: any) {
-      toast({
-        title: 'Enrollment Failed',
-        description: error.response?.data?.detail || 'Failed to enroll in course',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to enroll in course');
     } finally {
       setLoading(false);
     }

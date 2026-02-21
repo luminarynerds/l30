@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
+import toast from 'react-hot-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { learningApi } from '@/api/learning-api';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -43,7 +43,6 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<QuizResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     loadQuestions();
@@ -56,11 +55,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
       setQuestions(response.questions || []);
       setState('questions');
     } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: 'Failed to load quiz questions',
-        variant: 'destructive',
-      });
+      toast.error('Failed to load quiz questions');
     }
   };
 
@@ -74,11 +69,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
   const handleSubmit = async () => {
     // Validate all questions answered
     if (Object.keys(answers).length !== questions.length) {
-      toast({
-        title: 'Incomplete',
-        description: 'Please answer all questions before submitting',
-        variant: 'destructive',
-      });
+      toast.error('Please answer all questions before submitting');
       return;
     }
 
@@ -96,11 +87,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
       setState('results');
       onSuccess?.(response.score, response.percentage, response.passed);
     } catch (error: any) {
-      toast({
-        title: 'Submission Failed',
-        description: error.response?.data?.detail || 'Failed to submit quiz',
-        variant: 'destructive',
-      });
+      toast.error(error.response?.data?.detail || 'Failed to submit quiz');
     } finally {
       setSubmitting(false);
     }
