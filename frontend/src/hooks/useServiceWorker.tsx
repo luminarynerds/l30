@@ -338,7 +338,7 @@ export function useServiceWorker() {
         }
         toast('Operation saved for sync', {
           icon: '⏳',
-          duration: 3000,
+          duration: 5000,
         })
         break
 
