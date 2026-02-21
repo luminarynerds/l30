@@ -63,6 +63,7 @@ const errorOptions: ToastOptions = {
 
 const successOptions: ToastOptions = {
   ...defaultOptions,
+  duration: 4500,
   style: {
     ...defaultOptions.style,
     background: '#14532d', // green-900
@@ -77,12 +78,13 @@ const successOptions: ToastOptions = {
 
 const warningOptions: ToastOptions = {
   ...defaultOptions,
-  duration: 6000,
+  duration: 8000,
   style: {
     ...defaultOptions.style,
     background: '#78350f', // amber-900
     color: '#fffbeb', // amber-50
-    border: '1px solid #92400e', // amber-800
+    border: '2px solid #f59e0b', // amber-500 for stronger prominence
+    boxShadow: '0 0 0 1px rgba(245, 158, 11, 0.4)',
   },
   iconTheme: {
     primary: '#f59e0b', // amber-500
@@ -396,7 +398,11 @@ export const toastWarning = {
    * Generic warning
    */
   generic: (message: string) => {
-    return toast(message, {
+    const normalizedMessage = message.trim().toLowerCase().startsWith('heads up:')
+      ? message
+      : `Heads up: ${message}`
+
+    return toast(normalizedMessage, {
       ...warningOptions,
       icon: '⚠️',
     })
@@ -407,7 +413,7 @@ export const toastWarning = {
    */
   unsavedChanges: (message?: string) => {
     return toast(
-      message || 'You have unsaved changes. Make sure to save before leaving!',
+      message || 'Heads up: You have unsaved changes. Save before leaving to keep your work.',
       {
         ...warningOptions,
         icon: '⚠️',
@@ -420,7 +426,7 @@ export const toastWarning = {
    */
   slowConnection: (message?: string) => {
     return toast(
-      message || 'Your connection is slow. Some features may take longer to load.',
+      message || 'Heads up: Your connection is slow. Some features may take longer to load.',
       {
         ...warningOptions,
         icon: '⚠️',
