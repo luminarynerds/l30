@@ -536,12 +536,12 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <input type="text" placeholder="Search trainings..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search trainings" className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50" />
+                  <input type="text" placeholder="Search trainings..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search trainings" className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
                 </div>
                 <div className="flex items-center gap-2">
                   <label htmlFor="status-filter" className="sr-only">Filter by status</label>
                   <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <select id="status-filter" aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50">
+                  <select id="status-filter" aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange">
                     <option value="all">All Status</option>
                     <option value="completed">Completed</option>
                     <option value="in_progress">In Progress</option>

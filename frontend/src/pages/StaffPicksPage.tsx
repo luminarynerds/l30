@@ -698,7 +698,7 @@ export default function StaffPicksPage(): React.ReactElement {
                               <button
                                 onClick={() => handleMoveItem(item, "up")}
                                 disabled={index === 0}
-                                className="p-1 hover:text-lsc-orange dark:hover:text-lsc-orange-light disabled:opacity-30 disabled:cursor-not-allowed"
+                                className="p-1 hover:text-lsc-orange dark:hover:text-lsc-orange-light disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 <ArrowUp className="w-4 h-4" />
                               </button>
@@ -706,7 +706,7 @@ export default function StaffPicksPage(): React.ReactElement {
                               <button
                                 onClick={() => handleMoveItem(item, "down")}
                                 disabled={index === selectedList.items.length - 1}
-                                className="p-1 hover:text-lsc-orange dark:hover:text-lsc-orange-light disabled:opacity-30 disabled:cursor-not-allowed"
+                                className="p-1 hover:text-lsc-orange dark:hover:text-lsc-orange-light disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 <ArrowDown className="w-4 h-4" />
                               </button>
