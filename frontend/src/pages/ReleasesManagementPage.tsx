@@ -682,6 +682,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                   <input
                     type="text"
                     placeholder="Search authors..."
+                    aria-label="Search authors"
                     value={authorSearch}
                     onChange={(e) => setAuthorSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"

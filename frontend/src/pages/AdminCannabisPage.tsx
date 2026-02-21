@@ -346,6 +346,7 @@ function StrainsTab({
           <input
             type="text"
             placeholder="Search strains by name or description..."
+            aria-label="Search strains by name or description"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"

@@ -511,6 +511,7 @@ export default function SelectionListPage(): React.ReactElement {
                       value={externalQuery}
                       onChange={(e) => setExternalQuery(e.target.value)}
                       placeholder="Search by title, author, or ISBN"
+                      aria-label="Search by title, author, or ISBN"
                       onKeyDown={(e) => e.key === 'Enter' && handleExternalSearch()}
                       className="flex-1 px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />

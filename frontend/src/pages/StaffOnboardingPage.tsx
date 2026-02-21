@@ -338,6 +338,7 @@ export default function StaffOnboardingPage() {
               <label className="block text-sm font-medium mb-2">Search</label>
               <Input
                 placeholder="Search by name or position..."
+                aria-label="Search by name or position"
                 value={filters.searchTerm}
                 onChange={(e) =>
                   setFilters({ ...filters, searchTerm: e.target.value })
@@ -367,6 +368,7 @@ export default function StaffOnboardingPage() {
               <label className="block text-sm font-medium mb-2">Department</label>
               <Input
                 placeholder="Filter by department..."
+                aria-label="Filter by department"
                 value={filters.department}
                 onChange={(e) =>
                   setFilters({ ...filters, department: e.target.value })

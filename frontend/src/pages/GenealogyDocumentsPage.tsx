@@ -205,6 +205,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
                   onChange={e => setSearch(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && loadDocuments()}
                   placeholder="Search by title, description, or OCR text..."
+                  aria-label="Search by title, description, or OCR text"
                   className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white"
                 />
               </div>

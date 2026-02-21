@@ -614,6 +614,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     <input
                       type="text"
                       placeholder="Search partners..."
+                      aria-label="Search partners"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
