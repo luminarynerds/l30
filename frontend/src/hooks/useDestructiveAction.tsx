@@ -148,7 +148,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
               </div>
             ),
             {
-              duration: Math.min(duration, 8000),
+              duration: Math.min(duration, 15000),
               position: 'bottom-center',
             }
           )

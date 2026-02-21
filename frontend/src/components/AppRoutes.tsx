@@ -398,10 +398,14 @@ export default function AppRoutes(): React.ReactElement {
         <Toaster
           position="top-right"
           toastOptions={{
-            duration: 4000,
+            duration: 5000,
             style: {
               background: "#2C2520",
               color: "#F9F7F4",
+            },
+            ariaProps: {
+              role: 'status',
+              'aria-live': 'polite',
             },
           }}
         />
