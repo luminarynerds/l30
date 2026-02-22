@@ -40,8 +40,8 @@ export interface AnnualReport {
   status: 'draft' | 'generated' | 'validated' | 'submitted' | 'rejected'
   is_validated: boolean
   validation_errors?: AnnualReportValidationError[]
-  created_at: string
-  updated_at?: string
+  generated_at: string
+  last_modified_at?: string
   submitted_to_state_at?: string
   submission_status?: string
   // All metrics - allow any additional metric fields
@@ -60,8 +60,14 @@ export interface GenerateReportResponse {
   fiscal_year: number
   state_code: string
   library_name: string
+  library_id?: string
   status: string
-  created_at: string
+  is_validated: boolean
+  total_checkouts?: number
+  total_registered_patrons?: number
+  total_programs_offered?: number
+  generated_at: string
+  last_modified_at?: string
 }
 
 export interface ReportListResponse {
