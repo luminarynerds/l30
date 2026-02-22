@@ -236,6 +236,23 @@ class TestSettingsValidation:
         assert "http://localhost:3000" in origins
         assert "https://example.com:8443" in origins
 
+    def test_learning_certificate_verify_url_uses_configured_public_api_base(self):
+        """Test learning certificate verify URL uses configured public API base."""
+        from app.core.config import Settings
+
+        settings = Settings(
+            database_url="postgresql://user:pass@localhost:5432/test",
+            secret_key="test-secret",
+            public_api_base_url="https://staging.littleschitt.com/",
+        )
+
+        verify_url = settings.learning_certificate_verify_url("LSC-ABC12345")
+        assert (
+            verify_url
+            == "https://staging.littleschitt.com/api/v1/learning/certificates/LSC-ABC12345/verify"
+        )
+
+
 
 @pytest.mark.unit
 class TestPasswordValidationRules:
