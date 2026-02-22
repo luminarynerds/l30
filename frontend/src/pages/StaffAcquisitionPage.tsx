@@ -208,7 +208,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       return
     }
     try {
-      await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ item_ids: selectedItems, vendor_id: vendors[0]?.id, fund_id: funds[0]?.id }) })
+      await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ selection_item_ids: selectedItems, vendor_id: vendors[0]?.id, fund_id: funds[0]?.id }) })
       toast.success("Purchase order created")
       setSelectedItems([])
       setActiveTab("orders")
