@@ -63,6 +63,8 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(audiobooks.router, prefix="/api/v1")
     app.include_router(content_flags.router, prefix="/api/v1")
     app.include_router(database_subscriptions.router, prefix="/api/v1")
+    usage_statistics = _lazy_import('app.api.v1.usage_statistics')
+    app.include_router(usage_statistics.router, prefix="/api/v1")
 
 
 def register_core_content_routers(app: FastAPI) -> None:
