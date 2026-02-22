@@ -38,6 +38,53 @@ export interface EventsResult {
   }
 }
 
+type LegacyEventsResult = {
+  items?: Event[]
+  total?: number
+  page?: number
+  per_page?: number
+}
+
+function normalizeEventsResult(payload: EventsResult | Event[] | LegacyEventsResult): EventsResult {
+  // Current API contract: { data, pagination }
+  if (!Array.isArray(payload) && 'data' in payload && 'pagination' in payload) {
+    return payload
+  }
+
+  // Backward compatibility for old payload shapes used by tests/legacy backends.
+  if (Array.isArray(payload)) {
+    return {
+      data: payload,
+      pagination: {
+        page: 1,
+        per_page: payload.length,
+        total: payload.length,
+        total_pages: payload.length > 0 ? 1 : 0,
+        has_next: false,
+        has_previous: false,
+      },
+    }
+  }
+
+  const items = payload.items ?? []
+  const page = payload.page ?? 1
+  const perPage = payload.per_page ?? (items.length || 20)
+  const total = payload.total ?? items.length
+  const totalPages = Math.ceil(total / Math.max(perPage, 1))
+
+  return {
+    data: items,
+    pagination: {
+      page,
+      per_page: perPage,
+      total,
+      total_pages: totalPages,
+      has_next: page < totalPages,
+      has_previous: page > 1,
+    },
+  }
+}
+
 export interface RegistrationCreate {
   patron_name: string
   patron_email: string
@@ -180,7 +227,8 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     if (filters.page) params.set('page', String(filters.page))
     if (filters.per_page) params.set('per_page', String(filters.per_page))
 
-    return await fetchApi<EventsResult>(`/events?${params}`)
+    const response = await fetchApi<EventsResult | Event[] | LegacyEventsResult>(`/events?${params}`)
+    return normalizeEventsResult(response)
   } catch {
     throw new Error('Failed to fetch events')
   }
