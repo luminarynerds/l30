@@ -87,7 +87,7 @@ export async function getPartnerActivityReport(
   if (endDate) params.append('end_date', endDate);
   const queryString = params.toString();
   return fetchApi(
-    `/api/v1/staff/outreach/partners/${partnerId}/activity-report${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/partners/${partnerId}/activity-report${queryString ? `?${queryString}` : ''}`,
     { method: 'GET' }
   );
 }
@@ -99,7 +99,7 @@ export async function getPartnerEngagementAudit(
   partnerId: number
 ): Promise<any> {
   return fetchApi(
-    `/api/v1/staff/outreach/partners/${partnerId}/engagement-audit`,
+    `/staff/outreach/partners/${partnerId}/engagement-audit`,
     { method: 'GET' }
   );
 }
@@ -128,7 +128,7 @@ export async function getVisitCompletionAudit(
   partnerId: number
 ): Promise<any> {
   return fetchApi(
-    `/api/v1/staff/outreach/partners/${partnerId}/visit-audit`,
+    `/staff/outreach/partners/${partnerId}/visit-audit`,
     { method: 'GET' }
   );
 }
@@ -196,7 +196,7 @@ export async function getOverdueSummary(
   if (branchId) params.append('branch_id', String(branchId));
   const queryString = params.toString();
   return fetchApi(
-    `/api/v1/staff/outreach/reports/overdue-summary${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/reports/overdue-summary${queryString ? `?${queryString}` : ''}`,
     { method: 'GET' }
   );
 }
@@ -211,7 +211,7 @@ export async function getDepositSummary(
   if (branchId) params.append('branch_id', String(branchId));
   const queryString = params.toString();
   return fetchApi(
-    `/api/v1/staff/outreach/reports/deposit-summary${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/reports/deposit-summary${queryString ? `?${queryString}` : ''}`,
     { method: 'GET' }
   );
 }
@@ -244,7 +244,7 @@ export async function exportPartnersCsv(
   if (statusFilter) params.append('status', statusFilter);
   const queryString = params.toString();
   const response = await fetch(
-    `/api/v1/staff/outreach/partners/export${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/partners/export${queryString ? `?${queryString}` : ''}`,
     { headers: { Accept: 'text/csv' } }
   );
   if (!response.ok) throw new Error('Failed to export partners');
@@ -263,7 +263,7 @@ export async function exportVisitsCsv(
   if (statusFilter) params.append('status', statusFilter);
   const queryString = params.toString();
   const response = await fetch(
-    `/api/v1/staff/outreach/visits/export${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/visits/export${queryString ? `?${queryString}` : ''}`,
     { headers: { Accept: 'text/csv' } }
   );
   if (!response.ok) throw new Error('Failed to export visits');
@@ -280,7 +280,7 @@ export async function exportBulkCheckoutsCsv(
   if (partnerId) params.append('partner_id', String(partnerId));
   const queryString = params.toString();
   const response = await fetch(
-    `/api/v1/staff/outreach/checkouts/export${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/checkouts/export${queryString ? `?${queryString}` : ''}`,
     { headers: { Accept: 'text/csv' } }
   );
   if (!response.ok) throw new Error('Failed to export checkouts');
@@ -299,7 +299,7 @@ export async function exportDepositsCsv(
   if (statusFilter) params.append('status', statusFilter);
   const queryString = params.toString();
   const response = await fetch(
-    `/api/v1/staff/outreach/deposits/export${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/deposits/export${queryString ? `?${queryString}` : ''}`,
     { headers: { Accept: 'text/csv' } }
   );
   if (!response.ok) throw new Error('Failed to export deposits');
@@ -316,7 +316,7 @@ export async function exportInstitutionalCardsCsv(
   if (partnerId) params.append('partner_id', String(partnerId));
   const queryString = params.toString();
   const response = await fetch(
-    `/api/v1/staff/outreach/cards/export${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/cards/export${queryString ? `?${queryString}` : ''}`,
     { headers: { Accept: 'text/csv' } }
   );
   if (!response.ok) throw new Error('Failed to export institutional cards');
@@ -378,7 +378,7 @@ export async function listNotificationLogs(
   if (offset) params.append('offset', String(offset));
   const queryString = params.toString();
   return fetchApi(
-    `/api/v1/staff/outreach/notifications/logs${queryString ? `?${queryString}` : ''}`,
+    `/staff/outreach/notifications/logs${queryString ? `?${queryString}` : ''}`,
     { method: 'GET' }
   );
 }

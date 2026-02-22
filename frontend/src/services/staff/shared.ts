@@ -137,7 +137,7 @@ export async function exportPatrons(
 
   // For CSV format, handle as blob
   if (options?.format === 'csv') {
-    const response = await fetch(`/api/v1/staff/patrons/export${queryString}`, {
+    const response = await fetch(`/staff/patrons/export${queryString}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
     if (!response.ok) {
