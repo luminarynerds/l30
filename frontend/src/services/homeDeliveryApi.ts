@@ -377,7 +377,7 @@ export async function listApplications(params?: {
 }
 
 export async function getApplication(id: number): Promise<HomeDeliveryApplication> {
-  const response = await api.get<HomeDeliveryApplication>(`/api/v1/home-delivery/staff/applications/${id}`);
+  const response = await api.get<HomeDeliveryApplication>(`/home-delivery/staff/applications/${id}`);
   return response.data;
 }
 
@@ -386,7 +386,7 @@ export async function reviewApplication(id: number, data: {
   review_notes?: string;
   denial_reason?: string;
 }): Promise<HomeDeliveryApplication> {
-  const response = await api.post<HomeDeliveryApplication>(`/api/v1/home-delivery/staff/applications/${id}/review`, data);
+  const response = await api.post<HomeDeliveryApplication>(`/home-delivery/staff/applications/${id}/review`, data);
   return response.data;
 }
 
@@ -421,12 +421,12 @@ export async function listEnrollments(params?: {
 }
 
 export async function getEnrollment(id: number): Promise<HomeDeliveryEnrollment> {
-  const response = await api.get<HomeDeliveryEnrollment>(`/api/v1/home-delivery/staff/enrollments/${id}`);
+  const response = await api.get<HomeDeliveryEnrollment>(`/home-delivery/staff/enrollments/${id}`);
   return response.data;
 }
 
 export async function updateEnrollment(id: number, data: Partial<HomeDeliveryEnrollment>): Promise<HomeDeliveryEnrollment> {
-  const response = await api.patch<HomeDeliveryEnrollment>(`/api/v1/home-delivery/staff/enrollments/${id}`, data);
+  const response = await api.patch<HomeDeliveryEnrollment>(`/home-delivery/staff/enrollments/${id}`, data);
   return response.data;
 }
 
@@ -436,7 +436,7 @@ export async function updateEnrollmentStatus(id: number, data: {
   pause_until?: string;
   termination_reason?: string;
 }): Promise<HomeDeliveryEnrollment> {
-  const response = await api.post<HomeDeliveryEnrollment>(`/api/v1/home-delivery/staff/enrollments/${id}/status`, data);
+  const response = await api.post<HomeDeliveryEnrollment>(`/home-delivery/staff/enrollments/${id}/status`, data);
   return response.data;
 }
 
@@ -444,7 +444,7 @@ export async function updateReadingPreferences(
   enrollmentId: number,
   data: Partial<ReadingPreferenceProfile>
 ): Promise<ReadingPreferenceProfile> {
-  const response = await api.patch<ReadingPreferenceProfile>(`/api/v1/home-delivery/staff/enrollments/${enrollmentId}/preferences`, data);
+  const response = await api.patch<ReadingPreferenceProfile>(`/home-delivery/staff/enrollments/${enrollmentId}/preferences`, data);
   return response.data;
 }
 
@@ -489,7 +489,7 @@ export async function listVolunteers(params?: {
 }
 
 export async function getVolunteer(id: number): Promise<DeliveryVolunteer> {
-  const response = await api.get<DeliveryVolunteer>(`/api/v1/home-delivery/volunteers/${id}`);
+  const response = await api.get<DeliveryVolunteer>(`/home-delivery/volunteers/${id}`);
   return response.data;
 }
 
@@ -501,7 +501,7 @@ export async function updateVolunteerStatus(id: number, data: {
   training_completed?: boolean;
   training_date?: string;
 }): Promise<DeliveryVolunteer> {
-  const response = await api.post<DeliveryVolunteer>(`/api/v1/home-delivery/volunteers/${id}/status`, data);
+  const response = await api.post<DeliveryVolunteer>(`/home-delivery/volunteers/${id}/status`, data);
   return response.data;
 }
 
@@ -509,7 +509,7 @@ export async function getVolunteerHours(
   volunteerId: number,
   params?: { start_date?: string; end_date?: string; verified_only?: boolean }
 ): Promise<{ logs: VolunteerHourLog[]; total: number; total_hours: number }> {
-  const response = await api.get<{ logs: VolunteerHourLog[]; total: number; total_hours: number }>(`/api/v1/home-delivery/volunteers/${volunteerId}/hours`, { params });
+  const response = await api.get<{ logs: VolunteerHourLog[]; total: number; total_hours: number }>(`/home-delivery/volunteers/${volunteerId}/hours`, { params });
   return response.data;
 }
 
@@ -520,12 +520,12 @@ export async function logVolunteerHours(volunteerId: number, data: {
   delivery_route_id?: number;
   notes?: string;
 }): Promise<VolunteerHourLog> {
-  const response = await api.post<VolunteerHourLog>(`/api/v1/home-delivery/volunteers/${volunteerId}/hours`, data);
+  const response = await api.post<VolunteerHourLog>(`/home-delivery/volunteers/${volunteerId}/hours`, data);
   return response.data;
 }
 
 export async function verifyVolunteerHours(logId: number): Promise<VolunteerHourLog> {
-  const response = await api.post<VolunteerHourLog>(`/api/v1/home-delivery/volunteers/hours/${logId}/verify`);
+  const response = await api.post<VolunteerHourLog>(`/home-delivery/volunteers/hours/${logId}/verify`);
   return response.data;
 }
 
@@ -562,7 +562,7 @@ export async function listDeliveries(params?: {
 }
 
 export async function getDelivery(id: number): Promise<Delivery> {
-  const response = await api.get<Delivery>(`/api/v1/home-delivery/staff/deliveries/${id}`);
+  const response = await api.get<Delivery>(`/home-delivery/staff/deliveries/${id}`);
   return response.data;
 }
 
@@ -574,7 +574,7 @@ export async function updateDeliveryStatus(id: number, data: {
   failure_reason?: string;
   reschedule_date?: string;
 }): Promise<Delivery> {
-  const response = await api.post<Delivery>(`/api/v1/home-delivery/staff/deliveries/${id}/status`, data);
+  const response = await api.post<Delivery>(`/home-delivery/staff/deliveries/${id}/status`, data);
   return response.data;
 }
 
@@ -584,12 +584,12 @@ export async function addItemToDelivery(deliveryId: number, data: {
   selection_reason?: string;
   patron_requested?: boolean;
 }): Promise<DeliveryItem> {
-  const response = await api.post<DeliveryItem>(`/api/v1/home-delivery/staff/deliveries/${deliveryId}/items`, data);
+  const response = await api.post<DeliveryItem>(`/home-delivery/staff/deliveries/${deliveryId}/items`, data);
   return response.data;
 }
 
 export async function removeItemFromDelivery(deliveryId: number, itemId: number): Promise<void> {
-  await api.delete(`/api/v1/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`);
+  await api.delete(`/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`);
 }
 
 export async function updateDelivery(id: number, data: {
@@ -600,12 +600,12 @@ export async function updateDelivery(id: number, data: {
   staff_notes?: string;
   patron_notes?: string;
 }): Promise<Delivery> {
-  const response = await api.patch<Delivery>(`/api/v1/home-delivery/staff/deliveries/${id}`, data);
+  const response = await api.patch<Delivery>(`/home-delivery/staff/deliveries/${id}`, data);
   return response.data;
 }
 
 export async function getDeliveryItems(deliveryId: number): Promise<DeliveryItem[]> {
-  const response = await api.get<DeliveryItem[]>(`/api/v1/home-delivery/staff/deliveries/${deliveryId}/items`);
+  const response = await api.get<DeliveryItem[]>(`/home-delivery/staff/deliveries/${deliveryId}/items`);
   return response.data;
 }
 
@@ -613,7 +613,7 @@ export async function updateDeliveryItem(deliveryId: number, itemId: number, dat
   status?: string;
   return_condition?: string;
 }): Promise<DeliveryItem> {
-  const response = await api.patch<DeliveryItem>(`/api/v1/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`, data);
+  const response = await api.patch<DeliveryItem>(`/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`, data);
   return response.data;
 }
 
@@ -636,7 +636,7 @@ export async function submitDeliveryFeedback(deliveryId: number, data: {
   suggestions_for_next_delivery?: string;
   would_recommend?: boolean;
 }): Promise<DeliveryFeedback> {
-  const response = await api.post<DeliveryFeedback>(`/api/v1/home-delivery/deliveries/${deliveryId}/feedback`, data);
+  const response = await api.post<DeliveryFeedback>(`/home-delivery/deliveries/${deliveryId}/feedback`, data);
   return response.data;
 }
 
@@ -669,17 +669,17 @@ export async function listRoutes(params?: {
 }
 
 export async function getRoute(id: number): Promise<DeliveryRoute> {
-  const response = await api.get<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${id}`);
+  const response = await api.get<DeliveryRoute>(`/home-delivery/staff/routes/${id}`);
   return response.data;
 }
 
 export async function assignDeliveriesToRoute(routeId: number, deliveryIds: number[]): Promise<DeliveryRoute> {
-  const response = await api.post<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${routeId}/assign-deliveries`, deliveryIds);
+  const response = await api.post<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}/assign-deliveries`, deliveryIds);
   return response.data;
 }
 
 export async function optimizeRoute(routeId: number, startLocation?: string): Promise<DeliveryRoute> {
-  const response = await api.post<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${routeId}/optimize`, { start_location: startLocation });
+  const response = await api.post<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}/optimize`, { start_location: startLocation });
   return response.data;
 }
 
@@ -688,7 +688,7 @@ export async function updateRouteStatus(routeId: number, data: {
   actual_start_time?: string;
   actual_end_time?: string;
 }): Promise<DeliveryRoute> {
-  const response = await api.post<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${routeId}/status`, data);
+  const response = await api.post<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}/status`, data);
   return response.data;
 }
 
@@ -699,12 +699,12 @@ export async function updateRoute(routeId: number, data: {
   planned_end_time?: string;
   notes?: string;
 }): Promise<DeliveryRoute> {
-  const response = await api.patch<DeliveryRoute>(`/api/v1/home-delivery/staff/routes/${routeId}`, data);
+  const response = await api.patch<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}`, data);
   return response.data;
 }
 
 export async function getReadingPreferences(enrollmentId: number): Promise<ReadingPreferenceProfile> {
-  const response = await api.get<ReadingPreferenceProfile>(`/api/v1/home-delivery/staff/enrollments/${enrollmentId}/preferences`);
+  const response = await api.get<ReadingPreferenceProfile>(`/home-delivery/staff/enrollments/${enrollmentId}/preferences`);
   return response.data;
 }
 
@@ -726,7 +726,7 @@ export async function getEnrollmentItemRequests(
   enrollmentId: number,
   params?: { fulfilled?: boolean; limit?: number; offset?: number }
 ): Promise<{ requests: HomeDeliveryItemRequest[]; total: number }> {
-  const response = await api.get<{ requests: HomeDeliveryItemRequest[]; total: number }>(`/api/v1/home-delivery/staff/enrollments/${enrollmentId}/item-requests`, { params });
+  const response = await api.get<{ requests: HomeDeliveryItemRequest[]; total: number }>(`/home-delivery/staff/enrollments/${enrollmentId}/item-requests`, { params });
   return response.data;
 }
 
@@ -789,7 +789,7 @@ export async function getFeedbackRequiringFollowup(): Promise<DeliveryFeedback[]
 }
 
 export async function completeFeedbackFollowup(feedbackId: number, notes: string): Promise<DeliveryFeedback> {
-  const response = await api.post<DeliveryFeedback>(`/api/v1/home-delivery/staff/feedback/${feedbackId}/follow-up`, { follow_up_notes: notes });
+  const response = await api.post<DeliveryFeedback>(`/home-delivery/staff/feedback/${feedbackId}/follow-up`, { follow_up_notes: notes });
   return response.data;
 }
 
@@ -859,7 +859,7 @@ export async function updateMyEnrollment(params: {
 // ============================================================================
 
 export async function getMyDelivery(deliveryId: number): Promise<Delivery> {
-  const response = await api.get<Delivery>(`/api/v1/home-delivery/deliveries/my/${deliveryId}`);
+  const response = await api.get<Delivery>(`/home-delivery/deliveries/my/${deliveryId}`);
   return response.data;
 }
 
@@ -867,7 +867,7 @@ export async function rescheduleMyDelivery(
   deliveryId: number,
   params: { new_date: string; reason?: string }
 ): Promise<Delivery> {
-  const response = await api.post<Delivery>(`/api/v1/home-delivery/deliveries/my/${deliveryId}/reschedule`, null, { params });
+  const response = await api.post<Delivery>(`/home-delivery/deliveries/my/${deliveryId}/reschedule`, null, { params });
   return response.data;
 }
 
@@ -892,7 +892,7 @@ export interface DeliveryTrackingInfo {
 }
 
 export async function trackMyDelivery(deliveryId: number): Promise<DeliveryTrackingInfo> {
-  const response = await api.get<DeliveryTrackingInfo>(`/api/v1/home-delivery/deliveries/my/tracking/${deliveryId}`);
+  const response = await api.get<DeliveryTrackingInfo>(`/home-delivery/deliveries/my/tracking/${deliveryId}`);
   return response.data;
 }
 
@@ -951,7 +951,7 @@ export async function updateVolunteer(
   id: number,
   data: Partial<DeliveryVolunteer>
 ): Promise<DeliveryVolunteer> {
-  const response = await api.patch<DeliveryVolunteer>(`/api/v1/home-delivery/volunteers/${id}`, data);
+  const response = await api.patch<DeliveryVolunteer>(`/home-delivery/volunteers/${id}`, data);
   return response.data;
 }
 
@@ -970,7 +970,7 @@ export async function getVolunteerSchedule(
   volunteerId: number,
   params?: { start_date?: string; end_date?: string }
 ): Promise<VolunteerSchedule[]> {
-  const response = await api.get<VolunteerSchedule[]>(`/api/v1/home-delivery/volunteers/${volunteerId}/schedule`, { params });
+  const response = await api.get<VolunteerSchedule[]>(`/home-delivery/volunteers/${volunteerId}/schedule`, { params });
   return response.data;
 }
 
@@ -985,7 +985,7 @@ export async function createScheduleEntry(
     notes?: string;
   }
 ): Promise<VolunteerSchedule> {
-  const response = await api.post<VolunteerSchedule>(`/api/v1/home-delivery/volunteers/${volunteerId}/schedule`, data);
+  const response = await api.post<VolunteerSchedule>(`/home-delivery/volunteers/${volunteerId}/schedule`, data);
   return response.data;
 }
 
@@ -993,7 +993,7 @@ export async function deleteScheduleEntry(
   volunteerId: number,
   scheduleDate: string
 ): Promise<void> {
-  await api.delete(`/api/v1/home-delivery/volunteers/${volunteerId}/schedule/${scheduleDate}`);
+  await api.delete(`/home-delivery/volunteers/${volunteerId}/schedule/${scheduleDate}`);
 }
 
 // ============================================================================
@@ -1230,12 +1230,12 @@ export async function requestExport(data: ExportRequest): Promise<ExportResponse
 }
 
 export async function getExportStatus(exportId: string): Promise<ExportResponse> {
-  const response = await api.get<ExportResponse>(`/api/v1/home-delivery/reports/export/${exportId}`);
+  const response = await api.get<ExportResponse>(`/home-delivery/reports/export/${exportId}`);
   return response.data;
 }
 
 export async function downloadExport(exportId: string): Promise<Blob> {
-  const response = await api.get<Blob>(`/api/v1/home-delivery/reports/export/${exportId}/download`, {
+  const response = await api.get<Blob>(`/home-delivery/reports/export/${exportId}/download`, {
     responseType: 'blob',
   });
   return response.data;

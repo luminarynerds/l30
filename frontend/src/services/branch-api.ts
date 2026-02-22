@@ -78,21 +78,21 @@ export async function listBranches(params?: {
   if (params?.active_only !== undefined) searchParams.set('active_only', String(params.active_only))
 
   const query = searchParams.toString()
-  return fetchApi<Branch[]>(`/api/v1/branches${query ? `?${query}` : ''}`)
+  return fetchApi<Branch[]>(`/branches${query ? `?${query}` : ''}`)
 }
 
 /**
  * Get a single branch by ID.
  */
 export async function getBranch(branchId: number): Promise<Branch> {
-  return fetchApi<Branch>(`/api/v1/branches/${branchId}`)
+  return fetchApi<Branch>(`/branches/${branchId}`)
 }
 
 /**
  * Get branch hours for a specific branch.
  */
 export async function getBranchHours(branchId: number): Promise<BranchHours[]> {
-  return fetchApi<BranchHours[]>(`/api/v1/branches/${branchId}/hours`)
+  return fetchApi<BranchHours[]>(`/branches/${branchId}/hours`)
 }
 
 // ==================== Geolocation Utilities ====================
@@ -631,7 +631,7 @@ export async function createLibrarySystem(data: LibrarySystemCreate): Promise<Li
  * Update a library system. Requires ADMIN role.
  */
 export async function updateLibrarySystem(systemId: number, data: LibrarySystemUpdate): Promise<LibrarySystem> {
-  return fetchApi<LibrarySystem>(`/api/v1/branches/systems/${systemId}`, {
+  return fetchApi<LibrarySystem>(`/branches/systems/${systemId}`, {
     method: 'PATCH',
     body: data,
   })
@@ -641,7 +641,7 @@ export async function updateLibrarySystem(systemId: number, data: LibrarySystemU
  * Update system settings. Requires ADMIN role.
  */
 export async function updateSystemSettings(systemId: number, data: SystemSettingsUpdate): Promise<SystemSettings> {
-  return fetchApi<SystemSettings>(`/api/v1/branches/systems/${systemId}/settings`, {
+  return fetchApi<SystemSettings>(`/branches/systems/${systemId}/settings`, {
     method: 'PATCH',
     body: data,
   })
@@ -663,7 +663,7 @@ export async function createRegion(data: RegionCreate): Promise<Region> {
  * Update a region. Requires ADMIN role.
  */
 export async function updateRegion(regionId: number, data: RegionUpdate): Promise<Region> {
-  return fetchApi<Region>(`/api/v1/branches/regions/${regionId}`, {
+  return fetchApi<Region>(`/branches/regions/${regionId}`, {
     method: 'PATCH',
     body: data,
   })
@@ -675,7 +675,7 @@ export async function updateRegion(regionId: number, data: RegionUpdate): Promis
  * Update a branch. Requires ADMIN role.
  */
 export async function updateBranch(branchId: number, data: BranchUpdate): Promise<Branch> {
-  return fetchApi<Branch>(`/api/v1/branches/${branchId}`, {
+  return fetchApi<Branch>(`/branches/${branchId}`, {
     method: 'PATCH',
     body: data,
   })
@@ -689,7 +689,7 @@ export async function setBranchHours(
   dayOfWeek: DayOfWeek,
   data: BranchHoursUpdate
 ): Promise<BranchHoursResponse> {
-  return fetchApi<BranchHoursResponse>(`/api/v1/branches/${branchId}/hours/${dayOfWeek}`, {
+  return fetchApi<BranchHoursResponse>(`/branches/${branchId}/hours/${dayOfWeek}`, {
     method: 'PUT',
     body: data,
   })
@@ -699,7 +699,7 @@ export async function setBranchHours(
  * Create a branch closure. Requires ADMIN role.
  */
 export async function createBranchClosure(branchId: number, data: Omit<BranchClosureCreate, 'branch_id'>): Promise<BranchClosure> {
-  return fetchApi<BranchClosure>(`/api/v1/branches/${branchId}/closures`, {
+  return fetchApi<BranchClosure>(`/branches/${branchId}/closures`, {
     method: 'POST',
     body: { ...data, branch_id: branchId },
   })
@@ -709,7 +709,7 @@ export async function createBranchClosure(branchId: number, data: Omit<BranchClo
  * Update branch settings. Requires ADMIN role.
  */
 export async function updateBranchSettings(branchId: number, data: BranchSettingsUpdate): Promise<BranchSettings> {
-  return fetchApi<BranchSettings>(`/api/v1/branches/${branchId}/settings`, {
+  return fetchApi<BranchSettings>(`/branches/${branchId}/settings`, {
     method: 'PATCH',
     body: data,
   })
@@ -731,7 +731,7 @@ export async function createTransitRequest(data: TransitRequestCreate): Promise<
  * Approve a transit request. Requires STAFF role.
  */
 export async function approveTransitRequest(requestId: number): Promise<TransitRequest> {
-  return fetchApi<TransitRequest>(`/api/v1/branches/transit/requests/${requestId}/approve`, {
+  return fetchApi<TransitRequest>(`/branches/transit/requests/${requestId}/approve`, {
     method: 'POST',
   })
 }
@@ -740,7 +740,7 @@ export async function approveTransitRequest(requestId: number): Promise<TransitR
  * Mark an item as picked up. Requires STAFF role.
  */
 export async function pickupTransitRequest(requestId: number): Promise<TransitRequest> {
-  return fetchApi<TransitRequest>(`/api/v1/branches/transit/requests/${requestId}/pickup`, {
+  return fetchApi<TransitRequest>(`/branches/transit/requests/${requestId}/pickup`, {
     method: 'POST',
   })
 }
@@ -749,7 +749,7 @@ export async function pickupTransitRequest(requestId: number): Promise<TransitRe
  * Receive a transit item. Requires STAFF role.
  */
 export async function receiveTransitRequest(requestId: number): Promise<TransitRequest> {
-  return fetchApi<TransitRequest>(`/api/v1/branches/transit/requests/${requestId}/receive`, {
+  return fetchApi<TransitRequest>(`/branches/transit/requests/${requestId}/receive`, {
     method: 'POST',
   })
 }
@@ -761,7 +761,7 @@ export async function cancelTransitRequest(requestId: number, reason?: string): 
   const searchParams = new URLSearchParams()
   if (reason) searchParams.set('reason', reason)
   const query = searchParams.toString()
-  return fetchApi<TransitRequest>(`/api/v1/branches/transit/requests/${requestId}/cancel${query ? `?${query}` : ''}`, {
+  return fetchApi<TransitRequest>(`/branches/transit/requests/${requestId}/cancel${query ? `?${query}` : ''}`, {
     method: 'POST',
   })
 }
@@ -784,7 +784,7 @@ export async function createTransitShipment(data: TransitShipmentCreate): Promis
 export async function addItemToShipment(shipmentId: number, transitRequestId: number): Promise<TransitShipmentItem> {
   const searchParams = new URLSearchParams()
   searchParams.set('transit_request_id', String(transitRequestId))
-  return fetchApi<TransitShipmentItem>(`/api/v1/branches/transit/shipments/${shipmentId}/items?${searchParams.toString()}`, {
+  return fetchApi<TransitShipmentItem>(`/branches/transit/shipments/${shipmentId}/items?${searchParams.toString()}`, {
     method: 'POST',
   })
 }
@@ -796,7 +796,7 @@ export async function shipShipment(shipmentId: number, trackingNumber?: string):
   const searchParams = new URLSearchParams()
   if (trackingNumber) searchParams.set('tracking_number', trackingNumber)
   const query = searchParams.toString()
-  return fetchApi<TransitShipment>(`/api/v1/branches/transit/shipments/${shipmentId}/ship${query ? `?${query}` : ''}`, {
+  return fetchApi<TransitShipment>(`/branches/transit/shipments/${shipmentId}/ship${query ? `?${query}` : ''}`, {
     method: 'POST',
   })
 }
@@ -805,7 +805,7 @@ export async function shipShipment(shipmentId: number, trackingNumber?: string):
  * Receive a shipment. Requires STAFF role.
  */
 export async function receiveShipment(shipmentId: number): Promise<TransitShipment> {
-  return fetchApi<TransitShipment>(`/api/v1/branches/transit/shipments/${shipmentId}/receive`, {
+  return fetchApi<TransitShipment>(`/branches/transit/shipments/${shipmentId}/receive`, {
     method: 'POST',
   })
 }
@@ -816,7 +816,7 @@ export async function receiveShipment(shipmentId: number): Promise<TransitShipme
  * Assign an item to a branch. Requires STAFF role.
  */
 export async function addItemToBranch(branchId: number, data: BranchItemCopyCreate): Promise<BranchItemCopy> {
-  return fetchApi<BranchItemCopy>(`/api/v1/branches/${branchId}/items`, {
+  return fetchApi<BranchItemCopy>(`/branches/${branchId}/items`, {
     method: 'POST',
     body: data,
   })

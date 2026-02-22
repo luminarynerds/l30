@@ -108,7 +108,7 @@ export const contentFlagService = {
     }
 
     return api.get<FlagListResponse>(
-      `/api/v1/admin/content-flags/?${params}`
+      `/admin/content-flags/?${params}`
     );
   },
 
@@ -117,7 +117,7 @@ export const contentFlagService = {
    */
   async getFlagDetails(flagId: number): Promise<ContentFlag> {
     return api.get<ContentFlag>(
-      `/api/v1/admin/content-flags/${flagId}`
+      `/admin/content-flags/${flagId}`
     );
   },
 
@@ -126,7 +126,7 @@ export const contentFlagService = {
    */
   async submitFeedback(flagId: number, feedback: FlagsFeedback): Promise<ContentFlag> {
     return api.post<ContentFlag>(
-      `/api/v1/admin/content-flags/${flagId}/feedback`,
+      `/admin/content-flags/${flagId}/feedback`,
       feedback
     );
   },
@@ -136,7 +136,7 @@ export const contentFlagService = {
    */
   async resolveFlag(flagId: number, feedback: FlagsFeedback): Promise<ContentFlag> {
     return api.patch<ContentFlag>(
-      `/api/v1/admin/content-flags/${flagId}/resolve`,
+      `/admin/content-flags/${flagId}/resolve`,
       feedback
     );
   },
@@ -150,7 +150,7 @@ export const contentFlagService = {
     reason?: string
   ): Promise<EventReviewDetail> {
     return api.post<EventReviewDetail>(
-      `/api/v1/events/reviews/${reviewId}/moderate`,
+      `/events/reviews/${reviewId}/moderate`,
       { action, reason }
     );
   },
@@ -163,7 +163,7 @@ export const contentFlagService = {
     edit: EventReviewEditRequest
   ): Promise<EventReviewDetail> {
     return api.patch<EventReviewDetail>(
-      `/api/v1/events/reviews/${reviewId}/edit`,
+      `/events/reviews/${reviewId}/edit`,
       edit
     );
   },
@@ -173,7 +173,7 @@ export const contentFlagService = {
    */
   async getStatistics(days: number = 30): Promise<FlagStatistics> {
     return api.get<FlagStatistics>(
-      `/api/v1/admin/content-flags/statistics/summary?days=${days}`
+      `/admin/content-flags/statistics/summary?days=${days}`
     );
   },
 
@@ -182,7 +182,7 @@ export const contentFlagService = {
    */
   async getStatisticsByType(days: number = 30): Promise<Record<string, unknown>> {
     return api.get<Record<string, unknown>>(
-      `/api/v1/admin/content-flags/statistics/by-type?days=${days}`
+      `/admin/content-flags/statistics/by-type?days=${days}`
     );
   },
 
@@ -191,7 +191,7 @@ export const contentFlagService = {
    */
   async getStatisticsByReviewType(days: number = 30): Promise<Record<string, unknown>> {
     return api.get<Record<string, unknown>>(
-      `/api/v1/admin/content-flags/statistics/by-review-type?days=${days}`
+      `/admin/content-flags/statistics/by-review-type?days=${days}`
     );
   },
 };
