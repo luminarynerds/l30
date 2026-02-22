@@ -141,7 +141,7 @@ class MARCRecordService:
             f"{pub_year}"  # 07-10: Date 1
             f"    "  # 11-14: Date 2 (blank)
             f"xxu"  # 15-17: United States
-            f"     "  # 18-21: No illustrations, 22: audience
+            f"    "  # 18-21: No illustrations
             f"{audience}"  # 22: Target audience
             f"o"  # 23: Online resource
             f"    "  # 24-27: Nature of contents
