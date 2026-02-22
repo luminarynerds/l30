@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
-import type { CheckInPeriod } from '@/services/staff-api';
+import type { CheckInPeriod } from '@/api/staff-api';
 import {
   Loader2,
   Plus,

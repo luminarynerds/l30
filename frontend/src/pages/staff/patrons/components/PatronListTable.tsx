@@ -16,7 +16,7 @@ import {
 import type { Patron } from "../../../../api/api"
 import type { PatronDetail } from "../types"
 import { BulkOperationsPanel, type BulkAction, type BulkOperationResult } from "../../../../components/staff"
-import type { PatronSortField, SortDirection } from "../../../../services/staff-api/patrons"
+import type { PatronSortField, SortDirection } from "@/api/staff-api/patrons"
 
 interface PatronListTableProps {
   patrons: Patron[]

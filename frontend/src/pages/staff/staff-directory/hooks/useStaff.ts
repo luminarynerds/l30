@@ -8,7 +8,7 @@ import {
   getStaffMember,
   type StaffMember,
   type StaffListResult,
-} from '@/services/staff-api'
+} from '@/api/staff-api'
 import toast from 'react-hot-toast'
 
 interface UseStaffReturn {
