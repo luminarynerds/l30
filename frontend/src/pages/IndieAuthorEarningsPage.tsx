@@ -18,23 +18,13 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-// TODO: Implement these functions in indie-api
-// import {
-//   getAuthorEarnings,
-//   getEarningsByEbook,
-//   getAuthorTransactions,
-//   type AuthorEarningsSummary,
-//   type EarningsByEbook,
-//   type RoyaltyTransaction,
-// } from '@/services/indie-api'
-
-// Stub types for now
-type EarningsByEbook = any
-type RoyaltyTransaction = any
-
-const getAuthorEarnings = (): Promise<any> => Promise.resolve(null)
-const getEarningsByEbook = (): Promise<any> => Promise.resolve(null)
-const getAuthorTransactions = (_limit: number, _offset: number): Promise<any> => Promise.resolve(null)
+import {
+  getAuthorEarnings,
+  getEarningsByEbook,
+  getAuthorTransactions,
+  type EarningsByEbook,
+  type RoyaltyTransaction,
+} from '@/api/indie-api'
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200',
@@ -125,11 +115,13 @@ function TransactionRow({ transaction }: { transaction: RoyaltyTransaction }): R
   const statusInfo = STATUS_COLORS[transaction.status] || STATUS_COLORS.pending
   const statusIcon = STATUS_ICONS[transaction.status] || STATUS_ICONS.pending
 
+  const royaltyRate = typeof transaction.royalty_rate === 'number' ? transaction.royalty_rate : 0
+
   return (
     <tr className="border-b border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
-      <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">{transaction.ebook_title}</td>
+      <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">{transaction.ebook_title || `Book #${transaction.ebook_id}`}</td>
       <td className="px-4 py-3 text-sm text-right font-semibold text-lsc-dark dark:text-lsc-cream">${transaction.amount.toFixed(2)}</td>
-      <td className="px-4 py-3 text-sm text-right text-lsc-dark/70 dark:text-lsc-cream/70">${transaction.royalty_rate.toFixed(2)}</td>
+      <td className="px-4 py-3 text-sm text-right text-lsc-dark/70 dark:text-lsc-cream/70">${royaltyRate.toFixed(2)}</td>
       <td className="px-4 py-3 text-sm">
         <span className={clsx('px-2 py-1 rounded text-xs font-medium flex items-center gap-1 w-fit', statusInfo)}>
           {statusIcon}

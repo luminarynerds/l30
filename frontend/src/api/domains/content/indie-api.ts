@@ -117,6 +117,42 @@ export interface AuthorDashboardStats {
   verification_status: AuthorVerificationStatus
 }
 
+export interface AuthorEarningsSummary {
+  available_balance: number
+  paid_balance: number
+  pending_payout_amount: number
+  total_transactions: number
+  total_checkouts: number
+  last_updated: string
+}
+
+export interface EarningsByEbook {
+  ebook_id: number
+  title: string
+  total_earnings: number
+  total_transactions: number
+  total_borrows: number
+}
+
+export type RoyaltyTransactionStatus = 'pending' | 'earned' | 'paid'
+
+export interface RoyaltyTransaction {
+  id: number
+  ebook_id: number
+  ebook_title: string
+  amount: number
+  royalty_rate: number
+  status: RoyaltyTransactionStatus
+  transaction_date: string
+  paid_date: string | null
+  notes: string | null
+}
+
+export interface AuthorTransactionsResponse {
+  items: RoyaltyTransaction[]
+  total: number
+}
+
 export interface EbookBorrow {
   id: number
   ebook_id: number
@@ -239,6 +275,58 @@ export async function getAuthorDashboard(): Promise<AuthorDashboardStats> {
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch dashboard')
+    }
+    throw error
+  }
+}
+
+export async function getAuthorEarnings(): Promise<AuthorEarningsSummary> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<AuthorEarningsSummary>('/indie/author/earnings', { ...(token ? { token } : {}) })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch author earnings')
+    }
+    throw error
+  }
+}
+
+export async function getEarningsByEbook(): Promise<EarningsByEbook[]> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<EarningsByEbook[]>('/indie/author/earnings/by-ebook', { ...(token ? { token } : {}) })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch earnings by ebook')
+    }
+    throw error
+  }
+}
+
+export async function getAuthorTransactions(limit: number = 20, offset: number = 0): Promise<AuthorTransactionsResponse> {
+  const token = getAccessToken()
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  })
+
+  try {
+    const data = await fetchApi<AuthorTransactionsResponse | RoyaltyTransaction[]>(`/indie/author/earnings/transactions?${params.toString()}`, {
+      ...(token ? { token } : {}),
+    })
+
+    if (Array.isArray(data)) {
+      return { items: data, total: offset + data.length }
+    }
+
+    return {
+      items: data.items || [],
+      total: typeof data.total === 'number' ? data.total : offset + (data.items?.length || 0),
+    }
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch author transactions')
     }
     throw error
   }
