@@ -147,6 +147,12 @@ class SchedulingService:
     ) -> None:
         """Add a job to the scheduler.
 
+        IMPORTANT: replace_existing=True is critical for idempotent job initialization.
+        When multiple workers start simultaneously (e.g., 8 gunicorn workers), each worker
+        independently tries to add the same 37 APScheduler jobs to the database. Without
+        replace_existing=True, this causes duplicate key errors. With it enabled, each
+        worker safely replaces any existing job with the same ID, preventing the errors.
+
         Args:
             func: Async function to execute
             trigger: APScheduler trigger (CronTrigger, IntervalTrigger, etc.)
@@ -155,7 +161,7 @@ class SchedulingService:
             name: Human-readable job name
             misfire_grace_time: Grace period for misfires in seconds
             max_instances: Maximum concurrent instances
-            replace_existing: Whether to replace existing job with same ID
+            replace_existing: Whether to replace existing job with same ID (default True for idempotency)
         """
         if not self.scheduler:
             logger.error("Scheduler not initialized. Call init_scheduler() first.")
