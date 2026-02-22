@@ -13,6 +13,12 @@ export { NotificationsSection } from './NotificationsSection'
 export { SecuritySection } from './SecuritySection'
 export { SettingsSection } from './SettingsSection'
 
+// Family account components
+export { FamilyOverview } from './FamilyOverview'
+export { LinkFamilyAccountForm } from './LinkFamilyAccountForm'
+export { FamilyAccountSwitcher } from './FamilyAccountSwitcher'
+export { PendingLinksList } from './PendingLinksList'
+
 // Accessibility components
 export { AccessibilitySettingsSection } from './AccessibilitySettingsSection'
 

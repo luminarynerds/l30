@@ -21,9 +21,11 @@ from .lost_items import router as lost_items_router
 from .damaged_items import router as damaged_items_router
 from .claims_returned import router as claims_returned_router
 from .reports import router as reports_router
+from .item_issues_unified import router as item_issues_unified_router
 
 router = APIRouter(prefix="/staff/lost-damaged", tags=["staff-lost-damaged"])
 
+router.include_router(item_issues_unified_router)
 router.include_router(lost_items_router)
 router.include_router(damaged_items_router)
 router.include_router(claims_returned_router)
