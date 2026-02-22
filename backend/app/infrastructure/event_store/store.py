@@ -76,7 +76,9 @@ class EventStore:
         if not events:
             return
 
-        current_version = await self._get_current_version(session, aggregate_id)
+        current_version = await self._get_current_version(
+            session, aggregate_type, aggregate_id
+        )
         if current_version != expected_version:
             raise ConcurrencyError(aggregate_id, expected_version, current_version)
 
@@ -111,6 +113,7 @@ class EventStore:
     async def load_events(
         self,
         session: AsyncSession,
+        aggregate_type: str,
         aggregate_id: str,
         after_version: int = 0,
     ) -> list[StoredEvent]:
@@ -118,6 +121,7 @@ class EventStore:
         result = await session.execute(
             select(StoredEvent)
             .where(
+                StoredEvent.aggregate_type == aggregate_type,
                 StoredEvent.aggregate_id == aggregate_id,
                 StoredEvent.version > after_version,
             )
@@ -160,10 +164,11 @@ class EventStore:
         return list(result.scalars().all())
 
     async def _get_current_version(
-        self, session: AsyncSession, aggregate_id: str
+        self, session: AsyncSession, aggregate_type: str, aggregate_id: str
     ) -> int:
         result = await session.execute(
             select(func.max(StoredEvent.version)).where(
+                StoredEvent.aggregate_type == aggregate_type,
                 StoredEvent.aggregate_id == aggregate_id
             )
         )
