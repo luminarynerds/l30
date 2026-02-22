@@ -50,7 +50,7 @@ function getExportedFunctions(content) {
 
 function extractEndpoints(content, functions) {
   const endpoints = []
-  const regex = /fetchApi(?:<[^>]+>)?\(\s*(["'`])(\/[A-Za-z0-9_\-/:${}.]+)\1/g
+  const regex = /fetchApi(?:<[^>]+>)?\(\s*(["'`])(\/[A-Za-z0-9_\-/:${}.?=&]+)\1/g
   let match
 
   while ((match = regex.exec(content))) {
@@ -73,9 +73,59 @@ function toRelative(file) {
   return path.relative(repoRoot, file)
 }
 
+function getUiImportIdentifiers(content) {
+  const ids = new Set()
+  const re = /import\s+([^;]+?)\s+from\s+["'][^"']+["']/g
+  let m
+  while ((m = re.exec(content))) {
+    const clause = m[1].trim()
+
+    if (clause.startsWith('{')) {
+      const names = clause
+        .slice(1, -1)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+      for (const raw of names) {
+        const local = raw.includes(' as ') ? raw.split(' as ')[1].trim() : raw
+        if (local) ids.add(local)
+      }
+      continue
+    }
+
+    if (clause.includes('{')) {
+      const parts = clause.split(',').map((s) => s.trim())
+      if (parts[0]) ids.add(parts[0])
+      const named = parts.find((p) => p.startsWith('{'))
+      if (named) {
+        const names = named
+          .slice(1, -1)
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+        for (const raw of names) {
+          const local = raw.includes(' as ') ? raw.split(' as ')[1].trim() : raw
+          if (local) ids.add(local)
+        }
+      }
+      continue
+    }
+
+    if (clause && !clause.startsWith('*')) ids.add(clause)
+  }
+
+  return ids
+}
+
+function confidenceFromEvidence(evidence) {
+  if (evidence.some((e) => e.type === 'endpoint_literal')) return 'high'
+  if (evidence.some((e) => e.type === 'api_function_call' || e.type === 'imported_api_symbol')) return 'medium'
+  return 'low'
+}
+
 const apiFiles = walkFiles(apiRoot, ['.ts', '.tsx']).filter((file) => !apiExcludes.some((fragment) => file.includes(fragment)))
 const uiFiles = uiRoots.flatMap((dir) => walkFiles(dir, ['.ts', '.tsx']))
-const uiSources = uiFiles.map((file) => ({ file, content: read(file) }))
+const uiSources = uiFiles.map((file) => ({ file, content: read(file), importIds: getUiImportIdentifiers(read(file)) }))
 
 const endpoints = new Map()
 
@@ -90,6 +140,7 @@ for (const apiFile of apiFiles) {
         sources: [],
         functionNames: new Set(),
         uiReferences: new Set(),
+        evidence: [],
       })
     }
 
@@ -100,24 +151,44 @@ for (const apiFile of apiFiles) {
 }
 
 for (const entry of endpoints.values()) {
-  const fnPatterns = [...entry.functionNames].map((fn) => new RegExp(`\\b${fn}\\b`))
+  const fnPatterns = [...entry.functionNames].map((fn) => ({ fn, pattern: new RegExp(`\\b${fn}\\b`) }))
   const endpointEscaped = entry.endpoint.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const endpointPattern = new RegExp(endpointEscaped)
 
-  for (const { file, content } of uiSources) {
-    if (fnPatterns.some((pattern) => pattern.test(content)) || endpointPattern.test(content)) {
-      entry.uiReferences.add(toRelative(file))
+  for (const { file, content, importIds } of uiSources) {
+    const rel = toRelative(file)
+
+    if (endpointPattern.test(content)) {
+      entry.uiReferences.add(rel)
+      entry.evidence.push({ file: rel, type: 'endpoint_literal', detail: entry.endpoint })
+      continue
+    }
+
+    for (const { fn, pattern } of fnPatterns) {
+      if (pattern.test(content)) {
+        entry.uiReferences.add(rel)
+        const type = importIds.has(fn) ? 'imported_api_symbol' : 'api_function_call'
+        entry.evidence.push({ file: rel, type, detail: fn })
+      }
     }
   }
 }
 
 const rows = [...endpoints.values()]
-  .map((entry) => ({
-    endpoint: entry.endpoint,
-    sourceFiles: [...new Set(entry.sources)].sort(),
-    functionNames: [...entry.functionNames].sort(),
-    uiReferences: [...entry.uiReferences].sort(),
-  }))
+  .map((entry) => {
+    const evidence = entry.evidence
+      .map((e) => `${e.type}:${e.detail} @ ${e.file}`)
+      .slice(0, 10)
+
+    return {
+      endpoint: entry.endpoint,
+      sourceFiles: [...new Set(entry.sources)].sort(),
+      functionNames: [...entry.functionNames].sort(),
+      uiReferences: [...entry.uiReferences].sort(),
+      detection_confidence: confidenceFromEvidence(entry.evidence),
+      evidence,
+    }
+  })
   .sort((a, b) => a.endpoint.localeCompare(b.endpoint))
 
 const covered = rows.filter((r) => r.uiReferences.length > 0)
@@ -152,14 +223,14 @@ const md = [
   '',
   '## Endpoints missing UI references',
   '',
-  '| Endpoint | API Function(s) | API Source File(s) |',
-  '| --- | --- | --- |',
+  '| Endpoint | API Function(s) | API Source File(s) | Confidence |',
+  '| --- | --- | --- | --- |',
   ...uncovered.map(
     (r) =>
-      `| \`${r.endpoint}\` | \`${r.functionNames.join(', ') || 'unknown'}\` | \`${r.sourceFiles.join(', ')}\` |`
+      `| \`${r.endpoint}\` | \`${r.functionNames.join(', ') || 'unknown'}\` | \`${r.sourceFiles.join(', ')}\` | \`${r.detection_confidence}\` |`
   ),
   '',
-  '> Static analysis note: this checks for direct endpoint-string or API function-name references in UI-layer files. Dynamic indirection can still require manual verification.',
+  '> Static analysis note: this checks endpoint literals, API symbol imports/usages, and direct API function-name references in UI-layer files. Dynamic indirection can still require manual verification.',
   '',
 ]
 
