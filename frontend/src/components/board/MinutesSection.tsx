@@ -312,7 +312,7 @@ export default function MinutesSection({
       {/* Minutes List */}
       <div className="space-y-4">
         {filteredMinutes.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
             <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               {filterStatus !== 'ALL'
@@ -324,7 +324,7 @@ export default function MinutesSection({
           filteredMinutes.map((minutesItem) => (
             <div
               key={minutesItem.id}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
             >
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex-1">
@@ -466,7 +466,7 @@ export default function MinutesSection({
                 type="text"
                 value={voteResult}
                 onChange={(e) => setVoteResult(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Approved 5-0"
               />
             </div>
@@ -477,7 +477,7 @@ export default function MinutesSection({
                   setVoteResult('Approved unanimously')
                 }}
                 disabled={submitting}
-                className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>

@@ -273,7 +273,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
     }
   }
 
-  const inputClass = 'w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
+  const inputClass = 'w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">

@@ -613,7 +613,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Transparency note - streamlined */}
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 flex gap-3">
+      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 flex gap-3">
         <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div>
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">

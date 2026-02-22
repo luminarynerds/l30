@@ -210,7 +210,7 @@ export function IndieAudiobookFormPage() {
                   value={formData.title}
                   onChange={(e) => handleMetadataChange('title', e.target.value)}
                   placeholder="Enter audiobook title"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -224,7 +224,7 @@ export function IndieAudiobookFormPage() {
                   onChange={(e) => handleMetadataChange('description', e.target.value)}
                   placeholder="Describe your audiobook"
                   maxLength={1000}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-32"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-32"
                 />
                 <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                   {formData.description.length} / 1000
@@ -241,7 +241,7 @@ export function IndieAudiobookFormPage() {
                   value={formData.narrator_name}
                   onChange={(e) => handleMetadataChange('narrator_name', e.target.value)}
                   placeholder="Professional voice actor name"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -256,7 +256,7 @@ export function IndieAudiobookFormPage() {
                     value={formData.genre}
                     onChange={(e) => handleMetadataChange('genre', e.target.value)}
                     placeholder="Fiction, Non-fiction, etc."
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
                 <div>
@@ -304,7 +304,7 @@ export function IndieAudiobookFormPage() {
                     value={newWarning}
                     onChange={(e) => setNewWarning(e.target.value)}
                     placeholder="e.g., Violence, Adult language"
-                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                   <Button
                     onClick={addWarning}

@@ -221,7 +221,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <p className="text-lg text-lsc-dark dark:text-lsc-cream">
                   Your account has been created!
                 </p>
-                <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-4 rounded-lg border-2 border-lsc-500">
+                <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-4 rounded-lg border-2 border-earth-500">
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
                     Your Library Card Number:
                   </p>

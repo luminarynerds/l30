@@ -105,7 +105,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           <input
             type="search"
             id="search"
-            className="block w-full pl-12 pr-32 py-4 rounded-xl border-none shadow-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:outline-none"
+            className="block w-full pl-12 pr-32 py-4 rounded-xl border-none shadow-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:outline-none"
             placeholder={t('home.hero.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

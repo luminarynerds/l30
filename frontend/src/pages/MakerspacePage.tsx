@@ -511,7 +511,7 @@ export default function MakerspacePage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -697,8 +697,8 @@ export default function MakerspacePage(): React.ReactElement {
                         }}
                         className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 ${
                           selectedTime === slot
-                            ? 'bg-lsc-orange text-white border-lsc-600'
-                            : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
+                            ? 'bg-lsc-orange text-white border-earth-600'
+                            : 'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
                         }`}
                       >
                         {slot}
@@ -1091,7 +1091,7 @@ export default function MakerspacePage(): React.ReactElement {
 
         {activeTab === 'workshops' && (
           <div className="space-y-4">
-            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 mb-6">
+            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
               <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
                 <strong>All workshops are free!</strong> Registration is required as space is limited.
                 Some workshops provide certification for equipment use.

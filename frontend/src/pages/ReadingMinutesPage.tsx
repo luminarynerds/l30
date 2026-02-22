@@ -472,7 +472,7 @@ function LogReadingView({
           onChange={(e) => setNote(e.target.value.slice(0, 200))}
           placeholder="What did you read? Any thoughts?"
           rows={3}
-          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
         />
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-right">
           {note.length}/200 characters

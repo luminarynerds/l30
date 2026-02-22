@@ -271,7 +271,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 maxLength={200}
                 required
                 disabled={creating}
-                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               />
             </div>
             <div>
@@ -288,7 +288,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 placeholder="What is this list about?"
                 rows={2}
                 disabled={creating}
-                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 resize-none"
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 resize-none"
               />
             </div>
             <div className="flex items-center gap-3">

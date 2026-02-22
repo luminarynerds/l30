@@ -103,7 +103,7 @@ export function PomodoroTimer({
       </button>
 
       {secondsLeft === 0 && !isBreak && (
-        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-lsc-700 rounded-xl text-lsc-dark dark:text-lsc-orange-light/50 text-sm text-center">
+        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-orange-light/50 text-sm text-center">
           Time for a break! Great work!
         </div>
       )}

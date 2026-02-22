@@ -154,7 +154,7 @@ export default function ResponseComposerDialog({
                   setError(null)
                 }}
                 placeholder="Share your perspective on this review..."
-                className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
                 rows={6}
                 maxLength={MAX_CONTENT_LENGTH}
                 disabled={createMutation.isPending}
