@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
-import type { ChecklistCategory } from '@/services/staff-api';
+import type { ChecklistCategory } from '@/api/staff-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface ChecklistItem {

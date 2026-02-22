@@ -4,7 +4,7 @@
 
 import { useState, useCallback, useEffect, useMemo } from "react"
 import { searchPatrons, Patron } from "../../../../api/api"
-import type { PatronSortField, SortDirection } from "../../../../services/staff-api/patrons"
+import type { PatronSortField, SortDirection } from "@/api/staff-api/patrons"
 import toast from "react-hot-toast"
 import { StatusFilter } from "../types"
 
