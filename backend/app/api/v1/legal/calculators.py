@@ -92,11 +92,19 @@ async def calculate_deadline(
 @router.get("/deadlines/calculate")
 async def get_deadlines_calculate(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_optional),
 ):
-    """Get /deadlines/calculate information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get available deadline calculation rules and documentation."""
+    rules = await legal_service.list_deadline_rules(db)
+    return {
+        "description": "Calculate legal deadlines with business day accounting",
+        "available_rules": [_deadline_rule_to_response(r) for r in rules],
+        "total_rules": len(rules),
+        "requirements": {
+            "required": ["rule_id or rule_slug", "start_date"],
+            "optional": ["reminder_email", "reminder_phone", "enable_reminders", "user_notes"]
+        }
+    }
 
 
 # ============================================================================
@@ -125,12 +133,22 @@ async def check_fee_waiver_eligibility(
 
 
 @router.get("/fee-waiver/check")
-async def check_fee_waiver_check(
+async def get_fee_waiver_check(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Check status for /fee-waiver/check."""
-    return {"status": "ok"}
+    """Get fee waiver eligibility check documentation and requirements."""
+    return {
+        "description": "Check if you may qualify for a fee waiver",
+        "type": "preliminary_assessment",
+        "disclaimer": "This is an estimate only. The court makes the final determination.",
+        "requirements": {
+            "required": ["jurisdiction"],
+            "optional": ["household_size", "annual_income", "receives_public_benefits"]
+        },
+        "income_threshold_note": "Thresholds vary by jurisdiction and are based on federal poverty levels",
+        "help_available": "For complex cases, consult with a legal aid organization or attorney"
+    }
 
 
 # ============================================================================

@@ -117,7 +117,7 @@ class LegalClinic(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Clinic identification
-    title = Column(String(300), nullable=False)
+    name = Column(String(300), nullable=False)
 
     # Topic/focus
     topic_id = Column(
@@ -142,9 +142,7 @@ class LegalClinic(Base):
     is_virtual = Column(Boolean, default=False)
     virtual_link = Column(String(500))
     virtual_platform = Column(String(100))  # Zoom, Teams, etc.
-    location_name = Column(String(200))  # e.g., "Main Library - Meeting Room A"
-    location_address = Column(Text)
-    location_room = Column(String(100))
+    location = Column(Text)  # e.g., "Main Library - Meeting Room A, 123 Main St"
 
     # Capacity
     capacity = Column(Integer, default=20)
