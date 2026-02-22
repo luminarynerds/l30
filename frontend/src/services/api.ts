@@ -1,14 +1,11 @@
+// Deprecated compatibility layer. Prefer imports from @/api/* canonical modules.
 // Re-exports from domain files.
 export * from './types'
-
-export * from './auth-api'
 
 export * from './catalog-api'
 
 // Includes placeHold moved from catalog.
 export * from './circulation-api'
-
-export * from './events-api'
 
 export * from './reading-programs-api'
 
@@ -65,8 +62,6 @@ export * from './streaming-api'
 export * from './tech-support-api'
 
 export * from './branch-api'
-
-export * from './legal-api'
 
 // book-challenges-api exports conflict with community-api (createResource).
 

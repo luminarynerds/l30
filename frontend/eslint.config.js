@@ -28,6 +28,12 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@/services/auth-api', '@/services/events-api', '@/services/legal-api', '**/services/auth-api', '**/services/events-api', '**/services/legal-api'],
+          message: 'Use the canonical API modules under @/api/* (services/* is deprecated compatibility only).',
+        }],
+      }],
       // Design token enforcement — see src/theme/design-tokens.ts
       'lsc-design-tokens/no-banned-tokens': 'error',
       // Accessibility rules - enforce best practices
