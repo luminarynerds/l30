@@ -35,6 +35,7 @@ from ..core.exceptions import (
 from ..core.cache import invalidate_catalog_cache
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ..models.multi_branch import Branch
 from ..models.user import User
 from ..schemas.circulation import CheckoutResponse, HoldResponse
 from .checkout_problem_resolution import CheckoutProblemResolver, problem_details_to_dict
@@ -735,10 +736,20 @@ async def place_hold(
     existing_holds = position_result.scalars().all()
     next_position = max((h.position for h in existing_holds), default=0) + 1
 
+    pickup_location_id = patron.home_branch_id
+    if pickup_location_id is not None:
+        branch = await db.scalar(select(Branch.id).where(Branch.id == pickup_location_id))
+        if branch is None:
+            raise BusinessLogicError(
+                code=ErrorCode.INVALID_INPUT,
+                message=f"Invalid pickup_location_id: {pickup_location_id}",
+            )
+
     # Create hold
     hold = Hold(
         user_id=patron.id,
         item_id=item_id,
+        pickup_location_id=pickup_location_id,
         position=next_position,
         status=HoldStatus.pending,
     )
@@ -761,6 +772,7 @@ async def place_hold(
         item_id=hold.item_id,
         status=hold.status,
         position=hold.position,
+        pickup_location_id=hold.pickup_location_id,
         created_at=hold.created_at,
         notified_at=hold.notified_at,
         expires_at=hold.expires_at,
