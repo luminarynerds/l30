@@ -318,7 +318,7 @@ async def seed_fairness_data():
                 # Create demo staff if needed
                 staff_names = [
                     ("Marlene", "Chen"),
-                    ("Derek", "Williams"),
+                    ("Stevie", "Williams"),
                     ("Patty", "Anderson"),
                     ("Thel", "Martinez"),
                     ("Jasmine", "Johnson"),

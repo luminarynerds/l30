@@ -357,7 +357,7 @@ async def generate_agent_response(
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
         responses = {
             "Marlene": "Great question! Our main branch is open Mon-Thu 9am-8pm, Fri 9am-6pm, Sat 10am-5pm, Sun 1pm-5pm. The Elmdale branch runs Mon-Fri 10am-6pm, Sat 10am-4pm. We also have the Jeff Chicken Community Annex with more limited hours. Planning a visit?",
-            "Derek": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up-our website has a live chat feature during open hours too!",
+            "Stevie": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up-our website has a live chat feature during open hours too!",
             "Donna Fay": "Well, my Elmdale branch is open Mon-Fri 10am-6pm and Sat 10am-4pm. We're smaller than the main branch but mighty! The main branch on Oak Street has longer hours-open until 8pm most weeknights. When were you thinking of stopping by?",
         }
         response = responses.get(agent.name,
@@ -397,17 +397,17 @@ async def generate_agent_response(
 
     # Digital resources
     if any(word in message_lower for word in ["ebook", "e-book", "audiobook", "audio book", "digital", "online", "app"]):
-        if agent.name == "Derek":
+        if agent.name == "Stevie":
             response = "YES! We've got you covered digitally. Download the Libby app (my favorite!), sign in with your library card, and boom-thousands of ebooks and audiobooks. We also have hoopla for movies and music, and Kanopy for thoughtful films. Need help setting it up? I can walk you through it!"
         else:
-            response = "We offer digital collections through Libby/OverDrive, hoopla, and Kanopy! Use your library card number to access thousands of e-books, audiobooks, movies, and music. Derek or Jordan can help you get set up if you need it."
+            response = "We offer digital collections through Libby/OverDrive, hoopla, and Kanopy! Use your library card number to access thousands of e-books, audiobooks, movies, and music. Stevie or Jordan can help you get set up if you need it."
         return get_personality_response(agent, response), "digital_resources"
 
     # Makerspace
     if any(word in message_lower for word in ["makerspace", "3d print", "laser cut", "maker"]):
         if agent.name == "Jordan":
             response = "The Makerspace is my baby! We've got 3D printers, laser cutters, vinyl cutters, button makers, and tons more. Some equipment needs training first (free workshops every other week!), but lots of stuff is drop-in friendly. What did you want to make?"
-        elif agent.name == "Derek":
+        elif agent.name == "Stevie":
             response = "Our Makerspace is AMAZING. Jordan runs it and they're seriously talented. We've got all the toys-3D printers, laser cutters, the works. Equipment training is required for some stuff but it's quick and free. Jordan will get you creating in no time!"
         else:
             response = "Our Makerspace has 3D printers, laser cutters, vinyl cutters, button makers, sewing machines, and more! Jordan coordinates all Makerspace activities and can help you with training and reservations."
@@ -417,7 +417,7 @@ async def generate_agent_response(
     if any(word in message_lower for word in ["thank", "thanks", "appreciate"]):
         responses = {
             "Marlene": "You're very welcome! That's what we're here for. Don't hesitate to reach out anytime.",
-            "Derek": "No problem! Happy to help!",
+            "Stevie": "No problem! Happy to help!",
             "Twyla": "Of course! Come back anytime you need anything!",
             "Sophie": "De nada! That's what I'm here for!",
         }
@@ -427,7 +427,7 @@ async def generate_agent_response(
     # Default response with personality
     default_responses = {
         "Marlene": f"That's an excellent question. While strategic planning is my main focus, I can point you in the right direction. Could you tell me a bit more about what you're looking for?",
-        "Derek": f"Hmm, interesting question! I'm better with tech stuff, but let me think... Could you give me a bit more detail about what you need?",
+        "Stevie": f"Hmm, interesting question! I'm better with tech stuff, but let me think... Could you give me a bit more detail about what you need?",
         "Twyla": f"Oh! That's not really my area (I mostly work with teens and tweens), but I bet one of my colleagues can help. Want me to point you to the right person?",
     }
 

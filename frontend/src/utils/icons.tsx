@@ -122,7 +122,7 @@ export const miscIcons = {
  */
 export const agentEmojiIcons: Record<string, LucideIcon> = {
   '🎯': Target,      // Marlene - Library Director
-  '💻': Laptop,      // Derek - Assistant Director
+  '💻': Laptop,      // Stevie - Assistant Director
   '📖': BookOpen,    // Pat - Reference Librarian
   '📚': BookOpen,    // Sophie - Children's Librarian
   '🌿': Leaf,        // Donna Fay - Elmdale Branch Manager
