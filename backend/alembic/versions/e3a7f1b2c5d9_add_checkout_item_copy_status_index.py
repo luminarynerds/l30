@@ -16,12 +16,11 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.create_index(
-        "ix_checkouts_item_copy_status",
-        "checkouts",
-        ["item_copy_id", "status"],
-        unique=False,
-    )
+    # Check if index already exists before creating
+    op.execute("""
+        CREATE INDEX IF NOT EXISTS ix_checkouts_item_copy_status
+        ON checkouts (item_copy_id, status);
+    """)
 
 
 def downgrade() -> None:
