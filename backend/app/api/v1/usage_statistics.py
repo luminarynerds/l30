@@ -938,46 +938,61 @@ async def update_settings(
     return settings
 
 
-@router.get("/circulation")
+@router.get("/circulation", response_model=CirculationStatisticsSummary)
 async def get_circulation(
+    period_start: date = Query(..., description="Start date of period"),
+    period_end: date = Query(..., description="End date of period"),
+    period_type: PeriodType = Query(PeriodType.MONTHLY, description="Period type"),
+    branch_location: Optional[str] = Query(None, description="Branch filter"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
-    """Get /circulation information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get circulation statistics summary for a period."""
+    service = UsageStatisticsService(db)
+    return await service.get_circulation_summary(
+        period_start, period_end, period_type.value, branch_location
+    )
 
 
 
-@router.get("/collection")
+@router.get("/collection", response_model=CollectionStatisticsSummary)
 async def get_collection(
+    snapshot_date: Optional[date] = Query(None, description="Snapshot date (defaults to latest)"),
+    branch_location: Optional[str] = Query(None, description="Branch filter"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
-    """Get /collection information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get collection statistics summary."""
+    service = UsageStatisticsService(db)
+    return await service.get_collection_summary(snapshot_date, branch_location)
 
 
 
-@router.get("/computer")
+@router.get("/computer", response_model=ComputerUsageSummary)
 async def get_computer(
+    period_start: date = Query(..., description="Start date of period"),
+    period_end: date = Query(..., description="End date of period"),
+    period_type: PeriodType = Query(PeriodType.MONTHLY, description="Period type"),
+    branch_location: Optional[str] = Query(None, description="Branch filter"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
-    """Get /computer information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get computer usage statistics summary for a period."""
+    service = UsageStatisticsService(db)
+    return await service.get_computer_usage_summary(
+        period_start, period_end, period_type.value, branch_location
+    )
 
 
 
-@router.get("/imls-survey/{fiscal_year}")
+@router.get("/imls-survey/{fiscal_year}", response_model=IMLSSurveyData)
 async def get_imls_survey__fiscal_year_(
     fiscal_year: int,
+    branch_location: Optional[str] = Query(None, description="Branch filter"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
-    """Get /imls-survey/{fiscal_year} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get IMLS survey data for a fiscal year."""
+    service = UsageStatisticsService(db)
+    return await service.generate_imls_survey_data(fiscal_year, branch_location)
 
