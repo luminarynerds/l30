@@ -10,6 +10,7 @@ import { publicAuthRoutes, publicLayoutRoutes } from '../routes/public'
 import { catalogRoutes } from '../routes/catalog'
 import { renderGenealogyRoutesFragment } from '../routes/genealogy'
 import { legalRoutes } from '../routes/legal'
+import RequireFeature from './RequireFeature'
 
 const StaffRoutes = lazy(() => import('../routes/StaffRoutes'))
 const AdminRoutes = lazy(() => import('../routes/AdminRoutes'))
@@ -51,7 +52,7 @@ export default function AppRoutes(): React.ReactElement {
             <Route element={<Layout />}>
               <Route path="staff/*" element={<StaffRoutes />} />
               <Route path="admin/*" element={<AdminRoutes />} />
-              <Route path="board/*" element={<BoardRoutes />} />
+              <Route path="board/*" element={<RequireFeature feature="board_features_enabled"><BoardRoutes /></RequireFeature>} />
               <Route path="indie/*" element={<IndieRoutes />} />
               <Route path="learn/*" element={<LearnRoutes />} />
 

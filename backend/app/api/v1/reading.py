@@ -24,9 +24,25 @@ from ...models.reading import (ReadingExport, ReadingLog, ReadingLogStatus,
 from ...models.user import User, UserRole
 from ...schemas.reading import (ReadingBalanceResponse, ReadingLogCreate,
                                 ReadingLogResponse, ReadingLogReview)
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
 
-router = APIRouter(prefix="/reading", tags=["reading"])
+
+async def require_gamification_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require gamification feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "gamification_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Gamification feature is not enabled",
+        )
+
+
+router = APIRouter(
+    prefix="/reading",
+    tags=["reading"],
+    dependencies=[Depends(require_gamification_enabled)],
+)
 
 
 # Reading badge definitions

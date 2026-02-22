@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.user import User, UserRole
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
 
 
@@ -160,7 +161,21 @@ def require_admin(user: User):
 # Leaderboard Endpoints
 # ============================================================================
 
-router = APIRouter(prefix="/reading/leaderboards", tags=["reading-leaderboards"])
+async def require_gamification_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require gamification feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "gamification_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Gamification feature is not enabled",
+        )
+
+
+router = APIRouter(
+    prefix="/reading/leaderboards",
+    tags=["reading-leaderboards"],
+    dependencies=[Depends(require_gamification_enabled)],
+)
 
 
 @router.get(

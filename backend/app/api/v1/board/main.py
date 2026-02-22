@@ -21,13 +21,14 @@ All URL paths are preserved from the original monolithic router.
 
 from typing import List
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....models.board import BoardMinutes
 from ....schemas.board import BoardMinutesResponse
+from ....services.organization_features_service import OrganizationFeaturesService
 
 # Import all sub-routers
 from . import (
@@ -45,11 +46,24 @@ from . import (
     voting,
 )
 
+async def require_board_features_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require board features to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "board_features_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Board features are not enabled",
+        )
+
+
 # The main board router aggregates all sub-routers.
 # Sub-routers define their own prefixes (e.g., /board/meetings, /board/votes),
 # so this router has no prefix. The registry mounts it at /api/v1, producing
 # final paths like /api/v1/board/meetings/...
-router = APIRouter(tags=["board"])
+router = APIRouter(
+    tags=["board"],
+    dependencies=[Depends(require_board_features_enabled)],
+)
 
 # ============ Top-level Board Routes ============
 # Routes that don't fit into a specific sub-domain are defined here.
