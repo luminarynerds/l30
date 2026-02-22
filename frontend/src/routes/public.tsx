@@ -36,6 +36,7 @@ const StrategicPlanPage = lazy(() => import('../pages/StrategicPlanPage'))
 const AskLibrarianPage = lazy(() => import('../pages/AskLibrarianPage'))
 const YouthPage = lazy(() => import('../pages/YouthPage'))
 const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterPage'))
+const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const AnnouncementsPage = lazy(() => import('../pages/AnnouncementsPage'))
 const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
@@ -221,6 +222,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="cannabis" element={<CannabisPage />} />
       <Route path="indie-authors/register" element={<IndieAuthorRegisterPage />} />
       <Route path="indie-authors/books/new" element={withAuth(<IndieBookFormPage />)} />
+      <Route path="indie/author/:slug" element={<IndieAuthorProfilePage />} />
       <Route path="shift-swap" element={withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN'])} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="*" element={<NotFoundPage />} />
