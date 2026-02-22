@@ -1,0 +1,38 @@
+import { useEffect, useState } from 'react'
+import type { Event, EventFilters as Filters } from '@/api/api'
+import type { ViewMode } from '@/pages/events/utils/eventsPageUtils'
+
+export function useEventsPageState(seriesSlug?: string) {
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
+  const [detailEvent, setDetailEvent] = useState<Event | null>(null)
+  const [filters, setFilters] = useState<Filters>(() => (seriesSlug ? { series_id: seriesSlug } : {}))
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
+  const [showPastEvents, setShowPastEvents] = useState(false)
+  const [showPrintModal, setShowPrintModal] = useState(false)
+  const [showPreferencesModal, setShowPreferencesModal] = useState(false)
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null)
+  const [showMiniCalendar, setShowMiniCalendar] = useState(false)
+
+  useEffect(() => {
+    if (seriesSlug) {
+      setFilters(prev => ({ ...prev, series_id: seriesSlug }))
+    } else {
+      setFilters(prev => {
+        const { series_id, ...rest } = prev
+        return rest
+      })
+    }
+  }, [seriesSlug])
+
+  return {
+    selectedEvent, setSelectedEvent,
+    detailEvent, setDetailEvent,
+    filters, setFilters,
+    viewMode, setViewMode,
+    showPastEvents, setShowPastEvents,
+    showPrintModal, setShowPrintModal,
+    showPreferencesModal, setShowPreferencesModal,
+    selectedDate, setSelectedDate,
+    showMiniCalendar, setShowMiniCalendar,
+  }
+}
