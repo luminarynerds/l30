@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { siteSearch, type SiteSearchResponse } from '@/api/site-search-api'
+import { searchStaticSiteIndex } from '@/utils/site-search-index'
 
 export default function SiteSearchPage(): React.ReactElement {
   const [searchParams] = useSearchParams()
@@ -22,7 +23,25 @@ export default function SiteSearchPage(): React.ReactElement {
     setError(null)
 
     siteSearch(query, page, 20)
-      .then(setResult)
+      .then((response) => {
+        const staticResults = searchStaticSiteIndex(query, 20)
+        const merged = [...response.results]
+
+        for (const staticResult of staticResults) {
+          if (!merged.some((existingResult) => existingResult.url === staticResult.url)) {
+            merged.push(staticResult)
+          }
+        }
+
+        merged.sort((a, b) => b.score - a.score)
+
+        setResult({
+          ...response,
+          total_results: merged.length,
+          results: merged.slice(0, 20),
+          has_more: merged.length > 20,
+        })
+      })
       .catch(() => setError('Unable to search the full site right now. Please try again.'))
       .finally(() => setLoading(false))
   }, [query, page])
