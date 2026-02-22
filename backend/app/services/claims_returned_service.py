@@ -31,6 +31,7 @@ from ..models.lost_damaged import (
     LostItemRecord, LostItemStatus, LostItemType,
     LostDamagedSettings
 )
+from ..models.notification import Notification, NotificationStatus, NotificationType as InternalNotificationType
 from ..models.user import User, UserRole
 from ..services.unified_notification_service import UnifiedNotificationService, NotificationType
 
@@ -302,9 +303,10 @@ class ClaimsReturnedService:
                 # Initialize notification service
                 notification_service = UnifiedNotificationService()
 
-                # Send email notification to each staff member
+                # Send email and in-app notifications to each staff member
                 sent_count = 0
                 for staff_user in staff_users:
+                    delivered = False
                     if staff_user.email:
                         try:
                             await notification_service.send_templated(
@@ -314,7 +316,7 @@ class ClaimsReturnedService:
                                 user_id=staff_user.id,
                                 db=self.db,
                             )
-                            sent_count += 1
+                            delivered = True
                         except (ValueError, TypeError, KeyError, AttributeError) as e:
                             logger.error(
                                 f"Failed to send claims-returned notification to {staff_user.email}: {e}",
@@ -327,11 +329,37 @@ class ClaimsReturnedService:
                             )
                             # Continue sending to other staff members
 
+                    try:
+                        self.db.add(
+                            Notification(
+                                user_id=staff_user.id,
+                                notification_type=InternalNotificationType.EVENT_UPDATED,
+                                status=NotificationStatus.SENT,
+                                subject="Claims-returned dispute requires review",
+                                message=(
+                                    f"A claims-returned dispute was filed by {patron_name} "
+                                    f"for '{item_title}'."
+                                ),
+                                context_data=context_data,
+                                sent_at=datetime.now(timezone.utc),
+                            )
+                        )
+                        delivered = True
+                    except (ValueError, TypeError, KeyError, AttributeError) as e:
+                        logger.error(
+                            f"Failed to create in-app claims-returned notification for user {staff_user.id}: {e}",
+                            extra={"dispute_id": dispute.id, "staff_user_id": staff_user.id},
+                            exc_info=True,
+                        )
+
+                    if delivered:
+                        sent_count += 1
+
                 # Mark as sent if at least one notification was successful
                 if sent_count > 0:
                     notification_sent = True
                     logger.info(
-                        f"Claims-returned email notifications sent to {sent_count} staff members",
+                        f"Claims-returned notifications sent to {sent_count} staff members",
                         extra={"dispute_id": dispute.id, "patron_id": patron.id}
                     )
                 else:
