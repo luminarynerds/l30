@@ -2,18 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
-import { learningApi } from '@/api/learning-api';
+import { learningApi, CertificateResponse } from '@/api/learning-api';
 import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-
-interface CertificateData {
-  id: number;
-  user_id: number;
-  course_id: number;
-  certificate_number: string;
-  issued_at: string;
-  course_title?: string;
-}
 
 interface CertificateViewProps {
   courseId: number;
@@ -21,7 +12,7 @@ interface CertificateViewProps {
 }
 
 export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, userName }) => {
-  const [certificate, setCertificate] = useState<CertificateData | null>(null);
+  const [certificate, setCertificate] = useState<CertificateResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [showShareOptions, setShowShareOptions] = useState(false);
@@ -35,7 +26,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
     setLoading(true);
     try {
       const certificates = await learningApi.listCertificates();
-      const cert = certificates.find((c: any) => c.course_id === courseId);
+      const cert = certificates.find((c) => c.course_id === courseId);
       if (cert) {
         setCertificate(cert);
       }
@@ -53,7 +44,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
       await learningApi.downloadCertificatePDF(courseId);
       toast.success('Your certificate PDF is downloading');
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to download certificate');
+      toast.error(error?.message || 'Failed to download certificate');
     } finally {
       setDownloading(false);
     }

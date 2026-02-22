@@ -40,6 +40,35 @@ export interface EnrolledCourse {
   total_lessons: number
 }
 
+export interface CourseListItem {
+  id: number
+  title: string
+  description: string | null
+  thumbnail_url: string | null
+  access_level: 'patron' | 'staff' | 'admin'
+  is_published: boolean
+  estimated_minutes: number | null
+  difficulty: string
+  sensory_warning: string | null
+  quiz_passing_threshold: number | null
+  prerequisite_course_ids: number[] | null
+  created_at: string
+  updated_at: string | null
+  module_count: number
+  lesson_count: number
+}
+
+export interface CourseProgressResponse {
+  course_id: number
+  course_title: string
+  progress_percentage: number
+  completed_lessons: number
+  total_lessons: number
+  in_progress_lessons: number
+  next_lesson_id: number | null
+  next_lesson_title: string | null
+}
+
 // External Resource types
 export interface ExternalResource {
   id: number
@@ -117,8 +146,6 @@ export interface QuizFeedback {
   question_id: number
   correct: boolean
   explanation: string | null
-  correct_option_index?: number
-  selected_option_index?: number
 }
 
 export interface QuizResult {
@@ -162,6 +189,15 @@ export interface QuizAttemptListItem {
   completed_at: string | null
   total_questions: number
   percentage: number
+}
+
+export interface CertificateResponse {
+  id: number
+  user_id: number
+  course_id: number
+  certificate_number: string
+  issued_at: string
+  course_title: string | null
 }
 
 // ============ HELPER FUNCTION ============
@@ -344,8 +380,8 @@ export async function startQuizAttempt(lessonId: number): Promise<QuizStartRespo
 export async function submitQuizAttempt(
   lessonId: number,
   submission: QuizSubmission
-): Promise<QuizAttemptResponse> {
-  return authFetch<QuizAttemptResponse>(`${API_BASE}/learning/lessons/${lessonId}/quiz/attempt`, {
+): Promise<QuizResult> {
+  return authFetch<QuizResult>(`${API_BASE}/learning/lessons/${lessonId}/quiz/submit`, {
     method: 'POST',
     body: JSON.stringify(submission),
   })
@@ -356,4 +392,52 @@ export async function submitQuizAttempt(
  */
 export async function getQuizAttempts(lessonId: number): Promise<QuizAttemptListItem[]> {
   return authFetch<QuizAttemptListItem[]>(`${API_BASE}/learning/lessons/${lessonId}/quiz/attempts`)
+}
+
+export async function getCourseProgress(courseId: number): Promise<CourseProgressResponse> {
+  return authFetch<CourseProgressResponse>(`${API_BASE}/learning/progress/${courseId}`)
+}
+
+export async function listCertificates(): Promise<CertificateResponse[]> {
+  return authFetch<CertificateResponse[]>(`${API_BASE}/learning/certificates`)
+}
+
+export async function downloadCertificatePDF(courseId: number): Promise<Blob> {
+  const token = getAccessToken()
+  const headers: Record<string, string> = {}
+  if (token) headers['Authorization'] = `Bearer ${token}`
+
+  const res = await fetch(`${API_BASE}/learning/certificates/${courseId}/download`, {
+    headers,
+  })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
+    throw new Error(err.detail || 'Request failed')
+  }
+
+  return res.blob()
+}
+
+export const learningApi = {
+  enrollInCourse,
+  getMyCourses,
+  getAllCourses,
+  getCourseProgress,
+  startQuiz: startQuizAttempt,
+  startQuizAttempt,
+  submitQuiz,
+  submitQuizAttempt,
+  getQuizAttempts,
+  listCertificates,
+  downloadCertificatePDF,
+  getExternalResources,
+  getExternalResource,
+  createExternalResource,
+  updateExternalResource,
+  deleteExternalResource,
+  trackExternalResourceClick,
+  markExternalResourceComplete,
+  rateExternalResource,
+  getUserExternalResourceEnrollments,
 }

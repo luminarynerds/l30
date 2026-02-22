@@ -3,19 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
-import { learningApi } from '@/api/learning-api';
+import { learningApi, CourseProgressResponse } from '@/api/learning-api';
 import { ArrowRight, CheckCircle, Clock } from 'lucide-react';
-
-interface ProgressData {
-  course_id: number;
-  course_title: string;
-  progress_percentage: number;
-  completed_lessons: number;
-  total_lessons: number;
-  in_progress_lessons: number;
-  next_lesson_id?: number;
-  next_lesson_title?: string;
-}
 
 interface ProgressDashboardProps {
   courseId: number;
@@ -23,7 +12,7 @@ interface ProgressDashboardProps {
 }
 
 export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, onLessonSelect }) => {
-  const [progress, setProgress] = useState<ProgressData | null>(null);
+  const [progress, setProgress] = useState<CourseProgressResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
