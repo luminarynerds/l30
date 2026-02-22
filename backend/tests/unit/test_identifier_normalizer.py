@@ -9,6 +9,11 @@ def test_validate_isbn10_checksum_rejects_invalid_values():
     assert not IdentifierNormalizer.validate_isbn_checksum("0975229800")
 
 
+def test_validate_isbn_checksum_rejects_placeholder_zero_values():
+    assert not IdentifierNormalizer.validate_isbn_checksum("0000000000")
+    assert not IdentifierNormalizer.validate_isbn_checksum("0000000000000")
+
+
 def test_isbn13_to_isbn10_uses_isbn10_check_algorithm():
     isbn10, isbn13 = IdentifierNormalizer.normalize_isbn("978-0-486-65088-3")
 
