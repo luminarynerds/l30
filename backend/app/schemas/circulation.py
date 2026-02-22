@@ -19,6 +19,7 @@ class CheckoutResponse(BaseModel):
     due_date: datetime
     returned_at: datetime | None = None
     renewal_count: int = 0
+    renewals_remaining: int = 0  # Number of remaining renewals (max_renewals - renewal_count)
 
     # Include item details for convenience
     item_title: str | None = None

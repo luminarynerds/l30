@@ -10,6 +10,8 @@ export interface Checkout {
   checked_out_at: string
   due_date: string
   returned_at: string | null
+  renewal_count?: number
+  renewals_remaining?: number
   item_title: string | null
   item_author: string | null
 }
