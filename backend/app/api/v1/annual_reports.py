@@ -19,6 +19,7 @@ from datetime import date
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -47,33 +48,51 @@ router = APIRouter(prefix="/annual-reports", tags=["annual-reports"])
 # Schema Classes
 # ==========================================
 
-class AnnualReportBase:
+class AnnualReportBase(BaseModel):
     """Base response model for annual reports"""
-    pass
 
-
-class AnnualReportCreate:
-    """Request model for creating an annual report"""
-    fiscal_year: int
-    state_code: str
-    library_name: str
+    fiscal_year: int = Field(..., ge=2000, le=2099)
+    state_code: str = Field(..., min_length=2, max_length=2)
+    library_name: str = Field(..., min_length=1)
     library_id: Optional[str] = None
 
 
-class AnnualReportResponse:
+class AnnualReportCreate(AnnualReportBase):
+    """Request model for creating an annual report"""
+
+
+
+class AnnualReportResponse(AnnualReportBase):
     """Response model for annual reports"""
+
     id: int
-    fiscal_year: int
-    state_code: str
-    library_name: str
-    library_id: Optional[str]
     status: str
     is_validated: bool
     total_checkouts: Optional[int]
     total_registered_patrons: Optional[int]
     total_programs_offered: Optional[int]
     generated_at: str
-    last_modified_at: str
+    last_modified_at: Optional[str] = None
+
+
+class ReportListItem(BaseModel):
+    """Summary report item for list views."""
+
+    id: int
+    fiscal_year: int
+    state_code: str
+    library_name: str
+    status: str
+    is_validated: bool
+    generated_at: str
+    submitted_to_state_at: Optional[str] = None
+
+
+class ReportListResponse(BaseModel):
+    """List response for annual reports."""
+
+    reports: List[ReportListItem]
+    count: int
 
 
 # ==========================================
@@ -85,6 +104,7 @@ class AnnualReportResponse:
     status_code=status.HTTP_201_CREATED,
     summary="Generate Annual Report",
     description="Generate a comprehensive annual report for a fiscal year with all statistical fields pre-populated.",
+    response_model=AnnualReportResponse,
 )
 @limiter.limit("10/hour")
 async def generate_annual_report(
@@ -95,7 +115,7 @@ async def generate_annual_report(
     library_id: Optional[str] = Query(None, description="Optional state library ID"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-):
+) -> AnnualReportResponse:
     """
     Generate a comprehensive state annual report.
 
@@ -165,7 +185,7 @@ async def get_annual_report(
     report_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-):
+) -> dict:
     """
     Retrieve a specific annual report with all data fields.
 
@@ -268,6 +288,7 @@ async def get_annual_report(
     "",
     summary="List Annual Reports",
     description="List annual reports with optional filtering by fiscal year or state code.",
+    response_model=ReportListResponse,
 )
 @limiter.limit("30/minute")
 async def list_annual_reports(
@@ -276,7 +297,7 @@ async def list_annual_reports(
     state_code: Optional[str] = Query(None, description="Filter by state code"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-):
+) -> ReportListResponse:
     """
     List annual reports.
 
