@@ -8,13 +8,12 @@ export interface Fund {
   code: string
   description: string | null
   fiscal_year: number
-  initial_amount: number
-  current_balance: number
+  allocated_amount: number
+  available_amount: number
   encumbered_amount: number
   spent_amount: number
-  status: 'active' | 'frozen' | 'closed'
+  status: 'active' | 'inactive' | 'closed'
   created_at: string
-  updated_at: string
 }
 
 export interface Vendor {
@@ -71,7 +70,7 @@ export interface FundCreateData {
   code: string
   description?: string
   fiscal_year: number
-  initial_amount: number
+  allocated_amount: number
 }
 
 export interface FundUpdateData {

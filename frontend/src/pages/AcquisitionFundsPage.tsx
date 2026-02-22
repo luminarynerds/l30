@@ -14,7 +14,6 @@ import {
 import toast from 'react-hot-toast'
 import {
   getFunds,
-  getFund,
   createFund,
   updateFund,
   rolloverFunds,
@@ -39,7 +38,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
     code: '',
     description: '',
     fiscal_year: currentYear,
-    initial_amount: 0,
+    allocated_amount: 0,
   })
 
   // Queries
@@ -91,7 +90,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
       code: '',
       description: '',
       fiscal_year: currentYear,
-      initial_amount: 0,
+      allocated_amount: 0,
     })
   }
 
@@ -102,7 +101,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
       code: fund.code,
       description: fund.description || '',
       fiscal_year: fund.fiscal_year,
-      initial_amount: fund.initial_amount,
+      allocated_amount: fund.allocated_amount,
     })
     setShowModal(true)
   }
@@ -119,7 +118,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      frozen: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      inactive: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
       closed: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
     }
     return colors[status] || colors.active
@@ -136,8 +135,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   // Calculate totals
   const totals = fundsData?.items.reduce(
     (acc, fund) => ({
-      initial: acc.initial + fund.initial_amount,
-      current: acc.current + fund.current_balance,
+      initial: acc.initial + fund.allocated_amount,
+      current: acc.current + fund.available_amount,
       encumbered: acc.encumbered + fund.encumbered_amount,
       spent: acc.spent + fund.spent_amount,
     }),
@@ -196,7 +195,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
-            <option value="frozen">Frozen</option>
+            <option value="inactive">Inactive</option>
             <option value="closed">Closed</option>
           </select>
         </div>
@@ -273,8 +272,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 </thead>
                 <tbody>
                   {fundsData?.items.map((fund) => {
-                    const utilization = fund.initial_amount > 0
-                      ? ((fund.spent_amount + fund.encumbered_amount) / fund.initial_amount) * 100
+                    const utilization = fund.allocated_amount > 0
+                      ? ((fund.spent_amount + fund.encumbered_amount) / fund.allocated_amount) * 100
                       : 0
                     return (
                       <tr key={fund.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30">
@@ -287,15 +286,15 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                           </div>
                         </td>
                         <td className="py-3 px-4 font-mono text-sm text-earth-600 dark:text-earth-400">{fund.code}</td>
-                        <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">${fund.initial_amount.toLocaleString()}</td>
-                        <td className="py-3 px-4 text-right text-green-600 dark:text-green-400">${fund.current_balance.toLocaleString()}</td>
+                        <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">${fund.allocated_amount.toLocaleString()}</td>
+                        <td className="py-3 px-4 text-right text-green-600 dark:text-green-400">${fund.available_amount.toLocaleString()}</td>
                         <td className="py-3 px-4 text-right text-orange-600 dark:text-orange-400">${fund.encumbered_amount.toLocaleString()}</td>
                         <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">${fund.spent_amount.toLocaleString()}</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <div className="w-20 bg-earth-200 dark:bg-earth-700 rounded-full h-2">
                               <div
-                                className={`h-2 rounded-full ${getUtilizationColor(fund.spent_amount + fund.encumbered_amount, fund.initial_amount)}`}
+                                className={`h-2 rounded-full ${getUtilizationColor(fund.spent_amount + fund.encumbered_amount, fund.allocated_amount)}`}
                                 style={{ width: `${Math.min(100, utilization)}%` }}
                               />
                             </div>
@@ -385,8 +384,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-earth-500">$</span>
                         <input
                           type="number"
-                          value={formData.initial_amount}
-                          onChange={(e) => setFormData({ ...formData, initial_amount: parseFloat(e.target.value) || 0 })}
+                          value={formData.allocated_amount}
+                          onChange={(e) => setFormData({ ...formData, allocated_amount: parseFloat(e.target.value) || 0 })}
                           required
                           min="0"
                           step="0.01"
