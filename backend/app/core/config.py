@@ -1,4 +1,5 @@
 from functools import lru_cache
+from urllib.parse import urljoin
 
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
@@ -10,6 +11,9 @@ class Settings(BaseSettings):
     app_name: str = "LSC Library"
     debug: bool = Field(default=False, alias="DEBUG")
     frontend_url: str = Field(default="https://littleschitt.com", alias="FRONTEND_URL")
+    public_api_base_url: str = Field(
+        default="https://littleschitt.com", alias="PUBLIC_API_BASE_URL"
+    )
     environment: str = Field(default="development", alias="ENVIRONMENT")
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
 
@@ -375,6 +379,18 @@ class Settings(BaseSettings):
                     )
 
         return origins
+
+    @property
+    def normalized_public_api_base_url(self) -> str:
+        """Public API base URL with trailing slash removed."""
+        return self.public_api_base_url.rstrip("/")
+
+    def learning_certificate_verify_url(self, certificate_number: str) -> str:
+        """Build a public verification URL for learning certificates."""
+        return urljoin(
+            f"{self.normalized_public_api_base_url}/",
+            f"api/v1/learning/certificates/{certificate_number}/verify",
+        )
 
 
 @lru_cache

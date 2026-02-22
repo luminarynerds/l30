@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.config import get_settings
 from ...models.learning import Certificate, Enrollment, Lesson, LessonProgress, Module
 from ...models.user import User
 from ...schemas.learning import CertificateResponse, CertificateVerify
@@ -26,6 +27,7 @@ from ...services.certificate_service import CertificateService
 from .auth import get_current_user
 
 router = APIRouter(prefix="/learning", tags=["learning-certificates"])
+settings = get_settings()
 
 
 @router.post("/courses/{course_id}/certificate", response_model=CertificateResponse)
@@ -304,7 +306,7 @@ async def download_certificate_pdf(
     )
     content.append(
         Paragraph(
-            f"Verify at: https://littleschitt.com/api/v1/learning/certificates/{certificate.certificate_number}/verify",
+            f"Verify at: {settings.learning_certificate_verify_url(certificate.certificate_number)}",
             footer_style,
         )
     )
@@ -348,4 +350,3 @@ async def get_courses__course_id__certificate(
         issued_at=certificate.issued_at,
         course_title=certificate.course.title,
     )
-
