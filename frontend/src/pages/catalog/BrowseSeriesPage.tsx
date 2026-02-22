@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
@@ -80,18 +80,21 @@ export default function BrowseSeriesPage(): React.ReactElement {
     <div className={clsx('space-y-8 px-4 py-8 bg-[#f8f7f5] dark:bg-lsc-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
         <p className="inline-flex items-center rounded-full bg-[#ece8e2] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#5f5a52]">
-          COMIC SERIES BROWSER
+          Comic series browser
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
           Explore Comic Series
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
-          Browse all available comic book series, organized by title and publisher.
+          Use this page to find where to start and then open matching items in the catalog.
         </p>
       </div>
 
       {/* Search Bar */}
       <form className="max-w-3xl mx-auto w-full" onSubmit={(e) => e.preventDefault()}>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+          How to use this page: search by series or publisher, then open results in the main catalog.
+        </p>
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
@@ -135,7 +138,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
               <Link
                 key={series.series}
                 to={`/catalog?publisher=${encodeURIComponent(series.publisher || '')}`}
-                className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-[#e7e4df] dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-[#e7e4df] dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
               >
                 {/* Cover Image */}
                 <div className="w-full h-40 rounded-lg flex-shrink-0 overflow-hidden shadow-sm mb-4 bg-gradient-to-br from-[#4A6fa5] to-[#6B5B95]">
@@ -193,7 +196,10 @@ export default function BrowseSeriesPage(): React.ReactElement {
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No series found</p>
-          <p className="text-sm">Try adjusting your search terms.</p>
+          <p className="text-sm mb-3">Try adjusting your search terms.</p>
+          <Link to="/catalog" className="text-sm font-medium text-lsc-orange hover:underline">
+            Browse all comics in catalog
+          </Link>
         </div>
       )}
     </div>
