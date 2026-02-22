@@ -208,7 +208,12 @@ async def client(test_db):
     """
     from httpx import AsyncClient, ASGITransport
     from app.core.database import get_db
-    from app.main import app
+    from app.main import app, _routers_registered
+    from app.api.v1.registry import register_all_routers
+
+    # Ensure routers are registered (may not be triggered by lifespan in tests)
+    if not _routers_registered:
+        register_all_routers(app)
 
     async def override_get_db():
         """Override database dependency to use test session."""

@@ -73,19 +73,19 @@ async def another_user(test_db):
 
 
 @pytest.fixture
-def parent_token(parent_user):
+async def parent_token(parent_user):
     """Create an access token for the parent user."""
     return create_access_token(subject=parent_user.id, email=parent_user.email)
 
 
 @pytest.fixture
-def child_token(child_user):
+async def child_token(child_user):
     """Create an access token for the child user."""
     return create_access_token(subject=child_user.id, email=child_user.email)
 
 
 @pytest.fixture
-def another_token(another_user):
+async def another_token(another_user):
     """Create an access token for another user."""
     return create_access_token(subject=another_user.id, email=another_user.email)
 
