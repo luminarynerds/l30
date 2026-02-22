@@ -11,6 +11,21 @@ interface CertificateViewProps {
   userName: string;
 }
 
+
+const configuredApiBaseUrl = import.meta.env.VITE_PUBLIC_API_BASE_URL || import.meta.env.VITE_API_BASE || '/api/v1';
+
+const getPublicApiBaseUrl = (): string => {
+  if (configuredApiBaseUrl.startsWith('http://') || configuredApiBaseUrl.startsWith('https://')) {
+    return configuredApiBaseUrl.replace(/\/$/, '');
+  }
+
+  const normalizedApiPath = configuredApiBaseUrl.startsWith('/')
+    ? configuredApiBaseUrl
+    : `/${configuredApiBaseUrl}`;
+
+  return `${window.location.origin}${normalizedApiPath}`.replace(/\/$/, '');
+};
+
 export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, userName }) => {
   const [certificate, setCertificate] = useState<CertificateResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,7 +76,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
   const handleShare = (platform: 'twitter' | 'linkedin' | 'facebook') => {
     if (!certificate) return;
 
-    const verifyUrl = `${window.location.origin}/api/v1/learning/certificates/${certificate.certificate_number}/verify`;
+    const verifyUrl = `${getPublicApiBaseUrl()}/learning/certificates/${certificate.certificate_number}/verify`;
     const text = `I just completed the ${certificate.course_title} course on Little Schitt Creek Library Learning Center!`;
 
     const urls: Record<string, string> = {
@@ -216,7 +231,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
           </p>
           <p className="text-gray-600 text-xs">
             Certificate verification link: <br />
-            {`${window.location.origin}/api/v1/learning/certificates/${certificate.certificate_number}/verify`}
+            {`${getPublicApiBaseUrl()}/learning/certificates/${certificate.certificate_number}/verify`}
           </p>
         </CardContent>
       </Card>
