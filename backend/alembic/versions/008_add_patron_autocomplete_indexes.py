@@ -23,7 +23,7 @@ Requires:
 - Non-blocking index creation (CONCURRENTLY)
 
 Revision ID: 008_add_patron_autocomplete_indexes
-Revises: 007_create_board_audit_logs
+Revises: 008_add_document_versions
 Create Date: 2026-02-16 18:30:00.000000
 
 """

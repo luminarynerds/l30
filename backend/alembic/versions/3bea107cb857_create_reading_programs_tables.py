@@ -1,7 +1,7 @@
 """create_reading_programs_tables
 
 Revision ID: 3bea107cb857
-Revises: 002_create_critical_tables
+Revises: 80be02cb8dab
 Create Date: 2026-02-14 18:18:54.659241
 
 This migration creates tables for the reading programs and challenges feature:

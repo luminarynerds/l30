@@ -249,3 +249,20 @@ STATUS: ✅ READY FOR DATABASE MIGRATION
 Execute with confidence. All checks passed.
 
 ================================================================================
+
+
+================================================================================
+CANONICAL ALEMBIC TOPOLOGY (UPDATED)
+================================================================================
+
+Current canonical head revision:
+  ff6c1d5e9b2a
+
+Latest merge sequence:
+  merge_all_heads_20260221 + system_monitoring_20260221
+    -> ff6c1d5e9b2a
+
+Notes:
+  - Migration metadata headers (Revision ID/Revises) now match module-level
+    revision/down_revision identifiers across backend/alembic/versions.
+  - Use `alembic upgrade head` to target the canonical single-head topology.
