@@ -5,7 +5,7 @@ version: '3.9'
 
 services:
   database:
-    image: pgvector/pgvector:pg16-alpine
+    image: pgvector/pgvector:pg16
     container_name: lsc-database
     environment:
       POSTGRES_USER: ${DB_USER:-lsc}
@@ -52,7 +52,7 @@ services:
       - ./backups:/backups:rw
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-extensions.sql:ro
     ports:
-      - "127.0.0.1:5432:5432"  # Only accessible from localhost in production
+      - "127.0.0.1:5434:5432"  # Only accessible from localhost in production
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-lsc} -d ${DB_NAME:-lsc_library}"]
       interval: 10s
@@ -219,13 +219,12 @@ services:
       dockerfile: Dockerfile.prod
     container_name: lsc-nginx
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8443:443"
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
       - lsc_nginx_cache:/var/cache/nginx
-      - /var/log/nginx:/var/log/nginx
     environment:
       - DOMAIN=${DOMAIN:-littleschitt.com}
       - API_BACKEND=http://backend:8000
