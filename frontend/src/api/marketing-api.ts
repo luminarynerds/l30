@@ -621,16 +621,18 @@ export async function getMarketingAnalytics(
     days?: number
   }
 ): Promise<MarketingAnalytics> {
+  const params = new URLSearchParams()
+  if (options?.days) params.set('days', options.days.toString())
+  const queryString = params.toString() ? `?${params.toString()}` : ''
   try {
-    const params = new URLSearchParams()
-    if (options?.days) params.set('days', options.days.toString())
-    const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<MarketingAnalytics>(`/marketing/admin/analytics${queryString}`, {
       token: authToken,
     })
-  } catch {
-    // Return mock data for development
-    return generateMockAnalytics()
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch marketing analytics')
+    }
+    throw error
   }
 }
 
@@ -646,19 +648,21 @@ export async function getSubscribers(
     search?: string
   }
 ): Promise<SubscriberListResponse> {
+  const params = new URLSearchParams()
+  if (options?.page) params.set('page', options.page.toString())
+  if (options?.per_page) params.set('per_page', options.per_page.toString())
+  if (options?.status) params.set('status', options.status)
+  if (options?.search) params.set('search', options.search)
+  const queryString = params.toString() ? `?${params.toString()}` : ''
   try {
-    const params = new URLSearchParams()
-    if (options?.page) params.set('page', options.page.toString())
-    if (options?.per_page) params.set('per_page', options.per_page.toString())
-    if (options?.status) params.set('status', options.status)
-    if (options?.search) params.set('search', options.search)
-    const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<SubscriberListResponse>(`/marketing/admin/subscribers${queryString}`, {
       token: authToken,
     })
-  } catch {
-    // Return mock data for development
-    return generateMockSubscriberList()
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch subscribers')
+    }
+    throw error
   }
 }
 
@@ -766,46 +770,6 @@ export function getCampaignTypeLabel(type: MarketingCampaign['campaign_type']): 
 
 // ==================== Mock Data Generators ====================
 
-function generateMockAnalytics(): MarketingAnalytics {
-  const subscriberTrend: { date: string; count: number }[] = []
-  let count = 2500
-  for (let i = 30; i >= 0; i--) {
-    const date = new Date()
-    date.setDate(date.getDate() - i)
-    count += Math.floor(Math.random() * 20) - 5
-    subscriberTrend.push({
-      date: date.toISOString().split('T')[0],
-      count,
-    })
-  }
-
-  return {
-    total_subscribers: 3245,
-    active_subscribers: 2890,
-    new_subscribers_this_month: 127,
-    unsubscribed_this_month: 23,
-    subscriber_growth_rate: 4.2,
-    average_open_rate: 42.5,
-    average_click_rate: 8.3,
-    subscribers_by_frequency: {
-      daily: 245,
-      weekly: 1850,
-      biweekly: 520,
-      monthly: 630,
-    },
-    subscribers_by_interest: [
-      { interest: 'Fiction', count: 1245 },
-      { interest: 'Non-Fiction', count: 980 },
-      { interest: 'Children', count: 756 },
-      { interest: 'Young Adult', count: 534 },
-      { interest: 'Science & Technology', count: 423 },
-      { interest: 'History', count: 389 },
-      { interest: 'Art & Design', count: 312 },
-      { interest: 'Local Authors', count: 287 },
-    ],
-    subscriber_trend: subscriberTrend,
-  }
-}
 
 function generateMockCampaignList(): CampaignListResponse {
   const campaigns: MarketingCampaign[] = [
@@ -878,68 +842,3 @@ function generateMockCampaignList(): CampaignListResponse {
   }
 }
 
-function generateMockSubscriberList(): SubscriberListResponse {
-  const subscribers: NewsletterSubscription[] = [
-    {
-      id: 1,
-      user_id: 101,
-      email: 'jane.doe@example.com',
-      first_name: 'Jane',
-      last_name: 'Doe',
-      status: 'active',
-      frequency: 'weekly',
-      consent_given: true,
-      consent_date: '2025-06-15T10:00:00Z',
-      consent_source: 'newsletter_form',
-      double_optin_confirmed_at: '2025-06-15T10:05:00Z',
-      unsubscribed_at: null,
-      unsubscribe_reason: null,
-      created_at: '2025-06-15T10:00:00Z',
-      updated_at: null,
-      interests: [{ id: 1, name: 'Fiction', slug: 'fiction', description: null, icon: null, color: null, parent_id: null }],
-    },
-    {
-      id: 2,
-      user_id: 102,
-      email: 'john.smith@example.com',
-      first_name: 'John',
-      last_name: 'Smith',
-      status: 'active',
-      frequency: 'monthly',
-      consent_given: true,
-      consent_date: '2025-08-20T14:30:00Z',
-      consent_source: 'account_settings',
-      double_optin_confirmed_at: '2025-08-20T14:35:00Z',
-      unsubscribed_at: null,
-      unsubscribe_reason: null,
-      created_at: '2025-08-20T14:30:00Z',
-      updated_at: null,
-      interests: [],
-    },
-    {
-      id: 3,
-      user_id: null,
-      email: 'reader@example.com',
-      first_name: 'Avid',
-      last_name: 'Reader',
-      status: 'pending',
-      frequency: 'weekly',
-      consent_given: true,
-      consent_date: '2026-02-01T09:00:00Z',
-      consent_source: 'newsletter_form',
-      double_optin_confirmed_at: null,
-      unsubscribed_at: null,
-      unsubscribe_reason: null,
-      created_at: '2026-02-01T09:00:00Z',
-      updated_at: null,
-      interests: [],
-    },
-  ]
-
-  return {
-    subscribers,
-    total: 3245,
-    page: 1,
-    per_page: 20,
-  }
-}
