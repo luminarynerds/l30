@@ -869,7 +869,7 @@ export default function AIToolsPage(): React.ReactElement {
             </div>
 
             {/* Chat Messages */}
-            <div className="flex-1 overflow-y-auto mb-4 space-y-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-4">
+            <div className="flex-1 min-h-0 overflow-y-auto mb-4 space-y-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-4">
               {ernieMessages.length === 0 ? (
                 <div className="text-center py-8">
                   <Cat aria-hidden="true" className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3 opacity-50" />
