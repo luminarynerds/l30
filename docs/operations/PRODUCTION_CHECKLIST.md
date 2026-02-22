@@ -181,14 +181,14 @@ Complete checklist for deploying to production safely and successfully.
 
 **Time: ~1 hour**
 
-- [ ] 🔴 `.env.production` file created with all values
+- [ ] 🔴 Environment file created with all values (`.env.prod` preferred; `.env.production` accepted)
       ```bash
-      cp .env.example .env.production
-      nano .env.production
+      cp .env.example .env.prod
+      nano .env.prod
       ```
 
 - [ ] 🔴 All `CHANGE_ME` placeholders replaced
-      **Verify:** `grep -i "change_me\|todo\|fixme" .env.production`
+      **Verify:** `grep -i "change_me\|todo\|fixme" .env.prod`
       Should return nothing
 
 - [ ] 🔴 `SECRET_KEY` generated (32+ characters)
@@ -214,9 +214,9 @@ Complete checklist for deploying to production safely and successfully.
       CORS_ORIGINS=https://yourdomain.com,https://www.yourdomain.com
       ```
 
-- [ ] 🔴 `.env.production` permissions set
+- [ ] 🔴 Environment file permissions set
       ```bash
-      chmod 600 .env.production
+      chmod 600 .env.prod
       ```
 
 ---
@@ -227,7 +227,7 @@ Complete checklist for deploying to production safely and successfully.
 
 - [ ] 🔴 All secrets stored securely (not in git)
       ```bash
-      git status  # .env.production should NOT appear
+      git status  # .env.prod should NOT appear
       ```
 
 - [ ] 🔴 Secrets backup location confirmed
@@ -469,7 +469,7 @@ Complete checklist for deploying to production safely and successfully.
 
 - [ ] 🔴 Double-check environment variables
       ```bash
-      grep -E "SECRET_KEY|DATABASE_URL" .env.production | wc -l
+      grep -E "SECRET_KEY|DATABASE_URL" .env.prod | wc -l
       ```
       **Should return 2 (both variables present)**
 
