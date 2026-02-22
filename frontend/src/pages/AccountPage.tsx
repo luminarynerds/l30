@@ -24,6 +24,7 @@ import {
 } from '../components/account'
 import { ListsSection } from '../components/account/ListsSection'
 import { EquipmentCheckoutsSection } from '../components/account/EquipmentCheckoutsSection'
+import { RenewalSuccessModal, RenewalSuccessData } from '../components/account/RenewalSuccessModal'
 import { OnboardingSettings } from '../components/onboarding'
 import {
   useCheckouts,
@@ -91,6 +92,8 @@ export default function AccountPage(): React.ReactElement {
   const [renewingId, setRenewingId] = useState<number | null>(null)
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [removingFavId, setRemovingFavId] = useState<number | null>(null)
+  const [renewalSuccessData, setRenewalSuccessData] = useState<RenewalSuccessData | null>(null)
+  const [showRenewalModal, setShowRenewalModal] = useState(false)
 
   const { isEssentialsMode } = useEssentialsMode()
 
@@ -206,14 +209,31 @@ export default function AccountPage(): React.ReactElement {
   const handleRenew = async (checkoutId: number) => {
     setRenewingId(checkoutId)
     try {
-      await checkouts.renew(checkoutId)
-      toast.success('Item renewed successfully')
+      const renewedCheckout = await checkouts.renew(checkoutId)
+
+      // Prepare renewal success data for modal
+      if (renewedCheckout) {
+        const renewalData: RenewalSuccessData = {
+          checkout: renewedCheckout,
+          newDueDate: renewedCheckout.due_date,
+          renewalsRemaining: renewedCheckout.renewals_remaining ?? 0,
+          itemTitle: renewedCheckout.item_title ?? 'Item',
+        }
+
+        setRenewalSuccessData(renewalData)
+        setShowRenewalModal(true)
+      }
       checkouts.fetch()
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : 'Failed to renew item')
     } finally {
       setRenewingId(null)
     }
+  }
+
+  const handleRenewAnother = () => {
+    setShowRenewalModal(false)
+    // The user can immediately click renew on another item
   }
 
   const handleCancelHold = async (holdId: number) => {
@@ -783,6 +803,16 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'equipment' && token && (
                 <EquipmentCheckoutsSection token={token} />
+              )}
+
+              {/* Renewal Success Modal */}
+              {renewalSuccessData && (
+                <RenewalSuccessModal
+                  isOpen={showRenewalModal}
+                  onClose={() => setShowRenewalModal(false)}
+                  renewalData={renewalSuccessData}
+                  onRenewAnother={handleRenewAnother}
+                />
               )}
 
               {activeTab === 'holds' && (
