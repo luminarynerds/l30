@@ -1,1 +1,1 @@
-export * from '../services/staff-api'
+export * from './staff-api/index'

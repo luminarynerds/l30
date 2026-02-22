@@ -8,7 +8,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Bell, Loader2, Send, Mail, MessageSquare, AlertCircle } from 'lucide-react'
 import type { Patron } from '@/api/staff-api'
-import type { NotificationTemplate } from '@/services/staff-api'
+import type { NotificationTemplate } from '@/api/staff-api'
 import toast from 'react-hot-toast'
 import { Modal } from '../ui/Modal'
 

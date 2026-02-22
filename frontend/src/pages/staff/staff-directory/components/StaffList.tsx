@@ -1,5 +1,5 @@
 import { Loader2, Mail, Phone, Badge } from 'lucide-react'
-import type { StaffMember } from '@/services/staff-api'
+import type { StaffMember } from '@/api/staff-api'
 
 interface StaffListProps {
   staff: StaffMember[]
