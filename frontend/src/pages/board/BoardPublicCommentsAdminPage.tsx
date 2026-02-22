@@ -433,7 +433,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       </div>
 
       {/* Meeting Filter */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-4 mb-6">
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex items-center gap-2">
             <Filter className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
@@ -445,7 +445,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
             id="meeting-filter"
             value={selectedMeetingId || ''}
             onChange={(e) => handleMeetingChange(e.target.value)}
-            className="flex-1 max-w-md px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            className="flex-1 max-w-md px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Meetings (Pending Only)</option>
             {meetings.map((meeting) => (
@@ -458,7 +458,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-lsc-200 dark:border-earth-700 overflow-x-auto mb-6">
+      <div className="flex border-b border-earth-200 dark:border-earth-700 overflow-x-auto mb-6">
         <button
           onClick={() => setActiveTab('pending')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
@@ -567,7 +567,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           </div>
 
           {showPeriodForm && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 {editingPeriod ? 'Edit Comment Period' : 'Create Comment Period'}
               </h3>
@@ -580,7 +580,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       value={periodForm.title}
                       onChange={(e) => setPeriodForm({ ...periodForm, title: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                       placeholder="e.g., Pre-Meeting Public Comment"
                     />
                   </div>
@@ -590,7 +590,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       type="text"
                       value={periodForm.description || ''}
                       onChange={(e) => setPeriodForm({ ...periodForm, description: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                       placeholder="Optional description"
                     />
                   </div>
@@ -601,7 +601,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       value={periodForm.opens_at}
                       onChange={(e) => setPeriodForm({ ...periodForm, opens_at: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                     />
                   </div>
                   <div>
@@ -611,7 +611,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       value={periodForm.closes_at}
                       onChange={(e) => setPeriodForm({ ...periodForm, closes_at: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                     />
                   </div>
                   <div>
@@ -623,7 +623,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                         const { max_comments, ...rest } = periodForm
                         setPeriodForm(e.target.value ? { ...rest, max_comments: parseInt(e.target.value) } : rest)
                       }}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                       placeholder="No limit"
                     />
                   </div>
@@ -636,7 +636,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                         const { max_comment_length, ...rest } = periodForm
                         setPeriodForm(e.target.value ? { ...rest, max_comment_length: parseInt(e.target.value) } : rest)
                       }}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                       placeholder="2000"
                     />
                   </div>
@@ -690,7 +690,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowPeriodForm(false)}
-                    className="px-4 py-2 border border-lsc-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>
@@ -700,7 +700,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           )}
 
           {commentPeriods.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No comment periods configured</p>
             </div>
@@ -717,7 +717,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               return (
                 <div
                   key={period.id}
-                  className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6"
+                  className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
@@ -829,7 +829,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           </div>
 
           {showSpeakerForm && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Register New Speaker
               </h3>
@@ -842,7 +842,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       value={speakerForm.commenter_name}
                       onChange={(e) => setSpeakerForm({ ...speakerForm, commenter_name: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                     />
                   </div>
                   <div>
@@ -850,7 +850,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     <select
                       value={speakerForm.type}
                       onChange={(e) => setSpeakerForm({ ...speakerForm, type: e.target.value as 'in_person' | 'virtual' })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                     >
                       <option value="in_person">In-Person</option>
                       <option value="virtual">Virtual</option>
@@ -862,7 +862,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       type="email"
                       value={speakerForm.commenter_email || ''}
                       onChange={(e) => setSpeakerForm({ ...speakerForm, commenter_email: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                     />
                   </div>
                   <div>
@@ -871,7 +871,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       type="text"
                       value={speakerForm.organization || ''}
                       onChange={(e) => setSpeakerForm({ ...speakerForm, organization: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                     />
                   </div>
                 </div>
@@ -881,7 +881,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     type="text"
                     value={speakerForm.subject || ''}
                     onChange={(e) => setSpeakerForm({ ...speakerForm, subject: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
                   />
                 </div>
                 <div className="flex gap-2">
@@ -895,7 +895,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowSpeakerForm(false)}
-                    className="px-4 py-2 border border-lsc-200 dark:border-earth-700 rounded-lg"
+                    className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg"
                   >
                     Cancel
                   </button>
@@ -905,7 +905,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           )}
 
           {speakerComments.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <Mic className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No speakers registered</p>
             </div>
@@ -918,7 +918,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   className={`bg-white dark:bg-earth-800 rounded-lg border p-6 ${
                     activeSpeaker === comment.id
                       ? 'border-green-500 ring-2 ring-green-500/50'
-                      : 'border-lsc-200 dark:border-earth-700'
+                      : 'border-earth-200 dark:border-earth-700'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -979,7 +979,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       {activeTab !== 'periods' && activeTab !== 'speakers' && (
         <div className="space-y-4">
           {displayComments.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <MessageSquare className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {activeTab === 'pending' ? 'No comments awaiting moderation' :
@@ -991,7 +991,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
             displayComments.map((comment) => (
               <div
                 key={comment.id}
-                className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+                className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -1159,7 +1159,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     type="text"
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-2"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-2"
                     placeholder="Brief reason for rejection..."
                   />
                 )}
@@ -1167,7 +1167,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   value={moderationNotes}
                   onChange={(e) => setModerationNotes(e.target.value)}
                   rows={2}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
                   placeholder="Add any notes about this moderation decision..."
                 />
               </div>
@@ -1180,7 +1180,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   setRejectionReason('')
                 }}
                 disabled={submitting}
-                className="px-4 py-2 border border-lsc-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1219,7 +1219,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               value={staffResponse}
               onChange={(e) => setStaffResponse(e.target.value)}
               rows={4}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
+              className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
               placeholder="Enter your response..."
             />
             <div className="flex gap-2 justify-end">
@@ -1229,7 +1229,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   setStaffResponse('')
                 }}
                 disabled={submitting}
-                className="px-4 py-2 border border-lsc-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
               >
                 Cancel
               </button>

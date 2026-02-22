@@ -238,7 +238,7 @@ export function LessonViewer({
 
   const BreakReminder = () => (
     <div
-      className="fixed bottom-6 right-6 max-w-sm bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-lsc-700 rounded-xl shadow-lg p-4 z-50"
+      className="fixed bottom-6 right-6 max-w-sm bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg p-4 z-50"
       role="alert"
       aria-live="polite"
     >
@@ -286,7 +286,7 @@ export function LessonViewer({
       case "quick-scan":
         return (
           <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
-            <div className="p-6 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800/50 rounded-xl">
+            <div className="p-6 bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800/50 rounded-xl">
               <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-orange-light mt-0 mb-3 flex items-center gap-2">
                 <Eye aria-hidden="true" className="w-5 h-5" />
                 Key Takeaways

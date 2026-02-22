@@ -163,7 +163,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   difficultyFilter === level
                     ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-400'
+                    : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-earth-400'
                 }`}
               >
                 {level.charAt(0).toUpperCase() + level.slice(1)}
@@ -179,7 +179,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
               key={track.id}
               className={`rounded-xl border-2 transition-all cursor-pointer ${
                 selectedTrack === track.id
-                  ? 'bg-lsc-orange text-white border-lsc-600'
+                  ? 'bg-lsc-orange text-white border-earth-600'
                   : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:shadow-md'
               }`}
               onClick={() => setSelectedTrack(selectedTrack === track.id ? null : track.id)}

@@ -248,7 +248,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id as 'equipment' | 'certifications' | 'reservations')}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >

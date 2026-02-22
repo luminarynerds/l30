@@ -544,7 +544,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               </h2>
               <div className="space-y-2">
                 {alerts.map(alert => (
-                  <div key={alert.id} className={clsx('flex items-center justify-between p-4 rounded-xl border', alert.type === 'overdue' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' : 'bg-lsc-cream dark:bg-lsc-dark/20 border-lsc-200 dark:border-lsc-800')}>
+                  <div key={alert.id} className={clsx('flex items-center justify-between p-4 rounded-xl border', alert.type === 'overdue' ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' : 'bg-lsc-cream dark:bg-lsc-dark/20 border-earth-200 dark:border-earth-800')}>
                     <div className="flex items-center gap-3">
                       {alert.type === 'overdue' ? <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" /> : <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />}
                       <div>
@@ -567,7 +567,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <input type="text" placeholder="Search trainings..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search trainings" className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+                  <input type="text" placeholder="Search trainings..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search trainings" className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
                 </div>
                 <div className="flex items-center gap-2">
                   <label htmlFor="status-filter" className="sr-only">Filter by status</label>
@@ -683,7 +683,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {availableCourses.map((course: CourseListItem) => (
-                  <div key={course.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 hover:border-lsc-400 dark:hover:border-lsc-orange transition-colors">
+                  <div key={course.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 hover:border-earth-400 dark:hover:border-lsc-orange transition-colors">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{course.title}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3">{course.description || "No description"}</p>
                     <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">

@@ -185,7 +185,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
     return (
       <div className="min-h-[400px] flex items-center justify-center" role="status" aria-live="polite" aria-label="Loading quiz">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-4 border-lsc-500 border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
+          <div className="w-10 h-10 border-4 border-earth-500 border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading quiz...</p>
         </div>
       </div>
@@ -328,8 +328,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                   className={clsx(
                     "w-full p-4 rounded-xl text-left transition-all border-2",
                     isSelected
-                      ? "border-lsc-500 bg-lsc-cream dark:bg-lsc-dark/20"
-                      : "border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown hover:border-lsc-border dark:hover:border-lsc-600",
+                      ? "border-earth-500 bg-lsc-cream dark:bg-lsc-dark/20"
+                      : "border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown hover:border-lsc-border dark:hover:border-earth-600",
                     isTrueFalse && "text-center"
                   )}
                 >
@@ -338,7 +338,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                       className={clsx(
                         "flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center",
                         isSelected
-                          ? "border-lsc-500 bg-lsc-orange"
+                          ? "border-earth-500 bg-lsc-orange"
                           : "border-lsc-border dark:border-earth-500"
                       )}
                     >
@@ -453,8 +453,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
           className={clsx(
             "rounded-xl p-8 text-center mb-8 border-2",
             result.passed
-              ? "bg-lsc-cream dark:bg-lsc-brown/20 border-lsc-border dark:border-lsc-700"
-              : "bg-lsc-cream dark:bg-lsc-dark/20 border-lsc-200 dark:border-lsc-700"
+              ? "bg-lsc-cream dark:bg-lsc-brown/20 border-lsc-border dark:border-earth-700"
+              : "bg-lsc-cream dark:bg-lsc-dark/20 border-earth-200 dark:border-earth-700"
           )}
         >
           <div

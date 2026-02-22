@@ -84,7 +84,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder="Type a message..."
-                  className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   maxLength={500}
                 />
                 <button

@@ -285,7 +285,7 @@ export default function BoardMeetingsPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search meetings by title, description, location, or agenda..."
             aria-label="Search meetings by title, description, location, or agenda"
-            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-brown"
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-brown"
           />
           {query && (
             <button

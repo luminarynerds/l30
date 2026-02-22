@@ -365,7 +365,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " +
-                  (activeTab === tab.id ? "border-lsc-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}
+                  (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}
               >
                 <tab.icon className="w-4 h-4" />{tab.label}
               </button>
