@@ -947,9 +947,9 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   type="number"
                   value={filters.year_min}
                   onChange={(e) => {
-                    const v = e.target.value
-                    if (v === '' || (Number(v) >= 1000 && Number(v) <= CURRENT_YEAR + 5)) {
-                      handleFilterChange('year_min', v)
+                    const value = e.target.value
+                    if (value === '' || (Number(value) >= 1000 && Number(value) <= CURRENT_YEAR + 5)) {
+                      handleFilterChange('year_min', value)
                     }
                   }}
                   min={1000}
@@ -963,9 +963,9 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   type="number"
                   value={filters.year_max}
                   onChange={(e) => {
-                    const v = e.target.value
-                    if (v === '' || (Number(v) >= 1000 && Number(v) <= CURRENT_YEAR + 5)) {
-                      handleFilterChange('year_max', v)
+                    const value = e.target.value
+                    if (value === '' || (Number(value) >= 1000 && Number(value) <= CURRENT_YEAR + 5)) {
+                      handleFilterChange('year_max', value)
                     }
                   }}
                   min={1000}
