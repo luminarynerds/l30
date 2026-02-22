@@ -38,6 +38,13 @@ record_check() {
   local name="$1"
   local status="$2"
   local detail="$3"
+  # Escape special characters for JSON
+  name="${name//\\/\\\\}"
+  name="${name//\"/\\\"}"
+  status="${status//\\/\\\\}"
+  status="${status//\"/\\\"}"
+  detail="${detail//\\/\\\\}"
+  detail="${detail//\"/\\\"}"
   CHECKS_JSON+=("{\"name\":\"$name\",\"status\":\"$status\",\"detail\":\"$detail\"}")
 }
 
@@ -87,7 +94,8 @@ check_required_binary() {
 check_compose_service() {
   local service="$1"
   echo "==> service status: $service"
-  if docker compose ps "$service" --format json 2>/dev/null | rg -q '"State":"(running|healthy)"'; then
+  # Match both uppercase "State" (older versions) and lowercase "state" (newer versions)
+  if docker compose ps "$service" --format json 2>/dev/null | rg -q '"[Ss]tate"\s*:\s*"(running|healthy)"'; then
     pass "service status: $service"
   else
     fail "service status: $service"
