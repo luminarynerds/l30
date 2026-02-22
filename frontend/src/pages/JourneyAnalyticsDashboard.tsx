@@ -55,7 +55,7 @@ import {
   Pie,
 } from 'recharts'
 
-import { apiClient } from '@/lib/api-client'
+import { fetchApi } from '@/lib/api-client'
 import { cn } from '@/lib/utils'
 
 // Journey types
@@ -451,8 +451,8 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
   const { data: dashboardData, isLoading, refetch } = useQuery<DashboardData>({
     queryKey: ['journeyDashboard', timePeriod],
     queryFn: async () => {
-      const response = await apiClient.get('/api/v1/analytics/journeys', {
-        params: { hours: timePeriod },
+      const response = await fetchApi<unknown>(`/api/v1/analytics/journeys?hours=${timePeriod}`, {
+        method: 'GET',
       })
       return response.data
     },
