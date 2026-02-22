@@ -10,7 +10,7 @@ import { getAccessToken } from '../../../utils/tokenStore'
 
 export type AuthorVerificationStatus = 'pending' | 'verified' | 'rejected' | 'suspended'
 export type EbookSubmissionStatus = 'draft' | 'submitted' | 'ai_review' | 'staff_review' | 'revision_requested' | 'approved' | 'rejected' | 'unpublished'
-export type ContentRating = 'general' | 'teen' | 'mature'
+export type ContentRating = 'g' | 'pg' | 'pg13' | 't' | 'm'
 export type EbookFormat = 'pdf' | 'epub' | 'mobi' | 'azw3' | 'other'
 export type BorrowStatus = 'active' | 'returned' | 'expired'
 
@@ -42,6 +42,8 @@ export interface IndieAuthorPublic {
   profile_image_url: string | null
   website_url: string | null
   goodreads_url: string | null
+  amazon_author_url: string | null
+  verified: boolean
   approved_books: number
   total_borrows: number
   trust_level: number
