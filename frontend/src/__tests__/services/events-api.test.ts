@@ -86,7 +86,17 @@ describe('Events API', () => {
 
       const result = await getEvents()
 
-      expect(result).toEqual(mockResponse)
+      expect(result).toEqual({
+        data: mockResponse.items,
+        pagination: {
+          page: 1,
+          per_page: 20,
+          total: 1,
+          total_pages: 1,
+          has_next: false,
+          has_previous: false,
+        },
+      })
       expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('upcoming=true'))
     })
 
