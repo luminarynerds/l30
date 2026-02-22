@@ -63,6 +63,7 @@ const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDa
 const StrategicAnalyticsPage = lazy(() => import('../pages/StrategicAnalyticsPage'))
 const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
+const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['ADMIN']}>{children}</RequireAuth>
@@ -111,6 +112,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="reading-bundles" element={<AdminAuth><ReadingBundleDistributionPage /></AdminAuth>} />
       <Route path="analytics" element={<StaffAuth><AnalyticsDashboardPage /></StaffAuth>} />
       <Route path="analytics/sharing" element={<StaffAuth><AdminSharingAnalyticsPage /></StaffAuth>} />
+      <Route path="analytics/journeys" element={<StaffAuth><JourneyAnalyticsDashboard /></StaffAuth>} />
       <Route path="legal" element={<StaffAuth><AdminLegalPage /></StaffAuth>} />
       <Route path="unified-compliance" element={<AdminAuth><UnifiedComplianceAuditPage /></AdminAuth>} />
       <Route path="cipa" element={<AdminAuth><AdminCIPACompliancePage /></AdminAuth>} />

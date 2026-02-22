@@ -1,0 +1,468 @@
+"""
+Household Management API Endpoints
+
+Enables family account linking, parent-child relationships, and unified household views.
+"""
+
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from ...core.shortcuts import get_or_404
+from ...models.user import User
+from ...models.household import HouseholdLink, HouseholdLinkStatus
+from ...schemas.household import (
+    LinkRequestCreate,
+    LinkApprovalRequest,
+    HouseholdLinkResponse,
+    HouseholdLinkListResponse,
+    HouseholdOverviewResponse,
+    LinkedAccountInfo,
+    FamilyAccountInfo,
+)
+from .auth import get_current_user
+
+router = APIRouter(prefix="/households", tags=["households"])
+
+
+# =============================================================================
+# Helper Functions
+# =============================================================================
+
+
+async def get_approved_household_links(
+    user_id: int,
+    db: AsyncSession
+) -> list[HouseholdLink]:
+    """Get all approved household links for a user (as requester)."""
+    result = await db.execute(
+        select(HouseholdLink).filter(
+            and_(
+                HouseholdLink.requester_id == user_id,
+                HouseholdLink.status == HouseholdLinkStatus.APPROVED
+            )
+        ).options(
+            selectinload(HouseholdLink.requester),
+            selectinload(HouseholdLink.target_parent)
+        )
+    )
+    return result.scalars().all()
+
+
+async def get_household_members(
+    household_id: int,
+    db: AsyncSession
+) -> list[User]:
+    """Get all users in a household."""
+    result = await db.execute(
+        select(User).filter(User.household_id == household_id)
+    )
+    return result.scalars().all()
+
+
+async def get_child_accounts(
+    parent_id: int,
+    db: AsyncSession
+) -> list[User]:
+    """Get all approved child accounts for a parent."""
+    result = await db.execute(
+        select(User).filter(
+            User.id.in_(
+                select(HouseholdLink.requester_id).filter(
+                    and_(
+                        HouseholdLink.target_parent_id == parent_id,
+                        HouseholdLink.status == HouseholdLinkStatus.APPROVED
+                    )
+                )
+            )
+        )
+    )
+    return result.scalars().all()
+
+
+async def calculate_household_aggregates(
+    household_id: int,
+    db: AsyncSession
+) -> tuple[list, list, list]:
+    """
+    Calculate aggregated holds, checkouts, and fines for a household.
+
+    Returns: (holds, checkouts, fines) tuples
+    """
+    # Get all users in household
+    household_users = await get_household_members(household_id, db)
+    user_ids = [u.id for u in household_users]
+
+    if not user_ids:
+        return [], [], []
+
+    # TODO: Implement aggregation queries for holds, checkouts, fines
+    # when Hold, Checkout, Fine models are available
+    # For now, return empty lists
+    holds = []
+    checkouts = []
+    fines = []
+
+    return holds, checkouts, fines
+
+
+def format_link_response(link: HouseholdLink) -> HouseholdLinkResponse:
+    """Format a HouseholdLink model as response."""
+    return HouseholdLinkResponse(
+        id=link.id,
+        requester_id=link.requester_id,
+        requester_name=link.requester.full_name,
+        target_parent_id=link.target_parent_id,
+        target_parent_name=link.target_parent.full_name,
+        status=link.status.value,
+        message=link.message,
+        decline_reason=link.decline_reason,
+        created_at=link.created_at,
+        updated_at=link.updated_at,
+    )
+
+
+# =============================================================================
+# Endpoints
+# =============================================================================
+
+
+@router.post("/link-request", response_model=HouseholdLinkResponse, status_code=status.HTTP_201_CREATED)
+async def create_link_request(
+    request: LinkRequestCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Create a household link request.
+
+    A child account uses this to request a link to their parent's account.
+    The parent must approve the request before the accounts are linked.
+
+    Args:
+        request: LinkRequestCreate with parent_email and optional message
+        current_user: The user making the request (requester/child)
+        db: Database session
+
+    Returns:
+        HouseholdLinkResponse: Details of the created link request
+
+    Raises:
+        HTTPException 404: If parent email not found
+        HTTPException 400: If trying to link to own account or duplicate request exists
+    """
+    # Get parent by email
+    parent_result = await db.execute(
+        select(User).filter(User.email == request.parent_email)
+    )
+    parent = parent_result.scalar_one_or_none()
+
+    if not parent:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Parent account with email '{request.parent_email}' not found"
+        )
+
+    # Cannot link to own account
+    if parent.id == current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot link account to itself"
+        )
+
+    # Check if link already exists
+    existing = await db.execute(
+        select(HouseholdLink).filter(
+            and_(
+                HouseholdLink.requester_id == current_user.id,
+                HouseholdLink.target_parent_id == parent.id
+            )
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Link request already exists for this parent"
+        )
+
+    # Create new link request
+    link = HouseholdLink(
+        requester_id=current_user.id,
+        target_parent_id=parent.id,
+        message=request.message,
+        status=HouseholdLinkStatus.PENDING
+    )
+
+    db.add(link)
+    await db.commit()
+    await db.refresh(link)
+
+    # Reload relationships
+    await db.refresh(link, ["requester", "target_parent"])
+
+    return format_link_response(link)
+
+
+@router.patch("/{link_id}/approve-link", response_model=HouseholdLinkResponse)
+async def approve_link(
+    link_id: int,
+    request: LinkApprovalRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Approve or decline a household link request.
+
+    Only the target parent can approve/decline a link request.
+
+    Args:
+        link_id: ID of the household link to approve/decline
+        request: LinkApprovalRequest with approved flag and optional decline_reason
+        current_user: The user approving/declining (must be parent)
+        db: Database session
+
+    Returns:
+        HouseholdLinkResponse: Updated link details
+
+    Raises:
+        HTTPException 404: If link not found
+        HTTPException 403: If current user is not the target parent
+        HTTPException 400: If link is not pending
+    """
+    link = await get_or_404(db, HouseholdLink, link_id)
+
+    # Only parent can approve/decline
+    if link.target_parent_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the target parent can approve this link"
+        )
+
+    # Can only approve/decline pending requests
+    if link.status != HouseholdLinkStatus.PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot modify a {link.status.value} link request"
+        )
+
+    # Update link status
+    if request.approved:
+        link.status = HouseholdLinkStatus.APPROVED
+        # Assign child to parent's household
+        requester = await get_or_404(db, User, link.requester_id)
+
+        # If parent has no household, create one
+        if current_user.household_id is None:
+            # Use parent's ID as household_id
+            current_user.household_id = current_user.id
+            db.add(current_user)
+
+        # Assign child to same household
+        requester.household_id = current_user.household_id
+        db.add(requester)
+    else:
+        link.status = HouseholdLinkStatus.DECLINED
+        link.decline_reason = request.decline_reason
+
+    link.updated_at = datetime.now(timezone.utc)
+    db.add(link)
+    await db.commit()
+    await db.refresh(link)
+
+    # Reload relationships
+    await db.refresh(link, ["requester", "target_parent"])
+
+    return format_link_response(link)
+
+
+@router.get("/me", response_model=HouseholdOverviewResponse)
+async def get_household_overview(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get the current user's household overview.
+
+    Returns comprehensive household information including:
+    - Linked accounts (parent/children)
+    - Pending link requests (if viewing as parent)
+    - Aggregated holds, checkouts, and fines for household
+
+    Args:
+        current_user: The authenticated user
+        db: Database session
+
+    Returns:
+        HouseholdOverviewResponse: Household details and aggregated data
+    """
+    household_members: list[LinkedAccountInfo] = []
+    pending_requests: list[HouseholdLinkResponse] = []
+    relationship = "self"
+
+    # If user has household_id, they're part of a family
+    if current_user.household_id:
+        # Get all household members
+        members = await get_household_members(current_user.household_id, db)
+        for member in members:
+            # Determine relationship
+            if member.id == current_user.id:
+                member_relationship = "self"
+            else:
+                # Check if member is parent (has children)
+                child_check = await db.execute(
+                    select(func.count(HouseholdLink.id)).filter(
+                        and_(
+                            HouseholdLink.target_parent_id == member.id,
+                            HouseholdLink.status == HouseholdLinkStatus.APPROVED
+                        )
+                    )
+                )
+                if child_check.scalar() > 0:
+                    member_relationship = "parent"
+                    relationship = "child"
+                else:
+                    member_relationship = "child"
+                    relationship = "parent"
+
+            household_members.append(
+                LinkedAccountInfo(
+                    id=member.id,
+                    first_name=member.first_name,
+                    last_name=member.last_name,
+                    email=member.email,
+                    relationship=member_relationship,
+                    link_status="approved",
+                    linked_at=None,  # TODO: Get from household_links table
+                )
+            )
+
+        # If viewing as parent, get pending requests
+        if relationship == "parent" or relationship == "self":
+            pending_links = await db.execute(
+                select(HouseholdLink)
+                .filter(
+                    and_(
+                        HouseholdLink.target_parent_id == current_user.id,
+                        HouseholdLink.status == HouseholdLinkStatus.PENDING
+                    )
+                )
+                .options(
+                    selectinload(HouseholdLink.requester),
+                    selectinload(HouseholdLink.target_parent)
+                )
+            )
+            for link in pending_links.scalars().all():
+                pending_requests.append(format_link_response(link))
+
+        # Get aggregated household data
+        holds, checkouts, fines = await calculate_household_aggregates(
+            current_user.household_id, db
+        )
+    else:
+        # User not in a household yet
+        holds, checkouts, fines = [], [], []
+
+    # Calculate totals
+    total_holds = len(holds)
+    total_checkouts = len(checkouts)
+    total_fines_amount = sum(f.amount for f in fines) if fines else 0.0
+
+    return HouseholdOverviewResponse(
+        viewing_as_user_id=current_user.id,
+        viewing_as_name=current_user.full_name,
+        relationship=relationship,
+        household_id=current_user.household_id,
+        household_members=household_members,
+        pending_requests=pending_requests,
+        holds=holds,
+        checkouts=checkouts,
+        fines=fines,
+        total_holds=total_holds,
+        total_checkouts=total_checkouts,
+        total_fines_amount=total_fines_amount,
+    )
+
+
+@router.get("/pending-requests", response_model=HouseholdLinkListResponse)
+async def get_pending_requests(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get pending link requests for the current user (as parent).
+
+    Returns all pending link requests sent by children to this parent.
+
+    Args:
+        current_user: The authenticated user (parent)
+        db: Database session
+
+    Returns:
+        HouseholdLinkListResponse: List of pending link requests
+    """
+    result = await db.execute(
+        select(HouseholdLink)
+        .filter(
+            and_(
+                HouseholdLink.target_parent_id == current_user.id,
+                HouseholdLink.status == HouseholdLinkStatus.PENDING
+            )
+        )
+        .options(
+            selectinload(HouseholdLink.requester),
+            selectinload(HouseholdLink.target_parent)
+        )
+        .order_by(HouseholdLink.created_at.desc())
+    )
+
+    links = result.scalars().all()
+    formatted_links = [format_link_response(link) for link in links]
+
+    return HouseholdLinkListResponse(
+        links=formatted_links,
+        total=len(formatted_links)
+    )
+
+
+@router.delete("/{link_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_household_link(
+    link_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Delete a household link.
+
+    Both the requester (child) and target parent can delete a link.
+    When a link is deleted, the child is removed from the household.
+
+    Args:
+        link_id: ID of the household link to delete
+        current_user: The authenticated user
+        db: Database session
+
+    Raises:
+        HTTPException 404: If link not found
+        HTTPException 403: If current user is not requester or target parent
+    """
+    link = await get_or_404(db, HouseholdLink, link_id)
+
+    # Only requester or parent can delete
+    if link.requester_id != current_user.id and link.target_parent_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to delete this link"
+        )
+
+    # If approved link, remove child from household
+    if link.status == HouseholdLinkStatus.APPROVED:
+        child = await get_or_404(db, User, link.requester_id)
+        child.household_id = None
+        db.add(child)
+
+    await db.delete(link)
+    await db.commit()

@@ -1,0 +1,141 @@
+/**
+ * FamilyAccountSwitcher Component
+ *
+ * Displays a dropdown of linked family accounts.
+ * Currently shows linked accounts but account switching is deferred to later phase.
+ */
+
+import React, { useEffect, useState } from 'react';
+import { Users, ChevronDown, Loader } from 'lucide-react';
+
+interface LinkedAccount {
+  id: number;
+  name: string;
+  email: string;
+  relationship: string; // "self", "parent", "child"
+}
+
+interface FamilyAccountSwitcherProps {
+  currentUserName: string;
+  onAccountSelect?: (accountId: number) => void;
+}
+
+export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
+  currentUserName,
+  onAccountSelect,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchHouseholdMembers();
+    }
+  }, [isOpen]);
+
+  const fetchHouseholdMembers = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch('/api/v1/households/me');
+
+      if (!response.ok) {
+        throw new Error('Failed to load household information');
+      }
+
+      const data = await response.json();
+
+      // Map household members to linked accounts
+      const accounts = data.household_members.map(
+        (member: any) => ({
+          id: member.id,
+          name: `${member.first_name} ${member.last_name}`,
+          email: member.email,
+          relationship: member.relationship,
+        })
+      );
+
+      setLinkedAccounts(accounts);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load accounts');
+      setLinkedAccounts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // No linked accounts to display
+  if (linkedAccounts.length === 0) {
+    return null;
+  }
+
+  const getRelationshipLabel = (relationship: string) => {
+    switch (relationship) {
+      case 'parent':
+        return 'Parent';
+      case 'child':
+        return 'Child';
+      default:
+        return 'You';
+    }
+  };
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+        title="Family Accounts"
+      >
+        <Users className="w-4 h-4" />
+        <span className="text-sm font-medium">{currentUserName}</span>
+        <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      {isOpen && (
+        <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+          {loading ? (
+            <div className="p-4 flex items-center justify-center gap-2 text-gray-600">
+              <Loader className="w-4 h-4 animate-spin" />
+              <span className="text-sm">Loading accounts...</span>
+            </div>
+          ) : error ? (
+            <div className="p-4 text-sm text-red-600">{error}</div>
+          ) : (
+            <div className="py-1">
+              {linkedAccounts.map((account) => (
+                <div
+                  key={account.id}
+                  className="px-4 py-2 hover:bg-gray-50 cursor-pointer transition-colors border-b last:border-b-0"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{account.name}</p>
+                      <p className="text-xs text-gray-500">{account.email}</p>
+                    </div>
+                    <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                      {getRelationshipLabel(account.relationship)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1">
+                    Note: Account switching will be available in a future update
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+    </div>
+  );
+};

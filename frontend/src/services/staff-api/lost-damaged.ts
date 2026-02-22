@@ -782,3 +782,172 @@ export async function bulkUpdateMendingPriority(
     throw error
   }
 }
+
+// ==================== Unified Item Issues API ====================
+
+export type UnifiedIssueType = 'lost' | 'damaged' | 'claims'
+export type UnifiedIssueStatus = 'reported' | 'claimed' | 'resolved'
+
+export interface UnifiedItemIssue {
+  id: number
+  issue_type: UnifiedIssueType
+  status: string
+  patron_id: number | null
+  patron_name: string | null
+  patron_email: string | null
+  item_title: string | null
+  item_copy_id: number | null
+  reported_at: string
+  reported_by_id: number | null
+  reported_by_name: string | null
+  lost_type?: string
+  replacement_cost?: number
+  severity?: string
+  is_patron_responsible?: boolean
+  claimed_return_date?: string
+  days_since_reported: number
+  resolved_at: string | null
+}
+
+export interface UnifiedItemIssuesListResponse {
+  items: UnifiedItemIssue[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface UnifiedIssuesSummary {
+  total: number
+  by_type: {
+    lost: number
+    damaged: number
+    claims: number
+  }
+  by_status: {
+    reported: number
+    claimed: number
+    resolved: number
+  }
+}
+
+export async function listUnifiedItemIssues(
+  token: string,
+  filters?: {
+    issue_types?: string[]
+    statuses?: string[]
+    patron_id?: number
+    days_ago?: number
+    limit?: number
+    offset?: number
+    sort_by?: string
+    sort_order?: string
+  }
+): Promise<UnifiedItemIssuesListResponse> {
+  try {
+    const params = new URLSearchParams()
+    if (filters?.issue_types?.length) params.set('issue_types', filters.issue_types.join(','))
+    if (filters?.statuses?.length) params.set('statuses', filters.statuses.join(','))
+    if (filters?.patron_id) params.set('patron_id', filters.patron_id.toString())
+    if (filters?.days_ago) params.set('days_ago', filters.days_ago.toString())
+    if (filters?.limit) params.set('limit', filters.limit.toString())
+    if (filters?.offset) params.set('offset', filters.offset.toString())
+    if (filters?.sort_by) params.set('sort_by', filters.sort_by)
+    if (filters?.sort_order) params.set('sort_order', filters.sort_order)
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await fetchApi<UnifiedItemIssuesListResponse>(`/staff/lost-damaged/item-issues${queryString}`, { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch item issues')
+    }
+    throw error
+  }
+}
+
+export async function updateItemIssueStatus(
+  token: string,
+  issueId: number,
+  issueType: UnifiedIssueType,
+  data: {
+    status: string
+    notes?: string
+  }
+): Promise<{ success: boolean; message: string; issue_id: number; issue_type: string }> {
+  try {
+    const params = new URLSearchParams()
+    params.set('issue_type', issueType)
+    return await fetchApi<{ success: boolean; message: string; issue_id: number; issue_type: string }>(
+      `/staff/lost-damaged/item-issues/${issueId}/status?${params.toString()}`,
+      {
+        method: 'PATCH',
+        token,
+        body: data,
+      }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update status')
+    }
+    throw error
+  }
+}
+
+export async function bulkUpdateItemIssueStatuses(
+  token: string,
+  updates: Array<{ id: number; issue_type: UnifiedIssueType; status: string; notes?: string }>
+): Promise<{ success: number; failed: number; errors: string[] }> {
+  try {
+    return await fetchApi<{ success: number; failed: number; errors: string[] }>(
+      '/staff/lost-damaged/item-issues/bulk-update-status',
+      {
+        method: 'POST',
+        token,
+        body: { updates },
+      }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Bulk update failed')
+    }
+    throw error
+  }
+}
+
+export async function contactPatronAboutIssue(
+  token: string,
+  issueId: number,
+  issueType: UnifiedIssueType,
+  data: {
+    message: string
+    send_email?: boolean
+    send_sms?: boolean
+  }
+): Promise<{ success: boolean; patron_id: number; patron_name: string; messaging_url: string }> {
+  try {
+    const params = new URLSearchParams()
+    params.set('issue_type', issueType)
+    return await fetchApi<{ success: boolean; patron_id: number; patron_name: string; messaging_url: string }>(
+      `/staff/lost-damaged/item-issues/${issueId}/contact-patron?${params.toString()}`,
+      {
+        method: 'POST',
+        token,
+        body: data,
+      }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to contact patron')
+    }
+    throw error
+  }
+}
+
+export async function getUnifiedIssuesSummary(token: string): Promise<UnifiedIssuesSummary> {
+  try {
+    return await fetchApi<UnifiedIssuesSummary>('/staff/lost-damaged/item-issues/stats/summary', { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch summary')
+    }
+    throw error
+  }
+}

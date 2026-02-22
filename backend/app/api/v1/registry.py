@@ -69,6 +69,12 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(usage_statistics.router, prefix="/api/v1")
 
 
+def register_household_routers(app: FastAPI) -> None:
+    """Register family account and household management routers."""
+    households = _lazy_import('app.api.v1.households')
+    app.include_router(households.router, prefix="/api/v1")
+
+
 def register_core_content_routers(app: FastAPI) -> None:
     """Register core content and operational routers."""
     events = _lazy_import('app.api.v1.events')
@@ -428,6 +434,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_catalog_routers(app)
     register_circulation_routers(app)
     register_admin_routers(app)
+    register_household_routers(app)
     register_core_content_routers(app)
     register_learning_routers(app)
     register_staff_routers(app)

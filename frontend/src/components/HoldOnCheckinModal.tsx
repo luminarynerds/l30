@@ -1,0 +1,135 @@
+/**
+ * Hold-On-Checkin Interrupt Modal
+ *
+ * Prevents accidental check-in when patron has ready holds.
+ * Blocks staff from proceeding without explicitly acknowledging holds.
+ *
+ * Features:
+ * - Shows patron name
+ * - Displays count of ready holds
+ * - Cannot be dismissed without acknowledgment
+ * - Provides option to view hold details
+ * - Tracks interruptions for statistics
+ */
+
+import React, { useState } from 'react'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react'
+
+interface HoldOnCheckinModalProps {
+  patronId: number
+  patronName: string
+  holdsCount: number
+  onAcknowledge: () => void
+  onViewHolds?: () => void
+  isLoading?: boolean
+}
+
+export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
+  patronId,
+  patronName,
+  holdsCount,
+  onAcknowledge,
+  onViewHolds,
+  isLoading = false,
+}) => {
+  const [isAcknowledged, setIsAcknowledged] = useState(false)
+
+  const handleAcknowledge = () => {
+    setIsAcknowledged(true)
+    // Small delay to provide visual feedback
+    setTimeout(() => {
+      onAcknowledge()
+    }, 200)
+  }
+
+  // Cannot use close button (X) - must acknowledge
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="w-full max-w-md bg-white rounded-lg shadow-lg border-2 border-amber-500">
+        {/* Header */}
+        <div className="bg-amber-50 border-b-2 border-amber-500 p-4">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0" />
+            <h2 className="text-lg font-bold text-amber-900">Holds Ready for Pickup</h2>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="pt-6 px-6 pb-6 space-y-6">
+          {/* Alert Message */}
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex gap-3">
+            <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-amber-900">
+                {patronName} has {holdsCount} item{holdsCount !== 1 ? 's' : ''} ready for pickup.
+              </p>
+              <p className="text-sm text-amber-700 mt-1">
+                Did they want to pick up their hold{holdsCount !== 1 ? 's' : ''} before checking out?
+              </p>
+            </div>
+          </div>
+
+          {/* Patron and Holds Info */}
+          <div className="space-y-2 bg-gray-50 rounded-lg p-4">
+            <div className="flex justify-between items-start">
+              <span className="text-sm text-gray-600">Patron:</span>
+              <span className="font-semibold text-gray-900">{patronName}</span>
+            </div>
+            <div className="flex justify-between items-start">
+              <span className="text-sm text-gray-600">Ready holds:</span>
+              <span className="font-bold text-lg text-amber-600">{holdsCount}</span>
+            </div>
+          </div>
+
+          {/* Instructions */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <p className="text-sm text-blue-900">
+              <strong>Action required:</strong> You must acknowledge that you are aware of the ready holds before proceeding.
+            </p>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-3 pt-4 border-t">
+            {/* View Holds Button (Optional) */}
+            {onViewHolds && (
+              <button
+                onClick={onViewHolds}
+                disabled={isLoading || isAcknowledged}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              >
+                View Hold Details
+              </button>
+            )}
+
+            {/* Acknowledge Button (Required) */}
+            <button
+              onClick={handleAcknowledge}
+              disabled={isLoading || isAcknowledged}
+              className="w-full px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition"
+            >
+              {isAcknowledged ? (
+                <span className="flex items-center justify-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Acknowledged
+                </span>
+              ) : (
+                'I acknowledge the ready holds'
+              )}
+            </button>
+          </div>
+
+          {/* Accessibility note */}
+          <p className="text-xs text-gray-500 text-center pt-2">
+            This modal cannot be closed without acknowledging the holds.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default HoldOnCheckinModal

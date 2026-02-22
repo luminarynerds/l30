@@ -153,6 +153,8 @@ from .home_delivery import (
     DeliveryItemStatus,
     ReadingFormatPreference,
     RouteStatus,
+    DeliveryRequest,
+    DeliveryRequestStatus,
 )
 from .notification import (
     Notification,
@@ -417,6 +419,13 @@ from .panic_alert import (
     PanicAlertNotificationPreferences,
     PanicAlertStatus,
     PanicAlertSource,
+)
+from .journey_instrumentation import (
+    JourneyEvent,
+    JourneyMetrics,
+    JourneyDropOff,
+    JourneyAlert,
+    JOURNEY_TYPES,
 )
 
 __all__ = [
@@ -827,4 +836,7 @@ __all__ = [
     # Panic Alerts
     'PanicAlert', 'PanicAlertHistory', 'PanicAlertNotificationPreferences',
     'PanicAlertStatus', 'PanicAlertSource',
+    # Journey Instrumentation Analytics
+    'JourneyEvent', 'JourneyMetrics', 'JourneyDropOff', 'JourneyAlert',
+    'JOURNEY_TYPES',
 ]

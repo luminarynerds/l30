@@ -219,6 +219,11 @@ class User(Base):
         Integer, nullable=True, index=True
     )
 
+    # Family Account Linking - Groups accounts into households for unified views
+    # When a child's link is approved, they get the same household_id as parent
+    # This allows unified holds/checkouts/fines views
+    household_id = Column(Integer, nullable=True, index=True)
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -333,6 +338,19 @@ class User(Base):
         "ScanToEmail",
         back_populates="user",
         cascade="all, delete-orphan",
+        lazy="select"
+    )
+    # Family account linking relationships
+    household_link_requests = relationship(
+        "HouseholdLink",
+        foreign_keys="HouseholdLink.requester_id",
+        back_populates="requester",
+        lazy="select"
+    )
+    household_link_targets = relationship(
+        "HouseholdLink",
+        foreign_keys="HouseholdLink.target_parent_id",
+        back_populates="target_parent",
         lazy="select"
     )
 
