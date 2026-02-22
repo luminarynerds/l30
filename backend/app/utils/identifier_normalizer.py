@@ -111,6 +111,10 @@ class IdentifierNormalizer:
             if not re.match(r'^\d{9}[0-9X]$', isbn):
                 return False
 
+            # Guard against placeholder values like 0000000000
+            if isbn == "0000000000":
+                return False
+
             total = 0
             for i, digit in enumerate(isbn[:9]):
                 total += int(digit) * (10 - i)
@@ -125,6 +129,10 @@ class IdentifierNormalizer:
         elif len(isbn) == 13:
             # ISBN-13 checksum validation
             if not isbn.isdigit():
+                return False
+
+            # Guard against placeholder values like 0000000000000
+            if isbn == "0000000000000":
                 return False
 
             total = 0
