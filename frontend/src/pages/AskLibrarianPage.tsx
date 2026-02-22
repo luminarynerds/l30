@@ -30,10 +30,6 @@ export default function AskLibrarianPage() {
   const [isLoadingAgents, setIsLoadingAgents] = useState(true);
   const [agentsError, setAgentsError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchAgentsData();
-  }, [fetchAgentsData]);
-
   const fetchAgentsData = useCallback(async () => {
     setIsLoadingAgents(true);
     setAgentsError(null);
@@ -53,6 +49,10 @@ export default function AskLibrarianPage() {
       setIsLoadingAgents(false);
     }
   }, [AGENTS_LOAD_TIMEOUT_MS]);
+
+  useEffect(() => {
+    fetchAgentsData();
+  }, [fetchAgentsData]);
 
   const startChat = (agent: LibraryAgent) => {
     const greeting: Message = {
