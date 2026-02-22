@@ -44,7 +44,7 @@ const FILTER_DEBOUNCE_DELAY = 400
 
 // Sort options for catalog results
 const SORT_OPTIONS: { value: string; label: string; sortBy: CatalogSortBy; sortDirection: CatalogSortDirection }[] = [
-  { value: 'relevance', label: 'Relevance', sortBy: 'relevance', sortDirection: 'desc' },
+  { value: 'relevance', label: 'Best Match', sortBy: 'relevance', sortDirection: 'desc' },
   { value: 'title-asc', label: 'Title (A-Z)', sortBy: 'title', sortDirection: 'asc' },
   { value: 'title-desc', label: 'Title (Z-A)', sortBy: 'title', sortDirection: 'desc' },
   { value: 'author-asc', label: 'Author (A-Z)', sortBy: 'author', sortDirection: 'asc' },
@@ -422,6 +422,14 @@ function FilterChip({ label, onRemove }: FilterChipProps): React.ReactElement {
   )
 }
 
+function toTitleCaseLabel(value: string): string {
+  return value
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
 // ==================== Facet Badges ====================
 
 /** Human-friendly labels for facet group headings */
@@ -429,7 +437,7 @@ const FACET_GROUP_LABELS: Record<string, string> = {
   item_type: 'Item Type',
   status: 'Status',
   location: 'Location',
-  character: 'Character/Hero',
+  character: 'Character',
   publisher: 'Publisher',
 }
 
@@ -928,25 +936,25 @@ export default function CatalogPage(): React.ReactElement {
   // Get active filter labels for chips
   const activeFilterChips: { key: string; label: string }[] = []
   if (filters.item_type) {
-    activeFilterChips.push({ key: 'item_type', label: FORMAT_LABELS[filters.item_type] || filters.item_type })
+    activeFilterChips.push({ key: 'item_type', label: `Format: ${FORMAT_LABELS[filters.item_type] || toTitleCaseLabel(filters.item_type)}` })
   }
   if (filters.status) {
-    activeFilterChips.push({ key: 'status', label: filters.status === 'available' ? 'Available' : filters.status.replace('_', ' ') })
+    activeFilterChips.push({ key: 'status', label: `Availability: ${filters.status === 'available' ? 'Available Now' : toTitleCaseLabel(filters.status)}` })
   }
   if (filters.year_min) {
-    activeFilterChips.push({ key: 'year_min', label: `From ${filters.year_min}` })
+    activeFilterChips.push({ key: 'year_min', label: `Year From: ${filters.year_min}` })
   }
   if (filters.year_max) {
-    activeFilterChips.push({ key: 'year_max', label: `To ${filters.year_max}` })
+    activeFilterChips.push({ key: 'year_max', label: `Year To: ${filters.year_max}` })
   }
   if (filters.location) {
-    activeFilterChips.push({ key: 'location', label: filters.location })
+    activeFilterChips.push({ key: 'location', label: `Location: ${filters.location}` })
   }
   if (filters.character) {
-    activeFilterChips.push({ key: 'character', label: filters.character })
+    activeFilterChips.push({ key: 'character', label: `Character: ${filters.character}` })
   }
   if (filters.publisher) {
-    activeFilterChips.push({ key: 'publisher', label: filters.publisher })
+    activeFilterChips.push({ key: 'publisher', label: `Publisher: ${filters.publisher}` })
   }
   if (showNewArrivals) {
     activeFilterChips.push({ key: 'new', label: 'New Arrivals' })
@@ -1037,7 +1045,7 @@ export default function CatalogPage(): React.ReactElement {
       </form>
 
       <div className="max-w-3xl mx-auto flex flex-wrap justify-center gap-2">
-        <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm font-semibold text-lsc-dark">Most Popular</button>
+        <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm font-semibold text-lsc-dark">Best Match</button>
         <button onClick={() => setFilters(prev => ({ ...prev, status: 'available' }))} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
         <button onClick={() => setShowNewArrivals(true)} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">New Arrivals</button>
       </div>
@@ -1313,7 +1321,7 @@ export default function CatalogPage(): React.ReactElement {
               {/* Character Filter - Graphic-specific */}
               <div>
                 <label htmlFor="filter-character" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
-                  Character/Hero
+                  Character
                 </label>
                 <input
                   id="filter-character"
@@ -1324,12 +1332,15 @@ export default function CatalogPage(): React.ReactElement {
                   placeholder="e.g., Spider-Man, Batman..."
                   className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
+                <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  Search for a named character (example: Sherlock Holmes).
+                </p>
               </div>
 
               {/* Publisher Filter */}
               <div>
                 <label htmlFor="filter-publisher" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
-                  Publisher/Imprint
+                  Publisher
                 </label>
                 <input
                   id="filter-publisher"
@@ -1340,6 +1351,9 @@ export default function CatalogPage(): React.ReactElement {
                   placeholder="e.g., DC Comics, Marvel..."
                   className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
+                <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  Limit to a specific publisher or imprint.
+                </p>
               </div>
 
               {/* New Arrivals Toggle - Hidden in quiet mode */}
