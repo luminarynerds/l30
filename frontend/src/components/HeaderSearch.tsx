@@ -15,7 +15,7 @@ import { getAccessToken } from '../utils/tokenStore'
 import { searchPatrons } from '../services/staff-api'
 import { searchCatalog } from '../api/catalog-api'
 import { getPurchaseOrders } from '../api/acquisition-po-api'
-import { getEvents } from '../api/events-api'
+import { getEvents } from '@/api/events-api'
 import { getSearchSuggestions, type SearchSuggestion } from '../api/pg-search-api'
 import {
   type StaffSearchEntityType,

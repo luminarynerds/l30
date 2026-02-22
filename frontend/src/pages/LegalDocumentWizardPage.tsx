@@ -27,7 +27,7 @@ import {
   type LegalForm,
   type LegalGuideSummary,
   type LegalFormPacketSummary,
-} from '../api/legal-api'
+} from '@/api/legal-api'
 import toast from 'react-hot-toast'
 
 type WizardStatus = 'idle' | 'loading' | 'active' | 'complete' | 'referred' | 'error'

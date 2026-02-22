@@ -51,7 +51,7 @@ import {
   type LegalTopic,
   type DeadlineRule,
   type LegalGlossaryTerm,
-} from '../api/legal-api'
+} from '@/api/legal-api'
 
 type AdminTab =
   | 'overview'
