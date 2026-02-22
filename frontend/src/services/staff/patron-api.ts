@@ -253,25 +253,11 @@ export async function getStaffActivityFeed(token: string, limit = 10): Promise<A
 export async function getPatronStatistics(token: string): Promise<PatronStatistics> {
   try {
     return await fetchApi<PatronStatistics>('/staff/patrons/statistics', { token })
-  } catch {
-    // Return mock data for development/fallback
-    return {
-      total_patrons: 0,
-      active_patrons: 0,
-      blocked_patrons: 0,
-      new_this_week: 0,
-      new_this_month: 0,
-      total_fines_outstanding: 0,
-      total_overdue_items: 0,
-      at_risk_counts: {
-        patrons_with_many_overdue: 0,
-        patrons_with_high_fines: 0,
-        inactive_patrons: 0,
-      },
-      patrons_with_many_overdue: [],
-      patrons_with_high_fines: [],
-      inactive_patrons: [],
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch patron statistics')
     }
+    throw error
   }
 }
 
