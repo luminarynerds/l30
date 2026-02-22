@@ -404,9 +404,11 @@ class MARCRecordService:
 
         # 521 - Target Audience Note
         audience_note = {
-            ContentRating.GENERAL: "General audience.",
-            ContentRating.TEEN: "For ages 13 and up.",
-            ContentRating.MATURE: "For adults (18+).",
+            ContentRating.G: "General audience.",
+            ContentRating.PG: "Parental guidance suggested.",
+            ContentRating.PG13: "For ages 13 and up.",
+            ContentRating.R: "For adults (18+).",
+            ContentRating.NC17: "Adults only.",
         }.get(ebook.content_rating, "General audience.")
         record.add_field(Field(
             tag="521",
