@@ -60,7 +60,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
             </div>
 
             {/* Chat Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4" aria-live="polite">
               <div className="flex items-center justify-center h-full">
                 <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center">
                   Chat messages will appear here during the meeting.
