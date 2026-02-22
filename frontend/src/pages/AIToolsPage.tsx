@@ -300,7 +300,7 @@ export default function AIToolsPage(): React.ReactElement {
               No tracking, period
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              We don't track what you ask, what you write, or what you read. Derek insisted.
+              We don't track what you ask, what you write, or what you read. Stevie insisted.
             </p>
           </div>
         </div>
@@ -313,10 +313,10 @@ export default function AIToolsPage(): React.ReactElement {
         </h2>
         <div className="space-y-6 text-lsc-dark/70 dark:text-lsc-cream/80">
           <p>
-            Last year, Derek came to a board meeting with a proposal. "Everyone's talking about AI," he said. "Most of it is hype. But some of it could actually help people. We should figure out which is which." He wasn't wrong.
+            Last year, Stevie came to a board meeting with a proposal. "Everyone's talking about AI," she said. "Most of it is hype. But some of it could actually help people. We should figure out which is which." She wasn't wrong.
           </p>
           <p>
-            Harold (board member, retired accountant, skeptical of everything) asked the obvious question: "How much does it cost?" Derek had an answer: we could run open-source models on a refurbished server for less than what we spend on printer toner.
+            Harold (board member, retired accountant, skeptical of everything) asked the obvious question: "How much does it cost?" Stevie had an answer: we could run open-source models on a refurbished server for less than what we spend on printer toner.
           </p>
           <p>
             Patricia (31 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we're closed. They need answers without judgment. They need tools that don't spy on them.
@@ -325,7 +325,7 @@ export default function AIToolsPage(): React.ReactElement {
             Marlene approved the pilot. Within months, we had a writing assistant running on a computer in our server room. Then we expanded. Now we have a whole suite of tools, and the results speak for themselves. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
           </p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-            We're not trying to replace librarians. We're trying to extend their reach. Patty's 40 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Derek gets to stop answering the wifi password question.
+            We're not trying to replace librarians. We're trying to extend their reach. Patty's 40 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Stevie gets to stop answering the wifi password question.
           </p>
           <p className="italic">
             Big tech wants AI to extract value from communities. We want AI to give value back. That's the difference.
@@ -669,7 +669,7 @@ export default function AIToolsPage(): React.ReactElement {
               </li>
               <li className="flex gap-2">
                 <span className="text-lsc-orange font-bold">•</span>
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Talk to Derek about the tech</span> - He loves explaining it. Too much, honestly. Bring coffee.</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Talk to Stevie about the tech</span> - She loves explaining it. Too much, honestly. Bring coffee.</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-lsc-orange font-bold">•</span>
@@ -704,12 +704,12 @@ export default function AIToolsPage(): React.ReactElement {
             </div>
             <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                Cost: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">~$200/year in electricity. The server was free. Derek's time was... extensive.</span>
+                Cost: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">~$200/year in electricity. The server was free. Stevie's time was... extensive.</span>
               </p>
             </div>
             <div className="pb-4">
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                Maintenance: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Derek checks it Mondays. Bob (from the garage) helped with cooling.</span>
+                Maintenance: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Stevie checks it Mondays. Bob (from the garage) helped with cooling.</span>
               </p>
             </div>
           </div>
@@ -725,7 +725,7 @@ export default function AIToolsPage(): React.ReactElement {
           </h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">
-          The AI doesn't just work out of the box. Derek spent months configuring it to be useful, safe, and true to our values. Here's what that actually looks like.
+          The AI doesn't just work out of the box. Stevie spent months configuring it to be useful, safe, and true to our values. Here's what that actually looks like.
         </p>
 
         {/* System Prompts */}
@@ -754,7 +754,7 @@ export default function AIToolsPage(): React.ReactElement {
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
                 <li>Library hours: Mon-Thu 9-8, Fri-Sat 10-6, Sun 1-5</li>
                 <li>WiFi password: SCLibrary2019!</li>
-                <li>Staff names: Marlene (director), Derek (assistant director), Patty (reference), Thel (circulation), Jasmine (youth services), Donna Fay Paquette (Elmdale branch), Twyla Sands (storytime & sensory programming)</li>
+                <li>Staff names: Marlene (director), Stevie (assistant director), Patty (reference), Thel (circulation), Jasmine (youth services), Donna Fay Paquette (Elmdale branch), Twyla Sands (storytime & sensory programming)</li>
                 <li>You live at the Main Branch on the circulation desk</li>
               </ul>
             </div>
@@ -1013,12 +1013,12 @@ export default function AIToolsPage(): React.ReactElement {
           </div>
           <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              Cost: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">~$200/year in electricity. The server was free. Derek's time was... extensive.</span>
+              Cost: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">~$200/year in electricity. The server was free. Stevie's time was... extensive.</span>
             </p>
           </div>
           <div className="pb-4">
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              Maintenance: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Derek checks it Mondays. Bob (from the garage) helped with cooling.</span>
+              Maintenance: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Stevie checks it Mondays. Bob (from the garage) helped with cooling.</span>
             </p>
           </div>
         </div>
