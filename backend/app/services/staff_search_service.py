@@ -481,12 +481,21 @@ class StaffSearchService:
 
 async def get_recent_searches(db: AsyncSession, user_id: int, limit: int = 10) -> list[str]:
     """Get recent searches for a user."""
-    stmt = (
-        select(RecentSearch.query)
+    from sqlalchemy import func
+    # Use subquery to get latest search per unique query text
+    subq = (
+        select(
+            RecentSearch.query,
+            func.max(RecentSearch.created_at).label("latest"),
+        )
         .where(RecentSearch.user_id == user_id)
-        .order_by(RecentSearch.created_at.desc())
+        .group_by(RecentSearch.query)
+        .subquery()
+    )
+    stmt = (
+        select(subq.c.query)
+        .order_by(subq.c.latest.desc())
         .limit(limit)
-        .distinct(RecentSearch.query)
     )
     rows = (await db.execute(stmt)).all()
     return [row.query for row in rows]
