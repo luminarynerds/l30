@@ -586,7 +586,7 @@ export default function Layout(): React.ReactElement {
         className={clsx(
           "flex-1",
           isAdminRoute
-            ? "overflow-hidden"
+            ? "overflow-hidden min-h-0"
             : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
         )}
         tabIndex={-1}
