@@ -19,7 +19,6 @@ from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -46,176 +45,28 @@ settings = get_settings()
 logger = logging.getLogger(__name__)
 
 
-# =============================================================================
-# Pydantic Schemas
-# =============================================================================
-
-
-class PasswordResetRequest(BaseModel):
-    """Request to trigger password reset for patron."""
-    send_email: bool = True
-    generate_temp_code: bool = False
-
-
-class PasswordResetResponse(BaseModel):
-    """Response from password reset action."""
-    message: str
-    email_sent: bool = False
-    temp_code: Optional[str] = None
-    last_password_change: Optional[datetime] = None
-
-
-class DuplicatePatron(BaseModel):
-    """A potential duplicate patron record."""
-    id: int
-    email: str
-    first_name: str
-    last_name: str
-    phone: Optional[str] = None
-    library_card: Optional[str] = None
-    created_at: datetime
-    is_active: bool
-    match_type: str  # "email", "name", "phone", "library_card"
-    match_score: float  # 0-1 confidence score
-    total_checkouts: int = 0
-    total_holds: int = 0
-    fines_balance: Decimal = Decimal("0.00")
-
-
-class DuplicateSearchResponse(BaseModel):
-    """Response containing potential duplicates."""
-    patron_id: int
-    duplicates: list[DuplicatePatron]
-    search_criteria: dict
-
-
-class MergeRequest(BaseModel):
-    """Request to merge two patron records."""
-    primary_patron_id: int = Field(..., description="The patron ID to keep")
-    secondary_patron_id: int = Field(..., description="The patron ID to merge and delete")
-    merge_checkouts: bool = True
-    merge_holds: bool = True
-    merge_fines: bool = True
-    merge_history: bool = True
-    merge_reading_lists: bool = True
-    merge_favorites: bool = True
-
-
-class MergePreview(BaseModel):
-    """Preview of what will be merged."""
-    primary_patron: dict
-    secondary_patron: dict
-    checkouts_to_transfer: int
-    holds_to_transfer: int
-    fines_to_transfer: int
-    history_records_to_transfer: int
-    reading_lists_to_transfer: int = 0
-    favorites_to_transfer: int = 0
-
-
-class MergeResponse(BaseModel):
-    """Response from merge operation."""
-    message: str
-    merged_patron_id: int
-    deleted_patron_id: int
-    checkouts_transferred: int
-    holds_transferred: int
-    fines_transferred: int
-    history_transferred: int
-    reading_lists_transferred: int = 0
-    favorites_transferred: int = 0
-    audit_log_id: Optional[int] = None
-
-
-class LibraryCardData(BaseModel):
-    """Data for printing a library card."""
-    patron_id: int
-    patron_name: str
-    library_card_number: str
-    barcode_value: str
-    library_name: str
-    library_logo_url: Optional[str] = None
-    expiration_date: Optional[datetime] = None
-    card_type: str = "standard"  # standard, youth, senior
-    issue_date: datetime
-    patron_photo_url: Optional[str] = None
-
-
-class CardPrintedRequest(BaseModel):
-    """Request to log a card print event."""
-    card_type: str = "standard"
-    is_replacement: bool = False
-    reason: Optional[str] = None
-
-
-class CardPrintHistory(BaseModel):
-    """History entry for card prints."""
-    id: int
-    printed_at: datetime
-    card_type: str
-    is_replacement: bool
-    reason: Optional[str] = None
-    printed_by_id: int
-    printed_by_name: str
-
-
-class CardPrintedResponse(BaseModel):
-    """Response from logging card print."""
-    message: str
-    print_count: int
-    print_history: list[CardPrintHistory]
-
-
-class AccountSettingsUpdate(BaseModel):
-    """Request to update patron account settings."""
-    notification_email: Optional[bool] = None
-    notification_sms: Optional[bool] = None
-    notification_hold_ready: Optional[bool] = None
-    notification_due_reminder: Optional[bool] = None
-    notification_overdue: Optional[bool] = None
-    checkout_limit: Optional[int] = Field(None, ge=0, le=100)
-    hold_limit: Optional[int] = Field(None, ge=0, le=50)
-
-
-class AccountSettingsResponse(BaseModel):
-    """Response with current account settings."""
-    patron_id: int
-    notification_email: bool = True
-    notification_sms: bool = False
-    notification_hold_ready: bool = True
-    notification_due_reminder: bool = True
-    notification_overdue: bool = True
-    checkout_limit: int = 25
-    hold_limit: int = 10
-    saved_searches_count: int = 0
-    reading_lists_count: int = 0
-
-
-class PatronMergeAuditLogResponse(BaseModel):
-    """Audit log entry for merged records."""
-    id: int
-    merged_at: datetime
-    merged_by_id: Optional[int] = None
-    merged_by_name: Optional[str] = None
-    primary_patron_id: Optional[int] = None
-    secondary_patron_id: int
-    deleted_patron_email: Optional[str] = None
-    deleted_patron_name: Optional[str] = None
-    checkouts_transferred: int
-    holds_transferred: int
-    fines_transferred: int
-    reading_lists_transferred: int = 0
-    favorites_transferred: int = 0
-    total_items_transferred: int = 0
-    has_archived_data: bool = False
-
-
-class MergeHistoryResponse(BaseModel):
-    """Response containing merge history for a patron."""
-    patron_id: int
-    as_primary: list[PatronMergeAuditLogResponse] = []
-    as_secondary: list[PatronMergeAuditLogResponse] = []
-    total_merges: int = 0
+from .patrons_account_helpers import check_staff_access_permission
+from .patrons_account_schemas import (
+    AccountSettingsResponse,
+    AccountSettingsUpdate,
+    CardPrintHistory,
+    CardPrintedRequest,
+    CardPrintedResponse,
+    DeceasedPatronResponse,
+    DuplicatePatron,
+    DuplicateSearchResponse,
+    EstateOutstandingItemsResponse,
+    LibraryCardData,
+    MarkDeceasedRequest,
+    MergeHistoryResponse,
+    MergePreview,
+    MergeRequest,
+    MergeResponse,
+    PasswordResetRequest,
+    PasswordResetResponse,
+    PatronMergeAuditLogResponse,
+    StaffAccessConsentResponse,
+)
 
 
 # =============================================================================
@@ -358,106 +209,6 @@ async def get_patron_password_info(
     }
 
 
-# =============================================================================
-# Staff Access Control - Privacy Consent Verification
-# =============================================================================
-
-
-async def check_staff_access_permission(
-    patron_id: int,
-    staff_user: User,
-    db: AsyncSession,
-    require_consent: bool = True
-) -> dict:
-    """
-    Check if staff member can access patron's history based on patron's privacy consent.
-
-    Args:
-        patron_id: Patron whose history is being accessed
-        staff_user: Staff member accessing the history
-        db: Database session
-        require_consent: If True, raise HTTPException if access denied. If False, return status.
-
-    Returns:
-        Dict with access status: {"allowed": bool, "consent_given": bool, "requires_consent": bool}
-
-    Raises:
-        HTTPException 403 if access denied and require_consent=True
-    """
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
-
-    # Admins/Directors can always view with notification
-    if staff_user.role in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DIRECTOR]:
-        return {
-            "allowed": True,
-            "consent_given": patron.allow_staff_access_to_history,
-            "requires_consent": True,
-            "override_reason": "Administrator access"
-        }
-
-    # Regular staff must have patron consent
-    if not patron.allow_staff_access_to_history:
-        if require_consent:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Access denied: Patron has opted out of staff viewing history. "
-                       "Patron must enable 'allow_staff_access_to_history' in privacy settings."
-            )
-        return {
-            "allowed": False,
-            "consent_given": False,
-            "requires_consent": True,
-        }
-
-    return {
-        "allowed": True,
-        "consent_given": True,
-        "requires_consent": True,
-    }
-
-
-class StaffAccessConsentResponse(BaseModel):
-    """Response indicating staff access permission status."""
-    patron_id: int
-    patron_name: str
-    allow_staff_access_to_history: bool
-    staff_member_id: int
-    staff_member_name: str
-    access_granted: bool
-    message: str
-
-
-@router.get("/{patron_id}/staff-access-status")
-async def get_staff_access_status(
-    patron_id: int,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Check if staff member can access patron's history based on privacy consent.
-    """
-    access_check = await check_staff_access_permission(
-        patron_id, staff_user, db, require_consent=False
-    )
-
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
-
-    access_granted = access_check.get("allowed", False)
-    message = (
-        "Staff access allowed. Patron has enabled history viewing."
-        if access_granted
-        else "Access denied: Patron has opted out of staff viewing history."
-    )
-
-    return StaffAccessConsentResponse(
-        patron_id=patron_id,
-        patron_name=patron.full_name,
-        allow_staff_access_to_history=patron.allow_staff_access_to_history,
-        staff_member_id=staff_user.id,
-        staff_member_name=staff_user.full_name,
-        access_granted=access_granted,
-        message=message,
-    )
 
 
 # =============================================================================
@@ -1335,42 +1086,6 @@ async def update_patron_account_settings(
 # =============================================================================
 
 
-class MarkDeceasedRequest(BaseModel):
-    """Request to mark a patron as deceased."""
-    date_of_death: Optional[datetime] = Field(None, description="Date of death if known")
-    estate_contact_name: Optional[str] = Field(None, max_length=200, description="Name of estate contact")
-    estate_contact_email: Optional[str] = Field(None, max_length=255, description="Email of estate contact")
-    estate_contact_phone: Optional[str] = Field(None, max_length=20, description="Phone of estate contact")
-    notes: Optional[str] = Field(None, description="Additional notes about the situation")
-
-
-class DeceasedPatronResponse(BaseModel):
-    """Response after marking patron as deceased."""
-    message: str
-    patron_id: int
-    patron_name: str
-    date_of_death: Optional[datetime] = None
-    outstanding_checkouts: int
-    outstanding_holds: int
-    outstanding_fines_amount: Decimal
-    estate_followup_required: bool
-    estate_contact_name: Optional[str] = None
-    estate_contact_email: Optional[str] = None
-    notification_sent: bool = False
-
-
-class EstateOutstandingItemsResponse(BaseModel):
-    """Response with outstanding items/fines for estate follow-up."""
-    patron_id: int
-    patron_name: str
-    date_of_death: Optional[datetime] = None
-    estate_contact_name: Optional[str] = None
-    estate_contact_email: Optional[str] = None
-    estate_contact_phone: Optional[str] = None
-    checkouts: list[dict]
-    fines: list[dict]
-    total_fines_amount: Decimal
-    notes: Optional[str] = None
 
 
 @router.get("/{patron_id}/mark-deceased", response_model=DeceasedPatronResponse)
