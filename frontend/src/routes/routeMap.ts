@@ -1,0 +1,25 @@
+export const ROUTE_MODULE_MAP = {
+  public: [
+    '/login',
+    '/register',
+    '/events',
+    '/digital',
+    '/about',
+    '/youth',
+    '/learning-paths',
+    '/rubrics',
+    '/emergency-operations',
+  ],
+  catalog: ['/catalog', '/catalog/bibframe', '/catalog/search', '/catalog/:id', '/search'],
+  genealogy: [
+    '/genealogy',
+    '/genealogy/training',
+    '/genealogy/inquiry',
+    '/genealogy/archives',
+    '/genealogy/research',
+  ],
+  legal: ['/legal', '/legal/calculators', '/legal/wizard', '/banned-books', '/intellectual-freedom'],
+  domainSubrouters: ['/staff/*', '/admin/*', '/board/*', '/indie/*', '/learn/*'],
+} as const
+
+export const ROUTE_MODULES = Object.keys(ROUTE_MODULE_MAP) as Array<keyof typeof ROUTE_MODULE_MAP>
