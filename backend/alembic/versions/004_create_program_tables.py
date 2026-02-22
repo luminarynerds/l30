@@ -1,7 +1,7 @@
 """create_program_tables
 
 Revision ID: 004_create_program_tables
-Revises: 006_add_checkout_and_acquisition_constraints
+Revises: 006
 Create Date: 2026-02-15 00:00:00.000000
 
 This migration creates tables for the Program module:

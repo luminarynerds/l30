@@ -1,6 +1,6 @@
 """Create learning center tables for courses, modules, lessons, and related models.
 
-Revision ID: 005_create_learning_center_tables
+Revision ID: 5e4a2b1c3d9f
 Revises: 004_create_program_tables
 Create Date: 2026-02-16 16:00:00.000000
 

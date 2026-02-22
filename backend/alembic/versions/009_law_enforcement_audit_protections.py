@@ -11,7 +11,7 @@ Protections include:
 - Comprehensive error messages for any modification attempts
 
 Revision ID: 009_law_enforcement_audit_protections
-Revises: 007_create_board_audit_logs
+Revises: 009_create_book_challenge_tables
 Create Date: 2026-02-20 12:00:00.000000
 """
 
