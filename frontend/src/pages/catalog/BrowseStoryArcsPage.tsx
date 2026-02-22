@@ -1,15 +1,11 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   BookOpen,
-  Loader2,
   Search,
   X,
   Zap,
 } from 'lucide-react'
-import { searchCatalog } from '@/api/api'
-import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { useDebounce } from '@/hooks/useDebounce'
 import { Button } from '@/components/ui/Button'
@@ -23,7 +19,6 @@ interface StoryArcInfo {
 }
 
 export default function BrowseStoryArcsPage(): React.ReactElement {
-  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const debouncedSearch = useDebounce(searchQuery, 300)
 
@@ -86,18 +81,21 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
     <div className={clsx('space-y-8 px-4 py-8 bg-[#f8f7f5] dark:bg-lsc-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
         <p className="inline-flex items-center rounded-full bg-[#ece8e2] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#5f5a52]">
-          STORY ARC BROWSER
+          Story arc browser
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
           Explore Story Arcs
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
-          Discover major story arcs and crossover events across comic series.
+          Use this page to find where to start and then open matching items in the catalog.
         </p>
       </div>
 
       {/* Search Bar */}
       <form className="max-w-3xl mx-auto w-full" onSubmit={(e) => e.preventDefault()}>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+          How to use this page: search by arc name, then open matching issues in the main catalog.
+        </p>
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
@@ -137,7 +135,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
               <Link
                 key={arc.name}
                 to={`/catalog?q=${encodeURIComponent(arc.name)}`}
-                className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-[#e7e4df] dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark flex items-start gap-4"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-[#e7e4df] dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark flex items-start gap-4"
               >
                 {/* Icon */}
                 <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
@@ -180,7 +178,10 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No story arcs found</p>
-          <p className="text-sm">Try adjusting your search terms.</p>
+          <p className="text-sm mb-3">Try adjusting your search terms.</p>
+          <Link to="/catalog" className="text-sm font-medium text-lsc-orange hover:underline">
+            Browse all comics in catalog
+          </Link>
         </div>
       )}
     </div>
