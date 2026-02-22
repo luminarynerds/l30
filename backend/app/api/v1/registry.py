@@ -26,7 +26,9 @@ def _lazy_import(module_path: str):
 def register_auth_routers(app: FastAPI) -> None:
     """Register authentication and authorization routers."""
     auth = _lazy_import('app.api.v1.auth')
+    navigation = _lazy_import('app.api.v1.navigation')
     app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(navigation.router, prefix="/api/v1")
 
 
 def register_catalog_routers(app: FastAPI) -> None:
@@ -333,10 +335,12 @@ def register_home_delivery_routers(app: FastAPI) -> None:
     home_delivery_deliveries = _lazy_import('app.api.v1.home_delivery_deliveries')
     home_delivery_volunteers = _lazy_import('app.api.v1.home_delivery_volunteers')
     home_delivery_reports = _lazy_import('app.api.v1.home_delivery_reports')
+    delivery_requests = _lazy_import('app.api.v1.delivery_requests')
     app.include_router(home_delivery_applications.router, prefix="/api/v1")
     app.include_router(home_delivery_deliveries.router, prefix="/api/v1")
     app.include_router(home_delivery_volunteers.router, prefix="/api/v1")
     app.include_router(home_delivery_reports.router, prefix="/api/v1")
+    app.include_router(delivery_requests.router, prefix="/api/v1")
 
 
 def register_community_extended_routers(app: FastAPI) -> None:
