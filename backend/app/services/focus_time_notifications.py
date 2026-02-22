@@ -20,7 +20,7 @@ from ..models.focus_time import (
     FocusTimeStatus,
 )
 from ..models.user import User
-from ..models.notification import NotificationType, NotificationStatus
+from ..models.notification import Notification, NotificationType, NotificationStatus
 from ..core.datetime_utils import utc_now
 
 
@@ -364,7 +364,27 @@ You can now catch up on non-urgent messages at your convenience.
             notification_type: Type of notification
             category: Notification category
         """
-        # TODO: Integrate with UnifiedNotificationService
-        # This is where we'd call the actual notification service
-        # For now, this is a placeholder
-        pass
+        notification_map = {
+            "focus_time_approved": NotificationType.EVENT_UPDATED,
+            "focus_time_rejected": NotificationType.EVENT_CANCELLED,
+            "focus_time_approval_requested": NotificationType.EVENT_REMINDER,
+            "focus_time_reminder": NotificationType.EVENT_REMINDER,
+            "focus_time_override": NotificationType.PANIC_ALERT,
+            "focus_time_override_logged": NotificationType.EVENT_UPDATED,
+            "focus_time_query_routed": NotificationType.EVENT_REMINDER,
+            "focus_time_batch_summary": NotificationType.EVENT_UPDATED,
+        }
+
+        notification = Notification(
+            user_id=user_id,
+            notification_type=notification_map.get(notification_type, NotificationType.EVENT_REMINDER),
+            status=NotificationStatus.PENDING,
+            subject=subject,
+            message=body,
+            context_data={
+                "category": category,
+                "focus_time_notification_type": notification_type,
+            },
+        )
+        self.db.add(notification)
+        await self.db.commit()

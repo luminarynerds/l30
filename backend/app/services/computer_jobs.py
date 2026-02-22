@@ -11,6 +11,7 @@ from ..models.computer import (
     ComputerSession, ComputerReservation, ComputerWaitlist,
     ReservationStatus, WaitlistStatus
 )
+from ..models.notification import Notification, NotificationStatus, NotificationType
 from . import computer_service
 
 logger = logging.getLogger(__name__)
@@ -49,8 +50,21 @@ async def send_session_warnings(db: AsyncSession) -> None:
             if reservation:
                 reservation.five_min_warning_sent_at = now
 
-                # TODO: Send notification to user
-                # This could be through email, SMS, or on-screen notification
+                if reservation.patron_id:
+                    db.add(
+                        Notification(
+                            user_id=reservation.patron_id,
+                            notification_type=NotificationType.EVENT_REMINDER,
+                            status=NotificationStatus.PENDING,
+                            subject="Computer session ending soon",
+                            message=(
+                                f"Your session on computer {session.computer_id} ends in about 5 minutes. "
+                                "Please save your work."
+                            ),
+                            context_data={"session_id": session.id, "reservation_id": reservation.id},
+                        )
+                    )
+
                 logger.info(
                     f"5-minute warning sent for session {session.id} "
                     f"on computer {session.computer_id}"
