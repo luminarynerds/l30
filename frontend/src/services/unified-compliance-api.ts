@@ -293,6 +293,7 @@ export async function verifyAuditIntegrity(params?: {
 export async function runComplianceScan(): Promise<ScanResult> {
   return fetchApi(`${BASE}/scan`, {
     method: 'POST',
+    timeoutMs: 60000,
   });
 }
 
@@ -407,6 +408,7 @@ export async function generateReport(data: {
   return fetchApi(`${BASE}/reports/generate`, {
     method: 'POST',
     body: data,
+    timeoutMs: 60000,
   });
 }
 
