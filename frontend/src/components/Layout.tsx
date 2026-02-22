@@ -18,6 +18,7 @@ import HeaderSearch from './HeaderSearch'
 import LibraryStatusBanner from './LibraryStatusBanner'
 import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
+import AccessibilityQuickControls from './AccessibilityQuickControls'
 import { PanicAlertSystem } from './PanicAlertSystem'
 import CommandPalette from './CommandPalette/CommandPalette'
 import { clsx } from '../utils/helpers'
@@ -583,6 +584,7 @@ export default function Layout(): React.ReactElement {
       </main>
 
       {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <AccessibilityQuickControls />}
 
       {/* Mobile Bottom Navigation */}
       {!isAdminRoute && (
