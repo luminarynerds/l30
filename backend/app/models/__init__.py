@@ -403,6 +403,21 @@ from .job_failure import (
     FailedJobStatus,
     JobSeverity,
 )
+from .book_challenge import (
+    BookChallenge,
+    BookChallengeNote,
+    IntellectualFreedomResource,
+    ChallengeStatus,
+    ChallengeOutcome,
+    ChallengeReason,
+)
+from .panic_alert import (
+    PanicAlert,
+    PanicAlertHistory,
+    PanicAlertNotificationPreferences,
+    PanicAlertStatus,
+    PanicAlertSource,
+)
 
 __all__ = [
     # Base
@@ -806,4 +821,10 @@ __all__ = [
     # Job Failure Tracking
     'FailedJobRecord', 'JobExecutionLog', 'JobAlertThreshold',
     'FailedJobStatus', 'JobSeverity',
+    # Book Challenges & Intellectual Freedom
+    'BookChallenge', 'BookChallengeNote', 'IntellectualFreedomResource',
+    'ChallengeStatus', 'ChallengeOutcome', 'ChallengeReason',
+    # Panic Alerts
+    'PanicAlert', 'PanicAlertHistory', 'PanicAlertNotificationPreferences',
+    'PanicAlertStatus', 'PanicAlertSource',
 ]
