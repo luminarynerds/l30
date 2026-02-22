@@ -279,7 +279,7 @@ def register_patron_services_routers(app: FastAPI) -> None:
 
 def register_additional_staff_routers(app: FastAPI) -> None:
     """Register additional staff operation routers."""
-    staff_patrons_account = _lazy_import('app.api.v1.staff_patrons_account')
+    staff_patrons_account = _lazy_import('app.api.v1.staff.patrons_account')
     staff_reports = _lazy_import('app.api.v1.staff_reports')
     staff_rooms = _lazy_import('app.api.v1.staff_rooms')
     staff_training = _lazy_import('app.api.v1.staff.training')
