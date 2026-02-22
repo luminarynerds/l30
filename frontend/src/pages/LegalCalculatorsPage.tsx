@@ -23,7 +23,7 @@ import {
   type DeadlineCalculationResponse,
   type FeeWaiverEligibilityResponse,
   type ExpungementEligibilityResponse,
-} from '../api/legal-api'
+} from '@/api/legal-api'
 import toast from 'react-hot-toast'
 
 type CalcTab = 'deadline' | 'fee-waiver' | 'expungement'
