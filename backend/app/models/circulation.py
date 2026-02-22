@@ -108,7 +108,7 @@ class Hold(Base, TimestampMixin):
     )
     # Pickup location - defaults to user's home branch
     pickup_location_id = Column(
-        Integer, nullable=True
+        Integer, ForeignKey("branches.id", ondelete="SET NULL"), nullable=True
     )
 
     status = Column(
@@ -125,8 +125,7 @@ class Hold(Base, TimestampMixin):
     # Relationships
     user = relationship("User", back_populates="holds")
     item = relationship("CatalogItem", back_populates="holds")
-    # pickup_location relationship commented out - branches table doesn't exist yet
-    # pickup_location = relationship("Branch", foreign_keys=[pickup_location_id])
+    pickup_location = relationship("Branch", foreign_keys=[pickup_location_id])
 
     # Partial unique index: only prevent duplicate active holds (pending/ready)
     # This allows users to place new holds on items they previously held
@@ -146,4 +145,6 @@ class Hold(Base, TimestampMixin):
         Index("ix_holds_user_status", "user_id", "status"),
         # Composite index for item hold queue queries (item_id + status + position)
         Index("ix_holds_item_status_position", "item_id", "status", "position"),
+        # Supports pickup-location filtering for ready-hold workflows
+        Index("ix_holds_pickup_location_id", "pickup_location_id"),
     )

@@ -19,6 +19,7 @@ from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus, FineType
+from ...models.multi_branch import Branch
 from ...models.user import User, UserRole
 from ...schemas.circulation import (
     CheckoutCreate,
@@ -107,6 +108,21 @@ async def check_hold_limit(user, db):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"You have {current_count} items on hold, which is your maximum of {max_holds}. To place a new hold, cancel at least 1 existing hold first. Go to My Account > Holds to manage your holds.",
+        )
+
+
+async def validate_pickup_location(db: AsyncSession, pickup_location_id: int | None) -> None:
+    """Ensure pickup location points at a valid branch when provided."""
+    if pickup_location_id is None:
+        return
+
+    branch_result = await db.execute(
+        select(Branch.id).where(Branch.id == pickup_location_id)
+    )
+    if branch_result.scalar_one_or_none() is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid pickup_location_id: {pickup_location_id}",
         )
 
 
@@ -656,6 +672,7 @@ async def place_hold(
 
     # Default pickup location to user's home branch if not specified
     pickup_location_id = hold_in.pickup_location_id or current_user.home_branch_id
+    await validate_pickup_location(db, pickup_location_id)
 
     hold = Hold(
         user_id=current_user.id,
@@ -1306,4 +1323,3 @@ async def check_checkout(
 ):
     """Check status for /checkout."""
     return {"status": "ok"}
-

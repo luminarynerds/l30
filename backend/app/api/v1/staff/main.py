@@ -35,6 +35,7 @@ from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem
+from ....models.multi_branch import Branch
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.fine import Fine, FineStatus
 from ....models.user import User, UserRole
@@ -1452,9 +1453,21 @@ async def place_hold_for_patron(
     )
     position = (position_result.scalar() or 0) + 1
 
+    pickup_location_id = patron.home_branch_id
+    if pickup_location_id is not None:
+        branch = await db.scalar(
+            select(Branch.id).where(Branch.id == pickup_location_id)
+        )
+        if branch is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid pickup_location_id: {pickup_location_id}",
+            )
+
     hold = Hold(
         user_id=patron_id,
         item_id=hold_data.item_id,
+        pickup_location_id=pickup_location_id,
         status=HoldStatus.pending,
         position=position,
     )
@@ -1469,6 +1482,7 @@ async def place_hold_for_patron(
             item_id=hold.item_id,
             status=hold.status,
             position=hold.position,
+            pickup_location_id=hold.pickup_location_id,
             created_at=hold.created_at,
             notified_at=hold.notified_at,
             expires_at=hold.expires_at,
