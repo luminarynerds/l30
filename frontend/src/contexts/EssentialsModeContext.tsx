@@ -1,0 +1,58 @@
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { useAuth } from './AuthContext'
+import api from '../api/client'
+
+interface EssentialsModeContextType {
+  isEssentialsMode: boolean
+  toggleMode: () => Promise<void>
+  isLoading: boolean
+}
+
+const EssentialsModeContext = createContext<EssentialsModeContextType | undefined>(undefined)
+
+export function EssentialsModeProvider({ children }: { children: ReactNode }) {
+  const { user, token, isAuthenticated } = useAuth()
+  const [isEssentialsMode, setIsEssentialsMode] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+
+  // Load preference on mount or when user changes
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      setIsEssentialsMode(user.ui_mode === 'essentials')
+    } else {
+      // Guests default to essentials mode
+      setIsEssentialsMode(true)
+    }
+    setIsLoading(false)
+  }, [user, isAuthenticated])
+
+  const toggleMode = async () => {
+    if (!isAuthenticated || !token) return
+
+    setIsLoading(true)
+    try {
+      const newMode = isEssentialsMode ? 'full' : 'essentials'
+      await api.patch('/api/v1/patrons/me/ui-mode', { ui_mode: newMode })
+      setIsEssentialsMode(!isEssentialsMode)
+    } catch (error) {
+      console.error('Failed to update UI mode:', error)
+      // Silently fail, user can try again
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <EssentialsModeContext.Provider value={{ isEssentialsMode, toggleMode, isLoading }}>
+      {children}
+    </EssentialsModeContext.Provider>
+  )
+}
+
+export function useEssentialsMode() {
+  const context = useContext(EssentialsModeContext)
+  if (!context) {
+    throw new Error('useEssentialsMode must be used within EssentialsModeProvider')
+  }
+  return context
+}
