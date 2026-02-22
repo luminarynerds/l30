@@ -391,6 +391,7 @@ from .immigrant_services import (
     ProgramType, TranslationServiceType, TranslationStatus, ContactRole,
     PacketType, ImpactStoryStatus, PartnerStatus
 )
+from .household import HouseholdLink, HouseholdLinkStatus
 from .positivity import PositivityEntry, PositivityEntryType
 from .notification_failure import (
     FailedNotificationRecord,
