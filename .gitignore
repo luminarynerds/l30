@@ -108,3 +108,4 @@ route_analysis_*.json
 *coverage*.html
 *report*.html
 *report*.json
+deploy-staging.sh
