@@ -135,10 +135,9 @@ export default function BrowseSeriesPage(): React.ReactElement {
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {seriesList.map((series) => (
-              <Link
+              <article
                 key={series.series}
-                to={`/catalog?publisher=${encodeURIComponent(series.publisher || '')}`}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-[#e7e4df] dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-[#e7e4df] dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200"
               >
                 {/* Cover Image */}
                 <div className="w-full h-40 rounded-lg flex-shrink-0 overflow-hidden shadow-sm mb-4 bg-gradient-to-br from-[#4A6fa5] to-[#6B5B95]">
@@ -159,7 +158,13 @@ export default function BrowseSeriesPage(): React.ReactElement {
                 {/* Content */}
                 <div className="space-y-2">
                   <h3 className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2">
-                    {series.series}
+                    <Link
+                      to={`/catalog?q=${encodeURIComponent(series.series)}`}
+                      className="hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
+                      aria-label={`Browse books in the ${series.series} series`}
+                    >
+                      {series.series}
+                    </Link>
                   </h3>
 
                   {series.publisher && (
@@ -187,8 +192,27 @@ export default function BrowseSeriesPage(): React.ReactElement {
                       Ongoing
                     </span>
                   )}
+
+                  <div className="pt-2 border-t border-lsc-border dark:border-earth-700 flex flex-wrap items-center gap-3">
+                    <Link
+                      to={`/catalog?q=${encodeURIComponent(series.series)}`}
+                      className="text-sm font-medium text-lsc-orange hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
+                      aria-label={`See books in the ${series.series} series`}
+                    >
+                      See books in this series
+                    </Link>
+                    {series.publisher && (
+                      <Link
+                        to={`/catalog?publisher=${encodeURIComponent(series.publisher)}`}
+                        className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"
+                        aria-label={`Filter catalog by publisher ${series.publisher}`}
+                      >
+                        More from {series.publisher}
+                      </Link>
+                    )}
+                  </div>
                 </div>
-              </Link>
+              </article>
             ))}
           </div>
         </div>
