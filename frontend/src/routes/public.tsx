@@ -129,7 +129,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="events" element={<EventsPage />} />
       <Route path="events/:seriesSlug" element={<EventsPage />} />
       <Route path="events/detail/:eventId" element={<EventDetailPage />} />
-      <Route path="programs" element={<ReadingProgramsPage />} />
+      <Route path="programs" element={withFeature('reading_programs_enabled', <ReadingProgramsPage />)} />
       <Route path="reading-logs" element={<ReadingLogsPage />} />
       <Route path="reading-minutes" element={withAuth(<ReadingMinutesPage />)} />
       <Route path="releases" element={<ReleaseRadarPage />} />
@@ -148,7 +148,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="book-clubs/:id/discuss/:meetingId" element={<BookClubDiscussionPage />} />
       <Route path="notifications/preferences" element={withAuth(<NotificationPreferencesPage />)} />
       <Route path="business" element={<BusinessResourcesPage />} />
-      <Route path="community" element={<CommunityResourcesPage />} />
+      <Route path="community" element={withFeature('community_features_enabled', <CommunityResourcesPage />)} />
       <Route path="about" element={<AboutUsPage />} />
       <Route path="about/our-story" element={<OurStoryPage />} />
       <Route path="about/library" element={<AboutPage />} />
@@ -205,7 +205,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="rubrics/:rubricId/assess" element={<RubricAssessPage />} />
       <Route path="rubrics/:rubricId/assess/:assessmentId" element={<RubricAssessPage />} />
       <Route path="read-to-reduce" element={<ReadToReducePage />} />
-      <Route path="reading-challenge" element={<ReadingGamificationPage />} />
+      <Route path="reading-challenge" element={withFeature('gamification_enabled', <ReadingGamificationPage />)} />
       <Route path="certificates" element={<CertificateVerificationPage />} />
       <Route path="certificates/verify" element={<CertificateVerificationPage />} />
       <Route path="public-reading-lists" element={<PublicReadingListsPage />} />

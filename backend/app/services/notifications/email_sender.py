@@ -46,6 +46,14 @@ class EmailSenderService:
             logger.warning(f"No recipient email for {notification_type}")
             return None
 
+        # Check if email notifications are enabled at the organization level
+        if db:
+            from ..organization_features_service import OrganizationFeaturesService
+            enabled = await OrganizationFeaturesService.is_feature_enabled(db, "email_notifications_enabled")
+            if not enabled:
+                logger.info(f"Email notifications disabled - skipping {notification_type} to {recipient_email}")
+                return None
+
         if scheduled_for is None:
             scheduled_for = datetime.now(timezone.utc)
 

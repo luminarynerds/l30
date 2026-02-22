@@ -4,7 +4,7 @@ Staff Training Modules API Endpoints
 This module provides endpoints for retrieving dynamic training module options.
 """
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,9 +12,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.rate_limit import limiter
 from ....models.onboarding import TrainingModule
+from ....services.organization_features_service import OrganizationFeaturesService
 from ..dependencies import require_staff
 
-router = APIRouter(prefix="/staff/training", tags=["staff-training"])
+
+async def require_training_modules_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require training modules feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "training_modules_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Training modules feature is not enabled",
+        )
+
+
+router = APIRouter(
+    prefix="/staff/training",
+    tags=["staff-training"],
+    dependencies=[Depends(require_training_modules_enabled)],
+)
 
 
 # =============================================================================

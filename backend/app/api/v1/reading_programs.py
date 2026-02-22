@@ -27,8 +27,24 @@ from ...schemas.reading import (LogEntryWithAchievementsResponse,
                                 ReadingRegistrationResponse)
 from .auth import get_current_user
 from pydantic import BaseModel, Field
+from ...services.organization_features_service import OrganizationFeaturesService
 
-router = APIRouter(prefix="/reading-programs", tags=["reading-programs"])
+
+async def require_reading_programs_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require reading programs feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "reading_programs_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Reading programs feature is not enabled",
+        )
+
+
+router = APIRouter(
+    prefix="/reading-programs",
+    tags=["reading-programs"],
+    dependencies=[Depends(require_reading_programs_enabled)],
+)
 
 
 class PaginatedProgramsResponse(BaseModel):

@@ -88,7 +88,7 @@ export default function Layout(): React.ReactElement {
       {
         heading: t('navigation.happeningNow'),
         items: [
-          { to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') },
+          ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
           { to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck, description: t('navigation.learnDesc') },
         ],
       },
@@ -120,9 +120,9 @@ export default function Layout(): React.ReactElement {
         heading: t('navigation.community'),
         items: [
           { to: '/databases', label: t('navigation.databases'), icon: Database, description: t('navigation.databasesDesc') },
-          { to: '/board/meetings', label: 'Board Meetings', icon: Gavel, description: 'View upcoming and past trustee meetings, agendas, and details.' },
+          ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: 'Board Meetings', icon: Gavel, description: 'View upcoming and past trustee meetings, agendas, and details.' }] : []),
           { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') },
-          { to: '/community', label: t('navigation.communityResources'), icon: Users, description: t('navigation.communityResourcesDesc') },
+          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/community', label: t('navigation.communityResources'), icon: Users, description: t('navigation.communityResourcesDesc') }] : []),
           ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: t('navigation.seedLibrary'), icon: Leaf, description: t('navigation.seedLibraryDesc') }] : []),
         ],
       },

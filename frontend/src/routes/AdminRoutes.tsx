@@ -83,7 +83,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="about" element={<StaffAuth><AdminAboutUsPage /></StaffAuth>} />
       <Route path="features" element={<AdminAuth><AdminOrganizationFeaturesPage /></AdminAuth>} />
       <Route path="personalization" element={<AdminAuth><AdminPersonalizationConfigPage /></AdminAuth>} />
-      <Route path="email-notifications" element={<AdminAuth><AdminEmailNotificationConfigPage /></AdminAuth>} />
+      <Route path="email-notifications" element={<RequireFeature feature="email_notifications_enabled"><AdminAuth><AdminEmailNotificationConfigPage /></AdminAuth></RequireFeature>} />
       <Route path="financial-config" element={<AdminAuth><AdminFinancialConfigPage /></AdminAuth>} />
       <Route path="site-settings" element={<AdminAuth><AdminSiteSettingsPage /></AdminAuth>} />
       <Route path="learning-paths" element={<StaffAuth><AdminLearningPathsPage /></StaffAuth>} />
@@ -98,14 +98,14 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="strategic" element={<AdminAuth><StrategicAdminPage /></AdminAuth>} />
       <Route path="users" element={<AdminAuth><AdminUsersPage /></AdminAuth>} />
       <Route path="events" element={<StaffAuth><EventManagementPage /></StaffAuth>} />
-      <Route path="board" element={<AdminAuth><BoardManagementPage /></AdminAuth>} />
-      <Route path="board/public-comments" element={<AdminAuth><BoardPublicCommentsAdminPage /></AdminAuth>} />
+      <Route path="board" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardManagementPage /></AdminAuth></RequireFeature>} />
+      <Route path="board/public-comments" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardPublicCommentsAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="staff" element={<AdminAuth><StaffManagementPage /></AdminAuth>} />
       <Route path="financial" element={<AdminAuth><FinancialReportsPage /></AdminAuth>} />
       <Route path="annual-reports" element={<RequireAuth requiredRoles={['ADMIN', 'DIRECTOR', 'STAFF']}><AnnualReportsPage /></RequireAuth>} />
       <Route path="acquisition" element={<StaffAuth><AcquisitionManagementPage /></StaffAuth>} />
       <Route path="databases" element={<StaffAuth><AdminDatabasesPage /></StaffAuth>} />
-      <Route path="reading-programs" element={<StaffAuth><AdminReadingProgramsPage /></StaffAuth>} />
+      <Route path="reading-programs" element={<RequireFeature feature="reading_programs_enabled"><StaffAuth><AdminReadingProgramsPage /></StaffAuth></RequireFeature>} />
       <Route path="school-impact" element={<AdminAuth><SchoolImpactReportingPage /></AdminAuth>} />
       <Route path="partnership-tiers" element={<AdminAuth><PartnershipTierManagementPage /></AdminAuth>} />
       <Route path="reading-ambassadors" element={<AdminAuth><ReadingAmbassadorPage /></AdminAuth>} />
@@ -136,7 +136,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="cannabis" element={<StaffAuth><AdminCannabisPage /></StaffAuth>} />
       <Route path="consortium" element={<AdminAuth><ConsortiumManagementPage /></AdminAuth>} />
       <Route path="treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
-      <Route path="board-treasurer" element={<AdminAuth><BoardTreasurerDashboardPage /></AdminAuth>} />
+      <Route path="board-treasurer" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardTreasurerDashboardPage /></AdminAuth></RequireFeature>} />
       <Route path="strategic/analytics" element={<AdminAuth><StrategicAnalyticsPage /></AdminAuth>} />
       <Route path="audiobooks" element={<AdminAuth><AdminAudiobooksPage /></AdminAuth>} />
       <Route path="releases" element={<StaffAuth><ReleasesManagementPage /></StaffAuth>} />
