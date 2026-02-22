@@ -263,8 +263,8 @@ services:
         reservations:
           cpus: '0.5'
           memory: 512M
-    security_opt:
-      - no-new-privileges:true
+    # Keep file capabilities functional for non-root nginx binding to :80/:443.
+    # no-new-privileges would block setcap-based bind and can trigger restart loops.
     logging:
       driver: json-file
       options:
