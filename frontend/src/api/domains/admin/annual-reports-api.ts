@@ -106,6 +106,7 @@ export async function generateAnnualReport(
   return fetchApi(`/annual-reports/generate?${params}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
+    timeoutMs: 60000,
   })
 }
 

@@ -88,6 +88,7 @@ async function triggerEmbeddingGeneration(request: GenerationRequest): Promise<{
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
+    timeoutMs: 60000,
   })
 }
 
@@ -96,6 +97,7 @@ async function triggerGemRecalculation(params: { source_collection?: string; bat
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
+    timeoutMs: 60000,
   })
 }
 
@@ -104,6 +106,7 @@ async function triggerAuthorEmbeddingRebuild(params: { batch_size?: number }): P
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
+    timeoutMs: 60000,
   })
 }
 

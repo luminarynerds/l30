@@ -26,7 +26,11 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
   token?: string
   /** Skip JSON parsing of response (for void/empty responses) */
   skipJsonParse?: boolean
+  /** Request timeout in milliseconds (default: 12s) */
+  timeoutMs?: number
 }
+
+const DEFAULT_REQUEST_TIMEOUT_MS = 12_000
 
 // ==================== Error Handling ====================
 
@@ -78,7 +82,7 @@ function createApiError(status: number, statusText: string, detail?: string): Ap
   error.userMessage = userMessage
 
   // Categorize error type for easier handling
-  error.isNetworkError = status === 0 || status >= 500
+  error.isNetworkError = status === 0 || status === 408 || status >= 500
   error.isAuthError = status === 401 || status === 403
   error.isServerError = status >= 500
 
@@ -150,7 +154,7 @@ export async function fetchApi<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { body, token, skipJsonParse, ...fetchOptions } = options
+  const { body, token, skipJsonParse, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS, ...fetchOptions } = options
 
   // Build headers
   const headers: HeadersInit = {
@@ -175,6 +179,27 @@ export async function fetchApi<T>(
     credentials: 'include', // Required for httpOnly cookie handling
   }
 
+  const timeoutController = new AbortController()
+  const externalSignal = fetchOptions.signal
+
+  const onExternalAbort = () => {
+    timeoutController.abort()
+  }
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      timeoutController.abort()
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true })
+    }
+  }
+
+  request.signal = timeoutController.signal
+
+  const timeoutId = setTimeout(() => {
+    timeoutController.abort()
+  }, timeoutMs)
+
   // Handle body
   if (body !== undefined) {
     if (body instanceof FormData || body instanceof URLSearchParams) {
@@ -185,16 +210,28 @@ export async function fetchApi<T>(
   }
 
   // Execute request
-  let res = await fetch(url, request)
+  let res: Response
+
+  try {
+    res = await fetch(url, request)
 
   // 401 interceptor: if the access token expired mid-session, refresh and retry once.
   // Skip this for auth endpoints to avoid infinite loops.
-  if (res.status === 401 && token && !endpoint.includes('/auth/')) {
-    const newToken = await attemptTokenRefresh()
-    if (newToken) {
-      const retryHeaders = { ...headers, Authorization: `Bearer ${newToken}` }
-      res = await fetch(url, { ...request, headers: retryHeaders })
+    if (res.status === 401 && token && !endpoint.includes('/auth/')) {
+      const newToken = await attemptTokenRefresh()
+      if (newToken) {
+        const retryHeaders = { ...headers, Authorization: `Bearer ${newToken}` }
+        res = await fetch(url, { ...request, headers: retryHeaders })
+      }
     }
+  } catch (error: unknown) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw createApiError(408, 'Request Timeout')
+    }
+    throw error
+  } finally {
+    clearTimeout(timeoutId)
+    externalSignal?.removeEventListener('abort', onExternalAbort)
   }
 
   // Handle errors
