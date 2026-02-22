@@ -90,7 +90,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reading-review" element={<Auth><ReadingLogsReviewPage /></Auth>} />
       <Route path="patrons" element={<Auth><StaffPatronsPage /></Auth>} />
       <Route path="card-applications" element={<Auth><StaffCardApplicationsPage /></Auth>} />
-      <Route path="training" element={<Auth><StaffTrainingDashboard /></Auth>} />
+      <Route path="training" element={<RequireFeature feature="training_modules_enabled"><Auth><StaffTrainingDashboard /></Auth></RequireFeature>} />
       <Route path="strategic" element={<Auth><StaffStrategicPage /></Auth>} />
       <Route path="rfid" element={<Auth><StaffRFIDPage /></Auth>} />
       <Route path="rfid/simulator" element={<RequireAuth requiredRoles={['ADMIN']}><RFIDSimulatorPage /></RequireAuth>} />
@@ -124,7 +124,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="funds" element={<Auth><AcquisitionFundsPage /></Auth>} />
       <Route path="vendors" element={<Auth><AcquisitionVendorsPage /></Auth>} />
       <Route path="selection-list" element={<Auth><SelectionListPage /></Auth>} />
-      <Route path="cohorts" element={<Auth><TrainingCohortsPage /></Auth>} />
+      <Route path="cohorts" element={<RequireFeature feature="training_modules_enabled"><Auth><TrainingCohortsPage /></Auth></RequireFeature>} />
       <Route path="home-delivery" element={<Auth><HomeDeliveryManagementPage /></Auth>} />
       <Route path="home-delivery/deliveries" element={<Auth><HomeDeliveryDeliveryPage /></Auth>} />
       <Route path="home-delivery/volunteers" element={<Auth><HomeDeliveryVolunteersPage /></Auth>} />

@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.user import User, UserRole
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
 
 
@@ -153,7 +154,21 @@ def require_admin(user: User):
 # Prize Endpoints
 # ============================================================================
 
-router = APIRouter(prefix="/reading/prizes", tags=["reading-prizes"])
+async def require_reading_programs_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require reading programs feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "reading_programs_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Reading programs feature is not enabled",
+        )
+
+
+router = APIRouter(
+    prefix="/reading/prizes",
+    tags=["reading-prizes"],
+    dependencies=[Depends(require_reading_programs_enabled)],
+)
 
 
 @router.get("/programs/{program_id}/prizes", response_model=PaginatedPrizesResponse)

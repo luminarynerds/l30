@@ -10,7 +10,7 @@ Provides endpoints for:
 from datetime import datetime, timedelta, timezone
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -27,9 +27,25 @@ from ...schemas.learning import (
     WeeklyActivityDay,
     WeeklyActivityResponse,
 )
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
 
-router = APIRouter(prefix="/learning/gamification", tags=["learning-gamification"])
+
+async def require_gamification_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require gamification feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "gamification_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Gamification feature is not enabled",
+        )
+
+
+router = APIRouter(
+    prefix="/learning/gamification",
+    tags=["learning-gamification"],
+    dependencies=[Depends(require_gamification_enabled)],
+)
 
 
 def calculate_level(xp: int) -> int:
