@@ -181,6 +181,7 @@ def register_catalog_extended_routers(app: FastAPI) -> None:
     site_search = _lazy_import('app.api.v1.site_search')
     series_management = _lazy_import('app.api.v1.series_management')
     unified_search = _lazy_import('app.api.v1.unified_search')
+    z3950_cataloging = _lazy_import('app.api.v1.z3950_cataloging')
     app.include_router(bibframe_catalog.router, prefix="/api/v1")
     app.include_router(comic_cataloging.router, prefix="/api/v1")
     app.include_router(genealogy.router, prefix="/api/v1")
@@ -188,6 +189,7 @@ def register_catalog_extended_routers(app: FastAPI) -> None:
     app.include_router(site_search.router, prefix="/api/v1")
     app.include_router(series_management.router, prefix="/api/v1")
     app.include_router(unified_search.router, prefix="/api/v1")
+    app.include_router(z3950_cataloging.router, prefix="/api/v1")
     try:
         semantic_search = _lazy_import('app.api.v1.semantic_search')
         app.include_router(semantic_search.router, prefix="/api/v1")
