@@ -182,7 +182,7 @@ from . import (
     # usage_statistics,  # DISABLED: optional
     users,
     # work_relationships,  # DISABLED: optional
-    # z3950_cataloging,  # DISABLED: optional
+    z3950_cataloging,  # ENABLED: required for copy cataloging
 )
 
 __all__ = [
