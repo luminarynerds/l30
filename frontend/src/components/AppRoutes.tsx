@@ -8,6 +8,7 @@ import ScrollToTop from './ScrollToTop'
 import RouteAnnouncer from './RouteAnnouncer'
 import RequireAuth from './RequireAuth'
 import RequireFeature from './RequireFeature'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
 // Eagerly loaded - HomePage is above-the-fold / first paint
 import HomePage from '../pages/HomePage'
@@ -38,7 +39,7 @@ const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'
 const LegalResourcesPage = lazy(() => import('../pages/LegalResourcesPage'))
 const LegalDocumentWizardPage = lazy(() => import('../pages/LegalDocumentWizardPage'))
 const LegalCalculatorsPage = lazy(() => import('../pages/LegalCalculatorsPage'))
-const CommunityResourcesPage = lazy(() => import('../pages/CommunityResourcesPage'))
+const CommunityResourcesPage = lazyWithRetry(() => import('../pages/CommunityResourcesPage'), 'community-resources-page')
 const AboutUsPage = lazy(() => import('../pages/AboutUsPage'))
 const AccessibilityPage = lazy(() => import('../pages/AccessibilityPage'))
 const TechSupportPage = lazy(() => import('../pages/TechSupportPage'))
