@@ -91,11 +91,26 @@ async def search_forms(
 @router.get("/forms/search")
 async def get_forms_search(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Get /forms/search information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get information about the forms search feature and how to use it."""
+    return {
+        "description": "Search for legal forms by keyword and filters",
+        "search_fields": [
+            "title", "form_number", "description", "when_to_use",
+            "who_should_use", "plain_language_title"
+        ],
+        "available_filters": [
+            "jurisdiction", "court_type", "difficulty_level", "language",
+            "topic_id", "category", "has_fee", "fillable"
+        ],
+        "pagination": {
+            "default_limit": 20,
+            "max_limit": 100
+        },
+        "sorting_options": ["relevance", "difficulty", "filing_fee", "title"],
+        "help": "Use POST /forms/search with a query to search for forms"
+    }
 
 
 @router.get("/forms/{form_id}", response_model=LegalFormResponse)
@@ -132,11 +147,30 @@ async def track_form_download(
 async def get_forms__form_id__download(
     form_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Get /forms/{form_id}/download information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get download information for a specific form."""
+    form = await require_resource(legal_service.get_form_by_id, db, form_id)
+
+    download_info = {
+        "form_id": form.id,
+        "form_number": form.form_number,
+        "title": form.title,
+        "download_options": {
+            "fillable": form.fillable_pdf,
+            "download_url": form.url,
+            "instructions_url": form.instructions_url,
+            "example_url": form.example_url
+        },
+        "accessibility_options": {
+            "screen_reader_friendly": form.screen_reader_friendly,
+            "large_print_available": form.large_print_available
+        },
+        "languages_available": form.languages_available or ["English"],
+        "file_size_note": "File sizes vary - check browser download",
+        "free_to_download": True
+    }
+    return download_info
 
 
 @router.post("/forms", response_model=LegalFormResponse, status_code=status.HTTP_201_CREATED)

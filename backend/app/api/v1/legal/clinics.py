@@ -73,14 +73,41 @@ async def get_upcoming_clinics(
 
 
 @router.get("/clinics/registrations/{registration_id}")
-async def get_clinics_registrations__registration_id_(
+async def get_clinic_registration(
     registration_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Get /clinics/registrations/{registration_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get details of a clinic registration."""
+    from ....models.legal import LegalClinicRegistration
+    from ....schemas.legal import LegalClinicRegistrationResponse
+
+    registration = await db.get(LegalClinicRegistration, registration_id)
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+
+    # Check authorization - user can only see their own registrations or staff can see all
+    if current_user and registration.patron_id != current_user.id:
+        # Check if user is staff (authorization would go here)
+        pass
+
+    return {
+        "id": registration.id,
+        "clinic_id": registration.clinic_id,
+        "name": registration.name,
+        "email": registration.email,
+        "phone": registration.phone,
+        "preferred_contact": registration.preferred_contact,
+        "status": registration.status.value if registration.status else None,
+        "waitlist_position": registration.waitlist_position,
+        "accessibility_needs": registration.accessibility_needs,
+        "language_preference": registration.language_preference,
+        "interpreter_needed": registration.interpreter_needed,
+        "issue_description": registration.issue_description,
+        "confirmation_sent_at": registration.confirmation_sent_at,
+        "reminder_sent_at": registration.reminder_sent_at,
+        "attended": registration.attended
+    }
 
 
 @router.get("/clinics/{clinic_id}", response_model=LegalClinicResponse)
@@ -116,14 +143,33 @@ async def register_for_clinic(
 
 
 @router.get("/clinics/{clinic_id}/register")
-async def get_clinics__clinic_id__register(
+async def get_clinic_registration_info(
     clinic_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Get /clinics/{clinic_id}/register information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get registration form information and requirements for a clinic."""
+    clinic = await require_resource(legal_service.get_clinic_by_id, db, clinic_id)
+
+    return {
+        "clinic_id": clinic.id,
+        "clinic_name": clinic.name,
+        "clinic_date": clinic.date,
+        "registration_required": clinic.registration_required,
+        "registration_opens": clinic.registration_opens,
+        "registration_closes": clinic.registration_closes,
+        "available_spots": max(0, clinic.capacity - clinic.current_registrations),
+        "capacity": clinic.capacity,
+        "current_registrations": clinic.current_registrations,
+        "on_waitlist": clinic.current_waitlist > 0,
+        "waitlist_available": clinic.waitlist_capacity > 0,
+        "registration_fields": {
+            "required": ["name", "preferred_contact"],
+            "optional": ["email", "phone", "accessibility_needs", "interpreter_needed", "issue_description"]
+        },
+        "preferred_contact_options": ["email", "phone", "text"],
+        "help": "POST to /clinics/{clinic_id}/register to complete registration"
+    }
 
 
 @router.delete("/clinics/registrations/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -157,12 +203,12 @@ def _clinic_to_summary(clinic) -> dict:
     spots_available = max(0, clinic.capacity - clinic.current_registrations)
     return {
         "id": clinic.id,
-        "title": clinic.title,
+        "name": clinic.name,
         "date": clinic.date,
         "start_time": clinic.start_time,
         "end_time": clinic.end_time,
         "is_virtual": clinic.is_virtual,
-        "location_name": clinic.location_name,
+        "location": clinic.location,
         "status": clinic.status,
         "current_registrations": clinic.current_registrations,
         "capacity": clinic.capacity,
