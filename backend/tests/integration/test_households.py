@@ -19,7 +19,7 @@ from app.core.security import hash_password, create_access_token
 
 
 @pytest.fixture
-async def parent_user(test_db):
+def parent_user(db_session):
     """Create a parent user."""
     user = User(
         email="parent@test.example",
@@ -30,14 +30,14 @@ async def parent_user(test_db):
         is_active=True,
         email_verified=True
     )
-    test_db.add(user)
-    await test_db.commit()
-    await test_db.refresh(user)
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
     return user
 
 
 @pytest.fixture
-async def child_user(test_db):
+def child_user(db_session):
     """Create a child user."""
     user = User(
         email="child@test.example",
@@ -48,14 +48,14 @@ async def child_user(test_db):
         is_active=True,
         email_verified=True
     )
-    test_db.add(user)
-    await test_db.commit()
-    await test_db.refresh(user)
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
     return user
 
 
 @pytest.fixture
-async def another_user(test_db):
+def another_user(db_session):
     """Create another user for testing."""
     user = User(
         email="another@test.example",
@@ -66,9 +66,9 @@ async def another_user(test_db):
         is_active=True,
         email_verified=True
     )
-    test_db.add(user)
-    await test_db.commit()
-    await test_db.refresh(user)
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
     return user
 
 
@@ -167,7 +167,7 @@ class TestLinkApproval:
     """Test household link approval and rejection."""
 
     @pytest.fixture
-    async def pending_link(self, test_db, parent_user, child_user):
+    def pending_link(self, db_session, parent_user, child_user):
         """Create a pending household link."""
         link = HouseholdLink(
             requester_id=child_user.id,
@@ -175,12 +175,12 @@ class TestLinkApproval:
             status=HouseholdLinkStatus.PENDING,
             message="Please link me"
         )
-        test_db.add(link)
-        await test_db.commit()
-        await test_db.refresh(link)
+        db_session.add(link)
+        db_session.commit()
+        db_session.refresh(link)
         return link
 
-    async def test_approve_link_success(self, client, parent_token, pending_link, test_db):
+    async def test_approve_link_success(self, client, parent_token, pending_link, db_session):
         """Test that parent can approve a link request."""
         response = await client.patch(
             f"/api/v1/households/{pending_link.id}/approve-link",
@@ -192,10 +192,8 @@ class TestLinkApproval:
         assert data["status"] == "approved"
 
         # Verify child is now in household
-        result = await test_db.execute(select(User).filter(User.id == pending_link.requester_id))
-        child = result.scalar_one()
-        result = await test_db.execute(select(User).filter(User.id == pending_link.target_parent_id))
-        parent = result.scalar_one()
+        child = db_session.query(User).filter(User.id == pending_link.requester_id).first()
+        parent = db_session.query(User).filter(User.id == pending_link.target_parent_id).first()
         assert child.household_id == parent.household_id
         assert child.household_id is not None
 
@@ -237,13 +235,13 @@ class TestLinkApproval:
         client,
         parent_token,
         pending_link,
-        test_db
+        db_session
     ):
         """Test that already-approved links cannot be modified."""
         # Approve the link first
         pending_link.status = HouseholdLinkStatus.APPROVED
-        test_db.add(pending_link)
-        await test_db.commit()
+        db_session.add(pending_link)
+        db_session.commit()
 
         # Try to approve again
         response = await client.patch(
@@ -279,7 +277,7 @@ class TestHouseholdOverview:
         parent_user,
         parent_token,
         child_user,
-        test_db
+        db_session
     ):
         """Test household overview with approved child links."""
         # Create and approve link
@@ -288,13 +286,13 @@ class TestHouseholdOverview:
             target_parent_id=parent_user.id,
             status=HouseholdLinkStatus.APPROVED
         )
-        test_db.add(link)
+        db_session.add(link)
 
         # Assign household_id
         parent_user.household_id = parent_user.id
         child_user.household_id = parent_user.id
-        test_db.add_all([parent_user, child_user])
-        await test_db.commit()
+        db_session.add_all([parent_user, child_user])
+        db_session.commit()
 
         # Get overview
         response = await client.get(
@@ -313,7 +311,7 @@ class TestHouseholdOverview:
         parent_user,
         child_user,
         child_token,
-        test_db
+        db_session
     ):
         """Test household overview when viewing as child."""
         # Create and approve link
@@ -322,13 +320,13 @@ class TestHouseholdOverview:
             target_parent_id=parent_user.id,
             status=HouseholdLinkStatus.APPROVED
         )
-        test_db.add(link)
+        db_session.add(link)
 
         # Assign household_id
         parent_user.household_id = parent_user.id
         child_user.household_id = parent_user.id
-        test_db.add_all([parent_user, child_user])
-        await test_db.commit()
+        db_session.add_all([parent_user, child_user])
+        db_session.commit()
 
         # Get overview as child
         response = await client.get(
@@ -362,7 +360,7 @@ class TestPendingRequests:
         parent_user,
         parent_token,
         child_user,
-        test_db
+        db_session
     ):
         """Test getting pending link requests."""
         # Create pending link
@@ -372,8 +370,8 @@ class TestPendingRequests:
             status=HouseholdLinkStatus.PENDING,
             message="Please let me join"
         )
-        test_db.add(link)
-        await test_db.commit()
+        db_session.add(link)
+        db_session.commit()
 
         # Get pending requests
         response = await client.get(
