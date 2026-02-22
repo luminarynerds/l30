@@ -73,13 +73,22 @@ export default function AcquisitionManagementPage(): React.ReactElement {
     try {
       if (activeTab === 'vendors') {
         const res = await fetch(`${API_BASE}/vendors?search=${vendorSearch}`, { headers: { Authorization: `Bearer ${token}` } })
-        if (res.ok) setVendors(await res.json())
+        if (res.ok) {
+          const data = await res.json()
+          setVendors(Array.isArray(data) ? data : data.items ?? [])
+        }
       } else if (activeTab === 'orders') {
         const res = await fetch(`${API_BASE}/purchase-orders`, { headers: { Authorization: `Bearer ${token}` } })
-        if (res.ok) setOrders(await res.json())
+        if (res.ok) {
+          const data = await res.json()
+          setOrders(Array.isArray(data) ? data : data.items ?? [])
+        }
       } else if (activeTab === 'funds') {
         const res = await fetch(`${API_BASE}/funds`, { headers: { Authorization: `Bearer ${token}` } })
-        if (res.ok) setFunds(await res.json())
+        if (res.ok) {
+          const data = await res.json()
+          setFunds(Array.isArray(data) ? data : data.items ?? [])
+        }
       }
     } catch (_err) {
       toast.error('Failed to load data')
