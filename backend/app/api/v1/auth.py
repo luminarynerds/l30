@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Body, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,6 +29,7 @@ from ...schemas.user import (ChangePasswordRequest, ForgotPasswordRequest,
                              SessionInfo, SessionList,
                              Token, TokenWithCookie, UserCreate, UserResponse,
                              UserUpdate, VerifyEmailRequest)
+from ...schemas.patron import PatronResponse
 
 logger = logging.getLogger(__name__)
 
@@ -1143,6 +1144,26 @@ async def update_me(
     await db.commit()
     await db.refresh(current_user)
     return current_user
+
+
+@router.patch("/me/ui-mode", response_model=PatronResponse)
+@limiter.limit("10/minute")
+async def update_ui_mode(
+    request: Request,
+    ui_mode: str = Body(..., embed=True),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update authenticated user's UI mode preference."""
+    if ui_mode not in ['essentials', 'full']:
+        raise HTTPException(status_code=400, detail='ui_mode must be essentials or full')
+
+    current_user.ui_mode = ui_mode
+    db.add(current_user)
+    await db.commit()
+    await db.refresh(current_user)
+
+    return PatronResponse.from_orm(current_user)
 
 
 # Alias for backwards compatibility - use get_optional_user instead
