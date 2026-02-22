@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import { useEssentialsMode } from '../contexts/EssentialsModeContext'
+import EssentialsAccountPage from '../components/EssentialsAccountPage'
 import {
   lookupItemByBarcode,
   selfCheckoutItem,
@@ -89,6 +91,13 @@ export default function AccountPage(): React.ReactElement {
   const [renewingId, setRenewingId] = useState<number | null>(null)
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [removingFavId, setRemovingFavId] = useState<number | null>(null)
+
+  const { isEssentialsMode } = useEssentialsMode()
+
+  // Render essentials mode account page if enabled
+  if (isEssentialsMode && isAuthenticated) {
+    return <EssentialsAccountPage />
+  }
 
   // Initial data loading
   useEffect(() => {
