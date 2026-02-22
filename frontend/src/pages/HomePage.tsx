@@ -19,6 +19,8 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { HOMEPAGE_SECTIONS } from '@/config/homepage-config'
+import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
+import EssentialsHomePage from '@/components/EssentialsHomePage'
 
 // Genre labels for personalization display
 const GENRE_LABELS: Record<string, string> = {
@@ -65,6 +67,12 @@ export default function HomePage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth()
   const { shouldShowPatronOnboarding } = useOnboarding()
+  const { isEssentialsMode } = useEssentialsMode()
+
+  // Return essentials mode homepage if enabled
+  if (isEssentialsMode) {
+    return <EssentialsHomePage />
+  }
 
   // Redirect to onboarding if first login / never completed
   useEffect(() => {
