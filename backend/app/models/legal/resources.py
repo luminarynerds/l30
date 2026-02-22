@@ -175,5 +175,40 @@ class ExpungementEligibility(Base):
 
 
 # ============================================================================
+# Compliance Requirements
+# ============================================================================
+
+class ComplianceRequirement(Base):
+    """Legal compliance requirements for individuals and organizations."""
+    __tablename__ = "compliance_requirements"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Requirement identification
+    title = Column(String(300), nullable=False)
+    slug = Column(String(150), unique=True, index=True)
+    description = Column(Text)
+
+    # Deadline information
+    deadline = Column(DateTime(timezone=True))
+    deadline_description = Column(Text)
+
+    # Status
+    is_active = Column(Boolean, default=True, nullable=False)
+
+    # Audit (SET NULL: preserve compliance requirement creation history)
+    created_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
+    )
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    # Relationships
+    created_by = relationship("User", foreign_keys=[created_by_id])
+
+
+# ============================================================================
 # Content Feedback
 # ============================================================================

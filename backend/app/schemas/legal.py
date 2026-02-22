@@ -98,7 +98,7 @@ class LegalFormBase(BaseModel):
     when_to_use: Optional[str] = None
     who_should_use: Optional[str] = None
     plain_language_title: Optional[str] = Field(None, max_length=300)
-    form_url: Optional[str] = Field(None, max_length=500)
+    url: Optional[str] = Field(None, max_length=500)
     instructions_url: Optional[str] = Field(None, max_length=500)
     example_url: Optional[str] = Field(None, max_length=500)
     page_count: Optional[int] = Field(None, ge=1)
@@ -144,7 +144,7 @@ class LegalFormUpdate(BaseModel):
     when_to_use: Optional[str] = None
     who_should_use: Optional[str] = None
     plain_language_title: Optional[str] = Field(None, max_length=300)
-    form_url: Optional[str] = Field(None, max_length=500)
+    url: Optional[str] = Field(None, max_length=500)
     instructions_url: Optional[str] = Field(None, max_length=500)
     example_url: Optional[str] = Field(None, max_length=500)
     page_count: Optional[int] = Field(None, ge=1)
@@ -581,7 +581,7 @@ class LegalServiceProviderSearchRequest(BaseModel):
 
 class LegalClinicBase(BaseModel):
     """Base schema for legal clinics."""
-    title: str = Field(..., min_length=1, max_length=300)
+    name: str = Field(..., min_length=1, max_length=300)
     topic_id: Optional[int] = None
     description: Optional[str] = None
     provider_id: Optional[int] = None
@@ -592,9 +592,7 @@ class LegalClinicBase(BaseModel):
     is_virtual: bool = False
     virtual_link: Optional[str] = Field(None, max_length=500)
     virtual_platform: Optional[str] = Field(None, max_length=100)
-    location_name: Optional[str] = Field(None, max_length=200)
-    location_address: Optional[str] = None
-    location_room: Optional[str] = Field(None, max_length=100)
+    location: Optional[str] = None
     capacity: int = Field(20, ge=1)
     waitlist_capacity: int = Field(10, ge=0)
     registration_required: bool = True
@@ -629,9 +627,7 @@ class LegalClinicUpdate(BaseModel):
     is_virtual: Optional[bool] = None
     virtual_link: Optional[str] = Field(None, max_length=500)
     virtual_platform: Optional[str] = Field(None, max_length=100)
-    location_name: Optional[str] = Field(None, max_length=200)
-    location_address: Optional[str] = None
-    location_room: Optional[str] = Field(None, max_length=100)
+    location: Optional[str] = None
     capacity: Optional[int] = Field(None, ge=1)
     waitlist_capacity: Optional[int] = Field(None, ge=0)
     registration_required: Optional[bool] = None
@@ -671,7 +667,7 @@ class LegalClinicResponse(LegalClinicBase):
 class LegalClinicSummaryResponse(BaseModel):
     """Condensed response for clinic listings."""
     id: int
-    title: str
+    name: str
     date: date
     start_time: str
     end_time: str
@@ -1401,6 +1397,44 @@ class LegalDisclaimerResponse(BaseModel):
     disclaimer_text: str
     emergency_contacts: list[dict]
     quick_exit_enabled: bool
+
+
+# ============================================================================
+# Compliance Requirement Schemas
+# ============================================================================
+
+class ComplianceRequirementBase(BaseModel):
+    """Base schema for compliance requirements."""
+    title: str = Field(..., max_length=300)
+    slug: Optional[str] = Field(None, max_length=150)
+    description: Optional[str] = None
+    deadline: Optional[datetime] = None
+    deadline_description: Optional[str] = None
+
+
+class ComplianceRequirementCreate(ComplianceRequirementBase):
+    """Schema for creating a compliance requirement."""
+    pass
+
+
+class ComplianceRequirementUpdate(BaseModel):
+    """Schema for updating a compliance requirement."""
+    title: Optional[str] = Field(None, max_length=300)
+    description: Optional[str] = None
+    deadline: Optional[datetime] = None
+    deadline_description: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+class ComplianceRequirementResponse(ComplianceRequirementBase):
+    """Response schema for compliance requirement."""
+    id: int
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
 
 
 # Forward reference resolution
