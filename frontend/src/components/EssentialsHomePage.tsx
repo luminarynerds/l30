@@ -36,38 +36,38 @@ export default function EssentialsHomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream to-white dark:from-lsc-brown/30 dark:to-gray-900">
       {/* Hero Section */}
-      <div className="bg-lsc-brown text-white py-12 px-4">
+      <div className="bg-lsc-brown text-white py-8 px-4 sm:py-10 md:py-12">
         <div className="max-w-6xl mx-auto">
-          <h1 className="text-4xl font-bold mb-2">Little Schitt Creek Library</h1>
-          <p className="text-lg text-lsc-cream">What would you like to do today?</p>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">Little Schitt Creek Library</h1>
+          <p className="text-base sm:text-lg text-lsc-cream">What would you like to do today?</p>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 md:py-12">
         {/* Essential Tasks Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 md:gap-6 mb-8 sm:mb-10 md:mb-12">
           {essentialTasks.map((task) => {
             const Icon = task.icon
             return (
               <button
                 key={task.title}
                 onClick={task.action}
-                className="p-8 bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow text-left border border-gray-200 dark:border-gray-700"
+                className="p-5 sm:p-6 md:p-8 min-h-[140px] sm:min-h-[150px] bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow text-left border border-gray-200 dark:border-gray-700 active:shadow-lg"
               >
-                <Icon className="w-8 h-8 text-lsc-brown mb-4" />
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                <Icon className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8 text-lsc-brown mb-3 sm:mb-4" />
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">
                   {task.title}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-300">{task.description}</p>
+                <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300">{task.description}</p>
               </button>
             )
           })}
         </div>
 
         {/* Library Status */}
-        <div className="bg-lsc-cream dark:bg-gray-800 rounded-lg p-6 mb-12">
-          <p className="text-gray-700 dark:text-gray-300">
+        <div className="bg-lsc-cream dark:bg-gray-800 rounded-lg p-4 sm:p-5 md:p-6 mb-8 sm:mb-10 md:mb-12">
+          <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">
             <span className="font-bold">Library hours today:</span> Open until 8:00 PM
           </p>
         </div>
@@ -75,12 +75,12 @@ export default function EssentialsHomePage() {
         {/* Call to Action for Guests */}
         {!isAuthenticated && (
           <div className="text-center">
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
+            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-3 sm:mb-4">
               Don't have a library card?
             </p>
             <button
               onClick={() => navigate('/card-application')}
-              className="px-8 py-3 bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 transition-colors"
+              className="px-6 sm:px-8 py-3 min-h-[44px] flex items-center justify-center bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 active:bg-lsc-brown/80 transition-colors"
             >
               Apply for a Card
             </button>
