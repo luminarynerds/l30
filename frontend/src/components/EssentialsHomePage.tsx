@@ -53,13 +53,13 @@ export default function EssentialsHomePage() {
               <button
                 key={task.title}
                 onClick={task.action}
-                className="p-5 sm:p-6 md:p-8 min-h-[140px] sm:min-h-[150px] bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow text-left border border-gray-200 dark:border-gray-700 active:shadow-lg"
+                className="p-5 sm:p-6 md:p-8 min-h-[140px] sm:min-h-[150px] bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow text-left border border-gray-200 dark:border-gray-700 active:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
               >
                 <Icon className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8 text-lsc-brown mb-3 sm:mb-4" />
-                <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">
                   {task.title}
-                </h3>
-                <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300">{task.description}</p>
+                </h2>
+                <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">{task.description}</p>
               </button>
             )
           })}
@@ -80,7 +80,7 @@ export default function EssentialsHomePage() {
             </p>
             <button
               onClick={() => navigate('/card-application')}
-              className="px-6 sm:px-8 py-3 min-h-[44px] flex items-center justify-center bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 active:bg-lsc-brown/80 transition-colors"
+              className="px-6 sm:px-8 py-3 min-h-[44px] flex items-center justify-center bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 active:bg-lsc-brown/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
             >
               Apply for a Card
             </button>
