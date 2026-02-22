@@ -139,23 +139,42 @@ function getComplexityRating(pageCount: number | null, itemType: string): { labe
   }
 }
 
-// Gentle results messages - warm and affirming language
+const CATALOG_COPY = {
+  loadingResults: 'Loading results...',
+  clearFiltersCta: 'Clear filters',
+  noFilterMatches: 'No matches for your current filters. Clear one filter or try a broader keyword.',
+  noSearchMatches: 'No matches for your search. Try a broader keyword.',
+  singleResult: '1 item found. Open it to view availability and details.',
+  multiResultNextStep: 'Use filters or open an item for details.',
+} as const
+
+function formatResultsCount(total: number): string {
+  return `${total} ${total === 1 ? 'item' : 'items'} found`
+}
+
+// Gentle results messages - supportive and specific
 function getGentleResultsMessage(total: number, hasFilters: boolean): string {
   if (total === 0) {
-    return hasFilters
-      ? "Nothing matched those filters this time. Want to try something different?"
-      : "We didn't find anything yet. Take your time-try a different search."
+    return hasFilters ? CATALOG_COPY.noFilterMatches : CATALOG_COPY.noSearchMatches
   }
+
   if (total === 1) {
-    return "Perfect! We found exactly one for you. Take your time."
+    return CATALOG_COPY.singleResult
   }
-  if (total <= 5) {
-    return `We found ${total} ${total === 1 ? 'item' : 'items'} for you to explore.`
+
+  return `${formatResultsCount(total)}. ${CATALOG_COPY.multiResultNextStep}`
+}
+
+function getEmptyStateHeadline(activeQuery: string, hasFilters: boolean): string {
+  if (activeQuery && hasFilters) {
+    return `No items matched '${activeQuery}' with current filters.`
   }
-  if (total <= 20) {
-    return `Great! We found ${total} options. Browse at whatever pace feels good.`
+
+  if (activeQuery) {
+    return `No items matched '${activeQuery}'.`
   }
-  return `Lots of wonderful options to discover.\nNo rush.`
+
+  return 'No items matched your current filters.'
 }
 
 // Text-to-Speech utility
@@ -1381,9 +1400,9 @@ export default function CatalogPage(): React.ReactElement {
       {/* Screen reader announcement for search results and filter changes */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {isLoading
-          ? 'Loading results...'
+          ? CATALOG_COPY.loadingResults
           : data && (activeQuery || hasActiveFilters)
-            ? `${data.total} ${data.total === 1 ? 'result' : 'results'} found`
+            ? getGentleResultsMessage(data.total, hasActiveFilters)
             : ''}
       </div>
 
@@ -1536,7 +1555,7 @@ export default function CatalogPage(): React.ReactElement {
         {data && data.items.length === 0 && (activeQuery || hasActiveFilters) && (
           <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
             <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <p className="mb-4 text-lg">{getGentleResultsMessage(0, hasActiveFilters)}</p>
+            <p className="mb-4 text-lg">{getEmptyStateHeadline(activeQuery, hasActiveFilters)}</p>
 
             {activeQuery && (
               <p className="text-sm mb-4">
@@ -1548,7 +1567,7 @@ export default function CatalogPage(): React.ReactElement {
               onClick={handleClearFilters}
               className="mb-6 px-4 py-2 text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
             >
-              Clear filters and start fresh
+              {CATALOG_COPY.clearFiltersCta}
             </button>
 
             <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
