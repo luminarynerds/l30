@@ -268,6 +268,20 @@ class TestHoldEndpoints:
         assert data["status"] == "ready"
         assert data["notified_at"] is not None
 
+    async def test_create_hold_rejects_unknown_pickup_location(
+        self, client, test_user_data, test_checked_out_item
+    ):
+        """Test hold creation validates pickup location before write."""
+        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        hold_data = {"item_id": test_checked_out_item.id, "pickup_location_id": 999999999}
+        response = client.post(
+            "/api/v1/circulation/holds",
+            json=hold_data,
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 400
+        assert "invalid pickup_location_id" in response.json()["detail"].lower()
+
     async def test_create_hold_duplicate_fails(
         self, client, test_patron, test_user_data, test_catalog_item, test_hold
     ):
