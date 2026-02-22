@@ -146,6 +146,9 @@ class User(Base):
     custom_fields = Column(Text, nullable=True)  # JSON string for key-value pairs
     photo_url = Column(Text, nullable=True)  # Base64 or URL to photo
 
+    # UI Mode preference
+    ui_mode = Column(String(50), default='full', nullable=False)  # 'essentials' or 'full'
+
     # COPPA Compliance - Age verification and parental consent
     date_of_birth = Column(Date, nullable=True)
     parent_guardian_id = Column(
