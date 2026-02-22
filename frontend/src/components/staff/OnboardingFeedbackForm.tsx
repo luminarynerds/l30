@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
-import type { FeedbackType } from '@/services/staff-api';
+import type { FeedbackType } from '@/api/staff-api';
 import { Loader2, MessageCircle, Star } from 'lucide-react';
 
 interface FeedbackItem {

@@ -75,7 +75,7 @@ export { getVendors } from './domains/admin/acquisition-api'
 export { type PaginatedResponse } from './domains/catalog/linked-data-api'
 export { type MessageResponse } from './types'
 
-export { type Fine } from '../services/staff-api'
+export { type Fine } from './staff-api'
 
 export {
   type ReservationListResponse,
