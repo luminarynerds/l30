@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Send, Sparkles, Users, MessageCircle, ThumbsUp, ThumbsDown, X, ArrowLeft } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Send, Sparkles, Users, ArrowLeft } from "lucide-react";
 import { getAgents, chatWithAgent, type LibraryAgent } from "../api/library-agents-api";
 import toast from "react-hot-toast";
 import { getAgentIcon } from "../utils/icons";
@@ -22,27 +22,37 @@ interface ChatSession {
 }
 
 export default function AskLibrarianPage() {
+  const AGENTS_LOAD_TIMEOUT_MS = 15000;
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
-  const [selectedAgent, setSelectedAgent] = useState<LibraryAgent | null>(null);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
   const [inputMessage, setInputMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [isLoadingAgents, setIsLoadingAgents] = useState(true);
+  const [agentsError, setAgentsError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAgentsData();
-  }, []);
+  }, [fetchAgentsData]);
 
-  const fetchAgentsData = async () => {
+  const fetchAgentsData = useCallback(async () => {
+    setIsLoadingAgents(true);
+    setAgentsError(null);
+
     try {
-      const data = await getAgents();
+      const data = await Promise.race([
+        getAgents(),
+        new Promise<LibraryAgent[]>((_, reject) =>
+          setTimeout(() => reject(new Error("Agents request timed out")), AGENTS_LOAD_TIMEOUT_MS)
+        ),
+      ]);
       setAgents(data);
     } catch (err) {
-      toast.error(getUserMessage(err, "Failed to load library staff"));
+      setAgentsError("Unable to load librarians right now");
+      toast.error(getUserMessage(err, "Unable to load librarians right now"));
     } finally {
-      setLoading(false);
+      setIsLoadingAgents(false);
     }
-  };
+  }, [AGENTS_LOAD_TIMEOUT_MS]);
 
   const startChat = (agent: LibraryAgent) => {
     const greeting: Message = {
@@ -58,7 +68,6 @@ export default function AskLibrarianPage() {
       agent,
       messages: [greeting],
     });
-    setSelectedAgent(agent);
   };
 
   const sendMessage = async () => {
@@ -108,23 +117,6 @@ export default function AskLibrarianPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-16">
-        <div className="container mx-auto px-4">
-          <div className="motion-safe:animate-pulse space-y-4">
-            <div className="h-8 bg-lsc-border dark:bg-earth-700 rounded w-1/3"></div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-64 bg-lsc-border dark:bg-earth-700 rounded-xl"></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
       {/* Header */}
@@ -154,7 +146,6 @@ export default function AskLibrarianPage() {
                   <button
                     onClick={() => {
                       setChatSession(null);
-                      setSelectedAgent(null);
                     }}
                     className="hover:bg-white/20 p-2 rounded-lg transition"
                   >
@@ -231,41 +222,84 @@ export default function AskLibrarianPage() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {agents.map((agent) => (
-                <button
-                  key={agent.id}
-                  onClick={() => startChat(agent)}
-                  className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg hover:scale-105 transition-all text-left"
-                >
-                  <div
-                    className={`w-16 h-16 ${agent.avatar_color} rounded-full flex items-center justify-center mx-auto mb-4`}
+            {isLoadingAgents ? (
+              <div className="motion-safe:animate-pulse space-y-4">
+                <div className="h-8 bg-lsc-border dark:bg-earth-700 rounded w-1/3"></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="h-64 bg-lsc-border dark:bg-earth-700 rounded-xl"></div>
+                  ))}
+                </div>
+              </div>
+            ) : agentsError ? (
+              <div className="max-w-2xl bg-white dark:bg-earth-800 border border-red-200 dark:border-red-900/40 rounded-xl p-6 shadow-sm">
+                <h3 className="text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
+                  Unable to load librarians right now
+                </h3>
+                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
+                  Please try again in a moment, or reach out to us directly if this keeps happening.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    onClick={fetchAgentsData}
+                    className="bg-lsc-orange hover:bg-lsc-orange-dark text-white px-4 py-2 rounded-lg transition"
                   >
-                    <span className="text-2xl font-bold text-white">{agent.initials}</span>
-                  </div>
-
-                  <div className="text-center">
-                    <div className="flex items-center justify-center gap-2 mb-1">
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-                        {agent.name}
-                      </h3>
-                      <span className="text-lsc-orange dark:text-lsc-orange-light">
-                        {getAgentIcon(agent.emoji, "w-5 h-5")}
-                      </span>
+                    Retry
+                  </button>
+                  <a
+                    href="/contact"
+                    className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition"
+                  >
+                    Contact the library
+                  </a>
+                </div>
+              </div>
+            ) : agents.length === 0 ? (
+              <div className="max-w-2xl bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  No librarians are available right now
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Please check back soon, or visit our contact page for other ways to get help.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {agents.map((agent) => (
+                  <button
+                    key={agent.id}
+                    onClick={() => startChat(agent)}
+                    className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg hover:scale-105 transition-all text-left"
+                  >
+                    <div
+                      className={`w-16 h-16 ${agent.avatar_color} rounded-full flex items-center justify-center mx-auto mb-4`}
+                    >
+                      <span className="text-2xl font-bold text-white">{agent.initials}</span>
                     </div>
-                    <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-3">
-                      {agent.role}
-                    </p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-3">
-                      {agent.bio}
-                    </p>
-                    <button className="text-lsc-orange hover:text-lsc-orange-dark text-sm font-semibold">
-                      Start Chat →
-                    </button>
-                  </div>
-                </button>
-              ))}
-            </div>
+
+                    <div className="text-center">
+                      <div className="flex items-center justify-center gap-2 mb-1">
+                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                          {agent.name}
+                        </h3>
+                        <span className="text-lsc-orange dark:text-lsc-orange-light">
+                          {getAgentIcon(agent.emoji, "w-5 h-5")}
+                        </span>
+                      </div>
+                      <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-3">
+                        {agent.role}
+                      </p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-3">
+                        {agent.bio}
+                      </p>
+                      <button className="text-lsc-orange hover:text-lsc-orange-dark text-sm font-semibold">
+                        Start Chat →
+                      </button>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
