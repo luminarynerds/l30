@@ -92,7 +92,7 @@ export default function DocumentVersionHistory({
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between flex-shrink-0">
+        <div className="border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
             <History className="w-5 h-5 text-lsc-orange" />
             <div>
@@ -156,7 +156,7 @@ export default function DocumentVersionHistory({
               {[...versions].reverse().map((version) => (
                 <div
                   key={version.id}
-                  className="border border-lsc-200 dark:border-earth-700 rounded-lg p-4 flex items-start justify-between gap-4"
+                  className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-start justify-between gap-4"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
@@ -249,7 +249,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
   }
 
   return (
-    <div className="border border-lsc-200 dark:border-earth-700 rounded-lg p-4 bg-lsc-cream/30 dark:bg-earth-700/30">
+    <div className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 bg-lsc-cream/30 dark:bg-earth-700/30">
       <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
         Add New Version
       </h3>
@@ -265,7 +265,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             onChange={handleChange}
             disabled={loading}
             className={`w-full px-3 py-2 text-sm rounded-lg border ${
-              errors.file_url ? 'border-red-500' : 'border-lsc-200 dark:border-earth-700'
+              errors.file_url ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
             } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
             placeholder="/documents/board/2026/document-v2.pdf"
           />
@@ -285,7 +285,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
               value={formData.file_type ?? ''}
               onChange={handleChange}
               disabled={loading}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="application/pdf"
             />
           </div>
@@ -304,7 +304,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
                 }))
               }
               disabled={loading}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="1024000"
             />
           </div>
@@ -320,7 +320,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             onChange={handleChange}
             disabled={loading}
             rows={2}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream resize-none"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream resize-none"
             placeholder="Describe what changed in this version..."
           />
         </div>
@@ -330,7 +330,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="flex-1 px-3 py-2 text-sm rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+            className="flex-1 px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
           >
             Cancel
           </button>

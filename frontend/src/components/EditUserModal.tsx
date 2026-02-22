@@ -110,10 +110,10 @@ export default function EditUserModal({
               <div className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Email
               </div>
-              <div className="px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 bg-lsc-cream/30 dark:bg-earth-700/50 text-lsc-dark dark:text-lsc-cream">
+              <div className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-lsc-cream/30 dark:bg-earth-700/50 text-earth-700 dark:text-cream-100">
                 {user.email}
               </div>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
                 Email cannot be changed
               </p>
             </div>
@@ -131,7 +131,7 @@ export default function EditUserModal({
                 value={formData.first_name}
                 onChange={handleChange}
                 placeholder="John"
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+                className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
               />
             </div>
 
@@ -147,34 +147,37 @@ export default function EditUserModal({
                 value={formData.last_name}
                 onChange={handleChange}
                 placeholder="Doe"
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+                className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
               />
             </div>
 
             {/* Role */}
             <div>
               <label htmlFor="edit-user-role" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                Role *
+                Role <span className="text-red-600" aria-label="required">*</span>
               </label>
               <select
                 id="edit-user-role"
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
-                className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+                aria-required="true"
+                aria-invalid={!!errors.role}
+                aria-describedby={errors.role ? 'edit-user-role-error' : undefined}
+                className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
                   errors.role
                     ? 'border-red-500 dark:border-red-400'
-                    : 'border-lsc-200 dark:border-lsc-700'
+                    : 'border-earth-300 dark:border-earth-600'
                 }`}
               >
                 {ROLES.map((role) => (
-                  <option key={role} value={role}>
+                  <option key={role} value={role} className="bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100">
                     {role}
                   </option>
                 ))}
               </select>
               {errors.role && (
-                <p className="text-red-600 dark:text-red-400 text-sm mt-1">
+                <p id="edit-user-role-error" role="alert" className="text-red-600 dark:text-red-400 text-sm mt-1">
                   {errors.role}
                 </p>
               )}
@@ -195,10 +198,10 @@ export default function EditUserModal({
                     is_active: e.target.value === 'active',
                   }))
                 }
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+                className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
               >
                 {STATUS_OPTIONS.map(({ value, label }) => (
-                  <option key={String(value)} value={value ? 'active' : 'inactive'}>
+                  <option key={String(value)} value={value ? 'active' : 'inactive'} className="bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100">
                     {label}
                   </option>
                 ))}
@@ -206,7 +209,7 @@ export default function EditUserModal({
             </div>
 
             {/* Account Status Info */}
-            <div className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 border border-lsc-200 dark:border-lsc-700 rounded-lg">
+            <div className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 border border-earth-200 dark:border-earth-700 rounded-lg">
               <p className="text-xs text-lsc-dark dark:text-lsc-cream space-y-1">
                 <span className="block font-semibold">Account Info:</span>
                 <span className="block">
@@ -225,7 +228,7 @@ export default function EditUserModal({
 
             {/* Submit Error */}
             {errors.submit && (
-              <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+              <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
                 <p className="text-red-700 dark:text-red-400 text-sm">
                   {errors.submit}
                 </p>
@@ -233,12 +236,12 @@ export default function EditUserModal({
             )}
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-lsc-700">
+            <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+                className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
               >
                 Cancel
               </button>

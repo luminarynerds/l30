@@ -98,9 +98,9 @@ export default function AddRoleModal({
   return (
     <AccessibleModal isOpen={isOpen} onClose={handleClose} title="Create New Role">
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-lsc-200 dark:border-lsc-700 sticky top-0 bg-white dark:bg-earth-800">
+          <div className="flex items-center justify-between p-6 border-b border-earth-200 dark:border-earth-700 sticky top-0 bg-white dark:bg-earth-800">
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Create New Role
             </h2>
@@ -117,60 +117,67 @@ export default function AddRoleModal({
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {/* Submit Error */}
             {errors.submit && (
-              <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+              <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
                 <p className="text-sm text-red-800 dark:text-red-300">{errors.submit}</p>
               </div>
             )}
 
             {/* Role Name */}
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Role Name <span className="text-red-600">*</span>
+              <label htmlFor="add-role-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Role Name <span className="text-red-600" aria-label="required">*</span>
               </label>
               <input
                 ref={nameInputRef}
+                id="add-role-name"
                 type="text"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="e.g., Catalog Manager"
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:bg-earth-700 dark:text-lsc-cream ${
+                aria-required="true"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'add-role-name-error' : undefined}
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-400 dark:placeholder-earth-400 ${
                   errors.name
                     ? 'border-red-500 dark:border-red-500'
-                    : 'border-lsc-200 dark:border-lsc-700'
+                    : 'border-earth-300 dark:border-earth-600'
                 }`}
                 disabled={loading}
                 maxLength={100}
               />
               {errors.name && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
+                <p id="add-role-name-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
               )}
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="add-role-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 Description
               </label>
               <textarea
+                id="add-role-description"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
                 placeholder="Describe the purpose of this role..."
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:bg-earth-700 dark:text-lsc-cream resize-none ${
+                aria-invalid={!!errors.description}
+                aria-describedby={errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-400 dark:placeholder-earth-400 resize-none ${
                   errors.description
                     ? 'border-red-500 dark:border-red-500'
-                    : 'border-lsc-200 dark:border-lsc-700'
+                    : 'border-earth-300 dark:border-earth-600'
                 }`}
                 disabled={loading}
                 maxLength={500}
               />
-              <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p id="add-role-desc-count" className="mt-1 text-xs text-earth-500 dark:text-earth-400">
                 {formData.description.length}/500
               </p>
               {errors.description && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.description}</p>
+                <p id="add-role-desc-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.description}</p>
               )}
             </div>
 
@@ -180,7 +187,7 @@ export default function AddRoleModal({
                 type="button"
                 onClick={handleClose}
                 disabled={loading}
-                className="flex-1 px-4 py-2 border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="flex-1 px-4 py-2 border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
                 Cancel
               </button>

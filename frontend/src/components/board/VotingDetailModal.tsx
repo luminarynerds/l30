@@ -23,7 +23,7 @@ export default function VotingDetailModal({
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             Vote Details
           </h2>
@@ -151,7 +151,7 @@ export default function VotingDetailModal({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-lsc-200 dark:border-earth-700">
+            <div className="pt-2 border-t border-earth-200 dark:border-earth-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Total Votes: <span className="font-semibold">{totalVotes}</span>
               </p>
@@ -159,7 +159,7 @@ export default function VotingDetailModal({
           </div>
 
           {/* Dates */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-lsc-200 dark:border-earth-700">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Created
@@ -181,10 +181,10 @@ export default function VotingDetailModal({
           </div>
 
           {/* Close Button */}
-          <div className="pt-4 border-t border-lsc-200 dark:border-earth-700">
+          <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
             <button
               onClick={onClose}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
             >
               Close
             </button>

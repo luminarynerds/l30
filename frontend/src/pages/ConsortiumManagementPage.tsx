@@ -61,7 +61,7 @@ export default function ConsortiumManagementPage(): React.ReactElement {
   return (
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
       {/* Header */}
-      <div className="bg-white dark:bg-earth-800 shadow-sm border-b border-lsc-200 dark:border-earth-700">
+      <div className="bg-white dark:bg-earth-800 shadow-sm border-b border-earth-200 dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-lsc-orange/10 rounded-lg">
@@ -96,7 +96,7 @@ export default function ConsortiumManagementPage(): React.ReactElement {
 
       {/* Tabs */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div className="flex flex-wrap gap-2 bg-white dark:bg-earth-800 rounded-lg p-1 shadow-sm border border-lsc-200 dark:border-earth-700">
+        <div className="flex flex-wrap gap-2 bg-white dark:bg-earth-800 rounded-lg p-1 shadow-sm border border-earth-200 dark:border-earth-700">
           {tabs.map((tab) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id

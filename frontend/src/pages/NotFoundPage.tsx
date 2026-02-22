@@ -46,7 +46,7 @@ export default function NotFoundPage(): React.ReactElement {
         </Link>
         <Link
           to="/catalog"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-300 dark:hover:border-lsc-700 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-700 transition-colors"
         >
           <Search aria-hidden="true" className="w-5 h-5" />
           Browse Catalog
@@ -67,7 +67,7 @@ export default function NotFoundPage(): React.ReactElement {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search books, events, resources..."
               aria-label="Search the library"
-              className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:placeholder-lsc-cream/60 border-0 focus:ring-0 focus:outline-none"
+              className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 dark:placeholder-earth-400 border-0 focus:ring-0 focus:outline-none"
             />
           </div>
           <button

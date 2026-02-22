@@ -48,7 +48,7 @@ export default function AboutUsPage() {
         {cookieLoading ? (
           <InfoCardSkeleton />
         ) : cookie ? (
-          <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-lsc-200 dark:border-lsc-700">
+          <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
             <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               {cookie.flavor}
             </h3>
@@ -95,7 +95,7 @@ export default function AboutUsPage() {
         {ernieLoading ? (
           <ErnieSightingSkeleton />
         ) : ernieSighting ? (
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-lsc-700">
+          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <div className="flex flex-col md:flex-row gap-6">
               {ernieSighting.photo_url && (
                 <img

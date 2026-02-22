@@ -278,7 +278,7 @@ export default function TechSupportPage(): React.ReactElement {
                 aria-controls={`tabpanel-${tab.id}`}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -302,7 +302,7 @@ export default function TechSupportPage(): React.ReactElement {
                     placeholder="Search tech resources..." aria-label="Search tech resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -316,8 +316,8 @@ export default function TechSupportPage(): React.ReactElement {
                   onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
                     activeCategory === cat.id
-                      ? 'bg-lsc-orange text-white border-lsc-600'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
+                      ? 'bg-lsc-orange text-white border-earth-600'
+                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
                   }`}
                 >
                   {cat.icon}
@@ -378,7 +378,7 @@ export default function TechSupportPage(): React.ReactElement {
 
         {activeTab === 'classes' && (
           <div id="tabpanel-classes" role="tabpanel" aria-labelledby="tab-classes" className="space-y-4">
-            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 mb-6">
+            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
               <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
                 <strong>All classes are free!</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
               </p>

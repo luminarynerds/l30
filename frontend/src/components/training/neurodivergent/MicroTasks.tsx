@@ -22,7 +22,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
   const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-300 dark:border-earth-700 rounded-xl p-4 mb-6">
+    <div className="bg-lsc-white dark:bg-earth-800 border border-earth-300 dark:border-earth-700 rounded-xl p-4 mb-6">
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Your Progress</h3>
         {showProgress && (
@@ -68,7 +68,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
       </ul>
 
       {completedCount === totalCount && totalCount > 0 && (
-        <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/40 border border-lsc-300 dark:border-lsc-700 rounded-xl text-lsc-dark dark:text-lsc-border text-sm">
+        <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/40 border border-earth-300 dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-border text-sm">
           Great job! You've completed all the steps!
         </div>
       )}

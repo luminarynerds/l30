@@ -93,7 +93,7 @@ export function FormatPicker({
               className={clsx(
                 'flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-500'
+                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light border-2 border-earth-500'
                   : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 border-2 border-transparent hover:border-lsc-border dark:hover:border-earth-500'
               )}
             >
@@ -126,7 +126,7 @@ export function FormatPicker({
               className={clsx(
                 'relative flex flex-col items-center gap-2 p-4 rounded-xl transition-all',
                 isActive
-                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 border-2 border-lsc-500 dark:border-lsc-400'
+                  ? 'bg-lsc-cream dark:bg-lsc-dark/30 border-2 border-earth-500 dark:border-earth-400'
                   : 'bg-lsc-cream dark:bg-lsc-brown/50 border-2 border-transparent hover:border-lsc-border dark:hover:border-earth-600 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
               )}
             >

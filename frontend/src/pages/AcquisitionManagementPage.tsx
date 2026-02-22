@@ -234,7 +234,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
         <div className="flex gap-2 mb-6 border-b border-lsc-border dark:border-earth-700">
           {(['vendors', 'orders', 'funds'] as const).map((tab) => (
-            <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 font-medium border-b-2 transition-colors ${activeTab === tab ? 'border-lsc-600 text-lsc-orange' : 'border-transparent text-lsc-dark/70'}`}>
+            <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 font-medium border-b-2 transition-colors ${activeTab === tab ? 'border-earth-600 text-lsc-orange' : 'border-transparent text-lsc-dark/70'}`}>
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
             </button>
           ))}

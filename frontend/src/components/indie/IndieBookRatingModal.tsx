@@ -136,7 +136,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
             disabled={isLoading}
             placeholder="Share your thoughts about this book..."
             maxLength={5000}
-            className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed"
             rows={4}
           />
           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">

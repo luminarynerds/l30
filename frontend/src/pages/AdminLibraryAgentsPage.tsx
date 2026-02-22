@@ -127,7 +127,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
     await onSave(form)
   }
 
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/50 focus:outline-none focus:border-lsc-orange"
+  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:border-lsc-orange"
   const labelClass = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
 
   return (
@@ -342,7 +342,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
   const [tagInput, setTagInput] = useState('')
   const [error, setError] = useState<string | null>(null)
 
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/50 focus:outline-none focus:border-lsc-orange"
+  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:border-lsc-orange"
   const labelClass = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
 
   const addTag = () => {
@@ -768,7 +768,7 @@ function KnowledgeTab({
             onChange={e => setQuery(e.target.value)}
             placeholder="Search knowledge base..."
             aria-label="Search knowledge base"
-            className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/50 focus:outline-none focus:border-lsc-orange"
+            className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:border-lsc-orange"
           />
           <button type="submit" disabled={isSearching || query.length < 2} className="px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors">
             {isSearching ? <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="w-4 h-4" aria-hidden="true" />}
