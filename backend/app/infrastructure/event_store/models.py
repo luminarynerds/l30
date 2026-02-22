@@ -16,7 +16,7 @@ class StoredEvent(Base):
     Append-only event log table.
     Each row is an immutable record of a domain event.
 
-    The (aggregate_id, version) pair is unique - this provides
+    The (aggregate_type, aggregate_id, version) tuple is unique - this provides
     optimistic concurrency control for event sourcing.
     """
 
@@ -39,6 +39,7 @@ class StoredEvent(Base):
         Index("ix_domain_events_aggregate", "aggregate_type", "aggregate_id"),
         Index(
             "uq_domain_events_aggregate_version",
+            "aggregate_type",
             "aggregate_id",
             "version",
             unique=True,
