@@ -17,12 +17,9 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  BarChart,
-  Bar,
 } from 'recharts';
-import { format, subDays } from 'date-fns';
 import clsx from 'clsx';
-import { AlertCircle, TrendingUp, TrendingDown, Users, Share2, Calendar } from 'lucide-react';
+import { AlertCircle, TrendingUp, TrendingDown, Users, Share2 } from 'lucide-react';
 
 import {
   getSharingDashboard,
@@ -49,16 +46,14 @@ const DATE_RANGES: DateRange[] = [
 
 const SharingAnalyticsDashboard: React.FC = () => {
   const [selectedDays, setSelectedDays] = useState(30);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
 
   // Detect system dark mode preference
   useEffect(() => {
-    // Check if dark mode is enabled via HTML class
+    // Watch for dark mode class changes
     const htmlElement = document.documentElement;
-    const hasDarkClass = htmlElement.classList.contains('dark');
-    setIsDarkMode(hasDarkClass);
-
-    // Watch for changes
     const observer = new MutationObserver(() => {
       setIsDarkMode(htmlElement.classList.contains('dark'));
     });
@@ -77,7 +72,6 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
   const textColor = isDarkMode ? '#FFF4E6' : '#1F2937';
   const gridColor = isDarkMode ? '#523F2F' : '#E5E7EB';
-  const cardBg = isDarkMode ? '#1F1915' : '#FFFFFF';
   const borderColor = isDarkMode ? '#523F2F' : '#E5E7EB';
 
   if (error) {
@@ -120,21 +114,23 @@ const SharingAnalyticsDashboard: React.FC = () => {
         </div>
 
         {/* Date Range Selector */}
-        <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
-          {DATE_RANGES.map((range) => (
-            <button
-              key={range.days}
-              onClick={() => setSelectedDays(range.days)}
-              className={clsx(
-                'px-4 py-2 text-xs font-semibold rounded-lg transition-colors',
-                selectedDays === range.days
-                  ? 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
-              )}
-            >
-              {range.label}
-            </button>
-          ))}
+        <div className="w-full sm:w-auto overflow-x-auto">
+          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl min-w-max">
+            {DATE_RANGES.map((range) => (
+              <button
+                key={range.days}
+                onClick={() => setSelectedDays(range.days)}
+                className={clsx(
+                  'px-4 py-2 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors',
+                  selectedDays === range.days
+                    ? 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                )}
+              >
+                {range.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
