@@ -118,24 +118,22 @@ export default function AskLibrarianPage() {
   };
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="bg-gradient-to-br from-lsc-orange to-amber-600 py-16">
-        <div className="container mx-auto px-4 text-center">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Sparkles className="h-10 w-10 text-white" />
-            <h1 className="text-4xl md:text-5xl font-serif font-bold text-white">
-              Ask a Librarian
-            </h1>
-          </div>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">
-            Chat with our friendly AI-powered library staff. They're here to help with
-            recommendations, questions, and everything in between!
-          </p>
+      <div className="bg-gradient-to-br from-lsc-orange to-amber-600 p-8 rounded-xl text-center">
+        <div className="flex items-center justify-center gap-3 mb-4">
+          <Sparkles className="h-10 w-10 text-white" />
+          <h1 className="text-4xl md:text-5xl font-serif font-bold text-white">
+            Ask a Librarian
+          </h1>
         </div>
+        <p className="text-xl text-white/90 max-w-2xl mx-auto">
+          Chat with our friendly AI-powered library staff. They're here to help with
+          recommendations, questions, and everything in between!
+        </p>
       </div>
 
-      <div className="container mx-auto px-4 py-12">
+      <div>
         {chatSession ? (
           // Chat View
           <div className="max-w-2xl mx-auto">
@@ -306,3 +304,4 @@ export default function AskLibrarianPage() {
     </div>
   );
 }
+
