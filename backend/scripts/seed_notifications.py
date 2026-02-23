@@ -62,7 +62,7 @@ async def seed_patron_notifications():
             notifications = [
                 # UNREAD (60%)
                 {
-                    "category": "hold_available",
+                    "category": "HOLD_AVAILABLE",
                     "title": "Your hold is ready for pickup",
                     "message": "The item 'The Midnight Library' is now available. Please pick it up within 7 days.",
                     "source_event_type": "HoldReady",
@@ -71,7 +71,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(hours=2),
                 },
                 {
-                    "category": "fine_assessed",
+                    "category": "FINE_ASSESSED",
                     "title": "Fine assessed on your account",
                     "message": "A fine of $2.50 has been added for overdue item 'Project Hail Mary'.",
                     "source_event_type": "FineAssessed",
@@ -80,7 +80,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(hours=5),
                 },
                 {
-                    "category": "due_date_reminder",
+                    "category": "DUE_DATE_REMINDER",
                     "title": "Items due soon",
                     "message": "You have 2 items due in 2 days. Please return or renew them.",
                     "source_event_type": "DueDateReminder",
@@ -89,7 +89,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(hours=8),
                 },
                 {
-                    "category": "checkout_receipt",
+                    "category": "CHECKOUT_RECEIPT",
                     "title": "Items checked out",
                     "message": "You checked out 3 items today. Due in 14 days.",
                     "source_event_type": "CheckoutCompleted",
@@ -98,7 +98,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=1, hours=3),
                 },
                 {
-                    "category": "overdue_notice",
+                    "category": "OVERDUE_NOTICE",
                     "title": "Overdue items on your account",
                     "message": "You have 1 overdue item: 'The Thursday Murder Club'. Please return it.",
                     "source_event_type": "LoanBecameOverdue",
@@ -107,7 +107,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=1, hours=10),
                 },
                 {
-                    "category": "hold_expiring",
+                    "category": "HOLD_EXPIRING",
                     "title": "Your hold expires soon",
                     "message": "The hold for 'Lessons in Chemistry' will expire in 2 days.",
                     "source_event_type": "HoldExpiring",
@@ -116,7 +116,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=7, hours=2),
                 },
                 {
-                    "category": "hold_available",
+                    "category": "HOLD_AVAILABLE",
                     "title": "Your hold is ready for pickup",
                     "message": "The item 'Atomic Habits' is available at Northern Branch.",
                     "source_event_type": "HoldReady",
@@ -125,7 +125,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=7, hours=8),
                 },
                 {
-                    "category": "fine_assessed",
+                    "category": "FINE_ASSESSED",
                     "title": "Fine assessed on your account",
                     "message": "A fine of $1.00 has been added for overdue item.",
                     "source_event_type": "FineAssessed",
@@ -134,7 +134,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=14, hours=2),
                 },
                 {
-                    "category": "checkout_receipt",
+                    "category": "CHECKOUT_RECEIPT",
                     "title": "Items checked out",
                     "message": "You checked out 2 items today.",
                     "source_event_type": "CheckoutCompleted",
@@ -143,7 +143,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=14, hours=9),
                 },
                 {
-                    "category": "overdue_notice",
+                    "category": "OVERDUE_NOTICE",
                     "title": "Overdue items on your account",
                     "message": "You have 2 overdue items. Please return them.",
                     "source_event_type": "LoanBecameOverdue",
@@ -152,7 +152,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=14, hours=16),
                 },
                 {
-                    "category": "hold_available",
+                    "category": "HOLD_AVAILABLE",
                     "title": "Your hold is ready for pickup",
                     "message": "The item 'Tomorrow, and Tomorrow, and Tomorrow' is available.",
                     "source_event_type": "HoldReady",
@@ -161,7 +161,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=21, hours=5),
                 },
                 {
-                    "category": "due_date_reminder",
+                    "category": "DUE_DATE_REMINDER",
                     "title": "Items due in 3 days",
                     "message": "You have 1 item due soon: 'Book Lovers'.",
                     "source_event_type": "DueDateReminder",
@@ -171,7 +171,7 @@ async def seed_patron_notifications():
                 },
                 # READ (40%)
                 {
-                    "category": "fine_paid",
+                    "category": "FINE_PAID",
                     "title": "Fine payment received",
                     "message": "Thank you for your payment of $5.00.",
                     "source_event_type": "FinePaymentReceived",
@@ -181,7 +181,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(hours=3),
                 },
                 {
-                    "category": "checkout_receipt",
+                    "category": "CHECKOUT_RECEIPT",
                     "title": "Items checked out",
                     "message": "You checked out 1 item today.",
                     "source_event_type": "CheckoutCompleted",
@@ -191,7 +191,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(hours=6),
                 },
                 {
-                    "category": "hold_cancelled",
+                    "category": "HOLD_CANCELLED",
                     "title": "Hold cancelled",
                     "message": "Your hold on 'The Invisible Life of Addie LaRue' has been cancelled.",
                     "source_event_type": "HoldCancelled",
@@ -201,7 +201,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=1, hours=5),
                 },
                 {
-                    "category": "fine_paid",
+                    "category": "FINE_PAID",
                     "title": "Fine payment received",
                     "message": "Thank you for your payment of $3.50.",
                     "source_event_type": "FinePaymentReceived",
@@ -211,7 +211,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=7, hours=4),
                 },
                 {
-                    "category": "checkout_receipt",
+                    "category": "CHECKOUT_RECEIPT",
                     "title": "Items checked out",
                     "message": "You checked out 4 items today.",
                     "source_event_type": "CheckoutCompleted",
@@ -221,7 +221,7 @@ async def seed_patron_notifications():
                     "created_at": now - timedelta(days=7, hours=10),
                 },
                 {
-                    "category": "hold_available",
+                    "category": "HOLD_AVAILABLE",
                     "title": "Your hold is ready",
                     "message": "The item 'Fairy Tale' is available at Main Branch.",
                     "source_event_type": "HoldReady",
@@ -239,11 +239,11 @@ async def seed_patron_notifications():
                         INSERT INTO patron_notifications (
                             patron_id, category, title, message,
                             source_event_type, source_event_id,
-                            is_read, read_at, created_at
+                            is_read, read_at, is_dismissed, created_at, updated_at
                         ) VALUES (
                             :patron_id, :category, :title, :message,
                             :source_event_type, :source_event_id,
-                            :is_read, :read_at, :created_at
+                            :is_read, :read_at, :is_dismissed, :created_at, :created_at
                         )
                     """),
                     {
@@ -255,6 +255,7 @@ async def seed_patron_notifications():
                         "source_event_id": notif["source_event_id"],
                         "is_read": notif["is_read"],
                         "read_at": notif.get("read_at"),
+                        "is_dismissed": False,
                         "created_at": notif["created_at"],
                     },
                 )

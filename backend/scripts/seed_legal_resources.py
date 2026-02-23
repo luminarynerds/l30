@@ -1096,6 +1096,14 @@ async def main():
 
     async with AsyncSessionLocal() as db:
         try:
+            # Check if legal tables exist before proceeding
+            from sqlalchemy import text as sa_text
+            try:
+                await db.execute(sa_text("SELECT 1 FROM legal_topics LIMIT 0"))
+            except Exception:
+                await db.rollback()
+                print("  ⏭️  Legal tables not yet created, skipping")
+                return
             # Get admin user
             admin = await get_or_create_admin_user(db)
             if not admin:

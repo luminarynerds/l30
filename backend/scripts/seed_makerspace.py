@@ -733,6 +733,15 @@ async def main():
             print("MAKERSPACE EQUIPMENT & RESERVATIONS SEEDING")
             print("=" * 70)
 
+            # Check if makerspace tables exist before proceeding
+            from sqlalchemy import text as sa_text
+            try:
+                await db.execute(sa_text("SELECT 1 FROM makerspace_certification_types LIMIT 0"))
+            except Exception:
+                await db.rollback()
+                print("  ⏭️  Makerspace tables not yet created, skipping")
+                return 0
+
             cert_count = await seed_certification_types(db)
             await db.commit()
 

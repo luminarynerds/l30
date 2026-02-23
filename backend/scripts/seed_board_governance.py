@@ -1274,12 +1274,21 @@ async def seed_audit_logs(session, user_id):
     print("\n--- Seeding Audit Log Entries ---")
 
     # Check board audit logs
-    result = await session.execute(text("SELECT COUNT(*) FROM board_audit_logs"))
-    board_count = result.scalar()
+    try:
+        result = await session.execute(text("SELECT COUNT(*) FROM board_audit_logs"))
+        board_count = result.scalar()
+    except Exception:
+        await session.rollback()
+        print("  ⏭️  board_audit_logs table does not exist, skipping audit logs")
+        return
 
-    # Check strategic audit logs
-    result = await session.execute(text("SELECT COUNT(*) FROM strategic_audit_logs"))
-    strategic_count = result.scalar()
+    try:
+        result = await session.execute(text("SELECT COUNT(*) FROM strategic_audit_logs"))
+        strategic_count = result.scalar()
+    except Exception:
+        await session.rollback()
+        print("  ⏭️  strategic_audit_logs table does not exist, skipping audit logs")
+        return
 
     if (board_count and board_count > 0) and (strategic_count and strategic_count > 0):
         print(f"  Audit logs already exist (board: {board_count}, strategic: {strategic_count}), skipping")

@@ -127,8 +127,8 @@ async def seed_extended_i18n():
                 await db.execute(
                     text("""
                         INSERT INTO catalog_items
-                        (title, description, item_type, isbn, author, status, cataloging_status, sensitivity_level, share_count, created_at, updated_at)
-                        VALUES (:title, :description, :item_type, :isbn, :author, :status, :cataloging_status, :sensitivity_level, 0, now(), now())
+                        (title, description, item_type, isbn, author, status, cataloging_status, sensitivity_level, share_count, total_checkouts, created_at, updated_at)
+                        VALUES (:title, :description, :item_type, :isbn, :author, :status, :cataloging_status, :sensitivity_level, 0, 0, now(), now())
                     """),
                     {
                         "title": item_data["title"],
@@ -179,6 +179,16 @@ async def add_patron_language_preferences():
     async with AsyncSessionLocal() as db:
         added_count = 0
 
+        # Check if preferred_language column exists on users table
+        col_check = await db.execute(
+            text("SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'preferred_language'")
+        )
+        has_lang_col = col_check.scalar_one_or_none() is not None
+
+        if not has_lang_col:
+            print("⊘ SKIPPED: users table does not have preferred_language column yet")
+            return 0
+
         for patron_data in I18N_PATRON_NOTES:
             # Try to find existing patron
             result = await db.execute(
@@ -189,23 +199,20 @@ async def add_patron_language_preferences():
 
             try:
                 if patron_id:
-                    # Update existing patron's notes
+                    # Update existing patron's language preference
                     await db.execute(
                         text("""
                             UPDATE users
-                            SET notes = :note,
-                                preferred_language = :lang
+                            SET preferred_language = :lang
                             WHERE id = :id
                         """),
                         {
                             "id": patron_id,
-                            "note": patron_data["note"],
                             "lang": patron_data["language_preference"],
                         }
                     )
                     print(f"✅ Updated: {patron_data['name']}")
                     print(f"   Language: {patron_data['language_preference'].upper()}")
-                    print(f"   Note: {patron_data['note'][:60]}...")
                     added_count += 1
                 else:
                     print(f"⊘ SKIPPED: {patron_data['name']} (not found in system)")
