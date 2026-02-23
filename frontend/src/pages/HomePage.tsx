@@ -7,7 +7,7 @@ import { getAnnouncements } from '@/api/announcements-api'
 import api from '@/api/client'
 import {
   BookOpen, Calendar, Monitor,
-  CreditCard, Target, Heart, Baby, BookMarked,
+  CreditCard, Heart, Baby, BookMarked,
   Cpu, Building2, Scale, Laptop, MessageCircle, Bookmark, Globe, Package,
   ClipboardList, RefreshCw, AlertCircle, Info
 } from 'lucide-react'
@@ -21,6 +21,7 @@ import { useOnboarding } from '@/contexts/OnboardingContext'
 import { HOMEPAGE_SECTIONS } from '@/config/homepage-config'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import EssentialsHomePage from '@/components/EssentialsHomePage'
+import CommunityPulse from '@/components/CommunityPulse'
 
 // Genre labels for personalization display
 const GENRE_LABELS: Record<string, string> = {
@@ -304,6 +305,9 @@ export default function HomePage(): React.ReactElement {
           </div>
         </section>
       )}
+
+      {/* Community Pulse - Live activity mosaic */}
+      <CommunityPulse {...(upcomingEvent ? { upcomingEvent: { id: upcomingEvent.id, title: upcomingEvent.title, start_time: upcomingEvent.start_time, ...(upcomingEvent.location != null ? { location: upcomingEvent.location } : {}) } } : {})} />
 
       {/* Hours & Location - Modern Heritage Cards */}
       <section className="grid md:grid-cols-2 gap-6">
