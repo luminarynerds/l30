@@ -243,7 +243,7 @@ async def seed_demo_personas():
                     email_verified=True,
                     track_reading_history=True,
                     onboarding_completed_at=utc_now(),
-                    preferred_language=persona.get("preferred_language", "en"),
+                    # preferred_language not in User model yet
                 )
                 db.add(user)
                 await db.flush()
