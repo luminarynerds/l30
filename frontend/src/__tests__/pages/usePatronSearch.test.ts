@@ -1,0 +1,131 @@
+import { renderHook, act, waitFor } from "@testing-library/react"
+import { describe, expect, it, vi, beforeEach } from "vitest"
+import { usePatronSearch } from "@/pages/staff/patrons/hooks/usePatronSearch"
+import { searchPatrons } from "@/api/api"
+
+vi.mock("@/api/api", () => ({
+  searchPatrons: vi.fn(),
+}))
+
+describe("usePatronSearch", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(searchPatrons).mockResolvedValue({
+      patrons: [],
+      total: 0,
+      page: 1,
+      per_page: 25,
+    })
+  })
+
+  it("does not automatically fetch patrons on initial render", async () => {
+    renderHook(() => usePatronSearch("token", true))
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(searchPatrons).not.toHaveBeenCalled()
+  })
+
+  it("refetches when pagination changes after an explicit search", async () => {
+    const { result } = renderHook(() => usePatronSearch("token", true))
+
+    await act(async () => {
+      await result.current.performSearch()
+    })
+
+    expect(searchPatrons).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      result.current.setCurrentPage(2)
+    })
+
+    await waitFor(() => {
+      expect(searchPatrons).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  it("search form submit fetches page 1 even when current page is not 1", async () => {
+    const { result } = renderHook(() => usePatronSearch("token", true))
+
+    await act(async () => {
+      await result.current.performSearch({ page: 3 })
+    })
+
+    expect(searchPatrons).toHaveBeenLastCalledWith(
+      "token",
+      "",
+      3,
+      { sortBy: "name", sortDirection: "asc" },
+      "all",
+      25
+    )
+
+    await act(async () => {
+      result.current.handleSearch({ preventDefault: () => {} } as never)
+    })
+
+    expect(searchPatrons).toHaveBeenLastCalledWith(
+      "token",
+      "",
+      1,
+      { sortBy: "name", sortDirection: "asc" },
+      "all",
+      25
+    )
+  })
+
+  it("does not issue duplicate requests when submit resets page to 1", async () => {
+    const { result } = renderHook(() => usePatronSearch("token", true))
+
+    await act(async () => {
+      await result.current.performSearch()
+    })
+
+    expect(searchPatrons).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      result.current.setCurrentPage(3)
+    })
+
+    await waitFor(() => {
+      expect(searchPatrons).toHaveBeenCalledTimes(2)
+    })
+
+    act(() => {
+      result.current.handleSearch({ preventDefault: () => {} } as never)
+    })
+
+    await waitFor(() => {
+      expect(searchPatrons).toHaveBeenCalledTimes(3)
+    })
+
+    expect(searchPatrons).toHaveBeenLastCalledWith(
+      "token",
+      "",
+      1,
+      { sortBy: "name", sortDirection: "asc" },
+      "all",
+      25
+    )
+  })
+
+
+  it("does not auto-refetch on query text changes after initial explicit search", async () => {
+    const { result } = renderHook(() => usePatronSearch("token", true))
+
+    await act(async () => {
+      await result.current.performSearch({ query: "alex" })
+    })
+
+    expect(searchPatrons).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      result.current.setSearchQuery("alexa")
+    })
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(searchPatrons).toHaveBeenCalledTimes(1)
+  })
+
+})

@@ -2,7 +2,7 @@
  * Hook for managing patron search functionality
  */
 
-import { useState, useCallback, useEffect, useMemo } from "react"
+import { useState, useCallback, useEffect, useMemo, useRef } from "react"
 import { searchPatrons, Patron } from "../../../../api/api"
 import type { PatronSortField, SortDirection } from "@/api/staff-api/patrons"
 import toast from "react-hot-toast"
@@ -29,7 +29,7 @@ interface UsePatronSearchReturn {
   setCurrentPage: (page: number) => void
   setPerPage: (perPage: PageSize) => void
   updateSort: (field: PatronSortField) => void
-  performSearch: () => Promise<void>
+  performSearch: (options?: { page?: number; query?: string }) => Promise<void>
   handleSearch: (e: React.FormEvent) => void
 }
 
@@ -43,15 +43,18 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
   const [isSearching, setIsSearching] = useState(false)
   const [sortBy, setSortBy] = useState<PatronSortField>("name")
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
+  const hasSearchedRef = useRef(false)
+  const lastExecutedQueryRef = useRef("")
 
-  const performSearch = useCallback(async () => {
+  const runSearch = useCallback(async (page: number, query: string) => {
     if (!token) return
+
     setIsSearching(true)
     try {
       const result = await searchPatrons(
         token,
-        searchQuery,
-        currentPage,
+        query,
+        page,
         { sortBy, sortDirection },
         statusFilter,
         perPage
@@ -63,20 +66,35 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     } finally {
       setIsSearching(false)
     }
-  }, [token, searchQuery, currentPage, statusFilter, sortBy, sortDirection, perPage])
+  }, [token, statusFilter, sortBy, sortDirection, perPage])
 
-  // Load initial patrons
+  const performSearch = useCallback(async (options?: { page?: number; query?: string }) => {
+    hasSearchedRef.current = true
+
+    const pageToLoad = options?.page ?? currentPage
+    const queryToLoad = options?.query ?? searchQuery
+    lastExecutedQueryRef.current = queryToLoad
+
+    await runSearch(pageToLoad, queryToLoad)
+  }, [currentPage, searchQuery, runSearch])
+
+  // After the first explicit search, keep results synchronized with page/filter/sort changes
   useEffect(() => {
-    if (token && isAuthenticated) {
-      performSearch()
+    if (token && isAuthenticated && hasSearchedRef.current) {
+      void runSearch(currentPage, lastExecutedQueryRef.current)
     }
-  }, [token, isAuthenticated, currentPage, statusFilter, sortBy, sortDirection, perPage, performSearch])
+  }, [token, isAuthenticated, currentPage, statusFilter, sortBy, sortDirection, perPage, runSearch])
 
   const handleSearch = useCallback((e: React.FormEvent) => {
     e.preventDefault()
-    setCurrentPage(1)
-    performSearch()
-  }, [performSearch])
+
+    if (currentPage !== 1) {
+      setCurrentPage(1)
+      return
+    }
+
+    performSearch({ page: 1 })
+  }, [currentPage, performSearch])
 
   const setStatusFilter = useCallback((filter: StatusFilter) => {
     setStatusFilterState(filter)
