@@ -1,32 +1,42 @@
+import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
+
+function requireToken(): string {
+  const token = getAccessToken()
+  if (!token) {
+    throw new Error('Authentication required')
+  }
+  return token
+}
+
 // Notification API exports
 export const notificationAPI = {
   getNotifications: async () => {
-    const response = await fetch(`/api/v1/notifications`);
-    return response.json();
+    return fetchApi('/notifications', {
+      method: 'GET',
+      token: requireToken(),
+    })
   },
 
   markAsRead: async (notificationId: string) => {
-    const response = await fetch(`/api/v1/notifications/${notificationId}/read`, {
+    return fetchApi(`/notifications/${notificationId}/read`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    return response.json();
+      token: requireToken(),
+    })
   },
 
   deleteNotification: async (notificationId: string) => {
-    const response = await fetch(`/api/v1/notifications/${notificationId}`, {
+    return fetchApi(`/notifications/${notificationId}`, {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    return response.json();
+      token: requireToken(),
+    })
   },
 
   sendNotification: async (userId: string, message: string, type: string) => {
-    const response = await fetch(`/api/v1/notifications`, {
+    return fetchApi('/notifications', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: userId, message, type }),
-    });
-    return response.json();
+      token: requireToken(),
+      body: { user_id: userId, message, type },
+    })
   },
-};
+}
