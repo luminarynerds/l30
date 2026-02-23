@@ -74,7 +74,7 @@ class BoardMeetingBase(BaseModel):
     is_virtual: bool = False
     virtual_meeting_url: Optional[str] = Field(None, max_length=1000)
     # Public participation
-    public_comment_enabled: bool = True
+    public_comment_enabled: Optional[bool] = True
     public_comment_instructions: Optional[str] = None
     accessibility_info: Optional[str] = None
     # Executive session
@@ -114,11 +114,11 @@ class BoardMeetingResponse(BoardMeetingBase):
     is_cancelled: bool = False
     cancellation_reason: Optional[str] = None
     quorum_met: Optional[bool] = None
-    minutes_approved: bool = False
+    minutes_approved: Optional[bool] = False
     agenda_published_at: Optional[datetime] = None
     agenda_published_by_id: Optional[int] = None
     # Notice compliance fields
-    notice_status: str = "not_posted"
+    notice_status: Optional[str] = "not_posted"
     notice_posted_at: Optional[datetime] = None
     notice_posted_by_id: Optional[int] = None
     notice_posting_locations: Optional[List[NoticePostingLocation]] = []
