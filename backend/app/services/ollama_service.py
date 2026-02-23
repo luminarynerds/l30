@@ -3,7 +3,7 @@
 import logging
 import os
 import time
-from typing import Optional
+from typing import List, Optional
 
 import httpx
 
@@ -76,6 +76,77 @@ class OllamaService:
                     json={
                         "model": self.model,
                         "messages": messages,
+                        "stream": False,
+                        "options": {
+                            "temperature": temperature,
+                            "num_predict": max_tokens,
+                        },
+                    },
+                )
+                response.raise_for_status()
+                data = response.json()
+
+                generation_time = int((time.time() - start_time) * 1000)
+
+                return {
+                    "response": data.get("message", {}).get("content", ""),
+                    "model": self.model,
+                    "generation_time_ms": generation_time,
+                    "prompt_tokens": data.get("prompt_eval_count", 0),
+                    "completion_tokens": data.get("eval_count", 0),
+                }
+
+        except httpx.ConnectError as e:
+            logger.error("Ollama connection failed - is the service running?")
+            raise OllamaError(
+                "Ollama service not running. Start with: ollama serve"
+            ) from e
+        except httpx.TimeoutException as e:
+            logger.error("Ollama request timed out")
+            raise OllamaError(
+                "Request timed out - model may be too slow or prompt too long"
+            ) from e
+        except Exception as e:
+            logger.error(f"Ollama error: {e}")
+            raise OllamaError(f"Generation failed: {str(e)}") from e
+
+    async def chat(
+        self,
+        messages: List[dict],
+        system_prompt: Optional[str] = None,
+        max_tokens: int = 2000,
+        temperature: float = 0.7,
+    ) -> dict:
+        """
+        Multi-turn chat using Ollama's /api/chat endpoint.
+
+        Args:
+            messages: List of {"role": "user"|"assistant", "content": "..."} dicts
+            system_prompt: Optional system message prepended to messages
+            max_tokens: Max tokens to generate
+            temperature: Sampling temperature
+
+        Returns dict with:
+            - response: The generated text
+            - model: Model used
+            - generation_time_ms: Time taken
+            - prompt_tokens: Estimated input tokens
+            - completion_tokens: Estimated output tokens
+        """
+        start_time = time.time()
+
+        chat_messages = []
+        if system_prompt:
+            chat_messages.append({"role": "system", "content": system_prompt})
+        chat_messages.extend(messages)
+
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                response = await client.post(
+                    f"{self.base_url}/api/chat",
+                    json={
+                        "model": self.model,
+                        "messages": chat_messages,
                         "stream": False,
                         "options": {
                             "temperature": temperature,
