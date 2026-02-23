@@ -1304,6 +1304,21 @@
   "announcements": {
     "label": "Library announcements"
   },
+  "communityPulse": {
+    "label": "Community Pulse",
+    "title": "Community Pulse",
+    "checkedOutToday": "items checked out today",
+    "viewEvents": "View all events",
+    "noUpcoming": "Check our calendar",
+    "popularThisWeek": "Popular this week",
+    "holds": "holds",
+    "readingChallenge": "Reading Challenge",
+    "books": "books",
+    "todayHours": "Today's hours",
+    "activeBrowsers": "Active Browsers",
+    "peopleBrowsing": "people browsing",
+    "approximateCount": "approximate count"
+  },
   "about": {
     "title": "Your Community Library",
     "mission": "The Little Schitt Creek Regional Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
