@@ -109,7 +109,7 @@ export default function Footer() {
     { to: '/donate', label: t('footer.donate') },
     { to: '/board/meetings', label: t('footer.boardMeetings') },
     { to: '/privacy', label: t('footer.privacy') },
-    { to: '/terms', label: t('footer.terms') },
+    { to: '/status', label: t('footer.status') },
   ]
 
   const socialLinks = [
