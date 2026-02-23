@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useId } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
   getPatronStreamingDashboard,
@@ -172,6 +172,11 @@ export default function StreamingPage() {
 
 // Browse Tab Component
 function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => void }) {
+  const searchInputId = useId()
+  const contentTypeFilterId = useId()
+  const serviceFilterId = useId()
+  const searchHelpTextId = useId()
+  const searchResultsId = useId()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<StreamingCatalogItem[]>([])
   const [loading, setLoading] = useState(false)
@@ -215,61 +220,99 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
     }
   }
 
+  const hasActiveFilters = Boolean(contentTypeFilter || serviceFilter)
+
   return (
     <div className="space-y-6">
       {/* Search Form */}
       <div className="bg-white rounded-lg shadow p-6">
-        <div className="flex gap-4 flex-wrap">
-          <div className="flex-1 min-w-[200px]">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="Search movies, audiobooks, music..."
-              aria-label="Search streaming content"
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            />
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault()
+            handleSearch()
+          }}
+        >
+          <div className="flex gap-4 flex-wrap items-end">
+            <div className="flex-1 min-w-[200px]">
+              <label htmlFor={searchInputId} className="block text-sm font-medium text-earth-800 mb-1">
+                Search streaming catalog
+              </label>
+              <input
+                id={searchInputId}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search movies, audiobooks, music..."
+                aria-describedby={searchHelpTextId}
+                className="w-full px-4 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+              />
+            </div>
+            <div>
+              <label htmlFor={contentTypeFilterId} className="block text-sm font-medium text-earth-800 mb-1">
+                Content type
+              </label>
+              <select
+                id={contentTypeFilterId}
+                value={contentTypeFilter}
+                onChange={(e) => setContentTypeFilter(e.target.value as StreamingContentType | '')}
+                className="px-4 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+              >
+                <option value="">All Types</option>
+                <option value="movie">Movies</option>
+                <option value="tv_series">TV Series</option>
+                <option value="audiobook">Audiobooks</option>
+                <option value="ebook">eBooks</option>
+                <option value="music_album">Music</option>
+                <option value="documentary">Documentaries</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor={serviceFilterId} className="block text-sm font-medium text-earth-800 mb-1">
+                Service
+              </label>
+              <select
+                id={serviceFilterId}
+                value={serviceFilter}
+                onChange={(e) => setServiceFilter(e.target.value as StreamingService | '')}
+                className="px-4 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+              >
+                <option value="">All Services</option>
+                <option value="hoopla">Hoopla</option>
+                <option value="kanopy">Kanopy</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              disabled={loading || !query.trim()}
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
+            >
+              {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
+              Search
+            </button>
           </div>
-          <select
-            value={contentTypeFilter}
-            onChange={(e) => setContentTypeFilter(e.target.value as StreamingContentType | '')}
-            aria-label="Filter by content type"
-            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          >
-            <option value="">All Types</option>
-            <option value="movie">Movies</option>
-            <option value="tv_series">TV Series</option>
-            <option value="audiobook">Audiobooks</option>
-            <option value="ebook">eBooks</option>
-            <option value="music_album">Music</option>
-            <option value="documentary">Documentaries</option>
-          </select>
-          <select
-            value={serviceFilter}
-            onChange={(e) => setServiceFilter(e.target.value as StreamingService | '')}
-            aria-label="Filter by service"
-            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          >
-            <option value="">All Services</option>
-            <option value="hoopla">Hoopla</option>
-            <option value="kanopy">Kanopy</option>
-          </select>
-          <button
-            onClick={handleSearch}
-            disabled={loading || !query.trim()}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
-          >
-            {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
-            Search
-          </button>
-        </div>
+          <p id={searchHelpTextId} className="text-sm text-earth-600">
+            Enter a title, creator, or keyword. Use filters to narrow results before searching.
+          </p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setContentTypeFilter('')
+                setServiceFilter('')
+              }}
+              className="text-sm text-blue-700 hover:text-blue-800 underline underline-offset-2"
+            >
+              Clear filters
+            </button>
+          )}
+        </form>
       </div>
 
       {/* Results */}
       {searched && (
-        <div>
-          <p className="text-earth-600 mb-4">
+        <div id={searchResultsId} aria-live="polite" aria-atomic="true">
+          <p className="text-earth-600 mb-4" role="status">
             {results.length} result{results.length !== 1 ? 's' : ''} found
           </p>
           {results.length === 0 ? (
@@ -280,10 +323,12 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
               {results.map((item) => (
-                <div
+                <button
                   key={item.id}
-                  onClick={() => setSelectedItem(item)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedItem(item))(); } }}
-                  className="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
+                  type="button"
+                  onClick={() => setSelectedItem(item)}
+                  className="bg-white rounded-lg shadow overflow-hidden text-left hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
+                  aria-label={`View details for ${item.title}`}
                 >
                   <div className="aspect-[2/3] bg-earth-100 relative">
                     {item.cover_url ? (
@@ -329,7 +374,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                       )}
                     </div>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -339,13 +384,19 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
       {/* Item Detail Modal */}
       {selectedItem && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div
+            className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="streaming-item-title"
+          >
             <div className="p-6">
               <div className="flex justify-between items-start mb-4">
-                <h2 className="text-xl font-bold text-earth-900">{selectedItem.title}</h2>
+                <h2 id="streaming-item-title" className="text-xl font-bold text-earth-900">{selectedItem.title}</h2>
                 <button
                   onClick={() => setSelectedItem(null)}
                   className="text-earth-400 hover:text-earth-600"
+                  aria-label="Close item details"
                 >
                   <X className="w-6 h-6" />
                 </button>

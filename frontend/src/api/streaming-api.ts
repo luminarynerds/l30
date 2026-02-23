@@ -424,7 +424,7 @@ export async function searchStreaming(
   if (options.content_type) params.append('content_type', options.content_type)
   if (options.service) params.append('service', options.service)
   if (options.page) params.append('page', String(options.page))
-  if (options.page_size) params.append('page_size', String(options.page_size))
+  if (options.page_size) params.append('per_page', String(options.page_size))
 
   try {
     return await fetchApi<UnifiedSearchResponse>(`/streaming/search?${params.toString()}`, { token })
@@ -468,7 +468,7 @@ export async function checkoutStreamingContent(
   streamingItemId: number
 ): Promise<StreamingCheckout> {
   try {
-    return await fetchApi<StreamingCheckout>('/streaming/checkout', {
+    return await fetchApi<StreamingCheckout>('/streaming/checkouts', {
       method: 'POST',
       token,
       body: { streaming_item_id: streamingItemId },
@@ -520,8 +520,8 @@ export async function getUserStreamingCheckouts(
   status?: StreamingCheckoutStatus
 ): Promise<StreamingCheckout[]> {
   const url = status
-    ? `/streaming/checkouts/user/${userId}?status=${status}`
-    : `/streaming/checkouts/user/${userId}`
+    ? `/streaming/checkouts/patron/${userId}?status=${status}`
+    : `/streaming/checkouts/patron/${userId}`
 
   try {
     return await fetchApi<StreamingCheckout[]>(url, { token })
