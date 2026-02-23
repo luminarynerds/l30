@@ -19,6 +19,7 @@ import {
   getNoShowReport,
   getPopularTimesReport,
   getRoomUtilizationReport,
+  getStaffRooms,
   type NoShowReport,
   type PopularTimesReport,
   type RoomUtilizationReport,
@@ -129,14 +130,26 @@ async function fetchAllRoomReports(token: string, params: {
     getNoShowReport(token, params.start_date, params.end_date),
   ])
 
+  let roomTypeById = new Map<number, string>()
+  try {
+    const roomsData = await getStaffRooms(token, { include_inactive: true, per_page: 1000 })
+    roomTypeById = new Map(roomsData.items.map((room) => [room.id, room.room_type]))
+  } catch {
+    // Keep reports usable even if room metadata lookup fails.
+    roomTypeById = new Map<number, string>()
+  }
+
   return {
-    utilization: normalizeUtilizationResponse(utilizationData),
+    utilization: normalizeUtilizationResponse(utilizationData, roomTypeById),
     popularTimes: normalizePopularTimesResponse(popularTimesData),
     noShows: normalizeNoShowResponse(noShowsData),
   }
 }
 
-function normalizeUtilizationResponse(data: RoomUtilizationReport[]): RoomUtilizationResponse {
+function normalizeUtilizationResponse(
+  data: Array<RoomUtilizationReport & { room_type?: string }>,
+  roomTypeById: Map<number, string>
+): RoomUtilizationResponse {
   const totalReservations = data.reduce((sum, room) => sum + room.total_reservations, 0)
   const confirmedReservations = data.reduce((sum, room) => sum + room.completed_reservations, 0)
   const noShowReservations = data.reduce((sum, room) => sum + room.no_show_count, 0)
@@ -152,7 +165,7 @@ function normalizeUtilizationResponse(data: RoomUtilizationReport[]): RoomUtiliz
     by_room: data.map((room) => ({
       room_id: room.room_id,
       room_name: room.room_name,
-      room_type: "General", // TODO: Get actual room_type from room metadata
+      room_type: room.room_type ?? roomTypeById.get(room.room_id) ?? "Unknown",
       total_reservations: room.total_reservations,
       confirmed_reservations: room.completed_reservations,
       hours_booked: room.total_hours_booked,
