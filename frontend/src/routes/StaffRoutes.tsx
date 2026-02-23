@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
 import RequireFeature from '../components/RequireFeature'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
 const StaffDashboardPage = lazy(() => import('../pages/StaffDashboardPage'))
 const StaffCirculationPage = lazy(() => import('../pages/StaffCirculationPage'))
@@ -63,7 +64,7 @@ const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPag
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
 const StaffWorkflowsPage = lazy(() => import('../pages/StaffWorkflowsPage'))
-const EndOfDayPage = lazy(() => import('../pages/EndOfDayPage'))
+const EndOfDayPage = lazyWithRetry(() => import('../pages/EndOfDayPage'), 'staff-end-of-day')
 const StaffAudiobookReviewPage = lazy(() => import('../pages/StaffAudiobookReviewPage'))
 const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesPage'))
 const EndOfShiftPage = lazy(() => import('../pages/staff/EndOfShiftPage'))
