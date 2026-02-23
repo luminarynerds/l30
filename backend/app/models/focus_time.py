@@ -103,8 +103,8 @@ class FocusTimeBlock(Base):
     # Note: organization_id FK exists but no Organization model defined yet
     user = relationship("User", foreign_keys=[user_id])
     backup_contact = relationship("User", foreign_keys=[backup_contact_id])
-    recurrence_parent = relationship("FocusTimeBlock", remote_side=[id], foreign_keys=[recurrence_parent_id])
-    recurrence_children = relationship("FocusTimeBlock", foreign_keys=[recurrence_parent_id], remote_side=[recurrence_parent_id])
+    recurrence_parent = relationship("FocusTimeBlock", remote_side=[id], foreign_keys=[recurrence_parent_id], overlaps="recurrence_children")
+    recurrence_children = relationship("FocusTimeBlock", foreign_keys=[recurrence_parent_id], remote_side=[recurrence_parent_id], overlaps="recurrence_parent")
     approvals = relationship("FocusTimeApproval", back_populates="focus_block", cascade="all, delete-orphan")
     overrides = relationship("FocusTimeOverride", back_populates="focus_block", cascade="all, delete-orphan")
     tracking = relationship("FocusTimeTracking", back_populates="focus_block", uselist=False, cascade="all, delete-orphan")

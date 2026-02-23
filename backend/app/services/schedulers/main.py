@@ -3,8 +3,11 @@
 This module sets up the APScheduler scheduler and registers all jobs from the
 specialized job modules. It maintains backward compatibility by exposing the same
 public interface as the original scheduler_service module.
+
+Uses a file lock to ensure only one gunicorn worker runs the scheduler.
 """
 
+import fcntl
 from typing import Optional
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -85,6 +88,7 @@ logger = get_logger(__name__)
 # Global scheduler instance
 scheduler: Optional[AsyncIOScheduler] = None
 unified_scheduling_service: Optional[SchedulingService] = None
+_scheduler_lock_fd = None
 
 
 def init_scheduler() -> None:
@@ -96,12 +100,21 @@ def init_scheduler() -> None:
 
     Configure via SCHEDULER_JOB_STORE environment variable.
 
+    Uses a file lock so only one gunicorn worker runs the scheduler.
     Also initializes the unified scheduling service for job registry and metrics.
     """
-    global scheduler, unified_scheduling_service
+    global scheduler, unified_scheduling_service, _scheduler_lock_fd
 
     if not settings.scheduler_enabled:
         logger.info("Scheduler is disabled via configuration")
+        return
+
+    # Acquire exclusive lock — only one worker should run the scheduler
+    try:
+        _scheduler_lock_fd = open("/tmp/.lsc_scheduler.lock", "w")
+        fcntl.flock(_scheduler_lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (IOError, OSError):
+        logger.info("Another worker owns the scheduler lock — skipping scheduler init")
         return
 
     # Initialize the unified scheduling service
