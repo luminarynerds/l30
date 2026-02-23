@@ -636,8 +636,14 @@ async def get_patron_dashboard(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get patron's streaming dashboard with limits and active checkouts."""
-    dashboard = await manager.get_patron_dashboard(current_user)
-    return dashboard
+    try:
+        dashboard = await manager.get_patron_dashboard(current_user)
+        return dashboard
+    except StreamingServiceError:
+        raise
+    except Exception:
+        logger.exception("Failed to load patron streaming dashboard", extra={"user_id": current_user.id})
+        return PatronStreamingDashboard(services=[], total_active_checkouts=0, recent_checkouts=[])
 
 
 # =============================================================================
@@ -922,4 +928,3 @@ async def get_link__streaming_item_id__catalog__catalog_item_id_(
 ):
     """Get /link/{streaming_item_id}/catalog/{catalog_item_id} information."""
     raise HTTPException(status_code=501, detail="Not implemented")
-

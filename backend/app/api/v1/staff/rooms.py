@@ -143,7 +143,7 @@ async def create_room(
     return RoomResponse.model_validate(room)
 
 
-@router.get("/{room_id}", response_model=RoomResponse)
+@router.get("/{room_id:int}", response_model=RoomResponse)
 @limiter.limit("60/minute")
 async def get_room_details(
     request: Request,
@@ -157,7 +157,7 @@ async def get_room_details(
     return RoomResponse.model_validate(room)
 
 
-@router.put("/{room_id}", response_model=RoomResponse)
+@router.put("/{room_id:int}", response_model=RoomResponse)
 @limiter.limit("10/minute")
 async def update_room(
     request: Request,
@@ -201,7 +201,7 @@ async def update_room(
     return RoomResponse.model_validate(room)
 
 
-@router.delete("/{room_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{room_id:int}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def deactivate_room(
     request: Request,
@@ -243,9 +243,9 @@ async def deactivate_room(
     return None
 
 
-@router.get("/{room_id}/activate")
+@router.get("/{room_id:int}/activate")
 @limiter.limit("10/minute")
-@router.post("/{room_id}/activate")
+@router.post("/{room_id:int}/activate")
 @limiter.limit("10/minute")
 async def activate_room(
     request: Request,
@@ -423,7 +423,7 @@ async def list_all_reservations(
     }
 
 
-@router.get("/reservations/{reservation_id}", response_model=ReservationDetailResponse)
+@router.get("/reservations/{reservation_id:int}", response_model=ReservationDetailResponse)
 @limiter.limit("60/minute")
 async def get_reservation_details(
     request: Request,
@@ -474,9 +474,9 @@ async def get_reservation_details(
     )
 
 
-@router.get("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
+@router.get("/reservations/{reservation_id:int}/approve", response_model=ReservationResponse)
 @limiter.limit("30/minute")
-@router.post("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
+@router.post("/reservations/{reservation_id:int}/approve", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def approve_reservation(
     request: Request,
@@ -568,9 +568,9 @@ async def approve_reservation(
     )
 
 
-@router.get("/reservations/{reservation_id}/cancel", response_model=ReservationResponse)
+@router.get("/reservations/{reservation_id:int}/cancel", response_model=ReservationResponse)
 @limiter.limit("30/minute")
-@router.post("/reservations/{reservation_id}/cancel", response_model=ReservationResponse)
+@router.post("/reservations/{reservation_id:int}/cancel", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def staff_cancel_reservation(
     request: Request,
@@ -736,9 +736,9 @@ async def create_override_booking(
     )
 
 
-@router.get("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
+@router.get("/reservations/{reservation_id:int}/check-in", response_model=ReservationResponse)
 @limiter.limit("30/minute")
-@router.post("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
+@router.post("/reservations/{reservation_id:int}/check-in", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def staff_check_in_patron(
     request: Request,
@@ -836,7 +836,7 @@ async def create_equipment(
     return EquipmentResponse.model_validate(equipment)
 
 
-@router.put("/equipment/{equipment_id}", response_model=EquipmentResponse)
+@router.put("/equipment/{equipment_id:int}", response_model=EquipmentResponse)
 @limiter.limit("10/minute")
 async def update_equipment(
     request: Request,
@@ -1065,13 +1065,13 @@ async def get_no_show_report(
     )
 
 
-@router.get("/equipment/{equipment_id}")
+@router.get("/equipment/{equipment_id:int}")
 async def get_equipment__equipment_id_(
     equipment_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /equipment/{equipment_id} information."""
+    """Get /equipment/{equipment_id:int} information."""
     from app.models.equipment import Equipment
     from app.schemas.equipment import EquipmentResponse
 
