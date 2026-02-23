@@ -286,14 +286,30 @@ async def get_or_create_catalog_items(db, count: int = 20):
 
 
 async def get_or_create_item_copies(db, count: int = 20):
-    """Get existing item copies or create new ones."""
-    result = await db.execute(select(ItemCopy).limit(count))
-    items = result.scalars().all()
+    """Get existing item copies, deduplicated by catalog_item_id and excluding items with active checkouts."""
+    from sqlalchemy import text as sa_text
+
+    # Get catalog_item_ids that already have active checkouts
+    result = await db.execute(sa_text(
+        "SELECT item_id FROM checkouts WHERE status = 'active'"
+    ))
+    active_checkout_item_ids = {row[0] for row in result.fetchall()}
+
+    result = await db.execute(select(ItemCopy))
+    all_items = result.scalars().all()
+
+    # Deduplicate by catalog_item_id and exclude already-checked-out items
+    seen_catalog_ids = set()
+    items = []
+    for item in all_items:
+        if item.catalog_item_id not in seen_catalog_ids and item.catalog_item_id not in active_checkout_item_ids:
+            seen_catalog_ids.add(item.catalog_item_id)
+            items.append(item)
 
     if len(items) >= count:
         return items[:count]
 
-    print(f"  ⚠️  Warning: Only {len(items)} item copies found")
+    print(f"  ⚠️  Warning: Only {len(items)} available unique catalog item copies found (need {count})")
     return items
 
 
@@ -339,7 +355,7 @@ async def seed_diverse_patrons():
         result = await db.execute(select(Course).limit(2))
         courses = result.scalars().all()
 
-        item_idx = 0
+        item_idx = 0  # Track which item_copies have been used
 
         for patron_data in DIVERSE_PATRONS:
             email = patron_data["email"]
@@ -414,11 +430,29 @@ async def seed_diverse_patrons():
 
                 created_count += 1
 
-                # Add circulation data if specified
+                # Add circulation data if specified (use offset items to avoid unique constraint)
                 if patron_data.get("add_circulation"):
-                    await add_circulation_data(
-                        db, user, catalog_items, item_copies, patron_data.get("add_circulation")
-                    )
+                    circ_type = patron_data.get("add_circulation")
+                    # Allocate items based on what each type needs
+                    if circ_type == "overdue":
+                        needed = 1
+                    elif circ_type == "at_limit":
+                        needed = min(10, len(item_copies) - item_idx)
+                    elif circ_type == "reading_history":
+                        needed = min(5, len(item_copies) - item_idx)
+                    else:
+                        needed = min(5, len(item_copies) - item_idx)
+                    patron_items = item_copies[item_idx:item_idx + needed]
+                    patron_catalog = catalog_items[item_idx:item_idx + needed] if item_idx < len(catalog_items) else []
+                    if patron_items:
+                        await add_circulation_data(
+                            db, user, patron_catalog, patron_items, circ_type
+                        )
+                        # Only advance index for active checkouts (returned ones don't conflict)
+                        if circ_type in ("overdue", "at_limit"):
+                            item_idx += len(patron_items)
+                    else:
+                        print(f"  ⚠️  No items available for circulation data")
 
                 # Add fines if specified
                 if patron_data.get("add_fines"):
@@ -484,19 +518,19 @@ async def add_circulation_data(db, user, catalog_items, item_copies, circulation
             print(f"  📚 Added overdue checkout (due {5} days ago)")
 
     elif circulation_type == "at_limit":
-        # Create 10 active checkouts (typical checkout limit)
-        for i in range(10):
-            if i < len(item_copies):
-                checkout = Checkout(
-                    user_id=user.id,
-                    item_copy_id=item_copies[i].id,
-                    item_id=item_copies[i].catalog_item_id,
-                    status=CheckoutStatus.active,
-                    checked_out_at=now - timedelta(days=5),
-                    due_date=now + timedelta(days=16),
-                )
-                db.add(checkout)
-        print(f"  📚 Added 10 active checkouts (at checkout limit)")
+        # Create active checkouts up to available items (typical checkout limit is 10)
+        checkout_count = min(10, len(item_copies))
+        for i in range(checkout_count):
+            checkout = Checkout(
+                user_id=user.id,
+                item_copy_id=item_copies[i].id,
+                item_id=item_copies[i].catalog_item_id,
+                status=CheckoutStatus.active,
+                checked_out_at=now - timedelta(days=5),
+                due_date=now + timedelta(days=16),
+            )
+            db.add(checkout)
+        print(f"  📚 Added {checkout_count} active checkouts (at/near checkout limit)")
 
     elif circulation_type == "reading_history":
         # Create multiple checkouts showing reading history
