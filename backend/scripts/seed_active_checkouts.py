@@ -55,6 +55,13 @@ async def seed_active_checkouts():
             for idx, (item_copy_id, catalog_item_id) in enumerate(item_copies[:8]):
                 user_id = user_ids[idx % len(user_ids)]
 
+                # Skip if an active checkout already exists for this item
+                existing = await session.execute(text(
+                    "SELECT id FROM checkouts WHERE item_id = :iid AND status = 'active'"
+                ), {"iid": catalog_item_id})
+                if existing.fetchone():
+                    continue
+
                 # Mix of current and overdue
                 if idx % 3 == 0:
                     # Overdue (due 5 days ago)
