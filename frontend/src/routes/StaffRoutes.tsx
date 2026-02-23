@@ -44,6 +44,7 @@ const LostDamagedReportsPage = lazy(() => import('../pages/LostDamagedReportsPag
 const MakerspaceReportsPage = lazy(() => import('../pages/MakerspaceReportsPage'))
 const RoomReservationReportsPage = lazy(() => import('../pages/RoomReservationReportsPage'))
 const MarketingCampaignsPage = lazy(() => import('../pages/MarketingCampaignsPage'))
+const MarketingHubPage = lazy(() => import('../pages/MarketingHubPage'))
 const StaffEquipmentPage = lazy(() => import('../pages/StaffEquipmentPage'))
 const StaffLifecycleManagementPage = lazy(() => import('../pages/StaffLifecycleManagementPage'))
 const StaffOutreachPage = lazy(() => import('../pages/StaffOutreachPage'))
@@ -117,6 +118,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reports/makerspace" element={<Auth><MakerspaceReportsPage /></Auth>} />
       <Route path="reports/rooms" element={<Auth><RoomReservationReportsPage /></Auth>} />
       <Route path="marketing" element={<Auth><MarketingCampaignsPage /></Auth>} />
+      <Route path="marketing-hub" element={<Auth><MarketingHubPage /></Auth>} />
       <Route path="equipment" element={<Auth><StaffEquipmentPage /></Auth>} />
       <Route path="lifecycle" element={<Auth><StaffLifecycleManagementPage /></Auth>} />
       <Route path="outreach" element={<Auth><StaffOutreachPage /></Auth>} />
