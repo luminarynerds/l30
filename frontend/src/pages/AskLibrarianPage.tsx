@@ -21,45 +21,6 @@ interface ChatSession {
   sessionId?: string;
 }
 
-const FALLBACK_AGENTS: LibraryAgent[] = [
-  {
-    id: -1,
-    name: "Maya",
-    nickname: "Research Guide",
-    role: "Reference Librarian",
-    department: "Reference",
-    bio: "I can help with research questions, fact-checking, and finding trusted sources.",
-    personality: "friendly",
-    tone: "helpful",
-    specialties: ["Research help", "Databases", "Citations"],
-    can_help_with: ["Homework", "Research", "Source recommendations"],
-    avatar_color: "bg-lsc-orange",
-    initials: "M",
-    emoji: "📚",
-    greeting_message: "Hi! I'm Maya. What are you working on today?",
-    is_active: true,
-    email: null,
-  },
-  {
-    id: -2,
-    name: "Eli",
-    nickname: "Tech Coach",
-    role: "Digital Services Librarian",
-    department: "Technology",
-    bio: "I can help with ebooks, audiobooks, apps, and troubleshooting your library account.",
-    personality: "calm",
-    tone: "clear",
-    specialties: ["Digital resources", "Device help", "Account support"],
-    can_help_with: ["Libby", "Hoopla", "Login issues"],
-    avatar_color: "bg-blue-600",
-    initials: "E",
-    emoji: "💻",
-    greeting_message: "Hello! I'm Eli. Need help with an app or device?",
-    is_active: true,
-    email: null,
-  },
-];
-
 export default function AskLibrarianPage() {
   const AGENTS_LOAD_TIMEOUT_MS = 15000;
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
@@ -80,12 +41,7 @@ export default function AskLibrarianPage() {
           setTimeout(() => reject(new Error("Agents request timed out")), AGENTS_LOAD_TIMEOUT_MS)
         ),
       ]);
-      if (data.length === 0) {
-        setAgents(FALLBACK_AGENTS);
-        toast("Live librarians are temporarily unavailable. Showing backup assistants.");
-      } else {
-        setAgents(data);
-      }
+      setAgents(data);
     } catch (err) {
       setAgentsError("Unable to load librarians right now");
       toast.error(getUserMessage(err, "Unable to load librarians right now"));
@@ -132,25 +88,6 @@ export default function AskLibrarianPage() {
     setIsTyping(true);
 
     try {
-      if (chatSession.agent.id < 0) {
-        const fallbackMessage: Message = {
-          id: `fallback-${Date.now()}`,
-          sender: "agent",
-          text:
-            "Thanks for your question. Our live librarian system is temporarily offline, but you can still reach staff through the Contact page and we'll get back to you quickly.",
-          timestamp: new Date(),
-        };
-
-        setChatSession((prev) => {
-          if (!prev) return null;
-          return {
-            ...prev,
-            messages: [...prev.messages, fallbackMessage],
-          };
-        });
-        return;
-      }
-
       const response = await chatWithAgent(
         chatSession.agent.id,
         inputMessage,
