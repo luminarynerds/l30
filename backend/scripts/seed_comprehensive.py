@@ -150,6 +150,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=7, hours=19, minutes=30),
      "location": "Main Branch Meeting Room", "max_participants": 15,
      "description": "Monthly discussion group for neurodivergent adults. This month: Devon Price's Unmasking Autism.",
+     "image_url": "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=600&h=400&fit=crop&sig=1",
      "is_published": True, "requires_registration": True},
 
     {"title": "Friday Cookie Social @ Elmdale", "event_type": "social",
@@ -157,6 +158,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=4, hours=16),
      "location": "Elmdale Branch", "max_participants": 50,
      "description": "Donna Fay's famous Friday cookies! This week: double chocolate chip. Come for treats, stay for community.",
+     "image_url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=400&fit=crop&sig=2",
      "is_published": True, "requires_registration": False},
 
     {"title": "Tech Help Tuesday: AI Literacy", "event_type": "workshop",
@@ -164,6 +166,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=9, hours=12),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Learn about AI tools, ChatGPT, and how to use them safely. Beginner-friendly!",
+     "image_url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=400&fit=crop&sig=3",
      "is_published": True, "requires_registration": True},
 
     {"title": "Story Time: Sensory-Friendly Session", "event_type": "children",
@@ -171,6 +174,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=5, hours=11, minutes=15),
      "location": "Main Branch Children's Area", "max_participants": 20,
      "description": "Stories, songs, and activities in a calm environment. Lights dimmed, volume low, movement welcome.",
+     "image_url": "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600&h=400&fit=crop&sig=4",
      "is_published": True, "requires_registration": False},
 
     {"title": "Board Game Night", "event_type": "social",
@@ -178,6 +182,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=12, hours=21),
      "location": "Main Branch", "max_participants": 30,
      "description": "Try games from our collection! This week featuring Wingspan, Catan, and Ticket to Ride.",
+     "image_url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=400&fit=crop&sig=5",
      "is_published": True, "requires_registration": False},
 
     {"title": "Writers Circle", "event_type": "workshop",
@@ -185,6 +190,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=14, hours=20, minutes=30),
      "location": "Main Branch", "max_participants": 15,
      "description": "Share your work and get supportive feedback. All genres welcome.",
+     "image_url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=400&fit=crop&sig=6",
      "is_published": True, "requires_registration": True},
 
     # AI Tools Class Series - linked from Digital Resources page
@@ -193,6 +199,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=10, hours=16),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Learn the basics of ChatGPT and how to write effective prompts. No experience necessary. We'll cover what AI can and can't do, privacy considerations, and hands-on practice.",
+     "image_url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop&sig=7",
      "is_published": True, "requires_registration": True,
      "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
 
@@ -201,6 +208,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=17, hours=16),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Create your own custom ChatGPT assistants for specific tasks. Build a research helper, writing coach, or any tool you need. Bring your ideas!",
+     "image_url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop&sig=8",
      "is_published": True, "requires_registration": True,
      "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
 
@@ -209,6 +217,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=24, hours=16),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Use AI tools to polish your resume, prepare for interviews, and research companies. Practical skills for your job search. Bring your resume if you have one.",
+     "image_url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop&sig=9",
      "is_published": True, "requires_registration": True,
      "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
 
@@ -217,6 +226,7 @@ EVENTS = [
      "end_time": datetime.now(timezone.utc) + timedelta(days=31, hours=16),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Learn to spot AI-generated content, verify information, and use AI responsibly. Essential skills for navigating the modern information landscape.",
+     "image_url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop&sig=10",
      "is_published": True, "requires_registration": True,
      "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
 
@@ -227,6 +237,7 @@ EVENTS = [
      "location": "Main Branch Community Room", "max_participants": 40,
      "audience": "All Ages",
      "description": "Connect with other sports card collectors! Buy, sell, and trade cards. Bring your collections and negotiate your best deals. No professional dealers please.",
+     "image_url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=400&fit=crop&sig=11",
      "is_published": True, "requires_registration": False},
 
     {"title": "WNBA Watch Party: Championship Game", "event_type": "social", "category": "WNBA",
@@ -235,6 +246,7 @@ EVENTS = [
      "location": "Main Branch Theater", "max_participants": 100,
      "audience": "Adults",
      "description": "Join us for the WNBA Championship game! Snacks provided. Come early for good seating. Let's celebrate the best basketball on earth!",
+     "image_url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=400&fit=crop&sig=12",
      "is_published": True, "requires_registration": False},
 
     {"title": "Sports Card Grading Workshop", "event_type": "workshop", "category": "Sports Cards",
@@ -243,6 +255,7 @@ EVENTS = [
      "location": "Main Branch Meeting Room", "max_participants": 20,
      "audience": "Adults",
      "description": "Learn the basics of card grading! Understand condition grades (PSA, Beckett standards) and how they affect card value. Bring cards to evaluate.",
+     "image_url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=400&fit=crop&sig=13",
      "is_published": True, "requires_registration": True},
 
     {"title": "WNBA Trivia Night", "event_type": "social", "category": "WNBA",
@@ -251,6 +264,7 @@ EVENTS = [
      "location": "Main Branch", "max_participants": 50,
      "audience": "All Ages",
      "description": "Test your WNBA knowledge! Teams compete for prizes. Hosted by a librarian who's been watching since the league began. All skill levels welcome.",
+     "image_url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=400&fit=crop&sig=14",
      "is_published": True, "requires_registration": True},
 ]
 
@@ -339,8 +353,8 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, max_attendees, registration_required, is_published, series_id, series_name, share_count) "
-                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :m, :r, true, :sid, :sn, 0)"
+                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, max_attendees, registration_required, is_published, series_id, series_name, share_count, image_url) "
+                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :m, :r, true, :sid, :sn, 0, :img)"
                 ), {
                     "t": event_data["title"],
                     "d": event_data["description"],
@@ -352,7 +366,8 @@ async def seed_all():
                     "m": event_data["max_participants"],
                     "r": event_data.get("requires_registration", False),
                     "sid": event_data.get("series_id"),
-                    "sn": event_data.get("series_name")
+                    "sn": event_data.get("series_name"),
+                    "img": event_data.get("image_url")
                 })
                 added += 1
             await session.commit()

@@ -25,6 +25,7 @@ AUTHORS = [
         "full_name": "Margaret Hayes",
         "bio": "Local historian and storyteller, born and raised in Schitt Creek. I write about the people and places that make our town special.",
         "verification_status": "verified",
+        "profile_image_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&sig=201",
     },
     {
         "pen_name": "J.R. Thompson",
@@ -32,6 +33,7 @@ AUTHORS = [
         "full_name": "James Robert Thompson",
         "bio": "Mystery writer and retired librarian. Spent 30 years at Little Schitt Creek Library before turning to full-time writing.",
         "verification_status": "verified",
+        "profile_image_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&sig=202",
     },
     {
         "pen_name": "Sarah Chen",
@@ -39,6 +41,7 @@ AUTHORS = [
         "full_name": "Sarah Chen",
         "bio": "Science fiction enthusiast and software developer. Writing from my apartment above the hardware store.",
         "verification_status": "verified",
+        "profile_image_url": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&sig=203",
     },
     {
         "pen_name": "Robert 'Bob' Martinez",
@@ -46,6 +49,7 @@ AUTHORS = [
         "full_name": "Robert Martinez",
         "bio": "Local farmer and poet. My poems are inspired by the changing seasons and the land that feeds us.",
         "verification_status": "verified",
+        "profile_image_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&sig=204",
     },
     {
         "pen_name": "Emily Rose",
@@ -53,6 +57,7 @@ AUTHORS = [
         "full_name": "Emily Rose Patterson",
         "bio": "Romance writer and owner of The Cozy Corner Café. My characters always find love over a good cup of coffee.",
         "verification_status": "verified",
+        "profile_image_url": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&sig=205",
     },
 ]
 
@@ -63,6 +68,7 @@ EBOOKS = [
         "title": "Echoes of Schitt Creek: A Local History",
         "description": "A comprehensive look at our town's fascinating past, from its founding in 1847 to the present day. Filled with stories from longtime residents and rare photographs from the town archives.",
         "genre": "Local History",
+        "cover_url": "https://images.unsplash.com/photo-1461360228754-6e81c478b882?w=300&h=450&fit=crop&sig=101",
         "content_rating": "g",  # General Audiences
         "total_copies": 3,
         "borrow_duration_days": 14,
@@ -74,6 +80,7 @@ EBOOKS = [
         "title": "Murder at the Maple Syrup Festival",
         "description": "When the town's annual festival turns deadly, retired librarian Detective Frank Walsh must navigate small-town secrets to find the killer. A cozy mystery set right here in Schitt Creek.",
         "genre": "Mystery",
+        "cover_url": "https://images.unsplash.com/photo-1587876931567-564ce588bfbd?w=300&h=450&fit=crop&sig=102",
         "content_rating": "pg13",  # PG-13
         "total_copies": 5,
         "borrow_duration_days": 21,
@@ -85,6 +92,7 @@ EBOOKS = [
         "title": "The Case of the Missing Manuscripts",
         "description": "Detective Walsh returns! When rare books start disappearing from the library, he must solve the case before the collection is lost forever. Second in the Schitt Creek Mysteries series.",
         "genre": "Mystery",
+        "cover_url": "https://images.unsplash.com/photo-1587876931567-564ce588bfbd?w=300&h=450&fit=crop&sig=103",
         "content_rating": "pg13",  # PG-13
         "total_copies": 4,
         "borrow_duration_days": 21,
@@ -96,6 +104,7 @@ EBOOKS = [
         "title": "Colony 7: First Winter",
         "description": "When humanity's first colony ship reaches a distant world, they discover they're not alone. A gripping sci-fi thriller about survival, first contact, and what it means to be human.",
         "genre": "Science Fiction",
+        "cover_url": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=300&h=450&fit=crop&sig=104",
         "content_rating": "r",  # Restricted
         "total_copies": 3,
         "current_borrows": 3,
@@ -108,6 +117,7 @@ EBOOKS = [
         "title": "The Quantum Garden",
         "description": "A botanist discovers that plants in her greenhouse are quantum-entangled with flora on other planets. A thoughtful exploration of connection and consciousness.",
         "genre": "Science Fiction",
+        "cover_url": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=300&h=450&fit=crop&sig=105",
         "content_rating": "g",  # General Audiences
         "total_copies": 2,
         "current_borrows": 1,
@@ -120,6 +130,7 @@ EBOOKS = [
         "title": "Harvest Moon: Poems from the Farm",
         "description": "A collection of poems celebrating rural life, the changing seasons, and the quiet wisdom found in working the land. Written from the heart of our farming community.",
         "genre": "Poetry",
+        "cover_url": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop&sig=106",
         "content_rating": "g",  # General Audiences
         "total_copies": 2,
         "borrow_duration_days": 14,
@@ -131,6 +142,7 @@ EBOOKS = [
         "title": "Love Brews at The Cozy Corner",
         "description": "When city lawyer Amanda returns to Schitt Creek to settle her grandmother's estate, she never expected to fall for Jake, the charming café owner next door. A sweet small-town romance.",
         "genre": "Romance",
+        "cover_url": "https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=300&h=450&fit=crop&sig=107",
         "content_rating": "pg",  # PG
         "total_copies": 6,
         "current_borrows": 5,
@@ -143,6 +155,7 @@ EBOOKS = [
         "title": "Second Chances at Sunset Lodge",
         "description": "Two former high school sweethearts reunite at a friend's wedding and get a second chance at love. Book 2 in the Schitt Creek Romance series.",
         "genre": "Romance",
+        "cover_url": "https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=300&h=450&fit=crop&sig=108",
         "content_rating": "pg13",  # PG-13
         "total_copies": 4,
         "current_borrows": 2,
@@ -155,6 +168,7 @@ EBOOKS = [
         "title": "Tales from Main Street: Voices of Our Neighbors",
         "description": "Oral histories collected from 50 years of conversations with Schitt Creek residents. Their stories, struggles, triumphs, and the threads that bind our community together.",
         "genre": "Non-Fiction",
+        "cover_url": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop&sig=109",
         "content_rating": "g",  # General Audiences
         "total_copies": 2,
         "current_borrows": 1,
@@ -167,6 +181,7 @@ EBOOKS = [
         "title": "Growing Season: A Farmer's Memoir",
         "description": "Fifty years of farming in Schitt Creek. A memoir about family, land, loss, and the lessons learned from a lifetime of growing things.",
         "genre": "Biography",
+        "cover_url": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop&sig=110",
         "content_rating": "pg",  # PG
         "total_copies": 3,
         "borrow_duration_days": 21,
@@ -226,6 +241,7 @@ async def seed_indie_content():
                     pen_name=author_data["pen_name"],
                     bio=author_data["bio"],
                     verification_status=author_data["verification_status"],  # Raw string "verified"
+                    profile_image_url=author_data.get("profile_image_url"),
                     verified_at=datetime.now(timezone.utc) - timedelta(days=30),
                     agreement_accepted=True,
                     agreement_accepted_at=datetime.now(timezone.utc) - timedelta(days=60)
