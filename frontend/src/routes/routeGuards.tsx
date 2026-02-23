@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import RequireAuth from '../components/RequireAuth'
 import RequireFeature from '../components/RequireFeature'
+import RequireStreamingFeature from '../components/RequireStreamingFeature'
 
 export function withAuth(element: ReactElement, requiredRoles?: string[]): ReactElement {
   return <RequireAuth requiredRoles={requiredRoles}>{element}</RequireAuth>
@@ -8,4 +9,9 @@ export function withAuth(element: ReactElement, requiredRoles?: string[]): React
 
 export function withFeature(feature: string, element: ReactNode): ReactElement {
   return <RequireFeature feature={feature}>{element}</RequireFeature>
+}
+
+
+export function withStreamingFeature(element: ReactNode): ReactElement {
+  return <RequireStreamingFeature>{element}</RequireStreamingFeature>
 }

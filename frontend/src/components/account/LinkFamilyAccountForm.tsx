@@ -1,0 +1,149 @@
+/**
+ * LinkFamilyAccountForm Component
+ *
+ * Allows child accounts to request linking to a parent account.
+ * Sends a link request to the parent email address.
+ */
+
+import React, { useState } from 'react';
+import { AlertCircle, CheckCircle, XCircle, Loader } from 'lucide-react';
+
+interface LinkFamilyAccountFormProps {
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}
+
+export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
+  onSuccess,
+  onCancel,
+}) => {
+  const [parentEmail, setParentEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSuccess(false);
+
+    try {
+      const response = await fetch('/api/v1/households/link-request', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          parent_email: parentEmail,
+          message: message || null,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail || 'Failed to send link request');
+      }
+
+      setSuccess(true);
+      setParentEmail('');
+      setMessage('');
+
+      if (onSuccess) {
+        setTimeout(() => onSuccess(), 1500);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (success) {
+    return (
+      <div className="p-6 bg-green-50 border border-green-200 rounded-lg">
+        <div className="flex items-start gap-3">
+          <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-semibold text-green-900">Link Request Sent</h3>
+            <p className="text-sm text-green-800 mt-1">
+              Your parent will receive a request to approve linking your accounts.
+              Once approved, you'll be able to share family features.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label htmlFor="parentEmail" className="block text-sm font-medium text-gray-700">
+          Parent Email Address
+        </label>
+        <input
+          type="email"
+          id="parentEmail"
+          value={parentEmail}
+          onChange={(e) => setParentEmail(e.target.value)}
+          placeholder="parent@example.com"
+          required
+          disabled={loading}
+          className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50"
+        />
+        <p className="text-xs text-gray-500 mt-1">
+          Enter the email address of the parent account you want to link to.
+        </p>
+      </div>
+
+      <div>
+        <label htmlFor="message" className="block text-sm font-medium text-gray-700">
+          Message (Optional)
+        </label>
+        <textarea
+          id="message"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Add a message to your link request..."
+          disabled={loading}
+          maxLength={500}
+          rows={3}
+          className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50"
+        />
+        <p className="text-xs text-gray-500 mt-1">
+          {message.length}/500 characters
+        </p>
+      </div>
+
+      {error && (
+        <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-md">
+          <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-red-800">{error}</div>
+        </div>
+      )}
+
+      <div className="flex gap-3 justify-end pt-4">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={loading}
+            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:bg-gray-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={loading || !parentEmail}
+          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-blue-400 flex items-center gap-2"
+        >
+          {loading && <Loader className="w-4 h-4 animate-spin" />}
+          {loading ? 'Sending...' : 'Send Link Request'}
+        </button>
+      </div>
+    </form>
+  );
+};

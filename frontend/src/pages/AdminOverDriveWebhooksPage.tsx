@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
@@ -72,6 +72,12 @@ interface WebhookStats {
   event_type_breakdown: Record<string, number>
 }
 
+const formatEventTypeLabel = (eventType: string) =>
+  eventType
+    .split(".")
+    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+    .join(" ")
+
 // ==================== Component ====================
 
 export default function AdminOverDriveWebhooksPage(): React.ReactElement {
@@ -92,13 +98,19 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState("")
   const [expandedEventId, setExpandedEventId] = useState<number | null>(null)
 
-  // Available event types for OverDrive webhooks
-  const availableEventTypes = [
-    { id: "hold.ready", label: "Hold Ready", description: "Hold is ready for checkout" },
-    { id: "checkout.expiring", label: "Checkout Expiring", description: "Checkout is about to expire" },
-    { id: "checkout.expired", label: "Checkout Expired", description: "Checkout has expired" },
-    { id: "hold.expired", label: "Hold Expired", description: "Hold has expired" },
-  ]
+  const availableEventTypes = useMemo(() => {
+    const configured = config?.event_types_enabled || []
+    const fromEvents = events.map((event) => event.event_type)
+    const fromStats = stats ? Object.keys(stats.event_type_breakdown) : []
+
+    return Array.from(new Set([...configured, ...fromEvents, ...fromStats]))
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b))
+      .map((eventType) => ({
+        id: eventType,
+        label: formatEventTypeLabel(eventType),
+      }))
+  }, [config?.event_types_enabled, events, stats])
 
   useEffect(() => {
     if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role))) {
@@ -556,32 +568,39 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                       Enabled Event Types
                     </h3>
-                    <div className="space-y-3">
-                      {availableEventTypes.map((eventType) => (
-                        <div
-                          key={eventType.id}
-                          className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg"
-                        >
-                          <div>
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                              {eventType.label}
-                            </p>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                              {eventType.description}
-                            </p>
+                    {availableEventTypes.length === 0 ? (
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        No event types detected yet. Event types will appear automatically as webhook
+                        activity is received.
+                      </p>
+                    ) : (
+                      <div className="space-y-3">
+                        {availableEventTypes.map((eventType) => (
+                          <div
+                            key={eventType.id}
+                            className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg"
+                          >
+                            <div>
+                              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                {eventType.label}
+                              </p>
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                                {eventType.id}
+                              </p>
+                            </div>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={config.event_types_enabled?.includes(eventType.id) || false}
+                                onChange={() => toggleEventType(eventType.id)}
+                                className="sr-only peer"
+                              />
+                              <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
+                            </label>
                           </div>
-                          <label className="relative inline-flex items-center cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={config.event_types_enabled?.includes(eventType.id) || false}
-                              onChange={() => toggleEventType(eventType.id)}
-                              className="sr-only peer"
-                            />
-                            <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
-                          </label>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Retry Settings */}

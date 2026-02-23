@@ -1,1 +1,1 @@
-export { searchPatrons, searchPatronsSuggestions } from '../../services/staff-api'
+export { searchPatrons, searchPatronsSuggestions } from '../staff-api'

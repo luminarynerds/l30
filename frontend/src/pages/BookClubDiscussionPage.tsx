@@ -60,7 +60,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
             </div>
 
             {/* Chat Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4" aria-live="polite">
               <div className="flex items-center justify-center h-full">
                 <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center">
                   Chat messages will appear here during the meeting.
@@ -84,7 +84,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder="Type a message..."
-                  className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   maxLength={500}
                 />
                 <button

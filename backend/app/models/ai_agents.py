@@ -103,7 +103,8 @@ class AgentConversation(Base):
     feedback_note = Column(Text)
 
     # Metadata
-    response_time_ms = Column(Integer)  # How long did it take to respond, server_default=func.now())
+    response_time_ms = Column(Integer)  # How long did it take to respond
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     agent = relationship("LibraryAgent", back_populates="conversations")

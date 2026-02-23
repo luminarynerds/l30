@@ -47,6 +47,26 @@ async def require_authenticated(
     return current_user
 
 
+async def require_patron(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires PATRON role (non-staff/admin users).
+
+    Use for:
+    - Patron-facing operations
+    - Account management
+    - Circulation operations
+    - Reading history
+    """
+    if current_user.role != UserRole.PATRON:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Patron access required",
+        )
+    return current_user
+
+
 async def require_staff(
     current_user: User = Depends(get_current_user),
 ) -> User:

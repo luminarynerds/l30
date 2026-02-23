@@ -121,7 +121,7 @@ export function IndieAudiobookCatalogPage() {
                   setSearchQuery(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
             <Button
@@ -171,7 +171,7 @@ export function IndieAudiobookCatalogPage() {
                       setSelectedGenre(e.target.value || undefined)
                       setCurrentPage(1)
                     }}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -209,7 +209,7 @@ export function IndieAudiobookCatalogPage() {
                       setMinDuration(e.target.value ? parseInt(e.target.value) : undefined)
                       setCurrentPage(1)
                     }}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400"
                   />
                 </div>
               </div>

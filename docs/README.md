@@ -14,6 +14,11 @@ This directory contains the maintained documentation set for the current `0.1.x`
 - [API docs index](./api/README.md)
 - [Architecture docs](./architecture/)
 - [Testing guide](./development/testing.md)
+- [Journey instrumentation docs](../backend/docs/README.md)
+
+### Product/help content maintainer
+- [FAQ content source (frontend)](../frontend/src/data/faq/)
+- [User-facing feature docs](./features/README.md)
 
 ### Operations/on-call
 - [Deployment guide](./operations/DEPLOYMENT.md)

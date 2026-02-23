@@ -4,6 +4,7 @@ import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, Heart, Mes
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
+import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
 import { useStickyHeader } from '../hooks/useStickyHeader'
@@ -18,6 +19,7 @@ import HeaderSearch from './HeaderSearch'
 import LibraryStatusBanner from './LibraryStatusBanner'
 import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
+import AccessibilityQuickControls from './AccessibilityQuickControls'
 import { PanicAlertSystem } from './PanicAlertSystem'
 import CommandPalette from './CommandPalette/CommandPalette'
 import { clsx } from '../utils/helpers'
@@ -60,6 +62,7 @@ export default function Layout(): React.ReactElement {
   const { preferences } = usePreferences()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const { isSticky, isVisible } = useStickyHeader(80)
+  const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -85,7 +88,7 @@ export default function Layout(): React.ReactElement {
       {
         heading: t('navigation.happeningNow'),
         items: [
-          { to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') },
+          ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
           { to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck, description: t('navigation.learnDesc') },
         ],
       },
@@ -117,9 +120,9 @@ export default function Layout(): React.ReactElement {
         heading: t('navigation.community'),
         items: [
           { to: '/databases', label: t('navigation.databases'), icon: Database, description: t('navigation.databasesDesc') },
-          { to: '/board/meetings', label: 'Board Meetings', icon: Gavel, description: 'View upcoming and past trustee meetings, agendas, and details.' },
+          ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: 'Board Meetings', icon: Gavel, description: 'View upcoming and past trustee meetings, agendas, and details.' }] : []),
           { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') },
-          { to: '/community', label: t('navigation.communityResources'), icon: Users, description: t('navigation.communityResourcesDesc') },
+          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/community', label: t('navigation.communityResources'), icon: Users, description: t('navigation.communityResourcesDesc') }] : []),
           ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: t('navigation.seedLibrary'), icon: Leaf, description: t('navigation.seedLibraryDesc') }] : []),
         ],
       },
@@ -320,6 +323,16 @@ export default function Layout(): React.ReactElement {
                   ) : (
                     <Moon aria-hidden="true" className="w-5 h-5" />
                   )}
+                </button>
+
+                {/* Mode toggle button */}
+                <button
+                  onClick={toggleMode}
+                  disabled={isLoading}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
+                  title={isEssentialsMode ? 'Switch to full mode' : 'Switch to essentials mode'}
+                >
+                  {isEssentialsMode ? '≡ Full Mode' : '✓ Essentials Mode'}
                 </button>
 
                 {/* Quick Action CTA - Get a Library Card (for non-authenticated users) */}
@@ -573,7 +586,7 @@ export default function Layout(): React.ReactElement {
         className={clsx(
           "flex-1",
           isAdminRoute
-            ? "overflow-hidden"
+            ? "overflow-hidden min-h-0"
             : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
         )}
         tabIndex={-1}
@@ -583,6 +596,7 @@ export default function Layout(): React.ReactElement {
       </main>
 
       {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <AccessibilityQuickControls />}
 
       {/* Mobile Bottom Navigation */}
       {!isAdminRoute && (

@@ -28,7 +28,7 @@ class StoredEvent(Base):
     event_type = Column(String(100), nullable=False, index=True)
     version = Column(Integer, nullable=False)
     data = Column(JSONB, nullable=False)
-    metadata = Column(JSONB, nullable=True)
+    event_metadata = Column("metadata", JSONB, nullable=True)
     created_at = Column(
         DateTime(timezone=True),
         nullable=False,

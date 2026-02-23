@@ -250,7 +250,7 @@ export default function DocumentsSection({
             aria-label="Search documents"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
@@ -263,7 +263,7 @@ export default function DocumentsSection({
               id="documents-type-filter"
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-3 py-1 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
+              className="px-3 py-1 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
             >
               <option value="All">All Types</option>
               {DOCUMENT_TYPES.map((type) => (
@@ -306,7 +306,7 @@ export default function DocumentsSection({
       )}
 
       {/* Documents List */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 overflow-hidden">
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
         {filteredDocuments.length === 0 ? (
           <div className="p-8 text-center">
             <Archive className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
@@ -317,7 +317,7 @@ export default function DocumentsSection({
         ) : (
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)]">
             <table className="w-full" aria-label="Board documents">
-              <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-lsc-200 dark:border-earth-700">
+              <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
                 <tr>
                   <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                     Document
@@ -336,7 +336,7 @@ export default function DocumentsSection({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-200 dark:divide-earth-700">
+              <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                 {filteredDocuments.map((doc) => (
                   <tr
                     key={doc.id}
@@ -546,7 +546,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Add Document</h2>
           <button
             onClick={onCancel}
@@ -567,7 +567,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               value={formData.document_type}
               onChange={handleChange}
               disabled={loading}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             >
               {DOCUMENT_TYPES.map((type) => (
                 <option key={type} value={type}>
@@ -588,7 +588,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               onChange={handleChange}
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
-                errors.title ? 'border-red-500' : 'border-lsc-200 dark:border-earth-700'
+                errors.title ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
               placeholder="Document title"
             />
@@ -605,7 +605,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               onChange={handleChange}
               disabled={loading}
               rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="Brief description of the document"
             />
           </div>
@@ -621,7 +621,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               onChange={handleChange}
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
-                errors.filename ? 'border-red-500' : 'border-lsc-200 dark:border-earth-700'
+                errors.filename ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
               placeholder="document.pdf"
             />
@@ -639,7 +639,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               onChange={handleChange}
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
-                errors.file_path ? 'border-red-500' : 'border-lsc-200 dark:border-earth-700'
+                errors.file_path ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
               placeholder="/documents/board/2026/document.pdf or https://..."
             />
@@ -657,7 +657,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
                 value={formData.mime_type}
                 onChange={handleChange}
                 disabled={loading}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="application/pdf"
               />
             </div>
@@ -671,7 +671,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
                 value={formData.file_size_bytes || ''}
                 onChange={(e) => setFormData(prev => ({ ...prev, file_size_bytes: e.target.value ? parseInt(e.target.value) : undefined }))}
                 disabled={loading}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="1024000"
               />
             </div>
@@ -692,12 +692,12 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
             </label>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+          <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
             <button
               type="button"
               onClick={onCancel}
               disabled={loading}
-              className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
             >
               Cancel
             </button>

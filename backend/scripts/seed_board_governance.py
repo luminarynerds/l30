@@ -28,7 +28,7 @@ sys.path.insert(0, str(backend_path))
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library",
+    "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@localhost:5434/lsc_library",
 )
 engine = create_async_engine(DATABASE_URL)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -407,15 +407,13 @@ async def seed_meeting_minutes(session, user_id):
                  meeting_adjourned_at, members_present, members_absent,
                  members_excused, guests_present, quorum_met, quorum_count,
                  approved, approved_at, approved_by_id, approval_vote_result,
-                 public_notes, published_at, published_by_id, notes,
-                 prepared_by_id, prepared_at, created_by_id)
+                 notes, prepared_by_id, prepared_at, created_by_id)
                 VALUES
                 (:meeting_id, :status, :sections, :called_to_order,
                  :adjourned_at, :members_present, :members_absent,
                  :members_excused, :guests, :quorum_met, :quorum_count,
                  :approved, :approved_at, :approved_by_id, :approval_vote_result,
-                 :public_notes, :published_at, :published_by_id, :notes,
-                 :prepared_by_id, :prepared_at, :created_by_id)
+                 :notes, :prepared_by_id, :prepared_at, :created_by_id)
             """),
             {
                 "meeting_id": meeting_id,
@@ -436,10 +434,7 @@ async def seed_meeting_minutes(session, user_id):
                 "approved_at": scheduled_date + timedelta(days=30),
                 "approved_by_id": user_id,
                 "approval_vote_result": "Approved unanimously",
-                "public_notes": "These minutes were approved at the following regular board meeting.",
-                "published_at": scheduled_date + timedelta(days=31),
-                "published_by_id": user_id,
-                "notes": None,
+                "notes": "These minutes were approved at the following regular board meeting.",
                 "prepared_by_id": user_id,
                 "prepared_at": scheduled_date + timedelta(days=3),
                 "created_by_id": user_id,
@@ -1279,12 +1274,21 @@ async def seed_audit_logs(session, user_id):
     print("\n--- Seeding Audit Log Entries ---")
 
     # Check board audit logs
-    result = await session.execute(text("SELECT COUNT(*) FROM board_audit_logs"))
-    board_count = result.scalar()
+    try:
+        result = await session.execute(text("SELECT COUNT(*) FROM board_audit_logs"))
+        board_count = result.scalar()
+    except Exception:
+        await session.rollback()
+        print("  ⏭️  board_audit_logs table does not exist, skipping audit logs")
+        return
 
-    # Check strategic audit logs
-    result = await session.execute(text("SELECT COUNT(*) FROM strategic_audit_logs"))
-    strategic_count = result.scalar()
+    try:
+        result = await session.execute(text("SELECT COUNT(*) FROM strategic_audit_logs"))
+        strategic_count = result.scalar()
+    except Exception:
+        await session.rollback()
+        print("  ⏭️  strategic_audit_logs table does not exist, skipping audit logs")
+        return
 
     if (board_count and board_count > 0) and (strategic_count and strategic_count > 0):
         print(f"  Audit logs already exist (board: {board_count}, strategic: {strategic_count}), skipping")
@@ -1443,23 +1447,23 @@ async def seed_audit_logs(session, user_id):
 
         added_board = 0
         for log in board_logs:
+            # Merge notes into details JSON
+            details_str = log["details"]
             await session.execute(
                 text("""
                     INSERT INTO board_audit_logs
-                    (user_id, action, entity_type, entity_id, meeting_id,
-                     details, ip_address, notes, created_at)
+                    (user_id, action, entity_type, entity_id,
+                     details, created_at)
                     VALUES
-                    (:user_id, :action, :entity_type, :entity_id, :meeting_id,
-                     :details, '127.0.0.1', :notes, :created_at)
+                    (:user_id, :action, :entity_type, :entity_id,
+                     :details, :created_at)
                 """),
                 {
                     "user_id": user_id,
                     "action": log["action"],
                     "entity_type": log["entity_type"],
                     "entity_id": log["entity_id"],
-                    "meeting_id": log["meeting_id"],
-                    "details": log["details"],
-                    "notes": log["notes"],
+                    "details": details_str,
                     "created_at": log["created_at"],
                 },
             )
@@ -1529,10 +1533,10 @@ async def seed_audit_logs(session, user_id):
                 text("""
                     INSERT INTO strategic_audit_logs
                     (entity_type, entity_id, action, changes,
-                     user_id, ip_address, created_at)
+                     user_id, ip_address)
                     VALUES
                     (:entity_type, :entity_id, :action, :changes,
-                     :user_id, '127.0.0.1', :created_at)
+                     :user_id, '127.0.0.1')
                 """),
                 {
                     "entity_type": log["entity_type"],
@@ -1540,7 +1544,6 @@ async def seed_audit_logs(session, user_id):
                     "action": log["action"],
                     "changes": log["changes"],
                     "user_id": user_id,
-                    "created_at": log["created_at"],
                 },
             )
             added_strategic += 1

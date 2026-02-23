@@ -5,7 +5,7 @@ import {
   getMergeAuditDetails,
   type MergeHistoryResponse,
   type MergeAuditDetails,
-} from '@/services/staff-api'
+} from '@/api/staff-api'
 import toast from 'react-hot-toast'
 
 interface MergeHistoryPanelProps {

@@ -272,7 +272,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
               {/* Scrollable content */}
               <nav
-                className="flex-1 overflow-y-auto px-4 pb-4 space-y-4"
+                className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 space-y-4"
                 aria-label={t('navigation.mobileNavigation')}
               >
                 {/* Auth section - sign-in prompt for unauthenticated users */}

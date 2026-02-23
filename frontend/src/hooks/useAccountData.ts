@@ -43,15 +43,17 @@ export function useCheckouts(token: string | null) {
     }
   }, [token])
 
-  const renew = useCallback(async (checkoutId: number) => {
-    if (!token) return
+  const renew = useCallback(async (checkoutId: number): Promise<Checkout | null> => {
+    if (!token) return null
     setRenewingId(checkoutId)
     try {
-      await renewCheckout(token, checkoutId)
-      toast.success('Item renewed successfully')
+      const renewedCheckout = await renewCheckout(token, checkoutId)
+      // Don't show toast here - let the caller decide
       await fetch()
+      return renewedCheckout
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : 'Failed to renew item')
+      return null
     } finally {
       setRenewingId(null)
     }

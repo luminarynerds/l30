@@ -132,16 +132,33 @@ async def get_my_lists(
 )
 async def create_list(
     data: ReadingListCreate,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new reading list."""
     reading_list = ReadingList(
-        user_id=current_user.id, name=data.name, description=data.description
+        user_id=current_user.id,
+        name=data.name,
+        description=data.description,
+        is_public=data.is_public,
+        share_token=generate_share_token() if data.is_public else None,
     )
     db.add(reading_list)
     await db.commit()
     await db.refresh(reading_list)
+
+    if data.is_public:
+        await PrivacyAuditLogger.log_reading_list_privacy_change(
+            db=db,
+            user_id=current_user.id,
+            list_id=reading_list.id,
+            old_is_public=False,
+            new_is_public=True,
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("User-Agent", "")[:500],
+        )
+
     reading_list.item_count = 0
     return reading_list
 
@@ -437,4 +454,3 @@ async def get_lists__list_id__share_generate_token(
     """Get /lists/{list_id}/share/generate-token information."""
     # TODO: Implement based on domain logic
     raise HTTPException(status_code=404, detail="Resource not found")
-

@@ -251,7 +251,7 @@ export default function AchievementsPage() {
                           className={clsx(
                             'relative rounded-xl p-4 border-2 transition-all',
                             earned
-                              ? 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-lsc-600 shadow-sm'
+                              ? 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-600 shadow-sm'
                               : 'bg-lsc-cream dark:bg-earth-800/50 border-lsc-border dark:border-earth-700 opacity-60'
                           )}
                         >

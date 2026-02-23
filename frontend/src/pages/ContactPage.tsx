@@ -241,7 +241,7 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.name}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
                 placeholder="Your name"
               />
             </div>
@@ -258,7 +258,7 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.email}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
                 placeholder="your.email@example.com"
               />
             </div>
@@ -298,7 +298,7 @@ export default function ContactPage(): React.ReactElement {
               rows={5}
               value={formData.message}
               onChange={handleInputChange}
-              className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors resize-none"
+              className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors resize-none"
               placeholder="How can we help you?"
             />
           </div>

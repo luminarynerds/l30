@@ -227,7 +227,6 @@ async def seed_indie_content():
                     bio=author_data["bio"],
                     verification_status=author_data["verification_status"],  # Raw string "verified"
                     verified_at=datetime.now(timezone.utc) - timedelta(days=30),
-                    created_at=datetime.now(timezone.utc) - timedelta(days=60),
                     agreement_accepted=True,
                     agreement_accepted_at=datetime.now(timezone.utc) - timedelta(days=60)
                 )

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import toast from "react-hot-toast"
 
 import { searchPatrons, type Patron } from "../../api/api"
-import type { PatronSortField, SortDirection } from "../../services/staff-api/patrons"
+import type { PatronSortField, SortDirection } from "@/api/staff-api/patrons"
 import type { StatusFilter } from "./types"
 
 export type { PatronSortField, SortDirection }

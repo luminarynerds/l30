@@ -8,9 +8,28 @@ import { defineConfig, devices } from "@playwright/test"
  * - Broken link detection
  * - Visual regression testing
  * - Cross-browser testing
+ * - Journey-specific smoke tests with multiple viewports
+ * - Performance budget assertions
  *
  * @see https://playwright.dev/docs/test-configuration
  */
+
+// Custom device configurations for journey testing
+const customDevices = {
+  "Mobile 375px": {
+    ...devices["Pixel 5"],
+    viewport: { width: 375, height: 812 },
+  },
+  "Mobile 390px": {
+    ...devices["Pixel 5"],
+    viewport: { width: 390, height: 844 },
+  },
+  "Tablet 768px": {
+    ...devices["iPad"],
+    viewport: { width: 768, height: 1024 },
+  },
+}
+
 export default defineConfig({
   testDir: "./e2e",
   /* Run tests in files in parallel */
@@ -19,12 +38,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI */
+  /* Opt out of parallel tests on CI for reliability */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use */
   reporter: [
     ["html", { outputFolder: "playwright-report" }],
     ["json", { outputFile: "playwright-report/results.json" }],
+    ["junit", { outputFile: "playwright-report/junit.xml" }],
     ["list"],
   ],
   /* Shared settings for all the projects below */
@@ -40,14 +60,34 @@ export default defineConfig({
 
     /* Video recording */
     video: "on-first-retry",
+
+    /* Action timeout for faster failure detection */
+    actionTimeout: 10000,
   },
 
-  /* Configure projects for major browsers */
+  /* Configure projects for major browsers and viewports */
   projects: [
+    // Journey smoke tests on Chromium (primary browser)
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+
+    // Mobile viewport tests for journey completeness
+    {
+      name: "mobile-375px",
+      use: customDevices["Mobile 375px"],
+    },
+    {
+      name: "mobile-390px",
+      use: customDevices["Mobile 390px"],
+    },
+    {
+      name: "tablet-768px",
+      use: customDevices["Tablet 768px"],
+    },
+
+    // Cross-browser testing (Firefox and WebKit)
     {
       name: "firefox",
       use: { ...devices["Desktop Firefox"] },
@@ -55,28 +95,6 @@ export default defineConfig({
     {
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
-    },
-    {
-      name: "edge",
-      use: {
-        ...devices["Desktop Chrome"],
-        userAgent:
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 Edg/145.0.0.0",
-      },
-    },
-    /* Test against mobile viewports */
-    {
-      name: "Mobile Chrome",
-      use: { ...devices["Pixel 5"] },
-    },
-    {
-      name: "Mobile Safari",
-      use: { ...devices["iPhone 12"] },
-    },
-    /* Tablet */
-    {
-      name: "iPad",
-      use: { ...devices["iPad Pro"] },
     },
   ],
 

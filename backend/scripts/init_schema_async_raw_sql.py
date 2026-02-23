@@ -99,20 +99,16 @@ async def execute_sql_async(sql_statements):
 
         print(f"Connected to PostgreSQL ({host}/{db_name})")
 
-        # First, drop all tables
-        print("Dropping existing tables...")
-        await conn.execute("""
-            DO $$ DECLARE
-                r RECORD;
-            BEGIN
-                FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE 'apscheduler%') LOOP
-                    EXECUTE 'DROP TABLE IF EXISTS ' || quote_ident(r.tablename) || ' CASCADE';
-                END LOOP;
-            END$$;
-        """)
-        print("✅ Tables dropped")
+        # Check if tables already exist - skip recreation if schema is present
+        existing_count = await conn.fetchval(
+            "SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE 'apscheduler%'"
+        )
+        if existing_count > 10:
+            print(f"✅ Schema already exists ({existing_count} tables). Skipping initialization.")
+            await conn.close()
+            return True
 
-        # Execute CREATE statements
+        # Execute CREATE statements (only runs on fresh database)
         successful = 0
         failed = 0
 

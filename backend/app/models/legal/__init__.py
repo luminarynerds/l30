@@ -49,7 +49,8 @@ from .providers import (
 from .resources import (
     LegalGlossaryTerm,
     EmergencyResource,
-    ExpungementEligibility
+    ExpungementEligibility,
+    ComplianceRequirement
 )
 
 __all__ = [
@@ -93,5 +94,6 @@ __all__ = [
     'CourtLocation' ,
     'LegalGlossaryTerm' ,
     'EmergencyResource' ,
-    'ExpungementEligibility'
+    'ExpungementEligibility' ,
+    'ComplianceRequirement'
 ]

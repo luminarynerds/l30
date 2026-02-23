@@ -194,7 +194,7 @@ export function ItemActions({
                       maxLength={200}
                       disabled={creatingList}
                       autoFocus
-                      className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                      className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && newListName.trim()) {
                           onCreateListSubmit()

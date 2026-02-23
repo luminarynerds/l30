@@ -1,6 +1,5 @@
 """
 Multi-branch and consortium architecture models for library systems.
-from app.models.mixins import TimestampMixin
 
 This module provides:
 - Branch hierarchy: System > Region > Branch
@@ -26,6 +25,7 @@ from sqlalchemy.orm import relationship, foreign
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
 # =============================================================================
@@ -306,7 +306,7 @@ class Region(Base):
 # BRANCH
 # =============================================================================
 
-class Branch(Base):
+class Branch(Base, TimestampMixin):
     """
     Individual library branch/location.
     """

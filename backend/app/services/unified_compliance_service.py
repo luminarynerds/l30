@@ -31,7 +31,7 @@ from ..models.compliance_tracking import (
 )
 from ..models.law_enforcement_request import LawEnforcementRequest
 from ..models.unified_compliance_audit import (
-    AccessType, ComplianceIncident, ComplianceReport, ComplianceRequirement,
+    AccessType, ComplianceIncident, ComplianceReport, UnifiedComplianceRequirement,
     ComplianceViolation, DataCategory, ImmutableAuditEntry, IncidentCategory,
     IncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
     RequirementStatus, RetentionAction, RetentionPolicyRule, StaffAccessLog,
@@ -398,13 +398,13 @@ class UnifiedComplianceService:
 
         # 1. Check for overdue requirement verifications
         overdue_reqs = await db.execute(
-            select(ComplianceRequirement).where(
+            select(UnifiedComplianceRequirement).where(
                 and_(
-                    ComplianceRequirement.organization_id == organization_id,
-                    ComplianceRequirement.is_active == True,
-                    ComplianceRequirement.next_verification_due.isnot(None),
-                    ComplianceRequirement.next_verification_due < today,
-                    ComplianceRequirement.status.in_([
+                    UnifiedComplianceRequirement.organization_id == organization_id,
+                    UnifiedComplianceRequirement.is_active == True,
+                    UnifiedComplianceRequirement.next_verification_due.isnot(None),
+                    UnifiedComplianceRequirement.next_verification_due < today,
+                    UnifiedComplianceRequirement.status.in_([
                         RequirementStatus.implemented,
                         RequirementStatus.verified,
                     ]),
@@ -454,10 +454,10 @@ class UnifiedComplianceService:
         )
         # Find or create requirement for staff certs
         cert_req_result = await db.execute(
-            select(ComplianceRequirement).where(
+            select(UnifiedComplianceRequirement).where(
                 and_(
-                    ComplianceRequirement.organization_id == organization_id,
-                    ComplianceRequirement.requirement_code == "STAFF-CERT-CURRENT",
+                    UnifiedComplianceRequirement.organization_id == organization_id,
+                    UnifiedComplianceRequirement.requirement_code == "STAFF-CERT-CURRENT",
                 )
             )
         )
@@ -780,25 +780,25 @@ class UnifiedComplianceService:
         # Calculate compliance score
         req_result = await db.execute(
             select(
-                func.count(ComplianceRequirement.id).label("total"),
+                func.count(UnifiedComplianceRequirement.id).label("total"),
                 func.count(
                     case(
-                        (ComplianceRequirement.status.in_([
+                        (UnifiedComplianceRequirement.status.in_([
                             RequirementStatus.verified,
                             RequirementStatus.implemented,
-                        ]), ComplianceRequirement.id),
+                        ]), UnifiedComplianceRequirement.id),
                     )
                 ).label("compliant"),
                 func.count(
                     case(
-                        (ComplianceRequirement.status == RequirementStatus.non_compliant,
-                         ComplianceRequirement.id),
+                        (UnifiedComplianceRequirement.status == RequirementStatus.non_compliant,
+                         UnifiedComplianceRequirement.id),
                     )
                 ).label("non_compliant"),
             ).where(
                 and_(
-                    ComplianceRequirement.organization_id == organization_id,
-                    ComplianceRequirement.is_active == True,
+                    UnifiedComplianceRequirement.organization_id == organization_id,
+                    UnifiedComplianceRequirement.is_active == True,
                 )
             )
         )
@@ -872,16 +872,16 @@ class UnifiedComplianceService:
         # Overall requirement status
         req_stats = await db.execute(
             select(
-                ComplianceRequirement.status,
-                func.count(ComplianceRequirement.id),
+                UnifiedComplianceRequirement.status,
+                func.count(UnifiedComplianceRequirement.id),
             )
             .where(
                 and_(
-                    ComplianceRequirement.organization_id == organization_id,
-                    ComplianceRequirement.is_active == True,
+                    UnifiedComplianceRequirement.organization_id == organization_id,
+                    UnifiedComplianceRequirement.is_active == True,
                 )
             )
-            .group_by(ComplianceRequirement.status)
+            .group_by(UnifiedComplianceRequirement.status)
         )
         requirement_counts = {
             row[0].value: row[1] for row in req_stats.all()
@@ -895,24 +895,24 @@ class UnifiedComplianceService:
         # Requirements by regulation
         reg_stats = await db.execute(
             select(
-                ComplianceRequirement.regulation_type,
-                func.count(ComplianceRequirement.id),
+                UnifiedComplianceRequirement.regulation_type,
+                func.count(UnifiedComplianceRequirement.id),
                 func.count(
                     case(
-                        (ComplianceRequirement.status.in_([
+                        (UnifiedComplianceRequirement.status.in_([
                             RequirementStatus.verified,
                             RequirementStatus.implemented,
-                        ]), ComplianceRequirement.id),
+                        ]), UnifiedComplianceRequirement.id),
                     )
                 ),
             )
             .where(
                 and_(
-                    ComplianceRequirement.organization_id == organization_id,
-                    ComplianceRequirement.is_active == True,
+                    UnifiedComplianceRequirement.organization_id == organization_id,
+                    UnifiedComplianceRequirement.is_active == True,
                 )
             )
-            .group_by(ComplianceRequirement.regulation_type)
+            .group_by(UnifiedComplianceRequirement.regulation_type)
         )
         by_regulation = {
             row[0].value: {
@@ -968,16 +968,16 @@ class UnifiedComplianceService:
 
         # Upcoming deadlines (next 30 days)
         upcoming_verifications = await db.execute(
-            select(ComplianceRequirement)
+            select(UnifiedComplianceRequirement)
             .where(
                 and_(
-                    ComplianceRequirement.organization_id == organization_id,
-                    ComplianceRequirement.is_active == True,
-                    ComplianceRequirement.next_verification_due.isnot(None),
-                    ComplianceRequirement.next_verification_due <= today + timedelta(days=30),
+                    UnifiedComplianceRequirement.organization_id == organization_id,
+                    UnifiedComplianceRequirement.is_active == True,
+                    UnifiedComplianceRequirement.next_verification_due.isnot(None),
+                    UnifiedComplianceRequirement.next_verification_due <= today + timedelta(days=30),
                 )
             )
-            .order_by(ComplianceRequirement.next_verification_due)
+            .order_by(UnifiedComplianceRequirement.next_verification_due)
             .limit(10)
         )
         upcoming = [
@@ -1070,17 +1070,17 @@ async def _build_board_executive_report(
     # Requirement status snapshot
     req_result = await db.execute(
         select(
-            ComplianceRequirement.regulation_type,
-            ComplianceRequirement.status,
-            func.count(ComplianceRequirement.id),
+            UnifiedComplianceRequirement.regulation_type,
+            UnifiedComplianceRequirement.status,
+            func.count(UnifiedComplianceRequirement.id),
         )
         .where(
             and_(
-                ComplianceRequirement.organization_id == org_id,
-                ComplianceRequirement.is_active == True,
+                UnifiedComplianceRequirement.organization_id == org_id,
+                UnifiedComplianceRequirement.is_active == True,
             )
         )
-        .group_by(ComplianceRequirement.regulation_type, ComplianceRequirement.status)
+        .group_by(UnifiedComplianceRequirement.regulation_type, UnifiedComplianceRequirement.status)
     )
     regulation_status = {}
     for row in req_result.all():

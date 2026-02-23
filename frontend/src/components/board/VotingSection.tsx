@@ -198,7 +198,7 @@ export default function VotingSection({
       {/* Votes List */}
       <div className="space-y-4">
         {filteredVotes.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
             <Vote className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               {filterStatus !== 'ALL'
@@ -216,7 +216,7 @@ export default function VotingSection({
             return (
               <div
                 key={vote.id}
-                className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6"
+                className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
                   <div className="flex-1">
@@ -319,7 +319,7 @@ export default function VotingSection({
 
                 {/* Vote Buttons */}
                 {vote.status === 'OPEN' && !vote.user_vote && (
-                  <div className="flex gap-2 pt-4 border-t border-lsc-200 dark:border-earth-700">
+                  <div className="flex gap-2 pt-4 border-t border-earth-200 dark:border-earth-700">
                     <button
                       onClick={() => handleCastVote(vote.id, 'yes')}
                       className="flex-1 px-3 py-2 bg-green-100 hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50 text-green-800 dark:text-green-300 rounded-lg font-medium transition-colors"
@@ -342,7 +342,7 @@ export default function VotingSection({
                 )}
 
                 {vote.user_vote && (
-                  <div className="flex items-center gap-2 pt-4 border-t border-lsc-200 dark:border-earth-700 text-sm">
+                  <div className="flex items-center gap-2 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       You voted: <span className="font-medium">{vote.user_vote}</span>

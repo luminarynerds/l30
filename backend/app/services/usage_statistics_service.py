@@ -467,8 +467,8 @@ class UsageStatisticsService:
         # Count events in period
         events_result = await self.db.execute(
             select(func.count(Event.id)).where(
-                Event.event_date >= start_dt,
-                Event.event_date <= end_dt,
+                Event.start_time >= start_dt,
+                Event.start_time <= end_dt,
             )
         )
         total_programs = events_result.scalar() or 0
@@ -476,8 +476,8 @@ class UsageStatisticsService:
         # Sum attendance
         attendance_result = await self.db.execute(
             select(func.count(EventRegistration.id)).where(
-                EventRegistration.created_at >= start_dt,
-                EventRegistration.created_at <= end_dt,
+                EventRegistration.registered_at >= start_dt,
+                EventRegistration.registered_at <= end_dt,
             )
         )
         total_attendance = attendance_result.scalar() or 0
@@ -517,8 +517,8 @@ class UsageStatisticsService:
                 func.count(Event.id),
             )
             .where(
-                Event.event_date >= start_dt,
-                Event.event_date <= end_dt,
+                Event.start_time >= start_dt,
+                Event.start_time <= end_dt,
             )
             .group_by(Event.category)
         )
@@ -1001,8 +1001,8 @@ class UsageStatisticsService:
         elif metric == "programs":
             result = await self.db.execute(
                 select(func.count(Event.id)).where(
-                    Event.event_date >= start_dt,
-                    Event.event_date <= end_dt,
+                    Event.start_time >= start_dt,
+                    Event.start_time <= end_dt,
                 )
             )
             return float(result.scalar() or 0)
@@ -1010,8 +1010,8 @@ class UsageStatisticsService:
         elif metric == "attendance":
             result = await self.db.execute(
                 select(func.count(EventRegistration.id)).where(
-                    EventRegistration.created_at >= start_dt,
-                    EventRegistration.created_at <= end_dt,
+                    EventRegistration.registered_at >= start_dt,
+                    EventRegistration.registered_at <= end_dt,
                 )
             )
             return float(result.scalar() or 0)

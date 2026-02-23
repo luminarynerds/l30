@@ -1637,17 +1637,3 @@ async def submit_quiz(
         passing_score=cert_type.passing_score,
         feedback={"status": "passed" if passed else "failed", "attempts_remaining": max(0, max_attempts - certification.quiz_attempts)}
     )
-
-
-
-@router.get("/jobs/upload")
-async def get_jobs_upload(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /jobs/upload information."""
-    raise HTTPException(
-        status_code=501,
-        detail="Not implemented: upload a makerspace job"
-    )
-

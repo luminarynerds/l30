@@ -131,15 +131,15 @@ Generated on: ${new Date().toLocaleDateString()}
           )}
 
           {/* Document Info */}
-          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-200 dark:border-earth-700">
+          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-earth-200 dark:border-earth-700">
             <p>Created: {new Date(minutes.created_at).toLocaleDateString()}</p>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+          <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
             >
               Close
             </button>

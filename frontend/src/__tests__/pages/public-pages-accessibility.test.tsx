@@ -24,6 +24,7 @@ import { PreferencesProvider } from "../../contexts/PreferencesContext"
 import { OrganizationFeaturesProvider } from "../../contexts/OrganizationFeaturesContext"
 import { OnboardingProvider } from "../../contexts/OnboardingContext"
 import { AccessibilityProvider, UnifiedAccessibilityProvider } from "../../features/accessibility"
+import { EssentialsModeProvider } from "../../contexts/EssentialsModeContext"
 
 // Import all public pages
 import HomePage from "../../pages/HomePage"
@@ -172,6 +173,7 @@ function renderPage(PageComponent: React.ComponentType, initialRoute = "/") {
       <I18nProvider>
         <AuthProvider>
           <OnboardingProvider>
+            <EssentialsModeProvider>
             <OrganizationFeaturesProvider>
               <AccessibilityProvider>
                 <UnifiedAccessibilityProvider>
@@ -185,6 +187,7 @@ function renderPage(PageComponent: React.ComponentType, initialRoute = "/") {
                 </UnifiedAccessibilityProvider>
               </AccessibilityProvider>
             </OrganizationFeaturesProvider>
+            </EssentialsModeProvider>
           </OnboardingProvider>
         </AuthProvider>
       </I18nProvider>

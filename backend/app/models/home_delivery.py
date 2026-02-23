@@ -729,3 +729,110 @@ class HomeDeliveryItemRequest(Base):
     __table_args__ = (
         Index("ix_homebound_item_requests_enrollment_fulfilled", "enrollment_id", "fulfilled"),
     )
+
+
+# ============================================================================
+# One-Click Delivery Requests (for any patron, not just enrollees)
+# ============================================================================
+
+class DeliveryRequestStatus(str, Enum):
+    """Status lifecycle for one-click delivery requests."""
+    pending = "pending"  # Awaiting staff approval
+    approved = "approved"  # Staff approved
+    declined = "declined"  # Staff declined
+    in_delivery = "in_delivery"  # Item picked up for delivery
+    completed = "completed"  # Delivered to patron
+    cancelled = "cancelled"  # Patron cancelled request
+
+
+class DeliveryRequest(Base):
+    """
+    One-click delivery request for any patron to request home delivery of an item.
+
+    Enables mobility-limited patrons to request:
+    - Single item delivery (once)
+    - Recurring delivery (weekly/biweekly/monthly)
+    - Staff approval workflow
+    - Delivery history tracking
+    """
+    __tablename__ = "delivery_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Foreign keys
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    item_id = Column(
+        Integer,
+        ForeignKey("catalog_items.id", ondelete="SET NULL"),
+        nullable=False,
+        index=True,
+    )
+    approved_by_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    # Status tracking
+    status = Column(
+        SQLEnum(DeliveryRequestStatus, name="deliveryrequeststatus", create_type=False),
+        default=DeliveryRequestStatus.pending,
+        nullable=False,
+        index=True,
+    )
+
+    # Delivery options
+    frequency = Column(
+        SQLEnum(DeliveryFrequency, name="deliveryfrequency", create_type=False),
+        default=DeliveryFrequency.on_demand,
+        nullable=False,
+    )
+
+    # Patron preferences
+    delivery_address = Column(String(500), nullable=True)
+    delivery_notes = Column(Text, nullable=True)
+    preferred_window = Column(
+        String(100),
+        nullable=True,
+    )
+
+    # Workflow timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+    declined_at = Column(DateTime(timezone=True), nullable=True)
+    decline_reason = Column(Text, nullable=True)
+    delivered_at = Column(DateTime(timezone=True), nullable=True)
+    cancelled_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Scheduling
+    requested_by_date = Column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    next_delivery_date = Column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id], lazy="selectin")
+    item = relationship("CatalogItem", foreign_keys=[item_id], lazy="selectin")
+    approved_by = relationship("User", foreign_keys=[approved_by_id], lazy="selectin")
+
+    # Performance optimization indexes
+    __table_args__ = (
+        Index("ix_delivery_requests_user_status", "user_id", "status"),
+        Index("ix_delivery_requests_status_approved_at", "status", "approved_at"),
+        Index("ix_delivery_requests_next_delivery_date", "next_delivery_date"),
+    )

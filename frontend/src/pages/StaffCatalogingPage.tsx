@@ -2,9 +2,11 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { searchCatalog, createCatalogItem, CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem } from "../api/catalog-api"
+import { searchCatalog, CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem } from "../api/catalog-api"
 import { searchZ3950, Z3950SearchResult } from "../api/cataloging-api"
+import { CatalogItemCreate, createCatalogItem, updateCatalogItem, deleteCatalogItem } from "../api/staff-api/catalog"
 import BulkOperationsPanel, { BulkAction, useBulkSelection } from "../components/staff/BulkOperationsPanel"
+import { PrintableBarcode } from "../components/print"
 import { Search, Plus, Edit, Trash2, X, Loader2, Book, Disc, Headphones, Newspaper, Film, Gamepad2, Package, Check, AlertTriangle, ChevronLeft, ChevronRight, Library, AlertCircle, ExternalLink, Image, RefreshCw, MapPin, Tag } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -340,6 +342,16 @@ export default function StaffCatalogingPage(): React.ReactElement {
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleGenerateBarcode = () => {
+    const charset = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    const randomChars = Array.from({ length: 8 }, () => {
+      const randomIndex = Math.floor(Math.random() * charset.length)
+      return charset[randomIndex]
+    }).join("")
+
+    setFormData((prev) => ({ ...prev, barcode: `LSC-${randomChars}` }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -864,9 +876,24 @@ export default function StaffCatalogingPage(): React.ReactElement {
                       className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" placeholder="e.g., Shelf A3" />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Barcode</label>
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">Barcode</label>
+                      <button
+                        type="button"
+                        onClick={handleGenerateBarcode}
+                        className="text-xs font-medium text-lsc-orange hover:text-lsc-orange/80"
+                      >
+                        Auto-generate
+                      </button>
+                    </div>
                     <input type="text" name="barcode" value={formData.barcode} onChange={handleFormChange}
                       className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+                    {formData.barcode.trim() && (
+                      <div className="mt-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30 p-3">
+                        <p className="mb-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Print preview</p>
+                        <PrintableBarcode value={formData.barcode.trim()} format="code128" width={240} height={60} />
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Year</label>

@@ -637,6 +637,10 @@ class TestFinancialReportsEndpoints:
         )
         assert response.status_code == 200
         assert "text/csv" in response.headers.get("content-type", "")
+        assert response.headers.get("x-report-type") == "revenue_summary"
+        assert response.headers.get("x-report-format") == "csv"
+        assert response.headers.get("x-report-generated-at") is not None
+        assert response.headers.get("x-report-sha256") is not None
 
     async def test_export_json(self, client, test_admin, test_admin_data, test_paid_fines):
         """Test JSON export endpoint."""
@@ -650,7 +654,11 @@ class TestFinancialReportsEndpoints:
 
         assert "report_type" in data
         assert data["report_type"] == "revenue_summary"
+        assert "generated_at" in data
         assert "data" in data
+        assert "trust" in data
+        assert data["trust"]["hash_scope"] == "data"
+        assert data["trust"]["sha256"]
 
     async def test_export_invalid_report_type(
         self, client, test_admin, test_admin_data

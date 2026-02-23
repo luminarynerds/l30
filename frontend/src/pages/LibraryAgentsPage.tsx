@@ -387,7 +387,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
           disabled={isLoading}
           placeholder={`Ask ${agent.name} something...`}
           aria-label={`Message to ${agent.name}`}
-          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/50 focus:outline-none focus:border-lsc-orange disabled:opacity-50 text-sm"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:border-lsc-orange disabled:opacity-50 text-sm"
         />
         <button
           type="submit"
@@ -452,7 +452,7 @@ function KnowledgeBasePanel() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search hours, events, services..."
           aria-label="Search knowledge base"
-          className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/50 focus:outline-none focus:border-lsc-orange"
+          className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:border-lsc-orange"
         />
         <button
           type="submit"

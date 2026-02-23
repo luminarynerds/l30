@@ -2,7 +2,7 @@ import { lazy } from 'react'
 import { Navigate, Route } from 'react-router-dom'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
 import HomePage from '../pages/HomePage'
-import { withAuth, withFeature } from './routeGuards'
+import { withAuth, withFeature, withStreamingFeature } from './routeGuards'
 
 const EventsPage = lazy(() => import('../pages/EventsPage'))
 const EventDetailPage = lazy(() => import('../pages/EventDetailPage'))
@@ -10,7 +10,7 @@ const ReadingProgramsPage = lazy(() => import('../pages/ReadingProgramsPage'))
 const ReadingLogsPage = lazy(() => import('../pages/ReadingLogsPage'))
 const ReadingMinutesPage = lazy(() => import('../pages/ReadingMinutesPage'))
 const TeacherReadingDashboardPage = lazy(() => import('../pages/TeacherReadingDashboardPage'))
-const DigitalResourcesPage = lazy(() => import('../pages/DigitalResourcesPage'))
+const DigitalResourcesPage = lazyWithRetry(() => import('../pages/DigitalResourcesPage'), 'digital-resources-page')
 const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
 const AccountPage = lazy(() => import('../pages/AccountPage'))
 const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'))
@@ -36,6 +36,7 @@ const StrategicPlanPage = lazy(() => import('../pages/StrategicPlanPage'))
 const AskLibrarianPage = lazy(() => import('../pages/AskLibrarianPage'))
 const YouthPage = lazy(() => import('../pages/YouthPage'))
 const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterPage'))
+const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const AnnouncementsPage = lazy(() => import('../pages/AnnouncementsPage'))
 const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
@@ -128,18 +129,22 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="events" element={<EventsPage />} />
       <Route path="events/:seriesSlug" element={<EventsPage />} />
       <Route path="events/detail/:eventId" element={<EventDetailPage />} />
-      <Route path="programs" element={<ReadingProgramsPage />} />
+      <Route path="programs" element={withFeature('reading_programs_enabled', <ReadingProgramsPage />)} />
       <Route path="reading-logs" element={<ReadingLogsPage />} />
       <Route path="reading-minutes" element={withAuth(<ReadingMinutesPage />)} />
       <Route path="releases" element={<ReleaseRadarPage />} />
       <Route path="digital" element={<DigitalResourcesPage />} />
-      <Route path="streaming" element={<StreamingPage />} />
+      <Route path="streaming" element={withStreamingFeature(<StreamingPage />)} />
       <Route path="databases" element={<DatabasesPage />} />
       <Route path="gutenberg" element={<GutenbergPage />} />
       <Route path="ai" element={<AIToolsPage />} />
       <Route path="ai/agents" element={<LibraryAgentsPage />} />
       <Route path="accessibility" element={<AccessibilityPage />} />
       <Route path="account" element={withAuth(<AccountPage />)} />
+      <Route path="account/preferences" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
+      <Route path="account/settings" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
+      <Route path="account/settings/accessibility" element={withAuth(<Navigate to="/account?tab=accessibility" replace />)} />
+      <Route path="account/notifications" element={withAuth(<Navigate to="/account?tab=notifications" replace />)} />
       <Route path="notifications" element={withAuth(<NotificationsPage />)} />
       <Route path="my-reading-insights" element={withAuth(<MyReadingInsightsPage />)} />
       <Route path="book-clubs" element={<BookClubsPage />} />
@@ -147,7 +152,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="book-clubs/:id/discuss/:meetingId" element={<BookClubDiscussionPage />} />
       <Route path="notifications/preferences" element={withAuth(<NotificationPreferencesPage />)} />
       <Route path="business" element={<BusinessResourcesPage />} />
-      <Route path="community" element={<CommunityResourcesPage />} />
+      <Route path="community" element={withFeature('community_features_enabled', <CommunityResourcesPage />)} />
       <Route path="about" element={<AboutUsPage />} />
       <Route path="about/our-story" element={<OurStoryPage />} />
       <Route path="about/library" element={<AboutPage />} />
@@ -204,7 +209,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="rubrics/:rubricId/assess" element={<RubricAssessPage />} />
       <Route path="rubrics/:rubricId/assess/:assessmentId" element={<RubricAssessPage />} />
       <Route path="read-to-reduce" element={<ReadToReducePage />} />
-      <Route path="reading-challenge" element={<ReadingGamificationPage />} />
+      <Route path="reading-challenge" element={withFeature('gamification_enabled', <ReadingGamificationPage />)} />
       <Route path="certificates" element={<CertificateVerificationPage />} />
       <Route path="certificates/verify" element={<CertificateVerificationPage />} />
       <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
@@ -221,6 +226,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="cannabis" element={<CannabisPage />} />
       <Route path="indie-authors/register" element={<IndieAuthorRegisterPage />} />
       <Route path="indie-authors/books/new" element={withAuth(<IndieBookFormPage />)} />
+      <Route path="indie/author/:slug" element={<IndieAuthorProfilePage />} />
       <Route path="shift-swap" element={withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN'])} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="*" element={<NotFoundPage />} />
