@@ -39,12 +39,27 @@ describe('ItemAvailability', () => {
       expect(details.branchName).toBe('—')
       expect(details.shelfLocation).toBe('—')
     })
+
+    it('handles null location', () => {
+      const details = getLocationDetails(createMockItem({ location: null as unknown as string }))
+
+      expect(details.branchName).toBe('—')
+      expect(details.shelfLocation).toBe('—')
+    })
   })
 
   describe('formatStatusLabel', () => {
     it('formats underscored statuses into title-cased labels', () => {
       expect(formatStatusLabel('checked_out')).toBe('Checked Out')
       expect(formatStatusLabel('in_transit')).toBe('In Transit')
+    })
+
+    it('returns placeholder for empty status', () => {
+      expect(formatStatusLabel('')).toBe('—')
+    })
+
+    it('formats single-word status', () => {
+      expect(formatStatusLabel('available')).toBe('Available')
     })
   })
 

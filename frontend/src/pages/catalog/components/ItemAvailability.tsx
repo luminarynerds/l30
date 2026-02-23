@@ -20,6 +20,7 @@ function getLocationDetails(item: CatalogItem): LocationDetails {
 }
 
 function formatStatusLabel(status: CatalogItem['status']): string {
+  if (!status?.trim()) return UNKNOWN_VALUE
   return status
     .split('_')
     .filter(Boolean)
