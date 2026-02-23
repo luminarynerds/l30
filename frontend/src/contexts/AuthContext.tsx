@@ -224,7 +224,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       clearTimeout(activityThrottleRef.current)
       activityThrottleRef.current = null
     }
-  }, [user?.id])
+  }, [])
 
   const doRefreshToken = useCallback(async (isSessionRefresh = false): Promise<string | null> => {
     // Refresh token is sent automatically via httpOnly cookie
@@ -251,7 +251,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       clearAuth(isSessionRefresh)
       return null
     }
-  }, [clearAuth, user?.id])
+  }, [clearAuth])
 
   const clearSessionExpired = useCallback(() => {
     setSessionExpired(false)
@@ -292,7 +292,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
         clearAuth(false, true) // wasSessionTimeout=false, wasAbsoluteTimeout=true
       }, ABSOLUTE_TIMEOUT_MS)
     }
-  }, [doRefreshToken, clearAuth, user?.id])
+  }, [doRefreshToken, clearAuth])
 
   // Reset timeout warning timer when user is active
   const resetWarningTimer = useCallback(() => {
@@ -311,12 +311,10 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     }
 
     // Hide warning if currently shown and user is active
-    if (showTimeoutWarning) {
-      setShowTimeoutWarning(false)
-    }
+    setShowTimeoutWarning(false)
 
     lastActivityRef.current = Date.now()
-  }, [user, showTimeoutWarning])
+  }, [user])
 
   // Idle detection - track user activity
   useEffect(() => {
