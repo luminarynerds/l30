@@ -2,7 +2,7 @@ import { lazy } from 'react'
 import { Navigate, Route } from 'react-router-dom'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
 import HomePage from '../pages/HomePage'
-import { withAuth, withFeature } from './routeGuards'
+import { withAuth, withFeature, withStreamingFeature } from './routeGuards'
 
 const EventsPage = lazy(() => import('../pages/EventsPage'))
 const EventDetailPage = lazy(() => import('../pages/EventDetailPage'))
@@ -134,7 +134,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="reading-minutes" element={withAuth(<ReadingMinutesPage />)} />
       <Route path="releases" element={<ReleaseRadarPage />} />
       <Route path="digital" element={<DigitalResourcesPage />} />
-      <Route path="streaming" element={<StreamingPage />} />
+      <Route path="streaming" element={withStreamingFeature(<StreamingPage />)} />
       <Route path="databases" element={<DatabasesPage />} />
       <Route path="gutenberg" element={<GutenbergPage />} />
       <Route path="ai" element={<AIToolsPage />} />
