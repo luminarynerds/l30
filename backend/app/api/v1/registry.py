@@ -119,6 +119,7 @@ def register_learning_routers(app: FastAPI) -> None:
 
 def register_staff_routers(app: FastAPI) -> None:
     """Register staff operations routers."""
+    staff = _lazy_import('app.api.v1.staff')
     staff_catalog = _lazy_import('app.api.v1.staff_catalog')
     staff_dashboard = _lazy_import('app.api.v1.staff.dashboard')
     staff_lost_damaged = _lazy_import('app.api.v1.staff_lost_damaged')
@@ -126,6 +127,7 @@ def register_staff_routers(app: FastAPI) -> None:
     staff_tech_booking = _lazy_import('app.api.v1.staff_tech_booking')
     staff_search = _lazy_import('app.api.v1.staff.staff_search')
     staff_positivity = _lazy_import('app.api.v1.staff_positivity')
+    app.include_router(staff.router, prefix="/api/v1")
     app.include_router(staff_catalog.router, prefix="/api/v1")
     app.include_router(staff_dashboard.router, prefix="/api/v1")
     app.include_router(staff_lost_damaged.router, prefix="/api/v1")
@@ -282,8 +284,11 @@ def register_indie_platform_routers(app: FastAPI) -> None:
 def register_patron_services_routers(app: FastAPI) -> None:
     """Register patron communication and support routers."""
     patron_communication = _lazy_import('app.api.v1.patron_communication')
+    patron_onboarding = _lazy_import('app.api.v1.patron_onboarding')
     indie_tax_compliance = _lazy_import('app.api.v1.indie_tax_compliance')
     app.include_router(patron_communication.router, prefix="/api/v1")
+    app.include_router(patron_onboarding.router, prefix="/api/v1")
+    app.include_router(patron_onboarding.analytics_router, prefix="/api/v1")
     app.include_router(indie_tax_compliance.router, prefix="/api/v1")
     notification_preferences = _lazy_import('app.api.v1.notification_preferences')
     app.include_router(notification_preferences.router, prefix="/api/v1")
