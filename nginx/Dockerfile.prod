@@ -2,7 +2,7 @@
 FROM nginx:alpine
 
 # Install utilities for health checks and security
-RUN apk add --no-cache curl ca-certificates libcap
+RUN apk add --no-cache curl ca-certificates libcap netcat-openbsd
 
 # Create non-root user (nginx user already exists in the image)
 RUN addgroup -g 101 -S nginx && \
@@ -12,6 +12,10 @@ RUN addgroup -g 101 -S nginx && \
 COPY ./nginx/nginx.prod.conf /etc/nginx/nginx.conf
 # Keep optional domain blocks out of active config by default; operators can mount as needed.
 COPY ./nginx/conf.d/atlas.optional.conf /etc/nginx/optional-conf/atlas.optional.conf
+
+# Copy startup script
+COPY ./nginx/run-nginx.sh /usr/local/bin/run-nginx.sh
+RUN chmod +x /usr/local/bin/run-nginx.sh
 
 # Copy static pages (Valentine's page)
 COPY ./public/sandbox/valentines.html /usr/share/nginx/html/openletter.html
@@ -39,4 +43,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 
 EXPOSE 80 443
 
-CMD ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["/usr/local/bin/run-nginx.sh"]

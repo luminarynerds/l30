@@ -234,18 +234,17 @@ services:
     container_name: lsc-nginx
     ports:
       - "127.0.0.1:8080:80"
-      - "127.0.0.1:8443:443"
     volumes:
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-      - /var/www/certbot:/var/www/certbot:ro
       - lsc_nginx_cache:/var/cache/nginx
     environment:
       - DOMAIN=${DOMAIN:-littleschitt.com}
       - API_BACKEND=http://lsc-backend:8000
       - FRONTEND_BACKEND=http://lsc-frontend:80
     depends_on:
-      - frontend
-      - backend
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/health"]
       interval: 30s
