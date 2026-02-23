@@ -64,6 +64,33 @@ export function BranchFinder({
     loadBranches()
   }, [branchTypes, activeOnly])
 
+  // Apply filters
+  const applyFilters = useCallback(
+    (branchList: BranchWithDistance[], query: string, type: BranchType | 'all') => {
+      let result = branchList
+
+      // Filter by search query
+      if (query.trim()) {
+        const lowerQuery = query.toLowerCase()
+        result = result.filter(
+          (b) =>
+            b.name.toLowerCase().includes(lowerQuery) ||
+            b.city?.toLowerCase().includes(lowerQuery) ||
+            b.zip_code?.includes(query) ||
+            b.address_line1?.toLowerCase().includes(lowerQuery)
+        )
+      }
+
+      // Filter by type
+      if (type !== 'all') {
+        result = result.filter((b) => b.branch_type === type)
+      }
+
+      setFilteredBranches(result)
+    },
+    []
+  )
+
   // Get user location
   const findNearby = useCallback(async () => {
     setLocationLoading(true)
@@ -92,39 +119,12 @@ export function BranchFinder({
             break
         }
       } else {
-        setLocationError(err instanceof Error ? err.message : 'Failed to get location')
+        setLocationError(_err instanceof Error ? _err.message : 'Failed to get location')
       }
     } finally {
       setLocationLoading(false)
     }
   }, [branches, searchQuery, selectedType, applyFilters])
-
-  // Apply filters
-  const applyFilters = useCallback(
-    (branchList: BranchWithDistance[], query: string, type: BranchType | 'all') => {
-      let result = branchList
-
-      // Filter by search query
-      if (query.trim()) {
-        const lowerQuery = query.toLowerCase()
-        result = result.filter(
-          (b) =>
-            b.name.toLowerCase().includes(lowerQuery) ||
-            b.city?.toLowerCase().includes(lowerQuery) ||
-            b.zip_code?.includes(query) ||
-            b.address_line1?.toLowerCase().includes(lowerQuery)
-        )
-      }
-
-      // Filter by type
-      if (type !== 'all') {
-        result = result.filter((b) => b.branch_type === type)
-      }
-
-      setFilteredBranches(result)
-    },
-    []
-  )
 
   // Handle search
   const handleSearch = useCallback(
