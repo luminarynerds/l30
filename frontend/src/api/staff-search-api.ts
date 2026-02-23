@@ -5,7 +5,9 @@
  * for searching across patrons, items, checkouts, and events.
  */
 
-import { ApiResponse } from './types';
+import { fetchApi, isApiError } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
+import { ApiResponse } from './types'
 
 export interface StaffSearchMetadata {
   [key: string]: any;
@@ -37,6 +39,10 @@ export interface RecentSearchesResponse {
   searches: string[];
 }
 
+function getStaffToken(): string | null {
+  return getAccessToken()
+}
+
 /**
  * Perform unified staff search across all entities
  */
@@ -49,6 +55,14 @@ export async function unifiedSearch(
     signal?: AbortSignal;
   }
 ): Promise<ApiResponse<StaffSearchResponse>> {
+  const token = getStaffToken()
+  if (!token) {
+    return {
+      success: false,
+      error: 'Authentication required',
+    }
+  }
+
   const params = new URLSearchParams();
   params.append('q', query);
 
@@ -63,23 +77,15 @@ export async function unifiedSearch(
   }
 
   try {
-    const response = await fetch(
-      `/api/v1/staff/search/unified?${params.toString()}`,
+    const data = await fetchApi<StaffSearchResponse>(
+      `/staff/search/unified?${params.toString()}`,
       {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        token,
         signal: options?.signal,
-        credentials: 'include',
       }
-    );
+    )
 
-    if (!response.ok) {
-      throw new Error(`Search failed: ${response.statusText}`);
-    }
-
-    const data = await response.json();
     return {
       success: true,
       data,
@@ -91,6 +97,14 @@ export async function unifiedSearch(
         error: 'Search cancelled',
       };
     }
+
+    if (isApiError(error)) {
+      return {
+        success: false,
+        error: error.userMessage || error.detail || 'Search failed',
+      }
+    }
+
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Search failed',
@@ -104,33 +118,40 @@ export async function unifiedSearch(
 export async function getRecentSearches(
   limit?: number
 ): Promise<ApiResponse<RecentSearchesResponse>> {
+  const token = getStaffToken()
+  if (!token) {
+    return {
+      success: false,
+      error: 'Authentication required',
+    }
+  }
+
   const params = new URLSearchParams();
   if (limit) {
     params.append('limit', limit.toString());
   }
 
   try {
-    const response = await fetch(
-      `/api/v1/staff/search/recent?${params.toString()}`,
+    const data = await fetchApi<RecentSearchesResponse>(
+      `/staff/search/recent?${params.toString()}`,
       {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
+        token,
       }
-    );
+    )
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch recent searches: ${response.statusText}`);
-    }
-
-    const data = await response.json();
     return {
       success: true,
       data,
     };
   } catch (error) {
+    if (isApiError(error)) {
+      return {
+        success: false,
+        error: error.userMessage || error.detail || 'Failed to fetch recent searches',
+      }
+    }
+
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to fetch recent searches',

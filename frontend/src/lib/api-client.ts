@@ -1,6 +1,6 @@
 import { API_BASE } from '@/api/types'
 import { BRAND_ERROR_MESSAGES } from '@/constants/brandMessages'
-import { setAccessToken } from '@/utils/tokenStore'
+import { getAccessToken, setAccessToken } from '@/utils/tokenStore'
 
 /**
  * Centralized API client for consistent error handling and request management.
@@ -31,6 +31,34 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
 }
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 12_000
+
+const AUTH_REQUIRED_ROOT_SEGMENTS = new Set([
+  'staff',
+  'admin',
+  'acquisition',
+  'inventory',
+  'streaming',
+  'analytics',
+  'panic-alerts',
+])
+
+const AUTH_REQUIRED_EXACT_PREFIXES = [
+  '/patrons/me/',
+  '/reading/pending',
+  '/catalog/check-duplicates',
+  '/releases/librarian/',
+]
+
+function endpointRequiresAuth(endpoint: string): boolean {
+  if (AUTH_REQUIRED_EXACT_PREFIXES.some((prefix) => endpoint.startsWith(prefix))) {
+    return true
+  }
+
+  const [pathWithoutQuery] = endpoint.split('?')
+  const firstSegment = pathWithoutQuery.replace(/^\//, '').split('/')[0]
+
+  return AUTH_REQUIRED_ROOT_SEGMENTS.has(firstSegment)
+}
 
 // ==================== Error Handling ====================
 
@@ -155,6 +183,13 @@ export async function fetchApi<T>(
   options: RequestOptions = {}
 ): Promise<T> {
   const { body, token, skipJsonParse, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS, ...fetchOptions } = options
+  const accessToken = token || getAccessToken() || undefined
+
+  // Avoid sending known auth-protected requests when the user is not authenticated.
+  // This prevents noisy browser console 401/404/500 cascades on public screens.
+  if (!accessToken && endpointRequiresAuth(endpoint)) {
+    throw createApiError(401, 'Unauthorized', 'Authentication required')
+  }
 
   // Build headers
   const headers: HeadersInit = {
@@ -167,8 +202,8 @@ export async function fetchApi<T>(
   }
 
   // Add Authorization header
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`
+  if (accessToken) {
+    headers['Authorization'] = `Bearer ${accessToken}`
   }
 
   // Build request
@@ -217,7 +252,7 @@ export async function fetchApi<T>(
 
   // 401 interceptor: if the access token expired mid-session, refresh and retry once.
   // Skip this for auth endpoints to avoid infinite loops.
-    if (res.status === 401 && token && !endpoint.includes('/auth/')) {
+    if (res.status === 401 && accessToken && !endpoint.includes('/auth/')) {
       const newToken = await attemptTokenRefresh()
       if (newToken) {
         const retryHeaders = { ...headers, Authorization: `Bearer ${newToken}` }

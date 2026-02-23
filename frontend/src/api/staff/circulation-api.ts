@@ -1,48 +1,64 @@
+import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
+
+function requireStaffToken(): string {
+  const token = getAccessToken()
+  if (!token) {
+    throw new Error('Authentication required')
+  }
+  return token
+}
+
 // Staff Circulation API exports
 export const staffCirculationAPI = {
   getCheckouts: async (patronId: string) => {
-    const response = await fetch(`/api/v1/staff/patrons/${patronId}/checkouts`);
-    return response.json();
+    return fetchApi(`/staff/patrons/${patronId}/checkouts`, {
+      method: 'GET',
+      token: requireStaffToken(),
+    })
   },
 
   checkout: async (patronId: string, itemId: string) => {
-    const response = await fetch(`/api/v1/staff/checkouts`, {
+    return fetchApi('/staff/checkouts', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ patron_id: patronId, item_id: itemId }),
-    });
-    return response.json();
+      token: requireStaffToken(),
+      body: { patron_id: patronId, item_id: itemId },
+    })
   },
 
   checkin: async (itemId: string) => {
-    const response = await fetch(`/api/v1/staff/checkins`, {
+    return fetchApi('/staff/checkins', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ item_id: itemId }),
-    });
-    return response.json();
+      token: requireStaffToken(),
+      body: { item_id: itemId },
+    })
   },
 
   renew: async (checkoutId: string) => {
-    const response = await fetch(`/api/v1/staff/checkouts/${checkoutId}/renew`, {
+    return fetchApi(`/staff/checkouts/${checkoutId}/renew`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    return response.json();
+      token: requireStaffToken(),
+    })
   },
 
   getPatronInfo: async (patronId: string) => {
-    const response = await fetch(`/api/v1/staff/patrons/${patronId}`);
-    return response.json();
+    return fetchApi(`/staff/patrons/${patronId}`, {
+      method: 'GET',
+      token: requireStaffToken(),
+    })
   },
 
   getItemInfo: async (itemId: string) => {
-    const response = await fetch(`/api/v1/staff/items/${itemId}`);
-    return response.json();
+    return fetchApi(`/staff/items/${itemId}`, {
+      method: 'GET',
+      token: requireStaffToken(),
+    })
   },
 
   getFines: async (patronId: string) => {
-    const response = await fetch(`/api/v1/staff/patrons/${patronId}/fines`);
-    return response.json();
+    return fetchApi(`/staff/patrons/${patronId}/fines`, {
+      method: 'GET',
+      token: requireStaffToken(),
+    })
   },
-};
+}
