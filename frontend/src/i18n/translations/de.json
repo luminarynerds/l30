@@ -108,5 +108,22 @@
     "servicesAndHelp": "Dienste und Hilfe",
     "askAGenealogist": "Fragen Sie einen Genealogen",
     "backToTop": "Nach oben"
+  },
+  "home": {
+    "communityPulse": {
+      "label": "Gemeinde-Puls",
+      "title": "Gemeinde-Puls",
+      "checkedOutToday": "heute ausgeliehene Medien",
+      "viewEvents": "Alle Veranstaltungen anzeigen",
+      "noUpcoming": "Schauen Sie in unseren Kalender",
+      "popularThisWeek": "Beliebt diese Woche",
+      "holds": "Vormerkungen",
+      "readingChallenge": "Lese-Challenge",
+      "books": "Bücher",
+      "todayHours": "Heutige Öffnungszeiten",
+      "activeBrowsers": "Aktive Besucher",
+      "peopleBrowsing": "Personen stöbern gerade",
+      "approximateCount": "ungefähre Anzahl"
+    }
   }
 }

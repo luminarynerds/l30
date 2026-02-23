@@ -108,5 +108,22 @@
     "servicesAndHelp": "Услуги и помощь",
     "askAGenealogist": "Спросите генеалога",
     "backToTop": "Наверх"
+  },
+  "home": {
+    "communityPulse": {
+      "label": "Пульс сообщества",
+      "title": "Пульс сообщества",
+      "checkedOutToday": "выдано сегодня",
+      "viewEvents": "Все мероприятия",
+      "noUpcoming": "Загляните в наш календарь",
+      "popularThisWeek": "Популярное на этой неделе",
+      "holds": "бронирования",
+      "readingChallenge": "Читательский марафон",
+      "books": "книг",
+      "todayHours": "Часы работы сегодня",
+      "activeBrowsers": "Сейчас в библиотеке",
+      "peopleBrowsing": "посетителей онлайн",
+      "approximateCount": "приблизительное число"
+    }
   }
 }
