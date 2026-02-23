@@ -7,6 +7,8 @@ import { getUserMessage } from "../lib/api-client";
 
 // Using LibraryAgent from API - see library-agents-api.ts
 
+const AGENTS_LOAD_TIMEOUT_MS = 15000;
+
 interface Message {
   id: string;
   sender: "user" | "agent";
@@ -22,7 +24,6 @@ interface ChatSession {
 }
 
 export default function AskLibrarianPage() {
-  const AGENTS_LOAD_TIMEOUT_MS = 15000;
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
   const [inputMessage, setInputMessage] = useState("");
@@ -48,7 +49,7 @@ export default function AskLibrarianPage() {
     } finally {
       setIsLoadingAgents(false);
     }
-  }, [AGENTS_LOAD_TIMEOUT_MS]);
+  }, []);
 
   useEffect(() => {
     fetchAgentsData();
