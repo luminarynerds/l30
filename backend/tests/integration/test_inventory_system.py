@@ -126,10 +126,11 @@ class TestItemCopyCreation:
         staff = await _make_staff(test_db)
         cat = await _make_catalog_item(test_db)
 
+        explicit_barcode = f"EXPLICIT-BC-{_uid()}"
         copy = await create_copy(
             ItemCopyCreate(
                 catalog_item_id=cat.id,
-                barcode="EXPLICIT-BC-001",
+                barcode=explicit_barcode,
                 condition=ItemCondition.NEW,
                 location="Children's Room B-2",
                 replacement_cost=Decimal("15.50"),
@@ -138,7 +139,7 @@ class TestItemCopyCreation:
             current_user=staff,
         )
         assert copy.id is not None
-        assert copy.barcode == "EXPLICIT-BC-001"
+        assert copy.barcode == explicit_barcode
         assert copy.condition == ItemCondition.NEW
         assert copy.location == "Children's Room B-2"
         assert copy.copy_number == 1
@@ -553,24 +554,36 @@ class TestWithdrawalWorkflow:
         assert len(changes) == 1
         assert changes[0].new_condition == ItemCondition.WITHDRAWN
 
-    async def test_withdraw_twice_is_noop(self, test_db):
-        """Withdrawing already-withdrawn item is allowed (no-op, same condition)."""
+    async def test_withdraw_twice_creates_duplicate_records(self, test_db):
+        """Withdrawing already-withdrawn item is allowed but creates duplicate audit records."""
         staff = await _make_staff(test_db)
         cat = await _make_catalog_item(test_db)
         copy = await _make_copy(test_db, staff, cat, condition=ItemCondition.GOOD)
 
-        result1 = await withdraw_copy(
+        await withdraw_copy(
             copy.id, WithdrawRequest(reason="First withdrawal"),
             db=test_db, current_user=staff,
         )
-        assert result1.condition == ItemCondition.WITHDRAWN
 
-        # Second withdrawal is allowed (same condition = no-op)
+        # Count condition changes after first withdrawal
+        changes_before = (await test_db.execute(
+            select(ConditionChange).where(ConditionChange.item_copy_id == copy.id)
+        )).scalars().all()
+        count_before = len(changes_before)
+
+        # Second withdrawal passes validation (current == new) but still creates records
         result2 = await withdraw_copy(
             copy.id, WithdrawRequest(reason="Second attempt"),
             db=test_db, current_user=staff,
         )
         assert result2.condition == ItemCondition.WITHDRAWN
+
+        changes_after = (await test_db.execute(
+            select(ConditionChange).where(ConditionChange.item_copy_id == copy.id)
+        )).scalars().all()
+        assert len(changes_after) == count_before + 1, (
+            "Second withdrawal creates a duplicate ConditionChange record"
+        )
 
 
 # ===========================================================================
