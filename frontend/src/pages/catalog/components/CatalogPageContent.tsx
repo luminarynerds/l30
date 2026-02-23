@@ -671,8 +671,18 @@ export default function CatalogPage(): React.ReactElement {
             year_min: typeof prefs.filters.year_min === 'string' ? prefs.filters.year_min : '',
             year_max: typeof prefs.filters.year_max === 'string' ? prefs.filters.year_max : '',
             location: typeof prefs.filters.location === 'string' ? prefs.filters.location.slice(0, 50) : '',
+            character: typeof prefs.filters.character === 'string' ? prefs.filters.character.slice(0, 100) : '',
+            publisher: typeof prefs.filters.publisher === 'string' ? prefs.filters.publisher.slice(0, 100) : '',
           }
           setFilters(validatedFilters)
+        }
+
+        if (typeof prefs.showNewArrivals === 'boolean') {
+          setShowNewArrivals(prefs.showNewArrivals)
+        }
+
+        if (typeof prefs.showLargePrintOnly === 'boolean') {
+          setShowLargePrintOnly(prefs.showLargePrintOnly)
         }
 
         // Validate simplifiedView
@@ -700,13 +710,15 @@ export default function CatalogPage(): React.ReactElement {
       localStorage.setItem(SEARCH_PREFS_KEY, JSON.stringify({
         filters,
         simplifiedView,
+        showNewArrivals,
+        showLargePrintOnly,
         sortBy,
         sortDirection,
       }))
     } catch {
       // Ignore errors saving preferences
     }
-  }, [filters, simplifiedView, sortBy, sortDirection])
+  }, [filters, simplifiedView, showNewArrivals, showLargePrintOnly, sortBy, sortDirection])
 
   // Keyboard shortcuts - use refs to avoid re-subscribing
   const showFiltersRef = useRef(showFilters)
@@ -727,8 +739,15 @@ export default function CatalogPage(): React.ReactElement {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target
+
       // Don't trigger if user is typing in an input
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      if (
+        target instanceof HTMLInputElement
+        || target instanceof HTMLTextAreaElement
+        || target instanceof HTMLSelectElement
+        || (target instanceof HTMLElement && target.isContentEditable)
+      ) {
         return
       }
 
@@ -891,6 +910,18 @@ export default function CatalogPage(): React.ReactElement {
     }
   }
 
+  const handleQuickAvailableNow = () => {
+    setFilters(prev => ({ ...prev, status: 'available' }))
+    setCurrentPage(1)
+    announceToScreenReader('Filtered to available items')
+  }
+
+  const handleQuickNewArrivals = () => {
+    setShowNewArrivals(true)
+    setCurrentPage(1)
+    announceToScreenReader('Filtered to new arrivals')
+  }
+
   const handleFacetSelect = useCallback((group: string, value: string) => {
     if (group === 'item_type') {
       setFilters(prev => ({ ...prev, item_type: value || null }))
@@ -1034,8 +1065,8 @@ export default function CatalogPage(): React.ReactElement {
 
       <div className="max-w-3xl mx-auto flex flex-wrap justify-center gap-2">
         <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm font-semibold text-lsc-dark">Best Match</button>
-        <button onClick={() => setFilters(prev => ({ ...prev, status: 'available' }))} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
-        <button onClick={() => setShowNewArrivals(true)} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">New Arrivals</button>
+        <button onClick={handleQuickAvailableNow} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
+        <button onClick={handleQuickNewArrivals} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">New Arrivals</button>
       </div>
 
       {/* Sort and View Controls */}
