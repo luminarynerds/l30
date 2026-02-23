@@ -3,8 +3,8 @@ import {
   Search, Sparkles, BookOpen, Users, Gem, ArrowRight, Loader,
   ChevronDown, X, Clock, TrendingUp, Library,
 } from 'lucide-react'
-import {
 import { Button } from '@/components/ui/Button'
+import {
   semanticSearch,
   hybridSearch,
   autocomplete,

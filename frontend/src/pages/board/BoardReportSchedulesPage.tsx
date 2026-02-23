@@ -339,6 +339,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
   };
 
   return (
+    <>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
         <div className="p-6">
@@ -514,5 +515,6 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
         onConfirm={confirmDeleteSchedule}
         onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
       />
+    </>
   );
 }

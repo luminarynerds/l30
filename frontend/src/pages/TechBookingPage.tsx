@@ -772,6 +772,7 @@ function ProgressView() {
   }
 
   return (
+    <>
     <div className="space-y-4">
       {/* Progress Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -895,6 +896,7 @@ function ProgressView() {
         }}
         loading={cancelMutation.isPending}
       />
+    </>
   )
 }
 

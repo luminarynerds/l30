@@ -207,6 +207,7 @@ export default function InsuranceManagement(): React.ReactElement {
   }
 
   return (
+    <>
     <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
@@ -685,5 +686,6 @@ export default function InsuranceManagement(): React.ReactElement {
         onConfirm={confirmDelete}
         onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
       />
+    </>
   );
 }
