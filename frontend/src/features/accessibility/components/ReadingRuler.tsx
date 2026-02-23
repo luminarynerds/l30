@@ -196,7 +196,7 @@ export function ReadingRuler({
       />
 
       {/* Optional: Ruler position indicator for testing/debugging */}
-      {process.env.NODE_ENV === 'development' && (
+      {import.meta.env.DEV && (
         <div
           className="fixed top-4 right-4 bg-black/80 text-white text-xs px-3 py-2 rounded-lg font-mono z-[10000] pointer-events-none"
           role="status"
