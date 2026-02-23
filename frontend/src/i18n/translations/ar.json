@@ -108,5 +108,22 @@
     "servicesAndHelp": "الخدمات والمساعدة",
     "askAGenealogist": "اسأل عالم الأنساب",
     "backToTop": "العودة إلى الأعلى"
+  },
+  "home": {
+    "communityPulse": {
+      "label": "نبض المجتمع",
+      "title": "نبض المجتمع",
+      "checkedOutToday": "مادة مُعارة اليوم",
+      "viewEvents": "عرض جميع الفعاليات",
+      "noUpcoming": "تصفّح تقويمنا",
+      "popularThisWeek": "الأكثر رواجاً هذا الأسبوع",
+      "holds": "حجوزات",
+      "readingChallenge": "تحدي القراءة",
+      "books": "كتب",
+      "todayHours": "ساعات العمل اليوم",
+      "activeBrowsers": "الزوار النشطون",
+      "peopleBrowsing": "أشخاص يتصفحون",
+      "approximateCount": "عدد تقريبي"
+    }
   }
 }

@@ -108,5 +108,22 @@
     "servicesAndHelp": "服务与帮助",
     "askAGenealogist": "咨询家谱学家",
     "backToTop": "返回顶部"
+  },
+  "home": {
+    "communityPulse": {
+      "label": "社区动态",
+      "title": "社区动态",
+      "checkedOutToday": "今日借出",
+      "viewEvents": "查看所有活动",
+      "noUpcoming": "查看我们的日历",
+      "popularThisWeek": "本周热门",
+      "holds": "预约",
+      "readingChallenge": "阅读挑战",
+      "books": "本书",
+      "todayHours": "今日开放时间",
+      "activeBrowsers": "当前访客",
+      "peopleBrowsing": "人正在浏览",
+      "approximateCount": "大约数量"
+    }
   }
 }
