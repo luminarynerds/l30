@@ -1,5 +1,6 @@
 """Library AI Agents API endpoints."""
 
+import logging
 import uuid
 from datetime import datetime
 from typing import List, Optional
@@ -19,7 +20,11 @@ from ...models.ai_agents import (
     AgentKnowledgeBase,
     AgentAnalytics,
 )
+from ...models.ai_config import AIConfiguration
 from ...models.user import User
+from ...services.ollama_service import get_ollama_service
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/library-agents", tags=["Library Agents"])
 
@@ -178,7 +183,7 @@ async def chat_with_agent(
     # Generate agent response
     start_time = datetime.now()
     agent_response, detected_intent = await generate_agent_response(
-        agent, message_req.message, conversation_context
+        agent, message_req.message, conversation_context, db
     )
     response_time_ms = int((datetime.now() - start_time).total_seconds() * 1000)
 
@@ -338,20 +343,80 @@ async def add_knowledge(
 
 
 async def generate_agent_response(
-    agent: LibraryAgent, user_message: str, context: dict
+    agent: LibraryAgent, user_message: str, context: dict, db: AsyncSession
 ) -> tuple[str, Optional[str]]:
     """
-    Generate agent response based on personality and knowledge.
-    In production, this would call an LLM API with the agent's system prompt.
+    Generate agent response using Ollama LLM with fallback to rule-based logic.
+    Loads admin-configured model/temperature from the AIConfiguration DB table.
     """
-    message_lower = user_message.lower()
     detected_intent = detect_intent(user_message)
+
+    # Try Ollama first
+    try:
+        ollama = get_ollama_service()
+        if await ollama.is_available():
+            # Load admin config from DB (same pattern as ai_settings.py)
+            result = await db.execute(
+                select(AIConfiguration).where(AIConfiguration.config_key == "ollama")
+            )
+            ollama_config = result.scalar_one_or_none()
+            if ollama_config and ollama_config.config_value:
+                base_url = ollama_config.config_value.get("base_url", ollama.base_url)
+                if base_url != ollama.base_url:
+                    ollama = get_ollama_service(base_url=base_url)
+
+            # Load generation settings (temperature, max_tokens, model)
+            result = await db.execute(
+                select(AIConfiguration).where(AIConfiguration.config_key == "meeting_brief")
+            )
+            brief_config = result.scalar_one_or_none()
+            config_temperature = 0.7
+            config_max_tokens = 500
+            config_model = None
+            if brief_config and brief_config.config_value:
+                config_temperature = brief_config.config_value.get("temperature", 0.7)
+                config_max_tokens = brief_config.config_value.get("max_tokens", 500)
+                config_model = brief_config.config_value.get("model")
+
+            if config_model and config_model != ollama.model:
+                ollama = get_ollama_service(model=config_model)
+
+            # Build system prompt from agent personality
+            system_prompt = generate_system_prompt(agent)
+
+            # Build multi-turn messages from conversation history
+            messages = []
+            history = context.get("history", [])
+            for turn in history:
+                messages.append({"role": "user", "content": turn["user"]})
+                messages.append({"role": "assistant", "content": turn["agent"]})
+            messages.append({"role": "user", "content": user_message})
+
+            # Call Ollama with multi-turn chat
+            result = await ollama.chat(
+                messages=messages,
+                system_prompt=system_prompt,
+                temperature=config_temperature,
+                max_tokens=config_max_tokens,
+            )
+            return result["response"], detected_intent
+    except Exception as e:
+        logger.warning(f"Ollama unavailable, falling back to rules: {e}")
+
+    # Fallback to existing rule-based logic
+    return _rule_based_response(agent, user_message, context), detected_intent
+
+
+def _rule_based_response(
+    agent: LibraryAgent, user_message: str, context: dict
+) -> str:
+    """Fallback rule-based response when Ollama is unavailable."""
+    message_lower = user_message.lower()
 
     # Greetings
     greeting_words = ["hi", "hello", "hey", "howdy", "greetings"]
     if any(word in message_lower for word in greeting_words):
-        response = agent.greeting_message or f"Hi there! I'm {agent.name}, {agent.role} at Little Schitt Creek Library. {agent.bio} How can I help you today?"
-        return response, "greeting"
+        return agent.greeting_message or f"Hi there! I'm {agent.name}, {agent.role} at Little Schitt Creek Library. {agent.bio} How can I help you today?"
 
     # Hours questions
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
@@ -362,7 +427,7 @@ async def generate_agent_response(
         }
         response = responses.get(agent.name,
             "Our main branch is open Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. The Elmdale branch has slightly different hours. What location are you interested in?")
-        return get_personality_response(agent, response), "hours_question"
+        return get_personality_response(agent, response)
 
     # Book recommendations
     if any(word in message_lower for word in ["recommend", "suggestion", "book", "read"]):
@@ -374,14 +439,14 @@ async def generate_agent_response(
             response = "I'd be delighted to help. Are you looking for fiction or non-fiction? Any particular genre or subject matter? I can also help you find books similar to ones you've enjoyed before, or suggest award winners if you're not sure where to start."
         else:
             response = "I'd be happy to help! What genres or topics interest you? We have an amazing collection and I can also check our digital offerings."
-        return get_personality_response(agent, response), "book_recommendation"
+        return get_personality_response(agent, response)
 
     # Library card questions
     if any(word in message_lower for word in ["card", "library card", "membership", "sign up", "register"]):
         response = "Getting a library card is easy and totally free! Just bring a photo ID and proof of address (like a utility bill or lease) to any of our locations. If you're under 18, bring a parent or guardian. You can start using your card right away!"
         if agent.name == "Thel":
             response = "That's my specialty! Library cards are free and super easy to get. Bring a photo ID and proof of address to any branch, and we'll set you up in just a few minutes. Already have a card but forgot your number? I can look that up for you too!"
-        return get_personality_response(agent, response), "library_card"
+        return get_personality_response(agent, response)
 
     # Programs and events
     if any(word in message_lower for word in ["event", "program", "class", "workshop", "story time"]):
@@ -393,7 +458,7 @@ async def generate_agent_response(
             response = "Oh! We've got book club for teens on the first Tuesday of every month, gaming nights (both video and tabletop), and our sensory-friendly programs. Plus summer reading is coming up and it's going to be EPIC this year."
         else:
             response = "We have programs for all ages! Story times for kids, book clubs for adults, Makerspace workshops, genealogy classes, tech help sessions, and seasonal events. Check our Events page or let me know what you're interested in!"
-        return get_personality_response(agent, response), "program_inquiry"
+        return get_personality_response(agent, response)
 
     # Digital resources
     if any(word in message_lower for word in ["ebook", "e-book", "audiobook", "audio book", "digital", "online", "app"]):
@@ -401,7 +466,7 @@ async def generate_agent_response(
             response = "YES! We've got you covered digitally. Download the Libby app (my favorite!), sign in with your library card, and boom-thousands of ebooks and audiobooks. We also have hoopla for movies and music, and Kanopy for thoughtful films. Need help setting it up? I can walk you through it!"
         else:
             response = "We offer digital collections through Libby/OverDrive, hoopla, and Kanopy! Use your library card number to access thousands of e-books, audiobooks, movies, and music. Stevie or Jordan can help you get set up if you need it."
-        return get_personality_response(agent, response), "digital_resources"
+        return get_personality_response(agent, response)
 
     # Makerspace
     if any(word in message_lower for word in ["makerspace", "3d print", "laser cut", "maker"]):
@@ -411,7 +476,7 @@ async def generate_agent_response(
             response = "Our Makerspace is AMAZING. Jordan runs it and they're seriously talented. We've got all the toys-3D printers, laser cutters, the works. Equipment training is required for some stuff but it's quick and free. Jordan will get you creating in no time!"
         else:
             response = "Our Makerspace has 3D printers, laser cutters, vinyl cutters, button makers, sewing machines, and more! Jordan coordinates all Makerspace activities and can help you with training and reservations."
-        return get_personality_response(agent, response), "makerspace"
+        return get_personality_response(agent, response)
 
     # Thanks/gratitude
     if any(word in message_lower for word in ["thank", "thanks", "appreciate"]):
@@ -422,7 +487,7 @@ async def generate_agent_response(
             "Sophie": "De nada! That's what I'm here for!",
         }
         response = responses.get(agent.name, "You're welcome! Happy to help anytime!")
-        return get_personality_response(agent, response), "gratitude"
+        return get_personality_response(agent, response)
 
     # Default response with personality
     default_responses = {
@@ -434,7 +499,7 @@ async def generate_agent_response(
     response = default_responses.get(agent.name,
         f"That's a great question! As {agent.role}, I can help with {', '.join(agent.can_help_with[:3])}. Could you tell me a bit more about what you're looking for?")
 
-    return get_personality_response(agent, response), detected_intent
+    return get_personality_response(agent, response)
 
 
 def detect_intent(message: str) -> Optional[str]:

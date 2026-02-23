@@ -250,6 +250,7 @@ export async function chatWithAgent(
   try {
     return await fetchApi<AgentMessageResponse>(`/library-agents/${agentId}/chat`, {
       method: 'POST',
+      timeoutMs: 120_000,
       ...(token ? { token } : {}),
       body: {
         message,
