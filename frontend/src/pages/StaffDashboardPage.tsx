@@ -6,7 +6,7 @@ import { getEnhancedDashboardStats } from "@/api/reports-api"
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
 import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
 import type { EnhancedDashboardStats } from "@/api/reports-api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone } from "lucide-react"
 import toast from "react-hot-toast"
 
 // Auto-refresh interval in milliseconds (5 minutes)
@@ -83,6 +83,15 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         ]
       },
       {
+        id: "marketing",
+        label: "Marketing",
+        icon: <Megaphone aria-hidden="true" className="w-4 h-4" />,
+        items: [
+          { id: "marketing-hub", label: "Marketing Hub", icon: <Sparkles aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing-hub" },
+          { id: "campaigns", label: "Campaigns", icon: <Mail aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing" },
+        ]
+      },
+      {
         id: "reports",
         label: "Reports",
         icon: <BarChart3 aria-hidden="true" className="w-4 h-4" />,
@@ -141,6 +150,15 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
         { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
         { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
+      ]
+    },
+    {
+      id: "marketing",
+      label: "Marketing",
+      icon: <Megaphone aria-hidden="true" className="w-4 h-4" />,
+      items: [
+        { id: "marketing-hub", label: "Marketing Hub", icon: <Sparkles aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing-hub" },
+        { id: "campaigns", label: "Campaigns", icon: <Mail aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing" },
       ]
     },
     {
