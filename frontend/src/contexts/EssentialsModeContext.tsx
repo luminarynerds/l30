@@ -27,12 +27,17 @@ export function EssentialsModeProvider({ children }: { children: ReactNode }) {
   }, [user, isAuthenticated])
 
   const toggleMode = async () => {
-    if (!isAuthenticated || !token) return
+    const newMode = isEssentialsMode ? 'full' : 'essentials'
+
+    // Guests can still switch modes for the current session
+    if (!isAuthenticated || !token) {
+      setIsEssentialsMode(prev => !prev)
+      return
+    }
 
     setIsLoading(true)
     try {
-      const newMode = isEssentialsMode ? 'full' : 'essentials'
-      await api.patch('/api/v1/patrons/me/ui-mode', { ui_mode: newMode })
+      await api.patch('/api/v1/auth/me/ui-mode', { ui_mode: newMode })
       setIsEssentialsMode(!isEssentialsMode)
     } catch (error) {
       console.error('Failed to update UI mode:', error)
