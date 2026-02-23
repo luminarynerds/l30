@@ -79,6 +79,20 @@ async def update_organization_features(
             raise
 
 
+@router.patch("", response_model=OrganizationFeaturesResponse)
+async def patch_organization_features(
+    payload: OrganizationFeaturesUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> OrganizationFeaturesResponse:
+    """
+    Partially update organization-wide feature settings.
+
+    Admin-only endpoint. Same behavior as PUT - only provided fields are changed.
+    """
+    return await update_organization_features(payload, db, current_user)
+
+
 @router.get("/check/{feature_name}")
 async def check_feature_enabled(
     feature_name: str,

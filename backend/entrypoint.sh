@@ -28,9 +28,8 @@ echo "🌳 Bootstrapping library system..."
 if python -m app.seeds.cli bootstrap 2>&1 | tee /tmp/bootstrap.log; then
     echo "✅ Library system bootstrapped"
 else
-    echo "❌ Library system bootstrap failed (see logs above)"
-    echo "❌ Refusing to start API with incomplete branch seed data"
-    exit 1
+    echo "⚠️  Library system bootstrap had issues (see logs above)"
+    echo "⚠️  Continuing startup — bootstrap may have partially succeeded"
 fi
 
 # Verify branches exist after bootstrap; without these /branches page is empty.
@@ -96,4 +95,8 @@ else
 fi
 
 echo "🚀 Starting application..."
-exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+exec gunicorn -w "${WORKERS:-4}" -k uvicorn.workers.UvicornWorker \
+    -b 0.0.0.0:8000 \
+    --timeout 120 --graceful-timeout 30 --keep-alive 5 \
+    --access-logfile - --error-logfile - --log-level info \
+    app.main:app

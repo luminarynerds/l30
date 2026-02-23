@@ -77,7 +77,7 @@ export default function YouthPage(): React.ReactElement {
             <Link
               key={program.href}
               to={program.href}
-              className="group rounded-xl border border-lsc-border bg-lsc-white p-5 transition hover:border-lsc-400 hover:shadow-sm dark:border-earth-700 dark:bg-earth-800"
+              className="group rounded-xl border border-lsc-border bg-lsc-white p-5 transition hover:border-earth-400 hover:shadow-sm dark:border-earth-700 dark:bg-earth-800"
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex rounded-lg bg-lsc-cream p-2 text-lsc-orange dark:bg-lsc-brown/40 dark:text-lsc-orange-light">

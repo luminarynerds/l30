@@ -170,11 +170,11 @@ export default function ConfirmDialog({
             </div>
 
             {/* Buttons */}
-            <div className="flex flex-col-reverse sm:flex-row gap-3 p-4 sm:p-6 border-t border-lsc-200 dark:border-lsc-700">
+            <div className="flex flex-col-reverse sm:flex-row gap-3 p-4 sm:p-6 border-t border-earth-200 dark:border-earth-700">
               <button
                 onClick={() => !isLoading && onCancel()}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2.5 sm:py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="flex-1 px-4 py-2.5 sm:py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
                 {cancelText}
               </button>

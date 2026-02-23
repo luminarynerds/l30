@@ -6,7 +6,7 @@ This script populates:
 - 4 AI tools (Ernie, Reader Advisory, Writer, Gardening)
 - Sample read-alike recommendations (Patty's expertise)
 - Sample FAQs
-- Staff bios (Marlene, Derek, Patty, Thel, Jasmine, Donna Fay)
+- Staff bios (Marlene, Stevie, Patty, Thel, Jasmine, Donna Fay)
 - First Ernie sighting
 - First cookie of the week
 
@@ -57,7 +57,7 @@ PERSONALITY:
 KNOWLEDGE:
 - Library hours: Mon-Thu 9-7, Fri-Sat 9-5
 - WiFi: Available network LSC-Public (password shown on circulation desk - ask staff if needed)
-- Staff names: Marlene (director), Derek (assistant director), Patty (reference),
+- Staff names: Marlene (director), Stevie (assistant director), Patty (reference),
   Thel (circulation), Jasmine (youth services), Donna Fay (Elmdale branch)
 - You live at the Main Branch on the circulation desk
 - Elmdale branch has Friday cookies (Donna Fay's doing)
@@ -254,9 +254,9 @@ DEFAULT_STAFF_BIOS = [
         "sort_order": 1,
     },
     {
-        "staff_name": "Derek",
+        "staff_name": "Stevie",
         "role": "Assistant Director",
-        "bio": "Derek joined the library in 2018 after years in corporate management. He oversees operations, technology, and keeps everything running smoothly behind the scenes.",
+        "bio": "Stevie joined the library in 2018 after years in corporate management. She oversees operations, technology, and keeps everything running smoothly behind the scenes.",
         "fun_fact": "Former semi-professional chess player",
         "favorite_book": "The Martian by Andy Weir",
         "years_of_service": 5,

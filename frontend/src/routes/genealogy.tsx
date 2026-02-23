@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { lazy, Suspense } from 'react'
 import { Route, useParams } from 'react-router-dom'
-import { withAuth } from './routeGuards'
+import { withAuth, withFeature } from './routeGuards'
 
 const GenealogyPage = lazy(() => import('../pages/GenealogyPage'))
 const GenealogyTrainingPage = lazy(() => import('../pages/GenealogyTrainingPage'))
@@ -49,7 +49,7 @@ export function renderGenealogyRoutesFragment(): React.ReactElement {
   return (
     <>
       <Route path="genealogy" element={<GenealogyPage />} />
-      <Route path="genealogy/training" element={<GenealogyTrainingPage />} />
+      <Route path="genealogy/training" element={withFeature('training_modules_enabled', <GenealogyTrainingPage />)} />
       <Route path="genealogy/inquiry" element={<GenealogyInquiryPage />} />
       <Route path="genealogy/ask-genealogist" element={<AskGenealogyPage />} />
       <Route path="genealogy/archives" element={<CommunityArchivesPage />} />

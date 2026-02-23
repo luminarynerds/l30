@@ -153,6 +153,8 @@ from .home_delivery import (
     DeliveryItemStatus,
     ReadingFormatPreference,
     RouteStatus,
+    DeliveryRequest,
+    DeliveryRequestStatus,
 )
 from .notification import (
     Notification,
@@ -389,6 +391,7 @@ from .immigrant_services import (
     ProgramType, TranslationServiceType, TranslationStatus, ContactRole,
     PacketType, ImpactStoryStatus, PartnerStatus
 )
+from .household import HouseholdLink, HouseholdLinkStatus
 from .positivity import PositivityEntry, PositivityEntryType
 from .notification_failure import (
     FailedNotificationRecord,
@@ -402,6 +405,28 @@ from .job_failure import (
     JobAlertThreshold,
     FailedJobStatus,
     JobSeverity,
+)
+from .book_challenge import (
+    BookChallenge,
+    BookChallengeNote,
+    IntellectualFreedomResource,
+    ChallengeStatus,
+    ChallengeOutcome,
+    ChallengeReason,
+)
+from .panic_alert import (
+    PanicAlert,
+    PanicAlertHistory,
+    PanicAlertNotificationPreferences,
+    PanicAlertStatus,
+    PanicAlertSource,
+)
+from .journey_instrumentation import (
+    JourneyEvent,
+    JourneyMetrics,
+    JourneyDropOff,
+    JourneyAlert,
+    JOURNEY_TYPES,
 )
 
 __all__ = [
@@ -806,4 +831,13 @@ __all__ = [
     # Job Failure Tracking
     'FailedJobRecord', 'JobExecutionLog', 'JobAlertThreshold',
     'FailedJobStatus', 'JobSeverity',
+    # Book Challenges & Intellectual Freedom
+    'BookChallenge', 'BookChallengeNote', 'IntellectualFreedomResource',
+    'ChallengeStatus', 'ChallengeOutcome', 'ChallengeReason',
+    # Panic Alerts
+    'PanicAlert', 'PanicAlertHistory', 'PanicAlertNotificationPreferences',
+    'PanicAlertStatus', 'PanicAlertSource',
+    # Journey Instrumentation Analytics
+    'JourneyEvent', 'JourneyMetrics', 'JourneyDropOff', 'JourneyAlert',
+    'JOURNEY_TYPES',
 ]

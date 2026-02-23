@@ -7,7 +7,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 # Enums
@@ -162,7 +162,12 @@ class CourseBase(BaseModel):
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
     quiz_passing_threshold: Optional[int] = Field(default=70, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
-    prerequisite_course_ids: List[int] = Field(default_factory=list, description="List of course IDs that must be completed before enrolling")
+    prerequisite_course_ids: Optional[List[int]] = Field(default_factory=list, description="List of course IDs that must be completed before enrolling")
+
+    @field_validator('prerequisite_course_ids', mode='before')
+    @classmethod
+    def coerce_prerequisite_ids(cls, v):
+        return v if v is not None else []
 
 
 class CourseCreate(CourseBase):

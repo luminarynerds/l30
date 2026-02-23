@@ -189,7 +189,7 @@ class ReportStatus(str, Enum):
 # Compliance Requirement Registry
 # ============================================================================
 
-class ComplianceRequirement(Base):
+class UnifiedComplianceRequirement(Base):
     """
     Maps a compliance requirement to its implementation and verification.
 
@@ -455,7 +455,7 @@ class ComplianceViolation(Base):
 
     # Relationships
     requirement = relationship(
-        "ComplianceRequirement", back_populates="violations"
+        "UnifiedComplianceRequirement", back_populates="violations"
     )
     assigned_to = relationship("User", foreign_keys=[assigned_to_id])
 

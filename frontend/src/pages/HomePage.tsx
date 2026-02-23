@@ -19,6 +19,8 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { HOMEPAGE_SECTIONS } from '@/config/homepage-config'
+import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
+import EssentialsHomePage from '@/components/EssentialsHomePage'
 
 // Genre labels for personalization display
 const GENRE_LABELS: Record<string, string> = {
@@ -65,20 +67,47 @@ export default function HomePage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth()
   const { shouldShowPatronOnboarding } = useOnboarding()
+  const { isEssentialsMode } = useEssentialsMode()
 
   // Redirect to onboarding if first login / never completed
   useEffect(() => {
-    if (shouldShowPatronOnboarding) {
+    if (!isEssentialsMode && shouldShowPatronOnboarding) {
       navigate('/onboarding/welcome', { replace: true })
     }
-  }, [shouldShowPatronOnboarding, navigate])
+  }, [isEssentialsMode, shouldShowPatronOnboarding, navigate])
 
   // Fetch personalized onboarding status for authenticated patrons
   const { data: onboardingStatus } = useQuery<OnboardingStatus>({
     queryKey: ['onboarding-status'],
     queryFn: () => api.get('/api/v1/patrons/me/onboarding-status'),
-    enabled: isAuthenticated && !!user?.onboarding_completed_at,
+    enabled: !isEssentialsMode && isAuthenticated && !!user?.onboarding_completed_at,
   })
+
+  // Fetch upcoming events for homepage
+  const { data: eventsData } = useQuery({
+    queryKey: ['events', { upcoming: true, per_page: 1 }],
+    queryFn: () => getEvents({ upcoming: true, per_page: 1 }),
+    enabled: !isEssentialsMode,
+  })
+
+  // Fetch recently added catalog items
+  const { data: recentItems } = useQuery({
+    queryKey: ['catalog', { is_new: true, per_page: 3 }],
+    queryFn: () => searchCatalog({ is_new: true, per_page: 3 }),
+    enabled: !isEssentialsMode,
+  })
+
+  // Fetch active announcements for banner
+  const { data: announcementsData } = useQuery({
+    queryKey: ['announcements', { status: 'published', per_page: 3 }],
+    queryFn: () => getAnnouncements({ status: 'published', per_page: 3 }),
+    enabled: !isEssentialsMode,
+  })
+
+  // Return essentials mode homepage if enabled
+  if (isEssentialsMode) {
+    return <EssentialsHomePage />
+  }
 
   // Primary quick links - most used/discoverable services
   const quickLinks = [
@@ -168,24 +197,6 @@ export default function HomePage(): React.ReactElement {
       bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
     },
   ]
-
-  // Fetch upcoming events for homepage
-  const { data: eventsData } = useQuery({
-    queryKey: ['events', { upcoming: true, per_page: 1 }],
-    queryFn: () => getEvents({ upcoming: true, per_page: 1 })
-  })
-
-  // Fetch recently added catalog items
-  const { data: recentItems } = useQuery({
-    queryKey: ['catalog', { is_new: true, per_page: 3 }],
-    queryFn: () => searchCatalog({ is_new: true, per_page: 3 })
-  })
-
-  // Fetch active announcements for banner
-  const { data: announcementsData } = useQuery({
-    queryKey: ['announcements', { status: 'published', per_page: 3 }],
-    queryFn: () => getAnnouncements({ status: 'published', per_page: 3 })
-  })
 
   const upcomingEvent = eventsData?.data?.[0]
   const activeAnnouncements = announcementsData?.items?.filter(

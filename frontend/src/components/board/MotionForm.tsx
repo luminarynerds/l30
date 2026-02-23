@@ -112,7 +112,7 @@ export default function MotionForm({
           className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         >
           {/* Header */}
-          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
               className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
@@ -151,7 +151,7 @@ export default function MotionForm({
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.title
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                    : 'border-lsc-200 dark:border-earth-700'
+                    : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                 placeholder="Motion to Approve Budget Amendment"
               />
@@ -171,7 +171,7 @@ export default function MotionForm({
                 value={formData.motion_type}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
               >
                 <option value="main">Main Motion</option>
                 <option value="amendment">Amendment</option>
@@ -196,7 +196,7 @@ export default function MotionForm({
                 onChange={handleChange}
                 disabled={isLoading}
                 rows={2}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder="A brief summary of what this motion aims to accomplish..."
               />
             </div>
@@ -219,7 +219,7 @@ export default function MotionForm({
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.motion_text
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                    : 'border-lsc-200 dark:border-earth-700'
+                    : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                 placeholder="I move that the Board approve the proposed budget amendment to allocate $5,000 from the general fund to the technology improvement initiative for the fiscal year 2026."
               />
@@ -240,7 +240,7 @@ export default function MotionForm({
                 checked={formData.requires_supermajority}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-5 h-5 rounded border-lsc-200 dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="w-5 h-5 rounded border-earth-200 dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
               />
               <label htmlFor="motion-supermajority" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 Requires supermajority (2/3 vote) to pass
@@ -255,12 +255,12 @@ export default function MotionForm({
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+            <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
               <button
                 type="button"
                 onClick={onCancel}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
               >
                 Cancel
               </button>

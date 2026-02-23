@@ -111,7 +111,7 @@ async def create_library_system(db):
 
     print(f"✓ CREATED: {system.name}")
     print(f"  Code: {system.code}")
-    print(f"  Address: {system.full_address}")
+    print(f"  Address: {system.address_line1}, {system.city}, {system.state} {system.zip_code}")
     print(f"  Phone: {system.phone}\n")
 
     return system

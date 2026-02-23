@@ -12,6 +12,8 @@ Provides comprehensive financial reporting and analytics including:
 """
 
 import logging
+import hashlib
+import json
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
@@ -38,6 +40,21 @@ from .auth import get_current_user
 
 router = APIRouter(prefix="/financial", tags=["financial-reports"])
 logger = logging.getLogger(__name__)
+
+
+def _build_export_trust_headers(
+    report_type: str,
+    export_format: str,
+    generated_at: datetime,
+    payload_bytes: bytes,
+) -> dict[str, str]:
+    """Create provenance headers so exports are board-ready and verifiable."""
+    return {
+        "X-Report-Type": report_type,
+        "X-Report-Format": export_format,
+        "X-Report-Generated-At": generated_at.isoformat(),
+        "X-Report-SHA256": hashlib.sha256(payload_bytes).hexdigest(),
+    }
 
 
 @router.get("/reports/revenue-summary", response_model=RevenueSummaryResponse)
@@ -324,6 +341,8 @@ async def export_report(
         if end_date:
             end = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
 
+        generated_at = datetime.now(timezone.utc)
+
         # For PDF and Excel, delegate to the unified ReportFactory
         if format in ("pdf", "excel"):
             from ...services.reports.base import OutputFormat, ReportFilters
@@ -340,11 +359,15 @@ async def export_report(
             media = "application/pdf" if format == "pdf" else (
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             )
-            filename = f"financial_{report_type}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.{ext}"
+            filename = f"financial_{report_type}_{generated_at.strftime('%Y%m%d_%H%M%S')}.{ext}"
+            headers = {
+                "Content-Disposition": f"attachment; filename={filename}",
+                **_build_export_trust_headers(report_type, format, generated_at, result_bytes),
+            }
             return StreamingResponse(
                 iter([result_bytes]),
                 media_type=media,
-                headers={"Content-Disposition": f"attachment; filename={filename}"},
+                headers=headers,
             )
 
         # Legacy CSV/JSON paths preserved for backwards compatibility
@@ -352,12 +375,17 @@ async def export_report(
 
         if format == "csv":
             csv_content = await service.export_to_csv(report_type, start, end)
-            filename = f"{report_type}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.csv"
+            csv_bytes = csv_content.encode("utf-8")
+            filename = f"{report_type}_{generated_at.strftime('%Y%m%d_%H%M%S')}.csv"
+            headers = {
+                "Content-Disposition": f"attachment; filename={filename}",
+                **_build_export_trust_headers(report_type, format, generated_at, csv_bytes),
+            }
 
             return StreamingResponse(
                 iter([csv_content]),
                 media_type="text/csv",
-                headers={"Content-Disposition": f"attachment; filename={filename}"},
+                headers=headers,
             )
         else:  # JSON format
             if report_type == "revenue_summary":
@@ -369,7 +397,16 @@ async def export_report(
             else:  # fine_trends
                 data = await service.get_fine_trends(90, use_cache=False)
 
-            return {"report_type": report_type, "data": data}
+            canonical_json = json.dumps(data, sort_keys=True, default=str).encode("utf-8")
+            return {
+                "report_type": report_type,
+                "generated_at": generated_at.isoformat(),
+                "data": data,
+                "trust": {
+                    "sha256": hashlib.sha256(canonical_json).hexdigest(),
+                    "hash_scope": "data",
+                },
+            }
 
     except ValueError as e:
         logger.warning(f"Invalid date format: {e}")
@@ -708,4 +745,3 @@ async def download_monthly_report(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to download monthly report",
         )
-

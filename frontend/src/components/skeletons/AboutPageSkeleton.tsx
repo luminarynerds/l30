@@ -11,7 +11,7 @@ import React from 'react'
 export function InfoCardSkeleton(): React.ReactElement {
   return (
     <div
-      className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-lsc-200 dark:border-lsc-700 motion-safe:animate-pulse motion-reduce:animate-none"
+      className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
       aria-label="Loading content"
     >
@@ -40,7 +40,7 @@ export function InfoCardSkeleton(): React.ReactElement {
 export function ErnieSightingSkeleton(): React.ReactElement {
   return (
     <div
-      className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-lsc-700 motion-safe:animate-pulse motion-reduce:animate-none"
+      className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
       aria-label="Loading Ernie sighting"
     >

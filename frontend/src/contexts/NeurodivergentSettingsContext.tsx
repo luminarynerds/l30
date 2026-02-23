@@ -1,6 +1,6 @@
 /**
- * Neurodivergent Settings Context - Stub Implementation
- * Temporary implementation to unblock PresetSwitcher feature
+ * Neurodivergent Settings Context
+ * Provides in-app state management for neurodivergent accessibility preferences.
  */
 
 import { createContext, useContext, useState, useCallback, useRef, ReactNode } from 'react';

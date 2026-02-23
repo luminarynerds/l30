@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
 import RequireFeature from '../components/RequireFeature'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
 const StaffDashboardPage = lazy(() => import('../pages/StaffDashboardPage'))
 const StaffCirculationPage = lazy(() => import('../pages/StaffCirculationPage'))
@@ -43,6 +44,7 @@ const LostDamagedReportsPage = lazy(() => import('../pages/LostDamagedReportsPag
 const MakerspaceReportsPage = lazy(() => import('../pages/MakerspaceReportsPage'))
 const RoomReservationReportsPage = lazy(() => import('../pages/RoomReservationReportsPage'))
 const MarketingCampaignsPage = lazy(() => import('../pages/MarketingCampaignsPage'))
+const MarketingHubPage = lazy(() => import('../pages/MarketingHubPage'))
 const StaffEquipmentPage = lazy(() => import('../pages/StaffEquipmentPage'))
 const StaffLifecycleManagementPage = lazy(() => import('../pages/StaffLifecycleManagementPage'))
 const StaffOutreachPage = lazy(() => import('../pages/StaffOutreachPage'))
@@ -63,7 +65,7 @@ const StaffAuditReversalPage = lazy(() => import('../pages/StaffAuditReversalPag
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
 const StaffWorkflowsPage = lazy(() => import('../pages/StaffWorkflowsPage'))
-const EndOfDayPage = lazy(() => import('../pages/EndOfDayPage'))
+const EndOfDayPage = lazyWithRetry(() => import('../pages/EndOfDayPage'), 'staff-end-of-day')
 const StaffAudiobookReviewPage = lazy(() => import('../pages/StaffAudiobookReviewPage'))
 const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesPage'))
 const EndOfShiftPage = lazy(() => import('../pages/staff/EndOfShiftPage'))
@@ -90,7 +92,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reading-review" element={<Auth><ReadingLogsReviewPage /></Auth>} />
       <Route path="patrons" element={<Auth><StaffPatronsPage /></Auth>} />
       <Route path="card-applications" element={<Auth><StaffCardApplicationsPage /></Auth>} />
-      <Route path="training" element={<Auth><StaffTrainingDashboard /></Auth>} />
+      <Route path="training" element={<RequireFeature feature="training_modules_enabled"><Auth><StaffTrainingDashboard /></Auth></RequireFeature>} />
       <Route path="strategic" element={<Auth><StaffStrategicPage /></Auth>} />
       <Route path="rfid" element={<Auth><StaffRFIDPage /></Auth>} />
       <Route path="rfid/simulator" element={<RequireAuth requiredRoles={['ADMIN']}><RFIDSimulatorPage /></RequireAuth>} />
@@ -116,6 +118,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reports/makerspace" element={<Auth><MakerspaceReportsPage /></Auth>} />
       <Route path="reports/rooms" element={<Auth><RoomReservationReportsPage /></Auth>} />
       <Route path="marketing" element={<Auth><MarketingCampaignsPage /></Auth>} />
+      <Route path="marketing-hub" element={<Auth><MarketingHubPage /></Auth>} />
       <Route path="equipment" element={<Auth><StaffEquipmentPage /></Auth>} />
       <Route path="lifecycle" element={<Auth><StaffLifecycleManagementPage /></Auth>} />
       <Route path="outreach" element={<Auth><StaffOutreachPage /></Auth>} />
@@ -124,7 +127,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="funds" element={<Auth><AcquisitionFundsPage /></Auth>} />
       <Route path="vendors" element={<Auth><AcquisitionVendorsPage /></Auth>} />
       <Route path="selection-list" element={<Auth><SelectionListPage /></Auth>} />
-      <Route path="cohorts" element={<Auth><TrainingCohortsPage /></Auth>} />
+      <Route path="cohorts" element={<RequireFeature feature="training_modules_enabled"><Auth><TrainingCohortsPage /></Auth></RequireFeature>} />
       <Route path="home-delivery" element={<Auth><HomeDeliveryManagementPage /></Auth>} />
       <Route path="home-delivery/deliveries" element={<Auth><HomeDeliveryDeliveryPage /></Auth>} />
       <Route path="home-delivery/volunteers" element={<Auth><HomeDeliveryVolunteersPage /></Auth>} />

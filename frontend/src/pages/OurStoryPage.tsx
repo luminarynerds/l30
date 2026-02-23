@@ -333,7 +333,7 @@ export default function OurStoryPage() {
               {data.milestones.map((milestone) => (
                 <div
                   key={milestone.id}
-                  className="bg-gradient-to-br from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-700 rounded-xl p-6 shadow-sm hover:shadow-md transition-all border border-lsc-100 dark:border-lsc-900/30"
+                  className="bg-gradient-to-br from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-700 rounded-xl p-6 shadow-sm hover:shadow-md transition-all border border-earth-100 dark:border-earth-900/30"
                 >
                   {milestone.photo_url && (
                     <img
@@ -367,7 +367,7 @@ export default function OurStoryPage() {
                   )}
 
                   {milestone.achieved_date && (
-                    <div className="mt-4 pt-4 border-t border-lsc-200 dark:border-lsc-900/30 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <div className="mt-4 pt-4 border-t border-earth-200 dark:border-earth-900/30 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                       <Clock className="h-4 w-4" />
                       {new Date(milestone.achieved_date).toLocaleDateString("en-US", {
                         month: "long",

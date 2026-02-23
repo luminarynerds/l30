@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from ..models.panic_alert import PanicAlert, PanicAlertNotificationPreferences, PanicAlertStatus
+from ..models.notification import Notification, NotificationStatus, NotificationType
 from ..models.user import User
 from ..schemas.panic_alert import (
     PanicAlertCreate,
@@ -421,7 +422,7 @@ class PanicAlertService:
                     )
 
             # Send SMS notification (HIGH PRIORITY - bypasses DND)
-            if pref.notify_via_sms and hasattr(user, 'phone_number') and user.phone_number:
+            if pref.notify_via_sms and user.phone:
                 try:
                     # Queue SMS via SMS service (bypasses DND for emergency)
                     from ..services.sms_service import SMSService
@@ -431,7 +432,7 @@ class PanicAlertService:
 
                     await SMSService.queue_sms(
                         user_id=user.id,
-                        phone_number=user.phone_number,
+                        phone_number=user.phone,
                         notification_type=SMSNotificationType.ACCOUNT_ALERT,
                         message=sms_message,
                         context_data={
@@ -454,7 +455,7 @@ class PanicAlertService:
                         extra={
                             "alert_id": alert.id,
                             "alert_number": alert_number,
-                            "phone_number": user.phone_number[-4:],  # Log last 4 digits only
+                            "phone_number": user.phone[-4:],  # Log last 4 digits only
                             "location": location
                         }
                     )
@@ -464,17 +465,44 @@ class PanicAlertService:
                         extra={"alert_id": alert.id, "user_id": user.id}
                     )
 
-            # In-app notification marker
+            # In-app notification
             if pref.notify_via_in_app:
-                # In-app push would go here
-                in_app_count += 1
-                if "in_app" not in notification_channels:
-                    notification_channels.append("in_app")
+                try:
+                    session.add(
+                        Notification(
+                            user_id=user.id,
+                            notification_type=NotificationType.PANIC_ALERT,
+                            status=NotificationStatus.SENT,
+                            subject=f"Panic Alert #{alert_number}",
+                            message=(
+                                f"Emergency panic alert triggered by {staff_name} at {location}. "
+                                "Respond immediately."
+                            ),
+                            context_data={
+                                "alert_id": alert.id,
+                                "alert_number": alert_number,
+                                "location": location,
+                                "triggered_by_user_id": alert.triggered_by_user_id,
+                                "priority": "HIGH",
+                            },
+                            sent_at=utc_now(),
+                        )
+                    )
+                    in_app_count += 1
+                    if "in_app" not in notification_channels:
+                        notification_channels.append("in_app")
 
-                logger.info(
-                    f"In-app panic alert notification for user {user.id}",
-                    extra={"alert_id": alert.id, "alert_number": alert_number}
-                )
+                    logger.info(
+                        f"In-app panic alert notification for user {user.id}",
+                        extra={"alert_id": alert.id, "alert_number": alert_number}
+                    )
+                except Exception as e:
+                    logger.error(
+                        f"Failed to create in-app panic alert notification: {e}",
+                        extra={"alert_id": alert.id, "user_id": user.id}
+                    )
+
+        await session.flush()
 
         # Log overall notification broadcast
         panic_logger.log_notification_sent(

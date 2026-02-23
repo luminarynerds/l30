@@ -138,9 +138,9 @@ class CatalogMARCService:
         # Material-specific positions (18-34) vary by format
         # For books, this includes illustrations, target audience, form, etc.
         if item.item_type == ItemType.book:
-            material_data = "     " + " " + " " + "    " + " " + "0" + "0" + "0" + " " + "0" + " " + "eng"
+            material_data = "    " + " " + " " + "    " + " " + "0" + "0" + "0" + " " + "0" + " " + "eng"
         elif item.item_type == ItemType.ebook:
-            material_data = "     " + " " + "o" + "    " + " " + "0" + "0" + "0" + " " + "0" + " " + "eng"
+            material_data = "    " + " " + "o" + "    " + " " + "0" + "0" + "0" + " " + "0" + " " + "eng"
         else:
             material_data = "                 "
 

@@ -1,3 +1,6 @@
+# git worktrees
+.worktrees/
+
 # dependencies
 node_modules/
 /.pnp
@@ -108,3 +111,4 @@ route_analysis_*.json
 *coverage*.html
 *report*.html
 *report*.json
+deploy-staging.sh

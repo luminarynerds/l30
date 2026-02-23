@@ -109,7 +109,7 @@ export default function Footer() {
     { to: '/donate', label: t('footer.donate') },
     { to: '/board/meetings', label: t('footer.boardMeetings') },
     { to: '/privacy', label: t('footer.privacy') },
-    { to: '/terms', label: t('footer.terms') },
+    { to: '/status', label: t('footer.status') },
   ]
 
   const socialLinks = [
@@ -208,7 +208,7 @@ export default function Footer() {
       {/* Back to Top Button */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-20 lg:bottom-8 right-4 p-3 rounded-full bg-lsc-orange text-white shadow-lg z-30 ${focusRingClass} transition-all duration-300 ${
+        className={`fixed bottom-20 right-4 p-3 rounded-full bg-lsc-orange text-white shadow-lg z-30 ${focusRingClass} transition-all duration-300 ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-4 pointer-events-none'

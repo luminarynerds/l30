@@ -1,9 +1,61 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
-// Re-export enhanced dashboard types and functions from services layer
-export type { EnhancedDashboardStats } from '../services/staff/patron-api'
-export { getEnhancedDashboardStats } from '../services/staff/reports-api'
+// Enhanced Dashboard Stats types (migrated from services/staff/)
+export interface HourlyStats {
+  hour: number
+  checkouts: number
+  returns: number
+  total_activity: number
+}
+
+export interface ItemTrend {
+  item_id: number
+  title: string
+  author?: string
+  checkouts_today: number
+  holds_current: number
+  trend_score: number
+}
+
+export interface ComparisonStats {
+  checkouts_today: number
+  checkouts_last_week_same_day: number
+  checkouts_last_year_same_day: number
+  returns_today: number
+  returns_last_week_same_day: number
+  returns_last_year_same_day: number
+  percent_change_from_last_week: number
+  percent_change_from_last_year: number
+}
+
+export interface EnhancedDashboardStats {
+  checkouts_today: number
+  returns_today: number
+  total_transactions_today: number
+  pending_holds: number
+  ready_holds: number
+  items_on_hold_shelf: number
+  total_items_on_hold: number
+  active_checkouts: number
+  overdue_count: number
+  busiest_hour: number
+  busiest_hour_activity: number
+  hourly_breakdown: HourlyStats[]
+  comparison: ComparisonStats
+  trending_items: ItemTrend[]
+  total_patrons: number
+  active_patrons_30d: number
+}
+
+export async function getEnhancedDashboardStats(token: string): Promise<EnhancedDashboardStats | null> {
+  try {
+    return await fetchApi<EnhancedDashboardStats>('/staff/dashboard/stats/enhanced', { token })
+  } catch (error: unknown) {
+    console.error('Failed to fetch enhanced dashboard stats:', error)
+    return null
+  }
+}
 
 // Types for circulation reports
 export interface DailyStats {

@@ -927,6 +927,10 @@ async def renew_item(
     await db.commit()
     await db.refresh(checkout)
 
+    # Calculate renewals remaining
+    max_renewals = await get_max_renewals(current_user, db)
+    renewals_remaining = max(0, max_renewals - checkout.renewal_count)
+
     return CheckoutResponse(
         id=checkout.id,
         user_id=checkout.user_id,
@@ -936,6 +940,7 @@ async def renew_item(
         due_date=checkout.due_date,
         returned_at=checkout.returned_at,
         renewal_count=checkout.renewal_count,
+        renewals_remaining=renewals_remaining,
         item_title=item.title if item else None,
         item_author=item.author if item else None,
     )

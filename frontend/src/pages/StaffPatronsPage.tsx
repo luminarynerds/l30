@@ -87,9 +87,13 @@ export default function StaffPatronsPage(): React.ReactElement {
 
   // Debounced search callback - triggers search when debounced query changes
   const handleDebouncedSearch = useCallback((_query: string) => {
-    setCurrentPage(1)
-    performSearch()
-  }, [setCurrentPage, performSearch])
+    if (currentPage !== 1) {
+      setCurrentPage(1)
+      return
+    }
+
+    performSearch({ page: 1 })
+  }, [currentPage, setCurrentPage, performSearch])
 
   const {
     selectedPatron,

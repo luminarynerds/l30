@@ -295,7 +295,8 @@ class RoomWaitlist(Base):
     # Notification tracking
     notified_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)  # Auto-expire after 7 days
 
     # Relationships

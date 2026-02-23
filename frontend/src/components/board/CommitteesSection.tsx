@@ -290,7 +290,7 @@ export default function CommitteesSection({
       {/* Committees List */}
       <div className="space-y-4">
         {filteredCommittees.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
             <Users className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               No committees found matching your filters
@@ -300,7 +300,7 @@ export default function CommitteesSection({
           filteredCommittees.map((committee) => (
             <div
               key={committee.id}
-              className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 overflow-hidden"
+              className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden"
             >
               <div className="p-6">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -390,7 +390,7 @@ export default function CommitteesSection({
 
               {/* Expanded Members Section */}
               {expandedCommittee === committee.id && (
-                <div className="border-t border-lsc-200 dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/30 p-4">
+                <div className="border-t border-earth-200 dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/30 p-4">
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Committee Members</h4>
                     {isAdmin && committee.status === 'active' && (
