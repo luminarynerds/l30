@@ -494,6 +494,21 @@
         "upcomingEvents": "Próximos eventos",
         "makerspaceHours": "Horario del Makerspace"
       }
+    },
+    "communityPulse": {
+      "label": "Pulso comunitario",
+      "title": "Pulso comunitario",
+      "checkedOutToday": "materiales prestados hoy",
+      "viewEvents": "Ver todos los eventos",
+      "noUpcoming": "Consulta nuestro calendario",
+      "popularThisWeek": "Populares esta semana",
+      "holds": "reservas",
+      "readingChallenge": "Reto de lectura",
+      "books": "libros",
+      "todayHours": "Horario de hoy",
+      "activeBrowsers": "Visitantes activos",
+      "peopleBrowsing": "personas consultando",
+      "approximateCount": "cifra aproximada"
     }
   }
 }
