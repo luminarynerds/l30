@@ -56,7 +56,7 @@ export function useAccessibility(): AccessibilityContextType &
   // Enhanced updateSetting with analytics tracking
   const updateSetting = useCallback<UpdateSetting>((key, value) => {
     // Track usage analytics (only in production, not development spam)
-    if (typeof window !== 'undefined' && process.env.NODE_ENV === 'production') {
+    if (typeof window !== 'undefined' && import.meta.env.PROD) {
       try {
         // Simple analytics - could be enhanced with proper analytics service
         const analytics = {

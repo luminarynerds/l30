@@ -89,7 +89,7 @@ export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
    */
   const updateSetting = useCallback<UpdateSetting>((key, value) => {
     // Track usage analytics (only in production)
-    if (typeof window !== 'undefined' && process.env.NODE_ENV === 'production') {
+    if (typeof window !== 'undefined' && import.meta.env.PROD) {
       try {
         const analytics = {
           feature: key,
