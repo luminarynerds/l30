@@ -1,0 +1,82 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { EssentialsModeProvider, useEssentialsMode } from '../../contexts/EssentialsModeContext'
+
+const mockUseAuth = vi.fn()
+const mockApiPatch = vi.fn()
+
+vi.mock('../../contexts/AuthContext', () => ({
+  useAuth: () => mockUseAuth(),
+}))
+
+vi.mock('../../api/client', () => ({
+  default: {
+    patch: (...args: unknown[]) => mockApiPatch(...args),
+  },
+}))
+
+function TestHarness() {
+  const { isEssentialsMode, toggleMode } = useEssentialsMode()
+
+  return (
+    <>
+      <div data-testid="mode">{isEssentialsMode ? 'essentials' : 'full'}</div>
+      <button onClick={() => void toggleMode()}>toggle</button>
+    </>
+  )
+}
+
+describe('EssentialsModeContext', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('toggles locally for guests (no API call)', async () => {
+    mockUseAuth.mockReturnValue({
+      user: null,
+      token: null,
+      isAuthenticated: false,
+    })
+
+    const user = userEvent.setup()
+    render(
+      <EssentialsModeProvider>
+        <TestHarness />
+      </EssentialsModeProvider>
+    )
+
+    expect(screen.getByTestId('mode')).toHaveTextContent('essentials')
+
+    await user.click(screen.getByRole('button', { name: /toggle/i }))
+
+    expect(screen.getByTestId('mode')).toHaveTextContent('full')
+    expect(mockApiPatch).not.toHaveBeenCalled()
+  })
+
+  it('persists authenticated mode changes via auth endpoint', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { ui_mode: 'essentials' },
+      token: 'token-123',
+      isAuthenticated: true,
+    })
+    mockApiPatch.mockResolvedValue({ data: {} })
+
+    const user = userEvent.setup()
+    render(
+      <EssentialsModeProvider>
+        <TestHarness />
+      </EssentialsModeProvider>
+    )
+
+    expect(screen.getByTestId('mode')).toHaveTextContent('essentials')
+
+    await user.click(screen.getByRole('button', { name: /toggle/i }))
+
+    await waitFor(() => {
+      expect(mockApiPatch).toHaveBeenCalledWith('/api/v1/auth/me/ui-mode', { ui_mode: 'full' })
+    })
+
+    expect(screen.getByTestId('mode')).toHaveTextContent('full')
+  })
+})
