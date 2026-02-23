@@ -410,6 +410,12 @@ def register_pto_routers(app: FastAPI) -> None:
     app.include_router(pto_promotion.router, prefix="/api/v1")
 
 
+def register_marketing_hub_routers(app: FastAPI) -> None:
+    """Register Marketing Hub routers for AI-powered content generation."""
+    marketing_hub = _lazy_import('app.api.v1.marketing_hub')
+    app.include_router(marketing_hub.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -473,3 +479,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_wellness_routers(app)
     # PTO and time off promotion
     register_pto_routers(app)
+    # Marketing Hub - AI content generation
+    register_marketing_hub_routers(app)
