@@ -427,6 +427,7 @@ from .journey_instrumentation import (
     JourneyAlert,
     JOURNEY_TYPES,
 )
+from .household import HouseholdLink, HouseholdLinkStatus
 
 __all__ = [
     # Base
