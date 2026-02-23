@@ -255,7 +255,7 @@ const ReturnModal: FC<ReturnModalProps> = ({
             onChange={(e) => onReviewChange(e.target.value)}
             placeholder="Share your thoughts about this audiobook..."
             maxLength={500}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-24"
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-24"
           />
           <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
             {review.length} / 500

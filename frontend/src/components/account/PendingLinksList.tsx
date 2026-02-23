@@ -1,0 +1,234 @@
+/**
+ * PendingLinksList Component
+ *
+ * Displays pending family account link requests for parents to approve or decline.
+ */
+
+import React, { useEffect, useState } from 'react';
+import { CheckCircle, XCircle, Loader, AlertCircle } from 'lucide-react';
+
+interface PendingLink {
+  id: number;
+  requester_name: string;
+  message?: string;
+  created_at: string;
+}
+
+interface PendingLinksListProps {
+  onLinkApproved?: () => void;
+  onLinkDeclined?: () => void;
+}
+
+export const PendingLinksList: React.FC<PendingLinksListProps> = ({
+  onLinkApproved,
+  onLinkDeclined,
+}) => {
+  const [pendingLinks, setPendingLinks] = useState<PendingLink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [processingId, setProcessingId] = useState<number | null>(null);
+  const [declineReason, setDeclineReason] = useState<{ [key: number]: string }>({});
+  const [showDeclineForm, setShowDeclineForm] = useState<number | null>(null);
+
+  useEffect(() => {
+    fetchPendingLinks();
+  }, []);
+
+  const fetchPendingLinks = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch('/api/v1/households/pending-requests');
+
+      if (!response.ok) {
+        throw new Error('Failed to load pending requests');
+      }
+
+      const data = await response.json();
+      setPendingLinks(data.links || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load pending requests');
+      setPendingLinks([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApprove = async (linkId: number) => {
+    setProcessingId(linkId);
+
+    try {
+      const response = await fetch(`/api/v1/households/${linkId}/approve-link`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          approved: true,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail || 'Failed to approve link');
+      }
+
+      // Remove from list
+      setPendingLinks(pendingLinks.filter((link) => link.id !== linkId));
+
+      if (onLinkApproved) {
+        onLinkApproved();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to approve link');
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const handleDecline = async (linkId: number) => {
+    const reason = declineReason[linkId]?.trim();
+
+    if (!reason) {
+      setError('Please provide a reason for declining');
+      return;
+    }
+
+    setProcessingId(linkId);
+
+    try {
+      const response = await fetch(`/api/v1/households/${linkId}/approve-link`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          approved: false,
+          decline_reason: reason,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail || 'Failed to decline link');
+      }
+
+      // Remove from list
+      setPendingLinks(pendingLinks.filter((link) => link.id !== linkId));
+      setShowDeclineForm(null);
+      setDeclineReason({});
+
+      if (onLinkDeclined) {
+        onLinkDeclined();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to decline link');
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8 gap-2 text-gray-600">
+        <Loader className="w-4 h-4 animate-spin" />
+        <span>Loading pending requests...</span>
+      </div>
+    );
+  }
+
+  if (pendingLinks.length === 0) {
+    return (
+      <div className="p-4 text-center text-gray-500">
+        <p>No pending link requests</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {error && (
+        <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-md">
+          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-red-800">{error}</div>
+        </div>
+      )}
+
+      {pendingLinks.map((link) => (
+        <div key={link.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <h4 className="font-medium text-gray-900">{link.requester_name}</h4>
+              {link.message && (
+                <p className="text-sm text-gray-600 mt-1">
+                  <span className="font-medium">Message:</span> {link.message}
+                </p>
+              )}
+              <p className="text-xs text-gray-500 mt-1">
+                Requested {new Date(link.created_at).toLocaleDateString()}
+              </p>
+            </div>
+          </div>
+
+          {showDeclineForm === link.id ? (
+            <div className="mt-4 space-y-3 p-3 bg-gray-50 rounded border border-gray-200">
+              <label className="block text-sm font-medium text-gray-700">
+                Reason for declining:
+              </label>
+              <textarea
+                value={declineReason[link.id] || ''}
+                onChange={(e) =>
+                  setDeclineReason({ ...declineReason, [link.id]: e.target.value })
+                }
+                placeholder="Briefly explain why you're declining..."
+                maxLength={500}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-blue-500"
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    setShowDeclineForm(null);
+                    setDeclineReason({ ...declineReason, [link.id]: '' });
+                  }}
+                  className="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleDecline(link.id)}
+                  disabled={processingId === link.id}
+                  className="px-3 py-1.5 text-sm text-white bg-red-600 rounded hover:bg-red-700 disabled:bg-red-400 flex items-center gap-1"
+                >
+                  {processingId === link.id && <Loader className="w-3 h-3 animate-spin" />}
+                  Confirm Decline
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 flex gap-2">
+              <button
+                onClick={() => handleApprove(link.id)}
+                disabled={processingId === link.id}
+                className="flex-1 px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-green-400 flex items-center justify-center gap-2 text-sm"
+              >
+                {processingId === link.id && <Loader className="w-4 h-4 animate-spin" />}
+                <CheckCircle className="w-4 h-4" />
+                Approve
+              </button>
+              <button
+                onClick={() => setShowDeclineForm(link.id)}
+                disabled={processingId === link.id}
+                className="flex-1 px-3 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 disabled:bg-gray-100 flex items-center justify-center gap-2 text-sm"
+              >
+                <XCircle className="w-4 h-4" />
+                Decline
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};

@@ -13,10 +13,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from app.models.indie_audiobooks import (
-    IndieAudiobook, IndieAudiobookBorrow,
-    AudiobookFormat, AudiobookSubmissionStatus, AudiobookBorrowStatus
-)
+try:
+    from app.models.indie_audiobooks import (
+        IndieAudiobook, IndieAudiobookBorrow,
+        AudiobookFormat, AudiobookSubmissionStatus, AudiobookBorrowStatus
+    )
+except ImportError:
+    print("⏭️  Indie audiobooks module not available, skipping")
+    sys.exit(0)
 from app.models.indie_author import IndieAuthor
 from app.models.user import User
 from app.core.config import get_settings

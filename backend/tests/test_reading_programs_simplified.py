@@ -555,3 +555,74 @@ class TestEndpointIntegration:
         assert data[0]["total_books"] == 3
         # Progress: 105 / 1000 * 100 = 10.5%
         assert data[0]["progress_percentage"] == 10.5
+
+
+@pytest.mark.asyncio
+class TestSimplifiedGetCompanionEndpoints:
+    """Test GET companion endpoints for simplified reading program flows."""
+
+    async def test_get_join_lists_active_programs(self, client, reading_program):
+        login_response = client.post(
+            "/api/v1/auth/login",
+            json={"email": "testuser@example.com", "password": "TestPassword123!"},
+        )
+        token = login_response.json()["access_token"]
+
+        response = client.get(
+            "/api/v1/reading-programs/join",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total_available"] >= 1
+        assert any(p["program_id"] == reading_program.id for p in data["available_programs"])
+
+    async def test_get_log_entries_returns_user_entries(self, client, test_patron, reading_program, test_db):
+        registration = ReadingRegistration(user_id=test_patron.id, program_id=reading_program.id)
+        test_db.add(registration)
+        await test_db.commit()
+        await test_db.refresh(registration)
+
+        entry = ReadingLogEntry(
+            registration_id=registration.id,
+            books_read=1,
+            minutes_read=25,
+            pages_read=18,
+            title="Charlotte's Web",
+        )
+        test_db.add(entry)
+        await test_db.commit()
+
+        login_response = client.post(
+            "/api/v1/auth/login",
+            json={"email": "testuser@example.com", "password": "TestPassword123!"},
+        )
+        token = login_response.json()["access_token"]
+
+        response = client.get(
+            "/api/v1/reading-programs/log-entries",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total"] >= 1
+        assert any(e["registration_id"] == registration.id for e in data["entries"])
+
+    async def test_get_log_reading_metadata(self, client):
+        login_response = client.post(
+            "/api/v1/auth/login",
+            json={"email": "testuser@example.com", "password": "TestPassword123!"},
+        )
+        token = login_response.json()["access_token"]
+
+        response = client.get(
+            "/api/v1/reading-programs/log-reading",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["required_fields"] == ["program_id"]
+        assert data["validation"]["pages_read"]["max"] == 10000

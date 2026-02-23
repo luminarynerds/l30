@@ -174,7 +174,7 @@ export const dashboardApi = {
    * Get complete dashboard metrics in a single call.
    */
   async getCompleteMetrics(): Promise<DashboardMetricsResponse> {
-    const response = await get('/api/v1/staff/dashboard/metrics');
+    const response = await get('/staff/dashboard/metrics');
     return response;
   },
 
@@ -182,7 +182,7 @@ export const dashboardApi = {
    * Get current circulation snapshot.
    */
   async getCirculationSnapshot(): Promise<CirculationSnapshot> {
-    const response = await get('/api/v1/staff/dashboard/circulation');
+    const response = await get('/staff/dashboard/circulation');
     return response;
   },
 
@@ -193,7 +193,7 @@ export const dashboardApi = {
     skip: number = 0,
     limit: number = 20
   ): Promise<OverdueItemsResponse> {
-    return get(`/api/v1/staff/dashboard/overdue?skip=${skip}&limit=${limit}`);
+    return get(`/staff/dashboard/overdue?skip=${skip}&limit=${limit}`);
   },
 
   /**
@@ -203,21 +203,21 @@ export const dashboardApi = {
     days: number = 90,
     limit: number = 20
   ): Promise<PopularItemsResponse> {
-    return get(`/api/v1/staff/dashboard/popular-items?days=${days}&limit=${limit}`);
+    return get(`/staff/dashboard/popular-items?days=${days}&limit=${limit}`);
   },
 
   /**
    * Get theme/subject circulation velocity metrics.
    */
   async getThemeVelocity(days: number = 90): Promise<ThemeVelocityResponse> {
-    return get(`/api/v1/staff/dashboard/theme-velocity?days=${days}`);
+    return get(`/staff/dashboard/theme-velocity?days=${days}`);
   },
 
   /**
    * Get hold queue status and analytics.
    */
   async getHoldQueueStatus(): Promise<HoldQueueStatus> {
-    const response = await get('/api/v1/staff/dashboard/holds-queue');
+    const response = await get('/staff/dashboard/holds-queue');
     return response;
   },
 
@@ -225,7 +225,7 @@ export const dashboardApi = {
    * Get system operational alerts.
    */
   async getSystemAlerts(): Promise<SystemAlertsResponse> {
-    const response = await get('/api/v1/staff/dashboard/alerts');
+    const response = await get('/staff/dashboard/alerts');
     return response;
   },
 
@@ -233,7 +233,7 @@ export const dashboardApi = {
    * Get collection health score and breakdown.
    */
   async getCollectionHealth(): Promise<CollectionHealthResponse> {
-    const response = await get('/api/v1/staff/dashboard/collection-health');
+    const response = await get('/staff/dashboard/collection-health');
     return response;
   },
 
@@ -241,7 +241,7 @@ export const dashboardApi = {
    * Mark a checkout as returned.
    */
   async markItemReturned(checkoutId: number): Promise<QuickActionResponse> {
-    const response = await post('/api/v1/staff/dashboard/quick-actions', {
+    const response = await post('/staff/dashboard/quick-actions', {
       action_type: 'mark_returned',
       target_id: checkoutId,
     });
@@ -252,7 +252,7 @@ export const dashboardApi = {
    * Send overdue notice to patron.
    */
   async sendOverdueNotice(checkoutId: number): Promise<QuickActionResponse> {
-    const response = await post('/api/v1/staff/dashboard/quick-actions', {
+    const response = await post('/staff/dashboard/quick-actions', {
       action_type: 'send_overdue_notice',
       target_id: checkoutId,
     });
@@ -266,7 +266,7 @@ export const dashboardApi = {
     fineId: number,
     reason: string
   ): Promise<QuickActionResponse> {
-    const response = await post('/api/v1/staff/dashboard/quick-actions', {
+    const response = await post('/staff/dashboard/quick-actions', {
       action_type: 'waive_fine',
       target_id: fineId,
       reason,
@@ -278,7 +278,7 @@ export const dashboardApi = {
    * Get comparison stats (today vs last week/year).
    */
   async getComparisonStats(): Promise<ComparisonStats> {
-    const response = await get('/api/v1/staff/dashboard/comparison');
+    const response = await get('/staff/dashboard/comparison');
     return response;
   },
 
@@ -286,14 +286,14 @@ export const dashboardApi = {
    * Get trending items.
    */
   async getTrendingItems(limit: number = 10): Promise<TrendingItemsResponse> {
-    return get(`/api/v1/staff/dashboard/trending?limit=${limit}`);
+    return get(`/staff/dashboard/trending?limit=${limit}`);
   },
 
   /**
    * Get busiest hour prediction.
    */
   async getBusiestHour(): Promise<BusiestHour> {
-    const response = await get('/api/v1/staff/dashboard/busiest-hour');
+    const response = await get('/staff/dashboard/busiest-hour');
     return response;
   },
 
@@ -301,7 +301,7 @@ export const dashboardApi = {
    * Get active patrons data.
    */
   async getActivePatrons(): Promise<ActivePatronsData> {
-    const response = await get('/api/v1/staff/dashboard/active-patrons');
+    const response = await get('/staff/dashboard/active-patrons');
     return response;
   },
 };

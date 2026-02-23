@@ -34,7 +34,7 @@ We don't take ourselves too seriously. We acknowledge the quirks of library life
 
 **Examples of our humor:**
 - "Ernie judges silently regardless of the question."
-- "Derek's time was... extensive."
+- "Stevie's time was... extensive."
 - "Try us." (regarding weird interlibrary loan requests)
 - "The Great Printer Paper Shortage of March"
 
@@ -615,7 +615,7 @@ Ernie is our AI mascot with "cattitude":
 ### Staff Names (for personalization)
 When referencing staff to show personality:
 - Marlene (Director)
-- Derek (Assistant Director, technology guy who loves explaining things)
+- Stevie (Assistant Director, technology person who loves explaining things)
 - Patricia/Patty (Reference, 31+ years experience)
 - Thel (Circulation)
 - Twyla Sands (Sensory-friendly programming)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Loader2, Calendar } from 'lucide-react'
-import { getPatronPasswordInfo, type PasswordInfo } from '@/services/staff-api'
+import { getPatronPasswordInfo, type PasswordInfo } from '@/api/staff-api'
 import toast from 'react-hot-toast'
 
 interface PasswordHistoryPanelProps {

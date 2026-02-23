@@ -560,7 +560,7 @@ export default function AdminUsersPage(): React.ReactElement {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1.5 border border-lsc-200 dark:border-lsc-700 w-fit">
+        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1.5 border border-earth-200 dark:border-earth-700 w-fit">
           <button
             onClick={() => setActiveTab('users')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
@@ -591,7 +591,7 @@ export default function AdminUsersPage(): React.ReactElement {
         {/* Stats Dashboard */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Total Users */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 shadow-sm">
             {statsLoading ? (
               <div className="animate-pulse">
                 <div className="flex items-center gap-3 mb-3">
@@ -618,7 +618,7 @@ export default function AdminUsersPage(): React.ReactElement {
           </div>
 
           {/* Active Users */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 shadow-sm">
             {statsLoading ? (
               <div className="animate-pulse">
                 <div className="flex items-center gap-3 mb-3">
@@ -645,7 +645,7 @@ export default function AdminUsersPage(): React.ReactElement {
           </div>
 
           {/* New This Month */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 shadow-sm">
             {statsLoading ? (
               <div className="animate-pulse">
                 <div className="flex items-center gap-3 mb-3">
@@ -672,7 +672,7 @@ export default function AdminUsersPage(): React.ReactElement {
           </div>
 
           {/* Locked Accounts */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-5 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 shadow-sm">
             {statsLoading ? (
               <div className="animate-pulse">
                 <div className="flex items-center gap-3 mb-3">
@@ -710,7 +710,7 @@ export default function AdminUsersPage(): React.ReactElement {
               aria-label="Search by email or name"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 rounded-xl border border-lsc-200 dark:border-lsc-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
 
@@ -718,7 +718,7 @@ export default function AdminUsersPage(): React.ReactElement {
           <button
             onClick={handleExport}
             disabled={exportLoading}
-            className="flex items-center gap-2 px-6 py-3 border border-lsc-200 dark:border-lsc-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-3 border border-earth-200 dark:border-earth-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             title={selectedUserIds.size > 0 ? `Export ${selectedUserIds.size} selected user(s)` : 'Export all users matching current filters'}
           >
             {exportLoading ? (
@@ -776,7 +776,7 @@ export default function AdminUsersPage(): React.ReactElement {
             </div>
           </div>
         ) : users.length === 0 ? (
-          <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700">
+          <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
             <div className="relative inline-block mb-6">
               <div className="w-24 h-24 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center">
                 {searchQuery ? (
@@ -820,12 +820,12 @@ export default function AdminUsersPage(): React.ReactElement {
         ) : (
           <>
             {/* Table Container */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden shadow-sm">
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto max-h-[calc(100vh-200px)]">
+              <div className="hidden md:block overflow-x-auto overflow-y-auto max-h-[calc(100vh-200px)]">
                 <table className="w-full" aria-label="User accounts management">
                   <thead className="sticky top-0 z-10">
-                    <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-lsc-200 dark:border-lsc-700 shadow-sm">
+                    <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-earth-200 dark:border-earth-700 shadow-sm">
                       <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         User
                       </th>
@@ -847,7 +847,7 @@ export default function AdminUsersPage(): React.ReactElement {
                     {users.map((user, idx) => (
                       <tr
                         key={user.id}
-                        className={`border-b border-lsc-200 dark:border-lsc-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
+                        className={`border-b border-earth-200 dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
                           idx % 2 === 0
                             ? 'bg-white dark:bg-earth-800'
                             : 'bg-lsc-cream/20 dark:bg-earth-700/30'
@@ -977,7 +977,7 @@ export default function AdminUsersPage(): React.ReactElement {
               </div>
 
               {/* Mobile Cards */}
-              <div className="md:hidden divide-y divide-lsc-200 dark:divide-lsc-700">
+              <div className="md:hidden divide-y divide-earth-200 dark:divide-earth-700">
                 {users.map((user) => (
                   <div
                     key={user.id}
@@ -1025,7 +1025,7 @@ export default function AdminUsersPage(): React.ReactElement {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 pt-2 border-t border-lsc-200 dark:border-lsc-700">
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-earth-200 dark:border-earth-700">
                       <button
                         onClick={() => setEditingUser(user)}
                         className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange text-sm font-medium flex items-center justify-center gap-2"
@@ -1101,7 +1101,7 @@ export default function AdminUsersPage(): React.ReactElement {
             </div>
 
             {/* Pagination */}
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700">
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Showing {startItem} to {endItem} of {totalUsers} users
               </p>
@@ -1110,7 +1110,7 @@ export default function AdminUsersPage(): React.ReactElement {
                 <button
                   onClick={handlePrevPage}
                   disabled={!hasPrevPage}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   <ChevronLeft className="w-5 h-5" />
                   <span className="hidden sm:inline">Previous</span>
@@ -1125,7 +1125,7 @@ export default function AdminUsersPage(): React.ReactElement {
                 <button
                   onClick={handleNextPage}
                   disabled={!hasNextPage}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   <span className="hidden sm:inline">Next</span>
                   <ChevronRight className="w-5 h-5" />
@@ -1165,7 +1165,7 @@ export default function AdminUsersPage(): React.ReactElement {
                 </div>
               </div>
             ) : roles.length === 0 ? (
-              <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700">
+              <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
                 <Shield className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No roles available</h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -1176,8 +1176,8 @@ export default function AdminUsersPage(): React.ReactElement {
               <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 {/* Roles Sidebar */}
                 <div className="lg:col-span-1">
-                  <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
-                    <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-lsc-200 dark:border-lsc-700 flex items-center justify-between gap-2">
+                  <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden shadow-sm">
+                    <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between gap-2">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Roles</h3>
                       <button
                         onClick={() => setShowAddRoleModal(true)}
@@ -1188,7 +1188,7 @@ export default function AdminUsersPage(): React.ReactElement {
                         <Plus className="w-4 h-4" />
                       </button>
                     </div>
-                    <div className="divide-y divide-lsc-200 dark:divide-lsc-700">
+                    <div className="divide-y divide-earth-200 dark:divide-earth-700">
                       {roles.map((role) => (
                         <div
                           key={role.id}
@@ -1235,7 +1235,7 @@ export default function AdminUsersPage(): React.ReactElement {
                   {selectedRole && (
                     <>
                       {/* Role Info Card */}
-                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-6 shadow-sm">
+                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 shadow-sm">
                         <div className="flex items-start gap-4">
                           <div className="w-12 h-12 bg-lsc-orange/20 dark:bg-lsc-orange/10 rounded-xl flex items-center justify-center flex-shrink-0">
                             <Shield className="w-6 h-6 text-lsc-orange" />
@@ -1247,7 +1247,7 @@ export default function AdminUsersPage(): React.ReactElement {
                             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                               {selectedRole.description || 'No description'}
                             </p>
-                            <div className="mt-4 pt-4 border-t border-lsc-200 dark:border-lsc-700 flex flex-wrap gap-2">
+                            <div className="mt-4 pt-4 border-t border-earth-200 dark:border-earth-700 flex flex-wrap gap-2">
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg text-sm font-medium">
                                 <Layers className="w-4 h-4" />
                                 {selectedRole.permissions.length} permission{selectedRole.permissions.length !== 1 ? 's' : ''}
@@ -1258,7 +1258,7 @@ export default function AdminUsersPage(): React.ReactElement {
                       </div>
 
                       {/* Permission Templates */}
-                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 p-6 shadow-sm">
+                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 shadow-sm">
                         <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
                           <Layers className="w-5 h-5" />
                           Quick Templates
@@ -1272,7 +1272,7 @@ export default function AdminUsersPage(): React.ReactElement {
                               key={template.name}
                               onClick={() => setShowTemplateModal(selectedRole.id)}
                               disabled={applyingTemplate}
-                              className="p-4 border-2 border-lsc-200 dark:border-lsc-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed group"
+                              className="p-4 border-2 border-earth-200 dark:border-earth-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 text-left disabled:opacity-50 disabled:cursor-not-allowed group"
                             >
                               <div className="flex items-start gap-3">
                                 <div className="w-8 h-8 bg-lsc-cream dark:bg-earth-700 group-hover:bg-lsc-orange/20 dark:group-hover:bg-lsc-orange/10 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors">
@@ -1293,15 +1293,15 @@ export default function AdminUsersPage(): React.ReactElement {
                       </div>
 
                       {/* Permissions Grid */}
-                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 overflow-hidden shadow-sm">
-                        <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-lsc-200 dark:border-lsc-700">
+                      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden shadow-sm">
+                        <div className="bg-lsc-cream dark:bg-earth-700 px-6 py-4 border-b border-earth-200 dark:border-earth-700">
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                             <Key className="w-5 h-5" />
                             Permissions
                           </h3>
                         </div>
 
-                        <div className="divide-y divide-lsc-200 dark:divide-lsc-700">
+                        <div className="divide-y divide-earth-200 dark:divide-earth-700">
                           {permissionsByCategory.length === 0 ? (
                             <div className="p-8 text-center">
                               <Key className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-4" />
@@ -1312,12 +1312,12 @@ export default function AdminUsersPage(): React.ReactElement {
                           ) : (
                             permissionsByCategory.map(({ category, permissions: categoryPermissions }) => (
                               <div key={category}>
-                                <div className="bg-lsc-cream/50 dark:bg-earth-700/50 px-6 py-3 border-b border-lsc-200 dark:border-lsc-700">
+                                <div className="bg-lsc-cream/50 dark:bg-earth-700/50 px-6 py-3 border-b border-earth-200 dark:border-earth-700">
                                   <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
                                     {category.replace(/_/g, ' ')}
                                   </h4>
                                 </div>
-                                <div className="divide-y divide-lsc-200 dark:divide-lsc-700">
+                                <div className="divide-y divide-earth-200 dark:divide-earth-700">
                                   {categoryPermissions.map((permission) => {
                                     const hasPermission = selectedRole.permissions.includes(permission.code)
                                     const isChanging =
@@ -1345,7 +1345,7 @@ export default function AdminUsersPage(): React.ReactElement {
                                           className={`mt-1 w-6 h-6 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                                             hasPermission
                                               ? 'bg-green-600 dark:bg-green-500 border-green-600 dark:border-green-500'
-                                              : 'border-lsc-200 dark:border-lsc-700 hover:border-lsc-orange'
+                                              : 'border-earth-200 dark:border-earth-700 hover:border-lsc-orange'
                                           } ${isChanging ? 'opacity-50 cursor-not-allowed' : ''}`}
                                           title={
                                             hasPermission
@@ -1395,8 +1395,8 @@ export default function AdminUsersPage(): React.ReactElement {
             {/* Template Application Modal */}
             {showTemplateModal && selectedRole && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-                <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
-                  <div className="p-6 border-b border-lsc-200 dark:border-lsc-700 sticky top-0 bg-white dark:bg-earth-800">
+                <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+                  <div className="p-6 border-b border-earth-200 dark:border-earth-700 sticky top-0 bg-white dark:bg-earth-800">
                     <div className="flex items-center justify-between">
                       <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                         Apply Template
@@ -1422,7 +1422,7 @@ export default function AdminUsersPage(): React.ReactElement {
                           key={template.name}
                           onClick={() => handleApplyTemplate(selectedRole.id, template)}
                           disabled={applyingTemplate}
-                          className="w-full text-left p-4 border border-lsc-200 dark:border-lsc-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
+                          className="w-full text-left p-4 border border-earth-200 dark:border-earth-700 hover:border-lsc-orange hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
                         >
                           <div className="flex items-start gap-3">
                             {applyingTemplate ? (

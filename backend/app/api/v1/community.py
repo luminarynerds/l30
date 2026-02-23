@@ -11,7 +11,39 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.community import CookieOfTheWeek, ErnieSighting, StaffBio
 from ...models.user import User
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user, get_optional_user
+
+
+async def require_community_features_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require community features to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "community_features_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Community features are not enabled",
+        )
+
+
+async def require_ernie_sightings_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require Ernie sightings feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "ernie_sightings_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Ernie sightings feature is not enabled",
+        )
+
+
+async def require_cookie_of_week_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require cookie of the week feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "cookie_of_week_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cookie of the week feature is not enabled",
+        )
+
 
 router = APIRouter(prefix="/community", tags=["community"])
 
@@ -177,7 +209,11 @@ def get_week_of(from_date: date = None) -> date:
 # ============================================================================
 
 
-@router.get("/staff", response_model=List[StaffBioResponse])
+@router.get(
+    "/staff",
+    response_model=List[StaffBioResponse],
+    dependencies=[Depends(require_community_features_enabled)],
+)
 async def list_staff_bios(
     visible_only: bool = Query(default=True, description="Only show visible staff"),
     db: AsyncSession = Depends(get_db),
@@ -198,7 +234,11 @@ async def list_staff_bios(
     return result.scalars().all()
 
 
-@router.get("/staff/{staff_id}", response_model=StaffBioResponse)
+@router.get(
+    "/staff/{staff_id}",
+    response_model=StaffBioResponse,
+    dependencies=[Depends(require_community_features_enabled)],
+)
 async def get_staff_bio(
     staff_id: int, db: AsyncSession = Depends(get_db)
 ) -> StaffBioResponse:
@@ -215,7 +255,10 @@ async def get_staff_bio(
 
 
 @router.post(
-    "/admin/staff", response_model=StaffBioResponse, status_code=status.HTTP_201_CREATED
+    "/admin/staff",
+    response_model=StaffBioResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_community_features_enabled)],
 )
 async def create_staff_bio(
     staff_data: StaffBioCreate,
@@ -234,7 +277,11 @@ async def create_staff_bio(
     return staff
 
 
-@router.get("/admin/staff/{staff_id}", response_model=StaffBioResponse)
+@router.get(
+    "/admin/staff/{staff_id}",
+    response_model=StaffBioResponse,
+    dependencies=[Depends(require_community_features_enabled)],
+)
 async def get_staff_bio(
     staff_id: int,
     db: AsyncSession = Depends(get_db),
@@ -254,7 +301,11 @@ async def get_staff_bio(
     return staff
 
 
-@router.put("/admin/staff/{staff_id}", response_model=StaffBioResponse)
+@router.put(
+    "/admin/staff/{staff_id}",
+    response_model=StaffBioResponse,
+    dependencies=[Depends(require_community_features_enabled)],
+)
 async def update_staff_bio(
     staff_id: int,
     update_data: StaffBioUpdate,
@@ -283,7 +334,11 @@ async def update_staff_bio(
     return staff
 
 
-@router.delete("/admin/staff/{staff_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/admin/staff/{staff_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_community_features_enabled)],
+)
 async def delete_staff_bio(
     staff_id: int,
     db: AsyncSession = Depends(get_db),
@@ -309,7 +364,11 @@ async def delete_staff_bio(
 # ============================================================================
 
 
-@router.get("/ernie", response_model=ErnieSightingResponse)
+@router.get(
+    "/ernie",
+    response_model=ErnieSightingResponse,
+    dependencies=[Depends(require_ernie_sightings_enabled)],
+)
 async def get_latest_ernie_sighting(
     db: AsyncSession = Depends(get_db),
 ) -> ErnieSightingResponse:
@@ -332,7 +391,11 @@ async def get_latest_ernie_sighting(
     return sighting
 
 
-@router.get("/ernie/history", response_model=List[ErnieSightingResponse])
+@router.get(
+    "/ernie/history",
+    response_model=List[ErnieSightingResponse],
+    dependencies=[Depends(require_ernie_sightings_enabled)],
+)
 async def get_ernie_history(
     limit: int = Query(default=10, ge=1, le=50), db: AsyncSession = Depends(get_db)
 ) -> List[ErnieSightingResponse]:
@@ -347,6 +410,7 @@ async def get_ernie_history(
     "/admin/ernie",
     response_model=ErnieSightingResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_ernie_sightings_enabled)],
 )
 async def report_ernie_sighting(
     sighting_data: ErnieSightingCreate,
@@ -378,7 +442,11 @@ async def report_ernie_sighting(
 # ============================================================================
 
 
-@router.get("/cookie", response_model=CookieOfTheWeekResponse)
+@router.get(
+    "/cookie",
+    response_model=CookieOfTheWeekResponse,
+    dependencies=[Depends(require_cookie_of_week_enabled)],
+)
 async def get_cookie_of_week(
     db: AsyncSession = Depends(get_db),
 ) -> CookieOfTheWeekResponse:
@@ -411,7 +479,11 @@ async def get_cookie_of_week(
     return cookie
 
 
-@router.get("/cookie/history", response_model=List[CookieOfTheWeekResponse])
+@router.get(
+    "/cookie/history",
+    response_model=List[CookieOfTheWeekResponse],
+    dependencies=[Depends(require_cookie_of_week_enabled)],
+)
 async def get_cookie_history(
     limit: int = Query(default=10, ge=1, le=50), db: AsyncSession = Depends(get_db)
 ) -> List[CookieOfTheWeekResponse]:
@@ -426,6 +498,7 @@ async def get_cookie_history(
     "/admin/cookie",
     response_model=CookieOfTheWeekResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_cookie_of_week_enabled)],
 )
 async def set_cookie_of_week(
     cookie_data: CookieOfTheWeekCreate,

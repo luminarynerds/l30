@@ -6,6 +6,7 @@ import { getEventCategories, getEventAudiences } from '@/api/events-api'
 import EventForm, { type EventFormData } from '../components/EventForm'
 import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { toApiDateTime, toDateTimeLocalValue } from '@/pages/events/utils/eventDateTime'
 
 export default function EventManagementPage(): React.ReactElement {
   const { user, token } = useAuth()
@@ -94,7 +95,7 @@ export default function EventManagementPage(): React.ReactElement {
   const handleCreateEvent = async (formData: EventFormData) => {
     const eventData: EventCreate = {
       title: formData.title,
-      start_time: formData.start_time,
+      start_time: toApiDateTime(formData.start_time),
       registration_required: formData.registration_required,
       max_attendees: formData.max_attendees ? parseInt(formData.max_attendees, 10) : null,
     }
@@ -103,7 +104,7 @@ export default function EventManagementPage(): React.ReactElement {
     if (formData.category) eventData.category = formData.category
     if (formData.audience) eventData.audience = formData.audience
     if (formData.location) eventData.location = formData.location
-    if (formData.end_time) eventData.end_time = formData.end_time
+    if (formData.end_time) eventData.end_time = toApiDateTime(formData.end_time)
 
     if (editingEvent) {
       await updateMutation.mutateAsync({ id: editingEvent.id, data: eventData })
@@ -370,8 +371,8 @@ export default function EventManagementPage(): React.ReactElement {
                     category: editingEvent.category || '',
                     audience: editingEvent.audience || '',
                     location: editingEvent.location || '',
-                    start_time: editingEvent.start_time.slice(0, 16),
-                    end_time: editingEvent.end_time ? editingEvent.end_time.slice(0, 16) : '',
+                    start_time: toDateTimeLocalValue(editingEvent.start_time),
+                    end_time: editingEvent.end_time ? toDateTimeLocalValue(editingEvent.end_time) : '',
                     registration_required: editingEvent.registration_required,
                     max_attendees: editingEvent.max_attendees?.toString() || '',
                   } : undefined

@@ -146,7 +146,7 @@ export default function BoardMembersPage() {
         /* List view — original table-style layout */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {members.map((member) => (
-            <div key={member.id} className="bg-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden border border-lsc-200 dark:border-earth-700">
+            <div key={member.id} className="bg-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden border border-earth-200 dark:border-earth-700">
               <div className="p-6">
                 {member.photo_url && (
                   <img

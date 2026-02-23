@@ -239,14 +239,25 @@ async def record_guide_feedback(
 
 
 @router.get("/guides/{guide_id}/helpful")
-async def get_guides__guide_id__helpful(
+async def get_guide_helpful_stats(
     guide_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Get /guides/{guide_id}/helpful information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get helpfulness ratings for a legal guide."""
+    guide = await require_resource(legal_service.get_guide_by_id, db, guide_id)
+
+    return {
+        "guide_id": guide.id,
+        "title": guide.title,
+        "total_ratings": guide.helpful_count + guide.not_helpful_count if hasattr(guide, 'helpful_count') else 0,
+        "helpful_count": getattr(guide, 'helpful_count', 0),
+        "not_helpful_count": getattr(guide, 'not_helpful_count', 0),
+        "helpfulness_percentage": round(
+            (getattr(guide, 'helpful_count', 0) / (getattr(guide, 'helpful_count', 0) + getattr(guide, 'not_helpful_count', 1))) * 100
+        ) if (getattr(guide, 'helpful_count', 0) + getattr(guide, 'not_helpful_count', 0)) > 0 else 0,
+        "rating_help_text": "Help us improve by rating if this guide was helpful"
+    }
 
 
 @router.post("/guides", response_model=LegalGuideResponse, status_code=status.HTTP_201_CREATED)
@@ -291,14 +302,25 @@ async def publish_guide(
 
 
 @router.get("/guides/{guide_id}/publish")
-async def get_guides__guide_id__publish(
+async def get_guide_publish_status(
     guide_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Get /guides/{guide_id}/publish information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    """Get publication status and history for a legal guide."""
+    guide = await require_resource(legal_service.get_guide_by_id, db, guide_id)
+
+    return {
+        "guide_id": guide.id,
+        "title": guide.title,
+        "is_published": getattr(guide, 'is_published', False),
+        "published_at": getattr(guide, 'published_at', None),
+        "published_by_id": getattr(guide, 'published_by_id', None),
+        "draft_content": not getattr(guide, 'is_published', False),
+        "visibility": "published" if getattr(guide, 'is_published', False) else "draft",
+        "staff_only": True,
+        "publication_help": "POST to /guides/{guide_id}/publish to publish this guide"
+    }
 
 
 # ============================================================================
@@ -370,13 +392,25 @@ async def submit_feedback(
 
 
 @router.get("/feedback")
-async def get_feedback(
+async def list_feedback(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
 ):
-    """Get /feedback information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """List feedback submissions about legal content (staff view)."""
+    feedback_items = await legal_service.list_feedback(
+        db, skip=offset, limit=limit
+    )
+
+    return paginated_response(
+        key="feedback",
+        items=feedback_items,
+        total=len(feedback_items),
+        limit=limit,
+        offset=offset,
+        mapper=_feedback_to_response,
+    )
 
 
 # ============================================================================

@@ -34,9 +34,11 @@ import {
 } from '@/api/indie-api'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
-  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  teen: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  mature: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  pg: { label: 'PG', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
+  pg13: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  t: { label: 'Teen', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
+  m: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
 }
 
 function BookCard({ book }: { book: BookCard }): React.ReactElement {
@@ -232,10 +234,12 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   <Users className="w-4 h-4" />
                   {author.total_borrows} total borrows
                 </span>
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-4 h-4" />
-                  Joined {new Date(author.joined_at).toLocaleDateString()}
-                </span>
+                {author.verified && (
+                  <span className="flex items-center gap-1">
+                    <ShieldCheck className="w-4 h-4 text-blue-500" />
+                    Verified Author
+                  </span>
+                )}
               </div>
 
               {/* Bio */}

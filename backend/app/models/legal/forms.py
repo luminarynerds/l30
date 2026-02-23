@@ -51,7 +51,7 @@ class LegalForm(Base):
     plain_language_title = Column(String(300))  # Non-legal title
 
     # Form URLs
-    form_url = Column(String(500))  # URL to download form
+    url = Column(String(500))  # URL to download form
     instructions_url = Column(String(500))  # URL to instructions
     example_url = Column(String(500))  # URL to example completed form
 

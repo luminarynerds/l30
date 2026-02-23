@@ -787,7 +787,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
               maxLength={500}
               placeholder="Search titles, subjects… Press / to focus"
               aria-label="Search BIBFRAME catalog"
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {query && (
               <button
@@ -947,9 +947,9 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   type="number"
                   value={filters.year_min}
                   onChange={(e) => {
-                    const v = e.target.value
-                    if (v === '' || (Number(v) >= 1000 && Number(v) <= CURRENT_YEAR + 5)) {
-                      handleFilterChange('year_min', v)
+                    const value = e.target.value
+                    if (value === '' || (Number(value) >= 1000 && Number(value) <= CURRENT_YEAR + 5)) {
+                      handleFilterChange('year_min', value)
                     }
                   }}
                   min={1000}
@@ -963,9 +963,9 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   type="number"
                   value={filters.year_max}
                   onChange={(e) => {
-                    const v = e.target.value
-                    if (v === '' || (Number(v) >= 1000 && Number(v) <= CURRENT_YEAR + 5)) {
-                      handleFilterChange('year_max', v)
+                    const value = e.target.value
+                    if (value === '' || (Number(value) >= 1000 && Number(value) <= CURRENT_YEAR + 5)) {
+                      handleFilterChange('year_max', value)
                     }
                   }}
                   min={1000}

@@ -229,17 +229,43 @@ async def notify_queue_patron(
     Notify a queued patron that their room is ready.
     Return queue entry updated with notification time.
     """
+    from ..models.sms import SMSNotificationType
+    from ..services.sms_service import SMSService
+
     now = datetime.now(timezone.utc)
+    patron = await db.get(User, queue_entry.patron_id)
+
+    if not patron or not patron.phone:
+        logger.warning(
+            "Unable to send walk-in queue SMS; missing patron or phone",
+            extra={"queue_entry_id": queue_entry.id, "room_id": room.id}
+        )
+        return queue_entry
+
+    message = (
+        f"Your {room.name} reservation is ready! "
+        f"You have {QUEUE_NOTIFICATION_TIMEOUT_MINUTES} minutes to accept."
+    )
+
+    sms_queue = await SMSService.queue_sms(
+        user_id=patron.id,
+        phone_number=patron.phone,
+        notification_type=SMSNotificationType.WALK_IN_ALERT,
+        message=message,
+        context_data={
+            "room_id": room.id,
+            "room_name": room.name,
+            "queue_position": queue_entry.position,
+        },
+        db=db,
+        check_opt_out=False,
+        check_dnd=False,
+    )
+    await SMSService.send_queued_sms(sms_queue.id, db)
 
     queue_entry.notified_at = now
     queue_entry.ready_timeout_at = now + timedelta(minutes=QUEUE_NOTIFICATION_TIMEOUT_MINUTES)
     await db.flush()
-
-    # Send text notification (integration point)
-    await _send_text_notification(
-        queue_entry.patron,
-        f"Your {room.name} is ready! You have 5 minutes to check in.",
-    )
 
     return queue_entry
 

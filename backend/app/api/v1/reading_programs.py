@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import Date, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -27,8 +27,24 @@ from ...schemas.reading import (LogEntryWithAchievementsResponse,
                                 ReadingRegistrationResponse)
 from .auth import get_current_user
 from pydantic import BaseModel, Field
+from ...services.organization_features_service import OrganizationFeaturesService
 
-router = APIRouter(prefix="/reading-programs", tags=["reading-programs"])
+
+async def require_reading_programs_enabled(db: AsyncSession = Depends(get_db)) -> None:
+    """Require reading programs feature to be enabled."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(db, "reading_programs_enabled")
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Reading programs feature is not enabled",
+        )
+
+
+router = APIRouter(
+    prefix="/reading-programs",
+    tags=["reading-programs"],
+    dependencies=[Depends(require_reading_programs_enabled)],
+)
 
 
 class PaginatedProgramsResponse(BaseModel):
@@ -1682,9 +1698,47 @@ async def get_join(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /join information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get a join dashboard of active programs and user registration state."""
+    today = date.today()
+
+    programs_result = await db.execute(
+        select(ReadingProgram)
+        .where(
+            and_(
+                ReadingProgram.is_active.is_(True),
+                ReadingProgram.start_date <= today,
+                ReadingProgram.end_date >= today,
+            )
+        )
+        .order_by(ReadingProgram.start_date.asc(), ReadingProgram.id.asc())
+    )
+    programs = programs_result.scalars().all()
+
+    reg_result = await db.execute(
+        select(ReadingRegistration.program_id, ReadingRegistration.id)
+        .where(ReadingRegistration.user_id == current_user.id)
+    )
+    registrations = {program_id: reg_id for program_id, reg_id in reg_result.all()}
+
+    return {
+        "available_programs": [
+            {
+                "program_id": program.id,
+                "name": program.name,
+                "description": program.description,
+                "program_type": program.program_type.value if program.program_type else None,
+                "age_group": program.age_group,
+                "reading_goal_type": program.reading_goal_type,
+                "reading_goal_value": program.reading_goal_value,
+                "start_date": program.start_date.isoformat(),
+                "end_date": program.end_date.isoformat(),
+                "already_joined": program.id in registrations,
+                "registration_id": registrations.get(program.id),
+            }
+            for program in programs
+        ],
+        "total_available": len(programs),
+    }
 
 
 
@@ -1693,9 +1747,27 @@ async def get_log_entries(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /log-entries information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get the current user's recent reading log entries across registrations."""
+    reg_ids_result = await db.execute(
+        select(ReadingRegistration.id).where(ReadingRegistration.user_id == current_user.id)
+    )
+    registration_ids = [rid for (rid,) in reg_ids_result.all()]
+
+    if not registration_ids:
+        return {"entries": [], "total": 0}
+
+    entries_result = await db.execute(
+        select(ReadingLogEntry)
+        .where(ReadingLogEntry.registration_id.in_(registration_ids))
+        .order_by(ReadingLogEntry.logged_at.desc())
+        .limit(20)
+    )
+    entries = entries_result.scalars().all()
+
+    return {
+        "entries": [ReadingLogEntryResponse.model_validate(entry).model_dump(mode="json") for entry in entries],
+        "total": len(entries),
+    }
 
 
 
@@ -1704,9 +1776,52 @@ async def get_log_entries_with_achievements(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /log-entries-with-achievements information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get recent log entries with achievement summary for the current user."""
+    reg_ids_result = await db.execute(
+        select(ReadingRegistration.id, ReadingRegistration.program_id)
+        .where(ReadingRegistration.user_id == current_user.id)
+    )
+    registrations = reg_ids_result.all()
+    registration_ids = [rid for rid, _ in registrations]
+
+    if not registration_ids:
+        return {"entries": [], "achievements": [], "totals": {"entries": 0, "achievements": 0}}
+
+    entries_result = await db.execute(
+        select(ReadingLogEntry)
+        .where(ReadingLogEntry.registration_id.in_(registration_ids))
+        .order_by(ReadingLogEntry.logged_at.desc())
+        .limit(20)
+    )
+    entries = entries_result.scalars().all()
+
+    program_ids = [pid for _, pid in registrations]
+    achievements_result = await db.execute(
+        select(ReadingAchievement)
+        .where(
+            and_(
+                ReadingAchievement.user_id == current_user.id,
+                ReadingAchievement.program_id.in_(program_ids),
+            )
+        )
+        .order_by(ReadingAchievement.unlocked_at.desc())
+    )
+    achievements = achievements_result.scalars().all()
+
+    return {
+        "entries": [ReadingLogEntryResponse.model_validate(entry).model_dump(mode="json") for entry in entries],
+        "achievements": [
+            {
+                "badge_id": achievement.badge_id,
+                "badge_name": achievement.badge_name,
+                "badge_description": achievement.badge_description,
+                "program_id": achievement.program_id,
+                "unlocked_at": achievement.unlocked_at.isoformat(),
+            }
+            for achievement in achievements
+        ],
+        "totals": {"entries": len(entries), "achievements": len(achievements)},
+    }
 
 
 
@@ -1715,6 +1830,13 @@ async def get_log_reading(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get /log-reading information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    """Get metadata for logging reading activity."""
+    return {
+        "required_fields": ["program_id"],
+        "optional_fields": ["book_title", "pages_read", "reading_minutes", "notes"],
+        "validation": {
+            "pages_read": {"min": 0, "max": 10000},
+            "reading_minutes": {"min": 0, "max": 120},
+        },
+        "message": "Use POST /reading-programs/log-reading to submit reading activity.",
+    }

@@ -175,7 +175,7 @@ export default function BoardMembersSection({
           aria-label="Search by name or email"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
         />
       </div>
 
@@ -188,7 +188,7 @@ export default function BoardMembersSection({
       )}
 
       {/* Members List */}
-      <div className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 overflow-hidden">
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
         {filteredMembers.length === 0 ? (
           <div className="p-8 text-center">
             <UserCheck className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
@@ -199,7 +199,7 @@ export default function BoardMembersSection({
         ) : (
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)]">
             <table className="w-full" aria-label="Board members directory">
-              <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-lsc-200 dark:border-earth-700">
+              <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
                 <tr>
                   <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                     Name
@@ -223,7 +223,7 @@ export default function BoardMembersSection({
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-200 dark:divide-earth-700">
+              <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                 {filteredMembers.map((member) => (
                   <tr
                     key={member.id}

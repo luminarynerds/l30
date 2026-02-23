@@ -323,6 +323,10 @@ async def seed_circulation_scenarios():
 
                     # === CHECKOUT SCENARIOS ===
                     if "due-today" in patron.email:
+                        existing = await db.execute(select(Checkout).where(Checkout.item_id == catalog_item.id, Checkout.status == CheckoutStatus.active))
+                        if existing.scalar_one_or_none():
+                            item_idx += 1
+                            continue
                         checkout = Checkout(
                             user_id=patron.id,
                             item_copy_id=item_copy.id,
@@ -330,6 +334,8 @@ async def seed_circulation_scenarios():
                             status=CheckoutStatus.active,
                             checked_out_at=now - timedelta(days=20),
                             due_date=now.replace(hour=23, minute=59, second=59),
+                            renewal_count=0,
+                            last_overdue_days_processed=0,
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
@@ -338,6 +344,10 @@ async def seed_circulation_scenarios():
                         print(f"     Barcode: {item_copy.barcode}\n")
 
                     elif "due-tomorrow" in patron.email:
+                        existing = await db.execute(select(Checkout).where(Checkout.item_id == catalog_item.id, Checkout.status == CheckoutStatus.active))
+                        if existing.scalar_one_or_none():
+                            item_idx += 1
+                            continue
                         checkout = Checkout(
                             user_id=patron.id,
                             item_copy_id=item_copy.id,
@@ -345,6 +355,8 @@ async def seed_circulation_scenarios():
                             status=CheckoutStatus.active,
                             checked_out_at=now - timedelta(days=19),
                             due_date=(now + timedelta(days=1)).replace(hour=23, minute=59, second=59),
+                            renewal_count=0,
+                            last_overdue_days_processed=0,
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
@@ -353,6 +365,10 @@ async def seed_circulation_scenarios():
                         print(f"     Barcode: {item_copy.barcode}\n")
 
                     elif "overdue-1day" in patron.email:
+                        existing = await db.execute(select(Checkout).where(Checkout.item_id == catalog_item.id, Checkout.status == CheckoutStatus.active))
+                        if existing.scalar_one_or_none():
+                            item_idx += 1
+                            continue
                         due_date = now - timedelta(days=1)
                         checkout = Checkout(
                             user_id=patron.id,
@@ -361,6 +377,8 @@ async def seed_circulation_scenarios():
                             status=CheckoutStatus.active,
                             checked_out_at=now - timedelta(days=22),
                             due_date=due_date,
+                            renewal_count=0,
+                            last_overdue_days_processed=0,
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
@@ -369,6 +387,10 @@ async def seed_circulation_scenarios():
                         print(f"     Barcode: {item_copy.barcode}\n")
 
                     elif "overdue-7days" in patron.email:
+                        existing = await db.execute(select(Checkout).where(Checkout.item_id == catalog_item.id, Checkout.status == CheckoutStatus.active))
+                        if existing.scalar_one_or_none():
+                            item_idx += 1
+                            continue
                         due_date = now - timedelta(days=7)
                         checkout = Checkout(
                             user_id=patron.id,
@@ -377,6 +399,8 @@ async def seed_circulation_scenarios():
                             status=CheckoutStatus.active,
                             checked_out_at=now - timedelta(days=28),
                             due_date=due_date,
+                            renewal_count=0,
+                            last_overdue_days_processed=0,
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
@@ -385,6 +409,10 @@ async def seed_circulation_scenarios():
                         print(f"     Barcode: {item_copy.barcode}\n")
 
                     elif "overdue-30days" in patron.email:
+                        existing = await db.execute(select(Checkout).where(Checkout.item_id == catalog_item.id, Checkout.status == CheckoutStatus.active))
+                        if existing.scalar_one_or_none():
+                            item_idx += 1
+                            continue
                         due_date = now - timedelta(days=32)
                         checkout = Checkout(
                             user_id=patron.id,
@@ -393,6 +421,8 @@ async def seed_circulation_scenarios():
                             status=CheckoutStatus.active,
                             checked_out_at=now - timedelta(days=52),
                             due_date=due_date,
+                            renewal_count=0,
+                            last_overdue_days_processed=0,
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
@@ -402,6 +432,10 @@ async def seed_circulation_scenarios():
 
                     # === RENEWAL SCENARIOS ===
                     elif "renewed-once" in patron.email:
+                        existing = await db.execute(select(Checkout).where(Checkout.item_id == catalog_item.id, Checkout.status == CheckoutStatus.active))
+                        if existing.scalar_one_or_none():
+                            item_idx += 1
+                            continue
                         checkout = Checkout(
                             user_id=patron.id,
                             item_copy_id=item_copy.id,
@@ -410,6 +444,7 @@ async def seed_circulation_scenarios():
                             checked_out_at=now - timedelta(days=25),
                             due_date=now + timedelta(days=10),
                             renewal_count=1,
+                            last_overdue_days_processed=0,
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
@@ -418,6 +453,10 @@ async def seed_circulation_scenarios():
                         print(f"     Barcode: {item_copy.barcode}\n")
 
                     elif "renewed-twice" in patron.email:
+                        existing = await db.execute(select(Checkout).where(Checkout.item_id == catalog_item.id, Checkout.status == CheckoutStatus.active))
+                        if existing.scalar_one_or_none():
+                            item_idx += 1
+                            continue
                         checkout = Checkout(
                             user_id=patron.id,
                             item_copy_id=item_copy.id,
@@ -426,6 +465,7 @@ async def seed_circulation_scenarios():
                             checked_out_at=now - timedelta(days=45),
                             due_date=now + timedelta(days=5),
                             renewal_count=2,
+                            last_overdue_days_processed=0,
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
@@ -434,6 +474,10 @@ async def seed_circulation_scenarios():
                         print(f"     Barcode: {item_copy.barcode}\n")
 
                     elif "at-max-renewals" in patron.email:
+                        existing = await db.execute(select(Checkout).where(Checkout.item_id == catalog_item.id, Checkout.status == CheckoutStatus.active))
+                        if existing.scalar_one_or_none():
+                            item_idx += 1
+                            continue
                         checkout = Checkout(
                             user_id=patron.id,
                             item_copy_id=item_copy.id,
@@ -442,6 +486,7 @@ async def seed_circulation_scenarios():
                             checked_out_at=now - timedelta(days=65),
                             due_date=now + timedelta(days=8),
                             renewal_count=3,  # Max renewals reached
+                            last_overdue_days_processed=0,
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
@@ -453,6 +498,17 @@ async def seed_circulation_scenarios():
 
         # === HOLD SCENARIOS - Need to create separate holds ===
 
+        async def has_active_hold(db, user_id, item_id):
+            """Check if user already has a pending/ready hold on this item."""
+            result = await db.execute(
+                select(Hold).where(
+                    Hold.user_id == user_id,
+                    Hold.item_id == item_id,
+                    Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+                )
+            )
+            return result.scalar_one_or_none() is not None
+
         # Get remaining items for holds
         if len(items) > item_idx:
             hold_items = items[item_idx:]
@@ -461,14 +517,15 @@ async def seed_circulation_scenarios():
             result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos1@library.test"))
             patron = result.scalar_one()
 
-            hold = Hold(
-                user_id=patron.id,
-                item_id=hold_items[0].id,
-                status=HoldStatus.pending,
-                position=1,
-                created_at=now - timedelta(days=10),
-            )
-            db.add(hold)
+            if not await has_active_hold(db, patron.id, hold_items[0].id):
+                hold = Hold(
+                    user_id=patron.id,
+                    item_id=hold_items[0].id,
+                    status=HoldStatus.pending,
+                    position=1,
+                    created_at=now - timedelta(days=10),
+                )
+                db.add(hold)
             print(f"✓ Hold Position 1: {patron.email}")
             print(f"  Item: {hold_items[0].title}")
             print(f"  Position: 1 (first in queue)\n")
@@ -477,14 +534,15 @@ async def seed_circulation_scenarios():
             result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos2@library.test"))
             patron = result.scalar_one()
 
-            hold = Hold(
-                user_id=patron.id,
-                item_id=hold_items[0].id,  # Same item
-                status=HoldStatus.pending,
-                position=2,
-                created_at=now - timedelta(days=8),
-            )
-            db.add(hold)
+            if not await has_active_hold(db, patron.id, hold_items[0].id):
+                hold = Hold(
+                    user_id=patron.id,
+                    item_id=hold_items[0].id,  # Same item
+                    status=HoldStatus.pending,
+                    position=2,
+                    created_at=now - timedelta(days=8),
+                )
+                db.add(hold)
             print(f"✓ Hold Position 2: {patron.email}")
             print(f"  Item: {hold_items[0].title}")
             print(f"  Position: 2 (second in queue)\n")
@@ -493,14 +551,15 @@ async def seed_circulation_scenarios():
             result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos3@library.test"))
             patron = result.scalar_one()
 
-            hold = Hold(
-                user_id=patron.id,
-                item_id=hold_items[0].id,  # Same item
-                status=HoldStatus.pending,
-                position=3,
-                created_at=now - timedelta(days=5),
-            )
-            db.add(hold)
+            if not await has_active_hold(db, patron.id, hold_items[0].id):
+                hold = Hold(
+                    user_id=patron.id,
+                    item_id=hold_items[0].id,  # Same item
+                    status=HoldStatus.pending,
+                    position=3,
+                    created_at=now - timedelta(days=5),
+                )
+                db.add(hold)
             print(f"✓ Hold Position 3: {patron.email}")
             print(f"  Item: {hold_items[0].title}")
             print(f"  Position: 3+ (third+ in queue)\n")
@@ -509,15 +568,16 @@ async def seed_circulation_scenarios():
             result = await db.execute(select(User).where(User.email == "patron.hold-ready@library.test"))
             patron = result.scalar_one()
 
-            hold = Hold(
-                user_id=patron.id,
-                item_id=hold_items[1].id,
-                status=HoldStatus.ready,
-                position=1,
-                created_at=now - timedelta(days=15),
-                notified_at=now - timedelta(days=2),
-            )
-            db.add(hold)
+            if not await has_active_hold(db, patron.id, hold_items[1].id):
+                hold = Hold(
+                    user_id=patron.id,
+                    item_id=hold_items[1].id,
+                    status=HoldStatus.ready,
+                    position=1,
+                    created_at=now - timedelta(days=15),
+                    notified_at=now - timedelta(days=2),
+                )
+                db.add(hold)
             print(f"✓ Hold Ready for Pickup: {patron.email}")
             print(f"  Item: {hold_items[1].title}")
             print(f"  Status: READY FOR PICKUP\n")
@@ -526,15 +586,16 @@ async def seed_circulation_scenarios():
             result = await db.execute(select(User).where(User.email == "patron.hold-expiring-today@library.test"))
             patron = result.scalar_one()
 
-            hold = Hold(
-                user_id=patron.id,
-                item_id=hold_items[2].id,
-                status=HoldStatus.pending,
-                position=1,
-                created_at=now - timedelta(days=20),
-                expires_at=now.replace(hour=23, minute=59, second=59),  # Today
-            )
-            db.add(hold)
+            if not await has_active_hold(db, patron.id, hold_items[2].id):
+                hold = Hold(
+                    user_id=patron.id,
+                    item_id=hold_items[2].id,
+                    status=HoldStatus.pending,
+                    position=1,
+                    created_at=now - timedelta(days=20),
+                    expires_at=now.replace(hour=23, minute=59, second=59),  # Today
+                )
+                db.add(hold)
             print(f"✓ Hold Expiring Today: {patron.email}")
             print(f"  Item: {hold_items[2].title}")
             print(f"  Expires: TODAY at {now.strftime('%Y-%m-%d')}\n")
@@ -607,15 +668,19 @@ async def seed_circulation_scenarios():
             item = items[item_idx]
             copies = await get_or_create_item_copies(db, item, 1)
 
-            checkout = Checkout(
-                user_id=patron.id,
-                item_copy_id=copies[0].id,
-                item_id=item.id,
-                status=CheckoutStatus.claims_returned,
-                checked_out_at=now - timedelta(days=45),
-                due_date=now - timedelta(days=20),
-            )
-            db.add(checkout)
+            existing = await db.execute(select(Checkout).where(Checkout.item_id == item.id, Checkout.status == CheckoutStatus.active))
+            if not existing.scalar_one_or_none():
+                checkout = Checkout(
+                    user_id=patron.id,
+                    item_copy_id=copies[0].id,
+                    item_id=item.id,
+                    status=CheckoutStatus.claims_returned,
+                    checked_out_at=now - timedelta(days=45),
+                    due_date=now - timedelta(days=20),
+                    renewal_count=0,
+                    last_overdue_days_processed=0,
+                )
+                db.add(checkout)
             print(f"✓ Claims Returned Dispute: {patron.email}")
             print(f"  Item: {item.title}")
             print(f"  Barcode: {copies[0].barcode}")

@@ -194,7 +194,7 @@ export default function StaffStrategicPage() {
 
       {/* Mission Reminder */}
       {data.mission && (
-        <div className="bg-gradient-to-r from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-800 rounded-xl p-6 mb-8 border border-lsc-100 dark:border-lsc-900/30">
+        <div className="bg-gradient-to-r from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-800 rounded-xl p-6 mb-8 border border-earth-100 dark:border-earth-900/30">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center shrink-0">
               <Lightbulb className="h-6 w-6 text-white" />

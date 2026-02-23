@@ -72,7 +72,7 @@ function WhiteLabelTab({
 
   if (!selectedConsortium) {
     return (
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-12 text-center">
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
         <Palette className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
           Select a consortium
@@ -98,7 +98,7 @@ function WhiteLabelTab({
       </div>
 
       {/* Member Selector */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
         <label
           htmlFor="member-select"
           className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
@@ -109,7 +109,7 @@ function WhiteLabelTab({
           id="member-select"
           value={selectedMemberId || ''}
           onChange={(e) => setSelectedMemberId(e.target.value ? parseInt(e.target.value) : null)}
-          className="w-full px-4 py-2 rounded-xl border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+          className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">Choose a member...</option>
           {members.map((member) => (
@@ -129,7 +129,7 @@ function WhiteLabelTab({
           ) : (
             <div className="grid gap-6 md:grid-cols-2">
               {/* Branding Colors */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Branding Colors
                 </h3>
@@ -154,7 +154,7 @@ function WhiteLabelTab({
                         />
                       ) : (
                         <div
-                          className="w-10 h-10 rounded border border-lsc-200 dark:border-earth-700"
+                          className="w-10 h-10 rounded border border-earth-200 dark:border-earth-700"
                           style={{
                             backgroundColor:
                               (whiteLabel?.[key as keyof ConsortiumWhiteLabel] as string) ||
@@ -168,7 +168,7 @@ function WhiteLabelTab({
               </div>
 
               {/* Domain & URLs */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Domain Settings
                 </h3>
@@ -185,7 +185,7 @@ function WhiteLabelTab({
                           setFormData({ ...formData, custom_domain: e.target.value || null })
                         }
                         placeholder="library.example.com"
-                        className="w-full px-4 py-2 rounded-xl border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     ) : (
                       <p className="text-lsc-dark dark:text-lsc-cream">
@@ -205,7 +205,7 @@ function WhiteLabelTab({
                           setFormData({ ...formData, subdomain: e.target.value || null })
                         }
                         placeholder="mylibrary"
-                        className="w-full px-4 py-2 rounded-xl border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     ) : (
                       <p className="text-lsc-dark dark:text-lsc-cream">
@@ -217,7 +217,7 @@ function WhiteLabelTab({
               </div>
 
               {/* Logos & Images */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Logos & Images
                 </h3>
@@ -234,7 +234,7 @@ function WhiteLabelTab({
                           setFormData({ ...formData, logo_url: e.target.value || null })
                         }
                         placeholder="https://..."
-                        className="w-full px-4 py-2 rounded-xl border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     ) : whiteLabel?.logo_url ? (
                       <a
@@ -261,7 +261,7 @@ function WhiteLabelTab({
                           setFormData({ ...formData, banner_url: e.target.value || null })
                         }
                         placeholder="https://..."
-                        className="w-full px-4 py-2 rounded-xl border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     ) : whiteLabel?.banner_url ? (
                       <a
@@ -280,7 +280,7 @@ function WhiteLabelTab({
               </div>
 
               {/* Display Options */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-earth-700 p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                   Display Options
                 </h3>

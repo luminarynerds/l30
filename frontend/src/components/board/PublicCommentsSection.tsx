@@ -215,7 +215,7 @@ export default function PublicCommentsSection({
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-lsc-200 dark:border-earth-700 overflow-x-auto">
+      <div className="flex border-b border-earth-200 dark:border-earth-700 overflow-x-auto">
         <button
           onClick={() => setActiveTab('queue')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
@@ -282,7 +282,7 @@ export default function PublicCommentsSection({
       {activeTab !== 'periods' && (
         <div className="space-y-4">
           {displayComments.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <MessageSquare className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {activeTab === 'queue' ? 'No comments awaiting moderation' :
@@ -294,7 +294,7 @@ export default function PublicCommentsSection({
             displayComments.map((comment) => (
               <div
                 key={comment.id}
-                className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
+                className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -408,7 +408,7 @@ export default function PublicCommentsSection({
       {activeTab === 'periods' && (
         <div className="space-y-4">
           {commentPeriods.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700">
+            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No comment periods configured</p>
             </div>
@@ -424,7 +424,7 @@ export default function PublicCommentsSection({
               return (
                 <div
                   key={period.id}
-                  className="bg-white dark:bg-earth-800 rounded-lg border border-lsc-200 dark:border-earth-700 p-6"
+                  className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
@@ -493,7 +493,7 @@ export default function PublicCommentsSection({
                 value={moderationNotes}
                 onChange={(e) => setModerationNotes(e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-sm"
                 placeholder="Add any notes about this moderation decision..."
               />
             </div>

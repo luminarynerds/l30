@@ -125,7 +125,7 @@ export default function BoardMemberForm({
           className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         >
           {/* Header */}
-          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
               className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
@@ -165,7 +165,7 @@ export default function BoardMemberForm({
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.first_name
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                      : 'border-lsc-200 dark:border-earth-700'
+                      : 'border-earth-200 dark:border-earth-700'
                   } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                   placeholder="John"
                 />
@@ -191,7 +191,7 @@ export default function BoardMemberForm({
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.last_name
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                      : 'border-lsc-200 dark:border-earth-700'
+                      : 'border-earth-200 dark:border-earth-700'
                   } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                   placeholder="Doe"
                 />
@@ -220,7 +220,7 @@ export default function BoardMemberForm({
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.email
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                      : 'border-lsc-200 dark:border-earth-700'
+                      : 'border-earth-200 dark:border-earth-700'
                   } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                   placeholder="john@example.com"
                 />
@@ -245,7 +245,7 @@ export default function BoardMemberForm({
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.phone
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                      : 'border-lsc-200 dark:border-earth-700'
+                      : 'border-earth-200 dark:border-earth-700'
                   } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                   placeholder="+1 (555) 123-4567"
                 />
@@ -268,7 +268,7 @@ export default function BoardMemberForm({
                   onChange={handleChange}
                   disabled={isLoading}
                   aria-required="true"
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 >
                   {ROLES.map((role) => (
                     <option key={role.value} value={role.value}>
@@ -289,7 +289,7 @@ export default function BoardMemberForm({
                   value={formData.position}
                   onChange={handleChange}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                   placeholder="Director, Manager, etc."
                 />
               </div>
@@ -307,18 +307,18 @@ export default function BoardMemberForm({
                 value={formData.department}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder="e.g., Finance, Operations"
               />
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+            <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
               <button
                 type="button"
                 onClick={onCancel}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
               >
                 Cancel
               </button>

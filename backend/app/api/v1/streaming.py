@@ -463,6 +463,7 @@ async def unified_search(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Search across all streaming services."""
 
@@ -473,7 +474,7 @@ async def unified_search(
             services=search_query.services,
             include_unavailable=search_query.include_unavailable,
             page=search_query.page,
-            per_page=search_query.per_page,
+            per_page=search_query.page_size,
         )
         return result
     except StreamingServiceError as e:
@@ -491,15 +492,18 @@ async def search_streaming(
     content_type: StreamingContentType | None = Query(None, description="Filter by content type"),
     service: StreamingService | None = Query(None, description="Filter by service"),
     page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(20, ge=1, le=100, description="Results per page"),
+    per_page: int | None = Query(None, ge=1, le=100, description="Results per page (legacy)"),
+    page_size: int | None = Query(None, ge=1, le=100, description="Results per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Search streaming services with query parameters."""
 
     content_types = [content_type] if content_type else None
     services = [service] if service else None
+    effective_per_page = per_page if per_page is not None else (page_size if page_size is not None else 20)
 
     try:
         result = await manager.unified_search(
@@ -507,7 +511,7 @@ async def search_streaming(
             content_types=content_types,
             services=services,
             page=page,
-            per_page=per_page,
+            per_page=effective_per_page,
         )
         return result
     except StreamingServiceError as e:
@@ -530,6 +534,7 @@ async def checkout_streaming_content(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Check out streaming content."""
 
@@ -570,6 +575,7 @@ async def return_streaming_content(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Return streaming content early."""
 
@@ -596,6 +602,7 @@ async def get_my_checkouts(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get current user's streaming checkouts."""
     checkouts = await manager.get_patron_checkouts(
@@ -606,12 +613,14 @@ async def get_my_checkouts(
 
 
 @router.get("/checkouts/patron/{patron_id}", response_model=List[StreamingCheckoutResponse])
+@router.get("/checkouts/user/{patron_id}", response_model=List[StreamingCheckoutResponse])
 async def get_user_checkouts(
     patron_id: int,
     status_filter: StreamingCheckoutStatus | None = Query(None, alias="status"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get a patron's streaming checkouts. Staff and above."""
     if current_user.id != patron_id:
@@ -634,10 +643,17 @@ async def get_patron_dashboard(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get patron's streaming dashboard with limits and active checkouts."""
-    dashboard = await manager.get_patron_dashboard(current_user)
-    return dashboard
+    try:
+        dashboard = await manager.get_patron_dashboard(current_user)
+        return dashboard
+    except StreamingServiceError:
+        raise
+    except Exception:
+        logger.exception("Failed to load patron streaming dashboard", extra={"user_id": current_user.id})
+        return PatronStreamingDashboard(services=[], total_active_checkouts=0, recent_checkouts=[])
 
 
 # =============================================================================
@@ -651,6 +667,7 @@ async def get_streaming_availability(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get streaming availability for a catalog item."""
 
@@ -683,6 +700,7 @@ async def get_bulk_streaming_availability(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get streaming availability for multiple catalog items."""
     availability = await manager.get_bulk_streaming_availability(catalog_item_ids)
@@ -724,6 +742,7 @@ async def get_deep_link(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get deep links for streaming content."""
 
@@ -749,6 +768,7 @@ async def get_dashboard_stats(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get streaming dashboard statistics. Staff and above."""
     require_staff(current_user)
@@ -764,6 +784,7 @@ async def get_collection_development_report(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     manager: StreamingServiceManager = Depends(get_streaming_manager),
+    _: None = Depends(require_streaming_enabled),
 ):
     """Get collection development report. Staff and above."""
     require_staff(current_user)
@@ -922,4 +943,3 @@ async def get_link__streaming_item_id__catalog__catalog_item_id_(
 ):
     """Get /link/{streaming_item_id}/catalog/{catalog_item_id} information."""
     raise HTTPException(status_code=501, detail="Not implemented")
-

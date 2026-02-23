@@ -137,7 +137,7 @@ export default function CommitteeForm({
           className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         >
           {/* Header */}
-          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-200 dark:border-earth-700 p-6 flex items-center justify-between">
+          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
               className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
@@ -176,7 +176,7 @@ export default function CommitteeForm({
                 className={`w-full px-4 py-2 rounded-lg border ${
                   errors.name
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                    : 'border-lsc-200 dark:border-earth-700'
+                    : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                 placeholder="Finance Committee"
               />
@@ -197,7 +197,7 @@ export default function CommitteeForm({
                   value={formData.committee_type}
                   onChange={handleChange}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 >
                   <option value="standing">Standing Committee</option>
                   <option value="ad_hoc">Ad Hoc Committee</option>
@@ -217,7 +217,7 @@ export default function CommitteeForm({
                     value={formData.status}
                     onChange={handleChange}
                     disabled={isLoading}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                    className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -238,7 +238,7 @@ export default function CommitteeForm({
                 onChange={handleChange}
                 disabled={isLoading}
                 rows={2}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder="Brief description of the committee..."
               />
             </div>
@@ -255,7 +255,7 @@ export default function CommitteeForm({
                 onChange={handleChange}
                 disabled={isLoading}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder="The committee's purpose and responsibilities..."
               />
             </div>
@@ -272,7 +272,7 @@ export default function CommitteeForm({
                 value={formData.meeting_schedule}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 placeholder="Monthly, first Tuesday at 6pm"
               />
             </div>
@@ -294,7 +294,7 @@ export default function CommitteeForm({
                   className={`w-full px-4 py-2 rounded-lg border ${
                     errors.min_members
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                      : 'border-lsc-200 dark:border-earth-700'
+                      : 'border-earth-200 dark:border-earth-700'
                   } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                   placeholder="3"
                 />
@@ -315,7 +315,7 @@ export default function CommitteeForm({
                   onChange={handleChange}
                   disabled={isLoading}
                   min="1"
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                   placeholder="7"
                 />
               </div>
@@ -331,7 +331,7 @@ export default function CommitteeForm({
                   value={formData.established_date}
                   onChange={handleChange}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 />
               </div>
             </div>
@@ -348,7 +348,7 @@ export default function CommitteeForm({
                   value={formData.parent_committee_id}
                   onChange={handleChange}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
                 >
                   <option value="">Select parent committee...</option>
                   {parentOptions.map((c) => (
@@ -367,7 +367,7 @@ export default function CommitteeForm({
                 checked={formData.is_public}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-5 h-5 rounded border-lsc-200 dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="w-5 h-5 rounded border-earth-200 dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
               />
               <label htmlFor="committee-public" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 Publicly visible (show on public board page)
@@ -375,12 +375,12 @@ export default function CommitteeForm({
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t border-lsc-200 dark:border-earth-700">
+            <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
               <button
                 type="button"
                 onClick={onCancel}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 rounded-lg border border-lsc-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
               >
                 Cancel
               </button>

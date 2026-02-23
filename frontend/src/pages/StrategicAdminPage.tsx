@@ -536,7 +536,7 @@ export default function StrategicAdminPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
               activeTab === tab.id
-                ? "text-lsc-orange border-b-2 border-lsc-600"
+                ? "text-lsc-orange border-b-2 border-earth-600"
                 : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
             }`}
           >

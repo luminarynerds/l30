@@ -15,7 +15,7 @@ import { Progress } from '@/components/ui/progress';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle, BookOpen } from 'lucide-react';
-import type { TrainingModule } from '@/services/staff-api';
+import type { TrainingModule } from '@/api/staff-api';
 
 interface TrainingAssignment {
   id: number

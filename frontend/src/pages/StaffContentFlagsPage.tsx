@@ -504,7 +504,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   onChange={(e) => setResolutionNotes(e.target.value)}
                   placeholder="Add notes about how this was resolved..."
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -518,7 +518,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   onChange={(e) => setStaffFeedback(e.target.value)}
                   placeholder="Provide feedback to improve the AI model..."
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 

@@ -189,7 +189,7 @@ export default function StaffInventoryPage(): React.ReactElement {
           <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Inventory</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Manage physical copies and run audits</p></div>
           
           <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
-            {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors " + (activeTab === tab.id ? "border-lsc-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon className="w-4 h-4" />{tab.label}</button>))}
+            {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors " + (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon className="w-4 h-4" />{tab.label}</button>))}
           </div>
 
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">

@@ -22,7 +22,7 @@ import {
   Users,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import type { LostItemClassification } from '@/services/staff-api'
+import type { LostItemClassification } from '@/api/staff-api'
 import BulkOperationsPanel, {
   type BulkAction,
   type BulkOperationResult,

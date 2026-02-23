@@ -26,7 +26,9 @@ def _lazy_import(module_path: str):
 def register_auth_routers(app: FastAPI) -> None:
     """Register authentication and authorization routers."""
     auth = _lazy_import('app.api.v1.auth')
+    navigation = _lazy_import('app.api.v1.navigation')
     app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(navigation.router, prefix="/api/v1")
 
 
 def register_catalog_routers(app: FastAPI) -> None:
@@ -63,6 +65,14 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(audiobooks.router, prefix="/api/v1")
     app.include_router(content_flags.router, prefix="/api/v1")
     app.include_router(database_subscriptions.router, prefix="/api/v1")
+    usage_statistics = _lazy_import('app.api.v1.usage_statistics')
+    app.include_router(usage_statistics.router, prefix="/api/v1")
+
+
+def register_household_routers(app: FastAPI) -> None:
+    """Register family account and household management routers."""
+    households = _lazy_import('app.api.v1.households')
+    app.include_router(households.router, prefix="/api/v1")
 
 
 def register_core_content_routers(app: FastAPI) -> None:
@@ -109,6 +119,7 @@ def register_learning_routers(app: FastAPI) -> None:
 
 def register_staff_routers(app: FastAPI) -> None:
     """Register staff operations routers."""
+    staff = _lazy_import('app.api.v1.staff')
     staff_catalog = _lazy_import('app.api.v1.staff_catalog')
     staff_dashboard = _lazy_import('app.api.v1.staff.dashboard')
     staff_lost_damaged = _lazy_import('app.api.v1.staff_lost_damaged')
@@ -116,6 +127,7 @@ def register_staff_routers(app: FastAPI) -> None:
     staff_tech_booking = _lazy_import('app.api.v1.staff_tech_booking')
     staff_search = _lazy_import('app.api.v1.staff.staff_search')
     staff_positivity = _lazy_import('app.api.v1.staff_positivity')
+    app.include_router(staff.router, prefix="/api/v1")
     app.include_router(staff_catalog.router, prefix="/api/v1")
     app.include_router(staff_dashboard.router, prefix="/api/v1")
     app.include_router(staff_lost_damaged.router, prefix="/api/v1")
@@ -154,12 +166,14 @@ def register_acquisition_routers(app: FastAPI) -> None:
     acquisition_vendors = _lazy_import('app.api.v1.acquisition.vendors')
     acquisition_selection = _lazy_import('app.api.v1.acquisition.selection')
     acquisition_external = _lazy_import('app.api.v1.acquisition.external')
+    releases = _lazy_import('app.api.v1.releases')
 
     app.include_router(acquisition_main.router, prefix="/api/v1")
     app.include_router(acquisition_po.router, prefix="/api/v1")
     app.include_router(acquisition_vendors.router, prefix="/api/v1")
     app.include_router(acquisition_selection.router, prefix="/api/v1")
     app.include_router(acquisition_external.router, prefix="/api/v1")
+    app.include_router(releases.router, prefix="/api/v1")
 
 
 def register_integration_routers(app: FastAPI) -> None:
@@ -270,8 +284,11 @@ def register_indie_platform_routers(app: FastAPI) -> None:
 def register_patron_services_routers(app: FastAPI) -> None:
     """Register patron communication and support routers."""
     patron_communication = _lazy_import('app.api.v1.patron_communication')
+    patron_onboarding = _lazy_import('app.api.v1.patron_onboarding')
     indie_tax_compliance = _lazy_import('app.api.v1.indie_tax_compliance')
     app.include_router(patron_communication.router, prefix="/api/v1")
+    app.include_router(patron_onboarding.router, prefix="/api/v1")
+    app.include_router(patron_onboarding.analytics_router, prefix="/api/v1")
     app.include_router(indie_tax_compliance.router, prefix="/api/v1")
     notification_preferences = _lazy_import('app.api.v1.notification_preferences')
     app.include_router(notification_preferences.router, prefix="/api/v1")
@@ -329,10 +346,12 @@ def register_home_delivery_routers(app: FastAPI) -> None:
     home_delivery_deliveries = _lazy_import('app.api.v1.home_delivery_deliveries')
     home_delivery_volunteers = _lazy_import('app.api.v1.home_delivery_volunteers')
     home_delivery_reports = _lazy_import('app.api.v1.home_delivery_reports')
+    delivery_requests = _lazy_import('app.api.v1.delivery_requests')
     app.include_router(home_delivery_applications.router, prefix="/api/v1")
     app.include_router(home_delivery_deliveries.router, prefix="/api/v1")
     app.include_router(home_delivery_volunteers.router, prefix="/api/v1")
     app.include_router(home_delivery_reports.router, prefix="/api/v1")
+    app.include_router(delivery_requests.router, prefix="/api/v1")
 
 
 def register_community_extended_routers(app: FastAPI) -> None:
@@ -391,6 +410,12 @@ def register_pto_routers(app: FastAPI) -> None:
     app.include_router(pto_promotion.router, prefix="/api/v1")
 
 
+def register_marketing_hub_routers(app: FastAPI) -> None:
+    """Register Marketing Hub routers for AI-powered content generation."""
+    marketing_hub = _lazy_import('app.api.v1.marketing_hub')
+    app.include_router(marketing_hub.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -420,6 +445,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_catalog_routers(app)
     register_circulation_routers(app)
     register_admin_routers(app)
+    register_household_routers(app)
     register_core_content_routers(app)
     register_learning_routers(app)
     register_staff_routers(app)
@@ -453,3 +479,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_wellness_routers(app)
     # PTO and time off promotion
     register_pto_routers(app)
+    # Marketing Hub - AI content generation
+    register_marketing_hub_routers(app)

@@ -141,7 +141,7 @@ class MARCRecordService:
             f"{pub_year}"  # 07-10: Date 1
             f"    "  # 11-14: Date 2 (blank)
             f"xxu"  # 15-17: United States
-            f"     "  # 18-21: No illustrations, 22: audience
+            f"    "  # 18-21: No illustrations
             f"{audience}"  # 22: Target audience
             f"o"  # 23: Online resource
             f"    "  # 24-27: Nature of contents
@@ -404,9 +404,11 @@ class MARCRecordService:
 
         # 521 - Target Audience Note
         audience_note = {
-            ContentRating.GENERAL: "General audience.",
-            ContentRating.TEEN: "For ages 13 and up.",
-            ContentRating.MATURE: "For adults (18+).",
+            ContentRating.G: "General audience.",
+            ContentRating.PG: "Parental guidance suggested.",
+            ContentRating.PG13: "For ages 13 and up.",
+            ContentRating.R: "For adults (18+).",
+            ContentRating.NC17: "Adults only.",
         }.get(ebook.content_rating, "General audience.")
         record.add_field(Field(
             tag="521",

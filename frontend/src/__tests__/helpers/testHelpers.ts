@@ -6,7 +6,7 @@
  */
 
 import type { Event } from '@/api/events-api'
-import type { Patron } from '@/services/staff-api'
+import type { Patron } from '@/api/staff-api'
 import type {
   LostItem,
   DamagedItem,

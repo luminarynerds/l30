@@ -14,9 +14,10 @@ State Machine Design:
 - Upon completion, the wizard recommends forms, packets, and guides
 """
 
+from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
@@ -162,6 +163,58 @@ async def complete_wizard(
 # ============================================================================
 # Wizard Help Referral
 # ============================================================================
+
+@router.get("/wizard/{session_token}/progress")
+async def get_wizard_progress(
+    session_token: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional)
+):
+    """
+    Get progress details for a wizard session.
+
+    Shows:
+    - Current progress percentage
+    - Questions answered so far
+    - Estimated time remaining
+    - Current step and next steps
+    - Session status
+    """
+    session = await legal_service.get_wizard_session(db, session_token)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    # Calculate progress
+    progress_pct = _calculate_wizard_progress(session)
+
+    # Get current and next question
+    current_question = None
+    if session.current_step:
+        current_question = await legal_service.get_wizard_question(db, session.current_step)
+
+    return {
+        "session_token": session_token,
+        "status": session.status,
+        "progress": {
+            "percentage": progress_pct,
+            "questions_answered": len(session.answers) if session.answers else 0,
+            "estimated_questions_total": TYPICAL_QUESTION_COUNT,
+            "estimated_time_minutes": max(1, TYPICAL_QUESTION_COUNT - (progress_pct / 100 * TYPICAL_QUESTION_COUNT))
+        },
+        "current_question": _question_to_response(current_question),
+        "session_info": {
+            "started_at": session.started_at,
+            "expires_at": session.expires_at,
+            "time_elapsed_minutes": (
+                (session.completed_at - session.started_at).total_seconds() / 60
+                if session.completed_at else
+                (datetime.utcnow() - session.started_at).total_seconds() / 60
+            )
+        },
+        "can_resume": session.status in ["in_progress", "referred"],
+        "results_ready": session.status == "completed"
+    }
+
 
 @router.get("/wizard/{session_token}/help")
 @router.post("/wizard/{session_token}/help")

@@ -1058,6 +1058,16 @@ async def fast_processing_scan(
             if hold_patron:
                 hold_patron_name = f"{hold_patron.first_name} {hold_patron.last_name}"
 
+        # Get patron holds count for interrupt modal (if this was a checkout return)
+        patron_id = None
+        patron_name = None
+        patron_holds_count = 0
+        if result.checkout and result.checkout.user:
+            patron = result.checkout.user
+            patron_id = patron.id
+            patron_name = f"{patron.first_name} {patron.last_name}"
+            patron_holds_count = await service.count_patron_ready_holds(patron.id)
+
         # Determine sort color and sound based on destination
         sort_color = "green"  # Default: shelve
         sort_sound = "shelve"
@@ -1094,7 +1104,10 @@ async def fast_processing_scan(
             destination_branch=result.destination_branch,
             requires_damage_check=requires_damage_check and not data.check_damage,
             exception_message=result.exception_message,
-            destination_summary=summary
+            destination_summary=summary,
+            patron_id=patron_id,
+            patron_name=patron_name,
+            patron_holds_count=patron_holds_count
         )
 
     except Exception as e:

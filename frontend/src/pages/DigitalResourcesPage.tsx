@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { isStreamingEnabled } from '@/utils/streamingFeature'
 
 // Enhanced Resource interface with new fields for better user guidance
 interface Resource {
@@ -484,6 +486,8 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 export default function DigitalResourcesPage(): React.ReactElement {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
+  const { features } = useOrganizationFeatures()
+  const streamingEnabled = isStreamingEnabled(features)
 
   const toggleItem = (name: string): void => {
     setExpandedItems(prev => {
@@ -537,23 +541,25 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Streaming page link */}
-      <Link
-        to="/streaming"
-        className="flex items-center gap-4 p-5 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border border-purple-200 dark:border-purple-800 rounded-xl hover:shadow-md transition-shadow group"
-      >
-        <div className="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center flex-shrink-0">
-          <Play className="w-6 h-6 text-purple-600 dark:text-purple-400" aria-hidden="true" />
-        </div>
-        <div className="flex-1">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
-            Browse & Stream Now
-          </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-            Search Hoopla and Kanopy catalogs, check out content, and manage your streaming - all in one place.
-          </p>
-        </div>
-        <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
-      </Link>
+      {streamingEnabled && (
+        <Link
+          to="/streaming"
+          className="flex items-center gap-4 p-5 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border border-purple-200 dark:border-purple-800 rounded-xl hover:shadow-md transition-shadow group"
+        >
+          <div className="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center flex-shrink-0">
+            <Play className="w-6 h-6 text-purple-600 dark:text-purple-400" aria-hidden="true" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
+              Browse & Stream Now
+            </h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Search Hoopla and Kanopy catalogs, check out content, and manage your streaming - all in one place.
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
+        </Link>
+      )}
 
       {/* Start Here */}
       <section>
@@ -613,7 +619,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Transparency note - streamlined */}
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4 flex gap-3">
+      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 flex gap-3">
         <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div>
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">

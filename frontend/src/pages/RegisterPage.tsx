@@ -445,7 +445,7 @@ export default function RegisterPage(): React.ReactElement {
               <p className="text-xl text-lsc-dark dark:text-lsc-cream/70">
                 {t('auth.youreAllSet')}
               </p>
-              <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-6 rounded-lg border-2 border-lsc-500">
+              <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-6 rounded-lg border-2 border-earth-500">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-border mb-2">
                   {t('auth.yourLibraryCardNumber')}
                 </p>

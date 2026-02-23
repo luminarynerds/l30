@@ -98,11 +98,11 @@ const staffMembers: StaffMember[] = [
     color: 'bg-lsc-orange',
   },
   {
-    name: 'Derek',
+    name: 'Stevie',
     role: 'Assistant Director',
     bio: 'Technology initiatives and AI integration projects.',
-    email: 'derek@littleschitt.com',
-    initials: 'D',
+    email: 'stevie@littleschitt.com',
+    initials: 'S',
     color: 'bg-blue-500',
   },
   {

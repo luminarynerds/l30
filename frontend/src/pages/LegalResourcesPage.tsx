@@ -289,7 +289,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
       {/* Disclaimer */}
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-200 dark:border-lsc-800 rounded-xl p-4">
+        <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4">
           <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
             <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
             For specific legal matters, please consult with a qualified attorney or legal aid service.
@@ -406,7 +406,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
-                    ? 'border-lsc-600 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -431,7 +431,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                     aria-label="Search legal resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -448,8 +448,8 @@ export default function LegalResourcesPage(): React.ReactElement {
                   onClick={() => setActiveCategory(null)}
                   className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                     activeCategory === null
-                      ? 'bg-lsc-orange text-white border-lsc-600'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
+                      ? 'bg-lsc-orange text-white border-earth-600'
+                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
                   }`}
                 >
                   <Scale aria-hidden="true" className="w-4 h-4" />
@@ -461,8 +461,8 @@ export default function LegalResourcesPage(): React.ReactElement {
                     onClick={() => setActiveCategory(activeCategory === topic.id ? null : topic.id)}
                     className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                       activeCategory === topic.id
-                        ? 'bg-lsc-orange text-white border-lsc-600'
-                        : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-lsc-400'
+                        ? 'bg-lsc-orange text-white border-earth-600'
+                        : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
                     }`}
                   >
                     {getCategoryIcon(topic.slug)}
@@ -613,7 +613,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                     aria-label="Search legal forms"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>

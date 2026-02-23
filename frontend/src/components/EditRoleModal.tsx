@@ -111,9 +111,9 @@ export default function EditRoleModal({
     <>
       <AccessibleModal isOpen={isOpen} onClose={onClose} title={`Edit ${role.name}`}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-200 dark:border-lsc-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-lsc-200 dark:border-lsc-700 sticky top-0 bg-white dark:bg-earth-800">
+            <div className="flex items-center justify-between p-6 border-b border-earth-200 dark:border-earth-700 sticky top-0 bg-white dark:bg-earth-800">
               <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                 Edit Role
               </h2>
@@ -130,57 +130,64 @@ export default function EditRoleModal({
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               {/* Submit Error */}
               {errors.submit && (
-                <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
                   <p className="text-sm text-red-800 dark:text-red-300">{errors.submit}</p>
                 </div>
               )}
 
               {/* Role Name */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Role Name <span className="text-red-600">*</span>
+                <label htmlFor="edit-role-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Role Name <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <input
+                  id="edit-role-name"
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:bg-earth-700 dark:text-lsc-cream ${
+                  aria-required="true"
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? 'edit-role-name-error' : undefined}
+                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 ${
                     errors.name
                       ? 'border-red-500 dark:border-red-500'
-                      : 'border-lsc-200 dark:border-lsc-700'
+                      : 'border-earth-300 dark:border-earth-600'
                   }`}
                   disabled={loading || deleting}
                   maxLength={100}
                 />
                 {errors.name && (
-                  <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
+                  <p id="edit-role-name-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
                 )}
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label htmlFor="edit-role-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                   Description
                 </label>
                 <textarea
+                  id="edit-role-description"
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
                   rows={4}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:bg-earth-700 dark:text-lsc-cream resize-none ${
+                  aria-invalid={!!errors.description}
+                  aria-describedby={errors.description ? 'edit-role-desc-error' : 'edit-role-desc-count'}
+                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 resize-none ${
                     errors.description
                       ? 'border-red-500 dark:border-red-500'
-                      : 'border-lsc-200 dark:border-lsc-700'
+                      : 'border-earth-300 dark:border-earth-600'
                   }`}
                   disabled={loading || deleting}
                   maxLength={500}
                 />
-                <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p id="edit-role-desc-count" className="mt-1 text-xs text-earth-500 dark:text-earth-400">
                   {formData.description.length}/500
                 </p>
                 {errors.description && (
-                  <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                  <p id="edit-role-desc-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
                     {errors.description}
                   </p>
                 )}
@@ -201,7 +208,7 @@ export default function EditRoleModal({
                     type="button"
                     onClick={onClose}
                     disabled={loading || deleting}
-                    className="flex-1 px-4 py-2 border border-lsc-200 dark:border-lsc-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                    className="flex-1 px-4 py-2 border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                   >
                     Cancel
                   </button>

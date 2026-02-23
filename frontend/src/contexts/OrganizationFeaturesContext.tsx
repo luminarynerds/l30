@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import api from '../api/api';
+import { getOrganizationFeatures } from '../api/organization-features-api';
 
 export interface OrganizationFeatures {
   id: number;
@@ -71,7 +71,7 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
   const fetchFeatures = async () => {
     try {
       setLoading(true);
-      const response = await api.get<OrganizationFeatures>('/api/v1/organization-features');
+      const response = await getOrganizationFeatures();
       setFeatures(response);
     } catch (_err) {
       if (import.meta.env.DEV) {

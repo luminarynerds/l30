@@ -341,6 +341,110 @@ async def complete_review_cycle(
     }
 
 
+@router.get("/dashboard")
+async def get_reviews_dashboard(
+    days_back: int = Query(30, ge=1, le=365, description="Review metrics for last N days"),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get review management dashboard with key metrics.
+
+    Shows:
+    - Total cycles and their statuses
+    - Overdue reviews
+    - Upcoming reviews
+    - Reviewer performance
+    - Document review coverage
+    - Compliance status
+    """
+    cutoff_date = date.today() - timedelta(days=days_back)
+
+    # Query review cycles
+    cycles_query = select(DocumentReviewCycle).where(
+        DocumentReviewCycle.created_at >= datetime.combine(cutoff_date, datetime.min.time())
+    )
+    result = await db.execute(cycles_query)
+    cycles = result.scalars().all()
+
+    # Calculate metrics
+    total_cycles = len(cycles)
+    completed_cycles = len([c for c in cycles if c.status == ReviewStatus.completed])
+    in_progress_cycles = len([c for c in cycles if c.status == ReviewStatus.in_progress])
+    pending_cycles = len([c for c in cycles if c.status == ReviewStatus.pending])
+
+    # Overdue reviews
+    overdue_cycles = [
+        c for c in cycles
+        if c.due_date and c.due_date < date.today()
+        and c.status in [ReviewStatus.pending, ReviewStatus.in_progress]
+    ]
+
+    # Upcoming reviews (next 7 days)
+    upcoming_date = date.today() + timedelta(days=7)
+    upcoming_cycles = [
+        c for c in cycles
+        if c.scheduled_date and
+        c.scheduled_date >= date.today() and
+        c.scheduled_date <= upcoming_date
+    ]
+
+    # Average completion time
+    completed_with_times = [
+        (c.completed_at - c.created_at).total_seconds() / 3600
+        for c in cycles if c.completed_at
+    ]
+    avg_hours_to_complete = (
+        sum(completed_with_times) / len(completed_with_times)
+        if completed_with_times else 0
+    )
+
+    return {
+        "dashboard": {
+            "summary": {
+                "total_cycles": total_cycles,
+                "completed": completed_cycles,
+                "in_progress": in_progress_cycles,
+                "pending": pending_cycles,
+                "completion_percentage": (
+                    completed_cycles / total_cycles * 100 if total_cycles > 0 else 0
+                )
+            },
+            "urgent": {
+                "overdue_count": len(overdue_cycles),
+                "overdue_cycles": [
+                    {
+                        "id": c.id,
+                        "due_date": c.due_date.isoformat() if c.due_date else None,
+                        "days_overdue": (date.today() - c.due_date).days if c.due_date else None
+                    }
+                    for c in overdue_cycles[:5]  # Show top 5
+                ]
+            },
+            "upcoming": {
+                "next_7_days": len(upcoming_cycles),
+                "upcoming_cycles": [
+                    {
+                        "id": c.id,
+                        "scheduled_date": c.scheduled_date.isoformat() if c.scheduled_date else None,
+                        "days_until": (c.scheduled_date - date.today()).days if c.scheduled_date else None
+                    }
+                    for c in upcoming_cycles[:5]  # Show top 5
+                ]
+            },
+            "performance": {
+                "average_hours_to_complete": round(avg_hours_to_complete, 1),
+                "median_completion_time": "TBD - calculated on demand"
+            }
+        },
+        "period": {
+            "days_shown": days_back,
+            "start_date": cutoff_date.isoformat(),
+            "end_date": date.today().isoformat()
+        }
+    }
+
+
 @router.get("/audit-log")
 async def get_audit_log(
     document_id: Optional[int] = None,

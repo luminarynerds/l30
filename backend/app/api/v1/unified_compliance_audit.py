@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.unified_compliance_audit import (
-    AccessType, ComplianceIncident, ComplianceReport, ComplianceRequirement,
+    AccessType, ComplianceIncident, ComplianceReport, UnifiedComplianceRequirement,
     ComplianceViolation, DataCategory, ImmutableAuditEntry, IncidentCategory,
     IncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
     RequirementStatus, RetentionAction, RetentionPolicyRule, StaffAccessLog,
@@ -176,19 +176,19 @@ async def list_requirements(
     """List compliance requirements with filtering."""
     query = select(ComplianceRequirement).where(
         and_(
-            ComplianceRequirement.organization_id == current_user.organization_id,
-            ComplianceRequirement.is_active == is_active,
+            UnifiedComplianceRequirement.organization_id == current_user.organization_id,
+            UnifiedComplianceRequirement.is_active == is_active,
         )
     )
 
     if regulation_type:
         query = query.where(
-            ComplianceRequirement.regulation_type == regulation_type
+            UnifiedComplianceRequirement.regulation_type == regulation_type
         )
     if status_filter:
-        query = query.where(ComplianceRequirement.status == status_filter)
+        query = query.where(UnifiedComplianceRequirement.status == status_filter)
     if state_code:
-        query = query.where(ComplianceRequirement.state_code == state_code)
+        query = query.where(UnifiedComplianceRequirement.state_code == state_code)
 
     # Count
     count_query = select(func.count()).select_from(query.subquery())
@@ -197,8 +197,8 @@ async def list_requirements(
 
     # Paginate
     query = query.order_by(
-        ComplianceRequirement.regulation_type,
-        ComplianceRequirement.requirement_code,
+        UnifiedComplianceRequirement.regulation_type,
+        UnifiedComplianceRequirement.requirement_code,
     )
     offset = (page - 1) * page_size
     result = await db.execute(query.offset(offset).limit(page_size))
@@ -249,7 +249,7 @@ async def create_requirement(
     reg_type = RegulationType(data.regulation_type)
     ver_method = VerificationMethod(data.verification_method) if data.verification_method else None
 
-    req = ComplianceRequirement(
+    req = UnifiedComplianceRequirement(
         organization_id=current_user.organization_id,
         regulation_type=reg_type,
         regulation_citation=data.regulation_citation,
@@ -297,8 +297,8 @@ async def update_requirement(
     result = await db.execute(
         select(ComplianceRequirement).where(
             and_(
-                ComplianceRequirement.id == requirement_id,
-                ComplianceRequirement.organization_id == current_user.organization_id,
+                UnifiedComplianceRequirement.id == requirement_id,
+                UnifiedComplianceRequirement.organization_id == current_user.organization_id,
             )
         )
     )
@@ -346,8 +346,8 @@ async def verify_requirement(
     result = await db.execute(
         select(ComplianceRequirement).where(
             and_(
-                ComplianceRequirement.id == requirement_id,
-                ComplianceRequirement.organization_id == current_user.organization_id,
+                UnifiedComplianceRequirement.id == requirement_id,
+                UnifiedComplianceRequirement.organization_id == current_user.organization_id,
             )
         )
     )

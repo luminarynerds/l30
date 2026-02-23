@@ -121,6 +121,22 @@ check_file_no_placeholders() {
   echo
 }
 
+resolve_env_file() {
+  # Prefer compose-aligned file, but keep backward compatibility with older docs.
+  if [[ -f .env.prod ]]; then
+    echo ".env.prod"
+    return 0
+  fi
+
+  if [[ -f .env.production ]]; then
+    echo ".env.production"
+    return 0
+  fi
+
+  return 1
+}
+
+
 # Prerequisite binaries
 check_required_binary rg
 check_required_binary curl
@@ -138,7 +154,12 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 
 # Environment hygiene checks
-check_file_no_placeholders .env.production
+ENV_FILE=""
+if ENV_FILE="$(resolve_env_file)"; then
+  check_file_no_placeholders "$ENV_FILE"
+else
+  fail "env placeholders cleared" "neither .env.prod nor .env.production found"
+fi
 
 # Containerized checks
 if [[ $DOCKER_AVAILABLE -eq 1 ]]; then

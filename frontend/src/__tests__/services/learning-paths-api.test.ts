@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as apiClient from '@/lib/api-client'
 import * as tokenStore from '@/utils/tokenStore'
-import { getLearningPaths } from '@/services/learning-paths-api'
+import { getLearningPaths } from '@/api/learning-paths-api'
 
 vi.mock('@/lib/api-client', () => ({
   fetchApi: vi.fn(),

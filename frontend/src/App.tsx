@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
+import { EssentialsModeProvider } from './contexts/EssentialsModeContext'
 import { PreferencesProvider } from './contexts/PreferencesContext'
 import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesContext'
 import { OnboardingProvider } from './contexts/OnboardingContext'
@@ -38,9 +39,10 @@ export default function App(): React.ReactElement {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <AuthProvider>
-          <PanicAlertProvider>
-            <OnboardingProvider>
-              <OrganizationFeaturesProvider>
+          <EssentialsModeProvider>
+            <PanicAlertProvider>
+              <OnboardingProvider>
+                <OrganizationFeaturesProvider>
                 <UnifiedAccessibilityProvider enableLegacyMigration={true}>
                   <PreferencesProvider>
                     <AdvancedSearchProvider>
@@ -51,6 +53,7 @@ export default function App(): React.ReactElement {
               </OrganizationFeaturesProvider>
             </OnboardingProvider>
           </PanicAlertProvider>
+          </EssentialsModeProvider>
         </AuthProvider>
       </I18nProvider>
     </QueryClientProvider>

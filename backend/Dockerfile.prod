@@ -47,6 +47,7 @@ COPY --chown=appuser:appuser alembic.ini .
 COPY --chown=appuser:appuser alembic/ ./alembic/
 COPY --chown=appuser:appuser scripts/ ./scripts/
 COPY --chown=appuser:appuser tests/ ./tests/
+COPY --chown=appuser:appuser entrypoint.sh ./entrypoint.sh
 
 # Set Python path to use local packages
 ENV PATH=/home/appuser/.local/bin:$PATH \
@@ -66,6 +67,5 @@ EXPOSE 8000
 # Set default worker count to 4 (can be overridden via WORKERS env var)
 ENV WORKERS=4
 
-# Run with gunicorn in production for better performance
-# Uses the WORKERS environment variable (default 4) to prevent OOM issues
-CMD ["sh", "-c", "gunicorn -w ${WORKERS:-4} -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000 --timeout 120 --graceful-timeout 30 --keep-alive 5 --access-logfile - --error-logfile - --log-level info app.main:app"]
+# Run entrypoint (DB init/seed then gunicorn)
+ENTRYPOINT ["./entrypoint.sh"]

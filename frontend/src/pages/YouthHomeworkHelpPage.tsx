@@ -210,7 +210,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                 aria-label="Search homework resources"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-lsc-dark/50 dark:placeholder-lsc-cream/60 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
 
@@ -223,7 +223,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                     sortBy === level
                       ? 'bg-lsc-orange text-white'
-                      : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-400'
+                      : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-earth-400'
                   }`}
                 >
                   {level.charAt(0).toUpperCase() + level.slice(1)}
@@ -242,8 +242,8 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
               onClick={() => setSelectedSubject(selectedSubject === subject.id ? null : subject.id)}
               className={`text-left p-6 rounded-xl border-2 transition-colors ${
                 selectedSubject === subject.id
-                  ? 'bg-lsc-orange text-white border-lsc-600'
-                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-lsc-400 text-lsc-dark dark:text-earth-50'
+                  ? 'bg-lsc-orange text-white border-earth-600'
+                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:border-earth-400 text-lsc-dark dark:text-earth-50'
               }`}
             >
               <div className="flex items-start justify-between mb-3">

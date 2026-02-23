@@ -14,7 +14,7 @@ class StaffBio(Base, TimestampMixin):
 
     Examples:
     - Marlene (Director)
-    - Derek (Assistant Director)
+    - Stevie (Assistant Director)
     - Patty (Reference Librarian with 40 years experience)
     - Thel (Circulation)
     - Jasmine (Youth Services)

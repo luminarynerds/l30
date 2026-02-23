@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react'
 import { X, Loader2, AlertCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
-import { waiveFine } from '@/services/staff-api'
+import { waiveFine } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
 

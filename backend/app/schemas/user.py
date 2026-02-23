@@ -157,6 +157,8 @@ class UserResponse(BaseModel):
     onboarding_completed_at: datetime | None = None
     onboarding_skipped: bool = False
     home_branch_id: int | None = None
+    # UI Preferences
+    ui_mode: str = Field(default='full', description='UI preference: essentials or full')
 
     class Config:
         from_attributes = True
