@@ -141,6 +141,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ai/agents" element={<LibraryAgentsPage />} />
       <Route path="accessibility" element={<AccessibilityPage />} />
       <Route path="account" element={withAuth(<AccountPage />)} />
+      <Route path="account/preferences" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
+      <Route path="account/settings" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
+      <Route path="account/settings/accessibility" element={withAuth(<Navigate to="/account?tab=accessibility" replace />)} />
+      <Route path="account/notifications" element={withAuth(<Navigate to="/account?tab=notifications" replace />)} />
       <Route path="notifications" element={withAuth(<NotificationsPage />)} />
       <Route path="my-reading-insights" element={withAuth(<MyReadingInsightsPage />)} />
       <Route path="book-clubs" element={<BookClubsPage />} />
