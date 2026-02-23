@@ -120,7 +120,7 @@ export default function AskLibrarianPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="bg-gradient-to-br from-lsc-orange to-amber-600 py-12 px-6 rounded-xl text-center">
+      <div className="bg-gradient-to-br from-lsc-orange to-amber-600 p-8 rounded-xl text-center">
         <div className="flex items-center justify-center gap-3 mb-4">
           <Sparkles className="h-10 w-10 text-white" />
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-white">
