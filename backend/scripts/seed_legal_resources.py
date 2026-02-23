@@ -299,7 +299,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "This form starts the legal process of ending your marriage or domestic partnership.",
             "when_to_use": "Use this form when you want to file for divorce or legal separation in California.",
             "who_should_use": "Either spouse/partner who wants to end the marriage or domestic partnership",
-            "form_url": "https://www.courts.ca.gov/documents/fl100.pdf",
+            "url": "https://www.courts.ca.gov/documents/fl100.pdf",
             "instructions_url": "https://www.courts.ca.gov/1282.htm",
             "difficulty_level": FormDifficulty.complex,
             "estimated_completion_time": 60,
@@ -320,7 +320,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "This form is your official response to a divorce or legal separation petition.",
             "when_to_use": "Use this form when your spouse has filed for divorce and you've been served with papers.",
             "who_should_use": "The person who was served with divorce papers (the Respondent)",
-            "form_url": "https://www.courts.ca.gov/documents/fl120.pdf",
+            "url": "https://www.courts.ca.gov/documents/fl120.pdf",
             "instructions_url": "https://www.courts.ca.gov/1282.htm",
             "difficulty_level": FormDifficulty.complex,
             "estimated_completion_time": 45,
@@ -341,7 +341,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "Request court protection from abuse by a spouse, partner, or family member.",
             "when_to_use": "Use when you need legal protection from domestic violence, abuse, or threats.",
             "who_should_use": "Anyone experiencing abuse from a spouse, partner, or close family member",
-            "form_url": "https://www.courts.ca.gov/documents/dv100.pdf",
+            "url": "https://www.courts.ca.gov/documents/dv100.pdf",
             "instructions_url": "https://www.courts.ca.gov/1260.htm",
             "difficulty_level": FormDifficulty.moderate,
             "estimated_completion_time": 30,
@@ -362,7 +362,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "This is the form landlords use to start an eviction case.",
             "when_to_use": "You'll receive this if your landlord is trying to evict you. You need to respond within 5 days.",
             "who_should_use": "Tenants who have been served with an eviction lawsuit",
-            "form_url": "https://www.courts.ca.gov/documents/ud100.pdf",
+            "url": "https://www.courts.ca.gov/documents/ud100.pdf",
             "instructions_url": "https://selfhelp.courts.ca.gov/eviction",
             "difficulty_level": FormDifficulty.complex,
             "estimated_completion_time": 40,
@@ -383,7 +383,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "Your response to an eviction lawsuit. Must be filed within 5 calendar days.",
             "when_to_use": "Use this form to respond to an eviction (unlawful detainer) lawsuit.",
             "who_should_use": "Tenants defending against eviction",
-            "form_url": "https://www.courts.ca.gov/documents/ud105.pdf",
+            "url": "https://www.courts.ca.gov/documents/ud105.pdf",
             "instructions_url": "https://selfhelp.courts.ca.gov/eviction/file-answer",
             "difficulty_level": FormDifficulty.complex,
             "estimated_completion_time": 45,
@@ -404,7 +404,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "Start a small claims case to collect money owed to you (up to $10,000).",
             "when_to_use": "Use when someone owes you $10,000 or less and won't pay.",
             "who_should_use": "Anyone suing for $10,000 or less",
-            "form_url": "https://www.courts.ca.gov/documents/sc100.pdf",
+            "url": "https://www.courts.ca.gov/documents/sc100.pdf",
             "instructions_url": "https://www.courts.ca.gov/selfhelp-smallclaims.htm",
             "difficulty_level": FormDifficulty.moderate,
             "estimated_completion_time": 20,
@@ -425,7 +425,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "File a counterclaim against the person suing you in small claims court.",
             "when_to_use": "Use if you've been sued in small claims and you want to sue them back.",
             "who_should_use": "Small claims defendants filing a counterclaim",
-            "form_url": "https://www.courts.ca.gov/documents/sc120.pdf",
+            "url": "https://www.courts.ca.gov/documents/sc120.pdf",
             "instructions_url": "https://www.courts.ca.gov/selfhelp-smallclaims.htm",
             "difficulty_level": FormDifficulty.moderate,
             "estimated_completion_time": 20,
@@ -446,7 +446,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "Petition the court to legally change your name.",
             "when_to_use": "Use when you want to change your legal name (adult or child).",
             "who_should_use": "Adults changing their own name, or parents changing a child's name",
-            "form_url": "https://www.courts.ca.gov/documents/nc100.pdf",
+            "url": "https://www.courts.ca.gov/documents/nc100.pdf",
             "instructions_url": "https://www.courts.ca.gov/selfhelp-namechange.htm",
             "difficulty_level": FormDifficulty.moderate,
             "estimated_completion_time": 25,
@@ -467,7 +467,7 @@ async def seed_lasc_forms(db: AsyncSession, topic_map: dict, admin_id: int):
             "description": "Request that the court waive your filing fees if you can't afford them.",
             "when_to_use": "Use when you can't afford court filing fees and meet income guidelines.",
             "who_should_use": "Anyone who can't afford court fees (receives public benefits or low income)",
-            "form_url": "https://www.courts.ca.gov/documents/fw001.pdf",
+            "url": "https://www.courts.ca.gov/documents/fw001.pdf",
             "instructions_url": "https://www.courts.ca.gov/selfhelp-feewaiver.htm",
             "difficulty_level": FormDifficulty.moderate,
             "estimated_completion_time": 30,
@@ -820,7 +820,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
 
     clinics_data = [
         {
-            "title": "Eviction Defense Workshop",
+            "name": "Eviction Defense Workshop",
             "topic_id": topic_map.get("housing"),
             "description": "Free workshop for tenants facing eviction. Attorneys will help you understand your rights and fill out response forms.",
             "provider_id": lafla_id,
@@ -829,9 +829,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
             "end_time": "13:00",
             "timezone": "America/Los_Angeles",
             "is_virtual": False,
-            "location_name": "LA County Law Library - Main Branch",
-            "location_address": "301 W 1st Street, Los Angeles, CA 90012",
-            "location_room": "Meeting Room A",
+            "location": "LA County Law Library - Main Branch, Meeting Room A, 301 W 1st Street, Los Angeles, CA 90012",
             "capacity": 25,
             "current_registrations": 8,
             "registration_required": True,
@@ -851,7 +849,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
             "public_notes": "Walk-ins welcome if space is available. Priority given to registered attendees.",
         },
         {
-            "title": "Family Law Self-Help Clinic",
+            "name": "Family Law Self-Help Clinic",
             "topic_id": topic_map.get("family"),
             "description": "Get help with divorce, custody, child support, and domestic violence restraining orders from volunteer attorneys.",
             "provider_id": lafla_id,
@@ -881,7 +879,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
             "public_notes": "Virtual clinic via Zoom. Link will be emailed to registered participants.",
         },
         {
-            "title": "Small Claims Court Preparation",
+            "name": "Small Claims Court Preparation",
             "topic_id": topic_map.get("small-claims"),
             "description": "Learn how to prepare and present your small claims case. Covers filing, serving papers, and what to expect in court.",
             "provider_id": law_library_id,
@@ -890,9 +888,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
             "end_time": "16:00",
             "timezone": "America/Los_Angeles",
             "is_virtual": False,
-            "location_name": "LA County Law Library - Main Branch",
-            "location_address": "301 W 1st Street, Los Angeles, CA 90012",
-            "location_room": "Conference Room B",
+            "location": "LA County Law Library - Main Branch, Conference Room B, 301 W 1st Street, Los Angeles, CA 90012",
             "capacity": 30,
             "current_registrations": 12,
             "registration_required": False,
@@ -910,7 +906,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
             "public_notes": "No registration required. First come, first served.",
         },
         {
-            "title": "Immigration Rights Know Your Rights Session",
+            "name": "Immigration Rights Know Your Rights Session",
             "topic_id": topic_map.get("immigration"),
             "description": "Know your rights regarding immigration enforcement. Learn what to do if ICE comes to your door, your workplace, or stops you.",
             "provider_id": nlsla_id,
@@ -935,7 +931,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
             "public_notes": "This is an educational session only. Individual legal advice will not be provided.",
         },
         {
-            "title": "Name Change Petition Workshop",
+            "name": "Name Change Petition Workshop",
             "topic_id": topic_map.get("name-change"),
             "description": "Step-by-step assistance with completing name change petition forms. Attorneys available for questions.",
             "provider_id": law_library_id,
@@ -944,8 +940,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
             "end_time": "12:00",
             "timezone": "America/Los_Angeles",
             "is_virtual": False,
-            "location_name": "LA County Law Library - Torrance Branch",
-            "location_address": "825 Maple Ave, Torrance, CA 90503",
+            "location": "LA County Law Library - Torrance Branch, 825 Maple Ave, Torrance, CA 90503",
             "capacity": 15,
             "current_registrations": 3,
             "registration_required": True,
@@ -969,7 +964,7 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
     for clinic_data in clinics_data:
         result = await db.execute(
             select(LegalClinic).where(
-                LegalClinic.title == clinic_data["title"],
+                LegalClinic.name == clinic_data["name"],
                 LegalClinic.date == clinic_data["date"]
             )
         )
@@ -983,10 +978,10 @@ async def seed_legal_clinics(db: AsyncSession, topic_map: dict, admin_id: int) -
             db.add(clinic)
             await db.flush()
             clinic_ids.append(clinic.id)
-            print(f"  Created clinic: {clinic_data['title']} ({clinic_data['date']})")
+            print(f"  Created clinic: {clinic_data['name']} ({clinic_data['date']})")
         else:
             clinic_ids.append(existing.id)
-            print(f"  Clinic already exists: {clinic_data['title']}")
+            print(f"  Clinic already exists: {clinic_data['name']}")
 
     await db.commit()
     return clinic_ids
