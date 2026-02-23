@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { Search, Filter, Loader2 } from "lucide-react"
 import { useAdaptiveDebounce } from "../../../../hooks/useAdaptiveDebounce"
 import type { StatusFilter } from "../types"
@@ -24,14 +24,26 @@ export function PatronSearchPanel({
   onPageChange,
   onDebouncedSearch,
 }: PatronSearchPanelProps) {
+  const hasTriggeredInitialDebounceRef = useRef(false)
+  const onDebouncedSearchRef = useRef(onDebouncedSearch)
+
+  useEffect(() => {
+    onDebouncedSearchRef.current = onDebouncedSearch
+  }, [onDebouncedSearch])
+
   // Debounced live search: triggers API call as user types
   const debouncedQuery = useAdaptiveDebounce(searchQuery)
 
   useEffect(() => {
-    if (onDebouncedSearch) {
-      onDebouncedSearch(debouncedQuery)
+    if (!hasTriggeredInitialDebounceRef.current) {
+      hasTriggeredInitialDebounceRef.current = true
+      return
     }
-  }, [debouncedQuery, onDebouncedSearch])
+
+    if (onDebouncedSearchRef.current) {
+      onDebouncedSearchRef.current(debouncedQuery)
+    }
+  }, [debouncedQuery])
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
