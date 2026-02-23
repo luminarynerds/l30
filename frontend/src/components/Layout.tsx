@@ -176,6 +176,7 @@ export default function Layout(): React.ReactElement {
   }, [])
 
   const isAdminRoute = location.pathname.startsWith('/admin')
+  const isEssentialsHomeRoute = isEssentialsMode && location.pathname === '/'
 
   return (
     <div className={clsx(
@@ -587,11 +588,13 @@ export default function Layout(): React.ReactElement {
           "flex-1",
           isAdminRoute
             ? "overflow-hidden min-h-0"
-            : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
+            : isEssentialsHomeRoute
+              ? "w-full pb-24 lg:pb-8"
+              : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
         )}
         tabIndex={-1}
       >
-        {!isAdminRoute && <Breadcrumbs />}
+        {!isAdminRoute && !isEssentialsHomeRoute && <Breadcrumbs />}
         <Outlet />
       </main>
 
