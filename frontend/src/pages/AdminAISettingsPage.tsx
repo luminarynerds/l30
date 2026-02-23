@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
-import { PageShell } from "../components/shells";
+import { AdminShell } from "../components/shells";
 
 interface OllamaModel {
   name: string;
@@ -188,12 +188,12 @@ export default function AdminAISettingsPage() {
   };
 
   return (
-    <PageShell
+    <AdminShell
       title="AI Fine-Tuning"
       subtitle="Configure and test AI-powered features for board meeting preparation."
       icon={<Settings className="h-8 w-8" />}
       loading={loading}
-      className="container mx-auto py-8 px-4 max-w-5xl"
+      maxWidth="max-w-5xl"
     >
       <div className="space-y-6">
         {/* Ollama Status Section */}
@@ -601,6 +601,6 @@ export default function AdminAISettingsPage() {
           )}
         </div>
       </div>
-    </PageShell>
+    </AdminShell>
   );
 }
