@@ -257,7 +257,7 @@ function ItemCard({
       className="block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-[#e7e4df] dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
     >
-      <div className="flex gap-4 items-start">
+      <div className="flex flex-col gap-4 items-start sm:flex-row">
         {/* Cover Image - Hidden in simplified view or when images disabled */}
         {!simplifiedView && showImages && (
           <div className="w-16 h-24 rounded-md flex-shrink-0 overflow-hidden shadow-sm">
@@ -395,9 +395,9 @@ function ItemCard({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center self-center">
+        <div className="flex w-full shrink-0 sm:w-auto items-center self-stretch sm:self-center">
           <span className={clsx(
-            'px-4 py-2 md:px-6 md:py-3 rounded-xl border text-sm md:text-base font-semibold',
+            'w-full text-center px-4 py-2 md:px-6 md:py-3 rounded-xl border text-sm md:text-base font-semibold',
             item.status === 'available'
               ? 'bg-[#4f6458] border-[#4f6458] text-white'
               : 'bg-white border-[#d8d3cc] text-[#4f6458]'
