@@ -16,7 +16,7 @@ from sqlalchemy.orm import sessionmaker
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@localhost:5434/lsc_library")
 engine = create_async_engine(DATABASE_URL)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
@@ -38,9 +38,9 @@ async def seed_active_checkouts():
                 print("❌ No patron/staff accounts found")
                 return
 
-            # Get item copies
+            # Get item copies (distinct catalog_item_id to avoid unique constraint on active checkouts)
             result = await session.execute(text(
-                "SELECT id, catalog_item_id FROM item_copies LIMIT 10"
+                "SELECT DISTINCT ON (catalog_item_id) id, catalog_item_id FROM item_copies ORDER BY catalog_item_id, id LIMIT 10"
             ))
             item_copies = [row for row in result.fetchall()]
 
@@ -67,24 +67,16 @@ async def seed_active_checkouts():
 
                 await session.execute(text("""
                     INSERT INTO checkouts
-                    (user_id, item_copy_id, catalog_item_id, checkout_date, due_date, status, created_at, updated_at)
-                    VALUES (:user_id, :item_copy_id, :catalog_item_id, :checkout_date, :due_date, :status, :now, :now)
+                    (user_id, item_id, item_copy_id, checked_out_at, due_date, status, renewal_count, last_overdue_days_processed)
+                    VALUES (:user_id, :item_id, :item_copy_id, :checked_out_at, :due_date, :status, 0, 0)
                 """), {
                     "user_id": user_id,
+                    "item_id": catalog_item_id,
                     "item_copy_id": item_copy_id,
-                    "catalog_item_id": catalog_item_id,
-                    "checkout_date": checkout_date,
+                    "checked_out_at": checkout_date,
                     "due_date": due_date,
                     "status": "active",
-                    "now": now
                 })
-
-                # Mark item copies as checked out
-                await session.execute(text("""
-                    UPDATE item_copies
-                    SET status = 'checked_out'
-                    WHERE id = :id
-                """), {"id": item_copy_id})
 
                 checkouts_created += 1
 
@@ -94,16 +86,12 @@ async def seed_active_checkouts():
             result = await session.execute(text("SELECT COUNT(*) FROM checkouts"))
             total_checkouts = result.scalar()
 
-            result = await session.execute(text("SELECT COUNT(*) FROM item_copies WHERE status = 'checked_out'"))
-            checked_out = result.scalar()
-
             print()
             print("=" * 70)
             print(f"✅ SEEDING COMPLETE!")
             print("=" * 70)
             print(f"✓ Created {checkouts_created} active checkouts")
             print(f"✓ Total checkouts in system: {total_checkouts}")
-            print(f"✓ Item copies checked out: {checked_out}")
             print()
             print("Checkout Status:")
             result = await session.execute(text(
