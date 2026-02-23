@@ -137,6 +137,7 @@ services:
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
       - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://172.18.0.1:32770}
       - WORKERS=2
       - RATE_LIMIT_ENABLED=false
       # Search disabled (Elasticsearch not available)
