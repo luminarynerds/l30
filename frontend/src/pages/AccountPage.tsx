@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
@@ -51,6 +51,8 @@ type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'equipment' | 'ho
 
 export default function AccountPage(): React.ReactElement {
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
   const { user, token, isLoading, isAuthenticated, login, register, logout, updateProfile } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [mode, setMode] = useState<AuthMode>('login')
@@ -111,6 +113,43 @@ export default function AccountPage(): React.ReactElement {
       finesSummary.fetch()
     }
   }, [isAuthenticated, token])
+
+  useEffect(() => {
+    const tabFromQuery = searchParams.get('tab')
+    const tabFromPath = (() => {
+      if (location.pathname.startsWith('/account/settings/accessibility')) return 'accessibility'
+      if (location.pathname.startsWith('/account/notifications')) return 'notifications'
+      if (location.pathname.startsWith('/account/preferences')) return 'settings'
+      if (location.pathname.startsWith('/account/settings')) return 'settings'
+      return null
+    })()
+
+    const nextTab = (tabFromQuery ?? tabFromPath) as AccountTab | null
+    const validTabs: AccountTab[] = [
+      'overview',
+      'self-checkout',
+      'checkouts',
+      'equipment',
+      'holds',
+      'favorites',
+      'lists',
+      'history',
+      'settings',
+      'notifications',
+      'security',
+      'accessibility',
+    ]
+
+    if (nextTab && validTabs.includes(nextTab) && nextTab !== activeTab) {
+      setActiveTab(nextTab)
+    }
+  }, [activeTab, location.pathname, searchParams])
+
+  const handleTabChange = (tabId: string) => {
+    const nextTab = tabId as AccountTab
+    setActiveTab(nextTab)
+    navigate(`/account?tab=${nextTab}`, { replace: true })
+  }
 
   // Load data when tabs are activated
   useEffect(() => {
@@ -379,7 +418,7 @@ export default function AccountPage(): React.ReactElement {
               tabs={allTabs}
               primaryTabIds={primaryTabIds}
               activeTab={activeTab}
-              onTabChange={(tabId) => setActiveTab(tabId as AccountTab)}
+              onTabChange={handleTabChange}
               onKeyDown={handleTabKeyDown}
               mobileBreakpoint={768}
             />
@@ -398,7 +437,7 @@ export default function AccountPage(): React.ReactElement {
                   holds={holds.holds}
                   holdsLoading={holds.loading}
                   finesSummary={finesSummary.finesSummary}
-                  onTabChange={(tab) => setActiveTab(tab as AccountTab)}
+                  onTabChange={handleTabChange}
                   onRenewAll={async () => {
                     // Renew all eligible checkouts
                     const renewableCheckouts = checkouts.checkouts.filter(
