@@ -123,10 +123,14 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
 
   const handleCopy = async () => {
     if (result?.generated_text) {
-      await navigator.clipboard.writeText(result.generated_text)
-      setCopied(true)
-      toast.success('Copied to clipboard')
-      setTimeout(() => setCopied(false), 2000)
+      try {
+        await navigator.clipboard.writeText(result.generated_text)
+        setCopied(true)
+        toast.success('Copied to clipboard')
+        setTimeout(() => setCopied(false), 2000)
+      } catch {
+        toast.error('Failed to copy to clipboard')
+      }
     }
   }
 

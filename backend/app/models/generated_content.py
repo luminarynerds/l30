@@ -50,7 +50,7 @@ class GeneratedContent(Base):
 
     # Content
     content_type = Column(
-        SQLEnum(ContentType, name="marketing_content_type", create_type=False),
+        SQLEnum(ContentType, name="marketing_content_type", create_type=True),
         nullable=False,
         index=True,
     )
@@ -67,13 +67,6 @@ class GeneratedContent(Base):
     # Source references (what library data was used as context)
     program_id = Column(Integer, nullable=True, index=True)
     event_id = Column(Integer, nullable=True, index=True)
-    campaign_id = Column(
-        Integer,
-        ForeignKey("marketing_campaigns.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True,
-    )
-
     # Context data snapshot (the program/event data at generation time)
     context_data = Column(JSON, nullable=True)
 
@@ -91,7 +84,6 @@ class GeneratedContent(Base):
 
     # Relationships
     created_by = relationship("User")
-    campaign = relationship("MarketingCampaign")
 
     __table_args__ = (
         Index("ix_gen_content_type_created", "content_type", "created_at"),

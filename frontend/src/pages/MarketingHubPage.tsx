@@ -10,8 +10,6 @@ import {
   Copy,
   AlertCircle,
   Loader2,
-  Search,
-  Filter,
   ExternalLink,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -144,8 +142,12 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
   })
 
   const handleCopy = async (text: string) => {
-    await navigator.clipboard.writeText(text)
-    toast.success('Copied to clipboard')
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success('Copied to clipboard')
+    } catch {
+      toast.error('Failed to copy to clipboard')
+    }
   }
 
   const items = data?.items ?? []
