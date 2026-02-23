@@ -11,7 +11,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select, desc
+from sqlalchemy import func, select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -19,7 +19,6 @@ from ...models.generated_content import GeneratedContent, ContentType
 from ...models.user import User
 from ...services.marketing_content_service import generate_marketing_content
 from ...services.ollama_service import OllamaError, get_ollama_service
-from .auth import get_current_user
 from .dependencies import require_staff
 
 logger = logging.getLogger(__name__)
@@ -61,11 +60,10 @@ class GenerateContentResponse(BaseModel):
 
 class SaveContentRequest(BaseModel):
     """Request to save generated content."""
-    content_type: str
+    content_type: ContentType
     title: Optional[str] = Field(None, max_length=200)
     generated_text: str = Field(..., min_length=1)
     user_prompt: str
-    system_prompt: Optional[str] = None
     model_used: Optional[str] = None
     temperature: float = 0.7
     generation_time_ms: Optional[int] = None
@@ -132,10 +130,9 @@ class AIStatusResponse(BaseModel):
 
 @router.get("/ai-status", response_model=AIStatusResponse)
 async def check_ai_status(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> AIStatusResponse:
     """Check if the AI service is available."""
-    await require_staff(current_user)
     ollama = get_ollama_service()
     available = await ollama.is_available()
     models = []
@@ -148,7 +145,7 @@ async def check_ai_status(
 async def generate_content(
     request: GenerateContentRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> GenerateContentResponse:
     """
     Generate marketing content using AI.
@@ -156,7 +153,6 @@ async def generate_content(
     Provide instructions and optionally reference a reading program or event
     to give the AI relevant library context.
     """
-    await require_staff(current_user)
 
     valid_types = [ct.value for ct in ContentType]
     if request.content_type not in valid_types:
@@ -204,17 +200,17 @@ async def generate_content(
 async def save_content(
     request: SaveContentRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> SavedContentResponse:
     """Save generated content for later use."""
-    await require_staff(current_user)
 
+    from ...services.marketing_content_service import SYSTEM_PROMPTS
     content = GeneratedContent(
         content_type=request.content_type,
         title=request.title,
         generated_text=request.generated_text,
         user_prompt=request.user_prompt,
-        system_prompt=request.system_prompt,
+        system_prompt=SYSTEM_PROMPTS.get(request.content_type.value, ""),
         model_used=request.model_used,
         temperature=request.temperature,
         generation_time_ms=request.generation_time_ms,
@@ -252,35 +248,30 @@ async def list_saved_content(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> SavedContentListResponse:
     """List saved generated content with optional filtering."""
-    await require_staff(current_user)
 
-    query = select(GeneratedContent).where(
-        GeneratedContent.created_by_id == current_user.id
-    )
-
+    # Build shared filter conditions
+    conditions = [GeneratedContent.created_by_id == current_user.id]
     if content_type:
-        query = query.where(GeneratedContent.content_type == content_type)
+        conditions.append(GeneratedContent.content_type == content_type)
     if favorites_only:
-        query = query.where(GeneratedContent.is_favorite == True)
+        conditions.append(GeneratedContent.is_favorite == True)
 
     # Count
-    from sqlalchemy import func
-    count_query = select(func.count(GeneratedContent.id)).where(
-        GeneratedContent.created_by_id == current_user.id
-    )
-    if content_type:
-        count_query = count_query.where(GeneratedContent.content_type == content_type)
-    if favorites_only:
-        count_query = count_query.where(GeneratedContent.is_favorite == True)
-
+    count_query = select(func.count(GeneratedContent.id)).where(*conditions)
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
     # Fetch
-    query = query.order_by(desc(GeneratedContent.created_at)).offset(offset).limit(limit)
+    query = (
+        select(GeneratedContent)
+        .where(*conditions)
+        .order_by(desc(GeneratedContent.created_at))
+        .offset(offset)
+        .limit(limit)
+    )
     result = await db.execute(query)
     items = result.scalars().all()
 
@@ -311,10 +302,9 @@ async def list_saved_content(
 async def delete_saved_content(
     content_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> None:
     """Delete a saved content item."""
-    await require_staff(current_user)
 
     result = await db.execute(
         select(GeneratedContent).where(
@@ -334,10 +324,9 @@ async def delete_saved_content(
 async def toggle_favorite(
     content_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Toggle favorite status on a saved content item."""
-    await require_staff(current_user)
 
     result = await db.execute(
         select(GeneratedContent).where(
@@ -359,10 +348,9 @@ async def toggle_favorite(
 async def list_programs_for_context(
     active_only: bool = Query(True),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> List[ProgramSummary]:
     """List reading programs available for use as marketing context."""
-    await require_staff(current_user)
 
     try:
         from ...models.reading import ReadingProgram
@@ -395,10 +383,9 @@ async def list_programs_for_context(
 async def list_events_for_context(
     upcoming_only: bool = Query(True),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> List[EventSummary]:
     """List events available for use as marketing context."""
-    await require_staff(current_user)
 
     try:
         from ...models.event import Event
@@ -413,9 +400,9 @@ async def list_events_for_context(
         return [
             EventSummary(
                 id=e.id,
-                name=getattr(e, 'name', None) or getattr(e, 'title', 'Unnamed Event'),
-                start_time=str(e.start_time) if hasattr(e, 'start_time') and e.start_time else None,
-                location=e.location if hasattr(e, 'location') else None,
+                name=e.title,
+                start_time=str(e.start_time) if e.start_time else None,
+                location=e.location,
             )
             for e in events
         ]

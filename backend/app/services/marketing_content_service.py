@@ -87,11 +87,11 @@ async def _get_event_context(db: AsyncSession, event_id: int) -> Optional[dict]:
         event = result.scalar_one_or_none()
         if event:
             return {
-                "event_name": getattr(event, 'name', None) or getattr(event, 'title', None),
-                "event_description": event.description if hasattr(event, 'description') else None,
-                "start_time": str(event.start_time) if hasattr(event, 'start_time') else None,
-                "end_time": str(event.end_time) if hasattr(event, 'end_time') else None,
-                "location": event.location if hasattr(event, 'location') else None,
+                "event_name": event.title,
+                "event_description": event.description,
+                "start_time": str(event.start_time) if event.start_time else None,
+                "end_time": str(event.end_time) if event.end_time else None,
+                "location": event.location,
             }
     except Exception as e:
         logger.warning(f"Failed to fetch event context: {e}")

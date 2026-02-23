@@ -38,7 +38,6 @@ export interface SaveContentRequest {
   title?: string
   generated_text: string
   user_prompt: string
-  system_prompt?: string
   model_used?: string
   temperature?: number
   generation_time_ms?: number
