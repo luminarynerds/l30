@@ -90,7 +90,7 @@ class EventStore:
                 event_type=event.event_type,
                 version=version,
                 data=event.to_dict(),
-                metadata={
+                event_metadata={
                     "event_id": event.metadata.event_id,
                     "timestamp": event.metadata.timestamp.isoformat(),
                     "correlation_id": event.metadata.correlation_id,

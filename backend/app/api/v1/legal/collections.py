@@ -37,7 +37,7 @@ async def list_collections(
     language: Optional[str] = Query(None, description="Filter by available language"),
     is_featured: Optional[bool] = Query(None, description="Show only featured collections"),
     search: Optional[str] = Query(None, description="Search by title or description"),
-    sort_by: str = Query("featured", regex="^(featured|relevance|alphabetical|newest)$", description="Sort results"),
+    sort_by: str = Query("featured", pattern="^(featured|relevance|alphabetical|newest)$", description="Sort results"),
     offset: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db)
