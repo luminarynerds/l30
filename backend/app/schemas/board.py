@@ -124,7 +124,8 @@ class BoardMeetingResponse(BoardMeetingBase):
     notice_posting_locations: Optional[List[NoticePostingLocation]] = []
     notice_document_id: Optional[int] = None
     created_at: datetime
-    created_by_id: int
+    # Legacy production rows can have NULL creator IDs; keep responses resilient.
+    created_by_id: Optional[int] = None
     updated_at: Optional[datetime] = None
 
     class Config:
