@@ -137,7 +137,7 @@ services:
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
       - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
-      - WORKERS=8
+      - WORKERS=2
       - RATE_LIMIT_ENABLED=false
       # Search disabled (Elasticsearch not available)
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}

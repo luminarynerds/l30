@@ -423,10 +423,11 @@ async def _warm_system_settings() -> CacheWarmingResult:
                     cache_key,
                     {
                         "id": setting.id,
-                        "library_name": setting.library_name,
-                        "checkout_period_days": setting.checkout_period_days,
-                        "max_renewals": setting.max_renewals,
-                        "hold_expiry_days": setting.hold_expiry_days,
+                        "library_system_id": setting.library_system_id,
+                        "default_loan_period_days": setting.default_loan_period_days,
+                        "default_renewal_limit": setting.default_renewal_limit,
+                        "default_hold_limit": setting.default_hold_limit,
+                        "hold_pickup_days": setting.hold_pickup_days,
                     },
                     ttl_seconds=7200,  # 2 hours - settings change rarely
                 )
