@@ -75,7 +75,7 @@ export function PlainLanguageText({
    * Reading level (development only)
    */
   const readingLevel = useMemo(() => {
-    if (!showReadingLevel || process.env.NODE_ENV !== 'development') return null;
+    if (!showReadingLevel || !import.meta.env.DEV) return null;
     return getReadingLevel(transformedText);
   }, [showReadingLevel, transformedText, getReadingLevel]);
 
