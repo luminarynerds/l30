@@ -137,7 +137,11 @@ async def create_list(
 ):
     """Create a new reading list."""
     reading_list = ReadingList(
-        user_id=current_user.id, name=data.name, description=data.description
+        user_id=current_user.id,
+        name=data.name,
+        description=data.description,
+        is_public=data.is_public,
+        share_token=generate_share_token() if data.is_public else None,
     )
     db.add(reading_list)
     await db.commit()
@@ -437,4 +441,3 @@ async def get_lists__list_id__share_generate_token(
     """Get /lists/{list_id}/share/generate-token information."""
     # TODO: Implement based on domain logic
     raise HTTPException(status_code=404, detail="Resource not found")
-
