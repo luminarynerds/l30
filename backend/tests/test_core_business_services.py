@@ -2,15 +2,15 @@
 Comprehensive tests for core library business services.
 
 Tests the pure domain layer (no database required) to prove:
-✅ Loan lifecycle (checkout, renewal, overdue, return, lost, damaged)
-✅ Hold request lifecycle (placement, ready, fulfillment, expiration)
-✅ Fine assessment and payment workflows
-✅ Catalog record creation and copy management
-✅ Value object validation (ISBN, Money, LoanPeriod, etc.)
-✅ Fine calculation policies
-✅ Business rule enforcement
+- Loan lifecycle (checkout, renewal, overdue, return, lost, damaged)
+- Hold request lifecycle (placement, ready, fulfillment, expiration)
+- Fine assessment and payment workflows
+- Catalog record creation and copy management
+- Value object validation (ISBN, Money, LoanPeriod, etc.)
+- Fine calculation policies
+- Business rule enforcement
 
-These tests verify the **business logic itself** works correctly.
+These tests verify the business logic itself works correctly.
 """
 
 import pytest
@@ -524,6 +524,15 @@ class TestPatronAccountAggregate:
 
         account = PatronAccount()
 
+        # Initialize account with patron_id via assess_fine (required before charge_replacement_cost)
+        account.assess_fine(
+            patron_id="patron-1",
+            loan_id="loan-0",
+            fine_type=FineType.OVERDUE,
+            amount_cents=0,
+            reason="initialize account",
+        )
+
         fine_id = account.charge_replacement_cost(
             loan_id="loan-1",
             item_copy_id="copy-1",
@@ -533,6 +542,7 @@ class TestPatronAccountAggregate:
 
         # Total: $30.00
         assert account.total_owed_cents == 3000
+        assert account.patron_id == "patron-1"
         assert account.fines[fine_id].fine_type == FineType.LOST_ITEM
 
 
@@ -576,14 +586,13 @@ class TestBibliographicRecordAggregate:
         assert record.cataloging_status == CatalogingStatus.DRAFT
         assert str(record.isbn) == "9780743273565"
 
-    def test_cannot_catalogue_without_title(self):
-        """Test cannot catalogue item without a title."""
+    def test_bibliographic_data_rejects_empty_title(self):
+        """Test BibliographicData value object rejects empty title."""
         from app.domain.cataloging.value_objects import BibliographicData
 
-        # BibliographicData validates title in __post_init__
         with pytest.raises(ValueError, match="title"):
             BibliographicData(
-                title="",  # Missing title
+                title="",
                 author="Some Author",
             )
 
@@ -1001,11 +1010,11 @@ class TestEventSourcing:
     """Test that aggregates can be reconstructed from events."""
 
     def test_loan_reconstruction_from_events(self):
-        """Test loan aggregate can be reconstructed from its events."""
+        """Test loan aggregate can be reconstructed from full lifecycle events."""
         from app.domain.circulation.aggregates import Loan
         from app.domain.circulation.value_objects import LoanStatus
 
-        # Create and modify a loan
+        # Build a multi-step loan lifecycle
         loan1 = Loan()
         today = date.today()
         due_date = today + timedelta(days=21)
@@ -1020,20 +1029,26 @@ class TestEventSourcing:
             loan_period_days=21,
         )
 
-        # Get the events
+        loan1.mark_overdue(days_overdue=5)
+        loan1.return_item(return_date=today + timedelta(days=26))
+
         events = loan1.uncommitted_events
+        assert len(events) == 3  # checkout + overdue + return
 
         # Reconstruct from events
         loan2 = Loan.from_events(events)
 
-        # Verify reconstructed state matches
+        # Reconstructed state matches final state
         assert loan2.id == loan1.id
-        assert loan2.status == loan1.status
+        assert loan2.status == LoanStatus.RETURNED
         assert loan2.patron_id == loan1.patron_id
         assert loan2.item_copy_id == loan1.item_copy_id
 
+        # Reconstructed aggregate has no uncommitted events (they are historical)
+        assert len(loan2.uncommitted_events) == 0
+
     def test_hold_reconstruction_from_events(self):
-        """Test hold aggregate can be reconstructed from its events."""
+        """Test hold aggregate can be reconstructed from multi-step events."""
         from app.domain.circulation.aggregates import HoldRequest
         from app.domain.circulation.value_objects import HoldStatus
 
@@ -1056,16 +1071,19 @@ class TestEventSourcing:
             expires_date=expires_date,
         )
 
-        # Get the events
         events = hold1.uncommitted_events
+        assert len(events) == 2  # place + mark_ready
 
         # Reconstruct from events
         hold2 = HoldRequest.from_events(events)
 
-        # Verify reconstructed state matches
+        # Reconstructed state matches
         assert hold2.id == hold1.id
         assert hold2.status == HoldStatus.READY
         assert hold2.item_copy_id == "copy-1"
+
+        # Reconstructed aggregate has no uncommitted events
+        assert len(hold2.uncommitted_events) == 0
 
 
 if __name__ == "__main__":
