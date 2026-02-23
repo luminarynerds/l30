@@ -136,6 +136,7 @@ resolve_env_file() {
   return 1
 }
 
+
 # Prerequisite binaries
 check_required_binary rg
 check_required_binary curl
