@@ -35,82 +35,117 @@ INDIE_AUTHORS = [
         "bio": "Debut science fiction author exploring AI ethics and consciousness. Based in Portland.",
         "website_url": "https://sarahchenauthor.com",
         "goodreads_url": "https://goodreads.com/sarahchen",
+        "profile_image_url": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Marcus Webb",
         "bio": "Thriller writer specializing in psychological mysteries and crime fiction.",
         "website_url": "https://marcuswebb.net",
         "amazon_author_url": "https://amazon.com/author/marcuswebb",
+        "profile_image_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Elena Rodriguez",
         "bio": "Romance author writing contemporary and paranormal romance. LGBTQ+ advocate.",
         "website_url": "https://elenaromance.com",
         "goodreads_url": "https://goodreads.com/elenarod",
+        "profile_image_url": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "James Park",
         "bio": "Young adult author writing fantasy and adventure for teens.",
         "website_url": "https://jamespark-ya.com",
+        "profile_image_url": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Livia Santos",
         "bio": "Literary fiction and memoirs exploring immigration and identity.",
         "goodreads_url": "https://goodreads.com/liviasantos",
+        "profile_image_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "David O'Brien",
         "bio": "Historical fiction specialist. Irish-American stories and family sagas.",
         "website_url": "https://davidobrien-author.com",
+        "profile_image_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Priya Kapoor",
         "bio": "Science fiction and cyberpunk author. Tech industry background.",
         "website_url": "https://priyakapoor.io",
         "amazon_author_url": "https://amazon.com/author/priyakapoor",
+        "profile_image_url": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Nicole Matthews",
         "bio": "Mystery and cozy mystery author. Cat lover and tea enthusiast.",
         "goodreads_url": "https://goodreads.com/nicolematthews",
+        "profile_image_url": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Alex Turner",
         "bio": "Indie publishing advocate. Urban fantasy and paranormal romance.",
         "website_url": "https://alexturnerauthor.com",
+        "profile_image_url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Samantha Lee",
         "bio": "Contemporary fiction and women's fiction author.",
         "website_url": "https://samanthalee-writes.com",
         "goodreads_url": "https://goodreads.com/samanthalee",
+        "profile_image_url": "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Robert Graham",
         "bio": "Thriller and action author. Former military background.",
         "amazon_author_url": "https://amazon.com/author/robertgraham",
+        "profile_image_url": "https://images.unsplash.com/photo-1463453091185-61582044d556?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Monica Delgado",
         "bio": "Fantasy world-builder. Creating epic series for all ages.",
         "website_url": "https://monicadelgado.fantasy",
+        "profile_image_url": "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Thomas Wright",
         "bio": "Science fiction exploring future societies and technology.",
         "goodreads_url": "https://goodreads.com/thomaswright",
+        "profile_image_url": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Jessica Liu",
         "bio": "Romance author focusing on diverse representation.",
         "website_url": "https://jessicaliu-romance.com",
+        "profile_image_url": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop",
     },
     {
         "pen_name": "Christopher Hall",
         "bio": "Mystery and detective fiction. Keeps readers guessing.",
         "website_url": "https://christopherhall-mysteries.com",
+        "profile_image_url": "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop",
     }
 ]
+
+# Genre-to-cover-image mapping (Unsplash)
+GENRE_COVER_URLS = {
+    "Science Fiction": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=300&h=450&fit=crop",
+    "Cyberpunk": "https://images.unsplash.com/photo-1515378960530-7c0da6231fb1?w=300&h=450&fit=crop",
+    "Thriller": "https://images.unsplash.com/photo-1509248961620-e50236a570a4?w=300&h=450&fit=crop",
+    "Action": "https://images.unsplash.com/photo-1509248961620-e50236a570a4?w=300&h=450&fit=crop",
+    "Romance": "https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=300&h=450&fit=crop",
+    "Contemporary Romance": "https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=300&h=450&fit=crop",
+    "Paranormal Romance": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=300&h=450&fit=crop",
+    "Fantasy": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=300&h=450&fit=crop",
+    "Urban Fantasy": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=300&h=450&fit=crop",
+    "Historical Fiction": "https://images.unsplash.com/photo-1461360228754-6e81c478b882?w=300&h=450&fit=crop",
+    "Literary Fiction": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop",
+    "Mystery": "https://images.unsplash.com/photo-1587876931567-564ce588bfbd?w=300&h=450&fit=crop",
+    "Cozy Mystery": "https://images.unsplash.com/photo-1587876931567-564ce588bfbd?w=300&h=450&fit=crop",
+    "Women's Fiction": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop",
+    "Contemporary Fiction": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop",
+}
+DEFAULT_COVER_URL = "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop"
 
 # Ebook titles by genre
 EBOOK_TITLES = [
@@ -257,6 +292,7 @@ async def seed_indie_content():
                     website_url=author_data.get("website_url"),
                     goodreads_url=author_data.get("goodreads_url"),
                     amazon_author_url=author_data.get("amazon_author_url"),
+                    profile_image_url=author_data.get("profile_image_url"),
                     verification_status=AuthorVerificationStatus.VERIFIED,
                     verification_score=random.uniform(85, 100),
                     verified_at=datetime.now(timezone.utc) - timedelta(days=random.randint(30, 180)),
@@ -281,14 +317,18 @@ async def seed_indie_content():
             print(f"📚 Creating {len(adjusted_ebook_titles)} indie ebooks...")
             created_ebooks = []
 
-            for book_data in adjusted_ebook_titles:
+            for ebook_idx, book_data in enumerate(adjusted_ebook_titles):
                 author = created_authors[book_data["author_idx"]]
+                genre = book_data["genre"]
+                cover_base = GENRE_COVER_URLS.get(genre, DEFAULT_COVER_URL)
+                cover_url = f"{cover_base}&sig={ebook_idx}"
 
                 ebook = IndieEbook(
                     author_id=author.id,
                     title=book_data["title"],
                     description=f"A captivating {book_data['genre'].lower()} novel by {author.pen_name}. {random.choice(['Perfect for fans of epic adventures.', 'Immerse yourself in this gripping tale.', 'A must-read for the genre.', 'Highly recommended by readers.'])}",
                     genre=book_data["genre"],
+                    cover_url=cover_url,
                     submission_status=EbookSubmissionStatus.APPROVED,
                     submitted_at=datetime.now(timezone.utc) - timedelta(days=random.randint(30, 365)),
                     approved_at=datetime.now(timezone.utc) - timedelta(days=random.randint(10, 300)),
