@@ -132,6 +132,7 @@ async def get_my_lists(
 )
 async def create_list(
     data: ReadingListCreate,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -146,6 +147,18 @@ async def create_list(
     db.add(reading_list)
     await db.commit()
     await db.refresh(reading_list)
+
+    if data.is_public:
+        await PrivacyAuditLogger.log_reading_list_privacy_change(
+            db=db,
+            user_id=current_user.id,
+            list_id=reading_list.id,
+            old_is_public=False,
+            new_is_public=True,
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("User-Agent", "")[:500],
+        )
+
     reading_list.item_count = 0
     return reading_list
 
