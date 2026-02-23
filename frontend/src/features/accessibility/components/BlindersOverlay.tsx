@@ -70,15 +70,8 @@ export function BlindersOverlay({
   blurAmount = 4,
   backgroundColor,
 }: BlindersOverlayProps) {
-  const { settings } = useAccessibility();
-  const [isActive, setIsActive] = useState(enabled);
-
-  /**
-   * Sync with enabled prop
-   */
-  useEffect(() => {
-    setIsActive(enabled);
-  }, [enabled]);
+  const { settings, updateSetting } = useAccessibility();
+  const isActive = enabled;
 
   /**
    * Toggle blinders with keyboard shortcut (Ctrl/Cmd + B)
@@ -88,13 +81,13 @@ export function BlindersOverlay({
       // Ctrl/Cmd + B to toggle blinders
       if ((e.ctrlKey || e.metaKey) && e.key === 'b' && !e.shiftKey && !e.altKey) {
         e.preventDefault();
-        setIsActive(prev => !prev);
+        updateSetting('blinders', !enabled);
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [enabled, updateSetting]);
 
   /**
    * Apply blinders effect to body
@@ -190,26 +183,30 @@ export function BlindersOverlay({
         {isActive ? 'Blinders mode enabled - content area narrowed for focus' : 'Blinders mode disabled'}
       </div>
 
-      {/* Toggle indicator (subtle, bottom-left) */}
-      {isActive && (
-        <div
-          className={clsx(
-            'fixed bottom-4 left-4 z-40',
-            'bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 dark:border-lsc-orange/40',
-            'px-3 py-1.5 rounded-full',
-            'text-xs font-medium text-lsc-orange dark:text-lsc-orange-light',
-            'pointer-events-none',
-            !settings.reduceMotion && 'animate-fade-in'
-          )}
-          role="status"
-          aria-live="off"
+      {/* Blinders state indicator */}
+      <div
+        className={clsx(
+          'fixed bottom-4 left-4 z-40',
+          'bg-lsc-orange/20 dark:bg-lsc-orange/30 border border-lsc-orange/40 dark:border-lsc-orange/50',
+          'px-3 py-2 rounded-lg shadow-sm',
+          'text-xs font-medium text-lsc-orange dark:text-lsc-orange-light',
+          'pointer-events-auto',
+          'flex items-center gap-2',
+          !settings.reduceMotion && 'animate-fade-in'
+        )}
+        role="status"
+        aria-live="polite"
+      >
+        <span>Blinders on</span>
+        <button
+          type="button"
+          className="underline underline-offset-2 hover:no-underline focus-visible:outline-none"
+          onClick={() => updateSetting('blinders', false)}
+          aria-label="Turn off blinders mode"
         >
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-lsc-orange dark:bg-lsc-orange-light rounded-full" />
-            <span>Focus mode</span>
-          </div>
-        </div>
-      )}
+          Turn off
+        </button>
+      </div>
     </>
   );
 }
