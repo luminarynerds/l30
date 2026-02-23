@@ -15,15 +15,21 @@
     <script>
       (function() {
         try {
-          var stored = localStorage.getItem('lsc-preferences');
-          if (stored) {
-            var prefs = JSON.parse(stored);
-            var theme = prefs.theme;
-            if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-              document.documentElement.classList.add('dark');
+          var theme = null;
+          // Check both storage keys — accessibility-settings (primary) and lsc-preferences (fallback)
+          var a11y = localStorage.getItem('accessibility-settings');
+          if (a11y) {
+            var parsed = JSON.parse(a11y);
+            if (parsed.theme) theme = parsed.theme;
+          }
+          if (!theme) {
+            var stored = localStorage.getItem('lsc-preferences');
+            if (stored) {
+              var prefs = JSON.parse(stored);
+              if (prefs.theme) theme = prefs.theme;
             }
-          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            // No stored prefs yet - default is 'system', so respect OS preference
+          }
+          if (theme === 'dark' || ((!theme || theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
           }
         } catch (e) {}

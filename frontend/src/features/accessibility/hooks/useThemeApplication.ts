@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react';
 import type { AccessibilitySettings } from '../types/accessibility.types';
-import { applyThemeClasses, removeThemeClasses } from '../utils/cssApplicator';
+import { applyThemeClasses } from '../utils/cssApplicator';
 
 /**
  * Hook to apply accessibility settings to the DOM
@@ -22,13 +22,10 @@ export function useThemeApplication(
   settings: AccessibilitySettings
 ): void {
   // Apply CSS classes and custom properties
+  // No cleanup needed — this provider wraps the entire app and never unmounts.
+  // Removing classes on effect re-run caused a white flash (FOUC) during navigation.
   useEffect(() => {
     applyThemeClasses(settings);
-
-    // Cleanup on unmount
-    return () => {
-      removeThemeClasses();
-    };
   }, [settings]);
 
   // Listen for system theme changes when theme is set to 'system'
