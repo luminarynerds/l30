@@ -37,7 +37,7 @@ from app.models.learning_platform_enhanced import (
 )
 
 # Database connection - sync version
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@localhost:5434/lsc_library")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library")
 # Convert async URL to sync if needed
 if "postgresql+asyncpg" in DATABASE_URL:
     DATABASE_URL = DATABASE_URL.replace("postgresql+asyncpg://", "postgresql://")
@@ -112,13 +112,23 @@ def seed_phase1_milestones(db: Session):
         }
     ]
 
+    milestone_count = 0
     for milestone_data in milestones:
-        milestone = Milestone(**milestone_data)
+        existing = db.query(Milestone).filter(Milestone.title == milestone_data["title"]).first()
+        if existing:
+            print(f"  SKIP: {milestone_data['title']} (exists)")
+            continue
+        # Convert enum values to strings if needed
+        data = dict(milestone_data)
+        if hasattr(data.get("milestone_type"), "value"):
+            data["milestone_type"] = data["milestone_type"].value
+        milestone = Milestone(**data)
         db.add(milestone)
+        milestone_count += 1
         print(f"  Created milestone: {milestone.title}")
 
     db.commit()
-    print(f"✓ Created {len(milestones)} milestones")
+    print(f"✓ Created {milestone_count} milestones ({len(milestones) - milestone_count} skipped)")
 
 
 def seed_phase2_engagement(db: Session):
@@ -134,7 +144,11 @@ def seed_phase2_engagement(db: Session):
         return
 
     # Create streaks
+    streak_count = 0
     for user in users:
+        existing = db.query(LearningStreak).filter(LearningStreak.user_id == user.id).first()
+        if existing:
+            continue
         streak = LearningStreak(
             user_id=user.id,
             current_streak=random.randint(0, 15),
@@ -145,9 +159,10 @@ def seed_phase2_engagement(db: Session):
             max_freezes=3
         )
         db.add(streak)
+        streak_count += 1
 
     db.commit()
-    print(f"✓ Created {len(users)} user streaks")
+    print(f"✓ Created {streak_count} user streaks")
 
     # Create study sessions (last 30 days)
     session_count = 0
@@ -319,12 +334,24 @@ def seed_phase3_assessments_badges(db: Session):
         }
     ]
 
+    badge_count = 0
     for badge_data in badges:
-        badge = Badge(**badge_data)
+        existing = db.query(Badge).filter(Badge.name == badge_data["name"]).first()
+        if existing:
+            print(f"  SKIP: {badge_data['name']} (exists)")
+            continue
+        # Convert enum values to strings for VARCHAR columns
+        data = dict(badge_data)
+        if hasattr(data.get("badge_type"), "value"):
+            data["badge_type"] = data["badge_type"].value
+        if hasattr(data.get("rarity"), "value"):
+            data["rarity"] = data["rarity"].value
+        badge = Badge(**data)
         db.add(badge)
+        badge_count += 1
 
     db.commit()
-    print(f"✓ Created {len(badges)} badges")
+    print(f"✓ Created {badge_count} badges ({len(badges) - badge_count} skipped)")
 
 
 def seed_phase4_personalization(db: Session):
@@ -345,53 +372,62 @@ def seed_phase4_personalization(db: Session):
         "Cybersecurity", "Project Management", "Leadership"
     ]
 
-    interest_count = 0
-    for user in users:
-        user_topics = random.sample(topics, random.randint(3, 6))
-        for topic in user_topics:
-            interest = UserInterest(
-                user_id=user.id,
-                topic=topic,
-                interest_level=random.choice([InterestLevel.MEDIUM, InterestLevel.HIGH, InterestLevel.VERY_HIGH]),
-                source="explicit",
-                confidence_score=random.uniform(0.6, 1.0),
-                engagement_count=random.randint(1, 10),
-                last_engaged_at=datetime.now() - timedelta(days=random.randint(0, 30))
-            )
-            db.add(interest)
-            interest_count += 1
+    # Check if user interests already exist
+    existing_interest_count = db.query(UserInterest).count()
+    if existing_interest_count > 0:
+        print(f"  SKIP: User interests already seeded ({existing_interest_count} exist)")
+    else:
+        interest_count = 0
+        for user in users:
+            user_topics = random.sample(topics, random.randint(3, 6))
+            for topic in user_topics:
+                interest = UserInterest(
+                    user_id=user.id,
+                    topic=topic,
+                    interest_level=random.choice([InterestLevel.MEDIUM, InterestLevel.HIGH, InterestLevel.VERY_HIGH]),
+                    source="explicit",
+                    confidence_score=random.uniform(0.6, 1.0),
+                    engagement_count=random.randint(1, 10),
+                    last_engaged_at=datetime.now() - timedelta(days=random.randint(0, 30))
+                )
+                db.add(interest)
+                interest_count += 1
 
-    db.commit()
-    print(f"✓ Created {interest_count} user interests")
+        db.commit()
+        print(f"✓ Created {interest_count} user interests")
 
     # Create course recommendations
-    rec_count = 0
-    for user in users:
-        recommended_courses = random.sample(courses, min(5, len(courses)))
-        for course in recommended_courses:
-            recommendation = CourseRecommendation(
-                user_id=user.id,
-                course_id=course.id,
-                recommendation_source=random.choice([
-                    RecommendationSource.PERSONALIZED,
-                    RecommendationSource.SKILL_GAP,
-                    RecommendationSource.TRENDING
-                ]),
-                relevance_score=random.uniform(0.5, 1.0),
-                reason=random.choice([
-                    "Based on your learning history",
-                    "Popular among similar learners",
-                    "Matches your interests in data science",
-                    "Recommended to fill skill gaps"
-                ]),
-                is_viewed=random.choice([True, False]),
-                viewed_at=datetime.now() - timedelta(days=random.randint(0, 7)) if random.random() > 0.5 else None
-            )
-            db.add(recommendation)
-            rec_count += 1
+    existing_rec_count = db.query(CourseRecommendation).count()
+    if existing_rec_count > 0:
+        print(f"  SKIP: Course recommendations already seeded ({existing_rec_count} exist)")
+    else:
+        rec_count = 0
+        for user in users:
+            recommended_courses = random.sample(courses, min(5, len(courses)))
+            for course in recommended_courses:
+                recommendation = CourseRecommendation(
+                    user_id=user.id,
+                    course_id=course.id,
+                    recommendation_source=random.choice([
+                        RecommendationSource.PERSONALIZED,
+                        RecommendationSource.SKILL_GAP,
+                        RecommendationSource.TRENDING
+                    ]),
+                    relevance_score=random.uniform(0.5, 1.0),
+                    reason=random.choice([
+                        "Based on your learning history",
+                        "Popular among similar learners",
+                        "Matches your interests in data science",
+                        "Recommended to fill skill gaps"
+                    ]),
+                    is_viewed=random.choice([True, False]),
+                    viewed_at=datetime.now() - timedelta(days=random.randint(0, 7)) if random.random() > 0.5 else None
+                )
+                db.add(recommendation)
+                rec_count += 1
 
-    db.commit()
-    print(f"✓ Created {rec_count} course recommendations")
+        db.commit()
+        print(f"✓ Created {rec_count} course recommendations")
 
 
 def seed_phase5_analytics(db: Session):
@@ -404,6 +440,12 @@ def seed_phase5_analytics(db: Session):
 
     if not users or not courses:
         print("  Skipping - no users or courses found")
+        return
+
+    # Check if analytics already seeded
+    existing_metrics = db.query(PlatformMetric).count()
+    if existing_metrics > 0:
+        print(f"  SKIP: Analytics already seeded ({existing_metrics} metrics exist)")
         return
 
     # Create platform metrics for last 30 days

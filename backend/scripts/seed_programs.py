@@ -26,7 +26,7 @@ from app.models.program import (
     Program, ProgramRegistration,
     ProgramType, ProgramAudience, ProgramStatus, RegistrationStatus
 )
-from app.models.user import User
+from app.models.user import User, UserRole
 
 
 # ==================== PROGRAM TEMPLATES ====================
@@ -321,7 +321,7 @@ async def main():
         try:
             # Get staff users for facilitators
             staff_result = await session.execute(
-                select(User.id).where(User.role.in_(["librarian", "admin"]))
+                select(User.id).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN]))
             )
             facilitator_ids = [row[0] for row in staff_result.fetchall()]
 
@@ -333,7 +333,7 @@ async def main():
 
             # Get patrons for registrations
             patron_result = await session.execute(
-                select(User.id).where(User.role == "patron").limit(100)
+                select(User.id).where(User.role == UserRole.PATRON).limit(100)
             )
             patron_ids = [row[0] for row in patron_result.fetchall()]
 

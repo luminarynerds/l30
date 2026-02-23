@@ -4,6 +4,7 @@ Authentic Library Circulation Patterns
 Generates 6 months of realistic checkout/hold/fine data with diverse patron behaviors
 """
 import asyncio
+import os
 import sys
 import random
 from pathlib import Path
@@ -15,7 +16,7 @@ from sqlalchemy.orm import sessionmaker
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
-DATABASE_URL = "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@localhost:5434/lsc_library"
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library")
 engine = create_async_engine(DATABASE_URL)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
@@ -172,13 +173,14 @@ async def seed():
                         try:
                             await session.execute(
                                 text("""INSERT INTO holds
-                                (user_id, item_id, hold_date, status, queue_position)
-                                VALUES (:u, :i, :hd, 'active', :qp)"""),
+                                (user_id, item_id, status, position, created_at)
+                                VALUES (:u, :i, :s, :pos, :hd)"""),
                                 {
                                     "u": patron_id,
                                     "i": item_id,
+                                    "s": random.choice(["pending", "ready", "fulfilled", "cancelled", "expired"]),
+                                    "pos": random.randint(1, 5),
                                     "hd": hold_date,
-                                    "qp": random.randint(1, 5),
                                 }
                             )
                             holds_added += 1
@@ -189,19 +191,20 @@ async def seed():
                     if status == "overdue" and random.random() < 0.20:
                         days_overdue = (now - due_date).days
                         amount = min(days_overdue * 0.25, 50.0)
-                        fine_status = random.choices(["outstanding", "paid", "partial"], weights=[0.5, 0.35, 0.15])[0]
+                        fine_status = random.choices(["unpaid", "paid", "partial"], weights=[0.5, 0.35, 0.15])[0]
+                        amount_paid = amount if fine_status == "paid" else (amount / 2 if fine_status == "partial" else 0)
 
                         try:
                             await session.execute(
                                 text("""INSERT INTO fines
-                                (user_id, amount, reason, status, created_at, due_date)
-                                VALUES (:u, :a, 'OVERDUE_ITEM', :s, :cd, :dd)"""),
+                                (user_id, fine_type, amount, amount_paid, description, status, created_at)
+                                VALUES (:u, 'overdue', :a, :ap, 'Overdue item fine', :s, :cd)"""),
                                 {
                                     "u": patron_id,
                                     "a": amount,
+                                    "ap": amount_paid,
                                     "s": fine_status,
                                     "cd": checkout_date,
-                                    "dd": due_date,
                                 }
                             )
                             fines_added += 1
@@ -214,8 +217,8 @@ async def seed():
             checkouts_count = await session.execute(text("SELECT COUNT(*) FROM checkouts"))
             active_count = await session.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'active'"))
             overdue_count = await session.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'overdue'"))
-            holds_count = await session.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'active'"))
-            fines_count = await session.execute(text("SELECT COUNT(*) FROM fines WHERE status = 'outstanding'"))
+            holds_count = await session.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'pending'"))
+            fines_count = await session.execute(text("SELECT COUNT(*) FROM fines WHERE status = 'unpaid'"))
 
             print("\n" + "=" * 70)
             print("✅ CIRCULATION SEEDING COMPLETE")
