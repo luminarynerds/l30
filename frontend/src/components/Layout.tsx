@@ -182,7 +182,7 @@ export default function Layout(): React.ReactElement {
 
   return (
     <div className={clsx(
-      "bg-lsc-cream dark:bg-lsc-dark flex flex-col",
+      "bg-lsc-cream dark:bg-lsc-dark flex flex-col overflow-x-hidden",
       isAdminRoute ? "h-screen overflow-hidden" : "min-h-screen"
     )}>
       {/* Panic Alert System - discreet safety alert for staff */}
