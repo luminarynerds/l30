@@ -215,7 +215,7 @@ export default function Footer() {
         }`}
         aria-label={t('footer.backToTop')}
       >
-        <ChevronUp aria-hidden className="w-5 h-5" />
+        <ChevronUp aria-hidden="true" className="w-5 h-5" />
       </button>
     </>
   )
