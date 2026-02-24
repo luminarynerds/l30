@@ -14,6 +14,7 @@ import {
   Stack,
 } from '@mui/material';
 import { Copy as CopyIcon, Share as ShareIcon } from 'lucide-react';
+import { trackShare } from '@/api/share-service';
 
 interface ReadingListShareButtonProps {
   listId: number;
@@ -99,6 +100,11 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
 
       await navigator.clipboard.writeText(fullUrl);
       setCopied(true);
+
+      // Track the share event for analytics
+      trackShare('reading_list', listId, 'copy_link').catch(() => {
+        // Non-blocking — don't prevent sharing if tracking fails
+      });
 
       // Reset copied indicator after 3 seconds
       setTimeout(() => setCopied(false), 3000);

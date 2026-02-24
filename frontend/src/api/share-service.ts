@@ -2,6 +2,7 @@ export {
   shareResource,
   getShareStats,
   buildShareableResource,
+  trackShare,
   fetchSharingConfig,
   type ShareableResourceType,
   type ShareStats,
