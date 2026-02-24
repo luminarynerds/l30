@@ -37,7 +37,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Keyboard shortcuts
 
 **Purpose**: 5-minute read for new staff on Day 1
-**Location**: `/opt/lsc/training/STAFF_QUICK_START.md`
+**Location**: `/home/user/lsc/training/STAFF_QUICK_START.md`
 
 ---
 
@@ -56,7 +56,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Best practices for data quality and privacy
 
 **Purpose**: Complete patron management reference
-**Location**: `/opt/lsc/training/PATRON_MANAGEMENT_GUIDE.md`
+**Location**: `/home/user/lsc/training/PATRON_MANAGEMENT_GUIDE.md`
 **Training Time**: 15 minutes read + 2-3 hours hands-on practice
 
 ---
@@ -77,7 +77,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Troubleshooting common issues
 
 **Purpose**: Complete catalog management reference
-**Location**: `/opt/lsc/training/CATALOG_MANAGEMENT_GUIDE.md`
+**Location**: `/home/user/lsc/training/CATALOG_MANAGEMENT_GUIDE.md`
 **Training Time**: 20 minutes read + 4-5 hours hands-on practice
 
 ---
@@ -97,7 +97,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Troubleshooting common issues
 
 **Purpose**: Complete circulation operations reference
-**Location**: `/opt/lsc/training/CIRCULATION_GUIDE.md`
+**Location**: `/home/user/lsc/training/CIRCULATION_GUIDE.md`
 **Training Time**: 15 minutes read + 3-4 hours hands-on practice
 
 ---
@@ -118,7 +118,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Backup and disaster recovery
 
 **Purpose**: Complete administrative reference
-**Location**: `/opt/lsc/training/ADMIN_GUIDE.md`
+**Location**: `/home/user/lsc/training/ADMIN_GUIDE.md`
 **Training Time**: 30 minutes read + varies by role
 
 ---
@@ -139,7 +139,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Emergency contacts and procedures
 
 **Purpose**: Quick reference when issues occur
-**Location**: `/opt/lsc/training/TROUBLESHOOTING_GUIDE.md`
+**Location**: `/home/user/lsc/training/TROUBLESHOOTING_GUIDE.md`
 **Training Time**: 10 minutes read (reference use)
 
 ---
@@ -159,7 +159,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - First week checklist
 
 **Purpose**: System access and security reference
-**Location**: `/opt/lsc/training/SYSTEM_ACCESS.md`
+**Location**: `/home/user/lsc/training/SYSTEM_ACCESS.md`
 **Training Time**: 5 minutes read + setup time
 
 ---
@@ -194,7 +194,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Phase 4: Updates and supplements (ongoing)
 
 **Purpose**: Comprehensive video curriculum plan
-**Location**: `/opt/lsc/training/VIDEO_TRAINING_PLAN.md`
+**Location**: `/home/user/lsc/training/VIDEO_TRAINING_PLAN.md`
 
 ---
 
@@ -238,7 +238,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Sign-off form (Director, IT, Testing team)
 
 **Purpose**: User acceptance testing procedures
-**Location**: `/opt/lsc/training/TEST_SCENARIOS.md`
+**Location**: `/home/user/lsc/training/TEST_SCENARIOS.md`
 
 ---
 
@@ -247,7 +247,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 #### RELEASE_NOTES_v1.0.md (534 lines, 15 KB)
 **Status**: COMPLETE
 
-**Location**: `/opt/lsc/RELEASE_NOTES_v1.0.md`
+**Location**: `/home/user/lsc/RELEASE_NOTES_v1.0.md`
 
 **Content**:
 - Executive summary
@@ -266,7 +266,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Getting started guide
 
 **Purpose**: Comprehensive release notes for v1.0
-**Location**: `/opt/lsc/RELEASE_NOTES_v1.0.md`
+**Location**: `/home/user/lsc/RELEASE_NOTES_v1.0.md`
 
 ---
 
@@ -285,7 +285,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - IT support information
 
 **Purpose**: Complete system access reference
-**Location**: `/opt/lsc/training/SYSTEM_ACCESS.md`
+**Location**: `/home/user/lsc/training/SYSTEM_ACCESS.md`
 
 ---
 
@@ -307,7 +307,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Completion certificate
 
 **Purpose**: Comprehensive training schedule for new staff
-**Location**: `/opt/lsc/training/TRAINING_SCHEDULE_TEMPLATE.md`
+**Location**: `/home/user/lsc/training/TRAINING_SCHEDULE_TEMPLATE.md`
 
 ---
 
@@ -342,7 +342,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Sign-off documentation
 
 **Purpose**: Staff competency assessment framework
-**Location**: `/opt/lsc/training/COMPETENCY_CHECKLIST.md`
+**Location**: `/home/user/lsc/training/COMPETENCY_CHECKLIST.md`
 
 ---
 
@@ -363,17 +363,17 @@ Complete comprehensive staff training materials have been created for Little Sch
 - Contact information
 
 **Purpose**: Complete index and guide to all training materials
-**Location**: `/opt/lsc/training/README.md`
+**Location**: `/home/user/lsc/training/README.md`
 
 ---
 
 ## FILE ORGANIZATION
 
-**Location**: `/opt/lsc/training/`
+**Location**: `/home/user/lsc/training/`
 
 **Files Created**:
 ```
-/opt/lsc/training/
+/home/user/lsc/training/
  README.md                            (525 lines, index and overview)
  STAFF_QUICK_START.md                 (305 lines, day 1 guide)
  PATRON_MANAGEMENT_GUIDE.md           (599 lines, patron operations)
@@ -388,7 +388,7 @@ Complete comprehensive staff training materials have been created for Little Sch
  COMPETENCY_CHECKLIST.md              (421 lines, assessment framework)
  DELIVERY_SUMMARY.md                  (this file, summary)
 
-/opt/lsc/
+/home/user/lsc/
  RELEASE_NOTES_v1.0.md                (534 lines, release information)
 ```
 
@@ -486,8 +486,8 @@ Complete comprehensive staff training materials have been created for Little Sch
 - [x] Competency assessment framework complete
 - [x] System access guide provided
 - [x] README index created
-- [x] All materials organized in `/opt/lsc/training/`
-- [x] Release notes in `/opt/lsc/`
+- [x] All materials organized in `/home/user/lsc/training/`
+- [x] Release notes in `/home/user/lsc/`
 - [x] All files follow professional standards
 - [x] All content verified for accuracy
 
@@ -496,7 +496,7 @@ Complete comprehensive staff training materials have been created for Little Sch
 ## IMMEDIATE NEXT STEPS
 
 ### For Training Coordinator
-1. Review all materials in `/opt/lsc/training/`
+1. Review all materials in `/home/user/lsc/training/`
 2. Print or distribute STAFF_QUICK_START.md to all staff
 3. Set up video hosting infrastructure per VIDEO_TRAINING_PLAN.md
 4. Schedule trainer briefing on training materials
@@ -590,8 +590,8 @@ Complete comprehensive staff training materials have been created for Little Sch
 **Status**: COMPLETE AND READY FOR PRODUCTION
 
 **Materials Location**:
-- Training guides: `/opt/lsc/training/`
-- Release notes: `/opt/lsc/RELEASE_NOTES_v1.0.md`
+- Training guides: `/home/user/lsc/training/`
+- Release notes: `/home/user/lsc/RELEASE_NOTES_v1.0.md`
 
 **All materials are production-ready and available for immediate use.**
 

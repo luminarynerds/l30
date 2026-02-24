@@ -206,7 +206,7 @@ This directory contains comprehensive training materials for Little Schitt Creek
 
 ## RELATED SYSTEM DOCUMENTATION
 
-Also available at `/opt/lsc/`:
+Also available at `/home/user/lsc/`:
 
 - **RELEASE_NOTES_v1.0.md**: Features, limitations, roadmap
 - **ARCHITECTURE.md**: System design and database schema
@@ -378,7 +378,7 @@ Also available at `/opt/lsc/`:
 ## FILE STRUCTURE
 
 ```
-/opt/lsc/training/
+/home/user/lsc/training/
  README.md (this file)
  STAFF_QUICK_START.md
  SYSTEM_ACCESS.md
@@ -516,7 +516,7 @@ Also available at `/opt/lsc/`:
 **Status**: Ready for Implementation
 **Created**: January 21, 2026
 
-For the most current version of this file, visit: `/opt/lsc/training/README.md`
+For the most current version of this file, visit: `/home/user/lsc/training/README.md`
 
 ---
 

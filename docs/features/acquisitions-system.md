@@ -765,7 +765,7 @@ Items don't exist in catalog until received. Can't pre-catalog.
 
 ## API Service Layer
 
-Key service functions (in `/opt/lsc/backend/app/services/`):
+Key service functions (in `/home/user/lsc/backend/app/services/`):
 
 - `po_pdf.py`: PDF generation for purchase orders
 
