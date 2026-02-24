@@ -79,7 +79,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
               key={checkout.id}
               className={`p-4 rounded-xl border-2 ${
                 isOverdue(checkout.due_date)
-                  ? 'border-red-300 bg-red-50'
+                  ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
                   : 'border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800'
               }`}
             >

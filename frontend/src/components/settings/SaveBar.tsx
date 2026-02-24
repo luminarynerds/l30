@@ -24,7 +24,7 @@ export function SaveBar({ isDirty, isSaving = false, onSave, onDiscard }: SaveBa
             <button
               onClick={onDiscard}
               disabled={isSaving}
-              className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
             >
               Discard
             </button>

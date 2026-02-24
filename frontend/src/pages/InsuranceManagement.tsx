@@ -396,7 +396,7 @@ export default function InsuranceManagement(): React.ReactElement {
                             </button>
                             <button
                               onClick={() => handleDelete(policy.id)}
-                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100/50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:bg-red-900/30/50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                               title="Delete"
                             >
                               <Trash2 className="w-4 h-4" />

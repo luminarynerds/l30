@@ -321,7 +321,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                         key={sev}
                         className={clsx(
                           'px-1.5 py-0.5 rounded font-medium',
-                          SEVERITY_COLORS[sev] ?? 'bg-earth-100 text-earth-600'
+                          SEVERITY_COLORS[sev] ?? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
                         )}
                       >
                         {count} {sev}

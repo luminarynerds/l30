@@ -109,7 +109,7 @@ export default function RecommendedEventsSection({
           </div>
           <button
             onClick={onOpenPreferences}
-            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:hover:bg-earth-800 rounded-lg transition-colors"
+            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
             aria-label="Edit preferences"
           >
             <Settings aria-hidden="true" className="w-5 h-5" />
@@ -166,7 +166,7 @@ export default function RecommendedEventsSection({
         </div>
         <button
           onClick={onOpenPreferences}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:hover:bg-earth-800 rounded-lg transition-colors"
+          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
           aria-label="Edit preferences"
         >
           <Settings aria-hidden="true" className="w-5 h-5" />

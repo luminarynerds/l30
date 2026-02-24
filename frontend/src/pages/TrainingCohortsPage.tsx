@@ -237,7 +237,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           {cohort.status}
                         </span>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-earth-500" />
+                      <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                     </div>
                     <div className="mt-3 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-400">
                       <span className="flex items-center gap-1">
@@ -282,13 +282,13 @@ export default function TrainingCohortsPage(): React.ReactElement {
                         <div className="flex gap-2">
                           <button
                             onClick={() => openEditModal(cohortDetail)}
-                            className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
+                            className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 rounded-lg hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                           >
                             <Edit className="w-5 h-5" />
                           </button>
                           <button
                             onClick={() => setDeleteConfirm(cohortDetail)}
-                            className="p-2 text-red-500 hover:text-red-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
+                            className="p-2 text-red-500 hover:text-red-700 dark:text-red-300 rounded-lg hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20"
                           >
                             <Trash2 className="w-5 h-5" />
                           </button>
@@ -343,10 +343,10 @@ export default function TrainingCohortsPage(): React.ReactElement {
                                     style={{ width: `${member.progress_percentage}%` }}
                                   />
                                 </div>
-                                <span className="text-xs text-earth-600">{member.progress_percentage}%</span>
+                                <span className="text-xs text-earth-600 dark:text-earth-400">{member.progress_percentage}%</span>
                                 <button
                                   onClick={() => removeMemberMutation.mutate({ cohortId: cohortDetail.id, userId: member.user_id })}
-                                  className="p-1 text-red-500 hover:text-red-700"
+                                  className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
                                 >
                                   <UserMinus className="w-4 h-4" />
                                 </button>
@@ -372,7 +372,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           {cohortDetail.trainings.map((training: CohortTraining) => (
                             <div key={training.id} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                               <div className="flex items-center gap-3">
-                                <BookOpen className="w-5 h-5 text-earth-500" />
+                                <BookOpen className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                                 <div>
                                   <p className="font-medium text-earth-900 dark:text-earth-100">{training.training_name}</p>
                                   {training.due_date && (
@@ -388,7 +388,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                                 )}
                                 <button
                                   onClick={() => removeTrainingMutation.mutate({ cohortId: cohortDetail.id, trainingId: training.training_id })}
-                                  className="p-1 text-red-500 hover:text-red-700"
+                                  className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
@@ -420,7 +420,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
                   {editingCohort ? 'Edit Cohort' : 'New Cohort'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingCohort(null) }} className="text-earth-600 hover:text-earth-700">
+                <button onClick={() => { setShowModal(false); setEditingCohort(null) }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>

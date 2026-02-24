@@ -399,7 +399,7 @@ export default function MinutesSection({
                     <>
                       <button
                         onClick={() => setEditingMinutes(minutesItem)}
-                        className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                        className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                         aria-label="Edit minutes"
                       >
                         <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
@@ -412,7 +412,7 @@ export default function MinutesSection({
                             title: `Meeting #${minutesItem.meeting_id}`,
                           })
                         }
-                        className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                        className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                         aria-label="Delete minutes"
                       >
                         <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />

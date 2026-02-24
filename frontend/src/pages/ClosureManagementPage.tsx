@@ -80,18 +80,18 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-earth-100">
+    <div className="min-h-screen bg-earth-100 dark:bg-earth-700">
       {/* Header */}
-      <div className="bg-white border-b border-earth-200 sticky top-0 z-40">
+      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <AlertCircle className="w-8 h-8 text-red-600" />
               <div>
-                <h1 className="text-3xl font-bold text-earth-900">
+                <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                   Closure Management
                 </h1>
-                <p className="text-earth-600 mt-1">
+                <p className="text-earth-600 dark:text-earth-400 mt-1">
                   {branchName}
                 </p>
               </div>
@@ -101,7 +101,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               <button
                 onClick={loadClosures}
                 disabled={isLoading}
-                className="px-4 py-2 text-earth-700 bg-earth-100 hover:bg-earth-200 rounded font-medium flex items-center gap-2 transition disabled:opacity-50"
+                className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium flex items-center gap-2 transition disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`}
@@ -119,10 +119,10 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
 
           {/* Info Cards */}
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-red-50 border border-red-200 rounded p-4">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-4">
               <div className="flex items-center gap-2 mb-1">
                 <AlertCircle className="w-5 h-5 text-red-600" />
-                <span className="font-medium text-red-900">Active Closures</span>
+                <span className="font-medium text-red-900 dark:text-red-200">Active Closures</span>
               </div>
               <p className="text-3xl font-bold text-red-600 mt-2">
                 {closures.filter(
@@ -133,10 +133,10 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </p>
             </div>
 
-            <div className="bg-yellow-50 border border-yellow-200 rounded p-4">
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Calendar className="w-5 h-5 text-yellow-600" />
-                <span className="font-medium text-yellow-900">
+                <span className="font-medium text-yellow-900 dark:text-yellow-200">
                   Upcoming
                 </span>
               </div>
@@ -147,10 +147,10 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </p>
             </div>
 
-            <div className="bg-green-50 border border-green-200 rounded p-4">
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded p-4">
               <div className="flex items-center gap-2 mb-1">
                 <CheckCircle className="w-5 h-5 text-green-600" />
-                <span className="font-medium text-green-900">
+                <span className="font-medium text-green-900 dark:text-green-200">
                   Total Managed
                 </span>
               </div>
@@ -165,21 +165,21 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
       {/* Alerts */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-medium text-red-900">Error</h3>
-              <p className="text-red-800 text-sm mt-1">{error}</p>
+              <h3 className="font-medium text-red-900 dark:text-red-200">Error</h3>
+              <p className="text-red-800 dark:text-red-300 text-sm mt-1">{error}</p>
             </div>
           </div>
         )}
 
         {successMessage && (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-6 flex items-start gap-3">
             <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-medium text-green-900">Success</h3>
-              <p className="text-green-800 text-sm mt-1">{successMessage}</p>
+              <h3 className="font-medium text-green-900 dark:text-green-200">Success</h3>
+              <p className="text-green-800 dark:text-green-300 text-sm mt-1">{successMessage}</p>
             </div>
           </div>
         )}
@@ -187,7 +187,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div className="bg-white rounded-lg shadow">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
           <div className="p-6">
             <ClosuresList
               closures={closures}
@@ -200,20 +200,20 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
 
       {/* Quick Reference */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div className="bg-white rounded-lg shadow">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
           <div className="p-6">
-            <h2 className="text-xl font-bold text-earth-900 mb-4">
+            <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4">
               Closure Management Checklist
             </h2>
 
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   1
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900">Click "Close Today"</h3>
-                  <p className="text-earth-600 text-sm mt-1">
+                  <h3 className="font-medium text-earth-900 dark:text-earth-50">Click "Close Today"</h3>
+                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
                     Use the one-click button to immediately create a closure for today.
                     Provide a reason and optional documentation.
                   </p>
@@ -221,14 +221,14 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   2
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900">
+                  <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Notify Patrons & Staff
                   </h3>
-                  <p className="text-earth-600 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
                     Automatic notifications are sent to patrons with holds and all
                     branch staff. Supervisors are notified in the cascade.
                   </p>
@@ -236,14 +236,14 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   3
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900">
+                  <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Update External Services
                   </h3>
-                  <p className="text-earth-600 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
                     Update your website, phone message, social media, Google Maps,
                     and Apple Maps. Check off each item as completed.
                   </p>
@@ -251,14 +251,14 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   4
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900">
+                  <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Manage Events & Programs
                   </h3>
-                  <p className="text-earth-600 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
                     Cancel events scheduled for today and reschedule programs as
                     needed. Attendees will be automatically notified.
                   </p>
@@ -266,14 +266,14 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   5
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900">
+                  <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Coordinate with Partners
                   </h3>
-                  <p className="text-earth-600 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
                     Notify partner organizations who need to be aware of your
                     closure. This ensures continuity of service for shared patrons.
                   </p>
@@ -281,14 +281,14 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   6
                 </div>
                 <div>
-                  <h3 className="font-medium text-earth-900">
+                  <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Plan Reopening
                   </h3>
-                  <p className="text-earth-600 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
                     When ready to reopen, craft an announcement message and schedule
                     it. Patrons will be notified when doors reopen.
                   </p>

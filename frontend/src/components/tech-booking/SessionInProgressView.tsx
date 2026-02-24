@@ -44,12 +44,12 @@ export function SessionInProgressView({
   const percentComplete = (elapsed / (totalMinutes * 60)) * 100
 
   return (
-    <Card className="border-blue-500 bg-blue-50">
+    <Card className="border-blue-500 bg-blue-50 dark:bg-blue-900/20">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-blue-900">Session In Progress</CardTitle>
-            <p className="text-sm text-blue-700 mt-1">
+            <CardTitle className="text-blue-900 dark:text-blue-100">Session In Progress</CardTitle>
+            <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
               {booking.topic.replace(/_/g, ' ')} - {booking.contact_name}
             </p>
           </div>
@@ -64,13 +64,13 @@ export function SessionInProgressView({
             <div className="text-5xl font-bold text-blue-600 font-mono">
               {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
             </div>
-            <p className="text-sm text-earth-600 mt-1">
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
               of {totalMinutes} minutes
             </p>
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full bg-earth-200 rounded-full h-2 overflow-hidden">
+          <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2 overflow-hidden">
             <div
               className="bg-blue-600 h-full transition-all duration-300"
               style={{ width: `${percentComplete}%` }}
@@ -80,12 +80,12 @@ export function SessionInProgressView({
 
         {/* Session Info */}
         <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="p-2 bg-white rounded border">
-            <div className="text-earth-600">Skill Level</div>
+          <div className="p-2 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
+            <div className="text-earth-600 dark:text-earth-400">Skill Level</div>
             <div className="font-medium">{booking.skill_level.charAt(0).toUpperCase() + booking.skill_level.slice(1)}</div>
           </div>
-          <div className="p-2 bg-white rounded border">
-            <div className="text-earth-600">Patron Name</div>
+          <div className="p-2 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
+            <div className="text-earth-600 dark:text-earth-400">Patron Name</div>
             <div className="font-medium truncate">{booking.contact_name || 'N/A'}</div>
           </div>
         </div>
@@ -133,7 +133,7 @@ export function SessionInProgressView({
 
         {/* Time Warnings */}
         {elapsed > (totalMinutes * 60 * 0.8) && (
-          <div className="p-3 bg-yellow-100 border border-yellow-500 rounded text-sm text-yellow-900">
+          <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-500 dark:border-yellow-700 rounded text-sm text-yellow-900 dark:text-yellow-100">
             <Clock className="w-4 h-4 inline mr-2" />
             Session ending soon. Don't forget to save notes!
           </div>

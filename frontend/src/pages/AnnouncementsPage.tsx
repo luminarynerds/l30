@@ -317,7 +317,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       {announcement.status === 'draft' && (
                         <button
                           onClick={() => publishMutation.mutate(announcement.id)}
-                          className="p-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg"
+                          className="p-2 text-green-600 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg"
                           title="Publish"
                         >
                           <Eye className="w-4 h-4" />
@@ -326,7 +326,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       {announcement.status === 'published' && (
                         <button
                           onClick={() => archiveMutation.mutate(announcement.id)}
-                          className="p-2 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-lg"
+                          className="p-2 text-yellow-600 hover:bg-yellow-50 dark:bg-yellow-900/20 dark:hover:bg-yellow-900/20 rounded-lg"
                           title="Archive"
                         >
                           <Archive className="w-4 h-4" />
@@ -334,14 +334,14 @@ export default function AnnouncementsPage(): React.ReactElement {
                       )}
                       <button
                         onClick={() => openEditModal(announcement)}
-                        className="p-2 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg"
+                        className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setDeleteConfirm(announcement)}
-                        className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                        className="p-2 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -394,7 +394,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
                   {editingAnnouncement ? 'Edit Announcement' : 'New Announcement'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingAnnouncement(null) }} className="text-earth-600 hover:text-earth-700">
+                <button onClick={() => { setShowModal(false); setEditingAnnouncement(null) }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -510,7 +510,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     {selectedAnnouncement.priority}
                   </span>
                 </div>
-                <button onClick={() => setSelectedAnnouncement(null)} className="text-earth-600 hover:text-earth-700">
+                <button onClick={() => setSelectedAnnouncement(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>

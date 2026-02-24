@@ -536,7 +536,7 @@ function AgentsTab({
               className={clsx(
                 'p-2 rounded-lg transition-colors',
                 agent.is_active
-                  ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20'
+                  ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20'
                   : 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:bg-lsc-cream dark:hover:bg-earth-700'
               )}
               aria-label={agent.is_active ? `Disable ${agent.name}` : `Enable ${agent.name}`}

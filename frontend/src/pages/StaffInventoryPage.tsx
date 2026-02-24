@@ -19,12 +19,12 @@ const TABS = [
 
 const CONDITIONS = ["new", "good", "fair", "poor", "damaged", "withdrawn"]
 const CONDITION_COLORS: Record<string, string> = {
-  new: "bg-green-100 text-green-700",
-  good: "bg-blue-100 text-blue-700",
+  new: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  good: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
   fair: "bg-lsc-cream text-lsc-orange",
-  poor: "bg-orange-100 text-orange-700",
-  damaged: "bg-red-100 text-red-700",
-  withdrawn: "bg-earth-100 text-earth-700",
+  poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
+  damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  withdrawn: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
 }
 
 async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -284,7 +284,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(audit.started_at).toLocaleDateString()}</p>
                               </div>
                               {audit.completed_at ? (
-                                <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">Completed</span>
+                                <span className="px-2 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">Completed</span>
                               ) : (
                                 <button onClick={() => setActiveAudit(audit)} className="px-3 py-1 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-xl">Resume</button>
                               )}

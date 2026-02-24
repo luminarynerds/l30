@@ -55,7 +55,7 @@ export function AuditTrailViewer({
       case 'RESTORE':
         return <CheckCircle aria-hidden="true" size={16} className="text-purple-600" />;
       default:
-        return <Activity aria-hidden="true" size={16} className="text-earth-600" />;
+        return <Activity aria-hidden="true" size={16} className="text-earth-600 dark:text-earth-400" />;
     }
   };
 
@@ -77,15 +77,15 @@ export function AuditTrailViewer({
   const getTypeColor = (changeType: string) => {
     switch (changeType) {
       case 'CREATE':
-        return 'bg-green-50';
+        return 'bg-green-50 dark:bg-green-900/20';
       case 'UPDATE':
-        return 'bg-blue-50';
+        return 'bg-blue-50 dark:bg-blue-900/20';
       case 'DELETE':
-        return 'bg-red-50';
+        return 'bg-red-50 dark:bg-red-900/20';
       case 'RESTORE':
-        return 'bg-purple-50';
+        return 'bg-purple-50 dark:bg-purple-900/20';
       default:
-        return 'bg-earth-50';
+        return 'bg-earth-50 dark:bg-earth-900';
     }
   };
 
@@ -121,7 +121,7 @@ export function AuditTrailViewer({
     return (
       <div className="flex items-center justify-center py-12">
         <div className="motion-safe:animate-spin mr-2">⚙️</div>
-        <span className="text-earth-600">Loading activity...</span>
+        <span className="text-earth-600 dark:text-earth-400">Loading activity...</span>
       </div>
     );
   }
@@ -130,14 +130,14 @@ export function AuditTrailViewer({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-earth-900">{title}</h2>
-        <p className="text-sm text-earth-600 mt-1">{subtitle}</p>
+        <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">{title}</h2>
+        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{subtitle}</p>
       </div>
 
       {/* Info Banner */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
+      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
         <AlertCircle aria-hidden="true" className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
-        <div className="text-sm text-blue-900">
+        <div className="text-sm text-blue-900 dark:text-blue-200">
           <p className="font-semibold">📚 Learning from changes</p>
           <p className="text-xs mt-1">
             This audit trail shows what changed and when. It's designed to help
@@ -150,14 +150,14 @@ export function AuditTrailViewer({
       {/* Filters */}
       {entityTypes.length > 1 && (
         <div>
-          <p className="text-sm font-semibold text-earth-700 mb-2">Filter by type:</p>
+          <p className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2">Filter by type:</p>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setFilterType(null)}
               className={`px-3 py-1 text-sm rounded-full transition-colors ${
                 filterType === null
                   ? 'bg-blue-600 text-white'
-                  : 'bg-earth-200 text-earth-800 hover:bg-earth-300'
+                  : 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 hover:bg-earth-300 dark:hover:bg-earth-500'
               }`}
               aria-pressed={filterType === null}
             >
@@ -170,7 +170,7 @@ export function AuditTrailViewer({
                 className={`px-3 py-1 text-sm rounded-full transition-colors ${
                   filterType === type
                     ? 'bg-blue-600 text-white'
-                    : 'bg-earth-200 text-earth-800 hover:bg-earth-300'
+                    : 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 hover:bg-earth-300 dark:hover:bg-earth-500'
                 }`}
                 aria-pressed={filterType === type}
               >
@@ -183,7 +183,7 @@ export function AuditTrailViewer({
 
       {/* Timeline */}
       {filteredEntries.length === 0 ? (
-        <div className="text-center py-8 text-earth-600">
+        <div className="text-center py-8 text-earth-600 dark:text-earth-400">
           <Clock aria-hidden="true" size={32} className="mx-auto mb-2 opacity-50" />
           <p>No activity to display</p>
         </div>
@@ -199,7 +199,7 @@ export function AuditTrailViewer({
               {/* Summary */}
               <button
                 onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
-                className="w-full px-4 py-3 flex items-start gap-3 hover:bg-white hover:bg-opacity-50 transition-colors"
+                className="w-full px-4 py-3 flex items-start gap-3 hover:bg-white dark:bg-earth-800 hover:bg-opacity-50 transition-colors"
                 aria-expanded={expandedId === entry.id}
               >
                 {/* Icon */}
@@ -210,17 +210,17 @@ export function AuditTrailViewer({
                 {/* Content */}
                 <div className="flex-1 text-left">
                   <div className="flex items-baseline gap-2">
-                    <p className="font-semibold text-earth-900">
+                    <p className="font-semibold text-earth-900 dark:text-earth-50">
                       {entry.entity_type}
                     </p>
-                    <span className="text-xs font-medium px-2 py-0.5 bg-white rounded text-earth-700">
+                    <span className="text-xs font-medium px-2 py-0.5 bg-white dark:bg-earth-800 rounded text-earth-700 dark:text-earth-200">
                       #{entry.entity_id}
                     </span>
-                    <span className="text-xs text-earth-600">
+                    <span className="text-xs text-earth-600 dark:text-earth-400">
                       {getChangeLabel(entry.change_type)}
                     </span>
                   </div>
-                  <p className="text-xs text-earth-600 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 flex items-center gap-1">
                     <Clock aria-hidden="true" size={12} />
                     {formatDate(entry.created_at)}
                   </p>
@@ -228,7 +228,7 @@ export function AuditTrailViewer({
 
                 {/* Reason badge */}
                 {entry.change_reason && (
-                  <div className="text-xs bg-white bg-opacity-70 rounded px-2 py-1 text-earth-700">
+                  <div className="text-xs bg-white dark:bg-earth-800 bg-opacity-70 rounded px-2 py-1 text-earth-700 dark:text-earth-200">
                     💡 {entry.change_reason}
                   </div>
                 )}
@@ -236,14 +236,14 @@ export function AuditTrailViewer({
 
               {/* Details */}
               {expandedId === entry.id && (
-                <div className="border-t bg-white bg-opacity-50 px-4 py-3 space-y-3">
+                <div className="border-t bg-white dark:bg-earth-800 bg-opacity-50 dark:bg-opacity-50 px-4 py-3 space-y-3">
                   {/* Change reason */}
                   {entry.change_reason && (
                     <div>
-                      <p className="text-xs font-semibold text-earth-700 uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase tracking-wide">
                         Reason for change
                       </p>
-                      <p className="text-sm text-earth-900 mt-1">
+                      <p className="text-sm text-earth-900 dark:text-earth-50 mt-1">
                         {entry.change_reason}
                       </p>
                     </div>
@@ -251,15 +251,15 @@ export function AuditTrailViewer({
 
                   {/* Deletion info */}
                   {entry.is_deleted && (
-                    <div className="bg-red-50 border border-red-200 rounded p-2">
-                      <p className="text-xs font-semibold text-red-900">
+                    <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-2">
+                      <p className="text-xs font-semibold text-red-900 dark:text-red-200">
                         🗑️ Marked for deletion
                       </p>
-                      <p className="text-xs text-red-800 mt-1">
+                      <p className="text-xs text-red-800 dark:text-red-300 mt-1">
                         Deleted: {new Date(entry.deleted_at!).toLocaleString()}
                       </p>
                       {entry.deletion_reason && (
-                        <p className="text-xs text-red-800">
+                        <p className="text-xs text-red-800 dark:text-red-300">
                           Reason: {entry.deletion_reason}
                         </p>
                       )}
@@ -269,12 +269,12 @@ export function AuditTrailViewer({
                   {/* Field changes */}
                   {entry.changes && Object.keys(entry.changes).length > 0 && (
                     <div>
-                      <p className="text-xs font-semibold text-earth-700 uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase tracking-wide">
                         Field changes
                       </p>
                       <div className="mt-2 space-y-1">
                         {Object.entries(entry.changes).map(([field, change]) => (
-                          <div key={field} className="text-xs text-earth-700">
+                          <div key={field} className="text-xs text-earth-700 dark:text-earth-200">
                             <span className="font-mono">{field}</span>:
                             {typeof change === 'object' && change.old !== undefined && (
                               <span className="ml-1">
@@ -295,7 +295,7 @@ export function AuditTrailViewer({
                       onClick={() =>
                         onEntityClick(entry.entity_type, entry.entity_id)
                       }
-                      className="w-full mt-2 px-3 py-2 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded"
+                      className="w-full mt-2 px-3 py-2 text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 rounded"
                     >
                       View {entry.entity_type} Details
                     </button>
@@ -309,7 +309,7 @@ export function AuditTrailViewer({
 
       {/* Summary */}
       {filteredEntries.length > 0 && (
-        <div className="bg-earth-50 rounded-lg p-4 text-sm text-earth-700">
+        <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-200">
           <p>
             Showing {filteredEntries.length} change{filteredEntries.length !== 1 ? 's' : ''}{' '}
             {filterType && `for ${filterType}`}

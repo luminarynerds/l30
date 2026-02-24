@@ -246,7 +246,7 @@ export default function EventAccessibilityControls({
           <Accessibility className="w-4 h-4" aria-hidden="true" />
           <span className="hidden sm:inline">Accessibility</span>
           {hasActiveSettings && (
-            <span className="w-2 h-2 bg-white rounded-full" aria-hidden="true" />
+            <span className="w-2 h-2 bg-white dark:bg-earth-800 rounded-full" aria-hidden="true" />
           )}
         </button>
 

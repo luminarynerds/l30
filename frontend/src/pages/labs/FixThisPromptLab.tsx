@@ -180,7 +180,7 @@ export default function FixThisPromptLab() {
                       revealed
                         ? option.isGood
                           ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
-                          : 'border-red-300 bg-red-50 dark:bg-red-900/20'
+                          : 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
                         : selected === i
                           ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20'
                           : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border'

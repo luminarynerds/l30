@@ -175,17 +175,17 @@ const READER_TYPE_LABELS: Record<string, string> = {
   book_drop: "Book Drop",
 }
 const STATUS_COLORS: Record<string, string> = {
-  online: "bg-green-100 text-green-700",
-  offline: "bg-earth-100 text-earth-700",
-  error: "bg-red-100 text-red-700",
-  maintenance: "bg-yellow-100 text-yellow-700",
+  online: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  offline: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
+  error: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  maintenance: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300",
 }
 
 const CONNECTION_STATUS_CONFIG: Record<ConnectionState, { color: string; bgColor: string; icon: typeof Wifi; label: string }> = {
-  connecting: { color: "text-yellow-600", bgColor: "bg-yellow-100", icon: PlugZap, label: "Connecting..." },
-  connected: { color: "text-green-600", bgColor: "bg-green-100", icon: Wifi, label: "Connected" },
-  disconnected: { color: "text-earth-600", bgColor: "bg-earth-100", icon: WifiOff, label: "Disconnected" },
-  reconnecting: { color: "text-orange-600", bgColor: "bg-orange-100", icon: RefreshCcw, label: "Reconnecting" },
+  connecting: { color: "text-yellow-600", bgColor: "bg-yellow-100 dark:bg-yellow-900/30", icon: PlugZap, label: "Connecting..." },
+  connected: { color: "text-green-600", bgColor: "bg-green-100 dark:bg-green-900/30", icon: Wifi, label: "Connected" },
+  disconnected: { color: "text-earth-600 dark:text-earth-400", bgColor: "bg-earth-100 dark:bg-earth-700", icon: WifiOff, label: "Disconnected" },
+  reconnecting: { color: "text-orange-600", bgColor: "bg-orange-100 dark:bg-orange-900/30", icon: RefreshCcw, label: "Reconnecting" },
 }
 
 function getWebSocketUrl(): string {
@@ -592,7 +592,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                     </div>
                     <div className="mt-2 flex gap-2 text-xs">
                       <span className="text-green-600">{dashboardStats.readers_online} online</span>
-                      <span className="text-earth-600">{dashboardStats.readers_offline} offline</span>
+                      <span className="text-earth-600 dark:text-earth-400">{dashboardStats.readers_offline} offline</span>
                       {dashboardStats.readers_error > 0 && <span className="text-red-600">{dashboardStats.readers_error} error</span>}
                     </div>
                   </div>
@@ -804,7 +804,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                               {tag.item_author && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{tag.item_author}</p>}
                             </td>
                             <td className="px-4 py-3">
-                              <span className={"px-2 py-1 text-xs font-medium rounded " + (tag.security_bit ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700")}>
+                              <span className={"px-2 py-1 text-xs font-medium rounded " + (tag.security_bit ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-yellow-100 text-yellow-700")}>
                                 {tag.security_bit ? "Secured" : "Desensitized"}
                               </span>
                             </td>
@@ -815,7 +815,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                             <td className="px-4 py-3 text-right">
                               <button
                                 onClick={() => toggleTagSecurity(tag.tag_id, tag.security_bit)}
-                                className={"px-3 py-1 text-xs font-medium rounded-xl " + (tag.security_bit ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200" : "bg-green-100 text-green-700 hover:bg-green-200")}
+                                className={"px-3 py-1 text-xs font-medium rounded-xl " + (tag.security_bit ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200" : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200")}
                               >
                                 {tag.security_bit ? "Desensitize" : "Secure"}
                               </button>
@@ -888,14 +888,14 @@ export default function StaffRFIDPage(): React.ReactElement {
                       <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">
-                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-500" />}
+                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-500 dark:text-earth-400" />}
                             <div>
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
                               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>
                               <div className="flex flex-wrap gap-2 mt-2">
-                                <span className={"px-2 py-0.5 text-xs font-medium rounded " + (STATUS_COLORS[reader.status] || "bg-earth-100 text-earth-700")}>{reader.status}</span>
+                                <span className={"px-2 py-0.5 text-xs font-medium rounded " + (STATUS_COLORS[reader.status] || "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200")}>{reader.status}</span>
                                 <span className="px-2 py-0.5 text-xs font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded">{READER_TYPE_LABELS[reader.reader_type] || reader.reader_type}</span>
-                                <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded">{reader.protocol.toUpperCase()}</span>
+                                <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">{reader.protocol.toUpperCase()}</span>
                               </div>
                             </div>
                           </div>

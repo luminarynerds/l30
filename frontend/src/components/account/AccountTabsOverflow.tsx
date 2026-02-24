@@ -98,7 +98,7 @@ export function AccountTabsOverflow({
                       min-w-[20px] h-5 px-1 rounded-full text-xs font-bold flex items-center justify-center
                       ${
                         isActive
-                          ? 'bg-white/20 text-white'
+                          ? 'bg-white dark:bg-earth-800/20 text-white'
                           : tab.urgent
                             ? 'bg-red-500 text-white'
                             : 'bg-lsc-orange/20 text-lsc-orange'
@@ -174,7 +174,7 @@ export function AccountTabsOverflow({
                         min-w-[20px] h-5 px-1 rounded-full text-xs font-bold flex items-center justify-center
                         ${
                           isActive
-                            ? 'bg-white/20 text-white'
+                            ? 'bg-white dark:bg-earth-800/20 text-white'
                             : tab.urgent
                               ? 'bg-red-500 text-white'
                               : 'bg-lsc-orange/20 text-lsc-orange'
@@ -275,7 +275,7 @@ export function AccountTabsOverflow({
                           min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold flex items-center justify-center
                           ${
                             isActive
-                              ? 'bg-white/20 text-white'
+                              ? 'bg-white dark:bg-earth-800/20 text-white'
                               : tab.urgent
                                 ? 'bg-red-500 text-white'
                                 : 'bg-lsc-orange/20 text-lsc-orange'

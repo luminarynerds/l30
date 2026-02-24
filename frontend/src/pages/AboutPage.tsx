@@ -327,7 +327,7 @@ export default function AboutPage(): React.ReactElement {
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-earth-500 group-hover:text-lsc-orange transition-colors" />
+                  <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-400 group-hover:text-lsc-orange transition-colors" />
                 </div>
               </div>
             ))}
@@ -553,7 +553,7 @@ export default function AboutPage(): React.ReactElement {
                 <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">
                   {member.name}
                   {member.nickname && (
-                    <span className="text-earth-600 font-normal"> "{member.nickname}"</span>
+                    <span className="text-earth-600 dark:text-earth-400 font-normal"> "{member.nickname}"</span>
                   )}
                 </h3>
                 <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">{member.role}</p>

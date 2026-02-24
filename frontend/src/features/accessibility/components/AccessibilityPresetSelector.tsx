@@ -134,7 +134,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
       {/* Expand details button */}
       <button
         onClick={() => setShowDetails(!showDetails)}
-        className="absolute top-4 right-4 p-1 text-earth-500 hover:text-earth-600 dark:hover:text-earth-300 rounded"
+        className="absolute top-4 right-4 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300 rounded"
         aria-expanded={showDetails}
         aria-label={showDetails ? 'Hide details' : 'Show details'}
       >
@@ -232,7 +232,7 @@ export function AccessibilityPresetSelector({
         </div>
         <button
           onClick={handleReset}
-          className="flex items-center gap-2 px-3 py-2 text-sm text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-sm text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           aria-label="Reset to default settings"
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />

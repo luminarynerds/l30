@@ -196,7 +196,7 @@ export function ContextualHelp({
           onClick={handleClose}
           className={clsx(
             'flex-shrink-0 p-1 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-current',
-            'hover:bg-black/10 dark:hover:bg-white/10'
+            'hover:bg-black/10 dark:hover:bg-white dark:bg-earth-800/10'
           )}
           aria-label="Dismiss help message"
           title="Dismiss"

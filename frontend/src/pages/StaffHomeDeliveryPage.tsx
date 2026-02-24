@@ -599,7 +599,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                           {enrollment.status === "active" && (
                             <button
                               onClick={() => updateEnrollmentStatusMutation.mutate({ id: enrollment.id, status: "paused" })}
-                              className="p-1.5 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded"
+                              className="p-1.5 text-yellow-600 hover:bg-yellow-50 dark:bg-yellow-900/20 dark:hover:bg-yellow-900/20 rounded"
                               title="Pause"
                             >
                               <Pause className="w-4 h-4" />
@@ -608,7 +608,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                           {enrollment.status === "paused" && (
                             <button
                               onClick={() => updateEnrollmentStatusMutation.mutate({ id: enrollment.id, status: "active" })}
-                              className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded"
+                              className="p-1.5 text-green-600 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded"
                               title="Resume"
                             >
                               <Play className="w-4 h-4" />

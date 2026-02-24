@@ -462,7 +462,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
                     </li>
                   ))}
                   {descriptors.length > 2 && (
-                    <li className="text-earth-500">+{descriptors.length - 2} more...</li>
+                    <li className="text-earth-500 dark:text-earth-400">+{descriptors.length - 2} more...</li>
                   )}
                 </ul>
               </button>

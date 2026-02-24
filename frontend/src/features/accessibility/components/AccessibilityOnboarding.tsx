@@ -349,7 +349,7 @@ export function AccessibilityOnboarding({
           </div>
           <button
             onClick={handleSkip}
-            className="p-2 text-earth-500 hover:text-earth-600 dark:hover:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors"
+            className="p-2 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
             aria-label="Skip onboarding"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -456,7 +456,7 @@ export function AccessibilityOnboarding({
             flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium
             ${isFirstStep
               ? 'text-earth-300 dark:text-earth-400 cursor-not-allowed'
-              : 'text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-800'
+              : 'text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800'
             }
           `}
           aria-label="Go back"
@@ -466,7 +466,7 @@ export function AccessibilityOnboarding({
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-earth-500">
+          <span className="text-xs text-earth-500 dark:text-earth-400">
             {currentStepIndex + 1} / {ONBOARDING_STEPS.length}
           </span>
         </div>

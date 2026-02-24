@@ -121,7 +121,7 @@ const LibraryDashboardPage: React.FC = () => {
                 className={`h-4 w-4 ${
                   isConnected
                     ? 'text-green-600 dark:text-green-400 animate-pulse'
-                    : 'text-earth-500'
+                    : 'text-earth-500 dark:text-earth-400'
                 }`}
               />
               <span className="text-sm font-medium text-green-700 dark:text-green-300">

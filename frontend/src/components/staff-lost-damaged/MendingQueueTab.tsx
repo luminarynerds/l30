@@ -128,7 +128,7 @@ export function MendingQueueTab({
                               new_condition: "good",
                             })}
                             disabled={completeRepairMutation.isPending}
-                            className="p-1.5 text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="p-1.5 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
                             title="Mark Complete"
                           >
                             <CheckCircle className="w-4 h-4" />

@@ -287,7 +287,7 @@ export function FederatedSearchBox({
                 'bg-white dark:bg-earth-800 text-earth-900 dark:text-white',
                 'border-earth-300 dark:border-earth-600',
                 'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
-                'placeholder:text-earth-600 dark:placeholder:text-earth-400'
+                'placeholder:text-earth-600 dark:text-earth-400 dark:placeholder:text-earth-400'
               )}
               aria-label="Search query"
               aria-autocomplete="list"
@@ -305,7 +305,7 @@ export function FederatedSearchBox({
               <button
                 type="button"
                 onClick={handleClear}
-                className="absolute right-3 p-1 text-earth-500 hover:text-earth-600 dark:hover:text-earth-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded"
+                className="absolute right-3 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded"
                 aria-label="Clear search query"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -351,7 +351,7 @@ export function FederatedSearchBox({
                           'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
                           index === selectedSuggestionIndex
                             ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
-                            : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700'
+                            : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                         )}
                         role="option"
                         aria-selected={index === selectedSuggestionIndex}
@@ -396,7 +396,7 @@ export function FederatedSearchBox({
                             'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
                             index === selectedSuggestionIndex
                               ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
-                              : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700'
+                              : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                           )}
                           role="option"
                           aria-selected={index === selectedSuggestionIndex}
@@ -435,7 +435,7 @@ export function FederatedSearchBox({
                   'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
                   index === selectedSuggestionIndex
                     ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
-                    : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700'
+                    : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                 )}
                 role="option"
                 aria-selected={index === selectedSuggestionIndex}
@@ -459,7 +459,7 @@ export function FederatedSearchBox({
 
       {/* Source Selection */}
       <details className="text-sm">
-        <summary className="cursor-pointer px-3 py-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-800 flex items-center justify-between">
+        <summary className="cursor-pointer px-3 py-2 rounded-lg hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 flex items-center justify-between">
           <span className="font-medium text-earth-700 dark:text-earth-200">
             {selectedSources.length === 0
               ? 'Select sources'

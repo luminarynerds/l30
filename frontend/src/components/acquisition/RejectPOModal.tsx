@@ -51,7 +51,7 @@ export default function RejectPOModal({
           </div>
           <button
             onClick={handleClose}
-            className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-full transition-colors"
+            className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-full transition-colors"
           >
             <X className="w-5 h-5 text-red-600 dark:text-red-400" />
           </button>

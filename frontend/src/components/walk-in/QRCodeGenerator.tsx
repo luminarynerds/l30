@@ -33,7 +33,7 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-center p-6 bg-white border border-earth-200 rounded-lg">
+      <div className="flex justify-center p-6 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg">
         <div ref={qrRef}>
           <QRCode
             value={qrValue}
@@ -45,22 +45,22 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
         </div>
       </div>
 
-      <div className="text-center text-sm text-earth-600">
+      <div className="text-center text-sm text-earth-600 dark:text-earth-400">
         <p className="mb-2">Scan with phone camera or show at entrance</p>
-        <p className="text-xs text-earth-600">Reservation ID: {reservationId}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-400">Reservation ID: {reservationId}</p>
       </div>
 
       <div className="flex gap-2">
         <button
           onClick={downloadQR}
-          className="flex-1 flex items-center justify-center gap-2 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-2 px-4 rounded-lg transition"
+          className="flex-1 flex items-center justify-center gap-2 bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 text-blue-700 dark:text-blue-300 font-medium py-2 px-4 rounded-lg transition"
         >
           <Download className="w-4 h-4" />
           Download
         </button>
         <button
           onClick={copyToClipboard}
-          className="flex-1 flex items-center justify-center gap-2 bg-earth-100 hover:bg-earth-200 text-earth-700 font-medium py-2 px-4 rounded-lg transition"
+          className="flex-1 flex items-center justify-center gap-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 font-medium py-2 px-4 rounded-lg transition"
         >
           <Copy className="w-4 h-4" />
           Copy Link
