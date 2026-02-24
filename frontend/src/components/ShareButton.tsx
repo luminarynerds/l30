@@ -258,7 +258,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
         {isOpen && (
           <div className="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border border-earth-200 p-2 z-50 flex gap-1">
-            {platforms.map(platform => (
+            {enabledPlatforms.map(platform => (
               <button
                 key={platform}
                 onClick={() => handleShare(platform)}
@@ -296,7 +296,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
       {isOpen && (
         <div className="flex flex-wrap gap-2">
-          {platforms.map(platform => (
+          {enabledPlatforms.map(platform => (
             <button
               key={platform}
               onClick={() => handleShare(platform)}

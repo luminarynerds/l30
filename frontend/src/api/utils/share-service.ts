@@ -37,6 +37,10 @@ export interface SharingConfig {
   sharing_enabled: boolean
   share_buttons_enabled: boolean
   share_counts_enabled: boolean
+  linkedin_enabled: boolean
+  pinterest_enabled: boolean
+  email_enabled: boolean
+  copy_link_enabled: boolean
   utm_tracking_enabled: boolean
   utm_source?: string | null
   utm_medium?: string | null
