@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { Building2 } from 'lucide-react'
 import { BranchFinder } from '@/components/BranchFinder'
 import { BranchDetailModal } from '@/components/BranchDetailModal'
-import { Branch, BranchType } from '@/api/branch-api'
+import { Branch } from '@/api/branch-api'
+import StandardPageLayout from '@/components/StandardPageLayout'
 
 export function BranchesPage() {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'bookmobile'>('all')
@@ -19,19 +21,14 @@ export function BranchesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
-      {/* Header */}
-      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700">
-        <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Find a Library</h1>
-          <p className="mt-1 text-earth-600 dark:text-earth-400">
-            Locate your nearest library branch, bookmobile, or kiosk
-          </p>
-        </div>
-      </div>
-
+    <StandardPageLayout
+      title="Our Branches"
+      subtitle="Locate your nearest library branch, bookmobile, or kiosk."
+      icon={Building2}
+      maxWidth="7xl"
+    >
       {/* Quick filters */}
-      <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+      <div>
         <div className="flex gap-2">
           <button
             onClick={() => setSelectedFilter('all')}
@@ -57,19 +54,17 @@ export function BranchesPage() {
       </div>
 
       {/* Branch finder */}
-      <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8">
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 sm:p-6">
-          <BranchFinder
-            branchTypes={selectedFilter === 'bookmobile' ? ['bookmobile'] : undefined}
-            onSelectBranch={handleSelectBranch}
-            showBookmobileFeatures={selectedFilter === 'bookmobile'}
-          />
-        </div>
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 sm:p-6">
+        <BranchFinder
+          branchTypes={selectedFilter === 'bookmobile' ? ['bookmobile'] : undefined}
+          onSelectBranch={handleSelectBranch}
+          showBookmobileFeatures={selectedFilter === 'bookmobile'}
+        />
       </div>
 
       {/* Bookmobile info section */}
       {selectedFilter === 'bookmobile' && (
-        <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8">
+        <div>
           <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
             <h2 className="text-lg font-semibold text-purple-900 dark:text-purple-200 mb-2">About Our Bookmobiles</h2>
             <p className="text-purple-800 dark:text-purple-300 mb-4">
@@ -109,7 +104,7 @@ export function BranchesPage() {
           onClose={handleCloseModal}
         />
       )}
-    </div>
+    </StandardPageLayout>
   )
 }
 

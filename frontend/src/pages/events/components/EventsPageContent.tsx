@@ -1161,21 +1161,8 @@ export default function EventsPage(): React.ReactElement {
 
   return (
     <div className="space-y-6 events-page-container">
-      {/* Page header with title and utility controls */}
-      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-        <div className="text-center md:text-left">
-          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-            {showPastEvents ? t('events.pastEventsArchive') : t('events.pageTitle')}
-          </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            {showPastEvents
-              ? t('events.pageSubtitlePast')
-              : t('events.pageSubtitle')}
-          </p>
-        </div>
-
-        {/* Utility controls */}
-        <div className="flex flex-wrap items-center gap-2 justify-center md:justify-end">
+      {/* Utility controls */}
+      <div className="flex flex-wrap items-center gap-2 justify-center md:justify-end">
           {/* Export button */}
           {data && data.data.length > 0 && <ExportEventsButton events={data.data} />}
 
@@ -1207,7 +1194,6 @@ export default function EventsPage(): React.ReactElement {
             </div>
           )}
 
-        </div>
       </div>
 
       {/* View controls row */}
