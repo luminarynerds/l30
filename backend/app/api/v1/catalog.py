@@ -15,6 +15,7 @@ from ...core.cache import (
     set_cached,
 )
 from ...core.database import get_db
+from ...core.pagination_config import PaginationDefaults
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
@@ -532,7 +533,7 @@ async def list_catalog_root(
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(lambda: None),
@@ -571,7 +572,7 @@ async def list_catalog_items(
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(lambda: None),
@@ -601,7 +602,7 @@ async def list_books(
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -717,7 +718,7 @@ async def list_materials(
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -857,7 +858,7 @@ async def search_catalog(
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(lambda: None),
@@ -1115,7 +1116,7 @@ async def advanced_catalog_search(
     request: Request,
     search_params: dict,
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1389,7 +1390,7 @@ async def simple_advanced_search(
 async def get_new_arrivals(
     request: Request,
     days: int = Query(30, ge=1, le=90, description="Days back to look"),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     page: int = Query(1, ge=1),
     db: AsyncSession = Depends(get_db),
 ):

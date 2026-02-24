@@ -16,6 +16,7 @@ from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.pagination_config import PaginationDefaults
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, UserRole
 from .auth import get_current_user
@@ -190,7 +191,7 @@ async def get_privacy_audit_logs(
         30, ge=1, le=365, description="Number of days to look back (default: 30)"
     ),
     page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    page_size: int = Query(20, ge=1, le=100, description="Results per page"),
+    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Results per page"),
     current_user: User = Depends(verify_staff_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
@@ -317,7 +318,7 @@ async def get_user_privacy_changes(
         90, ge=1, le=365, description="Number of days to look back (default: 90)"
     ),
     page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    page_size: int = Query(20, ge=1, le=100, description="Results per page"),
+    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Results per page"),
     current_user: User = Depends(verify_staff_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
@@ -409,7 +410,7 @@ async def get_privacy_changes_by_type(
         30, ge=1, le=365, description="Number of days to look back (default: 30)"
     ),
     page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    page_size: int = Query(20, ge=1, le=100, description="Results per page"),
+    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Results per page"),
     current_user: User = Depends(verify_staff_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
@@ -502,7 +503,7 @@ async def get_staff_activity_audit_logs(
         None, description="End date (YYYY-MM-DD)"
     ),
     page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    page_size: int = Query(20, ge=1, le=100, description="Results per page"),
+    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Results per page"),
     current_user: User = Depends(verify_staff_access),
     db: AsyncSession = Depends(get_db),
 ) -> StaffAuditLogsResponse:
