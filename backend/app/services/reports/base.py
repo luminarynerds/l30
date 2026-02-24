@@ -435,7 +435,7 @@ class ReportBuilder(ABC):
                     ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
                 ]))
                 elements.append(t)
-            elif isinstance(section_data, dict):
+            elif isinstance(section_data, dict) and section_data:
                 kv_data = [
                     [k.replace("_", " ").title(), str(_fmt(v))]
                     for k, v in section_data.items()
@@ -468,4 +468,8 @@ def _fmt(value: Any) -> Any:
         return value.isoformat()
     if isinstance(value, Enum):
         return value.value
+    if isinstance(value, dict):
+        return "; ".join(f"{k}: {_fmt(v)}" for k, v in value.items())
+    if isinstance(value, (list, tuple)):
+        return ", ".join(str(_fmt(v)) for v in value)
     return value
