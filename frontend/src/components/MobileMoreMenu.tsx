@@ -389,7 +389,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       <Moon aria-hidden="true" className="w-5 h-5" />
                     )}
                     <span className="text-base">
-                      {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                      {t('header.darkMode')}
                     </span>
                   </button>
 
