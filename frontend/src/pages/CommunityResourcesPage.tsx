@@ -13,9 +13,14 @@ import {
   Phone,
   MapPin,
   Clock,
+  PiggyBank,
+  TrendingUp,
+  CreditCard,
+  Landmark,
 } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 
-type TabId = 'resources' | 'services' | 'volunteer'
+type TabId = 'resources' | 'services' | 'financial' | 'volunteer'
 
 interface QuickLink {
   name: string
@@ -110,6 +115,40 @@ const communityServices = [
   },
 ]
 
+interface FinancialResource {
+  title: string
+  description: string
+  icon: React.ReactNode
+  features: string[]
+}
+
+const financialWellnessResources: FinancialResource[] = [
+  {
+    title: 'Budgeting Tools & Workshops',
+    description: 'Learn to manage your money with budgeting workshops, online tools, and one-on-one financial coaching sessions.',
+    icon: <PiggyBank aria-hidden="true" className="w-6 h-6" />,
+    features: ['Budget templates', 'Expense tracking', 'Savings strategies', 'Debt management'],
+  },
+  {
+    title: 'Investment Basics',
+    description: 'Educational resources on investing fundamentals including retirement accounts, stocks, bonds, and building long-term wealth.',
+    icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
+    features: ['Investment guides', 'Retirement planning', 'Risk assessment', 'Online courses'],
+  },
+  {
+    title: 'Credit Building Program',
+    description: 'Understand and improve your credit score. Access credit reports, learn credit-building strategies, and get dispute assistance.',
+    icon: <CreditCard aria-hidden="true" className="w-6 h-6" />,
+    features: ['Free credit reports', 'Score improvement tips', 'Dispute assistance', 'Identity protection'],
+  },
+  {
+    title: 'Homebuyer Education',
+    description: 'First-time homebuyer resources including mortgage basics, down payment assistance programs, and homebuyer education certificates.',
+    icon: <Landmark aria-hidden="true" className="w-6 h-6" />,
+    features: ['Mortgage calculators', 'Assistance programs', 'HUD-approved courses', 'Closing cost guides'],
+  },
+]
+
 const volunteerOpportunities = [
   {
     organization: 'Food Bank',
@@ -145,31 +184,16 @@ export default function CommunityResourcesPage(): React.ReactElement {
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'resources', label: 'Community Resources', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
     { id: 'services', label: 'Local Services', icon: <Heart aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'financial', label: 'Financial Wellness', icon: <PiggyBank aria-hidden="true" className="w-4 h-4" /> },
     { id: 'volunteer', label: 'Volunteer', icon: <Heart aria-hidden="true" className="w-4 h-4" /> },
   ]
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Users aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Community Resource Center
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                Connecting you with local services, support programs, and volunteer opportunities
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-8">
+    <StandardPageLayout
+      title="Community Resource Center"
+      subtitle="Connecting you with local services, support programs, and volunteer opportunities"
+      icon={Heart}
+    >
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
@@ -332,6 +356,47 @@ export default function CommunityResourcesPage(): React.ReactElement {
           </div>
         )}
 
+        {activeTab === 'financial' && (
+          <div>
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-8">
+              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">Free Financial Coaching</h3>
+              <p className="text-green-700 dark:text-green-300 text-sm">
+                One-on-one financial coaching available by appointment. Call (555) 123-4567 to schedule a session
+                with a trained volunteer counselor.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {financialWellnessResources.map((resource) => (
+                <div
+                  key={resource.title}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                >
+                  <div className="flex items-start gap-3 mb-3">
+                    <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl text-lsc-orange dark:text-lsc-orange-light">
+                      {resource.icon}
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-lsc-dark dark:text-earth-50">{resource.title}</h3>
+                    </div>
+                  </div>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{resource.description}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {resource.features.map((feature) => (
+                      <span
+                        key={feature}
+                        className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs"
+                      >
+                        {feature}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {activeTab === 'volunteer' && (
           <div>
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
@@ -368,7 +433,6 @@ export default function CommunityResourcesPage(): React.ReactElement {
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </StandardPageLayout>
   )
 }
