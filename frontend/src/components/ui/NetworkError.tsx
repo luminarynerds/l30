@@ -11,8 +11,6 @@
  * - Offline mode indicator
  * - Brand-friendly messaging
  *
- * @module
- *
  * @example
  * ```tsx
  * <NetworkError
