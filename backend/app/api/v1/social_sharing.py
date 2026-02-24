@@ -183,11 +183,19 @@ async def track_share(
             stats = ShareStatistics(
                 resource_type=resource_type,
                 resource_id=resource_id,
-                total_shares=1,
+                total_shares=0,
+                facebook_shares=0,
+                twitter_shares=0,
+                linkedin_shares=0,
+                reddit_shares=0,
+                email_shares=0,
+                copy_link_shares=0,
+                whatsapp_shares=0,
+                telegram_shares=0,
             )
             db.add(stats)
-        else:
-            stats.total_shares += 1
+
+        stats.total_shares += 1
 
         # Increment platform-specific counter
         if platform == SharePlatform.facebook:
