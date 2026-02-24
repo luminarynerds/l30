@@ -272,7 +272,7 @@ async def seed_condition_changes(session: AsyncSession, item_copies: list[ItemCo
         created += 1
 
     await session.commit()
-    print(f"    Created {len(created)} condition change records")
+    print(f"    Created {created} condition change records")
 
 
 async def seed_audit_scans(session: AsyncSession, audits: list[InventoryAudit], item_copies: list[ItemCopy], staff_users: list) -> None:

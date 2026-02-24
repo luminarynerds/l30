@@ -88,6 +88,10 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   const [showRejectModal, setShowRejectModal] = useState(false)
   const [showReceiveModal, setShowReceiveModal] = useState(false)
   const [statusFilter, setStatusFilter] = useState("all")
+  const [showConvertModal, setShowConvertModal] = useState(false)
+  const [convertVendorId, setConvertVendorId] = useState<number>(0)
+  const [convertFundId, setConvertFundId] = useState<number>(0)
+  const [convertSource, setConvertSource] = useState<'selection' | 'releases'>('selection')
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "PATRON")) {
@@ -202,35 +206,48 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     }
   }
 
-  const handleConvertToPO = async () => {
+  const handleConvertToPO = () => {
     if (!token || selectedItems.length === 0 || vendors.length === 0 || funds.length === 0) {
       toast.error("Select items and ensure vendors/funds exist")
       return
     }
-    try {
-      await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ selection_item_ids: selectedItems, vendor_id: vendors[0]?.id, fund_id: funds[0]?.id }) })
-      toast.success("Purchase order created")
-      setSelectedItems([])
-      setActiveTab("orders")
-      loadData()
-    } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
-    }
+    setConvertVendorId(vendors[0]?.id || 0)
+    setConvertFundId(funds[0]?.id || 0)
+    setConvertSource('selection')
+    setShowConvertModal(true)
   }
 
-  const handleCreatePOFromReleases = async () => {
+  const handleCreatePOFromReleases = () => {
     if (!token || selectedReleases.length === 0 || vendors.length === 0 || funds.length === 0) {
       toast.error("Select releases and ensure vendors/funds exist")
       return
     }
+    setConvertVendorId(vendors[0]?.id || 0)
+    setConvertFundId(funds[0]?.id || 0)
+    setConvertSource('releases')
+    setShowConvertModal(true)
+  }
+
+  const handleConfirmConvertToPO = async () => {
+    if (!token || convertVendorId === 0 || convertFundId === 0) {
+      toast.error("Please select a vendor and fund")
+      return
+    }
     try {
-      const data = await apiFetch<{ po_number: string; items_added: number }>(
-        token,
-        RELEASES_API + "/librarian/create-po",
-        { method: "POST", body: JSON.stringify({ tracker_book_ids: selectedReleases, vendor_id: vendors[0]?.id, fund_id: funds[0]?.id }) }
-      )
-      toast.success(`PO ${data.po_number} created with ${data.items_added} items`)
-      setSelectedReleases([])
+      if (convertSource === 'selection') {
+        await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ selection_item_ids: selectedItems, vendor_id: convertVendorId, fund_id: convertFundId }) })
+        toast.success("Purchase order created")
+        setSelectedItems([])
+      } else {
+        const data = await apiFetch<{ po_number: string; items_added: number }>(
+          token,
+          RELEASES_API + "/librarian/create-po",
+          { method: "POST", body: JSON.stringify({ tracker_book_ids: selectedReleases, vendor_id: convertVendorId, fund_id: convertFundId }) }
+        )
+        toast.success(`PO ${data.po_number} created with ${data.items_added} items`)
+        setSelectedReleases([])
+      }
+      setShowConvertModal(false)
       setActiveTab("orders")
       loadData()
     } catch (_err) {
@@ -589,6 +606,48 @@ export default function StaffAcquisitionPage(): React.ReactElement {
             loadData()
           }}
         />
+      )}
+
+      {showConvertModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create Purchase Order</h2>
+              <button onClick={() => setShowConvertModal(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl" aria-label="Close"><X aria-hidden="true" className="w-5 h-5" /></button>
+            </div>
+            <div className="p-6 space-y-4">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                Creating PO from {convertSource === 'selection' ? `${selectedItems.length} selection item(s)` : `${selectedReleases.length} release(s)`}
+              </p>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Vendor *</label>
+                <select
+                  value={convertVendorId}
+                  onChange={(e) => setConvertVendorId(parseInt(e.target.value))}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value={0}>Select vendor...</option>
+                  {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Fund *</label>
+                <select
+                  value={convertFundId}
+                  onChange={(e) => setConvertFundId(parseInt(e.target.value))}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value={0}>Select fund...</option>
+                  {funds.map(f => <option key={f.id} value={f.id}>{f.name} (Available: {formatMoney(f.available_amount)})</option>)}
+                </select>
+              </div>
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <button type="button" onClick={() => setShowConvertModal(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
+                <button onClick={handleConfirmConvertToPO} disabled={convertVendorId === 0 || convertFundId === 0} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"><ShoppingCart aria-hidden="true" className="w-4 h-4" />Create PO</button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
