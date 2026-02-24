@@ -48,13 +48,13 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
 
   // Cannot use close button (X) - must acknowledge
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="hold-checkin-modal-title">
       <div className="w-full max-w-md bg-white rounded-lg shadow-lg border-2 border-amber-500">
         {/* Header */}
         <div className="bg-amber-50 border-b-2 border-amber-500 p-4">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0" />
-            <h2 className="text-lg font-bold text-amber-900">Holds Ready for Pickup</h2>
+            <AlertTriangle aria-hidden="true" className="w-6 h-6 text-amber-600 flex-shrink-0" />
+            <h2 id="hold-checkin-modal-title" className="text-lg font-bold text-amber-900">Holds Ready for Pickup</h2>
           </div>
         </div>
 
@@ -62,7 +62,7 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
         <div className="pt-6 px-6 pb-6 space-y-6">
           {/* Alert Message */}
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex gap-3">
-            <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-amber-900">
                 {patronName} has {holdsCount} item{holdsCount !== 1 ? 's' : ''} ready for pickup.
@@ -113,7 +113,7 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
             >
               {isAcknowledged ? (
                 <span className="flex items-center justify-center gap-2">
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
                   Acknowledged
                 </span>
               ) : (

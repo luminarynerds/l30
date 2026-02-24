@@ -97,42 +97,42 @@ const PLATFORM_CONFIG: Record<
 > = {
   facebook: {
     label: 'Facebook',
-    icon: <Facebook className="w-4 h-4" />,
+    icon: <Facebook aria-hidden="true" className="w-4 h-4" />,
     color: 'bg-blue-600 hover:bg-blue-700',
   },
   twitter: {
     label: 'Twitter',
-    icon: <Twitter className="w-4 h-4" />,
+    icon: <Twitter aria-hidden="true" className="w-4 h-4" />,
     color: 'bg-sky-500 hover:bg-sky-600',
   },
   linkedin: {
     label: 'LinkedIn',
-    icon: <Linkedin className="w-4 h-4" />,
+    icon: <Linkedin aria-hidden="true" className="w-4 h-4" />,
     color: 'bg-blue-700 hover:bg-blue-800',
   },
   reddit: {
     label: 'Reddit',
-    icon: <Share2 className="w-4 h-4" />,
+    icon: <Share2 aria-hidden="true" className="w-4 h-4" />,
     color: 'bg-orange-600 hover:bg-orange-700',
   },
   email: {
     label: 'Email',
-    icon: <Mail className="w-4 h-4" />,
+    icon: <Mail aria-hidden="true" className="w-4 h-4" />,
     color: 'bg-earth-600 hover:bg-earth-700',
   },
   copy_link: {
     label: 'Copy Link',
-    icon: <Copy className="w-4 h-4" />,
+    icon: <Copy aria-hidden="true" className="w-4 h-4" />,
     color: 'bg-earth-700 hover:bg-earth-800',
   },
   whatsapp: {
     label: 'WhatsApp',
-    icon: <Share2 className="w-4 h-4" />,
+    icon: <Share2 aria-hidden="true" className="w-4 h-4" />,
     color: 'bg-green-600 hover:bg-green-700',
   },
   telegram: {
     label: 'Telegram',
-    icon: <Share2 className="w-4 h-4" />,
+    icon: <Share2 aria-hidden="true" className="w-4 h-4" />,
     color: 'bg-sky-400 hover:bg-sky-500',
   },
 }
@@ -247,10 +247,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="p-2 rounded-lg hover:bg-earth-100 transition-colors"
-          title="Share this item"
+          aria-label="Share this item"
+          aria-expanded={isOpen}
           disabled={isLoading}
         >
-          <Share2 className="w-5 h-5 text-earth-600" />
+          <Share2 aria-hidden="true" className="w-5 h-5 text-earth-600" />
         </button>
         {shouldShowCounts && totalShares > 0 && (
           <span className="text-xs font-medium text-earth-600">{totalShares}</span>
@@ -284,7 +285,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           disabled={isLoading}
           className="flex items-center gap-2"
         >
-          <Share2 className="w-4 h-4" />
+          <Share2 aria-hidden="true" className="w-4 h-4" />
           Share
           {shouldShowCounts && totalShares > 0 && (
             <span className="ml-1 inline-block bg-opacity-20 px-2 py-0.5 rounded text-sm font-medium">
