@@ -83,7 +83,7 @@ export default function PrintJobQueue({
   if (jobs.length === 0) {
     return (
       <div
-        className={`flex flex-col items-center justify-center py-12 text-earth-500 ${className}`}
+        className={`flex flex-col items-center justify-center py-12 text-earth-600 ${className}`}
       >
         <p className="text-lg font-semibold">No print jobs</p>
         <p className="text-sm">The queue is empty</p>

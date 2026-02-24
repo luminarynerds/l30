@@ -84,7 +84,7 @@ export function WorkflowSettings() {
             </button>
           ))}
         </div>
-        <p className="text-xs text-earth-500 dark:text-earth-400 mt-3">
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-3">
           Choose how items are displayed in list views by default.
         </p>
       </SettingsSection>
@@ -121,7 +121,7 @@ export function WorkflowSettings() {
             Deep Dive - Show everything, including advanced options
           </option>
         </select>
-        <p className="text-xs text-earth-500 dark:text-earth-400 mt-3">
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-3">
           {draft.focus_mode === 'balanced' &&
             'Shows all features and actions. Good for most users.'}
           {draft.focus_mode === 'quick_scan' &&
@@ -150,7 +150,7 @@ export function WorkflowSettings() {
                 }`}
               >
                 <p className="font-medium text-earth-900 dark:text-white">{template.label}</p>
-                <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                   {enabled ? 'Enabled' : 'Disabled'}
                 </p>
               </button>

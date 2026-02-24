@@ -66,7 +66,7 @@ const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; border: s
   inventory: { bg: "bg-indigo-100 dark:bg-indigo-900/30", text: "text-indigo-700 dark:text-indigo-400", border: "border-indigo-200 dark:border-indigo-800" },
   weeding: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-400", border: "border-red-200 dark:border-red-800" },
   location: { bg: "bg-earth-100 dark:bg-earth-900/30", text: "text-earth-700 dark:text-earth-400", border: "border-earth-200 dark:border-earth-800" },
-  other: { bg: "bg-slate-100 dark:bg-slate-900/30", text: "text-slate-700 dark:text-slate-400", border: "border-slate-200 dark:border-slate-800" },
+  other: { bg: "bg-earth-100 dark:bg-earth-900/30", text: "text-earth-700 dark:text-earth-500", border: "border-earth-200 dark:border-earth-800" },
 }
 
 type ViewMode = "search" | "timeline" | "stages" | "stats"

@@ -417,7 +417,7 @@ export default function AdminPersonalizationConfigPage() {
                   </button>
                 </div>
                 {getAvailableOptionsForSection(config).length === 0 && (
-                  <p className="text-sm text-earth-500 dark:text-earth-400 mt-2">
+                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-2">
                     All available options are already enabled.
                   </p>
                 )}
@@ -430,7 +430,7 @@ export default function AdminPersonalizationConfigPage() {
                 </h3>
 
                 {config.options.length === 0 ? (
-                  <div className="text-center py-6 text-earth-500 dark:text-earth-400">
+                  <div className="text-center py-6 text-earth-600 dark:text-earth-400">
                     No options enabled yet. Add one to get started.
                   </div>
                 ) : (
@@ -509,7 +509,7 @@ export default function AdminPersonalizationConfigPage() {
         {/* Reason & Save Section */}
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
               Reason for Changes (optional)
             </label>
             <textarea

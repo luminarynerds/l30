@@ -47,7 +47,7 @@ interface CapacityStatus {
 }
 
 const getUrgencyColor = (daysUntilExpiry: number | null): string => {
-  if (daysUntilExpiry === null) return "text-earth-500"
+  if (daysUntilExpiry === null) return "text-earth-600"
   if (daysUntilExpiry <= 0) return "text-red-600"
   if (daysUntilExpiry === 1) return "text-orange-600"
   if (daysUntilExpiry <= 3) return "text-yellow-600"
@@ -306,7 +306,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {/* Pull List Display */}
           {isLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-400" />
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-500" />
             </div>
           ) : pullList ? (
             <div className="space-y-6">
@@ -392,7 +392,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             <div className="rounded-lg border border-earth-200 p-12 text-center">
               <CheckCircle2 className="h-12 w-12 text-earth-300 mx-auto mb-4" />
               <p className="text-earth-600 font-medium">No ready holds at this time</p>
-              <p className="text-sm text-earth-500 mt-1">All patrons have picked up their items</p>
+              <p className="text-sm text-earth-600 mt-1">All patrons have picked up their items</p>
             </div>
           )}
         </div>

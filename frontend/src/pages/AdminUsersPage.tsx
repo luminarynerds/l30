@@ -156,7 +156,7 @@ const getUserInitials = (firstName: string | null | undefined, lastName: string 
 
 // Get consistent avatar color based on user ID
 const getAvatarColor = (userId: number): string => {
-  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-gray-500 dark:bg-gray-600'
+  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-earth-500 dark:bg-earth-600'
 }
 
 // Role badge component

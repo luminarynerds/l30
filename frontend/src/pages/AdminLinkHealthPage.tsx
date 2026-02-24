@@ -323,7 +323,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       case "broken":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-earth-400" />
+        return <Clock className="w-4 h-4 text-earth-500" />
     }
   }
 
@@ -934,7 +934,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </div>
                       {urlHistory.length === 0 ? (
                         <div className="p-8 text-center">
-                          <History className="w-12 h-12 mx-auto text-earth-400 mb-4" />
+                          <History className="w-12 h-12 mx-auto text-earth-500 mb-4" />
                           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No history found for this URL</p>
                         </div>
                       ) : (

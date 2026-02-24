@@ -440,7 +440,7 @@ function MyTechBookings() {
           <div className="text-center">
             <Users className="w-12 h-12 text-earth-300 mx-auto mb-3" />
             <h3 className="text-lg font-semibold text-earth-600 mb-1">No bookings yet</h3>
-            <p className="text-earth-500">Book a tech help session to get started!</p>
+            <p className="text-earth-600">Book a tech help session to get started!</p>
           </div>
         </CardContent>
       </Card>
@@ -598,7 +598,7 @@ function BookingHistory() {
           <div className="text-center">
             <History className="w-12 h-12 text-earth-300 mx-auto mb-3" />
             <h3 className="text-lg font-semibold text-earth-600 mb-1">No session history yet</h3>
-            <p className="text-earth-500">Your completed sessions will appear here with notes and resources.</p>
+            <p className="text-earth-600">Your completed sessions will appear here with notes and resources.</p>
           </div>
         </CardContent>
       </Card>
@@ -764,7 +764,7 @@ function ProgressView() {
           <div className="text-center">
             <TrendingUp className="w-12 h-12 text-earth-300 mx-auto mb-3" />
             <h3 className="text-lg font-semibold text-earth-600 mb-1">No progress data yet</h3>
-            <p className="text-earth-500">Complete a tech help session to start tracking your progress!</p>
+            <p className="text-earth-600">Complete a tech help session to start tracking your progress!</p>
           </div>
         </CardContent>
       </Card>

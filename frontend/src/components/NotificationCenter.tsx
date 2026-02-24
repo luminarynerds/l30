@@ -57,8 +57,8 @@ function getChannelInfo(channel: string) {
   return (
     channelConfig[channel] || {
       icon: Bell,
-      colorClass: 'text-gray-600 dark:text-gray-400',
-      bgClass: 'bg-gray-100 dark:bg-gray-900/30',
+      colorClass: 'text-earth-600 dark:text-earth-500',
+      bgClass: 'bg-earth-100 dark:bg-earth-900/30',
     }
   )
 }
@@ -89,23 +89,23 @@ function ToastItem({
   return (
     <div
       role="alert"
-      className="pointer-events-auto flex items-start gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-lg dark:border-gray-700 dark:bg-gray-800 animate-in slide-in-from-right"
+      className="pointer-events-auto flex items-start gap-3 rounded-lg border border-earth-200 bg-white p-4 shadow-lg dark:border-earth-700 dark:bg-earth-800 animate-in slide-in-from-right"
       style={{ maxWidth: 380 }}
     >
       <div className={`mt-0.5 rounded-full p-1.5 ${info.bgClass}`}>
         <Icon className={`h-4 w-4 ${info.colorClass}`} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+        <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
           {toast.title}
         </p>
-        <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-500 line-clamp-2">
           {toast.message}
         </p>
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="mt-0.5 rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-600 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+        className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 hover:text-earth-600 dark:text-earth-500 dark:hover:bg-earth-700 dark:hover:text-earth-300"
         aria-label="Dismiss notification"
       >
         <X className="h-4 w-4" />
@@ -128,9 +128,9 @@ function NotificationItem({
 
   return (
     <div
-      className={`flex items-start gap-3 border-b border-gray-100 px-4 py-3 dark:border-gray-700 ${
+      className={`flex items-start gap-3 border-b border-earth-100 px-4 py-3 dark:border-earth-700 ${
         notification.read
-          ? 'bg-white dark:bg-gray-800'
+          ? 'bg-white dark:bg-earth-800'
           : 'bg-blue-50/50 dark:bg-blue-900/10'
       }`}
     >
@@ -142,24 +142,24 @@ function NotificationItem({
           <p
             className={`text-sm ${
               notification.read
-                ? 'text-gray-700 dark:text-gray-300'
-                : 'font-medium text-gray-900 dark:text-gray-100'
+                ? 'text-earth-700 dark:text-earth-300'
+                : 'font-medium text-earth-900 dark:text-earth-100'
             }`}
           >
             {notification.title}
           </p>
-          <span className="flex-shrink-0 text-xs text-gray-500 dark:text-gray-400">
+          <span className="flex-shrink-0 text-xs text-earth-600 dark:text-earth-500">
             {formatTimeAgo(notification.timestamp)}
           </span>
         </div>
-        <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-500 line-clamp-2">
           {notification.message}
         </p>
       </div>
       {!notification.read && (
         <button
           onClick={() => onMarkRead(notification.id)}
-          className="mt-1 flex-shrink-0 rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-blue-600 dark:text-gray-400 dark:hover:bg-gray-700"
+          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 hover:text-blue-600 dark:text-earth-500 dark:hover:bg-earth-700"
           aria-label="Mark as read"
           title="Mark as read"
         >
@@ -247,7 +247,7 @@ export default function NotificationCenter({
       <div ref={panelRef} className={`relative ${className}`}>
         <button
           onClick={() => setIsOpen(prev => !prev)}
-          className="relative rounded-full p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-gray-100"
+          className="relative rounded-full p-2 text-earth-600 hover:bg-earth-100 hover:text-earth-900 dark:text-earth-300 dark:hover:bg-earth-700 dark:hover:text-earth-100"
           aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
           aria-expanded={isOpen}
         >
@@ -259,8 +259,8 @@ export default function NotificationCenter({
           )}
           {/* Connection indicator dot */}
           <span
-            className={`absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-white dark:border-gray-800 ${
-              isConnected ? 'bg-green-500' : 'bg-gray-400'
+            className={`absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-white dark:border-earth-800 ${
+              isConnected ? 'bg-green-500' : 'bg-earth-400'
             }`}
             title={isConnected ? 'Connected' : 'Disconnected'}
           />
@@ -268,10 +268,10 @@ export default function NotificationCenter({
 
         {/* Dropdown panel */}
         {isOpen && (
-          <div className="absolute right-0 top-full z-40 mt-2 w-96 rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+          <div className="absolute right-0 top-full z-40 mt-2 w-96 rounded-lg border border-earth-200 bg-white shadow-xl dark:border-earth-700 dark:bg-earth-800">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            <div className="flex items-center justify-between border-b border-earth-200 px-4 py-3 dark:border-earth-700">
+              <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
                 Notifications
               </h3>
               <div className="flex items-center gap-2">
@@ -280,7 +280,7 @@ export default function NotificationCenter({
                   className={`flex items-center gap-1 text-xs ${
                     isConnected
                       ? 'text-green-600 dark:text-green-400'
-                      : 'text-gray-400'
+                      : 'text-earth-500'
                   }`}
                   title={`WebSocket: ${connectionState}`}
                 >
@@ -289,7 +289,7 @@ export default function NotificationCenter({
                   ) : (
                     <button
                       onClick={reconnect}
-                      className="flex items-center gap-1 hover:text-gray-600"
+                      className="flex items-center gap-1 hover:text-earth-600"
                       title="Click to reconnect"
                     >
                       <WifiOff className="h-3 w-3" />
@@ -320,8 +320,8 @@ export default function NotificationCenter({
             {/* Notification list */}
             <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 ? (
-                <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-                  <Bell className="mx-auto mb-2 h-8 w-8 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                <div className="px-4 py-8 text-center text-sm text-earth-600 dark:text-earth-500">
+                  <Bell className="mx-auto mb-2 h-8 w-8 text-earth-500 dark:text-earth-600" aria-hidden="true" />
                   <p>No notifications yet</p>
                   <p className="mt-1 text-xs">
                     You'll see updates about holds, checkouts, and more here.
@@ -339,7 +339,7 @@ export default function NotificationCenter({
             </div>
 
             {/* View all link */}
-            <div className="border-t border-gray-200 dark:border-gray-700 px-4 py-2">
+            <div className="border-t border-earth-200 dark:border-earth-700 px-4 py-2">
               <Link
                 to="/notifications"
                 className="block text-center text-sm font-medium text-lsc-orange hover:text-lsc-orange/80"

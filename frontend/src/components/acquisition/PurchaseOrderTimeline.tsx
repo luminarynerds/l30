@@ -170,7 +170,7 @@ export default function PurchaseOrderTimeline({
                     ${stepStatus === 'current' ? config.bgColor : ''}
                     ${stepStatus === 'upcoming' ? 'bg-earth-200 dark:bg-earth-700' : ''}
                     ${stepStatus === 'rejected' ? 'bg-red-500' : ''}
-                    ${stepStatus === 'cancelled' ? 'bg-slate-400' : ''}
+                    ${stepStatus === 'cancelled' ? 'bg-earth-400' : ''}
                   `}
                 >
                   {stepStatus === 'completed' ? (
@@ -275,7 +275,7 @@ export default function PurchaseOrderTimeline({
                       ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-orange` : ''}
                       ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-earth-300 dark:border-earth-600' : ''}
                       ${stepStatus === 'rejected' ? 'bg-red-500 shadow-red-200 shadow-md' : ''}
-                      ${stepStatus === 'cancelled' ? 'bg-slate-400' : ''}
+                      ${stepStatus === 'cancelled' ? 'bg-earth-400' : ''}
                     `}
                   >
                     {stepStatus === 'completed' ? (
@@ -307,9 +307,9 @@ export default function PurchaseOrderTimeline({
                         block text-xs font-medium
                         ${stepStatus === 'current' ? `${config.textColor} ${config.darkTextColor}` : ''}
                         ${stepStatus === 'completed' ? 'text-green-700 dark:text-green-400' : ''}
-                        ${stepStatus === 'upcoming' ? 'text-earth-500 dark:text-earth-400' : ''}
+                        ${stepStatus === 'upcoming' ? 'text-earth-600 dark:text-earth-400' : ''}
                         ${stepStatus === 'rejected' ? 'text-red-700 dark:text-red-400' : ''}
-                        ${stepStatus === 'cancelled' ? 'text-slate-600 dark:text-slate-400' : ''}
+                        ${stepStatus === 'cancelled' ? 'text-earth-600 dark:text-earth-500' : ''}
                       `}
                     >
                       {step.label}
@@ -362,7 +362,7 @@ export function MiniTimeline({ currentStatus, className = '' }: MiniTimelineProp
               ${isCompleted ? 'bg-green-500' : ''}
               ${isCurrent && !isRejected && !isCancelled ? config.bgColor : ''}
               ${isRejected && status === 'pending_approval' ? 'bg-red-500' : ''}
-              ${isCancelled && index <= currentStepIndex ? 'bg-slate-400' : ''}
+              ${isCancelled && index <= currentStepIndex ? 'bg-earth-400' : ''}
               ${!isCompleted && !isCurrent ? 'bg-earth-200 dark:bg-earth-700' : ''}
             `}
             title={STATUS_CONFIG[status]?.label}

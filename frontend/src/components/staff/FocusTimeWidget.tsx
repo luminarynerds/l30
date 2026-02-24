@@ -54,7 +54,7 @@ export const FocusTimeWidget: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-gray-600">No focus time blocks scheduled</p>
+          <p className="text-sm text-earth-600">No focus time blocks scheduled</p>
           <Button
             size="sm"
             variant="outline"
@@ -80,7 +80,7 @@ export const FocusTimeWidget: React.FC = () => {
         {/* Today's Blocks */}
         {todayBlocks.length > 0 && (
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-gray-700 uppercase">Today</h4>
+            <h4 className="text-xs font-semibold text-earth-700 uppercase">Today</h4>
             {todayBlocks.map((block) => (
               <div key={block.id} className="text-sm p-2 bg-blue-50 rounded border border-blue-200">
                 <div className="font-semibold text-blue-900">
@@ -117,7 +117,7 @@ export const FocusTimeWidget: React.FC = () => {
         {/* Next Upcoming Block */}
         {nextBlock && (
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-gray-700 uppercase">Upcoming</h4>
+            <h4 className="text-xs font-semibold text-earth-700 uppercase">Upcoming</h4>
             <div className="text-sm p-2 bg-green-50 rounded border border-green-200">
               <div className="font-semibold text-green-900">{nextBlock.work_type.replace(/_/g, ' ')}</div>
               <div className="text-xs text-green-800 mt-1">

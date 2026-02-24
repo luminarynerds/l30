@@ -45,7 +45,7 @@ export default function GenerateReportModal({
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="text-earth-500 hover:text-earth-700"
+            className="text-earth-600 hover:text-earth-700"
           >
             <X className="w-5 h-5" />
           </button>
@@ -71,7 +71,7 @@ export default function GenerateReportModal({
                 </option>
               ))}
             </select>
-            <p className="text-xs text-earth-500 mt-1">
+            <p className="text-xs text-earth-600 mt-1">
               Standard fiscal year runs July - June
             </p>
           </div>

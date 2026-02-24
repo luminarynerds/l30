@@ -513,7 +513,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                               ) : statusInfo.status === "offline" ? (
                                 <WifiOff className="w-5 h-5 text-red-600 dark:text-red-400" />
                               ) : (
-                                <PowerOff className="w-5 h-5 text-earth-500" />
+                                <PowerOff className="w-5 h-5 text-earth-600" />
                               )}
                             </div>
                             <div>
@@ -547,7 +547,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                               className={`p-2 rounded-lg transition-colors ${
                                 terminal.is_active
                                   ? "text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20"
-                                  : "text-earth-400 hover:bg-earth-50 dark:hover:bg-earth-700"
+                                  : "text-earth-500 hover:bg-earth-50 dark:hover:bg-earth-700"
                               }`}
                               title={terminal.is_active ? "Deactivate" : "Activate"}
                             >

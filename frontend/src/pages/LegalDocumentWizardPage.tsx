@@ -327,7 +327,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                       )}
                     </div>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-xs ${packet.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300'}`}>
+                  <span className={`px-2 py-0.5 rounded text-xs ${packet.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
                     {packet.is_active ? 'Available' : 'Unavailable'}
                   </span>
                 </div>

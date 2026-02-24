@@ -85,7 +85,7 @@ const statusColors: Record<string, string> = {
   called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  tabled: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
+  tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
   withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
 };
@@ -426,18 +426,18 @@ export default function BoardMotionDetailPage() {
 
           {/* Special Status Details */}
           {motion.status === "tabled" && (
-            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-6">
-              <h2 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
+            <div className="bg-earth-50 dark:bg-earth-800/50 rounded-xl p-6">
+              <h2 className="text-lg font-semibold text-earth-700 dark:text-earth-300 mb-4 flex items-center gap-2">
                 <Pause className="h-5 w-5" />
                 Motion Tabled
               </h2>
               {motion.tabled_until && (
-                <p className="text-slate-600 dark:text-slate-400 mb-2">
+                <p className="text-earth-600 dark:text-earth-500 mb-2">
                   <strong>Tabled Until:</strong> {formatDate(motion.tabled_until)}
                 </p>
               )}
               {motion.tabled_reason && (
-                <p className="text-slate-600 dark:text-slate-400">
+                <p className="text-earth-600 dark:text-earth-500">
                   <strong>Reason:</strong> {motion.tabled_reason}
                 </p>
               )}
@@ -527,7 +527,7 @@ export default function BoardMotionDetailPage() {
                           ? step.active
                             ? "bg-lsc-orange text-white"
                             : "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
-                          : "bg-earth-100 text-earth-400 dark:bg-earth-700 dark:text-earth-500"
+                          : "bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-400"
                       }`}
                     >
                       {step.icon}

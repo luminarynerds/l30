@@ -51,20 +51,20 @@ function CostRange({ factor }: { factor: CostFactor }) {
     <div className="bg-white dark:bg-earth-700 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
       <div className="flex items-center justify-between mb-2">
         <h5 className="font-medium text-lsc-dark dark:text-lsc-cream">{factor.name}</h5>
-        <span className="text-xs text-earth-500 dark:text-earth-400">{factor.unit}</span>
+        <span className="text-xs text-earth-600 dark:text-earth-400">{factor.unit}</span>
       </div>
       <div className="flex items-baseline gap-1 mb-2">
         <span className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">
           {formatCurrency(factor.low_estimate)}
         </span>
-        <span className="text-earth-500 dark:text-earth-400">-</span>
+        <span className="text-earth-600 dark:text-earth-400">-</span>
         <span className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">
           {formatCurrency(factor.high_estimate)}
         </span>
       </div>
       <p className="text-sm text-earth-600 dark:text-earth-400">{factor.description}</p>
       {factor.notes && (
-        <p className="text-xs text-earth-500 dark:text-earth-500 mt-2 italic">{factor.notes}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-2 italic">{factor.notes}</p>
       )}
     </div>
   )
@@ -92,7 +92,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
-              <div className="text-xs text-earth-500 dark:text-earth-500">Est. total cost range</div>
+              <div className="text-xs text-earth-600 dark:text-earth-400">Est. total cost range</div>
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {formatCurrency(
                   (
@@ -110,9 +110,9 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
               </div>
             </div>
             {expanded ? (
-              <ChevronUp className="w-5 h-5 text-earth-400" />
+              <ChevronUp className="w-5 h-5 text-earth-500" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-earth-400" />
+              <ChevronDown className="w-5 h-5 text-earth-500" />
             )}
           </div>
         </div>

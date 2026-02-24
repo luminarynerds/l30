@@ -52,7 +52,7 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
         <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
           <p className="text-sm text-earth-600 mb-1">Days Available</p>
           <p className="text-3xl font-bold text-green-600">{available.toFixed(1)}</p>
-          <p className="text-xs text-earth-500 mt-2">
+          <p className="text-xs text-earth-600 mt-2">
             ✓ You have {available.toFixed(1)} days to use before year-end
           </p>
         </div>

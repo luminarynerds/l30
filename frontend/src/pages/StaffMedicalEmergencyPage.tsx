@@ -521,7 +521,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           <h3 className="text-xl font-semibold text-red-700">Trigger Medical Emergency Alert</h3>
           <button
             onClick={() => setIsOpen(false)}
-            className="text-earth-500 hover:text-earth-700"
+            className="text-earth-600 hover:text-earth-700"
           >
             <X className="w-6 h-6" />
           </button>
@@ -938,13 +938,13 @@ export default function StaffMedicalEmergencyPage() {
                               ))}
                             </div>
                           </div>
-                          <span className="text-xs text-earth-500">{staff.phone}</span>
+                          <span className="text-xs text-earth-600">{staff.phone}</span>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-500">No staff with medical training currently</p>
+                  <p className="text-earth-600">No staff with medical training currently</p>
                 )}
               </div>
 
@@ -984,7 +984,7 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-500">No AED locations registered</p>
+                  <p className="text-earth-600">No AED locations registered</p>
                 )}
               </div>
 
@@ -1020,7 +1020,7 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-500">No first aid kit locations registered</p>
+                  <p className="text-earth-600">No first aid kit locations registered</p>
                 )}
               </div>
             </div>

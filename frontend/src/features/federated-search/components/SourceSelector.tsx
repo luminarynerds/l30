@@ -166,7 +166,7 @@ export function SourceSelector({
       </div>
 
       {/* Selected Count */}
-      <div className="text-xs text-earth-500 dark:text-earth-400 pt-2 border-t border-earth-200 dark:border-earth-700">
+      <div className="text-xs text-earth-600 dark:text-earth-400 pt-2 border-t border-earth-200 dark:border-earth-700">
         {selectedSources.length === 0
           ? 'No sources selected'
           : `${selectedSources.length} source${selectedSources.length === 1 ? '' : 's'} selected`}
@@ -230,7 +230,7 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
         </p>
 
         {/* Metadata */}
-        <div className="flex items-center justify-between mt-1.5 text-xs text-earth-500 dark:text-earth-500">
+        <div className="flex items-center justify-between mt-1.5 text-xs text-earth-600 dark:text-earth-400">
           <span>Avg. confidence: {source.averageConfidence}%</span>
           <span>~{source.estimatedResponseTime}ms</span>
         </div>

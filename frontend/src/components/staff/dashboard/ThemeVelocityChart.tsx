@@ -41,7 +41,7 @@ const ThemeVelocityChart: React.FC<Props> = ({ days = 90 }) => {
   if (isLoading) {
     return (
       <div className="h-80 flex items-center justify-center">
-        <div className="animate-pulse text-slate-600 dark:text-slate-400">
+        <div className="animate-pulse text-earth-600 dark:text-earth-500">
           Loading chart data...
         </div>
       </div>
@@ -51,7 +51,7 @@ const ThemeVelocityChart: React.FC<Props> = ({ days = 90 }) => {
   // Empty state
   if (!chartData || chartData.length === 0) {
     return (
-      <div className="h-80 flex items-center justify-center text-slate-600 dark:text-slate-400">
+      <div className="h-80 flex items-center justify-center text-earth-600 dark:text-earth-500">
         No circulation data available
       </div>
     );
@@ -115,12 +115,12 @@ const ThemeVelocityChart: React.FC<Props> = ({ days = 90 }) => {
         {velocity?.metrics.map((metric) => (
           <div
             key={metric.theme}
-            className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded"
+            className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded"
           >
-            <p className="font-semibold text-slate-900 dark:text-white mb-1">
+            <p className="font-semibold text-earth-900 dark:text-white mb-1">
               {metric.theme.substring(0, 20)}
             </p>
-            <div className="space-y-0.5 text-slate-600 dark:text-slate-400">
+            <div className="space-y-0.5 text-earth-600 dark:text-earth-500">
               <p>📊 {metric.checkout_count} checkouts</p>
               <p>📈 {metric.turnover_ratio.toFixed(2)}x turnover</p>
               <p>⚡ {Math.round(metric.utilization_rate)}% utilization</p>

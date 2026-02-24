@@ -164,7 +164,7 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-earth-900">
               {stats.totalSessions}
             </div>
-            <p className="text-xs text-earth-500 mt-1">Last {timeRange}</p>
+            <p className="text-xs text-earth-600 mt-1">Last {timeRange}</p>
           </CardContent>
         </Card>
 
@@ -178,7 +178,7 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-blue-600">
               +{stats.avgConfidenceGain}
             </div>
-            <p className="text-xs text-earth-500 mt-1">Levels</p>
+            <p className="text-xs text-earth-600 mt-1">Levels</p>
           </CardContent>
         </Card>
 
@@ -192,7 +192,7 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-green-600">
               {stats.goalsAchieved}
             </div>
-            <p className="text-xs text-earth-500 mt-1">
+            <p className="text-xs text-earth-600 mt-1">
               {stats.completedSessions > 0
                 ? (
                     ((stats.goalsAchieved / stats.completedSessions) * 100).toFixed(
@@ -214,7 +214,7 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-yellow-600">
               {stats.avgSatisfaction}
             </div>
-            <p className="text-xs text-earth-500 mt-1">/ 5 Stars</p>
+            <p className="text-xs text-earth-600 mt-1">/ 5 Stars</p>
           </CardContent>
         </Card>
 
@@ -228,7 +228,7 @@ export function AnalyticsDashboard({
             <div className="text-sm font-bold text-purple-600 truncate">
               {stats.topicsData[0]?.name || '-'}
             </div>
-            <p className="text-xs text-earth-500 mt-1">
+            <p className="text-xs text-earth-600 mt-1">
               {stats.topicsData[0]?.value || 0} sessions
             </p>
           </CardContent>
@@ -329,7 +329,7 @@ export function AnalyticsDashboard({
                         <span className="text-yellow-600 font-semibold">
                           {staff.avgRating}
                         </span>
-                        <span className="text-earth-400"> / 5</span>
+                        <span className="text-earth-500"> / 5</span>
                       </td>
                     </tr>
                   ))}

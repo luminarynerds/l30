@@ -225,7 +225,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                   ))}
                 </div>
               ) : (
-                <p className="text-earth-500">No check-in meetings scheduled</p>
+                <p className="text-earth-600">No check-in meetings scheduled</p>
               )}
             </div>
 
@@ -261,7 +261,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-500">No checklist items</p>
+              <p className="text-earth-600">No checklist items</p>
             )}
 
             <div className="pt-4 border-t">
@@ -273,16 +273,16 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                       <p className="font-medium">{item.activity_title}</p>
                       <p className="text-sm text-earth-600 mt-1">{item.description}</p>
                       <div className="flex justify-between items-center mt-2 text-sm">
-                        <span className="text-earth-500">
+                        <span className="text-earth-600">
                           {new Date(item.scheduled_time).toLocaleString()}
                         </span>
-                        <span className="text-earth-500">{item.duration_minutes} min</span>
+                        <span className="text-earth-600">{item.duration_minutes} min</span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-earth-500">No orientation scheduled</p>
+                <p className="text-earth-600">No orientation scheduled</p>
               )}
             </div>
           </TabsContent>
@@ -329,7 +329,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-500">No training assignments</p>
+              <p className="text-earth-600">No training assignments</p>
             )}
           </TabsContent>
 
@@ -352,7 +352,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-500">No policies acknowledged yet</p>
+              <p className="text-earth-600">No policies acknowledged yet</p>
             )}
           </TabsContent>
 
@@ -384,7 +384,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-500">No system access provisioned</p>
+              <p className="text-earth-600">No system access provisioned</p>
             )}
           </TabsContent>
         </Tabs>

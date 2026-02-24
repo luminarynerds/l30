@@ -131,14 +131,14 @@ export default function WalkInRoomAvailabilityDisplay() {
                 ></div>
               </div>
 
-              <p className="text-xs text-earth-500 mt-2 text-center">
+              <p className="text-xs text-earth-600 mt-2 text-center">
                 Last updated {lastUpdated.toLocaleTimeString()}
               </p>
             </div>
           ))}
         </div>
       ) : isLoading ? (
-        <div className="text-center py-8 text-earth-500">
+        <div className="text-center py-8 text-earth-600">
           <div className="animate-pulse">Loading room status...</div>
         </div>
       ) : (
