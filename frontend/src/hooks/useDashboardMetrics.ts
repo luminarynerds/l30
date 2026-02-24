@@ -5,6 +5,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { dashboardApi, DashboardMetricsResponse, CirculationSnapshot, OverdueItemsResponse, PopularItemsResponse, ThemeVelocityResponse, HoldQueueStatus, SystemAlertsResponse, CollectionHealthResponse, QuickActionResponse } from '@/services/dashboardApi';
+import { DASHBOARD_REFRESH_INTERVAL_MS } from '@/constants/timeouts';
 
 /**
  * Get complete dashboard metrics with auto-refetch every 60s.
@@ -26,8 +27,8 @@ export const useCirculationSnapshot = () => {
   return useQuery({
     queryKey: ['dashboard', 'circulation', 'snapshot'],
     queryFn: dashboardApi.getCirculationSnapshot,
-    refetchInterval: 30000, // Auto-refetch every 30 seconds
-    staleTime: 30000,
+    refetchInterval: DASHBOARD_REFRESH_INTERVAL_MS, // Auto-refetch every 30 seconds
+    staleTime: DASHBOARD_REFRESH_INTERVAL_MS,
     gcTime: 120000,
   });
 };

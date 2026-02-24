@@ -269,6 +269,5 @@ async def get_funds_rollover(
     current_user: User = Depends(get_current_user),
 ):
     """Get /funds/rollover information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

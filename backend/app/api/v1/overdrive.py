@@ -1190,8 +1190,7 @@ async def get_checkouts__checkout_id__return_status(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /checkouts/{checkout_id}/return action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 @router.get("/holds/{hold_id}")
@@ -1201,7 +1200,6 @@ async def get_holds__hold_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /holds/{hold_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 

@@ -11,6 +11,8 @@
  * - Offline mode indicator
  * - Brand-friendly messaging
  *
+ * @module
+ *
  * @example
  * ```tsx
  * <NetworkError
@@ -22,6 +24,7 @@
 
 import { WifiOff, RefreshCw, Cloud, AlertCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { BRIEF_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 
 export interface NetworkErrorProps {
   /** Type of network error */
@@ -60,7 +63,7 @@ export function NetworkError({
       if (autoRetry && onRetry) {
         setIsRetrying(true)
         onRetry()
-        setTimeout(() => setIsRetrying(false), 2000)
+        setTimeout(() => setIsRetrying(false), BRIEF_FEEDBACK_DURATION_MS)
       }
     }
 
@@ -79,7 +82,7 @@ export function NetworkError({
     if (onRetry) {
       setIsRetrying(true)
       onRetry()
-      setTimeout(() => setIsRetrying(false), 2000)
+      setTimeout(() => setIsRetrying(false), BRIEF_FEEDBACK_DURATION_MS)
     }
   }
 

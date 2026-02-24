@@ -428,6 +428,7 @@ async def list_filter_bypasses(
             status_enum = BypassStatus(status_filter)
             query = query.where(FilterBypassModel.status == status_enum)
         except ValueError:
+            logger.warning("Invalid bypass status filter value: %s", status_filter)
             pass
 
     if workstation_id:

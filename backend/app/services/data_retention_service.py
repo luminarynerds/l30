@@ -518,6 +518,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
                 if count > 0:
                     increment("data_retention_records_deleted", {"type": key}, count)
         except Exception:
+            logger.debug("Failed to emit data retention deletion metrics")
             pass
 
     except Exception as e:

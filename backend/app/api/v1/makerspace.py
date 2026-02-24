@@ -1499,7 +1499,8 @@ async def enroll_certification(
                         status_code=400,
                         detail=f"User does not meet prerequisites for certification {type_id}"
                     )
-        except (json.JSONDecodeError, ValueError):
+        except (json.JSONDecodeError, ValueError) as e:
+            logger.warning("Failed to parse certification prerequisites for type %s: %s", type_id, e)
             pass
 
     # Create certification record

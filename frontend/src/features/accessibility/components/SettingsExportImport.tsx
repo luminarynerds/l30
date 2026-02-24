@@ -10,6 +10,7 @@ import { Download, Upload, Check, AlertCircle, Share2 } from 'lucide-react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
+import { COPY_FEEDBACK_DURATION_MS, SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 
 interface SettingsExportImportProps {
   /** Callback when settings are imported */
@@ -179,8 +180,8 @@ export function SettingsExportImport({
           setImportSuccess(true);
           onImport?.(importedSettings);
 
-          // Clear success message after 3 seconds
-          setTimeout(() => setImportSuccess(false), 3000);
+          // Clear success message after feedback duration
+          setTimeout(() => setImportSuccess(false), SUCCESS_FEEDBACK_DURATION_MS);
         } catch (error: unknown) {
           setImportError('Failed to parse settings file');
         }
@@ -209,7 +210,7 @@ export function SettingsExportImport({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS);
     } catch (error: unknown) {
       // Fallback for older browsers
       const textArea = document.createElement('textarea');
@@ -219,7 +220,7 @@ export function SettingsExportImport({
       document.execCommand('copy');
       document.body.removeChild(textArea);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS);
     }
   }, [settings]);
 

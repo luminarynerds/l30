@@ -6,6 +6,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
+import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import {
   Play,
   Copy,
@@ -117,7 +118,7 @@ export default function SparqlQueryBuilder({
     try {
       await navigator.clipboard.writeText(query)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
     } catch {
       // Fallback
       const textarea = document.createElement('textarea')
@@ -127,7 +128,7 @@ export default function SparqlQueryBuilder({
       document.execCommand('copy')
       document.body.removeChild(textarea)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
     }
   }
 
