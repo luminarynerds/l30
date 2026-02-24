@@ -13,7 +13,7 @@
 | Service-layer TODOs (missing integrations) | **6** | **0** | ✅ All resolved |
 | Backend 501 Not Implemented endpoints | **47** | **0** | ✅ All resolved |
 | Backend TODO stub endpoints | **147** | **0** | ✅ All removed |
-| Frontend stub modules | **5** | **1** | ✅ 4 resolved, 1 low-priority remaining |
+| Frontend stub modules | **5** | **0** | ✅ All resolved |
 | Duplicate/dead API modules | **7 pairs** | **0** | ✅ All cleaned up |
 | Financial Reports PDF stub | **1** | **0** | ✅ Implemented with ReportLab |
 
@@ -79,9 +79,11 @@ Originally 47 endpoints returning HTTP 501. Resolution breakdown:
 - Fully implemented (370 lines) with WCAG 2.1 compliance.
 - Tab/Shift+Tab cycling, Escape key handling, focus restoration, dynamic DOM monitoring.
 
-### 4.4 `frontend/src/hooks/use-branding.ts` — STILL HARDCODED
-- Returns a fixed amber/yellow color palette regardless of context.
-- **Missing:** Backend branding config, multi-tenant/theme support.
+### 4.4 ~~`frontend/src/hooks/use-branding.ts`~~ — RESOLVED ✅
+- Fetches tenant white-label config from backend via `getWhiteLabelByDomain(hostname)`.
+- Backend pipeline fully wired: `ConsortiumWhiteLabel` model → `get_white_label_by_domain()` service → `GET /white-label/by-domain` endpoint.
+- `resolveColors()` maps backend colors (primary, secondary, accent, text, background) with hex validation.
+- Falls back to default amber palette when no tenant config exists.
 
 ### 4.5 ~~`frontend/src/pages/IndieAuthorEarningsPage.tsx`~~ — RESOLVED ✅
 - All three API functions (`getAuthorEarnings`, `getEarningsByEbook`, `getAuthorTransactions`)
@@ -104,7 +106,4 @@ Originally 47 endpoints returning HTTP 501. Resolution breakdown:
 
 ### Remaining Work
 
-#### P3 - Tech Debt (1 item)
-1. Replace hardcoded branding hook with real config (`use-branding.ts`)
-
-All other items from the original audit have been resolved.
+No remaining items. All items from the original audit have been resolved.
