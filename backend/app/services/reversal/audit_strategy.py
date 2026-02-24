@@ -1106,7 +1106,8 @@ class AuditReversalStrategy:
             if prev_amount_paid is not None:
                 try:
                     fine.amount_paid = Decimal(str(prev_amount_paid))
-                except Exception:
+                except Exception as e:
+                    logger.warning("Failed to restore previous amount_paid during reversal: %s", e)
                     pass
             fine.paid_at = None
 

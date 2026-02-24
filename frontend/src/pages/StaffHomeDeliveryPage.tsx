@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
+import { ApprovalStatus, EntityStatus } from "@/constants/statuses"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   Home, Loader2, Search, Plus, Clock, Calendar, Users, AlertTriangle,
@@ -482,7 +483,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                               {app.preferred_frequency.replace("_", " ")}
                             </td>
                             <td className="px-4 py-3">
-                              {app.status === "pending" && (
+                              {app.status === ApprovalStatus.PENDING && (
                                 <button
                                   onClick={() => {
                                     setSelectedApplication(app)
@@ -493,7 +494,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                                   Review
                                 </button>
                               )}
-                              {app.status === "approved" && (
+                              {app.status === ApprovalStatus.APPROVED && (
                                 <button
                                   onClick={() => createEnrollmentMutation.mutate(app.id)}
                                   disabled={createEnrollmentMutation.isPending}
@@ -596,7 +597,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                           Next: {enrollment.next_scheduled_delivery ? formatDate(enrollment.next_scheduled_delivery) : "Not scheduled"}
                         </span>
                         <div className="flex gap-2">
-                          {enrollment.status === "active" && (
+                          {enrollment.status === EntityStatus.ACTIVE && (
                             <button
                               onClick={() => updateEnrollmentStatusMutation.mutate({ id: enrollment.id, status: "paused" })}
                               className="p-1.5 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded"
@@ -837,7 +838,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                       </div>
 
                       <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2">
-                        {route.status === "draft" && (
+                        {route.status === ApprovalStatus.DRAFT && (
                           <>
                             <button
                               onClick={() => optimizeRouteMutation.mutate(route.id)}
@@ -1165,7 +1166,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                     className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">Select patron...</option>
-                    {enrollmentsData?.enrollments?.filter(e => e.status === "active").map((e) => (
+                    {enrollmentsData?.enrollments?.filter(e => e.status === EntityStatus.ACTIVE).map((e) => (
                       <option key={e.id} value={e.id}>{e.patron_name}</option>
                     ))}
                   </select>
@@ -1247,7 +1248,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                     className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">No volunteer assigned</option>
-                    {volunteersData?.volunteers?.filter(v => v.status === "active").map((v) => (
+                    {volunteersData?.volunteers?.filter(v => v.status === EntityStatus.ACTIVE).map((v) => (
                       <option key={v.id} value={v.id}>{v.user_name}</option>
                     ))}
                   </select>

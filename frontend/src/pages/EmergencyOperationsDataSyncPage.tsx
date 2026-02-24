@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
+import { SyncStatus } from "@/constants/statuses"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   RefreshCw,
@@ -106,7 +107,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
   const handleManualSync = async () => {
     try {
       setIsSyncing(true)
-      const pending = syncItems.filter((item) => item.status === "pending").slice(0, 10)
+      const pending = syncItems.filter((item) => item.status === SyncStatus.PENDING).slice(0, 10)
 
       for (const item of pending) {
         await emergencyOperationsAPI.dataSync.markSyncComplete(item.id)
@@ -138,10 +139,10 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
   const entityTypes = [...new Set(syncItems.map((item) => item.entity_type))]
   const statusCounts = {
-    pending: syncItems.filter((item) => item.status === "pending").length,
+    pending: syncItems.filter((item) => item.status === SyncStatus.PENDING).length,
     synced: syncItems.filter((item) => item.status === "synced").length,
-    failed: syncItems.filter((item) => item.status === "failed").length,
-    processing: syncItems.filter((item) => item.status === "processing").length,
+    failed: syncItems.filter((item) => item.status === SyncStatus.FAILED).length,
+    processing: syncItems.filter((item) => item.status === SyncStatus.PROCESSING).length,
   }
 
   return (

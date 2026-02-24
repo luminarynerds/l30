@@ -256,6 +256,7 @@ class JobExecutionContext:
             increment("job_items_failed_total", {"job": self.job_id}, self.items_failed)
             set_gauge("job_duration_seconds", duration, {"job": self.job_id})
         except Exception:
+            logger.debug("Failed to emit job execution metrics for %s", self.job_id)
             pass
 
         # #3: Alert if item-level failure rate exceeds 5%

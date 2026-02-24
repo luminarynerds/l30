@@ -236,7 +236,8 @@ class SIP2Server:
             writer.close()
             try:
                 await writer.wait_closed()
-            except Exception:
+            except Exception as e:
+                log.debug("Error closing SIP2 client writer: %s", e)
                 pass
 
             log.info(
