@@ -176,8 +176,7 @@ Complete documentation of the print management system covering:
 
 ---
 
-
-### 6. Volunteer Management System
+### 7. Volunteer Management System
 **File**: `volunteer-management-system.md`
 
 Complete documentation of volunteer lifecycle management covering:
@@ -203,7 +202,7 @@ Complete documentation of volunteer lifecycle management covering:
 
 ---
 
-### 6. Curbside Service
+### 8. Curbside Service
 **File**: `curbside-service.md`
 
 Complete documentation of curbside pickup operations covering:
@@ -229,31 +228,7 @@ Complete documentation of curbside pickup operations covering:
 
 ---
 
-
-### 6. Device Lending Program
-**File**: `device-lending-program.md`
-
-Documentation of LSC's digital equity lending operations covering:
-- Hotspots, laptops, tablets, and e-readers
-- Charger/cable lending support
-- Agreement signature capture and checkout governance
-- Overdue alerting and damage assessment workflows
-- Replacement cost tracking and expansion analytics
-
-**Key Models**: Equipment, EquipmentCheckout, EquipmentAgreement, EquipmentAlert, EquipmentConditionLog
-
-**Key Endpoints**: `/equipment/*`, `/equipment/agreements/*`, `/equipment/reports/demand-analytics`
-
-**Highlights**:
-- Strong patron accountability via signed lending agreements
-- Return inspections and deposit deduction reasoning for damage handling
-- Demand scoring and recommended additional units by device type
-- Mission focus on bridging the digital divide
-
----
-
-
-### 6. Device Lending Program
+### 9. Device Lending Program
 **File**: `device-lending-program.md`
 
 Documentation of LSC's digital equity lending operations covering:
@@ -403,11 +378,11 @@ For questions about these feature specifications:
 
 - Open an issue in the repository
 - Contact the development team
-- Review the code in `/opt/lsc/backend/app/`
+- Review the code in `backend/app/`
 
 ---
 
-**Last Updated**: January 2026
+**Last Updated**: February 2026
 
 **Documentation Version**: 1.0
 

@@ -152,7 +152,7 @@ class DashboardMetricsService:
                     ci.isbn,
                     ci.item_type,
                     u.id as user_id,
-                    u.display_name as patron_name,
+                    u.first_name || ' ' || u.last_name as patron_name,
                     u.email as patron_email,
                     u.phone as patron_phone,
                     COALESCE(f.amount, 0) as fine_amount,
