@@ -14,7 +14,7 @@ backend routers that are not registered.
 
 | Metric | Count |
 |--------|-------|
-| Registered backend routers | 20 |
+| Registered backend routers | 21 |
 | Orphaned backend router files (unregistered) | ~178 |
 | Frontend routes (AppRoutes.tsx) | ~250 |
 | Frontend routes calling unregistered APIs | ~90+ |
@@ -25,7 +25,7 @@ backend routers that are not registered.
 
 ## 1. Active Backend Routers (Registered in registry.py)
 
-These 20 routers are imported and registered in `backend/app/api/v1/registry.py`:
+These 21 routers are imported and registered in `backend/app/api/v1/registry.py`:
 
 ### Auth Group
 | Router | Prefix | Endpoints |
@@ -70,6 +70,11 @@ These 20 routers are imported and registered in `backend/app/api/v1/registry.py`
 | `acquisition/main` | `/api/v1/acquisition` | funds CRUD, rollover |
 | `board/main` | `/api/v1/board` | members, meetings, agenda, minutes, votes, documents, committees, action-items, notices, PDFs |
 | `staff/main` | `/api/v1/staff` | patron management, block/unblock, bulk ops, export, activity, photo, quick-checkout, family |
+
+### Community Group
+| Router | Prefix | Endpoints |
+|--------|--------|-----------|
+| `social_sharing` | `/api/v1/sharing` | GET/PUT config, GET aggregate stats, POST track, GET stats/{type}/{id}, analytics (top-shared, platform-breakdown), user share-history |
 
 ---
 
@@ -134,7 +139,7 @@ These are called by active frontend pages but will return 404:
 | `public_records.py` | `/api/v1/public-records/*` | AdminPublicRecordsPage |
 | `sms.py` | `/api/v1/sms/*` | AdminSMSSettingsPage |
 | `meta_tags.py` | `/api/v1/meta-tags/*` | AdminMetaTagsPage |
-| `social_sharing.py` | `/api/v1/social-sharing/*` | AdminSocialSharingPage |
+| ~~`social_sharing.py`~~ | ~~`/api/v1/social-sharing/*`~~ | ~~AdminSocialSharingPage~~ | **Moved to active routers** — see Section 1, Community Group |
 | `overdrive*.py` (3 files) | `/api/v1/overdrive/*` | AdminOverDriveSettingsPage, AdminOverDriveWebhooksPage |
 | `edi.py` | `/api/v1/edi/*` | AdminEDISettingsPage |
 | `link_health.py` | `/api/v1/link-health/*` | AdminLinkHealthPage |
