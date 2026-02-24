@@ -361,8 +361,18 @@ async def shutdown_event():
 
 @app.get("/health")
 async def health_check():
-    """Basic health check endpoint (no logging)."""
-    return {"status": "healthy", "service": "lsc-library"}
+    """Basic liveness check – returns 200 if the process is alive.
+
+    Intentionally lightweight: no DB/Redis calls.
+    """
+    from datetime import datetime, timezone
+
+    return {
+        "status": "healthy",
+        "service": "lsc-library",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "version": settings.app_version,
+    }
 
 
 @app.get("/status")
@@ -373,10 +383,55 @@ async def status_redirect():
 
 @app.get("/api/v1/health")
 async def api_health():
-    """API health check endpoint."""
-    return {
-        "status": "ok",
+    """Quick API health probe – verifies DB + Redis connectivity."""
+    import time as _time
+    from datetime import datetime, timezone
+    from sqlalchemy import text as _text
+
+    checks = {}
+    overall = "ok"
+
+    # Quick DB check
+    try:
+        from .core.database import AsyncSessionLocal
+        _start = _time.perf_counter()
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(_text("SELECT 1"))
+            result.scalar()
+        checks["database"] = {
+            "status": "healthy",
+            "response_time_ms": round((_time.perf_counter() - _start) * 1000, 2),
+        }
+    except Exception as e:
+        checks["database"] = {"status": "unhealthy", "error": str(e)}
+        overall = "unhealthy"
+
+    # Quick Redis check
+    try:
+        import redis.asyncio as _aioredis
+        _start = _time.perf_counter()
+        _rc = _aioredis.from_url(
+            settings.REDIS_URL, socket_connect_timeout=3, socket_timeout=3,
+        )
+        await _rc.ping()
+        checks["redis"] = {
+            "status": "healthy",
+            "response_time_ms": round((_time.perf_counter() - _start) * 1000, 2),
+        }
+        await _rc.aclose()
+    except Exception as e:
+        checks["redis"] = {"status": "unhealthy", "error": str(e)}
+        if overall != "unhealthy":
+            overall = "degraded"
+
+    response = {
+        "status": overall,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "checks": checks,
     }
+    if overall == "unhealthy":
+        return JSONResponse(status_code=503, content=response)
+    return response
 
 
 @app.get("/api/v1/health/db")
