@@ -93,7 +93,7 @@ function ToastItem({
       style={{ maxWidth: 380 }}
     >
       <div className={`mt-0.5 rounded-full p-1.5 ${info.bgClass}`}>
-        <Icon className={`h-4 w-4 ${info.colorClass}`} />
+        <Icon aria-hidden="true" className={`h-4 w-4 ${info.colorClass}`} />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
@@ -108,7 +108,7 @@ function ToastItem({
         className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 hover:text-earth-600 dark:text-earth-400 dark:hover:bg-earth-700 dark:hover:text-earth-300"
         aria-label="Dismiss notification"
       >
-        <X className="h-4 w-4" />
+        <X aria-hidden="true" className="h-4 w-4" />
       </button>
     </div>
   )
@@ -135,7 +135,7 @@ function NotificationItem({
       }`}
     >
       <div className={`mt-0.5 flex-shrink-0 rounded-full p-1.5 ${info.bgClass}`}>
-        <Icon className={`h-4 w-4 ${info.colorClass}`} />
+        <Icon aria-hidden="true" className={`h-4 w-4 ${info.colorClass}`} />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2">
@@ -163,7 +163,7 @@ function NotificationItem({
           aria-label="Mark as read"
           title="Mark as read"
         >
-          <Check className="h-4 w-4" />
+          <Check aria-hidden="true" className="h-4 w-4" />
         </button>
       )}
     </div>
@@ -250,8 +250,9 @@ export default function NotificationCenter({
           className="relative rounded-full p-2 text-earth-600 hover:bg-earth-100 hover:text-earth-900 dark:text-earth-300 dark:hover:bg-earth-700 dark:hover:text-earth-100"
           aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
           aria-expanded={isOpen}
+          aria-haspopup="true"
         >
-          <Bell className="h-5 w-5" />
+          <Bell aria-hidden="true" className="h-5 w-5" />
           {unreadCount > 0 && (
             <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
               {unreadCount > 99 ? '99+' : unreadCount}
@@ -285,14 +286,14 @@ export default function NotificationCenter({
                   title={`WebSocket: ${connectionState}`}
                 >
                   {isConnected ? (
-                    <Wifi className="h-3 w-3" />
+                    <Wifi aria-hidden="true" className="h-3 w-3" />
                   ) : (
                     <button
                       onClick={reconnect}
                       className="flex items-center gap-1 hover:text-earth-600"
-                      title="Click to reconnect"
+                      aria-label="Reconnect to notifications"
                     >
-                      <WifiOff className="h-3 w-3" />
+                      <WifiOff aria-hidden="true" className="h-3 w-3" />
                       <span>Reconnect</span>
                     </button>
                   )}
@@ -303,7 +304,7 @@ export default function NotificationCenter({
                     className="flex items-center gap-1 rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/20"
                     title="Mark all as read"
                   >
-                    <CheckCheck className="h-3 w-3" />
+                    <CheckCheck aria-hidden="true" className="h-3 w-3" />
                     Mark all read
                   </button>
                 )}

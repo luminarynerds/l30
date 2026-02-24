@@ -70,7 +70,7 @@ export function ComputerReservationCard({
       {/* Location */}
       {computer.location && (
         <div className="flex items-center gap-2 mb-3 text-sm text-earth-700">
-          <MapPin className="w-4 h-4" />
+          <MapPin aria-hidden="true" className="w-4 h-4" />
           {computer.location}
         </div>
       )}
@@ -79,13 +79,13 @@ export function ComputerReservationCard({
       <div className="grid grid-cols-2 gap-3 mb-4">
         {computer.has_internet && (
           <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 px-2 py-1 rounded">
-            <Wifi className="w-4 h-4" />
+            <Wifi aria-hidden="true" className="w-4 h-4" />
             Internet
           </div>
         )}
         {computer.has_print_release && (
           <div className="flex items-center gap-2 text-sm text-blue-700 bg-blue-50 px-2 py-1 rounded">
-            <Printer className="w-4 h-4" />
+            <Printer aria-hidden="true" className="w-4 h-4" />
             Printing
           </div>
         )}
@@ -93,12 +93,12 @@ export function ComputerReservationCard({
           computer.has_magnifier ||
           computer.has_keyboard_options) && (
           <div className="flex items-center gap-2 text-sm text-purple-700 bg-purple-50 px-2 py-1 rounded">
-            <Accessibility className="w-4 h-4" />
+            <Accessibility aria-hidden="true" className="w-4 h-4" />
             Accessible
           </div>
         )}
         <div className="flex items-center gap-2 text-sm text-earth-700 bg-earth-50 px-2 py-1 rounded">
-          <Clock className="w-4 h-4" />
+          <Clock aria-hidden="true" className="w-4 h-4" />
           {computer.max_session_minutes}min max
         </div>
       </div>

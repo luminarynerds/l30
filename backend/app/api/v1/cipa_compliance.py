@@ -1057,13 +1057,4 @@ async def generate_cipa_report(
     )
 
 
-@router.get("/bypass/{bypass_id}/revoke")
-async def get_bypass__bypass_id__revoke_status(
-    bypass_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /bypass/{bypass_id}/revoke action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
 
