@@ -1078,7 +1078,7 @@ npm audit fix
 If you're still experiencing issues:
 
 1. **Check Documentation**
-   - See `/opt/lsc/docs/` for comprehensive guides
+   - See `/home/user/lsc/docs/` for comprehensive guides
    - Review ARCHITECTURE.md for system design
    - Check API docs at http://localhost:8000/docs
 
