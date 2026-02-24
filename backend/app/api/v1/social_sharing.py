@@ -293,6 +293,104 @@ async def get_share_stats(
     }
 
 
+@router.get("/stats")
+async def get_aggregate_share_stats(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """
+    Get aggregate share statistics for the admin dashboard.
+    Requires authentication.
+    """
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    week_start = today_start - timedelta(days=7)
+    month_start = today_start - timedelta(days=30)
+
+    # Count share events by time window
+    total_today = (await db.execute(
+        select(func.count()).select_from(ShareEvent).where(
+            ShareEvent.shared_at >= today_start
+        )
+    )).scalar() or 0
+
+    total_week = (await db.execute(
+        select(func.count()).select_from(ShareEvent).where(
+            ShareEvent.shared_at >= week_start
+        )
+    )).scalar() or 0
+
+    total_month = (await db.execute(
+        select(func.count()).select_from(ShareEvent).where(
+            ShareEvent.shared_at >= month_start
+        )
+    )).scalar() or 0
+
+    # Platform breakdown from ShareStatistics aggregate
+    all_stats = (await db.execute(select(ShareStatistics))).scalars().all()
+
+    shares_by_platform = {
+        "facebook": sum(s.facebook_shares for s in all_stats),
+        "twitter": sum(s.twitter_shares for s in all_stats),
+        "linkedin": sum(s.linkedin_shares for s in all_stats),
+        "reddit": sum(s.reddit_shares for s in all_stats),
+        "email": sum(s.email_shares for s in all_stats),
+        "copy_link": sum(s.copy_link_shares for s in all_stats),
+        "whatsapp": sum(s.whatsapp_shares for s in all_stats),
+        "telegram": sum(s.telegram_shares for s in all_stats),
+    }
+
+    # Top shared items
+    top_items_rows = (await db.execute(
+        select(ShareStatistics)
+        .order_by(ShareStatistics.total_shares.desc())
+        .limit(10)
+    )).scalars().all()
+
+    most_shared_items = []
+    for row in top_items_rows:
+        if row.total_shares <= 0:
+            continue
+        # Try to get item title
+        item_title = f"{row.resource_type} #{row.resource_id}"
+        if row.resource_type == ShareableResourceType.book:
+            item = (await db.execute(
+                select(CatalogItem).where(CatalogItem.id == row.resource_id)
+            )).scalars().first()
+            if item:
+                item_title = item.title
+        elif row.resource_type == ShareableResourceType.event:
+            event = (await db.execute(
+                select(Event).where(Event.id == row.resource_id)
+            )).scalars().first()
+            if event:
+                item_title = event.title
+        elif row.resource_type == ShareableResourceType.reading_list:
+            rl = (await db.execute(
+                select(ReadingList).where(ReadingList.id == row.resource_id)
+            )).scalars().first()
+            if rl:
+                item_title = rl.name
+        most_shared_items.append({
+            "item_id": row.resource_id,
+            "item_title": item_title,
+            "share_count": row.total_shares,
+        })
+
+    return {
+        "total_shares_today": total_today,
+        "total_shares_week": total_week,
+        "total_shares_month": total_month,
+        "shares_by_platform": shares_by_platform,
+        "most_shared_items": most_shared_items,
+    }
+
+
 @router.get("/analytics/top-shared")
 async def get_top_shared_resources(
     resource_type: Optional[ShareableResourceType] = Query(None),
@@ -385,7 +483,7 @@ async def get_user_share_history(
     shares = (await db.execute(
         select(ShareEvent)
         .where(ShareEvent.user_id == current_user.id)
-        .order_by(ShareEvent.created_at.desc())
+        .order_by(ShareEvent.shared_at.desc())
         .offset(offset)
         .limit(limit)
     )).scalars().all()
@@ -401,7 +499,7 @@ async def get_user_share_history(
                 "resource_id": s.resource_id,
                 "platform": s.platform,
                 "is_public_resource": s.is_public_resource,
-                "created_at": s.created_at.isoformat(),
+                "shared_at": s.shared_at.isoformat() if s.shared_at else None,
             }
             for s in shares
         ],
