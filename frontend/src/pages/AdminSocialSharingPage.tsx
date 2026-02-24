@@ -72,7 +72,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/social-sharing/config", {
+      const response = await fetch("/api/v1/sharing/config", {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch config")
@@ -88,7 +88,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/social-sharing/stats", {
+      const response = await fetch("/api/v1/sharing/stats", {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch stats")
@@ -110,7 +110,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
     if (!token || !config) return
     setIsSaving(true)
     try {
-      const response = await fetch("/api/v1/social-sharing/config", {
+      const response = await fetch("/api/v1/sharing/config", {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
