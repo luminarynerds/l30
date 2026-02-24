@@ -79,6 +79,7 @@ def register_core_content_routers(app: FastAPI) -> None:
     """Register core content and operational routers."""
     events = _lazy_import('app.api.v1.events')
     reports = _lazy_import('app.api.v1.reports')
+    report_exports = _lazy_import('app.api.v1.report_exports')
     api_status = _lazy_import('app.api.v1.api_status')
     health = _lazy_import('app.api.v1.health')
     system_status = _lazy_import('app.api.v1.system_status')
@@ -87,6 +88,7 @@ def register_core_content_routers(app: FastAPI) -> None:
     panic_alert = _lazy_import('app.api.v1.panic_alert')
     app.include_router(events.router, prefix="/api/v1")
     app.include_router(reports.router, prefix="/api/v1")
+    app.include_router(report_exports.router, prefix="/api/v1")
     app.include_router(api_status.router, prefix="/api/v1")
     app.include_router(health.router, prefix="/api/v1")
     app.include_router(system_status.router, prefix="/api/v1")

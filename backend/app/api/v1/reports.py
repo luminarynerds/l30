@@ -34,6 +34,7 @@ from ...schemas.analytics import (AnalyticsDashboardResponse, CirculationStats,
 #                                            FineAnalytics,
 #                                            PatronEngagementAnalytics,
 #                                            ReadingAnalytics)
+from ...utils.report_export import make_export_response
 from .auth import get_current_user
 from .dependencies import check_staff_access
 
@@ -42,10 +43,11 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 
 @router.get("/circulation/daily")
 async def get_daily_stats(
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get today's circulation statistics"""
+    """Get today's circulation statistics. Add ?format=csv|excel|pdf to download."""
     check_staff_access(current_user)
 
     today_start = datetime.combine(date.today(), datetime.min.time())
@@ -82,13 +84,20 @@ async def get_daily_stats(
     )
     overdue_count = overdue_result.scalar() or 0
 
-    return {
+    data = {
         "date": date.today().isoformat(),
         "checkouts_today": checkouts_today,
         "returns_today": returns_today,
         "active_checkouts": active_checkouts,
         "overdue_count": overdue_count,
     }
+
+    if format:
+        export = make_export_response(data, format, title="Daily Circulation Statistics", filename_prefix="daily_stats")
+        if export:
+            return export
+
+    return data
 
 
 @router.get("/circulation/overdue")
@@ -101,6 +110,7 @@ async def get_overdue_items(
     patron_id: int | None = Query(None, description="Filter by specific patron ID"),
     sort_by: str = Query("due_date", description="Sort field: days_overdue, patron_name, due_date, item_title"),
     sort_order: str = Query("asc", description="Sort order: asc or desc"),
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -224,13 +234,21 @@ async def get_overdue_items(
             }
         )
 
-    return {"items": items, "total": total, "page": page}
+    data = {"items": items, "total": total, "page": page}
+
+    if format:
+        export = make_export_response(data, format, title="Overdue Items Report", filename_prefix="overdue_items")
+        if export:
+            return export
+
+    return data
 
 
 @router.get("/circulation/popular")
 async def get_popular_items(
     days: int = Query(30, ge=1, le=365),
     limit: int = Query(10, ge=1, le=50),
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -277,15 +295,23 @@ async def get_popular_items(
                 }
             )
 
-    return {"period_days": days, "items": items}
+    data = {"period_days": days, "items": items}
+
+    if format:
+        export = make_export_response(data, format, title="Popular Items Report", filename_prefix="popular_items")
+        if export:
+            return export
+
+    return data
 
 
 @router.get("/circulation/holds")
 async def get_hold_stats(
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get hold queue statistics"""
+    """Get hold queue statistics. Add ?format=csv|excel|pdf to download."""
     check_staff_access(current_user)
 
     # Pending holds
@@ -315,19 +341,27 @@ async def get_hold_stats(
     # avg_wait_days = avg_wait_result.scalar()
     avg_wait_days = None  # Temporarily disabled until migration adds fulfilled_at field
 
-    return {
+    data = {
         "pending_holds": pending,
         "ready_for_pickup": ready,
         "avg_wait_days": round(float(avg_wait_days), 1) if avg_wait_days else None,
     }
 
+    if format:
+        export = make_export_response(data, format, title="Hold Queue Statistics", filename_prefix="hold_stats")
+        if export:
+            return export
+
+    return data
+
 
 @router.get("/circulation/fines")
 async def get_fine_stats(
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get fine collection statistics"""
+    """Get fine collection statistics. Add ?format=csv|excel|pdf to download."""
     check_staff_access(current_user)
 
     # Outstanding fines
@@ -363,21 +397,29 @@ async def get_fine_stats(
     )
     patrons_with_fines = patrons_with_fines_result.scalar() or 0
 
-    return {
+    data = {
         "outstanding_total": float(outstanding),
         "paid_this_month": float(paid_this_month),
         "waived_this_month": float(waived_this_month),
         "patrons_with_fines": patrons_with_fines,
     }
 
+    if format:
+        export = make_export_response(data, format, title="Fine Collection Statistics", filename_prefix="fine_stats")
+        if export:
+            return export
+
+    return data
+
 
 @router.get("/circulation/trends")
 async def get_circulation_trends(
     days: int = Query(30, ge=7, le=365),
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get daily checkout trends"""
+    """Get daily checkout trends. Add ?format=csv|excel|pdf to download."""
     check_staff_access(current_user)
 
     since = date.today() - timedelta(days=days)
@@ -405,15 +447,23 @@ async def get_circulation_trends(
             }
         )
 
-    return {"period_days": days, "data": data_points}
+    data = {"period_days": days, "data": data_points}
+
+    if format:
+        export = make_export_response(data, format, title="Circulation Trends", filename_prefix="circulation_trends")
+        if export:
+            return export
+
+    return data
 
 
 @router.get("/inventory/summary")
 async def get_inventory_summary(
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get inventory summary statistics"""
+    """Get inventory summary statistics. Add ?format=csv|excel|pdf to download."""
     check_staff_access(current_user)
 
     # Total copies
@@ -430,11 +480,18 @@ async def get_inventory_summary(
     catalog_result = await db.execute(select(func.count(CatalogItem.id)))
     total_titles = catalog_result.scalar() or 0
 
-    return {
+    data = {
         "total_copies": total_copies,
         "total_titles": total_titles,
         "by_condition": by_condition,
     }
+
+    if format:
+        export = make_export_response(data, format, title="Inventory Summary", filename_prefix="inventory_summary")
+        if export:
+            return export
+
+    return data
 
 
 # ============================================================================
