@@ -450,12 +450,4 @@ async def check_check_platforms(
 
 
 
-@router.get("/cleanup")
-async def get_cleanup(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /cleanup information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
 
