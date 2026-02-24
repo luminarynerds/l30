@@ -43,6 +43,14 @@ dependencies = [
     "pillow>=12.1.1",  # Security: Fix CVE-2026-25990 (out-of-bounds write in PSD processing)
     "twisted>=24.7.0",  # Security: Fix CVE-2024-41810, CVE-2024-41671 (XSS and info disclosure)
     # anthropic removed: 0 imports found in codebase (unused dependency)
+    # OpenTelemetry - Distributed tracing across FastAPI, SQLAlchemy, Redis, httpx
+    "opentelemetry-api>=1.20.0",
+    "opentelemetry-sdk>=1.20.0",
+    "opentelemetry-instrumentation-fastapi>=0.41b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.41b0",
+    "opentelemetry-instrumentation-redis>=0.41b0",
+    "opentelemetry-instrumentation-httpx>=0.41b0",
+    "opentelemetry-exporter-otlp>=1.20.0",
 ]
 
 [project.optional-dependencies]
