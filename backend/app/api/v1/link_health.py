@@ -416,7 +416,7 @@ async def check_check(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /check."""
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -426,7 +426,7 @@ async def check_check_external_resources(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /check/external-resources."""
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -436,7 +436,7 @@ async def check_check_lesson_resources(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /check/lesson-resources."""
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -446,7 +446,7 @@ async def check_check_platforms(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /check/platforms."""
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -456,6 +456,5 @@ async def get_cleanup(
     current_user: User = Depends(get_current_user),
 ):
     """Get /cleanup information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

@@ -13,6 +13,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
+import { DASHBOARD_REFRESH_INTERVAL_MS } from '@/constants/timeouts';
 import { AlertCircle, AlertTriangle, AlertOctagon, Shield, Clock, CheckCircle } from 'lucide-react';
 
 interface BuildingStatus {
@@ -68,7 +69,7 @@ const EmergencyRouting: React.FC = () => {
       const response = await fetch('/api/v1/emergency/dashboard');
       return response.json();
     },
-    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchInterval: DASHBOARD_REFRESH_INTERVAL_MS, // Refetch every 30 seconds
   });
 
   // Fetch building status

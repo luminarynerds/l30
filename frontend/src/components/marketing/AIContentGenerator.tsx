@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
+import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import {
   Sparkles,
   Copy,
@@ -127,7 +128,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
         await navigator.clipboard.writeText(result.generated_text)
         setCopied(true)
         toast.success('Copied to clipboard')
-        setTimeout(() => setCopied(false), 2000)
+        setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
       } catch {
         toast.error('Failed to copy to clipboard')
       }

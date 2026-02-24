@@ -2,6 +2,8 @@
 
 import logging
 from datetime import datetime, timezone
+
+logger = logging.getLogger(__name__)
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -115,6 +117,7 @@ async def search_meetings(
             dt_from = datetime.strptime(date_from, "%Y-%m-%d").replace(tzinfo=timezone.utc)
             filters.append(BoardMeeting.scheduled_date >= dt_from)
         except ValueError:
+            logger.warning("Invalid date_from filter value: %s", date_from)
             pass
 
     if date_to:
@@ -125,6 +128,7 @@ async def search_meetings(
             dt_to = dt_to.replace(hour=23, minute=59, second=59)
             filters.append(BoardMeeting.scheduled_date <= dt_to)
         except ValueError:
+            logger.warning("Invalid date_to filter value: %s", date_to)
             pass
 
     # Committee filter

@@ -6,6 +6,7 @@
 
 import { useState } from 'react'
 import { CheckCircle, Calendar, Clock, User, Mail, Bell, X, Copy } from 'lucide-react'
+import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import {
   Dialog,
   DialogContent,
@@ -51,7 +52,7 @@ Skill Level: ${booking.skill_level}
 
     navigator.clipboard.writeText(confirmationText)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
     toast.success('Confirmation copied to clipboard')
   }
 

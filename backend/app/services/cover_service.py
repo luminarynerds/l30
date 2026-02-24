@@ -77,7 +77,8 @@ async def check_open_library_cover_exists(isbn: str) -> Optional[str]:
         logger.debug(f"Timeout checking Open Library cover for ISBN {isbn}")
     except httpx.RequestError as e:
         logger.debug(f"Error checking Open Library cover for ISBN {isbn}: {e}")
-    except ValueError:
+    except ValueError as e:
+        logger.warning("Failed to parse Open Library cover response for ISBN %s: %s", isbn, e)
         pass
 
     return None

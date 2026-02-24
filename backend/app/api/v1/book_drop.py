@@ -1252,6 +1252,5 @@ async def get_exceptions__exception_id__resolve(
     current_user: User = Depends(get_current_user),
 ):
     """Get /exceptions/{exception_id}/resolve information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

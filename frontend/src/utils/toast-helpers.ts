@@ -28,13 +28,14 @@
 
 import toast, { ToastOptions } from 'react-hot-toast'
 import { BRAND_ERROR_MESSAGES, SUCCESS_MESSAGES } from '@/constants/brandMessages'
+import { TOAST_DURATION_MS } from '@/constants/timeouts'
 
 // ============================================================================
 // Default Toast Options
 // ============================================================================
 
 const defaultOptions: ToastOptions = {
-  duration: 5000,
+  duration: TOAST_DURATION_MS,
   position: 'top-right',
   style: {
     background: '#2C241B',

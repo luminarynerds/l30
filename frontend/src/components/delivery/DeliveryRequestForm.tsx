@@ -10,6 +10,7 @@
 
 import React, { useState } from 'react'
 import { AlertCircle, CheckCircle, Loader2, Package } from 'lucide-react'
+import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import {
   createDeliveryRequest,
   DeliveryFrequency,
@@ -60,8 +61,8 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
 
       onSuccess?.(request)
 
-      // Reset success message after 3 seconds
-      setTimeout(() => setSuccess(false), 3000)
+      // Reset success message after feedback duration
+      setTimeout(() => setSuccess(false), SUCCESS_FEEDBACK_DURATION_MS)
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Failed to create delivery request'

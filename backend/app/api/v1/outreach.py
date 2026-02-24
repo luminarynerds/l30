@@ -1505,8 +1505,7 @@ async def get_bulk_checkouts__checkout_id__items(
     current_user: User = Depends(get_current_user),
 ):
     """Get /bulk-checkouts/{checkout_id}/items information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1517,8 +1516,7 @@ async def get_bulk_checkouts__checkout_id__return_status(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /bulk-checkouts/{checkout_id}/return action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1529,8 +1527,7 @@ async def get_bulk_checkouts__checkout_id__return_all_status(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /bulk-checkouts/{checkout_id}/return-all action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1541,8 +1538,7 @@ async def get_deposits__deposit_id__apply(
     current_user: User = Depends(get_current_user),
 ):
     """Get /deposits/{deposit_id}/apply information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1553,8 +1549,7 @@ async def get_deposits__deposit_id__refund(
     current_user: User = Depends(get_current_user),
 ):
     """Get /deposits/{deposit_id}/refund information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1565,6 +1560,5 @@ async def get_institutional_cards__card_id__checkout(
     current_user: User = Depends(get_current_user),
 ):
     """Get /institutional-cards/{card_id}/checkout information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

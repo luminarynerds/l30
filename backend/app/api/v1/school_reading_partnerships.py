@@ -5,6 +5,8 @@ Manages reading programs tied to schools, shared reading lists, and teacher dash
 
 import logging
 from datetime import datetime, timezone
+
+logger = logging.getLogger(__name__)
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -790,7 +792,8 @@ async def get_program_book_recommendations(
     if checkout.notes and "Reading Program ID:" in checkout.notes:
         try:
             program_id = int(checkout.notes.split("Reading Program ID: ")[1].split(".")[0])
-        except (IndexError, ValueError):
+        except (IndexError, ValueError) as e:
+            logger.warning("Failed to extract program ID from checkout notes: %s", e)
             pass
 
     # Get shared reading lists that might be relevant

@@ -8,6 +8,7 @@ import {
   Copy,
   CheckCircle,
 } from 'lucide-react'
+import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 
 interface PatronWithHolds {
   patron_id: number
@@ -77,7 +78,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
   const handleCopyMessage = () => {
     navigator.clipboard.writeText(message)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
   }
 
   return (

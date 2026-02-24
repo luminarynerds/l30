@@ -13,6 +13,7 @@ import {
   CircularProgress,
   Stack,
 } from '@mui/material';
+import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 import { Copy as CopyIcon, Share as ShareIcon } from 'lucide-react';
 import { trackShare } from '@/api/share-service';
 
@@ -106,8 +107,8 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
         // Non-blocking — don't prevent sharing if tracking fails
       });
 
-      // Reset copied indicator after 3 seconds
-      setTimeout(() => setCopied(false), 3000);
+      // Reset copied indicator after feedback duration
+      setTimeout(() => setCopied(false), SUCCESS_FEEDBACK_DURATION_MS);
     } catch (_err) {
       console.error('Failed to copy to clipboard:', _err);
       setError('Failed to copy to clipboard');

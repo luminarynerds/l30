@@ -3,6 +3,7 @@ import { Modal } from '../ui/Modal';
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext';
 import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader } from 'lucide-react';
+import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 
 interface StaffFeatureFlagsModalProps {
   isOpen: boolean;
@@ -100,7 +101,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
       await refetch();
 
       // Clear success message after 3 seconds
-      setTimeout(() => setSuccess(null), 3000);
+      setTimeout(() => setSuccess(null), SUCCESS_FEEDBACK_DURATION_MS);
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : 'Failed to update feature flag';

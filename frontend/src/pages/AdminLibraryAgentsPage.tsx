@@ -6,6 +6,7 @@ import {
   AlertCircle, Check, X
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import {
   getAgents,
   createAgent,
@@ -741,7 +742,7 @@ function KnowledgeTab({
       await createKnowledgeBaseEntry(token, data)
       setShowForm(false)
       setSuccessMsg('Entry added successfully!')
-      setTimeout(() => setSuccessMsg(null), 3000)
+      setTimeout(() => setSuccessMsg(null), SUCCESS_FEEDBACK_DURATION_MS)
       onEntryAdded()
     } catch (err) {
       setError('Failed to add entry. Please try again.')
@@ -949,7 +950,7 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
 
   const showSuccess = (msg: string) => {
     setSuccessMsg(msg)
-    setTimeout(() => setSuccessMsg(null), 3000)
+    setTimeout(() => setSuccessMsg(null), SUCCESS_FEEDBACK_DURATION_MS)
   }
 
   // Load agents

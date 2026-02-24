@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Users, AlertCircle } from 'lucide-react';
 import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
+import { DASHBOARD_REFRESH_INTERVAL_MS } from '@/constants/timeouts';
 
 /**
  * Queue display showing wait times for busy rooms
@@ -11,7 +12,7 @@ export default function QueueDisplay() {
   const { data: queueDisplay = [], isLoading, error } = useQuery({
     queryKey: ['queue-display'],
     queryFn: () => walkInRoomsApi.getEntranceDisplay(),
-    refetchInterval: 30000, // Refresh every 30 seconds
+    refetchInterval: DASHBOARD_REFRESH_INTERVAL_MS, // Refresh every 30 seconds
   });
 
   if (error) {
