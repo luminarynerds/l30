@@ -178,47 +178,94 @@ Build a unified dependency health system with Kubernetes-compatible probes:
 
 ## Enhancement 4: OpenAPI-Generated TypeScript Client to Replace Hand-Maintained API Layer
 
+**Status: IMPLEMENTED** -- core infrastructure is in place with a reference migration.
+
 ### Problem
 
 The frontend has **128 hand-written API client files** in `frontend/src/api/` (e.g., `circulation-api.ts`, `catalog-api.ts`, `board-api.ts`), each manually defining request functions, URL paths, and TypeScript types that must stay in sync with the backend's FastAPI endpoints and Pydantic schemas. Meanwhile, FastAPI automatically produces a complete OpenAPI 3.1 specification at `/openapi.json` that already describes every route, parameter, request body, and response model.
 
 There is no mechanism to detect when a backend schema change (renaming a field, adding a required parameter, changing a response shape) breaks the frontend. Drift between the two layers is discovered only at runtime or during manual testing. With 297 backend endpoint files and 128 frontend API files, keeping them aligned manually does not scale.
 
-### Proposed Solution
+### What was implemented
 
-Auto-generate the frontend API client from the backend's OpenAPI spec:
+**Backend fix -- complete router registration during spec generation:**
 
-**Tooling changes:**
+- `backend/scripts/generate_openapi.py` now calls `register_all_routers(app)` before extracting the schema, since routers are normally registered lazily on startup. This produces a spec with all **1,584 endpoints** and **1,689 schemas**.
 
-1. Add `openapi-typescript` (for type generation) and `openapi-fetch` (for a type-safe fetch wrapper) to `frontend/package.json` as dev/runtime dependencies. These are lightweight, well-maintained libraries specifically designed for this workflow.
+**Frontend tooling -- openapi-typescript + openapi-fetch pipeline:**
 
-2. Add a `generate:api` npm script that fetches `http://localhost:8000/openapi.json` and produces `frontend/src/api/generated/schema.d.ts` containing all request/response types.
+- `openapi-typescript` (devDep) and `openapi-fetch` (dep) added to `package.json`
+- **npm scripts added:**
+  - `npm run api:generate-spec` -- generates `backend/openapi.json` from FastAPI
+  - `npm run api:generate-types` -- generates `frontend/src/api/generated/schema.d.ts` (150,588 lines of typed paths, operations, and component schemas)
+  - `npm run api:generate` -- runs both in sequence (full regeneration)
+  - `npm run api:check` -- CI freshness check (fails if types are stale)
 
-3. Create a thin `frontend/src/api/generated/client.ts` wrapper using `openapi-fetch` that provides typed `GET`, `POST`, `PUT`, `DELETE` methods keyed by path, replacing the manual fetch calls in the 128 individual files.
+**Generated client with auth middleware:**
 
-**CI changes:**
+- `frontend/src/api/generated/client.ts` -- creates an `openapi-fetch` client configured with:
+  - Bearer token injection via middleware (reads from the same in-memory token store)
+  - Silent 401 refresh with retry (same behavior as the hand-written `fetchApi()`)
+  - `credentials: 'include'` for httpOnly refresh cookie support
+  - Type-safe `api.GET(path)`, `api.POST(path, { body })`, etc.
 
-4. Add a CI step that generates the types from the backend's OpenAPI spec and runs `tsc --noEmit` to catch type mismatches. If a backend PR changes a response shape that the frontend depends on, the build fails immediately.
+**Reference migration -- circulation domain:**
 
-**Migration path:**
+- `frontend/src/api/domains/circulation/circulation-api.generated.ts` demonstrates the migration pattern:
+  - Types (`Checkout`, `Hold`, `Fine`, `FinesSummary`, `JobResponse`) are derived from `components['schemas']` instead of hand-written interfaces
+  - Functions use the generated client (`api.GET`, `api.POST`) with full path + body + response type inference
+  - Status-specific error messages preserved via an `unwrap()` helper
+  - Auth tokens handled automatically by client middleware (no more `token` parameter)
 
-5. Migrate incrementally: new API calls use the generated client, existing files are converted domain-by-domain. The hand-written files can coexist with the generated client during transition.
+**CI freshness check:**
 
-### Impact
+- `frontend/scripts/check-api-types-freshness.mjs` -- regenerates types to a temp file and diffs against the committed `schema.d.ts`. Exit code 1 if stale.
 
-- Eliminates an entire class of bugs (frontend/backend type drift) caught only at runtime today
-- Reduces boilerplate: new backend endpoints are immediately callable from the frontend with full type safety -- no manual API file needed
-- CI catches breaking API changes before merge, not after deployment
-- Reduces 128 hand-maintained API files to a single generated source of truth
+### Key differences spotted during migration (spec vs. hand-written types)
 
-### Key files to modify
+These are exactly the kind of drift the generated types will prevent going forward:
 
-- `frontend/package.json` (add `openapi-typescript`, `openapi-fetch`)
-- New: `frontend/src/api/generated/schema.d.ts` (auto-generated types)
-- New: `frontend/src/api/generated/client.ts` (type-safe fetch wrapper)
-- New: `scripts/generate-api-types.sh` (generation script)
-- CI configuration (add type-check step after generation)
-- Incremental migration of existing `frontend/src/api/*.ts` files
+| Hand-written type | Spec type | Difference |
+|---|---|---|
+| `Checkout.status: 'active' \| 'returned' \| 'overdue' \| 'lost'` | `CheckoutStatus: 'active' \| 'returned' \| 'overdue' \| 'lost' \| 'lost_by_patron' \| 'lost_in_transit' \| 'claims_returned' \| 'damaged' \| 'returned_damaged'` | Missing 5 status values |
+| `FinesSummary.total_outstanding: number` | `FineSummary.total_outstanding: string` (decimal pattern) | Number vs string (backend uses Decimal) |
+| `cancelHold()` calls `DELETE /circulation/holds/{holdId}` | No DELETE endpoint exists in the spec | Endpoint does not exist in backend |
+| `checkinItem()` sends JSON body `{ checkout_id, barcode }` | `POST /circulation/checkin` takes `checkout_id` as query param | Body vs query parameter mismatch |
+
+### How to migrate a hand-written API file
+
+```bash
+# 1. Regenerate types (if backend changed)
+npm run api:generate
+
+# 2. Create a .generated.ts file next to the hand-written one
+#    Import types from the generated schema:
+#      import type { components } from '@/api/generated/schema'
+#      export type MyType = components['schemas']['BackendSchemaName']
+
+# 3. Replace fetchApi() calls with the generated client:
+#      import { api } from '@/api/generated/client'
+#      const result = await api.GET('/api/v1/my/endpoint')
+
+# 4. Update consumers to import from the new file
+
+# 5. Delete the old hand-written file when all consumers are migrated
+```
+
+### Remaining work
+
+- Migrate the remaining ~127 hand-written API client files (domain by domain)
+- Add `npm run api:check` to CI pipeline configuration
+- Add `npm run api:generate` to a pre-commit hook or PR template checklist
+
+### Key files
+
+- `backend/scripts/generate_openapi.py` (fixed to register all routers)
+- `frontend/package.json` (new scripts: `api:generate`, `api:check`)
+- `frontend/src/api/generated/schema.d.ts` (150K lines of generated types)
+- `frontend/src/api/generated/client.ts` (type-safe fetch wrapper with auth middleware)
+- `frontend/src/api/domains/circulation/circulation-api.generated.ts` (reference migration)
+- `frontend/scripts/check-api-types-freshness.mjs` (CI freshness check)
 
 ---
 
