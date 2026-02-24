@@ -1374,34 +1374,4 @@ async def update_privacy_settings(
     )
 
 
-@router.get("/child/consent")
-async def get_child_consent(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /child/consent information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
-
-
-
-@router.get("/child/register")
-async def get_child_register(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /child/register information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
-
-
-
-@router.get("/child/resend-consent")
-async def get_child_resend_consent(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /child/resend-consent information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
 
