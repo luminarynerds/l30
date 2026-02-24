@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { useThemeToggle } from '../hooks/useThemeToggle'
+import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
 import { useStickyHeader } from '../hooks/useStickyHeader'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
@@ -63,6 +64,7 @@ export default function Layout(): React.ReactElement {
   const { isFeatureEnabled } = useOrganizationFeatures()
   const { isSticky, isVisible } = useStickyHeader(80)
   const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()
+  const { settings: accessibilitySettings, updateSetting: updateAccessibilitySetting } = useAccessibility()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -176,6 +178,7 @@ export default function Layout(): React.ReactElement {
   }, [])
 
   const isAdminRoute = location.pathname.startsWith('/admin')
+  const isEssentialsHomeRoute = isEssentialsMode && location.pathname === '/'
 
   return (
     <div className={clsx(
@@ -578,6 +581,22 @@ export default function Layout(): React.ReactElement {
 
         {/* Library Status Banner - shows below header */}
         <LibraryStatusBanner />
+
+        {accessibilitySettings.blinders && (
+          <div className="bg-lsc-orange border-t border-b border-lsc-orange/80">
+            <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-medium text-white">Focus tunnel is on.</span>
+              <span className="text-white/90">This narrows page width to reduce distractions.</span>
+              <button
+                type="button"
+                onClick={() => updateAccessibilitySetting('blinders', false)}
+                className="ml-auto underline underline-offset-2 text-white hover:no-underline focus-visible:outline-none"
+              >
+                Turn off
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Main Content */}
@@ -587,11 +606,13 @@ export default function Layout(): React.ReactElement {
           "flex-1",
           isAdminRoute
             ? "overflow-hidden min-h-0"
-            : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
+            : isEssentialsHomeRoute
+              ? "w-full pb-24 lg:pb-8"
+              : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
         )}
         tabIndex={-1}
       >
-        {!isAdminRoute && <Breadcrumbs />}
+        {!isAdminRoute && !isEssentialsHomeRoute && <Breadcrumbs />}
         <Outlet />
       </main>
 
