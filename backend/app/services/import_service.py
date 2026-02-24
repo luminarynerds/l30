@@ -1032,7 +1032,7 @@ class ImportService:
             try:
                 pub_year = int(data["publication_year"])
             except ValueError:
-                pass
+                logger.warning("Invalid publication_year value: %s", data["publication_year"])
 
         item = CatalogItem(
             title=data.get("title", "").strip(),
@@ -1066,14 +1066,14 @@ class ImportService:
             try:
                 copy_number = int(data["copy_number"])
             except ValueError:
-                pass
+                logger.warning("Invalid copy_number value: %s", data["copy_number"])
 
         replacement_cost = None
         if data.get("replacement_cost"):
             try:
                 replacement_cost = float(data["replacement_cost"])
             except ValueError:
-                pass
+                logger.warning("Invalid replacement_cost value: %s", data["replacement_cost"])
 
         copy = ItemCopy(
             catalog_item_id=int(data["catalog_id"]),
