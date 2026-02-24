@@ -127,6 +127,7 @@
     "libraryFullName": "Little Schitt Creek Regional Library, Somewhere North",
     "switchToLightMode": "Switch to light mode",
     "switchToDarkMode": "Switch to dark mode",
+    "darkMode": "Dark mode",
     "accessibilitySettings": "Accessibility settings",
     "languageSelector": "Select language"
   },
