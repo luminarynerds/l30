@@ -920,7 +920,7 @@ export default function AIToolsPage(): React.ReactElement {
                 disabled={ernieLoading}
                 placeholder="Ask Ernie something..."
                 aria-label="Ask Ernie AI a question"
-                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 disabled:opacity-50"
+                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 disabled:opacity-50"
               />
               <button
                 type="submit"

@@ -9,7 +9,7 @@ interface ReportsListProps {
 }
 
 const STATUS_COLORS = {
-  draft: { bg: 'bg-earth-100', text: 'text-earth-800', icon: 'text-earth-500' },
+  draft: { bg: 'bg-earth-100', text: 'text-earth-800', icon: 'text-earth-600' },
   generated: { bg: 'bg-blue-100', text: 'text-blue-800', icon: 'text-blue-500' },
   validated: { bg: 'bg-green-100', text: 'text-green-800', icon: 'text-green-500' },
   submitted: { bg: 'bg-purple-100', text: 'text-purple-800', icon: 'text-purple-500' },

@@ -169,7 +169,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {/* Search & Filters */}
         <div className="flex flex-wrap gap-4 mb-6">
           <div className="relative flex-1 min-w-full sm:min-w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500" />
             <input
               type="text"
               value={searchQuery}
@@ -208,7 +208,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <h3 className="font-semibold text-earth-900 dark:text-earth-100">{vendor.name}</h3>
-                    <p className="text-sm font-mono text-earth-500 dark:text-earth-400">{vendor.code}</p>
+                    <p className="text-sm font-mono text-earth-600 dark:text-earth-400">{vendor.code}</p>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {vendorEDIStatus[vendor.id] && (
@@ -227,7 +227,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">{vendor.contact_name}</p>
                 )}
 
-                <div className="space-y-1 text-sm text-earth-500 dark:text-earth-400">
+                <div className="space-y-1 text-sm text-earth-600 dark:text-earth-400">
                   {vendor.email && (
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4" />
@@ -250,7 +250,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     </div>
                   )}
                   {vendor.average_delivery_days && (
-                    <div className="flex items-center gap-1 text-earth-500 dark:text-earth-400">
+                    <div className="flex items-center gap-1 text-earth-600 dark:text-earth-400">
                       <Clock className="w-4 h-4" />
                       <span>{vendor.average_delivery_days} days avg</span>
                     </div>
@@ -263,8 +263,8 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
         {vendorsData?.items.length === 0 && (
           <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-            <Building2 className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-            <p className="text-earth-500 dark:text-earth-400">No vendors found.</p>
+            <Building2 className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
+            <p className="text-earth-600 dark:text-earth-400">No vendors found.</p>
           </div>
         )}
 
@@ -276,7 +276,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
                   {editingVendor ? 'Edit Vendor' : 'New Vendor'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} className="text-earth-500 hover:text-earth-700">
+                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} className="text-earth-600 hover:text-earth-700">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -405,18 +405,18 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => { openEditModal(selectedVendor); setSelectedVendor(null) }}
-                    className="p-2 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                    className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
                   >
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button onClick={() => setSelectedVendor(null)} className="text-earth-500 hover:text-earth-700">
+                  <button onClick={() => setSelectedVendor(null)} className="text-earth-600 hover:text-earth-700">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
               </div>
               <div className="p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-earth-500 dark:text-earth-400">{selectedVendor.code}</span>
+                  <span className="font-mono text-earth-600 dark:text-earth-400">{selectedVendor.code}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(selectedVendor.status)}`}>
                     {selectedVendor.status}
                   </span>
@@ -455,18 +455,18 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
                 <div className="pt-4 border-t border-earth-200 dark:border-earth-700 grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm text-earth-500 dark:text-earth-400">Discount</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">Discount</p>
                     <p className="font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.discount_percentage}%</p>
                   </div>
                   <div>
-                    <p className="text-sm text-earth-500 dark:text-earth-400">Avg Delivery</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">Avg Delivery</p>
                     <p className="font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.average_delivery_days ?? '-'} days</p>
                   </div>
                 </div>
 
                 {selectedVendor.notes && (
                   <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
-                    <p className="text-sm text-earth-500 dark:text-earth-400 mb-1">Notes</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Notes</p>
                     <p className="text-earth-700 dark:text-earth-300">{selectedVendor.notes}</p>
                   </div>
                 )}

@@ -158,7 +158,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
 
   if (!events || events.length === 0) {
     return (
-      <div className="text-center py-8 text-earth-500">
+      <div className="text-center py-8 text-earth-600">
         <p>No lifecycle events recorded yet.</p>
       </div>
     )
@@ -193,7 +193,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${eventTypeColors[event.event_type]}`}>
                         {eventTypeLabels[event.event_type]}
                       </span>
-                      <span className="text-xs text-earth-500">
+                      <span className="text-xs text-earth-600">
                         {formatDate(event.created_at)}
                       </span>
                     </div>
@@ -203,7 +203,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
                     )}
 
                     {event.performed_by_name && (
-                      <p className="text-xs text-earth-500">
+                      <p className="text-xs text-earth-600">
                         By: {event.performed_by_name}
                       </p>
                     )}

@@ -92,9 +92,9 @@ export default function BannedBooksPage() {
       case 'RESTRICTED':
         return <AlertTriangle className="w-5 h-5 text-yellow-600" />
       case 'WITHDRAWN':
-        return <Clock className="w-5 h-5 text-earth-500" />
+        return <Clock className="w-5 h-5 text-earth-600" />
       default:
-        return <Clock className="w-5 h-5 text-earth-400" />
+        return <Clock className="w-5 h-5 text-earth-500" />
     }
   }
 

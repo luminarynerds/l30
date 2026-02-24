@@ -106,7 +106,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
             `}
           >
             <Icon
-              className={`w-5 h-5 ${isActive ? colors.text : 'text-earth-500 dark:text-earth-400'}`}
+              className={`w-5 h-5 ${isActive ? colors.text : 'text-earth-600 dark:text-earth-400'}`}
               aria-hidden="true"
             />
           </div>
@@ -123,7 +123,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
             </div>
             <p
               id={`preset-${preset.id}-desc`}
-              className="text-sm text-earth-500 dark:text-earth-400 mt-0.5"
+              className="text-sm text-earth-600 dark:text-earth-400 mt-0.5"
             >
               {preset.description}
             </p>
@@ -134,7 +134,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
       {/* Expand details button */}
       <button
         onClick={() => setShowDetails(!showDetails)}
-        className="absolute top-4 right-4 p-1 text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 rounded"
+        className="absolute top-4 right-4 p-1 text-earth-500 hover:text-earth-600 dark:hover:text-earth-300 rounded"
         aria-expanded={showDetails}
         aria-label={showDetails ? 'Hide details' : 'Show details'}
       >
@@ -261,7 +261,7 @@ export function AccessibilityPresetSelector({
       </div>
 
       {filteredPresets.length === 0 && (
-        <p className="text-center text-earth-500 dark:text-earth-400 py-8">
+        <p className="text-center text-earth-600 dark:text-earth-400 py-8">
           No presets found matching "{searchQuery}"
         </p>
       )}

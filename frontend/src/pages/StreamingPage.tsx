@@ -70,9 +70,9 @@ export default function StreamingPage() {
     return (
       <div className="min-h-screen bg-earth-50 flex items-center justify-center">
         <div className="text-center">
-          <Play className="w-16 h-16 mx-auto mb-4 text-earth-400" />
+          <Play className="w-16 h-16 mx-auto mb-4 text-earth-500" />
           <h2 className="text-xl font-semibold text-earth-900 mb-2">Sign in to access streaming</h2>
-          <p className="text-earth-500">
+          <p className="text-earth-600">
             Log in to your library account to browse and check out streaming content.
           </p>
         </div>
@@ -318,7 +318,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
           {results.length === 0 ? (
             <div className="bg-white rounded-lg shadow p-8 text-center">
               <Search className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-              <p className="text-earth-500">No results found. Try a different search.</p>
+              <p className="text-earth-600">No results found. Try a different search.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
@@ -362,9 +362,9 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                   <div className="p-3">
                     <h3 className="font-medium text-earth-900 line-clamp-2 text-sm">{item.title}</h3>
                     {item.author && (
-                      <p className="text-xs text-earth-500 mt-1 truncate">{item.author}</p>
+                      <p className="text-xs text-earth-600 mt-1 truncate">{item.author}</p>
                     )}
-                    <div className="flex items-center gap-2 mt-2 text-xs text-earth-500">
+                    <div className="flex items-center gap-2 mt-2 text-xs text-earth-600">
                       <span>{formatContentType(item.content_type)}</span>
                       {item.duration_minutes && (
                         <>
@@ -395,7 +395,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 <h2 id="streaming-item-title" className="text-xl font-bold text-earth-900">{selectedItem.title}</h2>
                 <button
                   onClick={() => setSelectedItem(null)}
-                  className="text-earth-400 hover:text-earth-600"
+                  className="text-earth-500 hover:text-earth-600"
                   aria-label="Close item details"
                 >
                   <X className="w-6 h-6" />
@@ -445,7 +445,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                       {selectedItem.description}
                     </p>
                   )}
-                  <div className="text-sm text-earth-500 mb-4">
+                  <div className="text-sm text-earth-600 mb-4">
                     Available on{' '}
                     <span className="font-medium">
                       {selectedItem.service_name
@@ -524,8 +524,8 @@ function CheckoutsTab({
         {checkouts.length === 0 ? (
           <div className="bg-white rounded-lg shadow p-8 text-center">
             <Play className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-            <p className="text-earth-500">You have no active checkouts right now.</p>
-            <p className="text-sm text-earth-400 mt-1">
+            <p className="text-earth-600">You have no active checkouts right now.</p>
+            <p className="text-sm text-earth-500 mt-1">
               Search for content to start watching or listening
             </p>
           </div>
@@ -549,7 +549,7 @@ function CheckoutsTab({
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-earth-900">{checkout.item_title}</h3>
-                    <p className="text-sm text-earth-500">
+                    <p className="text-sm text-earth-600">
                       {checkout.service_name ? formatServiceName(checkout.service_name as unknown) : ''} •{' '}
                       {checkout.item_content_type
                         ? formatContentType(checkout.item_content_type)
@@ -562,7 +562,7 @@ function CheckoutsTab({
                           {getCheckoutTimeRemaining(checkout)}
                         </span>
                       ) : (
-                        <span className="text-sm text-earth-500 flex items-center gap-1">
+                        <span className="text-sm text-earth-600 flex items-center gap-1">
                           <Clock className="w-4 h-4" />
                           {getCheckoutTimeRemaining(checkout)}
                         </span>
@@ -626,7 +626,7 @@ function CheckoutsTab({
                     </div>
                     <div>
                       <p className="font-medium text-earth-900">{checkout.item_title}</p>
-                      <p className="text-sm text-earth-500">
+                      <p className="text-sm text-earth-600">
                         {new Date(checkout.checked_out_at).toLocaleDateString()}
                       </p>
                     </div>
@@ -656,7 +656,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
       <div className="bg-white rounded-lg shadow">
         <div className="p-6 border-b">
           <h2 className="text-lg font-semibold text-earth-900">Monthly Checkout Limits</h2>
-          <p className="text-earth-500 mt-1">
+          <p className="text-earth-600 mt-1">
             Your streaming checkout limits reset on the 1st of each month
           </p>
         </div>
@@ -678,7 +678,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                   </div>
                   <div>
                     <h3 className="font-semibold text-earth-900">{service.service_name}</h3>
-                    <p className="text-sm text-earth-500">
+                    <p className="text-sm text-earth-600">
                       Resets {new Date(service.limit_reset_date).toLocaleDateString()}
                     </p>
                   </div>
@@ -686,12 +686,12 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 <div className="text-right">
                   <p className="text-2xl font-bold text-earth-900">
                     {service.remaining_checkouts}
-                    <span className="text-lg text-earth-400 font-normal">
+                    <span className="text-lg text-earth-500 font-normal">
                       {' '}
                       / {service.monthly_limit}
                     </span>
                   </p>
-                  <p className="text-sm text-earth-500">checkouts remaining this month</p>
+                  <p className="text-sm text-earth-600">checkouts remaining this month</p>
                 </div>
               </div>
 
@@ -714,7 +714,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 />
               </div>
 
-              <p className="text-sm text-earth-500 mt-3">
+              <p className="text-sm text-earth-600 mt-3">
                 You have used {service.current_month_checkouts} of your {service.monthly_limit}{' '}
                 monthly checkouts
               </p>
@@ -770,5 +770,5 @@ function ContentTypeIcon({
   const Icon = icons[type] || Play
   const sizeClass = size === 'large' ? 'w-12 h-12' : 'w-6 h-6'
 
-  return <Icon className={`${sizeClass} text-earth-400`} />
+  return <Icon className={`${sizeClass} text-earth-500`} />
 }

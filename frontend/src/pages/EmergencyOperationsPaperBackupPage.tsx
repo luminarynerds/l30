@@ -416,7 +416,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
               ))
             ) : (
               <div className="p-8 text-center text-earth-600">
-                <FileText className="w-12 h-12 text-earth-400 mx-auto mb-3" />
+                <FileText className="w-12 h-12 text-earth-500 mx-auto mb-3" />
                 <p className="font-semibold">No submissions to display</p>
                 <p className="text-sm mt-1">All paper submissions have been synced</p>
               </div>

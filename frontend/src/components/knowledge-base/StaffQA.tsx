@@ -118,7 +118,7 @@ export default function StaffQA() {
             <h3 className="text-lg font-semibold text-earth-900">Ask a Question</h3>
             <button
               onClick={() => setShowNewQuestion(false)}
-              className="text-earth-400 hover:text-earth-600"
+              className="text-earth-500 hover:text-earth-600"
             >
               <X className="w-5 h-5" />
             </button>
@@ -174,7 +174,7 @@ export default function StaffQA() {
       <div className="space-y-4">
         {!questions || questions.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 rounded-lg border border-earth-200">
-            <MessageSquare className="w-12 h-12 text-earth-400 mx-auto mb-3" />
+            <MessageSquare className="w-12 h-12 text-earth-500 mx-auto mb-3" />
             <p className="text-earth-600">
               {filterAnswered ? 'No answered questions yet.' : 'No questions yet. Be the first to ask!'}
             </p>

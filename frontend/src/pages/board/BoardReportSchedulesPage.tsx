@@ -144,7 +144,7 @@ export default function BoardReportSchedulesPage() {
       {/* Schedules List */}
       {schedules.length === 0 ? (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <Clock className="w-12 h-12 text-earth-400 mx-auto mb-4" />
+          <Clock className="w-12 h-12 text-earth-500 mx-auto mb-4" />
           <p className="text-earth-600 dark:text-earth-400 mb-4">No schedules configured</p>
           <button
             onClick={() => setShowForm(true)}

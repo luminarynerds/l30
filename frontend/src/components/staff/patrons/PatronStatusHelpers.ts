@@ -90,7 +90,7 @@ export function getStatusAvatarClasses(status: PatronStatus): { bg: string; icon
     case "deceased":
       return {
         bg: "bg-earth-100 dark:bg-earth-700/50",
-        icon: "text-earth-500 dark:text-earth-400",
+        icon: "text-earth-600 dark:text-earth-400",
       }
     default:
       return {

@@ -20,7 +20,7 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
   training: 'bg-yellow-100 text-yellow-800',
   system_maintenance: 'bg-red-100 text-red-800',
   content_creation: 'bg-emerald-100 text-emerald-800',
-  other: 'bg-gray-100 text-gray-800',
+  other: 'bg-earth-100 text-earth-800',
 }
 
 /**
@@ -28,7 +28,7 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
  */
 const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
   if (!status.in_focus_time) {
-    return <span className="text-xs text-gray-500">Available</span>
+    return <span className="text-xs text-earth-600">Available</span>
   }
 
   const endTime = status.block?.end_time ? new Date(status.block.end_time) : null
@@ -38,7 +38,7 @@ const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => 
     <div className="flex items-center gap-1">
       <div className="w-2 h-2 bg-red-600 rounded-full animate-pulse" />
       <span className="text-xs font-semibold text-red-600">In Focus Time</span>
-      <span className="text-xs text-gray-600">({minutesLeft}m)</span>
+      <span className="text-xs text-earth-600">({minutesLeft}m)</span>
     </div>
   )
 }
@@ -161,9 +161,9 @@ export const FocusTimeStatusIndicator: React.FC<FocusTimeStatusIndicatorProps> =
 
   if (!mounted || isLoading || !statusData) {
     if (variant === 'status-light') {
-      return <div className="w-6 h-6 bg-gray-300 rounded-full" />
+      return <div className="w-6 h-6 bg-earth-300 rounded-full" />
     }
-    return <span className="text-xs text-gray-400">Loading...</span>
+    return <span className="text-xs text-earth-500">Loading...</span>
   }
 
   switch (variant) {

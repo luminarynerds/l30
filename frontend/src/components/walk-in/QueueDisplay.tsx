@@ -40,7 +40,7 @@ export default function QueueDisplay() {
       </div>
 
       {isLoading ? (
-        <div className="p-6 text-center text-earth-500">
+        <div className="p-6 text-center text-earth-600">
           <div className="animate-pulse">Loading queue information...</div>
         </div>
       ) : (

@@ -171,7 +171,7 @@ export const ClosureReasonTemplates: React.FC<
                 maxLength={255}
                 className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="text-xs text-earth-500 mt-1">
+              <p className="text-xs text-earth-600 mt-1">
                 {customReason.length}/255 characters
               </p>
             </div>

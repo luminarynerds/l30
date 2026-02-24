@@ -221,7 +221,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             </span>
                             <div>
                               <p className="text-sm font-medium text-earth-900 dark:text-earth-100 line-clamp-1">{item.title}</p>
-                              <p className="text-xs text-earth-500 dark:text-earth-400">{item.author ?? 'Unknown'}</p>
+                              <p className="text-xs text-earth-600 dark:text-earth-400">{item.author ?? 'Unknown'}</p>
                             </div>
                           </div>
                           <span className="text-sm text-earth-600 dark:text-earth-400">{item.checkout_count} checkouts</span>
@@ -243,7 +243,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           {index + 1}
                         </div>
                         <p className="mt-2 font-medium text-earth-900 dark:text-earth-100 text-sm">{reader.user_name}</p>
-                        <p className="text-xs text-earth-500 dark:text-earth-400">{reader.total_minutes.toLocaleString()} min</p>
+                        <p className="text-xs text-earth-600 dark:text-earth-400">{reader.total_minutes.toLocaleString()} min</p>
                       </div>
                     ))}
                   </div>
@@ -567,12 +567,12 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                               {fineAnalytics.outstanding_trend.direction === 'up' ? '↑' : fineAnalytics.outstanding_trend.direction === 'down' ? '↓' : '→'} {fineAnalytics.outstanding_trend.change_percentage.toFixed(1)}%
                             </span>
                           </div>
-                          <div className="mt-2 text-sm text-earth-500 dark:text-earth-400">
+                          <div className="mt-2 text-sm text-earth-600 dark:text-earth-400">
                             Previous: ${fineAnalytics.outstanding_trend.previous_value.toFixed(2)} → Current: ${fineAnalytics.outstanding_trend.current_value.toFixed(2)}
                           </div>
                         </div>
                       ) : (
-                        <p className="text-earth-500 dark:text-earth-400 text-center py-8">No trend data available</p>
+                        <p className="text-earth-600 dark:text-earth-400 text-center py-8">No trend data available</p>
                       )}
                     </div>
                   </div>

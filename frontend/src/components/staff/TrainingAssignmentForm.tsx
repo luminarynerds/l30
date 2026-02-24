@@ -269,7 +269,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
               );
             })
           ) : (
-            <p className="text-earth-500 text-center py-8">No training modules assigned yet</p>
+            <p className="text-earth-600 text-center py-8">No training modules assigned yet</p>
           )}
         </div>
       </CardContent>

@@ -635,7 +635,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {clinic.is_virtual && (
                       <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">Virtual</span>
                     )}
-                    <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
                       {clinic.status}
                     </span>
                   </div>
@@ -795,7 +795,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     </span>
                   </td>
                   <td className="py-3 px-3">
-                    <span className={`px-2 py-0.5 rounded text-xs ${form.status === 'active' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs ${form.status === 'active' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
                       {form.status}
                     </span>
                   </td>
@@ -850,7 +850,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {guide.is_published ? (
                       <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Published</span>
                     ) : (
-                      <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300 rounded text-xs">Draft</span>
+                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300 rounded text-xs">Draft</span>
                     )}
                   </div>
                   <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -1097,7 +1097,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{term.term}</p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-1">{term.definition_standard}</p>
                 </div>
-                <span className={`px-1.5 py-0.5 rounded text-xs ${term.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-300'}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs ${term.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
                   {term.is_active ? 'Active' : 'Inactive'}
                 </span>
               </div>

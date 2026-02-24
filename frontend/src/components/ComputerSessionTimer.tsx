@@ -98,11 +98,11 @@ export function ComputerSessionTimer({
         <div className={`text-4xl font-mono font-bold ${textColor}`}>
           {formatTime(timeRemaining)}
         </div>
-        <p className="text-sm text-gray-600 mt-1">Time remaining</p>
+        <p className="text-sm text-earth-600 mt-1">Time remaining</p>
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-gray-200 rounded-full h-2 mb-4 overflow-hidden">
+      <div className="w-full bg-earth-200 rounded-full h-2 mb-4 overflow-hidden">
         <div
           className={`h-full ${isExpired ? "bg-red-500" : isWarning ? "bg-yellow-500" : "bg-blue-500"} rounded-full transition-all`}
           style={{ width: `${Math.min(100, getProgressPercentage())}%` }}
@@ -112,14 +112,14 @@ export function ComputerSessionTimer({
       {/* Session Details */}
       <div className="grid grid-cols-2 gap-2 text-sm mb-4">
         <div>
-          <p className="text-gray-600">Started</p>
-          <p className="text-gray-900">
+          <p className="text-earth-600">Started</p>
+          <p className="text-earth-900">
             {new Date(session.session_start_time).toLocaleTimeString()}
           </p>
         </div>
         <div>
-          <p className="text-gray-600">Ends</p>
-          <p className="text-gray-900">
+          <p className="text-earth-600">Ends</p>
+          <p className="text-earth-900">
             {new Date(session.session_end_time).toLocaleTimeString()}
           </p>
         </div>
@@ -140,7 +140,7 @@ export function ComputerSessionTimer({
           {onLogoff && (
             <button
               onClick={onLogoff}
-              className="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 rounded-lg transition-colors"
+              className="flex-1 bg-earth-600 hover:bg-earth-700 text-white font-medium py-2 rounded-lg transition-colors"
             >
               Log Off
             </button>

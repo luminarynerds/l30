@@ -100,7 +100,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                           ? "text-green-600 dark:text-green-400"
                           : drop.status === "maintenance"
                           ? "text-amber-600 dark:text-amber-400"
-                          : "text-earth-500"
+                          : "text-earth-600"
                       }`}
                     />
                   </div>

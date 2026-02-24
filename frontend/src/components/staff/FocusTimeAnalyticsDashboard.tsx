@@ -124,13 +124,13 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
         <CardContent className="pt-4">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">{label}</p>
+              <p className="text-sm text-earth-600 mb-1">{label}</p>
               <div className={`text-2xl font-bold ${textColor}`}>
                 {value}
                 {unit && <span className="text-sm ml-1">{unit}</span>}
               </div>
               {trend !== undefined && (
-                <p className="text-xs text-gray-600 mt-1">
+                <p className="text-xs text-earth-600 mt-1">
                   {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}% from last period
                 </p>
               )}
@@ -147,12 +147,12 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
       {/* Header */}
       <div>
         <h2 className="text-2xl font-bold mb-2">Focus Time Analytics</h2>
-        <p className="text-gray-600">Track your deep work patterns and productivity metrics</p>
+        <p className="text-earth-600">Track your deep work patterns and productivity metrics</p>
       </div>
 
       {/* Period Selector */}
       <div className="flex gap-2">
-        <span className="text-sm font-semibold text-gray-700 py-2">Time Period:</span>
+        <span className="text-sm font-semibold text-earth-700 py-2">Time Period:</span>
         <Select value={period} onValueChange={setPeriod}>
           <SelectTrigger className="w-40">
             <SelectValue />
@@ -170,7 +170,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
       {analyticsLoading ? (
         <Card>
           <CardContent className="pt-6">
-            <p className="text-gray-500 text-center">Loading analytics...</p>
+            <p className="text-earth-600 text-center">Loading analytics...</p>
           </CardContent>
         </Card>
       ) : (
@@ -219,7 +219,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                     {metrics.completionRate.toFixed(1)}%
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
+                <div className="w-full bg-earth-200 rounded-full h-3">
                   <div
                     className="bg-green-600 h-3 rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(metrics.completionRate, 100)}%` }}
@@ -234,7 +234,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                     {metrics.interruptionRate.toFixed(1)}%
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
+                <div className="w-full bg-earth-200 rounded-full h-3">
                   <div
                     className="bg-orange-600 h-3 rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(metrics.interruptionRate, 100)}%` }}
@@ -243,7 +243,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
               </div>
 
               <div className="pt-4 border-t">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-earth-600">
                   {metrics.completionRate > 80
                     ? '✓ Great job protecting your focus time! You maintain high completion rates.'
                     : metrics.completionRate > 60
@@ -285,7 +285,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                     .slice(0, 6)
 
                   if (types.length === 0) {
-                    return <p className="text-gray-500">No focus blocks yet</p>
+                    return <p className="text-earth-600">No focus blocks yet</p>
                   }
 
                   const maxHours = Math.max(...types.map((t) => t[1].hours))
@@ -298,11 +298,11 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                             <span className="text-sm font-semibold capitalize">
                               {type.replace(/_/g, ' ')}
                             </span>
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-earth-600">
                               {stats.count} blocks · {stats.hours.toFixed(1)}h
                             </span>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div className="w-full bg-earth-200 rounded-full h-2">
                             <div
                               className="bg-blue-600 h-2 rounded-full"
                               style={{

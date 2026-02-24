@@ -48,7 +48,7 @@ const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'S
 
 const RECOGNITION_COLORS: Record<string, string> = {
   bronze: 'text-amber-700 bg-amber-100 dark:text-amber-400 dark:bg-amber-900/30',
-  silver: 'text-gray-700 bg-gray-100 dark:text-gray-300 dark:bg-gray-800',
+  silver: 'text-earth-700 bg-earth-100 dark:text-earth-300 dark:bg-earth-800',
   gold: 'text-yellow-700 bg-yellow-100 dark:text-yellow-400 dark:bg-yellow-900/30',
   platinum: 'text-blue-700 bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30',
   champion: 'text-purple-700 bg-purple-100 dark:text-purple-400 dark:bg-purple-900/30',
@@ -56,7 +56,7 @@ const RECOGNITION_COLORS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-  inactive: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400',
+  inactive: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-400',
   on_leave: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
   pending_approval: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
   terminated: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -69,7 +69,7 @@ function formatDate(d: string): string {
 function VolunteerStatusBadge({ status }: { status: VolunteerStatus }) {
   const label = status.replace(/_/g, ' ');
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[status] ?? 'bg-gray-100 text-gray-800'}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[status] ?? 'bg-earth-100 text-earth-800'}`}>
       {label}
     </span>
   );

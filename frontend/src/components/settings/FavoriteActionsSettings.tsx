@@ -105,7 +105,7 @@ export function FavoriteActionsSettings() {
                     <h4 className="font-medium text-earth-900 dark:text-white">
                       {action.label}
                     </h4>
-                    <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                    <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                       {action.id}
                     </p>
                   </div>
@@ -113,7 +113,7 @@ export function FavoriteActionsSettings() {
                     className={`text-xl ${
                       favorited
                         ? 'text-blue-600 dark:text-blue-400'
-                        : 'text-earth-300 dark:text-earth-600'
+                        : 'text-earth-300 dark:text-earth-400'
                     }`}
                   >
                     ★

@@ -602,7 +602,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 )}
 
                 {nameResults.length === 0 && nameQuery && !isSearchingByName && (
-                  <p className="mb-6 text-center text-earth-500 dark:text-earth-400 text-sm">
+                  <p className="mb-6 text-center text-earth-600 dark:text-earth-400 text-sm">
                     No patrons found. Try a different name or email.
                   </p>
                 )}
@@ -712,7 +712,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 {/* Items list */}
                 <div className="mt-8">
                   {checkedOutItems.length === 0 ? (
-                    <p className="text-center text-earth-500 dark:text-earth-400 py-8">No items scanned yet</p>
+                    <p className="text-center text-earth-600 dark:text-earth-400 py-8">No items scanned yet</p>
                   ) : (
                     <div className="space-y-2">
                       {checkedOutItems.map((item, idx) => (
@@ -727,7 +727,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                             <p className="text-sm text-earth-600 dark:text-earth-400">{item.author}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-xs text-earth-500 dark:text-earth-400">Due:</p>
+                            <p className="text-xs text-earth-600 dark:text-earth-400">Due:</p>
                             <p className="font-bold text-accent-orange">
                               {format(new Date(item.dueDate), 'MMM dd')}
                             </p>
@@ -781,7 +781,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                   <p className="text-2xl font-bold text-accent-orange">
                     {format(earliestDueDate, 'MMM dd')}
                   </p>
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                     {Math.ceil((earliestDueDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days away
                   </p>
                 </div>
