@@ -70,7 +70,7 @@ export default function StaffBulkImportPage() {
 
   // Load templates on mount
   useEffect(() => {
-    importApi.getTemplates().then(setTemplates).catch(() => {})
+    importApi.getTemplates().then(setTemplates).catch((err) => console.error('Failed to load import templates:', err))
   }, [])
 
   const clearError = () => setError(null)
