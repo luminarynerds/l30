@@ -11,6 +11,7 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { logger } from '@/utils/logger'
+import { AUTOSAVE_DEBOUNCE_MS, AUTOSAVE_INTERVAL_MS } from '@/constants/timeouts'
 import type { ContentRating } from '@/api/indie-api'
 
 // ==================== Types ====================
@@ -71,8 +72,8 @@ export interface UseAutoSaveReturn {
 const STORAGE_KEY_PREFIX = 'indie-book-draft-'
 const NEW_BOOK_KEY = 'indie-book-draft-new'
 const DRAFT_VERSION = 1
-const DEFAULT_SAVE_INTERVAL = 30000 // 30 seconds
-const DEFAULT_DEBOUNCE = 2000 // 2 seconds
+const DEFAULT_SAVE_INTERVAL = AUTOSAVE_INTERVAL_MS
+const DEFAULT_DEBOUNCE = AUTOSAVE_DEBOUNCE_MS
 const DRAFT_EXPIRY_DAYS = 7
 
 // Generate a unique tab ID

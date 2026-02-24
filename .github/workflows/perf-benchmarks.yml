@@ -25,11 +25,12 @@ jobs:
       pull-requests: write  # Needed to post PR comments
 
     services:
+      # Ephemeral CI-only database, created fresh each run and destroyed after workflow completes
       postgres:
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: lsc
-          POSTGRES_PASSWORD: test_password
+          POSTGRES_PASSWORD: test_password  # Ephemeral CI-only database, destroyed after workflow run
           POSTGRES_DB: lsc_test
         options: >-
           --health-cmd pg_isready

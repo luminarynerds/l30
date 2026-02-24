@@ -1,5 +1,6 @@
 """AI Tools API - Chat with AI personalities like Ernie, Reader Advisory, Writing Assistant"""
 
+import logging
 import os
 from datetime import datetime, timezone
 from typing import List, Optional

@@ -1,5 +1,6 @@
 """Board meetings API endpoints - CRUD, agenda, and attendance management."""
 
+import logging
 from datetime import datetime, timezone
 from typing import List, Optional
 
