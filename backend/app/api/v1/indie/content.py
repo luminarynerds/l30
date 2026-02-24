@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from io import BytesIO
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Query, UploadFile, File, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, Request, Query, UploadFile, File, BackgroundTasks, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -782,8 +782,7 @@ async def get_ebooks(
     current_user: User = Depends(get_current_user),
 ):
     """Get /ebooks information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -794,8 +793,7 @@ async def get_ebooks_mine__ebook_id__lending(
     current_user: User = Depends(get_current_user),
 ):
     """Get /ebooks/mine/{ebook_id}/lending information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 

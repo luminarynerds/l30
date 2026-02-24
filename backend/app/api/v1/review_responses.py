@@ -11,7 +11,7 @@ Access control ensures only review authors or staff can create responses.
 import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -535,8 +535,7 @@ async def get_event_response__response_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /event-response/{response_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -547,8 +546,7 @@ async def get_event_response__response_id__approve(
     current_user: User = Depends(get_current_user),
 ):
     """Get /event-response/{response_id}/approve information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -559,8 +557,7 @@ async def get_indie_ebook_response__response_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /indie-ebook-response/{response_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -571,6 +568,5 @@ async def get_indie_ebook_response__response_id__approve(
     current_user: User = Depends(get_current_user),
 ):
     """Get /indie-ebook-response/{response_id}/approve information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

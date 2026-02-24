@@ -1381,8 +1381,7 @@ async def get_child_consent(
     current_user: User = Depends(get_current_user),
 ):
     """Get /child/consent information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1392,8 +1391,7 @@ async def get_child_register(
     current_user: User = Depends(get_current_user),
 ):
     """Get /child/register information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1403,6 +1401,5 @@ async def get_child_resend_consent(
     current_user: User = Depends(get_current_user),
 ):
     """Get /child/resend-consent information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
