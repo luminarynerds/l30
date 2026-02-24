@@ -137,7 +137,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       </span>
                     </div>
                   ) : (
-                    <span className="text-xs text-earth-500">-</span>
+                    <span className="text-xs text-earth-600">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -148,7 +148,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending policies" />
                     )
                   ) : (
-                    <span className="text-xs text-earth-400">-</span>
+                    <span className="text-xs text-earth-500">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -159,7 +159,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending system access" />
                     )
                   ) : (
-                    <span className="text-xs text-earth-400">-</span>
+                    <span className="text-xs text-earth-500">-</span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -193,7 +193,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
 
       {staffMembers.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-earth-500">No staff members found</p>
+          <p className="text-earth-600">No staff members found</p>
         </div>
       )}
     </div>

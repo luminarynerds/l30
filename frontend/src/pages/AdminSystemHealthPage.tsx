@@ -86,7 +86,7 @@ function statusIcon(s: string) {
     case 'error':
       return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
     default:
-      return <AlertCircle className="w-5 h-5 text-gray-400" />;
+      return <AlertCircle className="w-5 h-5 text-earth-500" />;
   }
 }
 
@@ -94,7 +94,7 @@ function statusBadge(s: string) {
   const colors: Record<string, string> = {
     healthy: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
     degraded: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-    disabled: 'bg-gray-100 text-gray-800 dark:bg-gray-800/30 dark:text-gray-300',
+    disabled: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-earth-300',
     unhealthy: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
     error: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
   };
@@ -118,7 +118,7 @@ function formatUptime(seconds: number): string {
 }
 
 function latencyColor(ms: number | undefined): string {
-  if (ms === undefined) return 'text-gray-400';
+  if (ms === undefined) return 'text-earth-500';
   if (ms < 50) return 'text-green-600 dark:text-green-400';
   if (ms < 200) return 'text-yellow-600 dark:text-yellow-400';
   return 'text-red-600 dark:text-red-400';

@@ -62,7 +62,7 @@ export default function BookmarkedArticles() {
     return (
       <div className="text-center py-12 bg-earth-50 rounded-lg border border-earth-200">
         <p className="text-earth-600 mb-4">No bookmarked articles yet.</p>
-        <p className="text-sm text-earth-500">
+        <p className="text-sm text-earth-600">
           Visit the Articles section and click the bookmark icon on any article to save it here.
         </p>
       </div>
@@ -106,7 +106,7 @@ export default function BookmarkedArticles() {
             <button
               onClick={() => removeBookmarkMutation.mutate(article.id)}
               disabled={removeBookmarkMutation.isPending}
-              className="flex-shrink-0 p-2 text-earth-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-50"
+              className="flex-shrink-0 p-2 text-earth-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-50"
               title="Remove bookmark"
             >
               <Trash2 className="w-5 h-5" />
@@ -123,7 +123,7 @@ export default function BookmarkedArticles() {
               <ThumbsUp className="w-4 h-4" />
               {article.helpful_count} helpful
             </div>
-            <div className="text-xs text-earth-500 ml-auto">
+            <div className="text-xs text-earth-600 ml-auto">
               Added on {new Date(article.created_at).toLocaleDateString()}
             </div>
           </div>

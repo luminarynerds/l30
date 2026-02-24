@@ -177,7 +177,7 @@ export function PatronStatisticsDashboard({
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2"
-                        className="text-lsc-border dark:text-earth-600"
+                        className="text-lsc-border dark:text-earth-400"
                       />
                       <circle
                         cx="12"
@@ -321,7 +321,7 @@ export function PatronStatisticsDashboard({
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <UserX className="w-4 h-4 text-earth-500" />
+                          <UserX className="w-4 h-4 text-earth-600" />
                           <span className="font-medium text-earth-700 dark:text-earth-400">Inactive 90+ Days</span>
                         </div>
                         <span className="px-2 py-0.5 text-sm font-bold bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-400 rounded-full">
@@ -334,14 +334,14 @@ export function PatronStatisticsDashboard({
                             <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                               {patron.first_name} {patron.last_name}
                               {patron.last_activity_date && (
-                                <span className="ml-1 text-earth-400">
+                                <span className="ml-1 text-earth-500">
                                   - Last active {formatDate(patron.last_activity_date)}
                                 </span>
                               )}
                             </div>
                           ))}
                           {statistics.inactive_patrons.length > 3 && (
-                            <div className="text-xs text-earth-500 dark:text-earth-400">
+                            <div className="text-xs text-earth-600 dark:text-earth-400">
                               +{statistics.inactive_patrons.length - 3} more
                             </div>
                           )}

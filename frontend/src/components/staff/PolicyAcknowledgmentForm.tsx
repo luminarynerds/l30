@@ -144,7 +144,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                           </p>
                         )}
 
-                        <p className="text-xs text-earth-500">
+                        <p className="text-xs text-earth-600">
                           v{policy.version} • Effective:{' '}
                           {new Date(policy.effective_date).toLocaleDateString()}
                         </p>
@@ -202,7 +202,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
             })}
           </div>
         ) : (
-          <p className="text-earth-500 text-center py-8">No policies available</p>
+          <p className="text-earth-600 text-center py-8">No policies available</p>
         )}
 
         {mandatoryCount > 0 && acknowledgedCount === mandatoryCount && (

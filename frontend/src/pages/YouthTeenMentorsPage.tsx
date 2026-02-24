@@ -286,7 +286,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder="Your name"
                     />
                   </div>
@@ -300,7 +300,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                       required
                       rows={4}
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder="Tell us about yourself and why you want to mentor..."
                     />
                   </div>
@@ -314,7 +314,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       value={formData.expertise}
                       onChange={(e) => setFormData({ ...formData, expertise: e.target.value })}
                       required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder="e.g., Python, Web Development, Arduino"
                     />
                   </div>
@@ -328,7 +328,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       value={formData.availability}
                       onChange={(e) => setFormData({ ...formData, availability: e.target.value })}
                       required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder="e.g., Tue, Thu, Sat 2-5 PM"
                     />
                   </div>
@@ -344,7 +344,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       required
                       min="0"
                       step="0.5"
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder="Suggested: $10-20/hour"
                     />
                   </div>
@@ -402,7 +402,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       value={newHourLog.description}
                       onChange={(e) => setNewHourLog({ ...newHourLog, description: e.target.value })}
                       required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                       placeholder="What did you mentor on?"
                     />
                   </div>

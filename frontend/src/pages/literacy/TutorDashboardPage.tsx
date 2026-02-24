@@ -143,21 +143,21 @@ export const TutorDashboardPage: React.FC = () => {
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading your dashboard...</p>
+          <p className="text-earth-600">Loading your dashboard...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-earth-50">
       {/* Header */}
       <div className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Tutor Dashboard</h1>
-              <p className="mt-2 text-gray-600">Manage your learners and sessions</p>
+              <h1 className="text-3xl font-bold text-earth-900">Tutor Dashboard</h1>
+              <p className="mt-2 text-earth-600">Manage your learners and sessions</p>
             </div>
             <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
               <Plus className="h-5 w-5" />
@@ -174,7 +174,7 @@ export const TutorDashboardPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-gray-600 text-sm font-medium">Assigned Learners</p>
+                <p className="text-earth-600 text-sm font-medium">Assigned Learners</p>
                 <p className="text-3xl font-bold text-blue-600 mt-2">
                   {tutorStats?.totalLearnersAssigned}
                 </p>
@@ -187,7 +187,7 @@ export const TutorDashboardPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-gray-600 text-sm font-medium">Total Hours Taught</p>
+                <p className="text-earth-600 text-sm font-medium">Total Hours Taught</p>
                 <p className="text-3xl font-bold text-green-600 mt-2">
                   {tutorStats?.totalHoursTaught}
                 </p>
@@ -200,7 +200,7 @@ export const TutorDashboardPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-gray-600 text-sm font-medium">Sessions Completed</p>
+                <p className="text-earth-600 text-sm font-medium">Sessions Completed</p>
                 <p className="text-3xl font-bold text-purple-600 mt-2">
                   {tutorStats?.completedSessions}
                 </p>
@@ -213,7 +213,7 @@ export const TutorDashboardPage: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-gray-600 text-sm font-medium">Learner Rating</p>
+                <p className="text-earth-600 text-sm font-medium">Learner Rating</p>
                 <div className="flex items-center mt-2">
                   <p className="text-3xl font-bold text-amber-600">{tutorStats?.averageRating}</p>
                   <Star className="h-6 w-6 text-amber-400 ml-1 fill-amber-400" />
@@ -228,14 +228,14 @@ export const TutorDashboardPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Assigned Learners */}
           <div className="lg:col-span-2 bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Your Learners</h2>
+            <h2 className="text-xl font-bold text-earth-900 mb-4">Your Learners</h2>
             <div className="space-y-3">
               {assignedLearners.map((learner) => (
-                <div key={learner.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                <div key={learner.id} className="border border-earth-200 rounded-lg p-4 hover:bg-earth-50 transition-colors">
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900">{learner.name}</p>
-                      <div className="flex gap-4 mt-2 text-sm text-gray-600">
+                      <p className="font-semibold text-earth-900">{learner.name}</p>
+                      <div className="flex gap-4 mt-2 text-sm text-earth-600">
                         <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded">
                           {learner.currentLevel}
                         </span>
@@ -259,7 +259,7 @@ export const TutorDashboardPage: React.FC = () => {
 
           {/* Quick Actions */}
           <div className="bg-white rounded-lg shadow p-6 h-fit">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
+            <h2 className="text-xl font-bold text-earth-900 mb-4">Quick Actions</h2>
             <div className="space-y-3">
               <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
                 Schedule New Session
@@ -270,7 +270,7 @@ export const TutorDashboardPage: React.FC = () => {
               <button className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium">
                 View Learner Progress
               </button>
-              <button className="w-full px-4 py-2 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium">
+              <button className="w-full px-4 py-2 border-2 border-earth-300 text-earth-700 rounded-lg hover:bg-earth-50 font-medium">
                 My Training Records
               </button>
             </div>
@@ -290,20 +290,20 @@ export const TutorDashboardPage: React.FC = () => {
 
         {/* Upcoming Sessions */}
         <div className="mt-8 bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Upcoming Sessions (Next 7 Days)</h2>
+          <h2 className="text-xl font-bold text-earth-900 mb-4">Upcoming Sessions (Next 7 Days)</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {upcomingSessions.map((session) => (
               <div key={session.id} className="border-2 border-blue-200 rounded-lg p-4 bg-blue-50">
                 <div className="flex justify-between items-start mb-3">
                   <div>
-                    <p className="font-bold text-gray-900">{session.learnerName}</p>
-                    <p className="text-sm text-gray-600">{session.scheduledDate} at {session.startTime}</p>
+                    <p className="font-bold text-earth-900">{session.learnerName}</p>
+                    <p className="text-sm text-earth-600">{session.scheduledDate} at {session.startTime}</p>
                   </div>
                   <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-medium">
                     {session.learnerLevel}
                   </span>
                 </div>
-                <div className="space-y-2 text-sm text-gray-700 mb-4">
+                <div className="space-y-2 text-sm text-earth-700 mb-4">
                   <p>📍 {session.location}</p>
                   <p>⏱️ {session.duration} minutes</p>
                 </div>

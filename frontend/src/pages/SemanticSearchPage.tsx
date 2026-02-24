@@ -217,7 +217,7 @@ function SearchResultCard({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-earth-400" />
+              <BookOpen className="w-6 h-6 text-earth-500" />
             </div>
           )}
         </div>
@@ -246,7 +246,7 @@ function SearchResultCard({
           )}
 
           {result.description && (
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1.5 line-clamp-2 leading-relaxed">
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1.5 line-clamp-2 leading-relaxed">
               {result.description}
             </p>
           )}
@@ -257,13 +257,13 @@ function SearchResultCard({
               {result.subjects.slice(0, 3).map((subj, i) => (
                 <span
                   key={i}
-                  className="px-1.5 py-0.5 bg-earth-50 dark:bg-earth-700 text-earth-500 dark:text-earth-400 text-xs rounded border border-earth-200 dark:border-earth-600"
+                  className="px-1.5 py-0.5 bg-earth-50 dark:bg-earth-700 text-earth-600 dark:text-earth-400 text-xs rounded border border-earth-200 dark:border-earth-600"
                 >
                   {subj}
                 </span>
               ))}
               {result.subjects.length > 3 && (
-                <span className="text-xs text-earth-400">+{result.subjects.length - 3} more</span>
+                <span className="text-xs text-earth-500">+{result.subjects.length - 3} more</span>
               )}
             </div>
           )}
@@ -276,7 +276,7 @@ function SearchResultCard({
             {result.is_available ? (
               <span className="text-xs text-green-600 dark:text-green-400 font-medium">Available</span>
             ) : (
-              <span className="text-xs text-earth-400 font-medium">Not Available</span>
+              <span className="text-xs text-earth-500 font-medium">Not Available</span>
             )}
           </div>
 
@@ -294,7 +294,7 @@ function SearchResultCard({
             {showRelevanceExplanation && (
               <button
                 onClick={() => setShowExplanation(!showExplanation)}
-                className="inline-flex items-center gap-1 text-xs text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
+                className="inline-flex items-center gap-1 text-xs text-earth-500 hover:text-earth-600 dark:hover:text-earth-300"
               >
                 <Info className="w-3 h-3" />
                 Why this result?
@@ -333,7 +333,7 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
             </h3>
           </div>
           {gem.author && (
-            <p className="text-xs text-earth-500 dark:text-earth-400 mb-2">{gem.author}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mb-2">{gem.author}</p>
           )}
 
           {/* Gem explanation */}
@@ -357,7 +357,7 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
 
           <div className="flex items-center gap-2 mt-2">
             <SourceBadge source={gem.source_collection} />
-            <span className="text-xs text-earth-400">{gem.circulation_count} checkouts</span>
+            <span className="text-xs text-earth-500">{gem.circulation_count} checkouts</span>
           </div>
         </div>
 
@@ -393,13 +393,13 @@ function SimilarAuthorCard({
               {author.author_name}
             </h3>
           </div>
-          <p className="text-xs text-earth-500 dark:text-earth-400 mb-2">
+          <p className="text-xs text-earth-600 dark:text-earth-400 mb-2">
             {author.book_count} book{author.book_count !== 1 ? 's' : ''} in collection
           </p>
 
           {author.shared_subjects.length > 0 && (
             <div className="mb-2">
-              <span className="text-xs text-earth-400">Shared topics: </span>
+              <span className="text-xs text-earth-500">Shared topics: </span>
               <span className="text-xs text-indigo-600 dark:text-indigo-400">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
@@ -461,7 +461,7 @@ function SourceBreakdown({ breakdown }: { breakdown: Record<string, number> }) {
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${cfg.color}`}>
               {cfg.label}
             </span>
-            <span className="text-xs text-earth-500 dark:text-earth-400 tabular-nums">
+            <span className="text-xs text-earth-600 dark:text-earth-400 tabular-nums">
               {count} ({pct}%)
             </span>
           </div>
@@ -493,7 +493,7 @@ function AutocompleteDropdown({
       aria-label="Search suggestions"
     >
       <div className="p-2 border-b border-earth-100 dark:border-earth-700 flex items-center justify-between">
-        <span className="text-xs text-earth-400 flex items-center gap-1">
+        <span className="text-xs text-earth-500 flex items-center gap-1">
           <Brain className="w-3 h-3" />
           Intelligent suggestions
         </span>
@@ -502,7 +502,7 @@ function AutocompleteDropdown({
           className="p-1 hover:bg-earth-100 dark:hover:bg-earth-700 rounded"
           aria-label="Close suggestions"
         >
-          <X className="w-3 h-3 text-earth-400" />
+          <X className="w-3 h-3 text-earth-500" />
         </button>
       </div>
       {suggestions.map((s, i) => (
@@ -516,7 +516,7 @@ function AutocompleteDropdown({
             {s.cover_url ? (
               <img src={s.cover_url} alt="" className="w-full h-full object-cover" />
             ) : (
-              <BookOpen className="w-4 h-4 text-earth-400" />
+              <BookOpen className="w-4 h-4 text-earth-500" />
             )}
           </div>
           <div className="flex-1 min-w-0">
@@ -524,7 +524,7 @@ function AutocompleteDropdown({
               {s.title}
             </div>
             {s.author && (
-              <div className="text-xs text-earth-500 dark:text-earth-400 truncate">{s.author}</div>
+              <div className="text-xs text-earth-600 dark:text-earth-400 truncate">{s.author}</div>
             )}
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -587,7 +587,7 @@ function SearchMetaBar({
 
   return (
     <div className="flex flex-col gap-1.5 mt-3">
-      <div className="flex items-center gap-3 text-xs text-earth-500 dark:text-earth-400">
+      <div className="flex items-center gap-3 text-xs text-earth-600 dark:text-earth-400">
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" />
           {searchTime < 1 ? '<1' : searchTime.toFixed(0)}ms
@@ -629,12 +629,12 @@ function HybridWeightSlider({
           <Settings className="w-3 h-3" />
           Hybrid Blend
         </span>
-        <span className="text-xs text-earth-400 tabular-nums">
+        <span className="text-xs text-earth-500 tabular-nums">
           {Math.round(semanticWeight * 100)}% AI / {Math.round((1 - semanticWeight) * 100)}% Keyword
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-earth-400">Keyword</span>
+        <span className="text-xs text-earth-500">Keyword</span>
         <input
           type="range"
           min={0}
@@ -645,7 +645,7 @@ function HybridWeightSlider({
           className="flex-1 h-1.5 accent-indigo-600"
           aria-label="Adjust semantic vs keyword weight"
         />
-        <span className="text-xs text-earth-400">AI</span>
+        <span className="text-xs text-earth-500">AI</span>
       </div>
     </div>
   )
@@ -673,7 +673,7 @@ function CollectionFilter({
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-xs text-earth-500 dark:text-earth-400">Collections:</span>
+      <span className="text-xs text-earth-600 dark:text-earth-400">Collections:</span>
       {COLLECTION_OPTIONS.map(({ id, label, icon: Icon }) => {
         const active = selected.includes(id)
         return (
@@ -1009,7 +1009,7 @@ export default function SemanticSearchPage() {
             <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
               AI-Powered Discovery
             </h1>
-            <p className="text-sm text-earth-500 dark:text-earth-400">
+            <p className="text-sm text-earth-600 dark:text-earth-400">
               Search by meaning, discover hidden gems, and explore author connections
             </p>
           </div>
@@ -1028,7 +1028,7 @@ export default function SemanticSearchPage() {
                   'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border',
                   ready
                     ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
-                    : 'bg-earth-50 text-earth-400 border-earth-200 dark:bg-earth-700 dark:text-earth-500 dark:border-earth-600'
+                    : 'bg-earth-50 text-earth-500 border-earth-200 dark:bg-earth-700 dark:text-earth-400 dark:border-earth-600'
                 )}
               >
                 {ready ? '✓' : '○'} {feature.replace(/_/g, ' ')}
@@ -1062,7 +1062,7 @@ export default function SemanticSearchPage() {
       </div>
 
       {/* Mode Description */}
-      <p className="text-sm text-earth-500 dark:text-earth-400 mb-4 flex items-center gap-2">
+      <p className="text-sm text-earth-600 dark:text-earth-400 mb-4 flex items-center gap-2">
         <ModeIcon className="w-4 h-4" />
         {currentMode.description}
       </p>
@@ -1075,7 +1075,7 @@ export default function SemanticSearchPage() {
               {loading ? (
                 <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" />
               ) : (
-                <Search className="w-5 h-5 text-earth-400" />
+                <Search className="w-5 h-5 text-earth-500" />
               )}
             </div>
 
@@ -1149,7 +1149,7 @@ export default function SemanticSearchPage() {
               'px-3 py-3 rounded-xl border text-sm font-medium transition-colors',
               showOptions
                 ? 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200'
-                : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 text-earth-500 dark:text-earth-400 hover:border-earth-300'
+                : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-400 hover:border-earth-300'
             )}
             aria-expanded={showOptions}
             aria-label="Toggle search options"
@@ -1188,7 +1188,7 @@ export default function SemanticSearchPage() {
           {/* Similarity threshold */}
           {mode === 'semantic' && (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-earth-500 dark:text-earth-400 whitespace-nowrap">
+              <span className="text-xs text-earth-600 dark:text-earth-400 whitespace-nowrap">
                 Min similarity: {Math.round(minSimilarity * 100)}%
               </span>
               <input
@@ -1207,7 +1207,7 @@ export default function SemanticSearchPage() {
           {/* Source filter for hidden gems */}
           {mode === 'hidden-gems' && (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs text-earth-500 dark:text-earth-400">Source:</span>
+              <span className="text-xs text-earth-600 dark:text-earth-400">Source:</span>
               {['', 'local', 'gutenberg'].map((src) => (
                 <button
                   key={src || 'all'}
@@ -1230,7 +1230,7 @@ export default function SemanticSearchPage() {
       {/* Example Queries */}
       {!hasSearched && (
         <div className="mb-6">
-          <p className="text-xs text-earth-400 dark:text-earth-500 mb-2">Try an example:</p>
+          <p className="text-xs text-earth-500 dark:text-earth-400 mb-2">Try an example:</p>
           <div className="flex flex-wrap gap-2">
             {EXAMPLE_QUERIES[mode].map((ex) => (
               <button
@@ -1238,7 +1238,7 @@ export default function SemanticSearchPage() {
                 onClick={() => handleExampleQuery(ex)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-full text-xs text-earth-600 dark:text-earth-300 transition-colors"
               >
-                <ArrowRight className="w-3 h-3 text-earth-400" />
+                <ArrowRight className="w-3 h-3 text-earth-500" />
                 {ex}
               </button>
             ))}
@@ -1325,8 +1325,8 @@ export default function SemanticSearchPage() {
 
         {/* Empty state after search */}
         {!loading && hasSearched && !hasResults && !error && (
-          <div className="text-center py-16 text-earth-500 dark:text-earth-400">
-            <Search className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-600" />
+          <div className="text-center py-16 text-earth-600 dark:text-earth-400">
+            <Search className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-400" />
             <p className="text-base font-medium text-earth-600 dark:text-earth-300 mb-1">
               No results found
             </p>
@@ -1356,7 +1356,7 @@ export default function SemanticSearchPage() {
 
         {/* Initial state */}
         {!loading && !hasSearched && (
-          <div className="text-center py-16 text-earth-400 dark:text-earth-500">
+          <div className="text-center py-16 text-earth-500 dark:text-earth-400">
             <ModeIcon className="w-12 h-12 mx-auto mb-4 opacity-30" />
             <p className="text-sm">
               {mode === 'hidden-gems'
@@ -1372,12 +1372,12 @@ export default function SemanticSearchPage() {
       {/* Admin link for staff */}
       <div className="mt-12 pt-6 border-t border-earth-100 dark:border-earth-800">
         <div className="flex items-center justify-between">
-          <p className="text-xs text-earth-400 dark:text-earth-500">
+          <p className="text-xs text-earth-500 dark:text-earth-400">
             Powered by pgvector semantic embeddings (text-embedding-3-small)
           </p>
           <Link
             to="/admin/semantic-search"
-            className="inline-flex items-center gap-1 text-xs text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
+            className="inline-flex items-center gap-1 text-xs text-earth-500 hover:text-earth-600 dark:hover:text-earth-300"
           >
             <Settings className="w-3 h-3" />
             Embedding Admin

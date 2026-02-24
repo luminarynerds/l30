@@ -156,7 +156,7 @@ const getUserInitials = (firstName: string | null | undefined, lastName: string 
 
 // Get consistent avatar color based on user ID
 const getAvatarColor = (userId: number): string => {
-  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-gray-500 dark:bg-gray-600'
+  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-earth-500 dark:bg-earth-600'
 }
 
 // Role badge component
@@ -710,7 +710,7 @@ export default function AdminUsersPage(): React.ReactElement {
               aria-label="Search by email or name"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
 

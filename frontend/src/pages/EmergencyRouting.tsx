@@ -246,7 +246,7 @@ const EmergencyRouting: React.FC = () => {
                       <p className="text-sm text-earth-600">
                         {incident.location_description}
                       </p>
-                      <p className="text-xs text-earth-500 mt-1">
+                      <p className="text-xs text-earth-600 mt-1">
                         {new Date(incident.created_at).toLocaleString()}
                       </p>
                     </div>

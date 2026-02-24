@@ -379,7 +379,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       {/* Comments List */}
       {topLevelComments.length === 0 ? (
         <div className="py-8 text-center">
-          <MessageCircle className="h-10 w-10 text-lsc-border dark:text-earth-600 mx-auto mb-2" />
+          <MessageCircle className="h-10 w-10 text-lsc-border dark:text-earth-400 mx-auto mb-2" />
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             No comments yet. {canComment && "Be the first to start the discussion!"}
           </p>

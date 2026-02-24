@@ -63,7 +63,7 @@ function QuickToggle({
       <div className="flex-1 min-w-0">
         <div className="font-medium text-sm">{label}</div>
         {description && (
-          <div className="text-xs text-earth-500 dark:text-earth-400 truncate">
+          <div className="text-xs text-earth-600 dark:text-earth-400 truncate">
             {description}
           </div>
         )}
@@ -197,7 +197,7 @@ export function QuickAccessibilityWidget({
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsMinimized(!isMinimized)}
-                className="p-1.5 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-700 transition-colors"
+                className="p-1.5 text-earth-600 hover:text-earth-700 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-700 transition-colors"
                 aria-label={isMinimized ? 'Expand' : 'Minimize'}
               >
                 <ChevronUp
@@ -207,7 +207,7 @@ export function QuickAccessibilityWidget({
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-700 transition-colors"
+                className="p-1.5 text-earth-600 hover:text-earth-700 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-700 transition-colors"
                 aria-label="Close quick settings"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -228,7 +228,7 @@ export function QuickAccessibilityWidget({
                 </div>
                 <div className="flex-1">
                   <div className="font-medium text-sm">Theme</div>
-                  <div className="text-xs text-earth-500 capitalize">
+                  <div className="text-xs text-earth-600 capitalize">
                     {settings.theme}
                   </div>
                 </div>
@@ -314,7 +314,7 @@ export function QuickAccessibilityWidget({
           {/* Keyboard hint */}
           {!isMinimized && (
             <div className="px-3 py-2 bg-earth-50 dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700">
-              <p className="text-xs text-earth-500 dark:text-earth-400 text-center">
+              <p className="text-xs text-earth-600 dark:text-earth-400 text-center">
                 Press <kbd className="px-1 py-0.5 bg-earth-200 dark:bg-earth-700 rounded">?</kbd> for keyboard shortcuts
               </p>
             </div>

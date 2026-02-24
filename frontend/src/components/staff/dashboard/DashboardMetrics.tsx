@@ -94,7 +94,7 @@ const DashboardMetrics: React.FC<Props> = ({ metrics, health, holds }) => {
       {cards.map((card) => (
         <div
           key={card.title}
-          className="bg-white dark:bg-slate-800 rounded-lg shadow p-4 hover:shadow-md transition-shadow"
+          className="bg-white dark:bg-earth-800 rounded-lg shadow p-4 hover:shadow-md transition-shadow"
         >
           {/* Icon */}
           <div className={`${colorStyles[card.color]} p-3 rounded-lg w-fit mb-3`}>
@@ -102,18 +102,18 @@ const DashboardMetrics: React.FC<Props> = ({ metrics, health, holds }) => {
           </div>
 
           {/* Title */}
-          <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+          <h3 className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wider">
             {card.title}
           </h3>
 
           {/* Value */}
-          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
+          <p className="text-2xl font-bold text-earth-900 dark:text-white mt-2">
             {card.value}
           </p>
 
           {/* Subtitle */}
           {card.subtitle && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
               {card.subtitle}
             </p>
           )}

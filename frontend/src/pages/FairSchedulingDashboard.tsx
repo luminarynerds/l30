@@ -228,7 +228,7 @@ export default function FairSchedulingDashboardPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-earth-900">Fair Scheduling Dashboard</h1>
-          <p className="text-sm text-earth-500">
+          <p className="text-sm text-earth-600">
             Transparent, equitable staff scheduling with constraint optimization
           </p>
         </div>
@@ -248,7 +248,7 @@ export default function FairSchedulingDashboardPage() {
           <p className={`text-3xl font-bold ${getScoreColor(data.overall_fairness_score)}`}>
             {data.overall_fairness_score.toFixed(0)}
           </p>
-          <p className="text-xs text-earth-500">Target: 85+</p>
+          <p className="text-xs text-earth-600">Target: 85+</p>
         </div>
         <div className="rounded-lg p-4 border bg-white">
           <p className="text-sm text-earth-600">Active Generation</p>
@@ -260,7 +260,7 @@ export default function FairSchedulingDashboardPage() {
             ) : 'None'}
           </p>
           {data.current_generation && (
-            <p className="text-xs text-earth-500">
+            <p className="text-xs text-earth-600">
               {data.current_generation.total_shifts_assigned} shifts assigned
             </p>
           )}
@@ -286,7 +286,7 @@ export default function FairSchedulingDashboardPage() {
         <div className="rounded-lg p-4 border bg-white">
           <p className="text-sm text-earth-600">Open Call-Outs</p>
           <p className="text-3xl font-bold text-earth-900">{data.open_callouts.length}</p>
-          <p className="text-xs text-earth-500">Needing coverage</p>
+          <p className="text-xs text-earth-600">Needing coverage</p>
         </div>
       </div>
 
@@ -300,7 +300,7 @@ export default function FairSchedulingDashboardPage() {
               className={`pb-3 px-1 text-sm font-medium border-b-2 ${
                 activeTab === tab
                   ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-earth-500 hover:text-earth-700'
+                  : 'border-transparent text-earth-600 hover:text-earth-700'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -380,7 +380,7 @@ export default function FairSchedulingDashboardPage() {
                 <span className="font-medium">{data.preference_insights.high_confidence}</span>
               </div>
             </div>
-            <p className="mt-3 text-xs text-earth-500">
+            <p className="mt-3 text-xs text-earth-600">
               Preferences are learned from shift swap patterns, call-out history,
               and stated preferences. Staff can confirm or override learned preferences.
             </p>
@@ -412,7 +412,7 @@ export default function FairSchedulingDashboardPage() {
       {activeTab === 'fairness' && (
         <div className="bg-white rounded-lg border p-5">
           <h3 className="font-semibold text-earth-900 mb-4">Staff Fairness Scores</h3>
-          <p className="text-sm text-earth-500 mb-4">
+          <p className="text-sm text-earth-600 mb-4">
             Each staff member's schedule is scored for equity across hours, weekends,
             shift types, and preferences. Click a name to see why they got their schedule.
           </p>
@@ -422,7 +422,7 @@ export default function FairSchedulingDashboardPage() {
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <span className="font-medium text-earth-900">{staff.name}</span>
-                    <span className="text-sm text-earth-500 ml-2">
+                    <span className="text-sm text-earth-600 ml-2">
                       {staff.total_hours.toFixed(1)}h scheduled
                     </span>
                   </div>
@@ -436,7 +436,7 @@ export default function FairSchedulingDashboardPage() {
               </div>
             ))}
             {data.staff_fairness.length === 0 && (
-              <p className="text-earth-500 text-center py-8">
+              <p className="text-earth-600 text-center py-8">
                 No fairness data available. Generate a schedule to see fairness scores.
               </p>
             )}
@@ -516,7 +516,7 @@ export default function FairSchedulingDashboardPage() {
               ))}
             </div>
           ) : (
-            <p className="text-earth-500 text-center py-8">
+            <p className="text-earth-600 text-center py-8">
               No open call-outs. All shifts are covered.
             </p>
           )}
@@ -526,7 +526,7 @@ export default function FairSchedulingDashboardPage() {
       {activeTab === 'preferences' && (
         <div className="bg-white rounded-lg border p-5">
           <h3 className="font-semibold text-earth-900 mb-4">Preference Learning</h3>
-          <p className="text-sm text-earth-500 mb-4">
+          <p className="text-sm text-earth-600 mb-4">
             The system learns staff preferences from their behavior: shift swaps,
             call-out patterns, and explicit preferences. Staff can confirm or reject
             learned preferences to improve accuracy.
@@ -577,7 +577,7 @@ export default function FairSchedulingDashboardPage() {
             </div>
             <div>
               <h4 className="text-sm font-medium text-earth-700 mb-3">Hours Breakdown</h4>
-              <p className="text-sm text-earth-500">
+              <p className="text-sm text-earth-600">
                 Payroll automatically calculates regular, overtime, holiday,
                 weekend differential, and evening differential hours from
                 completed shift records.

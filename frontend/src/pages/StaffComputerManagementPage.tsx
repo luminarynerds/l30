@@ -44,20 +44,20 @@ export function StaffComputerManagementPage() {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <h1 className="text-3xl font-bold text-earth-900 mb-2">
           Computer Management
         </h1>
-        <p className="text-gray-600">Manage computers, issue guest passes, and view usage statistics.</p>
+        <p className="text-earth-600">Manage computers, issue guest passes, and view usage statistics.</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200 mb-6">
+      <div className="flex border-b border-earth-200 mb-6">
         <button
           onClick={() => setActiveTab("overview")}
           className={`px-4 py-3 font-medium border-b-2 transition-colors ${
             activeTab === "overview"
               ? "border-blue-600 text-blue-600"
-              : "border-transparent text-gray-600 hover:text-gray-900"
+              : "border-transparent text-earth-600 hover:text-earth-900"
           }`}
         >
           <Activity className="inline w-5 h-5 mr-2" />
@@ -68,7 +68,7 @@ export function StaffComputerManagementPage() {
           className={`px-4 py-3 font-medium border-b-2 transition-colors ${
             activeTab === "guest-passes"
               ? "border-blue-600 text-blue-600"
-              : "border-transparent text-gray-600 hover:text-gray-900"
+              : "border-transparent text-earth-600 hover:text-earth-900"
           }`}
         >
           <Ticket className="inline w-5 h-5 mr-2" />
@@ -79,7 +79,7 @@ export function StaffComputerManagementPage() {
           className={`px-4 py-3 font-medium border-b-2 transition-colors ${
             activeTab === "statistics"
               ? "border-blue-600 text-blue-600"
-              : "border-transparent text-gray-600 hover:text-gray-900"
+              : "border-transparent text-earth-600 hover:text-earth-900"
           }`}
         >
           <TrendingUp className="inline w-5 h-5 mr-2" />
@@ -95,8 +95,8 @@ export function StaffComputerManagementPage() {
             <div className="bg-white rounded-lg shadow-md p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-gray-600 text-sm">Total Reservations</p>
-                  <p className="text-3xl font-bold text-gray-900">
+                  <p className="text-earth-600 text-sm">Total Reservations</p>
+                  <p className="text-3xl font-bold text-earth-900">
                     {statsData?.total_reservations || 0}
                   </p>
                 </div>
@@ -107,8 +107,8 @@ export function StaffComputerManagementPage() {
             <div className="bg-white rounded-lg shadow-md p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-gray-600 text-sm">Completed Sessions</p>
-                  <p className="text-3xl font-bold text-gray-900">
+                  <p className="text-earth-600 text-sm">Completed Sessions</p>
+                  <p className="text-3xl font-bold text-earth-900">
                     {statsData?.total_completed_sessions || 0}
                   </p>
                 </div>
@@ -119,8 +119,8 @@ export function StaffComputerManagementPage() {
             <div className="bg-white rounded-lg shadow-md p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-gray-600 text-sm">Guest Sessions</p>
-                  <p className="text-3xl font-bold text-gray-900">
+                  <p className="text-earth-600 text-sm">Guest Sessions</p>
+                  <p className="text-3xl font-bold text-earth-900">
                     {statsData?.guest_sessions || 0}
                   </p>
                 </div>
@@ -131,8 +131,8 @@ export function StaffComputerManagementPage() {
             <div className="bg-white rounded-lg shadow-md p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-gray-600 text-sm">No-Shows</p>
-                  <p className="text-3xl font-bold text-gray-900">
+                  <p className="text-earth-600 text-sm">No-Shows</p>
+                  <p className="text-3xl font-bold text-earth-900">
                     {statsData?.no_show_count || 0}
                   </p>
                 </div>
@@ -143,19 +143,19 @@ export function StaffComputerManagementPage() {
 
           {/* Quick Actions */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h3>
+            <h3 className="text-lg font-bold text-earth-900 mb-4">Quick Actions</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <button className="bg-white hover:bg-gray-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
-                <p className="font-medium text-gray-900">View Active Sessions</p>
-                <p className="text-sm text-gray-600">Monitor computers in use right now</p>
+              <button className="bg-white hover:bg-earth-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
+                <p className="font-medium text-earth-900">View Active Sessions</p>
+                <p className="text-sm text-earth-600">Monitor computers in use right now</p>
               </button>
-              <button className="bg-white hover:bg-gray-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
-                <p className="font-medium text-gray-900">Manage Waitlist</p>
-                <p className="text-sm text-gray-600">Notify patrons when computers become available</p>
+              <button className="bg-white hover:bg-earth-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
+                <p className="font-medium text-earth-900">Manage Waitlist</p>
+                <p className="text-sm text-earth-600">Notify patrons when computers become available</p>
               </button>
-              <button className="bg-white hover:bg-gray-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
-                <p className="font-medium text-gray-900">Computer Maintenance</p>
-                <p className="text-sm text-gray-600">Mark computers for maintenance</p>
+              <button className="bg-white hover:bg-earth-50 border border-blue-300 rounded-lg p-4 text-left transition-colors">
+                <p className="font-medium text-earth-900">Computer Maintenance</p>
+                <p className="text-sm text-earth-600">Mark computers for maintenance</p>
               </button>
             </div>
           </div>
@@ -167,8 +167,8 @@ export function StaffComputerManagementPage() {
         <div className="max-w-2xl">
           <GuestPassForm onSubmit={handleCreateGuestPass} />
           <div className="mt-8 bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Recent Guest Passes</h3>
-            <p className="text-gray-600 text-sm">
+            <h3 className="text-lg font-bold text-earth-900 mb-4">Recent Guest Passes</h3>
+            <p className="text-earth-600 text-sm">
               Guest passes allow non-cardholders to reserve computers. Each pass is valid for 7 days.
             </p>
           </div>
@@ -187,7 +187,7 @@ export function StaffComputerManagementPage() {
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   selectedDays === days
                     ? "bg-blue-600 text-white"
-                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                    : "bg-earth-200 text-earth-700 hover:bg-earth-300"
                 }`}
               >
                 Last {days} days
@@ -198,14 +198,14 @@ export function StaffComputerManagementPage() {
           {/* Summary Stats */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Average Session Duration</h3>
+              <h3 className="font-bold text-earth-900 mb-4">Average Session Duration</h3>
               <p className="text-4xl font-bold text-blue-600">
                 {statsData?.average_session_minutes || 0} min
               </p>
             </div>
 
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Cancellation Rate</h3>
+              <h3 className="font-bold text-earth-900 mb-4">Cancellation Rate</h3>
               <p className="text-4xl font-bold text-orange-600">
                 {statsData?.total_reservations > 0
                   ? Math.round(
@@ -222,7 +222,7 @@ export function StaffComputerManagementPage() {
           {/* Chart Placeholders */}
           <div className="grid grid-cols-1 gap-6">
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Usage Over Time</h3>
+              <h3 className="font-bold text-earth-900 mb-4">Usage Over Time</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={[]}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -236,7 +236,7 @@ export function StaffComputerManagementPage() {
             </div>
 
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Computer Type Distribution</h3>
+              <h3 className="font-bold text-earth-900 mb-4">Computer Type Distribution</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={[]}>
                   <CartesianGrid strokeDasharray="3 3" />

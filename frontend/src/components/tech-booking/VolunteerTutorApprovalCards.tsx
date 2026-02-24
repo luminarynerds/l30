@@ -73,7 +73,7 @@ export function VolunteerTutorApprovalCards({
     return (
       <Card>
         <CardContent className="text-center py-8">
-          <p className="text-earth-500">No volunteer tutors to review</p>
+          <p className="text-earth-600">No volunteer tutors to review</p>
         </CardContent>
       </Card>
     )
@@ -117,7 +117,7 @@ export function VolunteerTutorApprovalCards({
         <div className="space-y-1 text-sm">
           {tutor.email && (
             <div className="flex items-center gap-2 text-earth-700">
-              <Mail className="w-4 h-4 text-earth-400" />
+              <Mail className="w-4 h-4 text-earth-500" />
               <a href={`mailto:${tutor.email}`} className="hover:underline">
                 {tutor.email}
               </a>
@@ -125,7 +125,7 @@ export function VolunteerTutorApprovalCards({
           )}
           {tutor.phone && (
             <div className="flex items-center gap-2 text-earth-700">
-              <Phone className="w-4 h-4 text-earth-400" />
+              <Phone className="w-4 h-4 text-earth-500" />
               <a href={`tel:${tutor.phone}`} className="hover:underline">
                 {tutor.phone}
               </a>

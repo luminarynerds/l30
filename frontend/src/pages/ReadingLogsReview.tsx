@@ -253,7 +253,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               onChange={(e) => setRejectionReason(e.target.value)}
               placeholder="e.g., Please try to include what book you read next time!"
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 resize-none mb-4"
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none mb-4"
             />
             <div className="flex justify-end gap-2">
               <button

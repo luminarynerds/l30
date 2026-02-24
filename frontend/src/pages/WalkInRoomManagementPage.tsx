@@ -90,10 +90,10 @@ export default function WalkInRoomManagementPage() {
 
             {isLoading ? (
               <div className="p-8 flex items-center justify-center">
-                <div className="animate-pulse text-earth-500">Loading available rooms...</div>
+                <div className="animate-pulse text-earth-600">Loading available rooms...</div>
               </div>
             ) : availableRooms.length === 0 ? (
-              <div className="p-8 text-center text-earth-500">
+              <div className="p-8 text-center text-earth-600">
                 <Clock className="w-12 h-12 mx-auto mb-2 opacity-50" />
                 <p>All rooms currently booked.</p>
                 <p className="text-sm mt-1">Join a queue to be notified when one opens.</p>
@@ -161,7 +161,7 @@ export default function WalkInRoomManagementPage() {
           {selectedRoom ? (
             <WalkInBookingFlow room={selectedRoom} onBack={() => setShowBookingFlow(false)} />
           ) : (
-            <div className="text-center py-12 text-earth-500">
+            <div className="text-center py-12 text-earth-600">
               <p>Select a room to book</p>
             </div>
           )}

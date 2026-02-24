@@ -71,7 +71,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
               {onboarding.user_name || `Staff Member ${onboarding.user_id}`}
             </CardTitle>
             <p className="text-sm text-earth-600 mt-1">{onboarding.position}</p>
-            <p className="text-sm text-earth-500">{onboarding.department}</p>
+            <p className="text-sm text-earth-600">{onboarding.department}</p>
           </div>
           <Badge className={getStatusColor(onboarding.status)}>
             {onboarding.status}

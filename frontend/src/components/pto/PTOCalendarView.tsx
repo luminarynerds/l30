@@ -162,7 +162,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
                   min-h-20 p-2 border border-earth-200 text-sm
                   ${!day ? 'bg-earth-50' : 'bg-white'}
                   ${isToday ? 'bg-yellow-50' : ''}
-                  ${!isCurrentMonth ? 'text-earth-400' : 'text-earth-900'}
+                  ${!isCurrentMonth ? 'text-earth-500' : 'text-earth-900'}
                 `}
               >
                 {day && (

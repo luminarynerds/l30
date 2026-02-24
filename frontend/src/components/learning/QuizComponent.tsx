@@ -97,7 +97,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
                     {item.correct ? <CheckCircle className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-red-600" />}
                     <span className={item.correct ? 'text-green-700' : 'text-red-700'}>{item.correct ? 'Correct' : 'Incorrect'}</span>
                   </div>
-                  {item.explanation && <p className="text-sm text-gray-600 italic">{item.explanation}</p>}
+                  {item.explanation && <p className="text-sm text-earth-600 italic">{item.explanation}</p>}
                 </div>
               );
             })}
@@ -118,7 +118,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
             <p className="font-semibold mb-4">Question {idx + 1}: {question.question_text}</p>
             <div className="space-y-2">
               {question.options.map((option, optionIdx) => (
-                <label key={optionIdx} className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50" style={{ borderColor: answers[question.id] === optionIdx ? '#3b82f6' : '#e5e7eb', backgroundColor: answers[question.id] === optionIdx ? '#eff6ff' : undefined }}>
+                <label key={optionIdx} className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-earth-50" style={{ borderColor: answers[question.id] === optionIdx ? '#3b82f6' : '#e5e7eb', backgroundColor: answers[question.id] === optionIdx ? '#eff6ff' : undefined }}>
                   <input type="radio" name={`question-${question.id}`} checked={answers[question.id] === optionIdx} onChange={() => handleAnswerSelect(question.id, optionIdx)} className="w-4 h-4" />
                   <span className="ml-3">{option.text}</span>
                 </label>

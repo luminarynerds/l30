@@ -232,7 +232,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
         className={`w-full px-4 py-2 rounded-lg font-medium transition ${
           canBook && !isFull
             ? 'bg-earth-600 text-white hover:bg-earth-700'
-            : 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-500 cursor-not-allowed'
+            : 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-400 cursor-not-allowed'
         }`}
       >
         {isFull ? 'Slot Full' : canBook ? 'Book Consultation' : 'Sign In to Book'}

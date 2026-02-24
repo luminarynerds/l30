@@ -226,7 +226,7 @@ export function SearchFilters({
                     aria-label={`Filter by ${type.label}`}
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-300">{type.label}</span>
-                  <span className="text-xs text-earth-500 dark:text-earth-400 ml-auto">({type.count})</span>
+                  <span className="text-xs text-earth-600 dark:text-earth-400 ml-auto">({type.count})</span>
                 </label>
               ))}
             </div>
@@ -257,7 +257,7 @@ export function SearchFilters({
                     aria-label={`Filter by ${lang.label}`}
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-300">{lang.label}</span>
-                  <span className="text-xs text-earth-500 dark:text-earth-400 ml-auto">({lang.count})</span>
+                  <span className="text-xs text-earth-600 dark:text-earth-400 ml-auto">({lang.count})</span>
                 </label>
               ))}
             </div>
