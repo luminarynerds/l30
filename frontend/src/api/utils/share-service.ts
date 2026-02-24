@@ -60,7 +60,7 @@ export async function fetchSharingConfig(): Promise<SharingConfig | null> {
   }
 
   try {
-    const response = await fetchApi<Response>('/v1/sharing/config', { method: 'GET' })
+    const response = await fetchApi<Response>('/sharing/config', { method: 'GET' })
     if (!response.ok) return null
     const data: SharingConfig = await response.json()
     _configCache = { data, expiresAt: Date.now() + CONFIG_CACHE_TTL_MS }
@@ -301,7 +301,7 @@ export async function trackShare(
       resource_id: String(resourceId),
       platform: platform,
     })
-    const response = await fetchApi<Response>(`/v1/sharing/track?${params.toString()}`, {
+    const response = await fetchApi<Response>(`/sharing/track?${params.toString()}`, {
       method: 'POST',
     })
 
