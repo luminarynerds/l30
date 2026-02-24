@@ -969,12 +969,4 @@ async def set_global_dnd(
     }
 
 
-@router.get("/dnd")
-async def get_dnd(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /dnd information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
 

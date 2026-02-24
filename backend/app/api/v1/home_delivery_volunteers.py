@@ -685,13 +685,4 @@ def _build_volunteer_response(
     )
 
 
-@router.get("/hours/{log_id}/verify")
-async def get_hours__log_id__verify(
-    log_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /hours/{log_id}/verify information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
 

@@ -441,6 +441,16 @@ class ConsortiumService:
         result = await self.db.execute(query)
         return list(result.scalars().all())
 
+    async def get_patron_link_by_id(
+        self,
+        link_id: int,
+    ) -> ConsortiumPatronLink | None:
+        """Get a patron link by its ID."""
+        result = await self.db.execute(
+            select(ConsortiumPatronLink).where(ConsortiumPatronLink.id == link_id)
+        )
+        return result.scalar_one_or_none()
+
     async def update_patron_link(
         self,
         link_id: int,

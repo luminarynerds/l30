@@ -306,24 +306,4 @@ async def reorder_goals(
     return {"message": "Goals reordered successfully"}
 
 
-@router.get("/goals/{goal_id}")
-async def get_goals__goal_id_(
-    goal_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /goals/{goal_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
-
-
-@router.get("/goals/{goal_id}/progress")
-async def get_goals__goal_id__progress(
-    goal_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /goals/{goal_id}/progress information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
 

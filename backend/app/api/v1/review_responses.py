@@ -528,49 +528,4 @@ async def approve_indie_ebook_review_response(
     return response
 
 
-@router.get("/event-response/{response_id}")
-async def get_event_response__response_id_(
-    response_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /event-response/{response_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
-
-
-
-@router.get("/event-response/{response_id}/approve")
-async def get_event_response__response_id__approve(
-    response_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /event-response/{response_id}/approve information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
-
-
-
-@router.get("/indie-ebook-response/{response_id}")
-async def get_indie_ebook_response__response_id_(
-    response_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /indie-ebook-response/{response_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
-
-
-
-@router.get("/indie-ebook-response/{response_id}/approve")
-async def get_indie_ebook_response__response_id__approve(
-    response_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /indie-ebook-response/{response_id}/approve information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
 
