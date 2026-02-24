@@ -44,8 +44,8 @@ const NavLink = memo(function NavLink({
         'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-all',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
-          ? 'bg-white dark:bg-earth-800/20 text-white border-b-2 border-lsc-orange'
-          : 'text-lsc-cream hover:bg-white dark:bg-earth-800/15 hover:text-white'
+          ? 'bg-white/20 dark:bg-earth-800/20 text-lsc-cream border-b-2 border-lsc-orange'
+          : 'text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/15 hover:text-white'
       )}
       aria-current={isActive ? 'page' : undefined}
     >
@@ -318,7 +318,7 @@ export default function Layout(): React.ReactElement {
                 {/* Dark mode quick toggle */}
                 <button
                   onClick={toggleTheme}
-                  className="flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white dark:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
                 >
                   {isDark ? (
@@ -332,7 +332,7 @@ export default function Layout(): React.ReactElement {
                 <button
                   onClick={toggleMode}
                   disabled={isLoading}
-                  className="px-4 py-2 text-sm font-medium text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="px-4 py-2 text-sm font-medium text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   aria-label={isEssentialsMode ? t('header.switchToFullMode') || 'Switch to full mode' : t('header.switchToEssentialsMode') || 'Switch to essentials mode'}
                   aria-pressed={isEssentialsMode}
                 >
