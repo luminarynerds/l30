@@ -47,15 +47,15 @@ export function AuditTrailViewer({
   const getChangeIcon = (changeType: string) => {
     switch (changeType) {
       case 'CREATE':
-        return <CheckCircle size={16} className="text-green-600" />;
+        return <CheckCircle aria-hidden="true" size={16} className="text-green-600" />;
       case 'UPDATE':
-        return <Activity size={16} className="text-blue-600" />;
+        return <Activity aria-hidden="true" size={16} className="text-blue-600" />;
       case 'DELETE':
-        return <Trash2 size={16} className="text-red-600" />;
+        return <Trash2 aria-hidden="true" size={16} className="text-red-600" />;
       case 'RESTORE':
-        return <CheckCircle size={16} className="text-purple-600" />;
+        return <CheckCircle aria-hidden="true" size={16} className="text-purple-600" />;
       default:
-        return <Activity size={16} className="text-earth-600" />;
+        return <Activity aria-hidden="true" size={16} className="text-earth-600" />;
     }
   };
 
@@ -136,7 +136,7 @@ export function AuditTrailViewer({
 
       {/* Info Banner */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
-        <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
+        <AlertCircle aria-hidden="true" className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
         <div className="text-sm text-blue-900">
           <p className="font-semibold">📚 Learning from changes</p>
           <p className="text-xs mt-1">
@@ -159,6 +159,7 @@ export function AuditTrailViewer({
                   ? 'bg-blue-600 text-white'
                   : 'bg-earth-200 text-earth-800 hover:bg-earth-300'
               }`}
+              aria-pressed={filterType === null}
             >
               All
             </button>
@@ -171,6 +172,7 @@ export function AuditTrailViewer({
                     ? 'bg-blue-600 text-white'
                     : 'bg-earth-200 text-earth-800 hover:bg-earth-300'
                 }`}
+                aria-pressed={filterType === type}
               >
                 {type}
               </button>
@@ -182,7 +184,7 @@ export function AuditTrailViewer({
       {/* Timeline */}
       {filteredEntries.length === 0 ? (
         <div className="text-center py-8 text-earth-500">
-          <Clock size={32} className="mx-auto mb-2 opacity-50" />
+          <Clock aria-hidden="true" size={32} className="mx-auto mb-2 opacity-50" />
           <p>No activity to display</p>
         </div>
       ) : (
@@ -198,6 +200,7 @@ export function AuditTrailViewer({
               <button
                 onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
                 className="w-full px-4 py-3 flex items-start gap-3 hover:bg-white hover:bg-opacity-50 transition-colors"
+                aria-expanded={expandedId === entry.id}
               >
                 {/* Icon */}
                 <div className="flex-shrink-0 mt-1">
@@ -218,7 +221,7 @@ export function AuditTrailViewer({
                     </span>
                   </div>
                   <p className="text-xs text-earth-600 mt-1 flex items-center gap-1">
-                    <Clock size={12} />
+                    <Clock aria-hidden="true" size={12} />
                     {formatDate(entry.created_at)}
                   </p>
                 </div>
