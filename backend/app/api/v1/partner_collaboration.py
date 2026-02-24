@@ -146,15 +146,22 @@ async def get_partner_resource_requests(
 async def update_resource_request(
     request_id: int,
     data: ResourceSharingRequestUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a resource request."""
-    # TODO: Update in service layer
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Resource request update not yet implemented"
-    )
+    try:
+        request = await ResourceSharingService.update_request(
+            db=db,
+            request_id=request_id,
+            **data.dict(exclude_unset=True)
+        )
+        return request
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Resource request {request_id} not found"
+        )
 
 
 @router.post("/resource-requests/{request_id}/approve", response_model=ResourceSharingRequestResponse)
@@ -490,8 +497,7 @@ async def get_thank_you_messages(
     db: AsyncSession = Depends(get_db),
 ):
     """Get thank you messages sent to a partner."""
-    # TODO: Implement in service layer
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Thank you message retrieval not yet implemented"
+    return await PartnerRecognitionService.get_thank_you_messages(
+        db=db,
+        partner_id=partner_id,
     )

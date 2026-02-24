@@ -1027,24 +1027,4 @@ async def websocket_stats(
     return rfid_ws_manager.get_subscription_stats()
 
 
-@router.get("/inventory/scan/{session_id}")
-async def get_inventory_scan__session_id_(
-    session_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /inventory/scan/{session_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
-
-
-
-@router.get("/inventory/start")
-async def get_inventory_start(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /inventory/start information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
 
