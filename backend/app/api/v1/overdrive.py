@@ -1183,25 +1183,5 @@ async def _sync_holds_to_local(
             db.add(hold)
 
 
-@router.get("/checkouts/{checkout_id}/return")
-async def get_checkouts__checkout_id__return_status(
-    checkout_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /checkouts/{checkout_id}/return action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
-
-
-@router.get("/holds/{hold_id}")
-async def get_holds__hold_id_(
-    hold_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /holds/{hold_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
 
 

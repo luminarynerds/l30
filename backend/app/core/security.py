@@ -102,6 +102,16 @@ def get_redis_client() -> Optional["redis.Redis"]:
     return _redis_client
 
 
+def _token_revocation_key(token: str) -> str:
+    """Derive a Redis key for token revocation using SHA-256.
+
+    SECURITY: Using a hash instead of the raw JWT prevents leaking full tokens
+    in Redis key space and keeps keys a fixed, compact size.
+    """
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    return f"token_revocation:{token_hash}"
+
+
 def is_token_revoked(token: str) -> bool:
     """Check if token is in the revocation list.
 
@@ -124,7 +134,7 @@ def is_token_revoked(token: str) -> bool:
             )
             return True
 
-        revocation_key = f"token_revocation:{token}"
+        revocation_key = _token_revocation_key(token)
         is_revoked = redis_client.exists(revocation_key) > 0
         return is_revoked
     except Exception as e:
@@ -157,7 +167,7 @@ def revoke_token(token: str, expiry_seconds: int) -> None:
         raise Exception("Token revocation failed: Redis unavailable")
 
     try:
-        revocation_key = f"token_revocation:{token}"
+        revocation_key = _token_revocation_key(token)
         # Set with expiry so Redis automatically removes it
         redis_client.setex(revocation_key, expiry_seconds, "1")
         logger.debug(f"Token revoked with {expiry_seconds}s expiry")
@@ -365,10 +375,15 @@ def decode_token(token: str) -> str | None:
 
     Decodes token and returns the 'sub' claim only.
     Use verify_token() for comprehensive validation.
+
+    SECURITY: Enforces expiry validation to prevent accepting expired tokens.
     """
     try:
         payload = jwt.decode(
-            token, settings.secret_key, algorithms=[settings.algorithm]
+            token,
+            settings.secret_key,
+            algorithms=[settings.algorithm],
+            options={"verify_exp": True},
         )
         return payload.get("sub")
     except JWTError:
