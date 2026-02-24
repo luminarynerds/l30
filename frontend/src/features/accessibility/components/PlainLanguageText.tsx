@@ -106,7 +106,7 @@ export function PlainLanguageHeading({
 } & Omit<PlainLanguageTextProps, 'as' | 'children'>) {
   const Component = `h${level}` as keyof JSX.IntrinsicElements;
   return (
-    <PlainLanguageText as={Component} className={className} {...props}>
+    <PlainLanguageText as={Component} {...(className !== undefined ? { className } : {})} {...props}>
       {children}
     </PlainLanguageText>
   );
@@ -124,7 +124,7 @@ export function PlainLanguageParagraph({
   className?: string;
 } & Omit<PlainLanguageTextProps, 'as' | 'children'>) {
   return (
-    <PlainLanguageText as="p" className={className} {...props}>
+    <PlainLanguageText as="p" {...(className !== undefined ? { className } : {})} {...props}>
       {children}
     </PlainLanguageText>
   );

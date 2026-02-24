@@ -177,7 +177,7 @@ export function useRovingTabindex(options: UseRovingTabindexOptions) {
       ref: (el: HTMLElement | null) => {
         itemRefs.current[index] = el
       },
-      'aria-selected': currentIndex === index,
+      'aria-current': currentIndex === index ? true : undefined,
       onClick: () => setCurrentIndex(index),
       onFocus: () => {
         // Update index when item receives focus (e.g., via mouse click)

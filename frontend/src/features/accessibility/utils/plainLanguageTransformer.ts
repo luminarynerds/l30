@@ -341,17 +341,19 @@ export function needsSimplification(text: string, targetGradeLevel = 6): boolean
  * @param context - Surrounding context (optional)
  * @returns Plain language explanation or original term if not found
  */
-export function getPlainLanguageExplanation(term: string, context?: string): string {
+export function getPlainLanguageExplanation(term: string, _context?: string): string {
   const lowerTerm = term.toLowerCase();
 
   // Check dictionary
-  if (PLAIN_LANGUAGE_DICTIONARY[lowerTerm]) {
-    return PLAIN_LANGUAGE_DICTIONARY[lowerTerm];
+  const dictEntry = PLAIN_LANGUAGE_DICTIONARY[lowerTerm];
+  if (dictEntry) {
+    return dictEntry;
   }
 
   // Check acronyms
-  if (ACRONYM_EXPANSIONS[term.toUpperCase()]) {
-    return ACRONYM_EXPANSIONS[term.toUpperCase()];
+  const acronymEntry = ACRONYM_EXPANSIONS[term.toUpperCase()];
+  if (acronymEntry) {
+    return acronymEntry;
   }
 
   // No explanation found

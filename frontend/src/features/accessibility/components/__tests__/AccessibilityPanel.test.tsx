@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render } from "@testing-library/react"
 import { screen, within } from "@testing-library/react"
 import { axe } from 'jest-axe'
@@ -23,7 +23,7 @@ const AccessibilityPanel = ({
   shortcuts = [],
   isOpen = false,
   onClose = () => {},
-  triggerRef,
+  triggerRef: _triggerRef,
 }: AccessibilityPanelProps) => {
   if (!isOpen) return null
 
@@ -120,7 +120,7 @@ describe('AccessibilityPanel', () => {
     it('uses semantic kbd elements for key combinations', () => {
       render(<AccessibilityPanel shortcuts={mockShortcuts} isOpen={true} />)
 
-      const kbdElements = screen.getAllByText((content, element) => {
+      const kbdElements = screen.getAllByText((_content, element) => {
         return element?.tagName === 'KBD'
       })
 

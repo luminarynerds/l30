@@ -57,8 +57,8 @@ export function SessionTimeAwareness({
   onBreakEnded,
 }: SessionTimeAwarenessProps) {
   const { settings } = useUnifiedAccessibility();
-  const enabled = enabledProp ?? settings.anxiety?.breakReminders;
-  const breakInterval = (intervalProp ?? settings.anxiety?.breakIntervalMinutes ?? 25) * 60 * 1000;
+  const enabled = enabledProp ?? settings.breakReminders;
+  const breakInterval = (intervalProp ?? settings.breakIntervalMinutes ?? 25) * 60 * 1000;
 
   const [session, setSession] = useState<SessionState>({
     startTime: Date.now(),
@@ -93,8 +93,8 @@ export function SessionTimeAwareness({
   const getRandomContent = useCallback(() => {
     const messageIndex = Math.floor(Math.random() * GENTLE_MESSAGES.length);
     const activityIndex = Math.floor(Math.random() * BREAK_ACTIVITIES.length);
-    setCurrentMessage(GENTLE_MESSAGES[messageIndex]);
-    setSuggestedActivity(BREAK_ACTIVITIES[activityIndex]);
+    setCurrentMessage(GENTLE_MESSAGES[messageIndex] ?? '');
+    setSuggestedActivity(BREAK_ACTIVITIES[activityIndex] ?? '');
   }, []);
 
   // Check if break reminder should show
