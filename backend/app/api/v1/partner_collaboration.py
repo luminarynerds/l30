@@ -146,7 +146,7 @@ async def get_partner_resource_requests(
 async def update_resource_request(
     request_id: int,
     data: ResourceSharingRequestUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a resource request."""

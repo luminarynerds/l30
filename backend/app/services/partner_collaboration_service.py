@@ -219,7 +219,7 @@ class ResourceSharingService:
             raise ValueError(f"Resource request {request_id} not found")
 
         for key, value in kwargs.items():
-            if hasattr(request, key) and key not in ("id", "created_at"):
+            if hasattr(request, key) and key not in ("id", "created_at", "status", "approved_by_id", "approved_at", "requester_user_id", "requesting_partner_id"):
                 setattr(request, key, value)
 
         await db.commit()
