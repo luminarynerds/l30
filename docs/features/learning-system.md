@@ -732,7 +732,7 @@ Potential additions (not currently implemented):
 
 ## API Service Layer
 
-Key service functions (in `/home/user/lsc/backend/app/services/`):
+Key service functions (in `/opt/lsc/backend/app/services/`):
 
 - `learning_path_service.py`: Learning path creation and management
 

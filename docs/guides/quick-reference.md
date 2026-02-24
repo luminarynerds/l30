@@ -804,7 +804,7 @@ alias test-frontend='cd frontend && npm test'
 ## Resources
 
 - **API Documentation**: http://localhost:8000/docs
-- **Main Documentation**: `/home/user/lsc/docs/`
-- **Architecture**: `/home/user/lsc/docs/architecture/`
-- **Troubleshooting**: `/home/user/lsc/docs/guides/troubleshooting.md`
-- **Testing Guide**: `/home/user/lsc/docs/development/testing.md`
+- **Main Documentation**: `/opt/lsc/docs/`
+- **Architecture**: `/opt/lsc/docs/architecture/`
+- **Troubleshooting**: `/opt/lsc/docs/guides/troubleshooting.md`
+- **Testing Guide**: `/opt/lsc/docs/development/testing.md`

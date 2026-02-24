@@ -936,7 +936,7 @@ All submissions require some staff review. No fully automated approval (intentio
 
 ## API Service Layer
 
-Key service functions (in `/home/user/lsc/backend/app/services/`):
+Key service functions (in `/opt/lsc/backend/app/services/`):
 
 - `indie_ebook_service.py`: File management, upload handling
 - `virus_scanner.py`: Virus scanning for uploads

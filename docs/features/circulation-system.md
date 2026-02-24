@@ -670,7 +670,7 @@ Hold expiration countdown starts immediately when marked ready, not when patron 
 
 ## Related Features
 
-- **Fine System**: See `/home/user/lsc/docs/features/fine-system.md` (if created)
+- **Fine System**: See `/opt/lsc/docs/features/fine-system.md` (if created)
 - **Catalog**: Item availability depends on circulation status
 - **User Accounts**: Role settings determine circulation limits
 - **Notifications**: Email notifications for ready holds
@@ -678,7 +678,7 @@ Hold expiration countdown starts immediately when marked ready, not when patron 
 
 ## API Service Layer
 
-Key service functions (in `/home/user/lsc/backend/app/services/`):
+Key service functions (in `/opt/lsc/backend/app/services/`):
 
 - `circulation_service.py`: Main circulation business logic
 - `checkout_service.py`: Checkout creation and validation
