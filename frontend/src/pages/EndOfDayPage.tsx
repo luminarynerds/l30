@@ -14,6 +14,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { useNavigate } from "react-router-dom"
+import { WorkflowStatus } from "@/constants/statuses"
 import {
   CheckCircle2,
   Clock,
@@ -188,7 +189,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
   // Timer effect
   useEffect(() => {
-    if (!session || session.status === "completed") return
+    if (!session || session.status === WorkflowStatus.COMPLETED) return
 
     const interval = setInterval(() => {
       setElapsedSeconds((s) => s + 1)
@@ -504,9 +505,9 @@ export default function EndOfDayPage(): React.ReactElement {
                   className="w-full p-3 md:p-4 flex items-center gap-3 md:gap-4 hover:bg-earth-50 transition min-h-[56px] md:min-h-auto"
                 >
                   <div className="flex-shrink-0">
-                    {task.status === "completed" ? (
+                    {task.status === WorkflowStatus.COMPLETED ? (
                       <CheckCircle2 size={24} className="text-green-500" />
-                    ) : task.status === "failed" ? (
+                    ) : task.status === WorkflowStatus.FAILED ? (
                       <AlertCircle size={24} className="text-red-500" />
                     ) : (
                       <TaskIcon taskType={task.task_type} />
@@ -530,7 +531,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
                 {expandedTask === task.id && (
                   <div className="border-t bg-earth-50 p-4 space-y-4">
-                    {task.status === "pending" && (
+                    {task.status === WorkflowStatus.PENDING && (
                       <button
                         onClick={() => executeTask(task.id)}
                         disabled={isExecuting}
@@ -548,7 +549,7 @@ export default function EndOfDayPage(): React.ReactElement {
                       </div>
                     )}
 
-                    {task.status === "completed" && task.task_data && (
+                    {task.status === WorkflowStatus.COMPLETED && task.task_data && (
                       <div className="bg-white rounded p-3 text-sm">
                         <div className="font-semibold text-earth-900 mb-2">Results:</div>
                         <div className="space-y-1 text-earth-700">
@@ -638,7 +639,7 @@ export default function EndOfDayPage(): React.ReactElement {
             )}
 
             {/* Auto-Logout */}
-            {session.status === "completed" && (
+            {session.status === WorkflowStatus.COMPLETED && (
               <div className="bg-white rounded-lg shadow p-4 md:p-6">
                 <button
                   onClick={showLogoutConfirm}
