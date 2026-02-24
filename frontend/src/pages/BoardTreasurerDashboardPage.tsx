@@ -101,11 +101,11 @@ const StatCard: React.FC<StatCardProps> = ({
   onClick,
 }) => {
   const colorMap = {
-    blue: 'bg-blue-50 text-blue-600 border-blue-200',
-    green: 'bg-green-50 text-green-600 border-green-200',
-    red: 'bg-red-50 text-red-600 border-red-200',
-    yellow: 'bg-yellow-50 text-yellow-600 border-yellow-200',
-    purple: 'bg-purple-50 text-purple-600 border-purple-200',
+    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 border-blue-200 dark:border-blue-800',
+    green: 'bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800',
+    red: 'bg-red-50 dark:bg-red-900/20 text-red-600 border-red-200 dark:border-red-800',
+    yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 border-yellow-200 dark:border-yellow-800',
+    purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 border-purple-200 dark:border-purple-800',
   }
 
   return (
@@ -121,7 +121,7 @@ const StatCard: React.FC<StatCardProps> = ({
         <div className="flex-1">
           <p className="text-sm font-medium opacity-75">{title}</p>
           {loading ? (
-            <div className="mt-2 h-8 bg-earth-200 rounded animate-pulse w-24" />
+            <div className="mt-2 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse w-24" />
           ) : (
             <div className="mt-2 flex items-baseline gap-2">
               <p className="text-3xl font-bold">{value}</p>
@@ -167,10 +167,10 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   }
 
   return (
-    <div className="bg-white p-4 mb-6 rounded-lg border border-earth-200 shadow-sm">
+    <div className="bg-white dark:bg-earth-800 p-4 mb-6 rounded-lg border border-earth-200 dark:border-earth-700 shadow-sm">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-earth-600" />
+          <Calendar className="w-5 h-5 text-earth-600 dark:text-earth-400" />
           <span className="text-sm font-medium">
             {format(startDate, 'MMM d, yyyy')} - {format(endDate, 'MMM d, yyyy')}
           </span>
@@ -185,7 +185,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               key={range.months}
               onClick={() => handlePredefinedRange(range.months)}
               disabled={isLoading}
-              className="px-3 py-2 text-sm font-medium bg-earth-100 hover:bg-earth-200 text-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-2 text-sm font-medium bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {range.label}
             </button>
@@ -214,14 +214,14 @@ const DataTable: React.FC<TableProps> = ({
   onExport,
 }) => {
   return (
-    <div className="bg-white p-6 mb-6 rounded-lg border border-earth-200 shadow-sm">
+    <div className="bg-white dark:bg-earth-800 p-6 mb-6 rounded-lg border border-earth-200 dark:border-earth-700 shadow-sm">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold">{title}</h3>
         {onExport && (
           <button
             onClick={onExport}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 text-earth-700 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 text-sm font-medium rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <Download className="w-4 h-4" />
             Export
@@ -232,20 +232,20 @@ const DataTable: React.FC<TableProps> = ({
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-earth-200 rounded animate-pulse" />
+            <div key={i} className="h-12 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-center text-earth-600 py-8">No data available</p>
+        <p className="text-center text-earth-600 dark:text-earth-400 py-8">No data available</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-earth-200 bg-earth-50">
+              <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
                 {headers.map((header) => (
                   <th
                     key={header}
-                    className="px-4 py-3 text-left font-medium text-earth-700"
+                    className="px-4 py-3 text-left font-medium text-earth-700 dark:text-earth-200"
                   >
                     {header}
                   </th>
@@ -254,11 +254,11 @@ const DataTable: React.FC<TableProps> = ({
             </thead>
             <tbody>
               {rows.map((row, idx) => (
-                <tr key={idx} className="border-b border-earth-200 hover:bg-earth-50">
+                <tr key={idx} className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
                   {headers.map((header) => (
                     <td
                       key={`${idx}-${header}`}
-                      className="px-4 py-3 text-earth-800"
+                      className="px-4 py-3 text-earth-800 dark:text-earth-100"
                     >
                       {typeof row[header] === 'number'
                         ? row[header].toLocaleString('en-US', {
@@ -299,11 +299,11 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
     !['ADMIN', 'SUPER_ADMIN'].includes(user.role)
   ) {
     return (
-      <div className="min-h-screen bg-earth-50 flex items-center justify-center">
+      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-earth-900 mb-2">Access Denied</h1>
-          <p className="text-earth-600">You don't have permission to access this page.</p>
+          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Access Denied</h1>
+          <p className="text-earth-600 dark:text-earth-400">You don't have permission to access this page.</p>
         </div>
       </div>
     )
@@ -449,21 +449,21 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   // ==================== Render ====================
 
   return (
-    <div className="min-h-screen bg-earth-50 p-8">
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-8">
       {/* Header */}
       <div className="max-w-7xl mx-auto mb-8">
         <div className="flex justify-between items-start">
           <div>
-            <h1 className="text-4xl font-bold text-earth-900 mb-2">
+            <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">
               Board Treasurer Dashboard
             </h1>
-            <p className="text-earth-600">
+            <p className="text-earth-600 dark:text-earth-400">
               Comprehensive financial analysis and reporting
             </p>
           </div>
           <button
             onClick={() => setHideSensitiveData(!hideSensitiveData)}
-            className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 text-earth-700 text-sm font-medium rounded transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 text-sm font-medium rounded transition-colors"
           >
             {hideSensitiveData ? (
               <>
@@ -679,19 +679,19 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         />
 
         {/* Summary Statistics */}
-        <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
-          <h3 className="text-lg font-semibold mb-4 text-earth-900">
+        <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-lg border border-blue-200 dark:border-blue-800">
+          <h3 className="text-lg font-semibold mb-4 text-earth-900 dark:text-earth-50">
             Financial Summary
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-sm text-earth-600">Total Collected</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Total Collected</p>
               <p className="text-2xl font-bold text-blue-600">
                 {formatCurrency(fineTrends?.total_collected || 0)}
               </p>
             </div>
             <div>
-              <p className="text-sm text-earth-600">Total Outstanding</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Total Outstanding</p>
               <p className="text-2xl font-bold text-red-600">
                 {formatCurrency(fineTrends?.total_outstanding || 0)}
               </p>
@@ -699,13 +699,13 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
             {budgetVsActual && (
               <>
                 <div>
-                  <p className="text-sm text-earth-600">Total Budget</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Total Budget</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_budget)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600">Total Actual</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Total Actual</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_actual)}
                   </p>

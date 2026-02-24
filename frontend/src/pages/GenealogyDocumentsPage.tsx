@@ -150,7 +150,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
             <FileText className="w-5 h-5 text-amber-500" />
             Document Management
           </h2>
-          <p className="text-sm text-earth-600 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
             {documents.length} documents &bull; {docsWithOCR.length} with OCR &bull; {pendingLinks.length} pending links
           </p>
         </div>
@@ -198,7 +198,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
           <div className="flex gap-3 flex-wrap">
             <div className="flex-1 min-w-[200px]">
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-500" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-500 dark:text-earth-400" />
                 <input
                   type="text"
                   value={search}
@@ -222,7 +222,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
             </select>
             <button
               onClick={loadDocuments}
-              className="p-2 border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 text-earth-600"
+              className="p-2 border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-earth-600 dark:text-earth-400"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -236,7 +236,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
             <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
               <FileText className="w-14 h-14 mx-auto text-earth-300 mb-4" />
               <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">No Documents Yet</h3>
-              <p className="text-earth-600 text-sm mb-5 max-w-sm mx-auto">
+              <p className="text-earth-600 dark:text-earth-400 text-sm mb-5 max-w-sm mx-auto">
                 Upload birth certificates, census records, photographs, letters, and other genealogy documents to build your research archive.
               </p>
               <button
@@ -328,18 +328,18 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-medium text-sm text-earth-900 dark:text-white leading-snug line-clamp-2">{doc.title}</p>
-          <p className="text-xs text-earth-600 mt-0.5 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
+          <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
         </div>
       </div>
 
       {doc.document_date && (
-        <p className="text-xs text-earth-500 mb-2 flex items-center gap-1">
+        <p className="text-xs text-earth-500 dark:text-earth-400 mb-2 flex items-center gap-1">
           <Clock className="w-3 h-3" /> {doc.document_date}
         </p>
       )}
 
       {doc.source_repository && (
-        <p className="text-xs text-earth-600 mb-2 truncate">{doc.source_repository}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-400 mb-2 truncate">{doc.source_repository}</p>
       )}
 
       <div className="flex items-center justify-between">
@@ -351,7 +351,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
             <button
               onClick={onOCR}
               disabled={ocrLoading}
-              className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded text-xs flex items-center gap-1 disabled:opacity-50"
+              className="p-1.5 text-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded text-xs flex items-center gap-1 disabled:opacity-50"
               title="Run OCR"
             >
               {ocrLoading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
@@ -359,7 +359,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
           )}
           <button
             onClick={onView}
-            className="p-1.5 text-earth-600 hover:bg-earth-50 dark:hover:bg-earth-700 rounded"
+            className="p-1.5 text-earth-600 dark:text-earth-400 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded"
             title="View details"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -376,7 +376,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
                 style={{ width: `${doc.ocr_confidence * 100}%` }}
               />
             </div>
-            <span className="text-[10px] text-earth-500">{Math.round(doc.ocr_confidence * 100)}% OCR</span>
+            <span className="text-[10px] text-earth-500 dark:text-earth-400">{Math.round(doc.ocr_confidence * 100)}% OCR</span>
           </div>
         </div>
       )}
@@ -433,11 +433,11 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                   {getDocIcon(doc.document_type)}
                   <div>
                     <p className="font-medium text-sm text-earth-900 dark:text-white">{doc.title}</p>
-                    <p className="text-xs text-earth-600 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-400 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => onViewDoc(doc)} className="p-1.5 text-earth-600 hover:bg-earth-50 dark:hover:bg-earth-700 rounded">
+                  <button onClick={() => onViewDoc(doc)} className="p-1.5 text-earth-600 dark:text-earth-400 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded">
                     <Eye className="w-4 h-4" />
                   </button>
                   <button
@@ -469,7 +469,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                   <div>
                     <p className="font-medium text-sm text-earth-900 dark:text-white">{doc.title}</p>
                     <div className="flex items-center gap-3 mt-0.5">
-                      <p className="text-xs text-earth-600 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-400 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
                       {doc.ocr_confidence !== null && doc.ocr_confidence !== undefined && (
                         <span className="text-xs text-green-600">
                           {Math.round(doc.ocr_confidence * 100)}% confidence
@@ -478,7 +478,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                     </div>
                   </div>
                 </div>
-                <button onClick={() => onViewDoc(doc)} className="flex items-center gap-1.5 px-3 py-1.5 border border-earth-300 dark:border-earth-600 rounded-lg text-sm text-earth-600 dark:text-earth-400 hover:bg-earth-50 dark:hover:bg-earth-700">
+                <button onClick={() => onViewDoc(doc)} className="flex items-center gap-1.5 px-3 py-1.5 border border-earth-300 dark:border-earth-600 rounded-lg text-sm text-earth-600 dark:text-earth-400 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700">
                   <Eye className="w-3.5 h-3.5" />
                   View OCR
                 </button>
@@ -491,7 +491,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
       {documents.length === 0 && (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <FileText className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-          <p className="text-earth-600">No documents in the project yet. Add documents to enable OCR processing.</p>
+          <p className="text-earth-600 dark:text-earth-400">No documents in the project yet. Add documents to enable OCR processing.</p>
         </div>
       )}
     </div>
@@ -559,7 +559,7 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={onRefresh} className="p-2 border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 text-earth-600">
+          <button onClick={onRefresh} className="p-2 border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-earth-600 dark:text-earth-400">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
@@ -577,14 +577,14 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
         <div className="flex justify-center py-12">
           <div className="text-center">
             <Loader className="w-8 h-8 animate-spin text-amber-500 mx-auto mb-3" />
-            <p className="text-sm text-earth-600">Analyzing documents and persons for potential matches...</p>
+            <p className="text-sm text-earth-600 dark:text-earth-400">Analyzing documents and persons for potential matches...</p>
           </div>
         </div>
       ) : links.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <Link2 className="w-14 h-14 mx-auto text-earth-300 mb-4" />
           <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">No Pending Matches</h3>
-          <p className="text-earth-600 text-sm mb-5 max-w-sm mx-auto">
+          <p className="text-earth-600 dark:text-earth-400 text-sm mb-5 max-w-sm mx-auto">
             All suggested links have been reviewed, or none have been found yet. Click "Find Matches" to run the analysis.
           </p>
           <button onClick={onAnalyze} className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
@@ -593,7 +593,7 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-earth-600">{links.length} pending review{links.length !== 1 ? 's' : ''}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-400">{links.length} pending review{links.length !== 1 ? 's' : ''}</p>
           {links.map(link => {
             let matchReasons: string[] = []
             try {
@@ -615,7 +615,7 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
                         {getEntityIcon(link.source_person_id, link.source_document_id)}
                         {getEntityName(link.source_person_id, link.source_document_id)}
                       </div>
-                      <span className="text-earth-500">matches</span>
+                      <span className="text-earth-500 dark:text-earth-400">matches</span>
                       <div className="flex items-center gap-1.5 font-medium text-earth-900 dark:text-white">
                         {getEntityIcon(link.target_person_id, link.target_document_id)}
                         {getEntityName(link.target_person_id, link.target_document_id)}
@@ -623,7 +623,7 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
                     </div>
                     {matchReasons.length > 0 && (
                       <div className="flex gap-1.5 mt-2 flex-wrap">
-                        <span className="text-xs text-earth-500">Matched on:</span>
+                        <span className="text-xs text-earth-500 dark:text-earth-400">Matched on:</span>
                         {matchReasons.map((reason, i) => (
                           <span key={i} className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 rounded">
                             {reason}
@@ -642,7 +642,7 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
                     </button>
                     <button
                       onClick={() => onReview(link.id, 'rejected')}
-                      className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-sm"
+                      className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 rounded-lg hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 text-sm"
                     >
                       <X className="w-4 h-4" />
                       Reject
@@ -822,10 +822,10 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
             </div>
             <div>
               <h2 className="text-xl font-bold text-earth-900 dark:text-white">{doc.title}</h2>
-              <p className="text-sm text-earth-600 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-earth-500 hover:bg-earth-50 dark:hover:bg-earth-700 rounded">
+          <button onClick={onClose} className="p-1.5 text-earth-500 dark:text-earth-400 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -856,14 +856,14 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
 
         {doc.source_citation && (
           <div className="mb-4">
-            <p className="text-xs font-medium text-earth-600 mb-1">Source Citation</p>
+            <p className="text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Source Citation</p>
             <p className="text-sm text-earth-700 dark:text-earth-300 italic">{doc.source_citation}</p>
           </div>
         )}
 
         {doc.description && (
           <div className="mb-4">
-            <p className="text-xs font-medium text-earth-600 mb-1">Description</p>
+            <p className="text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Description</p>
             <p className="text-sm text-earth-700 dark:text-earth-300">{doc.description}</p>
           </div>
         )}
@@ -897,7 +897,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
               Link People to Document
             </h3>
             <button onClick={() => setShowLinkPerson(!showLinkPerson)}
-              className="flex items-center gap-1.5 text-sm text-amber-600 hover:text-amber-700 font-medium">
+              className="flex items-center gap-1.5 text-sm text-amber-600 hover:text-amber-700 dark:text-amber-300 font-medium">
               <Plus className="w-3.5 h-3.5" />
               Link Person
             </button>
@@ -941,7 +941,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-medium text-earth-500 uppercase tracking-wide">{label}</p>
+      <p className="text-[10px] font-medium text-earth-500 dark:text-earth-400 uppercase tracking-wide">{label}</p>
       <p className="text-sm text-earth-800 dark:text-earth-200">{value}</p>
     </div>
   )

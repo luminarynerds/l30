@@ -63,32 +63,32 @@ const eventTypeLabels: Record<LifecycleEventType, string> = {
 }
 
 const eventTypeColors: Record<LifecycleEventType, string> = {
-  ordered: 'bg-blue-100 text-blue-800',
-  received: 'bg-blue-100 text-blue-800',
-  cataloging_started: 'bg-purple-100 text-purple-800',
-  cataloged: 'bg-purple-100 text-purple-800',
-  copy_created: 'bg-green-100 text-green-800',
-  shelved: 'bg-green-100 text-green-800',
-  checked_out: 'bg-yellow-100 text-yellow-800',
-  returned: 'bg-green-100 text-green-800',
-  renewed: 'bg-yellow-100 text-yellow-800',
-  hold_placed: 'bg-orange-100 text-orange-800',
-  hold_filled: 'bg-orange-100 text-orange-800',
-  condition_changed: 'bg-earth-100 text-earth-800',
-  damaged: 'bg-red-100 text-red-800',
-  repaired: 'bg-blue-100 text-blue-800',
-  inventoried: 'bg-indigo-100 text-indigo-800',
-  missing: 'bg-red-100 text-red-800',
-  found: 'bg-green-100 text-green-800',
-  marked_for_weeding: 'bg-orange-100 text-orange-800',
-  weeding_approved: 'bg-red-100 text-red-800',
-  weeding_rejected: 'bg-green-100 text-green-800',
-  weeded: 'bg-red-100 text-red-800',
-  disposed: 'bg-red-100 text-red-800',
-  location_changed: 'bg-earth-100 text-earth-800',
-  transferred: 'bg-earth-100 text-earth-800',
-  note_added: 'bg-earth-100 text-earth-800',
-  other: 'bg-earth-100 text-earth-800',
+  ordered: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  received: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  cataloging_started: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
+  cataloged: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
+  copy_created: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  shelved: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  checked_out: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
+  returned: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  renewed: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
+  hold_placed: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
+  hold_filled: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
+  condition_changed: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
+  damaged: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  repaired: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  inventoried: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300',
+  missing: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  found: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  marked_for_weeding: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
+  weeding_approved: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  weeding_rejected: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  weeded: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  disposed: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  location_changed: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
+  transferred: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
+  note_added: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
+  other: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
 }
 
 const eventTypeIcons: Record<LifecycleEventType, LucideIcon> = {
@@ -149,16 +149,16 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
   if (loading) {
     return (
       <div className="motion-safe:animate-pulse space-y-4">
-        <div className="h-20 bg-earth-200 rounded"></div>
-        <div className="h-20 bg-earth-200 rounded"></div>
-        <div className="h-20 bg-earth-200 rounded"></div>
+        <div className="h-20 bg-earth-200 dark:bg-earth-600 rounded"></div>
+        <div className="h-20 bg-earth-200 dark:bg-earth-600 rounded"></div>
+        <div className="h-20 bg-earth-200 dark:bg-earth-600 rounded"></div>
       </div>
     )
   }
 
   if (!events || events.length === 0) {
     return (
-      <div className="text-center py-8 text-earth-600">
+      <div className="text-center py-8 text-earth-600 dark:text-earth-400">
         <p>No lifecycle events recorded yet.</p>
       </div>
     )
@@ -166,11 +166,11 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-earth-900 mb-4">
+      <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
         Item Lifecycle History ({events.length} event{events.length !== 1 ? 's' : ''})
       </h3>
 
-      <div className="relative border-l-2 border-earth-300 pl-6 space-y-6">
+      <div className="relative border-l-2 border-earth-300 dark:border-earth-600 pl-6 space-y-6">
         {events.map((event, _index) => {
           const isExpanded = expandedEvents.has(event.id)
           const hasMetadata = event.metadata && Object.keys(event.metadata).length > 0
@@ -178,7 +178,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
           return (
             <div key={event.id} className="relative">
               {/* Timeline dot */}
-              <div className="absolute -left-[1.6rem] top-1 w-6 h-6 rounded-full bg-white border-2 border-earth-400 flex items-center justify-center">
+              <div className="absolute -left-[1.6rem] top-1 w-6 h-6 rounded-full bg-white dark:bg-earth-800 border-2 border-earth-400 dark:border-earth-500 flex items-center justify-center">
                 {(() => {
                   const IconComponent = eventTypeIcons[event.event_type]
                   return <IconComponent className="w-3 h-3" aria-hidden="true" />
@@ -186,24 +186,24 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
               </div>
 
               {/* Event card */}
-              <div className="bg-white border border-earth-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+              <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${eventTypeColors[event.event_type]}`}>
                         {eventTypeLabels[event.event_type]}
                       </span>
-                      <span className="text-xs text-earth-600">
+                      <span className="text-xs text-earth-600 dark:text-earth-400">
                         {formatDate(event.created_at)}
                       </span>
                     </div>
 
                     {event.description && (
-                      <p className="text-sm text-earth-700 mb-2">{event.description}</p>
+                      <p className="text-sm text-earth-700 dark:text-earth-200 mb-2">{event.description}</p>
                     )}
 
                     {event.performed_by_name && (
-                      <p className="text-xs text-earth-600">
+                      <p className="text-xs text-earth-600 dark:text-earth-400">
                         By: {event.performed_by_name}
                       </p>
                     )}
@@ -212,7 +212,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
                   {hasMetadata && (
                     <button
                       onClick={() => toggleEvent(event.id)}
-                      className="ml-4 text-sm text-blue-600 hover:text-blue-800"
+                      className="ml-4 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                     >
                       {isExpanded ? 'Hide details' : 'Show details'}
                     </button>
@@ -221,10 +221,10 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
 
                 {/* Expanded metadata */}
                 {isExpanded && hasMetadata && (
-                  <div className="mt-3 pt-3 border-t border-earth-200">
-                    <p className="text-xs font-semibold text-earth-700 mb-2">Details:</p>
-                    <div className="bg-earth-50 rounded p-2">
-                      <pre className="text-xs text-earth-600 overflow-x-auto">
+                  <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
+                    <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 mb-2">Details:</p>
+                    <div className="bg-earth-50 dark:bg-earth-900 rounded p-2">
+                      <pre className="text-xs text-earth-600 dark:text-earth-400 overflow-x-auto">
                         {JSON.stringify(event.metadata, null, 2)}
                       </pre>
                     </div>

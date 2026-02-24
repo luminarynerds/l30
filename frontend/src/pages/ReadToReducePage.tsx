@@ -276,8 +276,8 @@ export default function ReadToReducePage(): React.ReactElement {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "approved": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium"><CheckCircle className="w-3 h-3" /> Approved!</span>
-      case "rejected": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium"><XCircle className="w-3 h-3" /> Not Approved</span>
+      case "approved": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-xs font-medium"><CheckCircle className="w-3 h-3" /> Approved!</span>
+      case "rejected": return <span className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-full text-xs font-medium"><XCircle className="w-3 h-3" /> Not Approved</span>
       default: return <span className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-cream text-lsc-orange rounded-full text-xs font-medium"><Clock className="w-3 h-3" /> Waiting</span>
     }
   }

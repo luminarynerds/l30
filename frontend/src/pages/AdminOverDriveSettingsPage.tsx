@@ -295,7 +295,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                         {config.is_enabled ? (
                           <Wifi className="w-5 h-5 text-green-600 dark:text-green-400" />
                         ) : (
-                          <WifiOff className="w-5 h-5 text-earth-600" />
+                          <WifiOff className="w-5 h-5 text-earth-600 dark:text-earth-400" />
                         )}
                         <div>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">

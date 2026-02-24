@@ -275,7 +275,7 @@ export default function BoardMembersSection({
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => setEditingMember(member)}
-                            className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                             aria-label={`Edit member ${member.first_name} ${member.last_name}`}
                           >
                             <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
@@ -287,7 +287,7 @@ export default function BoardMembersSection({
                                 name: `${member.first_name} ${member.last_name}`,
                               })
                             }
-                            className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                             aria-label={`Remove member ${member.first_name} ${member.last_name}`}
                           >
                             <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />

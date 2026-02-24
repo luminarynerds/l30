@@ -397,7 +397,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                         {request.status === "pending" && (
                           <button
                             onClick={() => handleUpdateStatus(request.id, "in_progress")}
-                            className="px-3 py-1.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
+                            className="px-3 py-1.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded-lg"
                           >
                             Start
                           </button>
@@ -405,7 +405,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                         {request.status === "in_progress" && (
                           <button
                             onClick={() => handleUpdateStatus(request.id, "completed")}
-                            className="px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg"
+                            className="px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg"
                           >
                             Complete
                           </button>

@@ -296,7 +296,7 @@ export const DeliveryManagementDashboard: React.FC<
                             })
                           }
                           placeholder="Reason for decline"
-                          className="px-2 py-1 text-sm rounded bg-white/20 border border-black/20"
+                          className="px-2 py-1 text-sm rounded bg-white dark:bg-earth-800/20 border border-black/20"
                         />
                         <button
                           onClick={() => handleDecline(request.id)}

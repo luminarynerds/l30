@@ -115,7 +115,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
       <Button
         onClick={() => setShowWarning(true)}
         variant="outline"
-        className="border-red-300 text-red-600 hover:bg-red-50"
+        className="border-red-300 dark:border-red-700 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20"
       >
         <AlertTriangle className="w-4 h-4 mr-2" />
         Emergency Override
@@ -136,9 +136,9 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
 
           <div className="space-y-4 py-4">
             {/* Warning Box */}
-            <div className="bg-red-50 border border-red-300 rounded-lg p-3 space-y-2">
-              <div className="font-semibold text-red-900">Important Reminders:</div>
-              <ul className="text-sm text-red-800 space-y-1 ml-4 list-disc">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg p-3 space-y-2">
+              <div className="font-semibold text-red-900 dark:text-red-200">Important Reminders:</div>
+              <ul className="text-sm text-red-800 dark:text-red-300 space-y-1 ml-4 list-disc">
                 <li>Only use for genuine emergencies</li>
                 <li>Staff member may be frustrated by interruption</li>
                 <li>This will be logged and tracked</li>
@@ -203,7 +203,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
                 }
                 className="w-full"
               />
-              <div className="text-sm text-earth-600 text-center">
+              <div className="text-sm text-earth-600 dark:text-earth-400 text-center">
                 Level {formData.urgency_level}
                 {formData.urgency_level === 5 && ' (CRITICAL)'}
               </div>
@@ -247,7 +247,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
 
       {/* Confirmation Dialog */}
       <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
-        <DialogContent className="sm:max-w-md border-red-300">
+        <DialogContent className="sm:max-w-md border-red-300 dark:border-red-700">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-red-600 text-lg">
               <AlertTriangle className="w-6 h-6" />
@@ -257,19 +257,19 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
 
           {/* Critical Warning */}
           {isCritical && (
-            <div className="bg-red-100 border-2 border-red-600 rounded-lg p-4 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-red-900">
+            <div className="bg-red-100 dark:bg-red-900/30 border-2 border-red-600 rounded-lg p-4 space-y-2">
+              <div className="flex items-center gap-2 font-bold text-red-900 dark:text-red-200">
                 <AlertTriangle className="w-5 h-5" />
                 CRITICAL INCIDENT
               </div>
-              <p className="text-sm text-red-800">
+              <p className="text-sm text-red-800 dark:text-red-300">
                 This is a critical emergency. Ensure proper protocols are being followed.
               </p>
             </div>
           )}
 
           {/* Summary */}
-          <div className="bg-earth-50 rounded p-3 space-y-2 text-sm">
+          <div className="bg-earth-50 dark:bg-earth-900 rounded p-3 space-y-2 text-sm">
             <div>
               <span className="font-semibold">Reason:</span> {selectedReason?.label}
             </div>
@@ -278,17 +278,17 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
             </div>
             <div>
               <span className="font-semibold">Description:</span>
-              <p className="text-earth-700 mt-1">{formData.description}</p>
+              <p className="text-earth-700 dark:text-earth-200 mt-1">{formData.description}</p>
             </div>
             {formData.requires_escalation && (
-              <div className="text-red-700 font-semibold">
+              <div className="text-red-700 dark:text-red-300 font-semibold">
                 ⚠️ Management escalation enabled
               </div>
             )}
           </div>
 
           {/* Notification Info */}
-          <div className="bg-blue-50 border border-blue-200 rounded p-3 text-sm text-blue-800">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-3 text-sm text-blue-800 dark:text-blue-300">
             <div className="flex items-start gap-2">
               <Phone className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <div>
@@ -374,13 +374,13 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
 
   if (override.is_resolved) {
     return (
-      <Card className="bg-green-50 border-green-300">
+      <Card className="bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700">
         <CardContent className="pt-6">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-green-600" />
             <div>
-              <div className="font-semibold text-green-900">Resolved</div>
-              <div className="text-sm text-green-800">
+              <div className="font-semibold text-green-900 dark:text-green-200">Resolved</div>
+              <div className="text-sm text-green-800 dark:text-green-300">
                 {override.resolution_notes && (
                   <p className="mt-1">{override.resolution_notes}</p>
                 )}

@@ -407,9 +407,9 @@ function SettingsTab({
             <span className="font-semibold text-earth-900 dark:text-white">General Settings</span>
           </div>
           {expandedSections.includes('general') ? (
-            <ChevronUp className="h-5 w-5 text-earth-600" />
+            <ChevronUp className="h-5 w-5 text-earth-600 dark:text-earth-400" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-earth-600" />
+            <ChevronDown className="h-5 w-5 text-earth-600 dark:text-earth-400" />
           )}
         </button>
 
@@ -432,7 +432,7 @@ function SettingsTab({
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                     settings.enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -516,7 +516,7 @@ function SettingsTab({
                   id="include-indie"
                   checked={settings.include_indie_books}
                   onChange={(e) => onSettingChange('include_indie_books', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-earth-300 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-orange border-earth-300 dark:border-earth-600 rounded focus:ring-lsc-orange"
                 />
                 <label htmlFor="include-indie" className="text-earth-900 dark:text-white">
                   Include Indie Author books in recommendations
@@ -528,7 +528,7 @@ function SettingsTab({
                   id="include-events"
                   checked={settings.include_events}
                   onChange={(e) => onSettingChange('include_events', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-earth-300 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-orange border-earth-300 dark:border-earth-600 rounded focus:ring-lsc-orange"
                 />
                 <label htmlFor="include-events" className="text-earth-900 dark:text-white">
                   Include related events in recommendations
@@ -540,7 +540,7 @@ function SettingsTab({
                   id="personalization"
                   checked={settings.personalization_enabled}
                   onChange={(e) => onSettingChange('personalization_enabled', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-earth-300 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-orange border-earth-300 dark:border-earth-600 rounded focus:ring-lsc-orange"
                 />
                 <label htmlFor="personalization" className="text-earth-900 dark:text-white">
                   Enable personalization based on user history
@@ -552,7 +552,7 @@ function SettingsTab({
                   id="exclude-mature"
                   checked={settings.exclude_mature_content}
                   onChange={(e) => onSettingChange('exclude_mature_content', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-earth-300 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-lsc-orange border-earth-300 dark:border-earth-600 rounded focus:ring-lsc-orange"
                 />
                 <label htmlFor="exclude-mature" className="text-earth-900 dark:text-white">
                   Exclude mature content by default
@@ -574,9 +574,9 @@ function SettingsTab({
             <span className="font-semibold text-earth-900 dark:text-white">Algorithm Weights</span>
           </div>
           {expandedSections.includes('weights') ? (
-            <ChevronUp className="h-5 w-5 text-earth-600" />
+            <ChevronUp className="h-5 w-5 text-earth-600 dark:text-earth-400" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-earth-600" />
+            <ChevronDown className="h-5 w-5 text-earth-600 dark:text-earth-400" />
           )}
         </button>
 
@@ -673,9 +673,9 @@ function SettingsTab({
             <span className="font-semibold text-earth-900 dark:text-white">Cache & Index Management</span>
           </div>
           {expandedSections.includes('actions') ? (
-            <ChevronUp className="h-5 w-5 text-earth-600" />
+            <ChevronUp className="h-5 w-5 text-earth-600 dark:text-earth-400" />
           ) : (
-            <ChevronDown className="h-5 w-5 text-earth-600" />
+            <ChevronDown className="h-5 w-5 text-earth-600 dark:text-earth-400" />
           )}
         </button>
 
@@ -849,7 +849,7 @@ function AlgorithmsTab({
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                     algorithm.enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />

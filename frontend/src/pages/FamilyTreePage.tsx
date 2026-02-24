@@ -116,7 +116,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
             <GitBranch className="w-5 h-5 text-amber-500" />
             Family Tree
           </h2>
-          <p className="text-sm text-earth-600 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
             {nodes.length} {nodes.length === 1 ? 'person' : 'people'} &bull; {relationships.length} relationships
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           {selectedNodeId && (
             <button
               onClick={() => setShowAddRelationship(true)}
-              className="flex items-center gap-2 px-3 py-2 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 text-sm"
+              className="flex items-center gap-2 px-3 py-2 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-sm"
             >
               <Link2 className="w-4 h-4" />
               Add Relationship
@@ -144,7 +144,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
         <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <GitBranch className="w-16 h-16 mx-auto text-earth-300 mb-4" />
           <h3 className="text-lg font-semibold text-earth-700 dark:text-earth-300 mb-2">Start Your Family Tree</h3>
-          <p className="text-earth-600 mb-6 max-w-sm mx-auto">
+          <p className="text-earth-600 dark:text-earth-400 mb-6 max-w-sm mx-auto">
             Add your first family member to begin building the tree. You can connect people with parent, child, spouse, and sibling relationships.
           </p>
           <button
@@ -160,7 +160,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           <div className="lg:col-span-2">
             <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
               <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
-                <p className="text-xs text-earth-600">Click a person to view details. Select a person to add relationships.</p>
+                <p className="text-xs text-earth-600 dark:text-earth-400">Click a person to view details. Select a person to add relationships.</p>
               </div>
               <div className="p-4">
                 <TreeVisualization
@@ -199,7 +199,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
                         </div>
                         <button
                           onClick={() => handleDeleteRelationship(rel.id)}
-                          className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                          className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -242,7 +242,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
             ) : (
               <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
                 <User className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-                <p className="text-earth-600 text-sm">Click a person in the tree to view their details</p>
+                <p className="text-earth-600 dark:text-earth-400 text-sm">Click a person in the tree to view their details</p>
               </div>
             )}
           </div>
@@ -327,7 +327,7 @@ function TreeVisualization({
       <div className="space-y-8 min-w-[600px] py-4">
         {generations.map((gen, genIdx) => (
           <div key={genIdx}>
-            <div className="text-xs text-earth-500 mb-2 font-medium">
+            <div className="text-xs text-earth-500 dark:text-earth-400 mb-2 font-medium">
               {genIdx === 0 ? 'Earliest Generation' : genIdx === generations.length - 1 ? 'Latest Generation' : `Generation ${genIdx + 1}`}
             </div>
             <div className="flex gap-4 flex-wrap">
@@ -351,27 +351,27 @@ function TreeVisualization({
                     <p className="font-semibold text-xs text-earth-900 dark:text-white leading-tight">
                       {person.given_names} {person.surname || ''}
                     </p>
-                    <p className="text-[10px] text-earth-600 mt-0.5">
+                    <p className="text-[10px] text-earth-600 dark:text-earth-400 mt-0.5">
                       {person.birth_date || '?'} – {person.is_living ? 'Living' : (person.death_date || '?')}
                     </p>
                     <div className="flex gap-1 mt-1.5 flex-wrap">
                       {node.parents.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-green-100 text-green-700 rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">
                           {node.parents.length}P
                         </span>
                       )}
                       {node.children.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-blue-100 text-blue-700 rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
                           {node.children.length}C
                         </span>
                       )}
                       {node.spouses.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-pink-100 text-pink-700 rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300 rounded">
                           {node.spouses.length}S
                         </span>
                       )}
                       {node.siblings.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-purple-100 text-purple-700 rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded">
                           {node.siblings.length}Sib
                         </span>
                       )}
@@ -384,7 +384,7 @@ function TreeVisualization({
         ))}
       </div>
       {/* Legend */}
-      <div className="flex gap-4 text-[10px] text-earth-500 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
+      <div className="flex gap-4 text-[10px] text-earth-500 dark:text-earth-400 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-blue-400" /> Male</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-pink-400" /> Female</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Unknown</span>
@@ -432,14 +432,14 @@ function computeGenerations(nodes: FamilyTreeNode[], _relationships: Relationshi
 
 function RelationshipBadge({ type }: { type: string }) {
   const colors: Record<string, string> = {
-    parent: 'bg-green-100 text-green-700',
-    child: 'bg-blue-100 text-blue-700',
-    spouse: 'bg-pink-100 text-pink-700',
-    sibling: 'bg-purple-100 text-purple-700',
-    partner: 'bg-orange-100 text-orange-700',
+    parent: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
+    child: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
+    spouse: 'bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300',
+    sibling: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
+    partner: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
   }
   return (
-    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${colors[type] || 'bg-earth-100 text-earth-600'}`}>
+    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${colors[type] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'}`}>
       {type}
     </span>
   )
@@ -493,17 +493,17 @@ function PersonDetailPanel({
             {person.given_names} {person.surname || ''}
           </h3>
           {person.maiden_name && (
-            <p className="text-xs text-earth-600">née {person.maiden_name}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400">née {person.maiden_name}</p>
           )}
         </div>
         <div className="flex gap-1 flex-shrink-0">
-          <button onClick={onEdit} className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded" title="Edit">
+          <button onClick={onEdit} className="p-1.5 text-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded" title="Edit">
             <Edit3 className="w-4 h-4" />
           </button>
-          <button onClick={onDelete} className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Delete">
+          <button onClick={onDelete} className="p-1.5 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded" title="Delete">
             <Trash2 className="w-4 h-4" />
           </button>
-          <button onClick={onClose} className="p-1.5 text-earth-500 hover:bg-earth-50 dark:hover:bg-earth-700 rounded" title="Close">
+          <button onClick={onClose} className="p-1.5 text-earth-500 dark:text-earth-400 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" title="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -534,14 +534,14 @@ function PersonDetailPanel({
 
         {person.biography && (
           <div className="mt-2">
-            <p className="text-xs font-medium text-earth-600 mb-1">Biography</p>
+            <p className="text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Biography</p>
             <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">{person.biography}</p>
           </div>
         )}
 
         {/* Confidence */}
         <div>
-          <p className="text-xs font-medium text-earth-600 mb-1">Data Confidence</p>
+          <p className="text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Data Confidence</p>
           <div className="flex items-center gap-2">
             <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
@@ -549,7 +549,7 @@ function PersonDetailPanel({
                 style={{ width: `${(person.confidence_level / 5) * 100}%` }}
               />
             </div>
-            <span className="text-xs text-earth-600">{person.confidence_level}/5</span>
+            <span className="text-xs text-earth-600 dark:text-earth-400">{person.confidence_level}/5</span>
           </div>
         </div>
       </div>
@@ -558,7 +558,7 @@ function PersonDetailPanel({
       <div className="border-t border-earth-200 dark:border-earth-700">
         <button
           onClick={() => setShowTimeline(!showTimeline)}
-          className="w-full px-4 py-3 flex items-center justify-between text-sm font-medium text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700/50"
+          className="w-full px-4 py-3 flex items-center justify-between text-sm font-medium text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50"
         >
           <span className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-amber-500" />
@@ -570,9 +570,9 @@ function PersonDetailPanel({
         {showTimeline && (
           <div className="px-4 pb-4">
             {timelineLoading ? (
-              <Loader className="w-4 h-4 animate-spin text-earth-500 mx-auto my-4" />
+              <Loader className="w-4 h-4 animate-spin text-earth-500 dark:text-earth-400 mx-auto my-4" />
             ) : timeline.length === 0 ? (
-              <p className="text-xs text-earth-500 italic text-center py-2">No events yet</p>
+              <p className="text-xs text-earth-500 dark:text-earth-400 italic text-center py-2">No events yet</p>
             ) : (
               <div className="space-y-2 mb-3">
                 {timeline.map(event => (
@@ -580,7 +580,7 @@ function PersonDetailPanel({
                     <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${eventColors[event.event_type] || eventColors.other}`} />
                     <div>
                       <p className="text-xs font-medium text-earth-800 dark:text-earth-200">{event.title}</p>
-                      <p className="text-[10px] text-earth-500">
+                      <p className="text-[10px] text-earth-500 dark:text-earth-400">
                         {event.event_date || 'Unknown date'}
                         {event.location ? ` · ${event.location}` : ''}
                       </p>
@@ -591,7 +591,7 @@ function PersonDetailPanel({
             )}
             <button
               onClick={onAddEvent}
-              className="flex items-center gap-1.5 text-xs text-amber-600 hover:text-amber-700 font-medium"
+              className="flex items-center gap-1.5 text-xs text-amber-600 hover:text-amber-700 dark:text-amber-300 font-medium"
             >
               <Plus className="w-3 h-3" />
               Add Event
@@ -606,7 +606,7 @@ function PersonDetailPanel({
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-medium text-earth-500 uppercase tracking-wide">{label}</p>
+      <p className="text-[10px] font-medium text-earth-500 dark:text-earth-400 uppercase tracking-wide">{label}</p>
       <p className="text-sm text-earth-800 dark:text-earth-200 capitalize">{value}</p>
     </div>
   )
@@ -724,7 +724,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
               onChange={e => setFormData(p => ({ ...p, confidence_level: Number(e.target.value) }))}
               className="w-full accent-amber-500"
             />
-            <p className="text-xs text-earth-500 mt-1">
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
               {['', 'Very uncertain', 'Somewhat uncertain', 'Moderate confidence', 'High confidence', 'Verified/Proven'][formData.confidence_level]}
             </p>
           </div>
@@ -924,13 +924,13 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Relationship Type</label>
             <div className="space-y-2">
               {relationshipOptions.map(opt => (
-                <label key={opt.value} className="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+                <label key={opt.value} className="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition-colors"
                   style={{ borderColor: relationshipType === opt.value ? '#f59e0b' : undefined }}>
                   <input type="radio" value={opt.value} checked={relationshipType === opt.value}
                     onChange={() => setRelationshipType(opt.value)} className="mt-0.5 accent-amber-500" />
                   <div>
                     <p className="text-sm font-medium text-earth-900 dark:text-white">{opt.label}</p>
-                    <p className="text-xs text-earth-600">{opt.desc}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-400">{opt.desc}</p>
                   </div>
                 </label>
               ))}

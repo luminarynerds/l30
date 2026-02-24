@@ -392,9 +392,9 @@ export default function BulkOperationsPanel<T = unknown>({
                       className={`w-full flex items-start gap-3 px-4 py-2.5 text-left transition-colors ${
                         enabled
                           ? action.variant === 'danger'
-                            ? 'hover:bg-red-50 dark:hover:bg-red-900/20'
+                            ? 'hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20'
                             : action.variant === 'warning'
-                            ? 'hover:bg-amber-50 dark:hover:bg-amber-900/20'
+                            ? 'hover:bg-amber-50 dark:bg-amber-900/20 dark:hover:bg-amber-900/20'
                             : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/50'
                           : 'opacity-50 cursor-not-allowed'
                       }`}

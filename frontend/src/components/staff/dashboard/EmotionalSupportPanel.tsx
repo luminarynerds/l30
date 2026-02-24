@@ -200,7 +200,7 @@ const EmotionalSupportPanel: React.FC = () => {
             </label>
 
             <div>
-              <p className="text-xs uppercase tracking-wide text-earth-600 mb-2">
+              <p className="text-xs uppercase tracking-wide text-earth-600 dark:text-earth-400 mb-2">
                 Quick stress tag for patron encounter
               </p>
               <div className="flex flex-wrap gap-2">
@@ -453,7 +453,7 @@ const EmotionalSupportPanel: React.FC = () => {
 
             {recognitionLog.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs uppercase tracking-wide text-earth-600">Recent recognition activity</p>
+                <p className="text-xs uppercase tracking-wide text-earth-600 dark:text-earth-400">Recent recognition activity</p>
                 <ul className="space-y-2">
                   {recognitionLog.slice(0, 4).map((entry) => (
                     <li

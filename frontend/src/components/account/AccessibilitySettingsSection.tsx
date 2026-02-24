@@ -65,7 +65,7 @@ function SettingToggle({ label, description, checked, onChange, icon, disabled }
         >
           <div
             className={`
-              absolute top-1 w-5 h-5 rounded-full bg-white shadow-md transition-transform
+              absolute top-1 w-5 h-5 rounded-full bg-white dark:bg-earth-800 shadow-md transition-transform
               ${checked ? 'translate-x-6' : 'translate-x-1'}
             `}
           />
@@ -543,7 +543,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
           </div>
           <button
             onClick={handleReset}
-            className="flex items-center gap-2 px-4 py-2 text-red-600 dark:text-red-400 border-2 border-red-200 dark:border-red-800 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-red-600 dark:text-red-400 border-2 border-red-200 dark:border-red-800 rounded-xl hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
             Reset to Defaults

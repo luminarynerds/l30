@@ -70,7 +70,7 @@ export function ResultCard({
     <article
       className={clsx(
         'p-5 rounded-xl border border-earth-200 dark:border-earth-700 transition-all',
-        'bg-white dark:bg-earth-800 hover:shadow-md hover:border-earth-300 dark:hover:border-earth-600',
+        'bg-white dark:bg-earth-800 hover:shadow-md hover:border-earth-300 dark:border-earth-600 dark:hover:border-earth-600',
         'focus-within:ring-2 focus-within:ring-blue-500',
         onClick && 'cursor-pointer',
         className

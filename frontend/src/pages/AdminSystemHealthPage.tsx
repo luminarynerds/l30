@@ -86,7 +86,7 @@ function statusIcon(s: string) {
     case 'error':
       return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
     default:
-      return <AlertCircle className="w-5 h-5 text-earth-500" />;
+      return <AlertCircle className="w-5 h-5 text-earth-500 dark:text-earth-400" />;
   }
 }
 
@@ -118,7 +118,7 @@ function formatUptime(seconds: number): string {
 }
 
 function latencyColor(ms: number | undefined): string {
-  if (ms === undefined) return 'text-earth-500';
+  if (ms === undefined) return 'text-earth-500 dark:text-earth-400';
   if (ms < 50) return 'text-green-600 dark:text-green-400';
   if (ms < 200) return 'text-yellow-600 dark:text-yellow-400';
   return 'text-red-600 dark:text-red-400';
@@ -238,14 +238,14 @@ export default function AdminSystemHealthPage() {
                 <button
                   onClick={refresh}
                   disabled={loading}
-                  className="p-2 rounded-lg bg-white/20 hover:bg-white/30 transition-colors disabled:opacity-50"
+                  className="p-2 rounded-lg bg-white dark:bg-earth-800/20 hover:bg-white/30 transition-colors disabled:opacity-50"
                   title="Refresh now"
                 >
                   <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
                 </button>
                 <button
                   onClick={() => setAutoRefresh(!autoRefresh)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${autoRefresh ? 'bg-white/30' : 'bg-white/10 hover:bg-white/20'}`}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${autoRefresh ? 'bg-white dark:bg-earth-800/30' : 'bg-white/10 hover:bg-white/20'}`}
                   title={autoRefresh ? 'Disable auto-refresh (15s)' : 'Enable auto-refresh (15s)'}
                 >
                   {autoRefresh ? 'Auto: ON' : 'Auto: OFF'}

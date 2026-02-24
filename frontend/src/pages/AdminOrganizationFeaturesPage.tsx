@@ -107,7 +107,7 @@ export default function AdminOrganizationFeaturesPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   (formData as unknown)[key] ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />

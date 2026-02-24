@@ -125,7 +125,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center gap-2">
+        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300 flex items-center gap-2">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {error}
         </div>
@@ -158,7 +158,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
                 key={checkout.id}
                 className={`rounded-xl border-2 overflow-hidden ${
                   isOverdue
-                    ? 'border-red-300 bg-red-50'
+                    ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
                     : 'border-sage/20 bg-cream dark:bg-earth-800'
                 }`}
               >

@@ -246,7 +246,7 @@ export function PatronStatisticsDashboard({
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         activeAlertFilter === "overdue"
                           ? "border-red-500 bg-red-50 dark:bg-red-900/20"
-                          : "border-transparent bg-red-50/50 dark:bg-red-900/10 hover:border-red-300 dark:hover:border-red-700"
+                          : "border-transparent bg-red-50/50 dark:bg-red-900/10 hover:border-red-300 dark:border-red-700 dark:hover:border-red-700"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
@@ -281,7 +281,7 @@ export function PatronStatisticsDashboard({
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         activeAlertFilter === "fines"
                           ? "border-amber-500 bg-amber-50 dark:bg-amber-900/20"
-                          : "border-transparent bg-amber-50/50 dark:bg-amber-900/10 hover:border-amber-300 dark:hover:border-amber-700"
+                          : "border-transparent bg-amber-50/50 dark:bg-amber-900/10 hover:border-amber-300 dark:border-amber-700 dark:hover:border-amber-700"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
@@ -316,12 +316,12 @@ export function PatronStatisticsDashboard({
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         activeAlertFilter === "inactive"
                           ? "border-earth-500 bg-earth-50 dark:bg-earth-900/20"
-                          : "border-transparent bg-earth-50/50 dark:bg-earth-900/10 hover:border-earth-300 dark:hover:border-earth-700"
+                          : "border-transparent bg-earth-50/50 dark:bg-earth-900/10 hover:border-earth-300 dark:border-earth-600 dark:hover:border-earth-700"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <UserX className="w-4 h-4 text-earth-600" />
+                          <UserX className="w-4 h-4 text-earth-600 dark:text-earth-400" />
                           <span className="font-medium text-earth-700 dark:text-earth-400">Inactive 90+ Days</span>
                         </div>
                         <span className="px-2 py-0.5 text-sm font-bold bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-400 rounded-full">
@@ -334,7 +334,7 @@ export function PatronStatisticsDashboard({
                             <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                               {patron.first_name} {patron.last_name}
                               {patron.last_activity_date && (
-                                <span className="ml-1 text-earth-500">
+                                <span className="ml-1 text-earth-500 dark:text-earth-400">
                                   - Last active {formatDate(patron.last_activity_date)}
                                 </span>
                               )}

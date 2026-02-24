@@ -76,18 +76,18 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
       {/* Sidebar Filters */}
       <div className="lg:col-span-1">
-        <div className="bg-white rounded-lg border border-earth-200 p-4 sticky top-20">
-          <h3 className="font-semibold text-earth-900 mb-4">Filters</h3>
+        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 sticky top-20">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Filters</h3>
 
           {/* Category Filter */}
           <div className="mb-6">
-            <label className="text-sm font-medium text-earth-700 block mb-2">
+            <label className="text-sm font-medium text-earth-700 dark:text-earth-200 block mb-2">
               Category
             </label>
             <select
               value={selectedCategory}
               onChange={e => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
             >
               <option value="">All Categories</option>
               {categories.map(cat => (
@@ -98,13 +98,13 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
 
           {/* Content Type Filter */}
           <div className="mb-6">
-            <label className="text-sm font-medium text-earth-700 block mb-2">
+            <label className="text-sm font-medium text-earth-700 dark:text-earth-200 block mb-2">
               Content Type
             </label>
             <select
               value={selectedType}
               onChange={e => setSelectedType(e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
             >
               <option value="">All Types</option>
               {contentTypes.map(type => (
@@ -122,19 +122,19 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
         {isLoading && (
           <div className="text-center py-12">
             <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <p className="mt-4 text-earth-600">Loading articles...</p>
+            <p className="mt-4 text-earth-600 dark:text-earth-400">Loading articles...</p>
           </div>
         )}
 
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-red-800 dark:text-red-300">
             Error loading articles. Please try again.
           </div>
         )}
 
         {articles && articles.length === 0 && (
-          <div className="text-center py-12 bg-earth-50 rounded-lg border border-earth-200">
-            <p className="text-earth-600">No articles found. Try adjusting your filters.</p>
+          <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+            <p className="text-earth-600 dark:text-earth-400">No articles found. Try adjusting your filters.</p>
           </div>
         )}
 
@@ -143,23 +143,23 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
             <div
               key={article.id}
               onClick={() => setSelectedArticle(article.id)}
-              className="bg-white border border-earth-200 rounded-lg p-5 hover:shadow-lg transition cursor-pointer"
+              className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition cursor-pointer"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded">
+                    <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium rounded">
                       {article.content_type.replace('_', ' ')}
                     </span>
-                    <span className="px-2 py-1 bg-earth-100 text-earth-800 text-xs font-medium rounded">
+                    <span className="px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 text-xs font-medium rounded">
                       {article.category}
                     </span>
                   </div>
-                  <h3 className="text-lg font-semibold text-earth-900 mb-1 truncate">
+                  <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 truncate">
                     {article.title}
                   </h3>
                   {article.description && (
-                    <p className="text-earth-600 text-sm line-clamp-2">
+                    <p className="text-earth-600 dark:text-earth-400 text-sm line-clamp-2">
                       {article.description}
                     </p>
                   )}
@@ -167,7 +167,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
               </div>
 
               {/* Stats */}
-              <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 text-sm text-earth-600">
+              <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
                 <div className="flex items-center gap-1">
                   <Eye className="w-4 h-4" />
                   {article.view_count} views

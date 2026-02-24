@@ -95,15 +95,15 @@ export default function SystemStatusBanner() {
     const latest = recoveries?.recoveries?.[0]
     return (
       <div
-        className="bg-green-50 border-b border-green-200 px-4 py-2"
+        className="bg-green-50 dark:bg-green-900/20 border-b border-green-200 dark:border-green-800 px-4 py-2"
         role="status"
         aria-live="polite"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2 text-green-800 text-sm">
+          <div className="flex items-center gap-2 text-green-800 dark:text-green-300 text-sm">
             <CheckCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
             <span className="font-medium">We're back!</span>
-            <span className="text-green-700">
+            <span className="text-green-700 dark:text-green-300">
               {latest
                 ? `"${latest.title}" has been resolved${
                     latest.duration_minutes
@@ -115,7 +115,7 @@ export default function SystemStatusBanner() {
           </div>
           <button
             onClick={() => setDismissed(true)}
-            className="text-green-600 hover:text-green-800 p-1"
+            className="text-green-600 hover:text-green-800 dark:text-green-300 p-1"
             aria-label="Dismiss recovery notification"
           >
             <X className="w-4 h-4" />
@@ -243,42 +243,42 @@ function getBannerConfig(health: HealthLevel): BannerConfig {
   switch (health) {
     case 'outage':
       return {
-        bg: 'bg-red-50',
-        border: 'border-red-200',
+        bg: 'bg-red-50 dark:bg-red-900/20',
+        border: 'border-red-200 dark:border-red-800',
         icon: WifiOff,
         iconColor: 'text-red-600',
-        textColor: 'text-red-800',
-        subtextColor: 'text-red-700',
+        textColor: 'text-red-800 dark:text-red-300',
+        subtextColor: 'text-red-700 dark:text-red-300',
         label: 'Service Disruption',
       }
     case 'slow':
       return {
-        bg: 'bg-yellow-50',
-        border: 'border-yellow-200',
+        bg: 'bg-yellow-50 dark:bg-yellow-900/20',
+        border: 'border-yellow-200 dark:border-yellow-800',
         icon: Clock,
         iconColor: 'text-yellow-600',
-        textColor: 'text-yellow-800',
-        subtextColor: 'text-yellow-700',
+        textColor: 'text-yellow-800 dark:text-yellow-300',
+        subtextColor: 'text-yellow-700 dark:text-yellow-300',
         label: 'Running Slow',
       }
     case 'degraded':
       return {
-        bg: 'bg-orange-50',
-        border: 'border-orange-200',
+        bg: 'bg-orange-50 dark:bg-orange-900/20',
+        border: 'border-orange-200 dark:border-orange-800',
         icon: AlertTriangle,
         iconColor: 'text-orange-600',
-        textColor: 'text-orange-800',
-        subtextColor: 'text-orange-700',
+        textColor: 'text-orange-800 dark:text-orange-300',
+        subtextColor: 'text-orange-700 dark:text-orange-300',
         label: 'Degraded Performance',
       }
     default:
       return {
-        bg: 'bg-blue-50',
-        border: 'border-blue-200',
+        bg: 'bg-blue-50 dark:bg-blue-900/20',
+        border: 'border-blue-200 dark:border-blue-800',
         icon: Info,
         iconColor: 'text-blue-600',
-        textColor: 'text-blue-800',
-        subtextColor: 'text-blue-700',
+        textColor: 'text-blue-800 dark:text-blue-300',
+        subtextColor: 'text-blue-700 dark:text-blue-300',
         label: 'System Notice',
       }
   }

@@ -51,20 +51,20 @@ export function ComputerSessionTimer({
   };
 
   const bgColor = isExpired
-    ? "bg-red-50"
+    ? "bg-red-50 dark:bg-red-900/20"
     : isWarning
-      ? "bg-yellow-50"
-      : "bg-blue-50";
+      ? "bg-yellow-50 dark:bg-yellow-900/20"
+      : "bg-blue-50 dark:bg-blue-900/20";
   const borderColor = isExpired
-    ? "border-red-200"
+    ? "border-red-200 dark:border-red-800"
     : isWarning
-      ? "border-yellow-200"
-      : "border-blue-200";
+      ? "border-yellow-200 dark:border-yellow-800"
+      : "border-blue-200 dark:border-blue-800";
   const textColor = isExpired
-    ? "text-red-700"
+    ? "text-red-700 dark:text-red-300"
     : isWarning
-      ? "text-yellow-700"
-      : "text-blue-700";
+      ? "text-yellow-700 dark:text-yellow-300"
+      : "text-blue-700 dark:text-blue-300";
 
   return (
     <div className={`${bgColor} border ${borderColor} rounded-lg p-6`}>
@@ -76,18 +76,18 @@ export function ComputerSessionTimer({
 
       {/* Warning Message */}
       {isWarning && !isExpired && (
-        <div className="flex items-center gap-2 mb-3 p-3 bg-yellow-100 rounded border border-yellow-300">
-          <AlertTriangle className="w-4 h-4 text-yellow-700" />
-          <span className="text-sm text-yellow-700">
+        <div className="flex items-center gap-2 mb-3 p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded border border-yellow-300 dark:border-yellow-700">
+          <AlertTriangle className="w-4 h-4 text-yellow-700 dark:text-yellow-300" />
+          <span className="text-sm text-yellow-700 dark:text-yellow-300">
             5 minutes remaining! Consider extending your session.
           </span>
         </div>
       )}
 
       {isExpired && (
-        <div className="flex items-center gap-2 mb-3 p-3 bg-red-100 rounded border border-red-300">
-          <AlertTriangle className="w-4 h-4 text-red-700" />
-          <span className="text-sm text-red-700">
+        <div className="flex items-center gap-2 mb-3 p-3 bg-red-100 dark:bg-red-900/30 rounded border border-red-300 dark:border-red-700">
+          <AlertTriangle className="w-4 h-4 text-red-700 dark:text-red-300" />
+          <span className="text-sm text-red-700 dark:text-red-300">
             Your session has expired. Please log off.
           </span>
         </div>
@@ -98,11 +98,11 @@ export function ComputerSessionTimer({
         <div className={`text-4xl font-mono font-bold ${textColor}`}>
           {formatTime(timeRemaining)}
         </div>
-        <p className="text-sm text-earth-600 mt-1">Time remaining</p>
+        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Time remaining</p>
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-earth-200 rounded-full h-2 mb-4 overflow-hidden">
+      <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2 mb-4 overflow-hidden">
         <div
           className={`h-full ${isExpired ? "bg-red-500" : isWarning ? "bg-yellow-500" : "bg-blue-500"} rounded-full transition-all`}
           style={{ width: `${Math.min(100, getProgressPercentage())}%` }}
@@ -112,14 +112,14 @@ export function ComputerSessionTimer({
       {/* Session Details */}
       <div className="grid grid-cols-2 gap-2 text-sm mb-4">
         <div>
-          <p className="text-earth-600">Started</p>
-          <p className="text-earth-900">
+          <p className="text-earth-600 dark:text-earth-400">Started</p>
+          <p className="text-earth-900 dark:text-earth-50">
             {new Date(session.session_start_time).toLocaleTimeString()}
           </p>
         </div>
         <div>
-          <p className="text-earth-600">Ends</p>
-          <p className="text-earth-900">
+          <p className="text-earth-600 dark:text-earth-400">Ends</p>
+          <p className="text-earth-900 dark:text-earth-50">
             {new Date(session.session_end_time).toLocaleTimeString()}
           </p>
         </div>

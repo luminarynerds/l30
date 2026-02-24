@@ -197,7 +197,7 @@ export function ErrorAlert({
         {dismissible && (
           <button
             onClick={handleDismiss}
-            className={`flex-shrink-0 p-1 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/10 ${styles.icon}`}
+            className={`flex-shrink-0 p-1 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/10 ${styles.icon}`}
             aria-label="Dismiss alert"
           >
             <X className="w-4 h-4" />
@@ -243,7 +243,7 @@ export function ErrorAlertCompact({
       {dismissible && (
         <button
           onClick={handleDismiss}
-          className="flex-shrink-0 p-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10"
+          className="flex-shrink-0 p-0.5 rounded hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/10"
           aria-label="Dismiss"
         >
           <X className="w-3.5 h-3.5" />

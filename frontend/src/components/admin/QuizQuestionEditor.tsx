@@ -423,7 +423,7 @@ export default function QuizQuestionEditor({
                               <button
                                 type="button"
                                 onClick={() => removeOption(qIndex, oIndex)}
-                                className="p-2 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
+                                className="p-2 text-red-500 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
                                 aria-label={`Remove option ${String.fromCharCode(
                                   65 + oIndex
                                 )}`}
@@ -492,7 +492,7 @@ export default function QuizQuestionEditor({
                       <button
                         type="button"
                         onClick={() => removeQuestion(qIndex)}
-                        className="inline-flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg min-h-[44px]"
+                        className="inline-flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg min-h-[44px]"
                         aria-label={`Delete question ${qIndex + 1}`}
                       >
                         <Trash2 aria-hidden="true" className="w-4 h-4" />

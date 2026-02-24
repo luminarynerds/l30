@@ -233,7 +233,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                 type="checkbox"
                 checked={resetMetrics}
                 onChange={(e) => setResetMetrics(e.target.checked)}
-                className="w-4 h-4 rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-earth-300 dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
               />
               <div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">

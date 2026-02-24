@@ -139,8 +139,8 @@ export function TechBookingPage() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 mb-2">Technology Help</h1>
-          <p className="text-xl text-earth-600">
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">Technology Help</h1>
+          <p className="text-xl text-earth-600 dark:text-earth-400">
             Build confidence with one-on-one technology assistance
           </p>
         </div>
@@ -251,7 +251,7 @@ export function TechBookingPage() {
                       </div>
 
                       {/* Contact Information */}
-                      <div className="space-y-3 p-3 bg-earth-50 rounded-lg border border-earth-200">
+                      <div className="space-y-3 p-3 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
                         <Label className="text-base font-semibold">Contact Information</Label>
 
                         <div>
@@ -314,7 +314,7 @@ export function TechBookingPage() {
                       </div>
 
                       {/* Reminders */}
-                      <div className="flex items-center space-x-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="flex items-center space-x-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                         <Checkbox
                           id="reminders"
                           checked={agreeToReminders}
@@ -327,14 +327,14 @@ export function TechBookingPage() {
 
                       {/* Available Tutors */}
                       {tutors.length > 0 && (
-                        <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                        <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
                           <div className="flex items-center gap-2 mb-2">
                             <CheckCircle className="w-5 h-5 text-green-600" />
-                            <span className="font-semibold text-green-900">
+                            <span className="font-semibold text-green-900 dark:text-green-200">
                               {tutors.length} volunteer{tutors.length !== 1 ? 's' : ''} available for {selectedTopic.replace('_', ' ')}
                             </span>
                           </div>
-                          <p className="text-sm text-green-800">
+                          <p className="text-sm text-green-800 dark:text-green-300">
                             Experienced volunteers are ready to help you learn!
                           </p>
                         </div>
@@ -355,7 +355,7 @@ export function TechBookingPage() {
                         {createBookingMutation.isPending ? 'Booking...' : 'Book Your Session'}
                       </Button>
 
-                      <p className="text-sm text-earth-600 text-center">
+                      <p className="text-sm text-earth-600 dark:text-earth-400 text-center">
                         You'll receive a confirmation email with session details and a link to check in.
                       </p>
                     </>
@@ -439,8 +439,8 @@ function MyTechBookings() {
         <CardContent className="py-8">
           <div className="text-center">
             <Users className="w-12 h-12 text-earth-300 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-earth-600 mb-1">No bookings yet</h3>
-            <p className="text-earth-600">Book a tech help session to get started!</p>
+            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-400 mb-1">No bookings yet</h3>
+            <p className="text-earth-600 dark:text-earth-400">Book a tech help session to get started!</p>
           </div>
         </CardContent>
       </Card>
@@ -454,24 +454,24 @@ function MyTechBookings() {
           <CardContent className="p-4">
             <div className="flex items-start justify-between mb-3">
               <div>
-                <h3 className="text-lg font-semibold text-earth-900">
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">
                   {booking.topic.replace(/_/g, ' ').toUpperCase()}
                 </h3>
-                <p className="text-sm text-earth-600 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                   {format(new Date(booking.start_time), 'EEE, MMM d, yyyy @ h:mm a')}
                 </p>
               </div>
               <span
                 className={`px-3 py-1 rounded-full text-sm font-medium ${
                   booking.status === 'confirmed'
-                    ? 'bg-green-100 text-green-800'
+                    ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                     : booking.status === 'completed'
-                      ? 'bg-blue-100 text-blue-800'
+                      ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
                       : booking.status === 'cancelled'
-                        ? 'bg-red-100 text-red-800'
+                        ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
                         : booking.status === 'in_progress'
-                          ? 'bg-purple-100 text-purple-800'
-                          : 'bg-yellow-100 text-yellow-800'
+                          ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300'
+                          : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
                 }`}
               >
                 {booking.status.replace(/_/g, ' ').charAt(0).toUpperCase() + booking.status.replace(/_/g, ' ').slice(1)}
@@ -479,11 +479,11 @@ function MyTechBookings() {
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="text-earth-600">Skill Level:</span>
+                <span className="text-earth-600 dark:text-earth-400">Skill Level:</span>
                 <span className="ml-2 font-medium">{booking.skill_level}</span>
               </div>
               <div>
-                <span className="text-earth-600">Duration:</span>
+                <span className="text-earth-600 dark:text-earth-400">Duration:</span>
                 <span className="ml-2 font-medium">
                   {Math.round(
                     (new Date(booking.end_time).getTime() -
@@ -497,11 +497,11 @@ function MyTechBookings() {
 
             {/* Cancel Button for active bookings */}
             {['pending', 'confirmed'].includes(booking.status) && (
-              <div className="mt-3 pt-3 border-t border-earth-200">
+              <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-red-600 border-red-200 hover:bg-red-50"
+                  className="text-red-600 border-red-200 dark:border-red-800 hover:bg-red-50 dark:bg-red-900/20"
                   disabled={cancelMutation.isPending}
                   onClick={() => {
                     setPendingCancelId(booking.id)
@@ -517,24 +517,24 @@ function MyTechBookings() {
             {/* Follow-up recommendations */}
             {(booking as techBookingAPI.BookingDetailResponse).follow_ups?.map((followUp) => (
               followUp.status === 'pending' && !followUp.patron_agreed && (
-                <div key={followUp.id} className="mt-3 pt-3 border-t border-earth-200">
-                  <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <div key={followUp.id} className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
+                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                     <div className="flex items-center gap-2 mb-2">
                       <ArrowRight className="w-4 h-4 text-blue-600" />
-                      <span className="font-medium text-blue-900 text-sm">
+                      <span className="font-medium text-blue-900 dark:text-blue-200 text-sm">
                         Follow-Up Recommended
                       </span>
                     </div>
                     {followUp.reason && (
-                      <p className="text-sm text-blue-800 mb-2">{followUp.reason}</p>
+                      <p className="text-sm text-blue-800 dark:text-blue-300 mb-2">{followUp.reason}</p>
                     )}
                     {followUp.suggested_topics && followUp.suggested_topics.length > 0 && (
-                      <p className="text-sm text-blue-700 mb-2">
+                      <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
                         Topics: {followUp.suggested_topics.join(', ')}
                       </p>
                     )}
                     {followUp.suggested_timing && (
-                      <p className="text-sm text-blue-700 mb-2">
+                      <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
                         Suggested timing: {followUp.suggested_timing}
                       </p>
                     )}
@@ -597,8 +597,8 @@ function BookingHistory() {
         <CardContent className="py-8">
           <div className="text-center">
             <History className="w-12 h-12 text-earth-300 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-earth-600 mb-1">No session history yet</h3>
-            <p className="text-earth-600">Your completed sessions will appear here with notes and resources.</p>
+            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-400 mb-1">No session history yet</h3>
+            <p className="text-earth-600 dark:text-earth-400">Your completed sessions will appear here with notes and resources.</p>
           </div>
         </CardContent>
       </Card>
@@ -608,32 +608,32 @@ function BookingHistory() {
   return (
     <div className="space-y-4">
       {/* Summary */}
-      <Card className="bg-blue-50 border-blue-200">
+      <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
         <CardContent className="p-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div>
-              <div className="text-2xl font-bold text-blue-900">{history.total_sessions}</div>
-              <div className="text-sm text-blue-700">Total Sessions</div>
+              <div className="text-2xl font-bold text-blue-900 dark:text-blue-200">{history.total_sessions}</div>
+              <div className="text-sm text-blue-700 dark:text-blue-300">Total Sessions</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-blue-900">
+              <div className="text-2xl font-bold text-blue-900 dark:text-blue-200">
                 {history.topics_covered.length}
               </div>
-              <div className="text-sm text-blue-700">Topics Explored</div>
+              <div className="text-sm text-blue-700 dark:text-blue-300">Topics Explored</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-blue-900">
+              <div className="text-2xl font-bold text-blue-900 dark:text-blue-200">
                 {history.impact_summary?.skills_learned.length || 0}
               </div>
-              <div className="text-sm text-blue-700">Skills Learned</div>
+              <div className="text-sm text-blue-700 dark:text-blue-300">Skills Learned</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-blue-900">
+              <div className="text-2xl font-bold text-blue-900 dark:text-blue-200">
                 {history.impact_summary
                   ? `${Math.round(history.impact_summary.goal_achievement_rate * 100)}%`
                   : '0%'}
               </div>
-              <div className="text-sm text-blue-700">Goals Achieved</div>
+              <div className="text-sm text-blue-700 dark:text-blue-300">Goals Achieved</div>
             </div>
           </div>
         </CardContent>
@@ -645,17 +645,17 @@ function BookingHistory() {
           <CardContent className="p-4">
             <div className="flex items-start justify-between mb-2">
               <div>
-                <h3 className="font-semibold text-earth-900">
+                <h3 className="font-semibold text-earth-900 dark:text-earth-50">
                   {booking.topic.replace(/_/g, ' ').toUpperCase()}
                 </h3>
-                <p className="text-sm text-earth-600">
+                <p className="text-sm text-earth-600 dark:text-earth-400">
                   {format(new Date(booking.start_time), 'EEE, MMM d, yyyy @ h:mm a')}
                 </p>
               </div>
               <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                 booking.status === 'completed'
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-earth-100 text-earth-800'
+                  ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+                  : 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100'
               }`}>
                 {booking.status.replace(/_/g, ' ')}
               </span>
@@ -663,16 +663,16 @@ function BookingHistory() {
 
             {/* Session Notes */}
             {booking.session_notes && booking.session_notes.length > 0 && (
-              <div className="mt-3 p-3 bg-earth-50 rounded border border-earth-200">
-                <div className="flex items-center gap-1 mb-1 text-sm font-medium text-earth-700">
+              <div className="mt-3 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+                <div className="flex items-center gap-1 mb-1 text-sm font-medium text-earth-700 dark:text-earth-200">
                   <FileText className="w-4 h-4" />
                   Session Notes
                 </div>
                 {booking.session_notes.map((note) => (
-                  <div key={note.id} className="text-sm text-earth-600 mt-1">
+                  <div key={note.id} className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                     <p>{note.content}</p>
                     {note.recommendations && (
-                      <p className="mt-1 text-blue-700">
+                      <p className="mt-1 text-blue-700 dark:text-blue-300">
                         Next steps: {note.recommendations}
                       </p>
                     )}
@@ -683,18 +683,18 @@ function BookingHistory() {
 
             {/* Resources */}
             {booking.resources && booking.resources.length > 0 && (
-              <div className="mt-2 p-3 bg-green-50 rounded border border-green-200">
-                <div className="text-sm font-medium text-green-800 mb-1">
+              <div className="mt-2 p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
+                <div className="text-sm font-medium text-green-800 dark:text-green-300 mb-1">
                   Resources Provided
                 </div>
                 {booking.resources.map((resource) => (
-                  <div key={resource.id} className="text-sm text-green-700">
+                  <div key={resource.id} className="text-sm text-green-700 dark:text-green-300">
                     {resource.resource_url ? (
                       <a
                         href={resource.resource_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline hover:text-green-900"
+                        className="underline hover:text-green-900 dark:text-green-200"
                       >
                         {resource.title}
                       </a>
@@ -711,11 +711,11 @@ function BookingHistory() {
 
             {/* Impact */}
             {booking.impact_tracking && (
-              <div className="mt-2 p-3 bg-purple-50 rounded border border-purple-200">
-                <div className="text-sm font-medium text-purple-800 mb-1">
+              <div className="mt-2 p-3 bg-purple-50 dark:bg-purple-900/20 rounded border border-purple-200 dark:border-purple-800">
+                <div className="text-sm font-medium text-purple-800 dark:text-purple-300 mb-1">
                   Session Impact
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-sm text-purple-700">
+                <div className="grid grid-cols-2 gap-2 text-sm text-purple-700 dark:text-purple-300">
                   {booking.impact_tracking.confidence_before != null && booking.impact_tracking.confidence_after != null && (
                     <div>
                       Confidence: {booking.impact_tracking.confidence_before} → {booking.impact_tracking.confidence_after}
@@ -763,8 +763,8 @@ function ProgressView() {
         <CardContent className="py-8">
           <div className="text-center">
             <TrendingUp className="w-12 h-12 text-earth-300 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-earth-600 mb-1">No progress data yet</h3>
-            <p className="text-earth-600">Complete a tech help session to start tracking your progress!</p>
+            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-400 mb-1">No progress data yet</h3>
+            <p className="text-earth-600 dark:text-earth-400">Complete a tech help session to start tracking your progress!</p>
           </div>
         </CardContent>
       </Card>
@@ -776,30 +776,30 @@ function ProgressView() {
     <div className="space-y-4">
       {/* Progress Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 dark:border-blue-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg text-blue-900 flex items-center gap-2">
+            <CardTitle className="text-lg text-blue-900 dark:text-blue-200 flex items-center gap-2">
               <TrendingUp className="w-5 h-5" />
               Confidence Growth
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-blue-700">
+            <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
               +{impact.average_confidence_improvement.toFixed(1)}
             </div>
             <p className="text-sm text-blue-600 mt-1">Average confidence improvement per session</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 dark:border-green-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg text-green-900 flex items-center gap-2">
+            <CardTitle className="text-lg text-green-900 dark:text-green-200 flex items-center gap-2">
               <CheckCircle className="w-5 h-5" />
               Goals Achieved
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-700">
+            <div className="text-3xl font-bold text-green-700 dark:text-green-300">
               {Math.round(impact.goal_achievement_rate * 100)}%
             </div>
             <p className="text-sm text-green-600 mt-1">
@@ -808,30 +808,30 @@ function ProgressView() {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200">
+        <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200 dark:border-yellow-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg text-yellow-900 flex items-center gap-2">
+            <CardTitle className="text-lg text-yellow-900 dark:text-yellow-200 flex items-center gap-2">
               <Star className="w-5 h-5" />
               Satisfaction
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-yellow-700">
+            <div className="text-3xl font-bold text-yellow-700 dark:text-yellow-300">
               {impact.average_satisfaction.toFixed(1)}/5
             </div>
             <p className="text-sm text-yellow-600 mt-1">Average satisfaction rating</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+        <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200 dark:border-purple-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg text-purple-900 flex items-center gap-2">
+            <CardTitle className="text-lg text-purple-900 dark:text-purple-200 flex items-center gap-2">
               <BookOpen className="w-5 h-5" />
               Sessions Completed
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-purple-700">
+            <div className="text-3xl font-bold text-purple-700 dark:text-purple-300">
               {impact.total_sessions}
             </div>
             <p className="text-sm text-purple-600 mt-1">Total tech help sessions</p>
@@ -853,7 +853,7 @@ function ProgressView() {
               {impact.skills_learned.map((skill) => (
                 <span
                   key={skill}
-                  className="px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm font-medium"
+                  className="px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-sm font-medium"
                 >
                   {skill}
                 </span>

@@ -329,7 +329,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           >
             <Filter className="w-5 h-5" />
             {hasFilters && (
-              <span className="bg-white text-lsc-orange text-xs px-1.5 rounded-full">
+              <span className="bg-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 rounded-full">
                 {(selectedGenre ? 1 : 0) + (selectedRating ? 1 : 0)}
               </span>
             )}

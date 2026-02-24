@@ -293,7 +293,7 @@ export default function CatalogItemPage(): React.ReactElement {
             <div className="mt-8 flex items-center justify-between text-lsc-dark dark:text-lsc-cream">
               <span className="text-3xl font-medium">{getStatusConfig(item.status).label}</span>
               <span className={clsx('h-7 w-12 rounded-full relative', item.status === 'available' ? 'bg-green-700/90' : 'bg-orange-500/80')}>
-                <span className="absolute right-1 top-1 h-5 w-5 rounded-full bg-white" />
+                <span className="absolute right-1 top-1 h-5 w-5 rounded-full bg-white dark:bg-earth-800" />
               </span>
             </div>
           </aside>

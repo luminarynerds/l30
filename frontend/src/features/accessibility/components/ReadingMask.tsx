@@ -192,7 +192,7 @@ export function ReadingMask({
         {/* Move up button */}
         <button
           onClick={() => setPosition((prev) => Math.max(5, prev - 5))}
-          className="p-1.5 hover:bg-earth-100 dark:hover:bg-earth-700 rounded transition-colors"
+          className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors"
           aria-label="Move reading window up"
         >
           <ChevronUp className="w-4 h-4" aria-hidden="true" />
@@ -202,7 +202,7 @@ export function ReadingMask({
         <button
           onMouseDown={() => setIsDragging(true)}
           onTouchStart={() => setIsDragging(true)}
-          className="p-1.5 hover:bg-earth-100 dark:hover:bg-earth-700 rounded cursor-move transition-colors"
+          className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded cursor-move transition-colors"
           aria-label="Drag to move reading window"
         >
           <Move className="w-4 h-4" aria-hidden="true" />
@@ -211,7 +211,7 @@ export function ReadingMask({
         {/* Move down button */}
         <button
           onClick={() => setPosition((prev) => Math.min(95, prev + 5))}
-          className="p-1.5 hover:bg-earth-100 dark:hover:bg-earth-700 rounded transition-colors"
+          className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors"
           aria-label="Move reading window down"
         >
           <ChevronDown className="w-4 h-4" aria-hidden="true" />
@@ -220,7 +220,7 @@ export function ReadingMask({
         {/* Close button */}
         <button
           onClick={onClose}
-          className="p-1.5 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded transition-colors mt-1"
+          className="p-1.5 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded transition-colors mt-1"
           aria-label="Close reading mask"
         >
           <X className="w-4 h-4" aria-hidden="true" />
@@ -232,9 +232,9 @@ export function ReadingMask({
         className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999] bg-black/80 text-white text-xs px-3 py-2 rounded-full"
         aria-hidden="true"
       >
-        <kbd className="px-1 bg-white/20 rounded">↑↓</kbd> Move{' '}
-        <kbd className="px-1 bg-white/20 rounded">+/-</kbd> Resize{' '}
-        <kbd className="px-1 bg-white/20 rounded">Esc</kbd> Close
+        <kbd className="px-1 bg-white dark:bg-earth-800/20 rounded">↑↓</kbd> Move{' '}
+        <kbd className="px-1 bg-white dark:bg-earth-800/20 rounded">+/-</kbd> Resize{' '}
+        <kbd className="px-1 bg-white dark:bg-earth-800/20 rounded">Esc</kbd> Close
       </div>
     </div>
   );
