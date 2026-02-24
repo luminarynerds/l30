@@ -495,7 +495,7 @@ export default function Layout(): React.ReactElement {
                               ) : (
                                 <Moon aria-hidden="true" className="w-4 h-4" />
                               )}
-                              {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                              {t('header.darkMode')}
                             </button>
                             <div className="px-4 py-2">
                               <LanguageSwitcher inline />
@@ -557,7 +557,7 @@ export default function Layout(): React.ReactElement {
                               ) : (
                                 <Moon aria-hidden="true" className="w-4 h-4" />
                               )}
-                              {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                              {t('header.darkMode')}
                             </button>
                             <div className="px-4 py-2">
                               <LanguageSwitcher inline />
