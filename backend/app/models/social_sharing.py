@@ -92,3 +92,37 @@ class ShareStatistics(Base):
 
     # Timestamps
     last_shared_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class SocialSharingConfig(Base, TimestampMixin):
+    """Singleton configuration for social sharing feature settings."""
+
+    __tablename__ = "social_sharing_config"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # General settings
+    sharing_enabled = Column(Boolean, default=True, nullable=False)
+    share_buttons_enabled = Column(Boolean, default=True, nullable=False)
+    share_counts_enabled = Column(Boolean, default=True, nullable=False)
+    default_message_template = Column(Text, nullable=True)
+
+    # Platform settings
+    twitter_handle = Column(String(100), nullable=True)
+    facebook_app_id = Column(String(100), nullable=True)
+    linkedin_enabled = Column(Boolean, default=True, nullable=False)
+    pinterest_enabled = Column(Boolean, default=False, nullable=False)
+    email_enabled = Column(Boolean, default=True, nullable=False)
+    copy_link_enabled = Column(Boolean, default=True, nullable=False)
+
+    # Open Graph defaults
+    og_default_image = Column(String(500), nullable=True)
+
+    # UTM tracking
+    utm_tracking_enabled = Column(Boolean, default=False, nullable=False)
+    utm_source = Column(String(200), nullable=True)
+    utm_medium = Column(String(200), nullable=True)
+
+    # Admin who last updated
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
