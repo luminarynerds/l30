@@ -231,13 +231,13 @@ export async function trackShare(
   platform: SharePlatform
 ): Promise<{ success: boolean; message?: string }> {
   try {
-    const response = await fetchApi<Response>('/v1/sharing/track', {
+    const params = new URLSearchParams({
+      resource_type: resourceType,
+      resource_id: String(resourceId),
+      platform: platform,
+    })
+    const response = await fetchApi<Response>(`/v1/sharing/track?${params.toString()}`, {
       method: 'POST',
-      body: JSON.stringify({
-        resource_type: resourceType,
-        resource_id: resourceId,
-        platform: platform,
-      }),
     })
 
     if (!response.ok) {
