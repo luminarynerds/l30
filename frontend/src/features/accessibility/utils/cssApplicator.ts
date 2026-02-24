@@ -289,7 +289,7 @@ export function validateAndMergeSettings(
   for (const key of Object.keys(saved) as (keyof AccessibilitySettings)[]) {
     const value = saved[key];
     if (value !== undefined && value !== null) {
-      (filtered as unknown)[key] = value;
+      (filtered as Record<string, unknown>)[key] = value;
     }
   }
 

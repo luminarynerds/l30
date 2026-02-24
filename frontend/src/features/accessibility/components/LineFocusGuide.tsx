@@ -27,7 +27,7 @@ export function LineFocusGuide({
   color,
 }: LineFocusGuideProps) {
   const { settings } = useUnifiedAccessibility();
-  const enabled = enabledProp ?? settings.focus?.lineFocusGuide;
+  const enabled = enabledProp ?? settings.lineFocusGuide;
 
   const [position, setPosition] = useState(200);
   const [isKeyboardMode, setIsKeyboardMode] = useState(false);

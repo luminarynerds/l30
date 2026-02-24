@@ -296,7 +296,4 @@ export function BreakReminder({
   );
 }
 
-// Export hook for use in other components
-export { useBreakReminder };
-
 export default BreakReminder;

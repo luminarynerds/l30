@@ -6,7 +6,7 @@
  */
 
 import { useState, useCallback, useRef } from 'react';
-import { Download, Upload, Copy, Check, AlertCircle, Share2 } from 'lucide-react';
+import { Download, Upload, Check, AlertCircle, Share2 } from 'lucide-react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
@@ -172,7 +172,7 @@ export function SettingsExportImport({
           const importedSettings = data.settings as Partial<AccessibilitySettings>;
           Object.entries(importedSettings).forEach(([key, value]) => {
             if (key in DEFAULT_SETTINGS) {
-              updateSetting(key as keyof AccessibilitySettings, value as unknown);
+              updateSetting(key as keyof AccessibilitySettings, value as never);
             }
           });
 

@@ -152,6 +152,7 @@ export function KeyboardShortcutsOverlay({
             </h2>
           </div>
           <button
+            type="button"
             onClick={handleClose}
             className="p-2 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label="Close keyboard shortcuts"

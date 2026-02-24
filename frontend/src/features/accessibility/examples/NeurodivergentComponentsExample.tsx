@@ -16,9 +16,6 @@
 import { useState, FormEvent } from 'react';
 import { useAccessibility } from '../hooks/useAccessibility';
 import {
-  BreakReminder,
-  ReadingRuler,
-  BlindersOverlay,
   TaskBreakdownForm,
   DecisionHelpHint,
   FieldWithHint,
@@ -147,7 +144,7 @@ export function RegistrationFormExample() {
       </div>
 
       <TaskBreakdownForm
-        enabled={settings.taskBreakdown ?? true}
+        enabled={settings.showStepIndicators ?? true}
         steps={steps}
         currentStep={step}
         onStepChange={setStep}
@@ -163,8 +160,6 @@ export function RegistrationFormExample() {
  * Example 2: Accessibility Settings Page
  */
 export function AccessibilitySettingsPageExample() {
-  const { settings } = useAccessibility();
-
   return (
     <div className="space-y-8">
       <PlainLanguageHeading level={1}>

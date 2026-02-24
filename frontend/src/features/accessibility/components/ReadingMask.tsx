@@ -28,7 +28,7 @@ export function ReadingMask({
   maskOpacity = 0.75,
 }: ReadingMaskProps) {
   const { settings } = useUnifiedAccessibility();
-  const enabled = enabledProp ?? settings.focus?.readingGuide;
+  const enabled = enabledProp ?? settings.readingGuide;
 
   const [position, setPosition] = useState(50); // Percentage from top
   const [windowHeight, setWindowHeight] = useState(windowHeightProp);

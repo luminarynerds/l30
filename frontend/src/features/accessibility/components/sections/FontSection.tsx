@@ -72,9 +72,9 @@ export default function FontSection({
             className="w-5 h-5 text-earth-600 dark:text-earth-700"
             aria-hidden="true"
           />
-          <label htmlFor="labelsfontsize" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
+          <span id="font-size-section-label" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
             {labels.fontSize}
-          </label>
+          </span>
         </div>
         <ButtonGroup
           options={fontSizeOptions}

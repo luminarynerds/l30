@@ -54,9 +54,9 @@ export function parseColor(color: string): RGBColor | null {
 
     if (hex.length === 3) {
       return {
-        r: parseInt(hex[0] + hex[0], 16),
-        g: parseInt(hex[1] + hex[1], 16),
-        b: parseInt(hex[2] + hex[2], 16),
+        r: parseInt(hex[0]! + hex[0]!, 16),
+        g: parseInt(hex[1]! + hex[1]!, 16),
+        b: parseInt(hex[2]! + hex[2]!, 16),
       };
     }
 
@@ -73,9 +73,9 @@ export function parseColor(color: string): RGBColor | null {
   const rgbMatch = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
   if (rgbMatch) {
     return {
-      r: parseInt(rgbMatch[1], 10),
-      g: parseInt(rgbMatch[2], 10),
-      b: parseInt(rgbMatch[3], 10),
+      r: parseInt(rgbMatch[1]!, 10),
+      g: parseInt(rgbMatch[2]!, 10),
+      b: parseInt(rgbMatch[3]!, 10),
     };
   }
 
@@ -101,14 +101,14 @@ export function parseColor(color: string): RGBColor | null {
  * Based on WCAG 2.1 formula
  */
 export function getRelativeLuminance(color: RGBColor): number {
-  const [r, g, b] = [color.r, color.g, color.b].map((c) => {
+  const channels = [color.r, color.g, color.b].map((c) => {
     const sRGB = c / 255;
     return sRGB <= 0.03928
       ? sRGB / 12.92
       : Math.pow((sRGB + 0.055) / 1.055, 2.4);
   });
 
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
 }
 
 /**

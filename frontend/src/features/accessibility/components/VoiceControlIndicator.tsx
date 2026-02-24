@@ -80,6 +80,7 @@ export function VoiceControlIndicator() {
       >
         {isListening && <span className="pulse" aria-hidden="true" />}
         <button
+          type="button"
           onClick={toggleListening}
           className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           aria-label={isListening ? 'Pause voice control' : 'Resume voice control'}
