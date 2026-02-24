@@ -432,12 +432,12 @@ export default function BoardMotionDetailPage() {
                 Motion Tabled
               </h2>
               {motion.tabled_until && (
-                <p className="text-earth-600 dark:text-earth-500 mb-2">
+                <p className="text-earth-600 dark:text-earth-400 mb-2">
                   <strong>Tabled Until:</strong> {formatDate(motion.tabled_until)}
                 </p>
               )}
               {motion.tabled_reason && (
-                <p className="text-earth-600 dark:text-earth-500">
+                <p className="text-earth-600 dark:text-earth-400">
                   <strong>Reason:</strong> {motion.tabled_reason}
                 </p>
               )}

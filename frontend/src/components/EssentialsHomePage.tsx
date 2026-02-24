@@ -53,7 +53,7 @@ export default function EssentialsHomePage() {
               <button
                 key={task.title}
                 onClick={task.action}
-                className="p-5 sm:p-6 md:p-8 min-h-[140px] sm:min-h-[150px] bg-white/95 dark:bg-earth-800/95 rounded-xl shadow-md hover:shadow-lg transition-shadow text-left border border-earth-200 dark:border-white/10 active:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
+                className="p-5 sm:p-6 md:p-8 min-h-[140px] sm:min-h-[150px] bg-white/95 dark:bg-earth-800/95 rounded-xl shadow-md hover:shadow-lg transition-shadow text-left border border-earth-200 dark:border-white/10 active:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-900"
               >
                 <Icon className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8 text-lsc-brown mb-3 sm:mb-4" />
                 <h2 className="text-lg sm:text-xl font-bold text-earth-900 dark:text-white mb-1 sm:mb-2">
@@ -75,7 +75,7 @@ export default function EssentialsHomePage() {
         {/* Call to Action for Guests */}
         {!isAuthenticated && (
           <div className="text-center">
-            <p className="text-sm sm:text-base text-earth-600 dark:text-earth-500 mb-3 sm:mb-4">
+            <p className="text-sm sm:text-base text-earth-600 dark:text-earth-400 mb-3 sm:mb-4">
               Don't have a library card?
             </p>
             <button

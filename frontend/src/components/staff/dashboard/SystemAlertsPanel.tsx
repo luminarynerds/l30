@@ -45,7 +45,7 @@ const SystemAlertsPanel: React.FC = () => {
   if (isLoading) {
     return (
       <div className="p-6 text-center">
-        <div className="animate-pulse text-earth-600 dark:text-earth-500">
+        <div className="animate-pulse text-earth-600 dark:text-earth-400">
           Loading alerts...
         </div>
       </div>
@@ -59,7 +59,7 @@ const SystemAlertsPanel: React.FC = () => {
           <Info className="h-5 w-5" />
           <span className="font-medium">All systems operational</span>
         </div>
-        <p className="text-sm text-earth-600 dark:text-earth-500">No alerts at this time</p>
+        <p className="text-sm text-earth-600 dark:text-earth-400">No alerts at this time</p>
       </div>
     );
   }
@@ -127,7 +127,7 @@ const SystemAlertsPanel: React.FC = () => {
             {/* Dismiss button */}
             <button
               onClick={() => handleDismiss(alert.id)}
-              className="text-earth-600 hover:text-earth-700 dark:text-earth-500 dark:hover:text-earth-200 flex-shrink-0 mt-0.5"
+              className="text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 flex-shrink-0 mt-0.5"
               aria-label="Dismiss alert"
               title="Dismiss this alert"
             >
@@ -139,7 +139,7 @@ const SystemAlertsPanel: React.FC = () => {
 
       {/* Show count of dismissed alerts if any */}
       {dismissed.size > 0 && (
-        <div className="px-4 py-2 bg-earth-50 dark:bg-earth-700/50 text-xs text-earth-600 dark:text-earth-500">
+        <div className="px-4 py-2 bg-earth-50 dark:bg-earth-700/50 text-xs text-earth-600 dark:text-earth-400">
           {dismissed.size} alert{dismissed.size !== 1 ? 's' : ''} dismissed
           {' • '}
           <button

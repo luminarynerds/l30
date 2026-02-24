@@ -293,7 +293,7 @@ export default function BoardMotionsPage() {
             </div>
             <div className="bg-earth-50 dark:bg-earth-800 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-earth-700 dark:text-earth-300">{statusCounts.tabled || 0}</div>
-              <div className="text-sm text-earth-600 dark:text-earth-500">Tabled</div>
+              <div className="text-sm text-earth-600 dark:text-earth-400">Tabled</div>
             </div>
             <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">{statusCounts.referred || 0}</div>

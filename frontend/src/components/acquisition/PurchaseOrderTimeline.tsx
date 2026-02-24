@@ -309,7 +309,7 @@ export default function PurchaseOrderTimeline({
                         ${stepStatus === 'completed' ? 'text-green-700 dark:text-green-400' : ''}
                         ${stepStatus === 'upcoming' ? 'text-earth-600 dark:text-earth-400' : ''}
                         ${stepStatus === 'rejected' ? 'text-red-700 dark:text-red-400' : ''}
-                        ${stepStatus === 'cancelled' ? 'text-earth-600 dark:text-earth-500' : ''}
+                        ${stepStatus === 'cancelled' ? 'text-earth-600 dark:text-earth-400' : ''}
                       `}
                     >
                       {step.label}
