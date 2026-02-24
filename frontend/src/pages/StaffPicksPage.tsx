@@ -43,6 +43,7 @@ import {
   FileText,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { ShareButton } from "@/components/ShareButton"
 
 type ViewMode = "lists" | "detail"
 
@@ -607,6 +608,15 @@ export default function StaffPicksPage(): React.ReactElement {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
+                        <ShareButton
+                          resourceType="staff_pick"
+                          resourceId={selectedList.id}
+                          title={selectedList.title}
+                          description={selectedList.description || undefined}
+                          variant="compact"
+                          showCount={true}
+                          platforms={['copy_link', 'facebook', 'twitter', 'email']}
+                        />
                         <button
                           onClick={() => openEditListModal(selectedList)}
                           className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"

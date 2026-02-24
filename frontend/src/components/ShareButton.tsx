@@ -3,7 +3,7 @@
  * Displays share buttons for multiple platforms with icons and tracking
  */
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Copy, Facebook, Mail, Share2, Linkedin, Twitter } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
@@ -11,9 +11,11 @@ import {
   shareResource,
   getShareStats,
   buildShareableResource,
+  fetchSharingConfig,
   type ShareableResourceType,
   type ShareStats,
   type SharePlatform,
+  type SharingConfig,
 } from '@/api/share-service'
 
 interface ShareButtonProps {
@@ -154,6 +156,28 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [isLoading, setIsLoading] = useState(false)
   const [stats, setStats] = useState<ShareStats | null>(null)
   const [shareInProgress, setShareInProgress] = useState<SharePlatform | null>(null)
+  const [sharingConfig, setSharingConfig] = useState<SharingConfig | null>(null)
+
+  // Fetch sharing config on mount (cached, non-blocking)
+  useEffect(() => {
+    fetchSharingConfig().then(setSharingConfig)
+  }, [])
+
+  // Filter platforms based on admin config
+  const enabledPlatforms = useMemo(() => {
+    if (!sharingConfig) return platforms
+    const enabledMap: Record<string, boolean> = {
+      linkedin: sharingConfig.linkedin_enabled,
+      pinterest: sharingConfig.pinterest_enabled,
+      email: sharingConfig.email_enabled,
+      copy_link: sharingConfig.copy_link_enabled,
+    }
+    return platforms.filter((p) => enabledMap[p] !== false)
+  }, [platforms, sharingConfig])
+
+  // Respect global sharing toggles
+  const shouldShow = !sharingConfig || (sharingConfig.sharing_enabled && sharingConfig.share_buttons_enabled)
+  const shouldShowCounts = showCount && (!sharingConfig || sharingConfig.share_counts_enabled)
 
   // Fetch share statistics on mount
   useEffect(() => {
@@ -212,6 +236,9 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     }
   }
 
+  // If sharing is disabled globally, render nothing
+  if (!shouldShow) return null
+
   const totalShares = stats?.total_shares || 0
 
   if (variant === 'compact') {
@@ -225,7 +252,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         >
           <Share2 className="w-5 h-5 text-earth-600" />
         </button>
-        {showCount && totalShares > 0 && (
+        {shouldShowCounts && totalShares > 0 && (
           <span className="text-xs font-medium text-earth-600">{totalShares}</span>
         )}
 
@@ -259,7 +286,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         >
           <Share2 className="w-4 h-4" />
           Share
-          {showCount && totalShares > 0 && (
+          {shouldShowCounts && totalShares > 0 && (
             <span className="ml-1 inline-block bg-opacity-20 px-2 py-0.5 rounded text-sm font-medium">
               ({totalShares})
             </span>
