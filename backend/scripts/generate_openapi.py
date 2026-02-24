@@ -19,6 +19,10 @@ backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
 from app.main import app
+from app.api.v1.registry import register_all_routers
+
+# Ensure all routers are registered (they are normally registered lazily on startup)
+register_all_routers(app)
 
 
 # Endpoints that should have seeded test data

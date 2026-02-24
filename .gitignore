@@ -104,6 +104,9 @@ frontend/dist/
 page-validation-report.json
 backend/docs/missing_fk_indexes.md
 
+# OpenAPI generated spec (regenerate via: npm run api:generate-spec in frontend/)
+backend/openapi.json
+
 # Root transient analysis artifacts (local-only)
 coverage-report.html
 route_analysis_report.json
