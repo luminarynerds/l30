@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Building2,
@@ -13,6 +13,7 @@ import {
   Clock,
   Loader2,
   X,
+  Zap,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -23,6 +24,7 @@ import {
   type Vendor,
   type VendorCreateData,
 } from '@/api/acquisition-api'
+import { getVendorEDIProfile } from '@/api/domains/admin/edi-api'
 
 export default function AcquisitionVendorsPage(): React.ReactElement {
   const queryClient = useQueryClient()
@@ -32,6 +34,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
   const [showModal, setShowModal] = useState(false)
   const [editingVendor, setEditingVendor] = useState<Vendor | null>(null)
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null)
+  const [vendorEDIStatus, setVendorEDIStatus] = useState<Record<number, boolean>>({})
 
   // Form state
   const [formData, setFormData] = useState<VendorCreateData>({
@@ -60,6 +63,18 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
     queryFn: () => getVendor(selectedVendor!.id),
     enabled: !!selectedVendor,
   })
+
+  useEffect(() => {
+    if (!vendorsData?.items) return
+    vendorsData.items.forEach(async (vendor) => {
+      try {
+        const profile = await getVendorEDIProfile(vendor.id)
+        setVendorEDIStatus(prev => ({ ...prev, [vendor.id]: !!profile?.is_enabled }))
+      } catch {
+        setVendorEDIStatus(prev => ({ ...prev, [vendor.id]: false }))
+      }
+    })
+  }, [vendorsData])
 
   // Mutations
   const createMutation = useMutation({
@@ -195,9 +210,17 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     <h3 className="font-semibold text-earth-900 dark:text-earth-100">{vendor.name}</h3>
                     <p className="text-sm font-mono text-earth-500 dark:text-earth-400">{vendor.code}</p>
                   </div>
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(vendor.status)}`}>
-                    {vendor.status}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {vendorEDIStatus[vendor.id] && (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 flex items-center gap-1">
+                        <Zap className="w-3 h-3" />
+                        EDI
+                      </span>
+                    )}
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(vendor.status)}`}>
+                      {vendor.status}
+                    </span>
+                  </div>
                 </div>
 
                 {vendor.contact_name && (
@@ -447,6 +470,20 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     <p className="text-earth-700 dark:text-earth-300">{selectedVendor.notes}</p>
                   </div>
                 )}
+
+                <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-blue-500" />
+                      <span className="text-sm font-medium text-earth-700 dark:text-earth-300">EDI Integration</span>
+                    </div>
+                    {vendorEDIStatus[selectedVendor.id] ? (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Connected</span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400">Not Configured</span>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
