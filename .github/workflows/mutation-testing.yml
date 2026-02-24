@@ -18,11 +18,12 @@ jobs:
     timeout-minutes: 60
 
     services:
+      # Ephemeral CI-only database, created fresh each run and destroyed after workflow completes
       postgres:
         image: postgres:16
         env:
           POSTGRES_USER: lsc
-          POSTGRES_PASSWORD: lsc_dev_pwd
+          POSTGRES_PASSWORD: test_password  # Ephemeral CI-only database, destroyed after workflow run
           POSTGRES_DB: lsc_test
         ports:
           - 5432:5432
@@ -75,7 +76,7 @@ jobs:
       - name: Initialize test database
         working-directory: backend
         env:
-          TEST_DATABASE_URL: postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test
+          TEST_DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
         run: |
           python -c "
           import asyncio
@@ -86,7 +87,7 @@ jobs:
       - name: Run mutation testing - ${{ matrix.target.name }}
         working-directory: backend
         env:
-          TEST_DATABASE_URL: postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test
+          TEST_DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
         run: |
           TARGET="${{ github.event.inputs.target_module || matrix.target.path }}"
           mutmut run \
