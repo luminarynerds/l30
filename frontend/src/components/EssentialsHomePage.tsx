@@ -80,7 +80,7 @@ export default function EssentialsHomePage() {
             </p>
             <button
               onClick={() => navigate('/card-application')}
-              className="px-6 sm:px-8 py-3 min-h-[44px] flex items-center justify-center bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 active:bg-lsc-brown/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+              className="px-6 sm:px-8 py-3 min-h-[44px] inline-flex items-center justify-center bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 active:bg-lsc-brown/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
             >
               Apply for a Card
             </button>
