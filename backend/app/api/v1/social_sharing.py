@@ -4,6 +4,7 @@ from typing import Optional
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,13 +16,115 @@ from ...models import (
     CatalogItem, Event, ReadingList, ShareEvent, ShareableResourceType,
     SharePlatform, ShareStatistics
 )
+from ...models.social_sharing import SocialSharingConfig
 from .dependencies import get_current_user
-from ...models.user import User
+from ...models.user import User, UserRole
 from .auth import get_current_user
+
+
+class SocialSharingConfigUpdate(BaseModel):
+    """Schema for updating social sharing configuration."""
+    sharing_enabled: bool = True
+    share_buttons_enabled: bool = True
+    share_counts_enabled: bool = True
+    default_message_template: Optional[str] = None
+    twitter_handle: Optional[str] = None
+    facebook_app_id: Optional[str] = None
+    linkedin_enabled: bool = True
+    pinterest_enabled: bool = False
+    email_enabled: bool = True
+    copy_link_enabled: bool = True
+    og_default_image: Optional[str] = None
+    utm_tracking_enabled: bool = False
+    utm_source: Optional[str] = None
+    utm_medium: Optional[str] = None
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/sharing", tags=["sharing"])
+
+
+def _config_to_dict(config: SocialSharingConfig) -> dict:
+    """Convert a SocialSharingConfig row to a JSON-safe dict."""
+    return {
+        "sharing_enabled": config.sharing_enabled,
+        "share_buttons_enabled": config.share_buttons_enabled,
+        "share_counts_enabled": config.share_counts_enabled,
+        "default_message_template": config.default_message_template,
+        "twitter_handle": config.twitter_handle,
+        "facebook_app_id": config.facebook_app_id,
+        "linkedin_enabled": config.linkedin_enabled,
+        "pinterest_enabled": config.pinterest_enabled,
+        "email_enabled": config.email_enabled,
+        "copy_link_enabled": config.copy_link_enabled,
+        "og_default_image": config.og_default_image,
+        "utm_tracking_enabled": config.utm_tracking_enabled,
+        "utm_source": config.utm_source,
+        "utm_medium": config.utm_medium,
+    }
+
+
+_DEFAULT_CONFIG = {
+    "sharing_enabled": True,
+    "share_buttons_enabled": True,
+    "share_counts_enabled": True,
+    "default_message_template": None,
+    "twitter_handle": None,
+    "facebook_app_id": None,
+    "linkedin_enabled": True,
+    "pinterest_enabled": False,
+    "email_enabled": True,
+    "copy_link_enabled": True,
+    "og_default_image": None,
+    "utm_tracking_enabled": False,
+    "utm_source": None,
+    "utm_medium": None,
+}
+
+
+@router.get("/config")
+async def get_sharing_config(
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """
+    Get the current social sharing configuration.
+
+    This is a public endpoint so the share service can read UTM settings
+    without requiring authentication.
+    """
+    config = (await db.execute(select(SocialSharingConfig))).scalars().first()
+    if not config:
+        return _DEFAULT_CONFIG
+    return _config_to_dict(config)
+
+
+@router.put("/config")
+async def update_sharing_config(
+    body: SocialSharingConfigUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """
+    Update the social sharing configuration. Requires admin role.
+    """
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    config = (await db.execute(select(SocialSharingConfig))).scalars().first()
+
+    if not config:
+        config = SocialSharingConfig(updated_by_id=current_user.id)
+        db.add(config)
+
+    # Apply all fields from the request body
+    for field, value in body.model_dump().items():
+        setattr(config, field, value)
+
+    config.updated_by_id = current_user.id
+
+    await db.flush()
+
+    return _config_to_dict(config)
 
 
 @router.get("/track")
