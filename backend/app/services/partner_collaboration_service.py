@@ -203,6 +203,29 @@ class ResourceSharingService:
         await db.refresh(request)
         return request
 
+    @staticmethod
+    async def update_request(
+        db: AsyncSession,
+        request_id: int,
+        **kwargs
+    ) -> ResourceSharingRequest:
+        """Update a resource sharing request."""
+        result = await db.execute(
+            select(ResourceSharingRequest).where(ResourceSharingRequest.id == request_id)
+        )
+        request = result.scalar_one_or_none()
+
+        if not request:
+            raise ValueError(f"Resource request {request_id} not found")
+
+        for key, value in kwargs.items():
+            if hasattr(request, key) and key not in ("id", "created_at"):
+                setattr(request, key, value)
+
+        await db.commit()
+        await db.refresh(request)
+        return request
+
 
 # ============================================================================
 # Co-Sponsored Program Service
@@ -656,6 +679,21 @@ class PartnerRecognitionService:
             select(PartnerRecognition)
             .where(PartnerRecognition.partner_id == partner_id)
             .order_by(desc(PartnerRecognition.recognition_date))
+            .limit(limit)
+        )
+        return result.scalars().all()
+
+    @staticmethod
+    async def get_thank_you_messages(
+        db: AsyncSession,
+        partner_id: int,
+        limit: int = 50
+    ) -> List[ThankYouMessage]:
+        """Get thank you messages sent to a partner."""
+        result = await db.execute(
+            select(ThankYouMessage)
+            .where(ThankYouMessage.partner_id == partner_id)
+            .order_by(desc(ThankYouMessage.sent_date))
             .limit(limit)
         )
         return result.scalars().all()
