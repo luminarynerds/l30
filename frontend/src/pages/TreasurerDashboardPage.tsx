@@ -395,7 +395,7 @@ export default function TreasurerDashboardPage() {
                 aria-label="Search invoices, members"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full pl-12 pr-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
 
@@ -685,7 +685,7 @@ export default function TreasurerDashboardPage() {
                     placeholder="e.g., Check #12345, Wire transfer ID, etc."
                     value={paymentModal.paymentReference}
                     onChange={(e) => setPaymentModal((prev) => ({ ...prev, paymentReference: e.target.value }))}
-                    className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
 

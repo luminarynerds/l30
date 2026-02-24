@@ -86,7 +86,7 @@ const SystemAlertsPanel: React.FC = () => {
   } as const;
 
   return (
-    <div className="divide-y divide-slate-200 dark:divide-slate-700 max-h-96 overflow-y-auto">
+    <div className="divide-y divide-earth-200 dark:divide-earth-700 max-h-96 overflow-y-auto">
       {sortedAlerts.map((alert) => {
         const style = alertStyles[alert.priority as keyof typeof alertStyles];
 

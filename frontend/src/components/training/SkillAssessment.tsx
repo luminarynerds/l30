@@ -234,7 +234,7 @@ export const SkillAssessment: React.FC<Props> = ({
               }
               placeholder="Enter the question..."
               rows={3}
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-400 dark:placeholder-earth-400 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.question && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.question}</p>
@@ -253,7 +253,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 setNewQuestion((prev) => ({ ...prev, correct_answer: e.target.value }))
               }
               placeholder="Enter the correct answer..."
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-400 dark:placeholder-earth-400 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.correct_answer && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.correct_answer}</p>
@@ -272,7 +272,7 @@ export const SkillAssessment: React.FC<Props> = ({
               }
               placeholder="Explain why this is the correct answer..."
               rows={3}
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-400 dark:placeholder-earth-400 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.explanation && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.explanation}</p>
@@ -374,7 +374,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 <input
                   type="text"
                   placeholder="Staff response would go here..."
-                  className="w-full border-0 bg-transparent text-lsc-dark/70 placeholder-earth-400 dark:placeholder-earth-400 dark:text-lsc-cream/80"
+                  className="w-full border-0 bg-transparent text-lsc-dark/70 placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream/80"
                   disabled
                 />
               </div>
