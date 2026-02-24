@@ -68,6 +68,16 @@ async def upload_import_file(
     Accepts CSV, MARC21 (.mrc), MARCXML (.xml), or JSON files.
     After upload the file is automatically validated.
     """
+    # Validate file type before reading content
+    ALLOWED_IMPORT_EXTENSIONS = {".csv", ".mrc", ".xml", ".json", ".tsv"}
+    from pathlib import Path as _FilePath
+    _file_ext = _FilePath(file.filename or "").suffix.lower()
+    if _file_ext not in ALLOWED_IMPORT_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"File type '{_file_ext}' not allowed. Accepted: {', '.join(sorted(ALLOWED_IMPORT_EXTENSIONS))}",
+        )
+
     content = await file.read()
     if len(content) > MAX_UPLOAD_SIZE:
         raise HTTPException(
