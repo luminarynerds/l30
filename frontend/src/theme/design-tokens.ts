@@ -16,10 +16,10 @@
  *   earth-100  Section backgrounds, alternating rows
  *   earth-200  Borders, dividers, card outlines
  *   earth-300  Muted UI elements, disabled borders
- *   earth-400  Placeholder text, secondary icons
- *   earth-500  Muted body text, captions
- *   earth-600  Primary body text (6.8:1 contrast)
- *   earth-700  Headings, emphasis text (11.4:1 contrast)
+ *   earth-400  Decorative icons only (2.6:1) - NOT for readable text
+ *   earth-500  Icons, UI elements (4.2:1) - NOT for body text
+ *   earth-600  Body text, captions (6.8:1) - minimum shade for readable text
+ *   earth-700  Headings, emphasis text (11.4:1)
  *   earth-800  Dark-mode card backgrounds
  *   earth-900  Dark-mode page backgrounds
  *   earth-950  Deepest dark surfaces

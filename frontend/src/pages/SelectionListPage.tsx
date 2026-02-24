@@ -316,7 +316,7 @@ export default function SelectionListPage(): React.ReactElement {
                 ['Trending topics without coverage', intelligenceData?.trending_topics_without_coverage || []],
               ].map(([label, items]) => (
                 <div key={label as string} className="rounded-lg border border-earth-200 dark:border-earth-700 p-3">
-                  <div className="font-medium text-earth-900 dark:text-earth-100 mb-2">{label as string} <span className="text-sm text-earth-500">({(items as CollectionInsightItem[]).length})</span></div>
+                  <div className="font-medium text-earth-900 dark:text-earth-100 mb-2">{label as string} <span className="text-sm text-earth-600">({(items as CollectionInsightItem[]).length})</span></div>
                   <div className="space-y-2 max-h-56 overflow-y-auto">
                     {(items as CollectionInsightItem[]).slice(0, 5).map((item) => (
                       <div key={item.key} className="rounded-lg bg-earth-50 dark:bg-earth-900/40 p-2">
@@ -331,7 +331,7 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </div>
                     ))}
-                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-500">No signals right now.</div>}
+                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-600">No signals right now.</div>}
                   </div>
                 </div>
               ))}
@@ -433,7 +433,7 @@ export default function SelectionListPage(): React.ReactElement {
                       <td className="py-3 px-4">
                         <p className="font-medium text-earth-900 dark:text-earth-100">{item.title}</p>
                         {item.publisher && (
-                          <p className="text-xs text-earth-500 dark:text-earth-400">{item.publisher}</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-400">{item.publisher}</p>
                         )}
                       </td>
                       <td className="py-3 px-4 text-earth-600 dark:text-earth-400">{item.author || '-'}</td>
@@ -467,8 +467,8 @@ export default function SelectionListPage(): React.ReactElement {
             </div>
 
             {selectionData?.items.length === 0 && (
-              <div className="p-8 text-center text-earth-500 dark:text-earth-400">
-                <ClipboardList className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-600" />
+              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
+                <ClipboardList className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-400" />
                 <p>No items in selection list.</p>
               </div>
             )}
@@ -481,7 +481,7 @@ export default function SelectionListPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Add to Selection List</h3>
-                <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-500 hover:text-earth-700">
+                <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-600 hover:text-earth-700">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -533,11 +533,11 @@ export default function SelectionListPage(): React.ReactElement {
                           className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700"
                         >
                           <div className="flex items-start gap-3">
-                            <BookOpen className="w-10 h-10 text-earth-400 flex-shrink-0" />
+                            <BookOpen className="w-10 h-10 text-earth-500 flex-shrink-0" />
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-earth-900 dark:text-earth-100">{result.title}</p>
                               <p className="text-sm text-earth-600 dark:text-earth-400">{result.author}</p>
-                              <div className="mt-1 flex items-center gap-3 text-xs text-earth-500 dark:text-earth-400">
+                              <div className="mt-1 flex items-center gap-3 text-xs text-earth-600 dark:text-earth-400">
                                 {result.isbn && <span>ISBN: {result.isbn}</span>}
                                 {result.publisher && <span>{result.publisher}</span>}
                                 {result.price && <span>${result.price.toFixed(2)}</span>}

@@ -73,7 +73,7 @@ export default function StreamingReportsPage() {
   if (!user || !['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-earth-500">You don't have permission to view this page.</p>
+        <p className="text-earth-600">You don't have permission to view this page.</p>
       </div>
     )
   }
@@ -86,7 +86,7 @@ export default function StreamingReportsPage() {
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <h1 className="text-2xl font-bold text-earth-900">Collection Development Report</h1>
-              <p className="text-earth-500 mt-1">
+              <p className="text-earth-600 mt-1">
                 Analyze streaming usage to inform collection decisions
               </p>
             </div>
@@ -185,10 +185,10 @@ export default function StreamingReportsPage() {
                       className="flex items-center justify-between py-2 border-b last:border-0"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-sm text-earth-500 w-6">#{index + 1}</span>
+                        <span className="text-sm text-earth-600 w-6">#{index + 1}</span>
                         <div>
                           <p className="font-medium text-earth-900 text-sm">{title.title}</p>
-                          <p className="text-xs text-earth-500">
+                          <p className="text-xs text-earth-600">
                             {title.service && formatServiceName(title.service as unknown)} •{' '}
                             {title.content_type && formatContentType(title.content_type as unknown)}
                           </p>
@@ -230,7 +230,7 @@ export default function StreamingReportsPage() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-earth-500">
+                        <div className="flex justify-between text-xs text-earth-600">
                           <span>{percentage.toFixed(1)}% of total</span>
                           <span>${costPerCheckout.toFixed(2)} per checkout</span>
                         </div>
@@ -299,7 +299,7 @@ export default function StreamingReportsPage() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-earth-500">
+                        <div className="flex justify-between text-xs text-earth-600">
                           <span>{percentage.toFixed(1)}%</span>
                           <span>${cost.toFixed(2)} total</span>
                         </div>
@@ -323,11 +323,11 @@ export default function StreamingReportsPage() {
                     className="bg-earth-50 rounded-lg p-4 flex items-center justify-between"
                   >
                     <div>
-                      <p className="text-sm text-earth-500">
+                      <p className="text-sm text-earth-600">
                         {formatServiceName(service as unknown)}
                       </p>
                       <p className="text-2xl font-bold text-earth-900">{patrons}</p>
-                      <p className="text-sm text-earth-500">unique patrons</p>
+                      <p className="text-sm text-earth-600">unique patrons</p>
                     </div>
                     <div
                       className={`w-16 h-16 rounded-full flex items-center justify-center ${
@@ -405,7 +405,7 @@ export default function StreamingReportsPage() {
         ) : (
           <div className="bg-white rounded-lg shadow p-8 text-center">
             <FileText className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-            <p className="text-earth-500">No data available for the selected period.</p>
+            <p className="text-earth-600">No data available for the selected period.</p>
           </div>
         )}
       </div>
@@ -438,7 +438,7 @@ function SummaryCard({
           <Icon className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-sm text-earth-500">{label}</p>
+          <p className="text-sm text-earth-600">{label}</p>
           <p className="text-2xl font-bold text-earth-900">{value}</p>
         </div>
       </div>

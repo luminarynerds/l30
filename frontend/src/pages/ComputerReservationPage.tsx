@@ -64,11 +64,11 @@ export function ComputerReservationPage() {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3 mb-2">
+        <h1 className="text-3xl font-bold text-earth-900 flex items-center gap-3 mb-2">
           <Monitor className="w-8 h-8" />
           Reserve a Public Computer
         </h1>
-        <p className="text-gray-600">
+        <p className="text-earth-600">
           Book a computer for 1 hour (extendable if available). Fair access for everyone.
         </p>
       </div>
@@ -77,8 +77,8 @@ export function ComputerReservationPage() {
       <div className="bg-white rounded-lg shadow-md p-4 mb-6">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-gray-600" />
-            <span className="font-medium text-gray-700">Filter by type:</span>
+            <Filter className="w-5 h-5 text-earth-600" />
+            <span className="font-medium text-earth-700">Filter by type:</span>
           </div>
 
           <button
@@ -86,7 +86,7 @@ export function ComputerReservationPage() {
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               computerType === null
                 ? "bg-blue-600 text-white"
-                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                : "bg-earth-200 text-earth-700 hover:bg-earth-300"
             }`}
           >
             All Types
@@ -100,7 +100,7 @@ export function ComputerReservationPage() {
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   computerType === type
                     ? "bg-blue-600 text-white"
-                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                    : "bg-earth-200 text-earth-700 hover:bg-earth-300"
                 }`}
               >
                 {type === "kids"
@@ -120,7 +120,7 @@ export function ComputerReservationPage() {
               className={`p-2 rounded-lg ${
                 viewMode === "grid"
                   ? "bg-blue-600 text-white"
-                  : "bg-gray-200 text-gray-700"
+                  : "bg-earth-200 text-earth-700"
               }`}
             >
               <Grid className="w-5 h-5" />
@@ -130,7 +130,7 @@ export function ComputerReservationPage() {
               className={`p-2 rounded-lg ${
                 viewMode === "list"
                   ? "bg-blue-600 text-white"
-                  : "bg-gray-200 text-gray-700"
+                  : "bg-earth-200 text-earth-700"
               }`}
             >
               <List className="w-5 h-5" />
@@ -143,9 +143,9 @@ export function ComputerReservationPage() {
       {computersLoading && (
         <div className="text-center py-12">
           <div className="inline-block animate-spin">
-            <div className="w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full" />
+            <div className="w-8 h-8 border-4 border-earth-300 border-t-blue-600 rounded-full" />
           </div>
-          <p className="text-gray-600 mt-2">Loading computers...</p>
+          <p className="text-earth-600 mt-2">Loading computers...</p>
         </div>
       )}
 
@@ -173,8 +173,8 @@ export function ComputerReservationPage() {
       {!computersLoading && computers.length === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-8 text-center">
           <Monitor className="w-12 h-12 text-blue-500 mx-auto mb-4 opacity-50" />
-          <p className="text-gray-700 font-medium">No computers available</p>
-          <p className="text-gray-600">
+          <p className="text-earth-700 font-medium">No computers available</p>
+          <p className="text-earth-600">
             Check back later or try a different computer type.
           </p>
         </div>
@@ -183,24 +183,24 @@ export function ComputerReservationPage() {
       {/* Info Section */}
       <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
         <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
-          <h3 className="font-bold text-gray-900 mb-2">1 Hour Sessions</h3>
-          <p className="text-sm text-gray-700">
+          <h3 className="font-bold text-earth-900 mb-2">1 Hour Sessions</h3>
+          <p className="text-sm text-earth-700">
             Each reservation gives you 1 hour of computer time. Arrive on time
             to check in.
           </p>
         </div>
 
         <div className="bg-green-50 rounded-lg p-6 border border-green-200">
-          <h3 className="font-bold text-gray-900 mb-2">Extendable</h3>
-          <p className="text-sm text-gray-700">
+          <h3 className="font-bold text-earth-900 mb-2">Extendable</h3>
+          <p className="text-sm text-earth-700">
             If no one is waiting, you can request a 1-hour extension during the
             last 5 minutes.
           </p>
         </div>
 
         <div className="bg-purple-50 rounded-lg p-6 border border-purple-200">
-          <h3 className="font-bold text-gray-900 mb-2">Guest Passes</h3>
-          <p className="text-sm text-gray-700">
+          <h3 className="font-bold text-earth-900 mb-2">Guest Passes</h3>
+          <p className="text-sm text-earth-700">
             Non-cardholders can get a guest pass from staff at the desk to
             reserve a computer.
           </p>

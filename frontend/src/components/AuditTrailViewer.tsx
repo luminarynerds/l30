@@ -183,7 +183,7 @@ export function AuditTrailViewer({
 
       {/* Timeline */}
       {filteredEntries.length === 0 ? (
-        <div className="text-center py-8 text-earth-500">
+        <div className="text-center py-8 text-earth-600">
           <Clock aria-hidden="true" size={32} className="mx-auto mb-2 opacity-50" />
           <p>No activity to display</p>
         </div>

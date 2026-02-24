@@ -64,13 +64,13 @@ const LibraryDashboardPage: React.FC = () => {
   // Loading state
   if (isLoading && !metrics) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-8">
+      <div className="min-h-screen bg-gradient-to-br from-earth-50 to-earth-100 dark:from-earth-900 dark:to-earth-800 p-8">
         <div className="max-w-7xl mx-auto">
           <div className="animate-pulse space-y-8">
-            <div className="h-12 bg-slate-200 dark:bg-slate-700 rounded w-1/3" />
+            <div className="h-12 bg-earth-200 dark:bg-earth-700 rounded w-1/3" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div key={i} className="h-40 bg-slate-200 dark:bg-slate-700 rounded" />
+                <div key={i} className="h-40 bg-earth-200 dark:bg-earth-700 rounded" />
               ))}
             </div>
           </div>
@@ -82,7 +82,7 @@ const LibraryDashboardPage: React.FC = () => {
   // Error state
   if (isError) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-8">
+      <div className="min-h-screen bg-gradient-to-br from-earth-50 to-earth-100 dark:from-earth-900 dark:to-earth-800 p-8">
         <div className="max-w-7xl mx-auto">
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 flex items-start gap-4">
             <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
@@ -101,15 +101,15 @@ const LibraryDashboardPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-8">
+    <div className="min-h-screen bg-gradient-to-br from-earth-50 to-earth-100 dark:from-earth-900 dark:to-earth-800 p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
               Library Operations Dashboard
             </h1>
-            <p className="text-slate-600 dark:text-slate-400 mt-2">
+            <p className="text-earth-600 dark:text-earth-400 mt-2">
               Real-time circulation metrics and operational intelligence
             </p>
           </div>
@@ -121,7 +121,7 @@ const LibraryDashboardPage: React.FC = () => {
                 className={`h-4 w-4 ${
                   isConnected
                     ? 'text-green-600 dark:text-green-400 animate-pulse'
-                    : 'text-gray-400'
+                    : 'text-earth-500'
                 }`}
               />
               <span className="text-sm font-medium text-green-700 dark:text-green-300">
@@ -142,7 +142,7 @@ const LibraryDashboardPage: React.FC = () => {
             {/* Export button */}
             <button
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-600 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-earth-600 hover:bg-earth-700 dark:bg-earth-700 dark:hover:bg-earth-600 text-white rounded-lg font-medium transition-colors"
               aria-label="Export dashboard data"
             >
               <Download className="h-4 w-4" />
@@ -165,12 +165,12 @@ const LibraryDashboardPage: React.FC = () => {
           {/* Two-column section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Overdue Management */}
-            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-4">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
+              <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
+                <h2 className="text-xl font-bold text-earth-900 dark:text-white">
                   Overdue Management
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                   {metrics?.overdue_count} items currently overdue
                 </p>
               </div>
@@ -178,12 +178,12 @@ const LibraryDashboardPage: React.FC = () => {
             </div>
 
             {/* Popular Items */}
-            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-4">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
+              <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
+                <h2 className="text-xl font-bold text-earth-900 dark:text-white">
                   Popular Items (90 days)
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                   Top borrowing titles
                 </p>
               </div>
@@ -192,12 +192,12 @@ const LibraryDashboardPage: React.FC = () => {
           </div>
 
           {/* Theme Velocity Chart */}
-          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg overflow-hidden">
-            <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-4">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
+            <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
+              <h2 className="text-xl font-bold text-earth-900 dark:text-white">
                 Theme Circulation Velocity
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                 Checkout patterns by subject/theme (90 days)
               </p>
             </div>
@@ -209,9 +209,9 @@ const LibraryDashboardPage: React.FC = () => {
           {/* Bottom section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Hold Queue */}
-            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-4">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
+              <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
+                <h2 className="text-xl font-bold text-earth-900 dark:text-white">
                   Hold Queue Status
                 </h2>
               </div>
@@ -219,9 +219,9 @@ const LibraryDashboardPage: React.FC = () => {
             </div>
 
             {/* System Alerts */}
-            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="border-b border-slate-200 dark:border-slate-700 px-6 py-4">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
+              <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
+                <h2 className="text-xl font-bold text-earth-900 dark:text-white">
                   System Alerts
                 </h2>
               </div>
@@ -233,7 +233,7 @@ const LibraryDashboardPage: React.FC = () => {
           <EmotionalSupportPanel />
 
           {/* Footer info */}
-          <div className="text-center text-sm text-slate-600 dark:text-slate-400">
+          <div className="text-center text-sm text-earth-600 dark:text-earth-400">
             <p>
               Last updated: {metrics?.timestamp ? new Date(metrics.timestamp).toLocaleString() : 'N/A'}
             </p>

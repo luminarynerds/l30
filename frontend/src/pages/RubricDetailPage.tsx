@@ -78,7 +78,7 @@ export default function RubricDetailPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <Loader2 className="h-12 w-12 motion-safe:animate-spin text-blue-500 mx-auto mb-4" />
-          <p className="text-earth-500 dark:text-earth-400">Loading rubric...</p>
+          <p className="text-earth-600 dark:text-earth-400">Loading rubric...</p>
         </div>
       </div>
     );
@@ -172,8 +172,8 @@ export default function RubricDetailPage() {
 
           {assessments.length === 0 ? (
             <div className="text-center py-8">
-              <ClipboardList className="h-12 w-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-              <p className="text-earth-500 dark:text-earth-400 mb-4">
+              <ClipboardList className="h-12 w-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
+              <p className="text-earth-600 dark:text-earth-400 mb-4">
                 You haven't completed any assessments with this rubric yet.
               </p>
               <button
@@ -197,7 +197,7 @@ export default function RubricDetailPage() {
                         {assessment.target_identifier}
                       </h3>
                       {assessment.target_description && (
-                        <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                           {assessment.target_description}
                         </p>
                       )}
@@ -214,12 +214,12 @@ export default function RubricDetailPage() {
                       >
                         {assessment.percentage !== undefined ? `${assessment.percentage}%` : 'In Progress'}
                       </div>
-                      <div className="text-sm text-earth-500 dark:text-earth-400">
+                      <div className="text-sm text-earth-600 dark:text-earth-400">
                         {assessment.total_score} / {assessment.max_possible_score}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 mt-3 text-sm text-earth-500 dark:text-earth-400">
+                  <div className="flex items-center gap-4 mt-3 text-sm text-earth-600 dark:text-earth-400">
                     <span>
                       {assessment.is_complete ? (
                         <span className="text-green-600 dark:text-green-400">Completed</span>

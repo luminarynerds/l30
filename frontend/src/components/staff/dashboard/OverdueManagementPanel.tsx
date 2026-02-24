@@ -43,30 +43,30 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
   const totalPages = Math.ceil((overdue?.total || 0) / itemsPerPage);
 
   return (
-    <div className="divide-y divide-slate-200 dark:divide-slate-700">
+    <div className="divide-y divide-earth-200 dark:divide-earth-700">
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-700/50">
+          <thead className="bg-earth-50 dark:bg-earth-700/50">
             <tr>
-              <th className="text-left px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+              <th className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Title
               </th>
-              <th className="text-left px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+              <th className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Patron
               </th>
-              <th className="text-center px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+              <th className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Days Overdue
               </th>
-              <th className="text-right px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+              <th className="text-right px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Fine
               </th>
-              <th className="text-center px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+              <th className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+          <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
             {isLoading ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center">
@@ -77,15 +77,15 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
               overdue.items.map((item) => (
                 <tr
                   key={item.checkout_id}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+                  className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
                 >
                   {/* Title */}
                   <td className="px-4 py-3">
                     <div>
-                      <p className="font-medium text-slate-900 dark:text-white">
+                      <p className="font-medium text-earth-900 dark:text-white">
                         {item.item_title}
                       </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                      <p className="text-xs text-earth-600 dark:text-earth-400">
                         {item.item_author || 'Unknown author'}
                       </p>
                     </div>
@@ -94,10 +94,10 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                   {/* Patron */}
                   <td className="px-4 py-3">
                     <div>
-                      <p className="font-medium text-slate-900 dark:text-white">
+                      <p className="font-medium text-earth-900 dark:text-white">
                         {item.patron_name}
                       </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                      <p className="text-xs text-earth-600 dark:text-earth-400">
                         {item.patron_email || 'No email'}
                       </p>
                     </div>
@@ -119,10 +119,10 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                   {/* Fine */}
                   <td className="px-4 py-3 text-right">
                     <div>
-                      <p className="font-semibold text-slate-900 dark:text-white">
+                      <p className="font-semibold text-earth-900 dark:text-white">
                         ${item.fine_amount.toFixed(2)}
                       </p>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                      <p className="text-xs text-earth-600 dark:text-earth-400">
                         {item.fine_status}
                       </p>
                     </div>
@@ -158,7 +158,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
               ))
             ) : (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-600 dark:text-slate-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-earth-600 dark:text-earth-400">
                   No overdue items
                 </td>
               </tr>
@@ -169,8 +169,8 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-700/50">
-          <div className="text-xs text-slate-600 dark:text-slate-400">
+        <div className="flex items-center justify-between px-4 py-3 bg-earth-50 dark:bg-earth-700/50">
+          <div className="text-xs text-earth-600 dark:text-earth-400">
             Page {page + 1} of {totalPages} • {overdue?.total || 0} total items
           </div>
 
@@ -178,7 +178,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
             <button
               onClick={() => setPage(Math.max(0, page - 1))}
               disabled={page === 0}
-              className="p-1 hover:bg-slate-200 dark:hover:bg-slate-600 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1 hover:bg-earth-200 dark:hover:bg-earth-600 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               aria-label="Previous page"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -187,7 +187,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
             <button
               onClick={() => setPage(Math.min(totalPages - 1, page + 1))}
               disabled={page >= totalPages - 1}
-              className="p-1 hover:bg-slate-200 dark:hover:bg-slate-600 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1 hover:bg-earth-200 dark:hover:bg-earth-600 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               aria-label="Next page"
             >
               <ChevronRight className="h-4 w-4" />

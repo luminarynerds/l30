@@ -308,7 +308,7 @@ export default function ProfessionalDevelopmentPage() {
                           <div className="flex gap-2 mb-3">
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                CATEGORY_COLORS[module.category] || 'bg-gray-100 text-gray-900'
+                                CATEGORY_COLORS[module.category] || 'bg-earth-100 text-earth-900'
                               }`}
                             >
                               {module.category}
@@ -355,7 +355,7 @@ export default function ProfessionalDevelopmentPage() {
                           disabled={status === 'completed'}
                           className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                             status === 'completed'
-                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-400 dark:text-earth-500 cursor-not-allowed'
+                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-400 cursor-not-allowed'
                               : 'bg-earth-600 text-white hover:bg-earth-700'
                           }`}
                         >

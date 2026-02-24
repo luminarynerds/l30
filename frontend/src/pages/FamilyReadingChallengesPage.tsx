@@ -256,7 +256,7 @@ export default function FamilyReadingChallengesPage() {
                           className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                             isActive
                               ? 'bg-green-100 text-green-900'
-                              : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+                              : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-100'
                           }`}
                         >
                           {isActive ? 'Active' : 'Upcoming'}
@@ -404,7 +404,7 @@ export default function FamilyReadingChallengesPage() {
                         ? 'bg-green-100 text-green-900'
                         : reg.status === 'active'
                           ? 'bg-blue-100 text-blue-900'
-                          : 'bg-gray-100 text-gray-900'
+                          : 'bg-earth-100 text-earth-900'
                     }`}
                   >
                     {reg.status.charAt(0).toUpperCase() + reg.status.slice(1)}

@@ -45,7 +45,7 @@ const SystemAlertsPanel: React.FC = () => {
   if (isLoading) {
     return (
       <div className="p-6 text-center">
-        <div className="animate-pulse text-slate-600 dark:text-slate-400">
+        <div className="animate-pulse text-earth-600 dark:text-earth-400">
           Loading alerts...
         </div>
       </div>
@@ -59,7 +59,7 @@ const SystemAlertsPanel: React.FC = () => {
           <Info className="h-5 w-5" />
           <span className="font-medium">All systems operational</span>
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-400">No alerts at this time</p>
+        <p className="text-sm text-earth-600 dark:text-earth-400">No alerts at this time</p>
       </div>
     );
   }
@@ -86,7 +86,7 @@ const SystemAlertsPanel: React.FC = () => {
   } as const;
 
   return (
-    <div className="divide-y divide-slate-200 dark:divide-slate-700 max-h-96 overflow-y-auto">
+    <div className="divide-y divide-earth-200 dark:divide-earth-700 max-h-96 overflow-y-auto">
       {sortedAlerts.map((alert) => {
         const style = alertStyles[alert.priority as keyof typeof alertStyles];
 
@@ -101,7 +101,7 @@ const SystemAlertsPanel: React.FC = () => {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <div className="flex items-start gap-2 mb-1">
-                <h4 className="font-semibold text-slate-900 dark:text-white">
+                <h4 className="font-semibold text-earth-900 dark:text-white">
                   {alert.title}
                 </h4>
                 <span className={`${style.badge} text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap`}>
@@ -109,7 +109,7 @@ const SystemAlertsPanel: React.FC = () => {
                 </span>
               </div>
 
-              <p className="text-sm text-slate-700 dark:text-slate-300 mb-2">
+              <p className="text-sm text-earth-700 dark:text-earth-300 mb-2">
                 {alert.message}
               </p>
 
@@ -127,7 +127,7 @@ const SystemAlertsPanel: React.FC = () => {
             {/* Dismiss button */}
             <button
               onClick={() => handleDismiss(alert.id)}
-              className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 flex-shrink-0 mt-0.5"
+              className="text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 flex-shrink-0 mt-0.5"
               aria-label="Dismiss alert"
               title="Dismiss this alert"
             >
@@ -139,7 +139,7 @@ const SystemAlertsPanel: React.FC = () => {
 
       {/* Show count of dismissed alerts if any */}
       {dismissed.size > 0 && (
-        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 text-xs text-slate-600 dark:text-slate-400">
+        <div className="px-4 py-2 bg-earth-50 dark:bg-earth-700/50 text-xs text-earth-600 dark:text-earth-400">
           {dismissed.size} alert{dismissed.size !== 1 ? 's' : ''} dismissed
           {' • '}
           <button

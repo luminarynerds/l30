@@ -61,7 +61,7 @@ export default function RubricAssessPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <Loader2 className="h-12 w-12 motion-safe:animate-spin text-blue-500 mx-auto mb-4" />
-          <p className="text-earth-500 dark:text-earth-400">Loading...</p>
+          <p className="text-earth-600 dark:text-earth-400">Loading...</p>
         </div>
       </div>
     );
@@ -98,7 +98,7 @@ export default function RubricAssessPage() {
             <div className="text-5xl font-bold text-blue-600 dark:text-blue-400 mb-2">
               {existingAssessment.percentage}%
             </div>
-            <div className="text-earth-500 dark:text-earth-400">
+            <div className="text-earth-600 dark:text-earth-400">
               {existingAssessment.total_score} / {existingAssessment.max_possible_score} points
             </div>
           </div>

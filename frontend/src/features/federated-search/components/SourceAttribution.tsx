@@ -54,7 +54,7 @@ export function SourceAttribution({
   className,
 }: SourceAttributionProps): React.ReactElement {
   if (!attributions || attributions.length === 0) {
-    return <div className="text-sm text-earth-500">No source attribution available</div>
+    return <div className="text-sm text-earth-600">No source attribution available</div>
   }
 
   const primaryAttribution = attributions.find(attr => attr.isPrimary)! || attributions[0]
@@ -129,7 +129,7 @@ export function SourceAttribution({
       )}
 
       {/* Fetched Timestamp */}
-      <div className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+      <div className="text-xs text-earth-600 dark:text-earth-400 mt-2">
         <time dateTime={primaryAttribution.fetchedAt}>
           Updated {formatRelativeTime(primaryAttribution.fetchedAt)}
         </time>

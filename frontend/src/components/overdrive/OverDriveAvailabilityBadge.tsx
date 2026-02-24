@@ -46,7 +46,7 @@ export const OverDriveAvailabilityBadge: React.FC<OverDriveAvailabilityBadgeProp
 
   if (loading) {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-500 dark:text-earth-400 rounded">
+      <span className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-400 rounded">
         <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
         {!compact && <span>Checking...</span>}
       </span>

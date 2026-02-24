@@ -15,7 +15,7 @@ interface Certification {
 
 const LEVEL_COLORS: { [key: string]: string } = {
   bronze: 'bg-amber-100 text-amber-900',
-  silver: 'bg-slate-100 text-slate-900',
+  silver: 'bg-earth-100 text-earth-900',
   gold: 'bg-yellow-100 text-yellow-900',
   platinum: 'bg-purple-100 text-purple-900',
 }

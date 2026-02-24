@@ -188,7 +188,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         <div className="space-y-4">
           {activeAlertsLoading && activeAlerts.length === 0 ? (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-earth-400 mx-auto mb-4" />
+              <Loader2 className="w-8 h-8 animate-spin text-earth-500 mx-auto mb-4" />
               <p className="text-earth-600">Loading active alerts...</p>
             </div>
           ) : activeAlerts.length === 0 ? (
@@ -264,7 +264,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                     </div>
 
                     {/* Expand Indicator */}
-                    <div className="text-earth-400">
+                    <div className="text-earth-500">
                       {expandedAlert === alert.id ? '▼' : '▶'}
                     </div>
                   </div>

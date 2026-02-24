@@ -268,7 +268,7 @@ export function BranchFinder({
       {/* Branch list */}
       <div className="space-y-3">
         {filteredBranches.length === 0 ? (
-          <div className="p-6 text-center text-earth-500 bg-earth-50 rounded-lg">
+          <div className="p-6 text-center text-earth-600 bg-earth-50 rounded-lg">
             No locations found matching your criteria.
           </div>
         ) : (
@@ -312,19 +312,19 @@ export function BranchFinder({
                   {/* Features */}
                   <div className="flex flex-wrap gap-2 mt-2">
                     {branch.is_ada_accessible && (
-                      <span className="text-xs text-earth-500">Accessible</span>
+                      <span className="text-xs text-earth-600">Accessible</span>
                     )}
                     {branch.has_meeting_rooms && (
-                      <span className="text-xs text-earth-500">Meeting Rooms</span>
+                      <span className="text-xs text-earth-600">Meeting Rooms</span>
                     )}
                     {branch.has_makerspace && (
-                      <span className="text-xs text-earth-500">Makerspace</span>
+                      <span className="text-xs text-earth-600">Makerspace</span>
                     )}
                     {branch.has_drive_through && (
-                      <span className="text-xs text-earth-500">Drive-Through</span>
+                      <span className="text-xs text-earth-600">Drive-Through</span>
                     )}
                     {branch.has_self_checkout && (
-                      <span className="text-xs text-earth-500">Self-Checkout</span>
+                      <span className="text-xs text-earth-600">Self-Checkout</span>
                     )}
                   </div>
 

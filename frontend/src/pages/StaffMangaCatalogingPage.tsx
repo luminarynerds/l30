@@ -523,7 +523,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
                   <Copy className="w-5 h-5" /> Copy Previous Volume & Increment
                 </h2>
-                <p className="text-sm text-earth-500 mb-4">
+                <p className="text-sm text-earth-600 mb-4">
                   Clone all fields from an existing volume record and increment the volume number.
                   This is the fastest way to add sequential volumes in a series.
                 </p>
@@ -677,7 +677,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               {/* Template List */}
               <div className="space-y-3">
                 {templates.length === 0 ? (
-                  <div className="bg-white rounded-lg shadow-sm p-8 text-center text-earth-500">
+                  <div className="bg-white rounded-lg shadow-sm p-8 text-center text-earth-600">
                     No templates yet. Create one to speed up cataloging.
                   </div>
                 ) : (
@@ -686,10 +686,10 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       <div className="flex justify-between items-start">
                         <div>
                           <h3 className="font-semibold text-earth-900">{t.name}</h3>
-                          <p className="text-sm text-earth-500 mt-1">
+                          <p className="text-sm text-earth-600 mt-1">
                             Series: {t.series_title} | Author: {t.author || "N/A"} | Publisher: {t.publisher || "N/A"}
                           </p>
-                          <div className="flex gap-3 mt-2 text-xs text-earth-400">
+                          <div className="flex gap-3 mt-2 text-xs text-earth-500">
                             <span>Genre: {t.genre}</span>
                             <span>Format: {t.format}</span>
                             <span>Language: {t.original_language}</span>
@@ -716,7 +716,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
                   <Layers className="w-5 h-5" /> Batch Create Volumes
                 </h2>
-                <p className="text-sm text-earth-500 mb-4">
+                <p className="text-sm text-earth-600 mb-4">
                   Add multiple volumes at once for a multi-volume purchase. Template defaults and
                   auto-fetch covers will be applied to each volume.
                 </p>
@@ -729,7 +729,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="grid grid-cols-12 gap-2 text-xs font-medium text-earth-500 uppercase">
+                  <div className="grid grid-cols-12 gap-2 text-xs font-medium text-earth-600 uppercase">
                     <div className="col-span-2">Vol #</div>
                     <div className="col-span-5">Title</div>
                     <div className="col-span-4">ISBN</div>
@@ -787,7 +787,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               </div>
               <div className="bg-white rounded-lg shadow-sm overflow-hidden">
                 <table className="w-full text-sm">
-                  <thead className="bg-earth-50 text-left text-xs uppercase text-earth-500">
+                  <thead className="bg-earth-50 text-left text-xs uppercase text-earth-600">
                     <tr>
                       <th className="px-4 py-3">ID</th>
                       <th className="px-4 py-3">Series</th>
@@ -800,23 +800,23 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   </thead>
                   <tbody className="divide-y">
                     {volumes.length === 0 ? (
-                      <tr><td colSpan={7} className="px-4 py-8 text-center text-earth-500">No volumes found</td></tr>
+                      <tr><td colSpan={7} className="px-4 py-8 text-center text-earth-600">No volumes found</td></tr>
                     ) : (
                       volumes.map(v => (
                         <tr key={v.id} className="hover:bg-earth-50">
-                          <td className="px-4 py-2 text-earth-500">{v.id}</td>
+                          <td className="px-4 py-2 text-earth-600">{v.id}</td>
                           <td className="px-4 py-2 font-medium">{v.series_title}</td>
                           <td className="px-4 py-2">{v.volume_number}</td>
-                          <td className="px-4 py-2 text-earth-500">{v.isbn || "-"}</td>
-                          <td className="px-4 py-2 text-earth-500">{v.publisher || "-"}</td>
+                          <td className="px-4 py-2 text-earth-600">{v.isbn || "-"}</td>
+                          <td className="px-4 py-2 text-earth-600">{v.publisher || "-"}</td>
                           <td className="px-4 py-2">
                             {v.cover_image_url ? (
                               <img src={v.cover_image_url} alt="" className="w-8 h-12 object-cover rounded" />
                             ) : (
-                              <span className="text-earth-400">-</span>
+                              <span className="text-earth-500">-</span>
                             )}
                           </td>
-                          <td className="px-4 py-2 text-earth-500 text-xs">
+                          <td className="px-4 py-2 text-earth-600 text-xs">
                             {new Date(v.created_at).toLocaleDateString()}
                           </td>
                         </tr>
@@ -835,29 +835,29 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <>
                   <div className="bg-white rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-indigo-600">{stats.total_templates}</p>
-                    <p className="text-sm text-earth-500 mt-1">Templates</p>
+                    <p className="text-sm text-earth-600 mt-1">Templates</p>
                   </div>
                   <div className="bg-white rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-indigo-600">{stats.total_volumes}</p>
-                    <p className="text-sm text-earth-500 mt-1">Total Volumes</p>
+                    <p className="text-sm text-earth-600 mt-1">Total Volumes</p>
                   </div>
                   <div className="bg-white rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-indigo-600">{stats.total_series}</p>
-                    <p className="text-sm text-earth-500 mt-1">Unique Series</p>
+                    <p className="text-sm text-earth-600 mt-1">Unique Series</p>
                   </div>
                   <div className="bg-white rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-indigo-600">{stats.avg_volumes_per_series}</p>
-                    <p className="text-sm text-earth-500 mt-1">Avg Volumes/Series</p>
+                    <p className="text-sm text-earth-600 mt-1">Avg Volumes/Series</p>
                   </div>
                   <div className="bg-white rounded-lg shadow-sm p-6 text-center">
                     <p className="text-3xl font-bold text-green-600">{stats.templates_with_auto_cover}</p>
-                    <p className="text-sm text-earth-500 mt-1">Auto-Cover Templates</p>
+                    <p className="text-sm text-earth-600 mt-1">Auto-Cover Templates</p>
                   </div>
                 </>
               ) : (
                 <div className="col-span-full bg-white rounded-lg shadow-sm p-8 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-earth-400" />
-                  <p className="text-earth-500">Loading statistics...</p>
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-earth-500" />
+                  <p className="text-earth-600">Loading statistics...</p>
                 </div>
               )}
             </div>

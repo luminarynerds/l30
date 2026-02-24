@@ -66,7 +66,7 @@ const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   EXCESSIVE_CAPS: { label: "Excessive Caps", color: "bg-amber-500" },
   SUSPICIOUS_PATTERN: { label: "Suspicious Pattern", color: "bg-yellow-600" },
   OFF_TOPIC: { label: "Off Topic", color: "bg-blue-500" },
-  DUPLICATE: { label: "Duplicate", color: "bg-slate-500" },
+  DUPLICATE: { label: "Duplicate", color: "bg-earth-500" },
   other: { label: "Other", color: "bg-earth-500" },
 }
 
@@ -504,7 +504,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   onChange={(e) => setResolutionNotes(e.target.value)}
                   placeholder="Add notes about how this was resolved..."
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -518,7 +518,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   onChange={(e) => setStaffFeedback(e.target.value)}
                   placeholder="Provide feedback to improve the AI model..."
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 

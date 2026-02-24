@@ -514,7 +514,7 @@ export default function CareersPage(): React.ReactElement {
                       </div>
                     </div>
                     <div className="flex-shrink-0">
-                      <ArrowRight className="w-5 h-5 text-earth-400 group-open:rotate-90 transition-transform" />
+                      <ArrowRight className="w-5 h-5 text-earth-500 group-open:rotate-90 transition-transform" />
                     </div>
                   </div>
                 </summary>
@@ -558,8 +558,8 @@ export default function CareersPage(): React.ReactElement {
                       </h4>
                       <ul className="space-y-2">
                         {job.preferred.map((item, index) => (
-                          <li key={index} className="flex items-start gap-2 text-sm text-earth-500 dark:text-earth-500">
-                            <span className="text-earth-400">•</span>
+                          <li key={index} className="flex items-start gap-2 text-sm text-earth-600 dark:text-earth-400">
+                            <span className="text-earth-500">•</span>
                             {item}
                           </li>
                         ))}
@@ -676,7 +676,7 @@ export default function CareersPage(): React.ReactElement {
 
       {/* Footer attribution */}
       <footer className="py-6 bg-sage-100 dark:bg-sage-900 text-center">
-        <p className="text-sm text-earth-500 dark:text-earth-500">
+        <p className="text-sm text-earth-600 dark:text-earth-400">
           © {new Date().getFullYear()} Little Schitt Creek Regional Library System, Somewhere North
         </p>
       </footer>

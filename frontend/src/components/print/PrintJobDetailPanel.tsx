@@ -64,7 +64,7 @@ export default function PrintJobDetailPanel({
   if (!job) {
     return (
       <div
-        className={`flex flex-col items-center justify-center py-12 text-earth-500 ${className}`}
+        className={`flex flex-col items-center justify-center py-12 text-earth-600 ${className}`}
       >
         <p className="text-lg font-semibold">No job selected</p>
         <p className="text-sm">Select a job from the queue to see details</p>
