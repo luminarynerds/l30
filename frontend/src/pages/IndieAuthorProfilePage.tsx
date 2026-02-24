@@ -14,7 +14,6 @@ import {
   ExternalLink,
   ShieldCheck,
   Calendar,
-  Share2,
   Code,
   Globe,
   BookMarked,
@@ -22,6 +21,7 @@ import {
   Clock,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { ShareButton } from '@/components/ShareButton'
 import { clsx } from '@/utils/helpers'
 import {
   getPublicAuthorDetail,
@@ -125,24 +125,6 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     queryFn: () => getPublicAuthorBooks(slug!),
     enabled: !!slug,
   })
-
-  const handleShare = async () => {
-    const url = window.location.href
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `${author?.pen_name} - Indie Author`,
-          text: `Check out books by ${author?.pen_name}`,
-          url,
-        })
-      } catch {
-        // User cancelled or share failed
-      }
-    } else {
-      await navigator.clipboard.writeText(url)
-      toast.success('Link copied to clipboard!')
-    }
-  }
 
   const handleCopyEmbed = () => {
     if (!author) return
@@ -289,14 +271,19 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
             </div>
 
             {/* Actions */}
-            <div className="flex gap-2">
-              <button
-                onClick={handleShare}
-                className="p-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800"
-                title="Share"
-              >
-                <Share2 className="w-5 h-5" />
-              </button>
+            <div className="flex gap-2 items-start">
+              {author.id && (
+                <ShareButton
+                  resourceType="author_profile"
+                  resourceId={author.id}
+                  title={author.pen_name}
+                  description={author.bio || undefined}
+                  imageUrl={author.profile_image_url || undefined}
+                  variant="compact"
+                  showCount={true}
+                  platforms={['copy_link', 'facebook', 'twitter', 'email']}
+                />
+              )}
               <button
                 onClick={handleCopyEmbed}
                 className="p-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800"

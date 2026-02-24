@@ -58,7 +58,7 @@ from .staff import rooms as staff_rooms
 # Other modules (non-consolidated, kept as individual files)
 from . import (
     admin,
-    # admin_analytics,  # DISABLED for v0.1: depends on ReadingList and social sharing models
+    admin_analytics,
     ai_settings,
     ai_tools,
     announcements,
@@ -169,7 +169,7 @@ from . import (
     # series_management,  # DISABLED: optional
     # sip2,  # DISABLED: optional
     sms,
-    # social_sharing,  # DISABLED: missing ReadingList model dependency
+    social_sharing,
     # sparql,  # DISABLED: optional
     # state_compliance,  # DISABLED: optional
     # strategic,  # DISABLED: missing model dependencies
@@ -337,7 +337,7 @@ __all__ = [
     "series_management",
     "sip2",
     "sms",
-    # "social_sharing",  # DISABLED: missing ReadingList model dependency
+    "social_sharing",
     "sparql",
     "state_compliance",
     # "strategic",  # DISABLED

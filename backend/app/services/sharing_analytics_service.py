@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models import CatalogItem, Event, User
+from ..models import CatalogItem, Event, ReadingList, User
 from ..models.social_sharing import ShareEvent, SharePlatform, ShareableResourceType
 from ..schemas.analytics import (
     PlatformBreakdown,
