@@ -129,7 +129,11 @@
     "switchToDarkMode": "Switch to dark mode",
     "darkMode": "Dark mode",
     "accessibilitySettings": "Accessibility settings",
-    "languageSelector": "Select language"
+    "languageSelector": "Select language",
+    "fullMode": "Enhanced",
+    "essentialsMode": "Calm",
+    "switchToFullMode": "Switch to enhanced mode",
+    "switchToEssentialsMode": "Switch to calm mode"
   },
   "footer": {
     "tagline": "Serving our community since 1952",

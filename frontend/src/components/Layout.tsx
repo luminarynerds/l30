@@ -336,7 +336,7 @@ export default function Layout(): React.ReactElement {
                   aria-label={isEssentialsMode ? t('header.switchToFullMode') || 'Switch to full mode' : t('header.switchToEssentialsMode') || 'Switch to essentials mode'}
                   aria-pressed={isEssentialsMode}
                 >
-                  <span aria-hidden="true">{isEssentialsMode ? '≡' : '✓'}</span> {isEssentialsMode ? (t('header.fullMode') || 'Full Mode') : (t('header.essentialsMode') || 'Essentials Mode')}
+                  <span aria-hidden="true">{isEssentialsMode ? '≡' : '✓'}</span> {isEssentialsMode ? (t('header.fullMode') || 'Enhanced') : (t('header.essentialsMode') || 'Calm')}
                 </button>
 
                 {/* Quick Action CTA - Get a Library Card (for non-authenticated users) */}
