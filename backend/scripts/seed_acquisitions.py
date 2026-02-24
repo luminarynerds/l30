@@ -459,7 +459,6 @@ async def seed_edi_transactions(session: AsyncSession, pos: list[PurchaseOrder])
             interchange_control_number="000000001",
             status=EDITransactionStatus.SENT,
             sent_at=datetime.now() - timedelta(days=14),
-            notes="Initial PO sent to vendor",
         )
         session.add(trans1)
         created += 1
