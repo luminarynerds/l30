@@ -924,7 +924,8 @@ Provide your analysis as JSON."""
             json_match = re.search(r'\{[\s\S]*\}', response)
             if json_match:
                 return json.loads(json_match.group())
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as e:
+            logger.warning("Failed to parse AI review response JSON: %s", e)
             pass
 
         # Return default structure if parsing fails

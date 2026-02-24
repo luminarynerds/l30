@@ -23,6 +23,7 @@ from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.pagination_config import PaginationDefaults
 from ...models.unified_compliance_audit import (
     AccessType, ComplianceIncident, ComplianceReport, UnifiedComplianceRequirement,
     ComplianceViolation, DataCategory, ImmutableAuditEntry, IncidentCategory,
@@ -169,7 +170,7 @@ async def list_requirements(
     state_code: Optional[str] = Query(None),
     is_active: bool = Query(True),
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -547,7 +548,7 @@ async def list_violations(
     status_filter: Optional[str] = Query(None, alias="status"),
     requirement_id: Optional[int] = Query(None),
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -887,7 +888,7 @@ async def list_incidents(
     status_filter: Optional[str] = Query(None, alias="status"),
     category: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1036,7 +1037,7 @@ async def list_reports(
     report_type: Optional[str] = Query(None),
     status_filter: Optional[str] = Query(None, alias="status"),
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
