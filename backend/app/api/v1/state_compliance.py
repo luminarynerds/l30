@@ -870,21 +870,28 @@ async def update_vpat_criterion(
     }
 
 
-@router.get("/dashboard/config")
+@router.get("/dashboard/config", response_model=dict)
 async def get_dashboard_config(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_or_higher),
 ):
-    """Get /dashboard/config information."""
-    raise HTTPException(status_code=501, detail="Not implemented")
+    """Get the current user's compliance dashboard configuration."""
+    service = StateComplianceService(db)
+    config = await service.get_dashboard_config(user_id=current_user.id)
+    if not config:
+        return {
+            "configured": False,
+            "enabled_widgets": [],
+            "email_alerts_enabled": False,
+            "alert_frequency": "weekly",
+        }
+    return {
+        "configured": True,
+        "enabled_widgets": config.enabled_widgets,
+        "email_alerts_enabled": config.email_alerts_enabled,
+        "alert_frequency": config.alert_frequency,
+    }
 
 
 
-@router.get("/initialize-defaults")
-async def get_initialize_defaults(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /initialize-defaults information."""
-    raise HTTPException(status_code=501, detail="Not implemented")
 
