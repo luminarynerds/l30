@@ -10,6 +10,7 @@ from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
 
+from ...core.pagination_config import PaginationDefaults
 from ...core.authorization import check_fine_block, get_user_role_settings
 from ...core.cache import invalidate_catalog_cache
 from ...core.database import get_db
@@ -291,7 +292,7 @@ async def return_item(
 @router.get("/checkouts/active", response_model=List[CheckoutResponse])
 async def get_active_checkouts(
     page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
@@ -349,7 +350,7 @@ async def get_active_checkouts(
 @router.get("/checkouts", response_model=List[CheckoutResponse])
 async def get_user_checkouts(
     page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
@@ -446,7 +447,7 @@ async def get_checkout_history(
 async def get_user_fines(
     include_paid: bool = True,
     page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -536,7 +537,7 @@ async def get_fines_summary(
 @router.get("/holds/active", response_model=List[HoldResponse])
 async def get_active_holds(
     page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
@@ -719,7 +720,7 @@ async def place_hold(
 @router.get("/holds", response_model=List[HoldResponse])
 async def get_user_holds(
     page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(50, ge=1, le=100, description="Items per page"),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):

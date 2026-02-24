@@ -1065,6 +1065,5 @@ async def get_bypass__bypass_id__revoke_status(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /bypass/{bypass_id}/revoke action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
