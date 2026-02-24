@@ -67,7 +67,7 @@ function endpointRequiresAuth(endpoint: string): boolean {
  */
 function getUserFriendlyMessage(status: number, detail?: string): string {
   // If we have a detail from the server, use it if it's user-friendly
-  if (detail && !detail.includes('Error:') && !detail.includes('Exception')) {
+  if (detail && typeof detail === 'string' && !detail.includes('Error:') && !detail.includes('Exception')) {
     return detail
   }
 
@@ -120,7 +120,20 @@ function createApiError(status: number, statusText: string, detail?: string): Ap
 async function parseErrorResponse(res: Response): Promise<string | undefined> {
   try {
     const data = await res.json()
-    return data.detail || data.message || data.error
+    // Backend may return { error: { code, message } } for structured errors
+    if (data.detail && typeof data.detail === 'string') return data.detail
+    if (data.message && typeof data.message === 'string') return data.message
+    if (data.error) {
+      if (typeof data.error === 'string') return data.error
+      if (typeof data.error === 'object' && typeof data.error.message === 'string') return data.error.message
+    }
+    if (data.detail && typeof data.detail === 'object') {
+      // FastAPI validation errors: { detail: [{ msg, loc, type }] }
+      if (Array.isArray(data.detail)) {
+        return data.detail.map((d: { msg?: string }) => d.msg || String(d)).join('; ')
+      }
+    }
+    return undefined
   } catch {
     return undefined
   }
