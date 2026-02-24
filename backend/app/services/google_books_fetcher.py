@@ -147,7 +147,8 @@ class GoogleBooksFetcher:
                 book = self._parse_volume(item)
                 if book:
                     books.append(book)
-            except Exception:
+            except Exception as e:
+                logger.warning("Failed to parse Google Books volume: %s", e)
                 continue
 
         return books
@@ -220,7 +221,8 @@ class GoogleBooksFetcher:
                 book = self._parse_volume(item)
                 if book:
                     books.append(book)
-            except Exception:
+            except Exception as e:
+                logger.warning("Failed to parse Google Books volume: %s", e)
                 continue
 
         return books
