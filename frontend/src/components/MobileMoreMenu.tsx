@@ -213,6 +213,9 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
             {/* Half-sheet panel */}
             <div
+              role="dialog"
+              aria-label={t('common.more')}
+              aria-modal="true"
               className="relative bg-lsc-cream dark:bg-lsc-brown rounded-t-3xl max-h-[70vh] flex flex-col motion-safe:animate-slide-up-half shadow-soft-xl"
               style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
               onTouchStart={handleTouchStart}
@@ -235,7 +238,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       haptic.light()
                       handleClose()
                     }}
-                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 touch-manipulation"
+                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-amber-400 touch-manipulation"
                     aria-label={t('common.close')}
                   >
                     <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -378,6 +381,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       toggleTheme()
                     }}
                     className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    aria-pressed={isDark}
                   >
                     {isDark ? (
                       <Sun aria-hidden="true" className="w-5 h-5" />
@@ -385,7 +389,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       <Moon aria-hidden="true" className="w-5 h-5" />
                     )}
                     <span className="text-base">
-                      {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                      {t('header.darkMode')}
                     </span>
                   </button>
 

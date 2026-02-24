@@ -332,10 +332,11 @@ export default function Layout(): React.ReactElement {
                 <button
                   onClick={toggleMode}
                   disabled={isLoading}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
-                  title={isEssentialsMode ? 'Switch to full mode' : 'Switch to essentials mode'}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  aria-label={isEssentialsMode ? t('header.switchToFullMode') || 'Switch to full mode' : t('header.switchToEssentialsMode') || 'Switch to essentials mode'}
+                  aria-pressed={isEssentialsMode}
                 >
-                  {isEssentialsMode ? '≡ Full Mode' : '✓ Essentials Mode'}
+                  <span aria-hidden="true">{isEssentialsMode ? '≡' : '✓'}</span> {isEssentialsMode ? (t('header.fullMode') || 'Full Mode') : (t('header.essentialsMode') || 'Essentials Mode')}
                 </button>
 
                 {/* Quick Action CTA - Get a Library Card (for non-authenticated users) */}
@@ -487,13 +488,14 @@ export default function Layout(): React.ReactElement {
                             <button
                               onClick={toggleTheme}
                               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              aria-pressed={isDark}
                             >
                               {isDark ? (
                                 <Sun aria-hidden="true" className="w-4 h-4" />
                               ) : (
                                 <Moon aria-hidden="true" className="w-4 h-4" />
                               )}
-                              {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                              {t('header.darkMode')}
                             </button>
                             <div className="px-4 py-2">
                               <LanguageSwitcher inline />
@@ -548,13 +550,14 @@ export default function Layout(): React.ReactElement {
                             <button
                               onClick={toggleTheme}
                               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              aria-pressed={isDark}
                             >
                               {isDark ? (
                                 <Sun aria-hidden="true" className="w-4 h-4" />
                               ) : (
                                 <Moon aria-hidden="true" className="w-4 h-4" />
                               )}
-                              {isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
+                              {t('header.darkMode')}
                             </button>
                             <div className="px-4 py-2">
                               <LanguageSwitcher inline />

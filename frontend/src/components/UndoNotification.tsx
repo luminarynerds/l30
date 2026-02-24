@@ -60,8 +60,8 @@ export function UndoNotification({
 
   if (success) {
     return (
-      <div className="fixed bottom-4 right-4 bg-green-50 border border-green-200 rounded-lg p-4 shadow-lg flex items-center gap-3">
-        <CheckCircle className="text-green-600" size={20} />
+      <div className="fixed bottom-4 right-4 bg-green-50 border border-green-200 rounded-lg p-4 shadow-lg flex items-center gap-3" role="status">
+        <CheckCircle aria-hidden="true" className="text-green-600" size={20} />
         <div>
           <p className="text-sm font-medium text-green-900">{actionDescription}</p>
           <p className="text-xs text-green-700">Successfully undone</p>
@@ -72,8 +72,8 @@ export function UndoNotification({
 
   if (error) {
     return (
-      <div className="fixed bottom-4 right-4 bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg flex items-center gap-3">
-        <XCircle className="text-red-600" size={20} />
+      <div className="fixed bottom-4 right-4 bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg flex items-center gap-3" role="alert">
+        <XCircle aria-hidden="true" className="text-red-600" size={20} />
         <div className="flex-1">
           <p className="text-sm font-medium text-red-900">{actionDescription}</p>
           <p className="text-xs text-red-700">{error}</p>
@@ -81,17 +81,18 @@ export function UndoNotification({
         <button
           onClick={onDismiss}
           className="text-red-600 hover:text-red-900 ml-2"
+          aria-label="Dismiss notification"
         >
-          ✕
+          <span aria-hidden="true">✕</span>
         </button>
       </div>
     );
   }
 
   return (
-    <div className="fixed bottom-4 right-4 bg-blue-50 border border-blue-200 rounded-lg p-4 shadow-lg max-w-sm">
+    <div className="fixed bottom-4 right-4 bg-blue-50 border border-blue-200 rounded-lg p-4 shadow-lg max-w-sm" role="alert">
       <div className="flex items-start gap-3">
-        <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
+        <AlertCircle aria-hidden="true" className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
 
         <div className="flex-1">
           <p className="text-sm font-medium text-blue-900">{actionDescription}</p>
@@ -136,8 +137,9 @@ export function UndoNotification({
           <button
             onClick={onDismiss}
             className="text-blue-600 hover:text-blue-900"
+            aria-label="Dismiss notification"
           >
-            ✕
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
       </div>

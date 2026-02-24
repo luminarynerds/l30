@@ -117,7 +117,7 @@ export default function GuidedWalkthrough({
               onClick={() => window.print()}
               className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors print:hidden"
             >
-              <Printer className="w-4 h-4" />
+              <Printer aria-hidden="true" className="w-4 h-4" />
               Print Guide
             </button>
           </div>
