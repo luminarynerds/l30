@@ -263,12 +263,4 @@ async def rollover_funds(
         )
 
 
-@router.get("/funds/rollover")
-async def get_funds_rollover(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /funds/rollover information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
 
