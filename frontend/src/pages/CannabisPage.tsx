@@ -810,7 +810,7 @@ function CannabisContent(): React.ReactElement {
       setEducationLoading(true)
       getEducationResources(undefined, undefined, 1, 20)
         .then((data) => setResources(data.items))
-        .catch(() => {})
+        .catch((err) => console.error('Failed to load education resources:', err))
         .finally(() => setEducationLoading(false))
     }
 
@@ -818,7 +818,7 @@ function CannabisContent(): React.ReactElement {
       setEventsLoading(true)
       getCannabisEvents(undefined, 1, 10)
         .then((data) => setEvents(data))
-        .catch(() => {})
+        .catch((err) => console.error('Failed to load events:', err))
         .finally(() => setEventsLoading(false))
     }
 
@@ -826,7 +826,7 @@ function CannabisContent(): React.ReactElement {
       setThreadsLoading(true)
       getDiscussionThreads(undefined, 1, 10)
         .then((data) => setThreads(data.items))
-        .catch(() => {})
+        .catch((err) => console.error('Failed to load discussions:', err))
         .finally(() => setThreadsLoading(false))
     }
 
@@ -834,7 +834,7 @@ function CannabisContent(): React.ReactElement {
       setFaqLoading(true)
       getFAQ(1, 10)
         .then((data) => setFaqItems(data))
-        .catch(() => {})
+        .catch((err) => console.error('Failed to load FAQ:', err))
         .finally(() => setFaqLoading(false))
     }
   }, [activeTab, terpenes.length, resources.length, events.length, threads.length, faqItems.length, terpenesLoading, educationLoading, eventsLoading, threadsLoading, faqLoading])

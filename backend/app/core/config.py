@@ -86,6 +86,7 @@ class Settings(BaseSettings):
 
     # Redis
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
+    redis_password: str = Field(default="", alias="REDIS_PASSWORD")
     redis_ssl: bool = Field(default=False, alias="REDIS_SSL")
     redis_ssl_cert_reqs: str = Field(default="required", alias="REDIS_SSL_CERT_REQS")
     redis_ssl_ca_certs: str = Field(default="", alias="REDIS_SSL_CA_CERTS")
@@ -332,6 +333,19 @@ class Settings(BaseSettings):
     def validate_production_security(self) -> "Settings":
         """Validate security settings for production environment."""
         self.validate_pii_encryption()
+        if self.is_production:
+            if self.debug:
+                raise ValueError(
+                    "SECURITY: DEBUG mode must not be enabled in production. "
+                    "Set DEBUG=false in your environment variables."
+                )
+            if not self.redis_password and "://:@" not in self.redis_url and ":@" not in self.redis_url:
+                import logging
+                logging.getLogger(__name__).warning(
+                    "SECURITY WARNING: REDIS_PASSWORD is not set in production. "
+                    "Redis should require authentication to protect session data "
+                    "and token revocation lists."
+                )
         return self
 
     @property

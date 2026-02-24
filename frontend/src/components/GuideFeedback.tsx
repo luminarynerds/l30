@@ -105,7 +105,7 @@ export default function GuideFeedback({
               : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-green-50 dark:hover:bg-green-900/20'
           }`}
         >
-          <ThumbsUp className="w-4 h-4" />
+          <ThumbsUp aria-hidden="true" className="w-4 h-4" />
           <span className="text-sm">Yes, helpful</span>
         </button>
 
@@ -120,7 +120,7 @@ export default function GuideFeedback({
               : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-orange-50 dark:hover:bg-orange-900/20'
           }`}
         >
-          <ThumbsDown className="w-4 h-4" />
+          <ThumbsDown aria-hidden="true" className="w-4 h-4" />
           <span className="text-sm">Not helpful</span>
         </button>
       </div>

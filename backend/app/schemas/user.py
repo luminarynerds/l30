@@ -136,22 +136,16 @@ class UserResponse(BaseModel):
     updated_at: datetime | None = None
     # Login tracking
     last_login: datetime | None = None
-    # Account security fields (for admin views)
-    failed_login_attempts: int = 0
-    locked_until: datetime | None = None
-    # COPPA fields (safe to expose)
+    # COPPA fields (safe to expose to the user themselves)
     date_of_birth: date | None = None
     parental_consent_given: bool = False
-    # GDPR fields (safe to expose)
+    # GDPR fields (safe to expose to the user themselves)
     deletion_scheduled_for: datetime | None = None
     # Enhanced patron fields
-    emergency_contact_name: str | None = None
-    emergency_contact_phone: str | None = None
     preferred_contact_method: str | None = None
     language_preference: str | None = None
     accessibility_needs: str | None = None
     patron_type: str | None = None
-    custom_fields: str | None = None
     photo_url: str | None = None
     # Onboarding fields
     onboarding_completed_at: datetime | None = None
@@ -162,6 +156,21 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class UserAdminResponse(UserResponse):
+    """Extended user response for admin views only.
+
+    Contains sensitive fields that should never be exposed to non-admin users:
+    account security state, PII (emergency contacts), and raw custom fields.
+    """
+    # Account security fields (admin-only)
+    failed_login_attempts: int = 0
+    locked_until: datetime | None = None
+    # PII fields (admin-only)
+    emergency_contact_name: str | None = None
+    emergency_contact_phone: str | None = None
+    custom_fields: str | None = None
 
 
 # Token schemas

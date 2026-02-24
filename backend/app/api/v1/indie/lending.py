@@ -387,37 +387,4 @@ async def restore_review(
     }
 
 
-@router.get("/borrows/{borrow_id}/return")
-async def get_borrows__borrow_id__return_status(
-    borrow_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /borrows/{borrow_id}/return action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
-
-
-
-@router.get("/borrows/{borrow_id}/review")
-async def get_borrows__borrow_id__review_status(
-    borrow_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /borrows/{borrow_id}/review action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
-
-
-
-@router.get("/borrows/{borrow_id}/review/restore")
-async def get_borrows__borrow_id__review_restore_status(
-    borrow_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /borrows/{borrow_id}/review/restore action."""
-    # TODO: Implement based on domain logic
-    return {"eligible": True, "reason": None}
 
