@@ -449,7 +449,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                 </div>
               ))
           ) : (
-            <p className="text-earth-500 text-center py-8">No meetings scheduled yet</p>
+            <p className="text-earth-600 text-center py-8">No meetings scheduled yet</p>
           )}
         </div>
       </CardContent>

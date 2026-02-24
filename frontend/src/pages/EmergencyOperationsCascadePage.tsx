@@ -422,7 +422,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
 
                     {index < cascadeContacts.length - 1 && (
                       <div className="mt-4 flex justify-center">
-                        <div className="flex items-center gap-2 text-earth-500 text-sm">
+                        <div className="flex items-center gap-2 text-earth-600 text-sm">
                           <Phone className="w-4 h-4 rotate-90" />
                           <span>escalate if no response</span>
                         </div>

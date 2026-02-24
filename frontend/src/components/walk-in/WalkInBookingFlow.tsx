@@ -206,7 +206,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           <div className="mt-6">
             <div className="flex justify-between mb-2">
               <span className="text-sm font-medium text-earth-700">Estimated Progress</span>
-              <span className="text-sm text-earth-500">{Math.min(queuePosition || 1, 100)}%</span>
+              <span className="text-sm text-earth-600">{Math.min(queuePosition || 1, 100)}%</span>
             </div>
             <div className="w-full bg-earth-200 rounded-full h-3">
               <div
@@ -249,7 +249,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
 
             <div className="space-y-2 text-sm">
               <div className="flex gap-2">
-                <Clock className="w-4 h-4 text-earth-500 mt-0.5" />
+                <Clock className="w-4 h-4 text-earth-600 mt-0.5" />
                 <span>
                   <strong>{room.walk_in_duration_minutes} minutes</strong> - expires at {endTime}
                 </span>

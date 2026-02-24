@@ -87,7 +87,7 @@ export default function StaffPrintManagementPage() {
                 <div className="flex-1">
                   <p className="font-medium text-earth-800">{alert.printer_name}</p>
                   <p className="text-sm text-earth-600">{alert.message}</p>
-                  <p className="text-xs text-earth-500 mt-1">{alert.printer_location}</p>
+                  <p className="text-xs text-earth-600 mt-1">{alert.printer_location}</p>
                 </div>
                 <button
                   onClick={() => handleResolveAlert(alert.id)}
@@ -207,7 +207,7 @@ export default function StaffPrintManagementPage() {
                 <tbody>
                   {queue.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-6 py-8 text-center text-earth-500">
+                      <td colSpan={4} className="px-6 py-8 text-center text-earth-600">
                         No jobs in queue
                       </td>
                     </tr>

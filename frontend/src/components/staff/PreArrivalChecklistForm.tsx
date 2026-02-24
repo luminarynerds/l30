@@ -314,7 +314,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
               </div>
             ))
           ) : (
-            <p className="text-earth-500 text-center py-8">No checklist items yet</p>
+            <p className="text-earth-600 text-center py-8">No checklist items yet</p>
           )}
         </div>
       </CardContent>

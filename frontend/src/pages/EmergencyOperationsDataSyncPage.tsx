@@ -422,7 +422,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
               ))
             ) : (
               <div className="p-8 text-center text-earth-600">
-                <RefreshCw className="w-12 h-12 text-earth-400 mx-auto mb-3" />
+                <RefreshCw className="w-12 h-12 text-earth-500 mx-auto mb-3" />
                 <p className="font-semibold">No sync items to display</p>
                 <p className="text-sm mt-1">All pending items have been synchronized!</p>
               </div>

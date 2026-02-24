@@ -236,7 +236,7 @@ const DataTable: React.FC<TableProps> = ({
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-center text-earth-500 py-8">No data available</p>
+        <p className="text-center text-earth-600 py-8">No data available</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

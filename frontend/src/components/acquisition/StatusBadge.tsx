@@ -87,10 +87,10 @@ const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   },
   cancelled: {
     label: 'Cancelled',
-    bgColor: 'bg-slate-200',
-    textColor: 'text-slate-600',
-    darkBgColor: 'dark:bg-slate-700',
-    darkTextColor: 'dark:text-slate-300',
+    bgColor: 'bg-earth-200',
+    textColor: 'text-earth-600',
+    darkBgColor: 'dark:bg-earth-700',
+    darkTextColor: 'dark:text-earth-300',
     icon: Ban
   }
 }

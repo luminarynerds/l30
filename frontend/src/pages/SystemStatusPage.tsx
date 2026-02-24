@@ -236,13 +236,13 @@ function ActiveIssuesSection({
                   {issue.patron_message || issue.description}
                 </p>
                 {issue.degraded_features && issue.degraded_features.length > 0 && (
-                  <p className="text-xs text-earth-500 mt-1">
+                  <p className="text-xs text-earth-600 mt-1">
                     Affected: {issue.degraded_features.join(', ')}
                   </p>
                 )}
               </div>
               {issue.estimated_fix_time && (
-                <div className="flex items-center gap-1 text-sm text-earth-500 flex-shrink-0">
+                <div className="flex items-center gap-1 text-sm text-earth-600 flex-shrink-0">
                   <Clock className="w-4 h-4" aria-hidden="true" />
                   <span>
                     Est. fix:{' '}
@@ -367,7 +367,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
       <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
         <Bell className="w-5 h-5" aria-hidden="true" /> Staff Alerts
       </h2>
-      <p className="text-sm text-earth-500 mb-3">
+      <p className="text-sm text-earth-600 mb-3">
         You're notified first so you can help patrons proactively. Tech issues are never your fault.
       </p>
       <div className="space-y-2">
@@ -402,7 +402,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
                 </button>
               )}
             </div>
-            <p className="text-xs text-earth-400 mt-2">
+            <p className="text-xs text-earth-500 mt-2">
               {n.created_at && new Date(n.created_at).toLocaleString()}
             </p>
           </div>
@@ -479,7 +479,7 @@ function MetricCard({
 }) {
   return (
     <div className={`border rounded-lg p-3 ${status === 'warning' ? 'bg-amber-50 border-amber-200' : 'bg-white'}`}>
-      <div className="flex items-center gap-2 text-earth-500 text-xs">{icon} {label}</div>
+      <div className="flex items-center gap-2 text-earth-600 text-xs">{icon} {label}</div>
       <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-amber-700' : 'text-earth-900'}`}>
         {value}
       </p>
@@ -514,7 +514,7 @@ function WebSocketHealthSection() {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
         <Wifi className="w-5 h-5" aria-hidden="true" /> WebSocket Connections
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -544,15 +544,15 @@ function WebSocketHealthSection() {
         />
       </div>
       {Object.keys(data.channel_subscriptions).length > 0 && (
-        <div className="mt-3 text-xs text-gray-500 flex flex-wrap gap-2">
+        <div className="mt-3 text-xs text-earth-600 flex flex-wrap gap-2">
           {Object.entries(data.channel_subscriptions).map(([ch, count]) => (
-            <span key={ch} className="rounded bg-gray-100 px-2 py-0.5 dark:bg-gray-700 dark:text-gray-300">
+            <span key={ch} className="rounded bg-earth-100 px-2 py-0.5 dark:bg-earth-700 dark:text-earth-300">
               {ch}: {count}
             </span>
           ))}
         </div>
       )}
-      <p className="text-xs text-gray-400 mt-2">
+      <p className="text-xs text-earth-500 mt-2">
         Total messages sent: {data.total_messages_sent.toLocaleString()} |
         Total connections accepted: {data.total_connections_accepted.toLocaleString()}
       </p>
@@ -596,7 +596,7 @@ function OfflineModeSection({
       <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
         <CloudOff className="w-5 h-5" aria-hidden="true" /> Offline Mode
       </h2>
-      <p className="text-sm text-earth-500 mb-3">
+      <p className="text-sm text-earth-600 mb-3">
         When the system is down, activate offline mode. Staff continue serving patrons with paper forms.
         All data syncs when connectivity returns.
       </p>
@@ -656,7 +656,7 @@ function PaperBackupsSection({ token }: { token: string }) {
       <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
         <FileText className="w-5 h-5" aria-hidden="true" /> Paper Backup Procedures
       </h2>
-      <p className="text-sm text-earth-500 mb-3">
+      <p className="text-sm text-earth-600 mb-3">
         Ready-to-print forms and step-by-step manual procedures.
         Library service never stops, even during a complete outage.
       </p>
@@ -667,7 +667,7 @@ function PaperBackupsSection({ token }: { token: string }) {
             <div key={proc.id} className="border rounded-lg p-4 bg-white hover:bg-earth-50">
               <div className="flex items-center justify-between">
                 <h3 className="font-medium text-earth-900 text-sm">{proc.title}</h3>
-                <span className="text-xs text-earth-500 bg-earth-100 px-2 py-0.5 rounded">
+                <span className="text-xs text-earth-600 bg-earth-100 px-2 py-0.5 rounded">
                   {proc.backup_type.replace(/_/g, ' ')}
                 </span>
               </div>
@@ -687,7 +687,7 @@ function PaperBackupsSection({ token }: { token: string }) {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-earth-500 italic">
+        <p className="text-sm text-earth-600 italic">
           No paper backup procedures configured yet. Admin can add them from the settings.
         </p>
       )}
@@ -828,7 +828,7 @@ function ReportIssueSection({ token }: { token: string }) {
             </button>
           </div>
 
-          <p className="text-xs text-earth-500">
+          <p className="text-xs text-earth-600">
             A patron-friendly message will be automatically generated.
             Staff will receive talking points so they can help patrons without feeling blamed.
           </p>

@@ -432,9 +432,9 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
             {/* Privacy & Transparency section */}
             {resource.privacyPolicyUrl && (
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="p-4 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-earth-200 dark:border-earth-700">
                 <div className="flex items-start gap-3">
-                  <Shield className="w-5 h-5 text-slate-500 dark:text-slate-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <Shield className="w-5 h-5 text-earth-600 dark:text-earth-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="flex-1 space-y-2">
                     <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide">
                       Privacy & Data

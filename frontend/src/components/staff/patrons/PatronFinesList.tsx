@@ -22,7 +22,7 @@ function fineStatusBadgeClass(status: string): string {
     case 'unpaid':
       return 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-200'
     default:
-      return 'bg-gray-100 dark:bg-gray-950 text-gray-800 dark:text-gray-200'
+      return 'bg-earth-100 dark:bg-earth-950 text-earth-800 dark:text-earth-200'
   }
 }
 

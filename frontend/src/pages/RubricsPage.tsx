@@ -82,7 +82,7 @@ export default function RubricsPage() {
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-earth-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-earth-500" />
               <input
                 type="text"
                 value={search}
@@ -135,7 +135,7 @@ export default function RubricsPage() {
       {loading && (
         <div className="text-center py-12">
           <Loader2 className="h-12 w-12 motion-safe:animate-spin motion-reduce:animate-none text-blue-500 mx-auto mb-4" aria-hidden="true" />
-          <p className="text-earth-500 dark:text-earth-400">Loading rubrics...</p>
+          <p className="text-earth-600 dark:text-earth-400">Loading rubrics...</p>
         </div>
       )}
 
@@ -155,11 +155,11 @@ export default function RubricsPage() {
       {/* Empty State */}
       {!loading && !error && rubrics.length === 0 && (
         <div className="text-center py-12">
-          <Scale className="h-16 w-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+          <Scale className="h-16 w-16 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-earth-900 dark:text-white mb-2">
             No rubrics found
           </h3>
-          <p className="text-earth-500 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-400">
             {search || selectedCategory
               ? 'Try adjusting your filters'
               : 'Rubrics will appear here once they are published'}

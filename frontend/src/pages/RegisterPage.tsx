@@ -694,7 +694,7 @@ export default function RegisterPage(): React.ReactElement {
                           className={`h-1.5 flex-1 rounded-full transition-colors ${
                             level <= passwordStrength.score
                               ? passwordStrength.color
-                              : 'bg-stone-200 dark:bg-stone-700'
+                              : 'bg-earth-200 dark:bg-earth-700'
                           }`}
                         />
                       ))}

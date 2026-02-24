@@ -26,7 +26,7 @@ export default function PrintPreviewModal({ onClose, formData }: PrintPreviewMod
 
           <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
             <h3 className="font-semibold mb-3">Preview Document</h3>
-            <div className="bg-white border-2 border-dashed border-earth-300 rounded h-64 flex items-center justify-center text-earth-500">
+            <div className="bg-white border-2 border-dashed border-earth-300 rounded h-64 flex items-center justify-center text-earth-600">
               <div className="text-center">
                 <p className="text-3xl mb-2">📄</p>
                 <p>Document Preview</p>

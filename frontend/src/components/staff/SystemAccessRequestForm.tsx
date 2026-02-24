@@ -239,7 +239,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
               </div>
             ))
           ) : (
-            <p className="text-earth-500 text-center py-8">
+            <p className="text-earth-600 text-center py-8">
               No system access requested yet
             </p>
           )}

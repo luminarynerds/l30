@@ -88,7 +88,7 @@ export function PreferencesMergeDialog({
 
         <p
           id="merge-dialog-description"
-          className="text-earth-700 dark:text-earth-600 mb-6"
+          className="text-earth-700 dark:text-earth-400 mb-6"
         >
           You have accessibility settings saved locally on this device and also
           saved to your account. Which settings would you like to use?

@@ -348,7 +348,7 @@ export default function AdminSiteSettingsPage() {
               onChange={(e) => handleNumberChange('lost_item_threshold_days', e.target.value)}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Days overdue before marked lost</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Days overdue before marked lost</p>
           </div>
 
           <div>
@@ -403,7 +403,7 @@ export default function AdminSiteSettingsPage() {
               onChange={(e) => handleNumberChange('hold_pickup_days', e.target.value)}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Days hold is available for pickup</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Days hold is available for pickup</p>
           </div>
 
           <div>
@@ -496,7 +496,7 @@ export default function AdminSiteSettingsPage() {
               onChange={(e) => handleNumberChange('age_transition_threshold', e.target.value)}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Age when child accounts become adult</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Age when child accounts become adult</p>
           </div>
 
           <div className="flex items-center pt-6">
@@ -614,7 +614,7 @@ export default function AdminSiteSettingsPage() {
               placeholder="1, 7, 14, 21"
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Days after due date to send notices</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Days after due date to send notices</p>
           </div>
         </div>
       </div>
@@ -629,7 +629,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 md:border-b-0">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">Self-Checkout</h3>
-              <p className="text-sm text-earth-500 dark:text-earth-400">Allow patrons to self-checkout</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Allow patrons to self-checkout</p>
             </div>
             <button
               type="button"
@@ -651,7 +651,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 md:border-b-0">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">Floating Collections</h3>
-              <p className="text-sm text-earth-500 dark:text-earth-400">Items stay at return branch</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Items stay at return branch</p>
             </div>
             <button
               type="button"
@@ -673,7 +673,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center justify-between py-3">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">Reciprocal Borrowing</h3>
-              <p className="text-sm text-earth-500 dark:text-earth-400">Allow consortium borrowing</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Allow consortium borrowing</p>
             </div>
             <button
               type="button"

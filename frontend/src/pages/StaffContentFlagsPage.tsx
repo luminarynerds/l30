@@ -66,7 +66,7 @@ const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   EXCESSIVE_CAPS: { label: "Excessive Caps", color: "bg-amber-500" },
   SUSPICIOUS_PATTERN: { label: "Suspicious Pattern", color: "bg-yellow-600" },
   OFF_TOPIC: { label: "Off Topic", color: "bg-blue-500" },
-  DUPLICATE: { label: "Duplicate", color: "bg-slate-500" },
+  DUPLICATE: { label: "Duplicate", color: "bg-earth-500" },
   other: { label: "Other", color: "bg-earth-500" },
 }
 

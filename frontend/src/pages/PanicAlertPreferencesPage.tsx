@@ -98,7 +98,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-gray-600">Loading preferences...</div>
+        <div className="text-earth-600">Loading preferences...</div>
       </div>
     )
   }
@@ -106,8 +106,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Panic Alert Notification Preferences</h1>
-        <p className="mt-2 text-gray-600">
+        <h1 className="text-3xl font-bold text-earth-900">Panic Alert Notification Preferences</h1>
+        <p className="mt-2 text-earth-600">
           Configure how you want to be notified when a colleague triggers a panic alert.
         </p>
       </div>
@@ -125,8 +125,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
               className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
             />
             <div>
-              <div className="font-medium text-gray-900">Receive panic alert notifications</div>
-              <div className="text-sm text-gray-500">
+              <div className="font-medium text-earth-900">Receive panic alert notifications</div>
+              <div className="text-sm text-earth-600">
                 Enable to receive notifications when staff trigger panic alerts
               </div>
             </div>
@@ -137,7 +137,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
           <>
             {/* Notification Methods */}
             <div className="space-y-4">
-              <h3 className="font-medium text-gray-900">Notification Methods</h3>
+              <h3 className="font-medium text-earth-900">Notification Methods</h3>
 
               <label className="flex items-center space-x-3 cursor-pointer">
                 <input
@@ -147,8 +147,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">Email</div>
-                  <div className="text-sm text-gray-500">Receive email notifications</div>
+                  <div className="font-medium text-earth-900">Email</div>
+                  <div className="text-sm text-earth-600">Receive email notifications</div>
                 </div>
               </label>
 
@@ -160,8 +160,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">SMS</div>
-                  <div className="text-sm text-gray-500">Receive text message notifications</div>
+                  <div className="font-medium text-earth-900">SMS</div>
+                  <div className="text-sm text-earth-600">Receive text message notifications</div>
                 </div>
               </label>
 
@@ -173,15 +173,15 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">In-app</div>
-                  <div className="text-sm text-gray-500">Receive in-app push notifications</div>
+                  <div className="font-medium text-earth-900">In-app</div>
+                  <div className="text-sm text-earth-600">Receive in-app push notifications</div>
                 </div>
               </label>
             </div>
 
             {/* Branch Filtering */}
             <div className="space-y-4 border-t pt-4">
-              <h3 className="font-medium text-gray-900">Branch Filtering</h3>
+              <h3 className="font-medium text-earth-900">Branch Filtering</h3>
 
               <label className="flex items-center space-x-3 cursor-pointer">
                 <input
@@ -194,8 +194,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   className="w-4 h-4 text-blue-600 focus:ring-2 focus:ring-blue-500"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">All branches</div>
-                  <div className="text-sm text-gray-500">Receive alerts from all library branches</div>
+                  <div className="font-medium text-earth-900">All branches</div>
+                  <div className="text-sm text-earth-600">Receive alerts from all library branches</div>
                 </div>
               </label>
 
@@ -207,8 +207,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   className="w-4 h-4 text-blue-600 focus:ring-2 focus:ring-blue-500"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">Specific branches</div>
-                  <div className="text-sm text-gray-500">Only receive alerts from selected branches</div>
+                  <div className="font-medium text-earth-900">Specific branches</div>
+                  <div className="text-sm text-earth-600">Only receive alerts from selected branches</div>
                 </div>
               </label>
 
@@ -228,7 +228,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                         }}
                         className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
                       />
-                      <span className="text-gray-700">{branch.name}</span>
+                      <span className="text-earth-700">{branch.name}</span>
                     </label>
                   ))}
                 </div>
@@ -237,7 +237,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
 
             {/* Sound and Vibration */}
             <div className="space-y-4 border-t pt-4">
-              <h3 className="font-medium text-gray-900">Alert Behavior</h3>
+              <h3 className="font-medium text-earth-900">Alert Behavior</h3>
 
               <label className="flex items-center space-x-3 cursor-pointer">
                 <input
@@ -247,8 +247,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">Sound notification</div>
-                  <div className="text-sm text-gray-500">Play sound when alert is received</div>
+                  <div className="font-medium text-earth-900">Sound notification</div>
+                  <div className="text-sm text-earth-600">Play sound when alert is received</div>
                 </div>
               </label>
 
@@ -260,8 +260,8 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">Vibration (mobile)</div>
-                  <div className="text-sm text-gray-500">Vibrate device when alert is received</div>
+                  <div className="font-medium text-earth-900">Vibration (mobile)</div>
+                  <div className="text-sm text-earth-600">Vibrate device when alert is received</div>
                 </div>
               </label>
             </div>

@@ -124,7 +124,7 @@ export default function ReportDetailsModal({
           <h2 className="text-2xl font-bold text-earth-900">
             FY{report.fiscal_year} {report.state_code} Report
           </h2>
-          <button onClick={onClose} className="text-earth-500 hover:text-earth-700">
+          <button onClick={onClose} className="text-earth-600 hover:text-earth-700">
             <X className="w-5 h-5" />
           </button>
         </div>

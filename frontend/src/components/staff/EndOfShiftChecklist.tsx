@@ -283,9 +283,9 @@ export function EndOfShiftChecklist() {
           const categoryComplete = items?.every((i) => i.status !== 'pending') || false;
 
           return (
-            <Card key={category} className={categoryComplete ? 'bg-gray-50' : ''}>
+            <Card key={category} className={categoryComplete ? 'bg-earth-50' : ''}>
               <div
-                className="flex items-center justify-between p-6 cursor-pointer hover:bg-gray-50"
+                className="flex items-center justify-between p-6 cursor-pointer hover:bg-earth-50"
                 onClick={() => toggleCategory(category)}
               >
                 <div className="flex items-center gap-3">
@@ -315,7 +315,7 @@ export function EndOfShiftChecklist() {
                     <div
                       key={item.id}
                       className={`flex gap-3 p-3 rounded-lg transition-colors ${
-                        item.status === 'completed' ? 'bg-green-50' : 'bg-gray-50 hover:bg-gray-100'
+                        item.status === 'completed' ? 'bg-green-50' : 'bg-earth-50 hover:bg-earth-100'
                       }`}
                     >
                       <div className="pt-1">
@@ -331,7 +331,7 @@ export function EndOfShiftChecklist() {
                           {item.status === 'completed' ? (
                             <CheckCircle2 className="w-6 h-6 text-green-600" />
                           ) : (
-                            <Circle className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+                            <Circle className="w-6 h-6 text-earth-500 hover:text-earth-600" />
                           )}
                         </button>
                       </div>

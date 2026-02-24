@@ -67,7 +67,7 @@ const statusColors: Record<string, string> = {
   called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  tabled: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
+  tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
   withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
 };
@@ -291,9 +291,9 @@ export default function BoardMotionsPage() {
               </div>
               <div className="text-sm text-yellow-600 dark:text-yellow-400">In Progress</div>
             </div>
-            <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 shadow">
-              <div className="text-2xl font-bold text-slate-700 dark:text-slate-300">{statusCounts.tabled || 0}</div>
-              <div className="text-sm text-slate-600 dark:text-slate-400">Tabled</div>
+            <div className="bg-earth-50 dark:bg-earth-800 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-earth-700 dark:text-earth-300">{statusCounts.tabled || 0}</div>
+              <div className="text-sm text-earth-600 dark:text-earth-500">Tabled</div>
             </div>
             <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">{statusCounts.referred || 0}</div>

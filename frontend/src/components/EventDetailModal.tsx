@@ -320,7 +320,7 @@ function StarRating({ rating, reviewCount }: { rating: number | null; reviewCoun
             className={`w-4 h-4 ${
               star <= Math.round(rating)
                 ? 'text-amber-400 fill-amber-400'
-                : 'text-earth-300 dark:text-earth-600'
+                : 'text-earth-300 dark:text-earth-400'
             }`}
             aria-hidden="true"
           />

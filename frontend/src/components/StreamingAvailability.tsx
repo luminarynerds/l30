@@ -93,7 +93,7 @@ export default function StreamingAvailability({
     return (
       <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`} role="status" aria-live="polite" aria-label="Checking streaming availability">
         <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none text-blue-500" aria-hidden="true" />
-        <span className="text-earth-500">Checking streaming...</span>
+        <span className="text-earth-600">Checking streaming...</span>
       </div>
     )
   }
@@ -170,7 +170,7 @@ export default function StreamingAvailability({
               </div>
               <div>
                 <p className="font-medium text-earth-900">{serviceLabel}</p>
-                <div className="flex items-center gap-2 text-sm text-earth-500">
+                <div className="flex items-center gap-2 text-sm text-earth-600">
                   <span>{formatContentType(option.content_type)}</span>
                   {option.duration_minutes && (
                     <>
@@ -203,7 +203,7 @@ export default function StreamingAvailability({
                     className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors ${
                       option.is_available
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'bg-earth-200 text-earth-500 cursor-not-allowed'
+                        : 'bg-earth-200 text-earth-600 cursor-not-allowed'
                     }`}
                   >
                     {checkingOut === option.id ? (
@@ -218,7 +218,7 @@ export default function StreamingAvailability({
                       href={option.web_deep_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 text-earth-500 hover:text-earth-700 hover:bg-earth-100 rounded-lg transition-colors"
+                      className="p-2 text-earth-600 hover:text-earth-700 hover:bg-earth-100 rounded-lg transition-colors"
                       aria-label={`Open ${serviceLabel} in browser`}
                     >
                       <Globe className="w-5 h-5" aria-hidden="true" />
@@ -227,7 +227,7 @@ export default function StreamingAvailability({
                   {option.app_deep_link && (
                     <a
                       href={option.app_deep_link}
-                      className="p-2 text-earth-500 hover:text-earth-700 hover:bg-earth-100 rounded-lg transition-colors"
+                      className="p-2 text-earth-600 hover:text-earth-700 hover:bg-earth-100 rounded-lg transition-colors"
                       aria-label={`Open ${serviceLabel} in app`}
                     >
                       <Smartphone className="w-5 h-5" aria-hidden="true" />
@@ -235,14 +235,14 @@ export default function StreamingAvailability({
                   )}
                 </>
               ) : (
-                <p className="text-sm text-earth-500">Sign in to check out</p>
+                <p className="text-sm text-earth-600">Sign in to check out</p>
               )}
             </div>
           </div>
         )})}
       </div>
 
-      <p className="text-xs text-earth-500 mt-3">
+      <p className="text-xs text-earth-600 mt-3">
         Streaming checkouts count toward your monthly limit and expire automatically.
       </p>
     </div>

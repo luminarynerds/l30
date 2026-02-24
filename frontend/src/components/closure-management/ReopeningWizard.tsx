@@ -131,7 +131,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                   step === s.id
                     ? 'text-blue-600'
                     : s.id === 'confirm'
-                    ? 'text-earth-400'
+                    ? 'text-earth-500'
                     : 'text-earth-600 hover:text-earth-900'
                 }`}
               >
@@ -204,7 +204,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Write your reopening announcement here..."
               />
-              <p className="text-xs text-earth-500 mt-2">
+              <p className="text-xs text-earth-600 mt-2">
                 {announcement.length} characters
               </p>
             </div>

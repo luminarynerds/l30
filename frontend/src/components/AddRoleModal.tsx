@@ -173,7 +173,7 @@ export default function AddRoleModal({
                 disabled={loading}
                 maxLength={500}
               />
-              <p id="add-role-desc-count" className="mt-1 text-xs text-earth-500 dark:text-earth-400">
+              <p id="add-role-desc-count" className="mt-1 text-xs text-earth-600 dark:text-earth-400">
                 {formData.description.length}/500
               </p>
               {errors.description && (

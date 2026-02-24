@@ -332,7 +332,7 @@ export default function Layout(): React.ReactElement {
                 <button
                   onClick={toggleMode}
                   disabled={isLoading}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded transition-colors"
                   title={isEssentialsMode ? 'Switch to full mode' : 'Switch to essentials mode'}
                 >
                   {isEssentialsMode ? '≡ Full Mode' : '✓ Essentials Mode'}

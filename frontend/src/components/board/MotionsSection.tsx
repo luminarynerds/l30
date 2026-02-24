@@ -401,7 +401,7 @@ export default function MotionsSection({
                             <span className="text-green-600 dark:text-green-400">Yes: {motion.votes_for}</span>
                             <span className="text-red-600 dark:text-red-400">No: {motion.votes_against || 0}</span>
                             {motion.votes_abstain !== undefined && motion.votes_abstain > 0 && (
-                              <span className="text-earth-500">Abstain: {motion.votes_abstain}</span>
+                              <span className="text-earth-600">Abstain: {motion.votes_abstain}</span>
                             )}
                           </div>
                         )}

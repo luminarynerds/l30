@@ -521,9 +521,9 @@ export default function EndOfDayPage(): React.ReactElement {
                   <div className="flex items-center gap-3">
                     <StatusBadge status={task.status} />
                     {expandedTask === task.id ? (
-                      <ChevronUp size={20} className="text-earth-500" />
+                      <ChevronUp size={20} className="text-earth-600" />
                     ) : (
-                      <ChevronDown size={20} className="text-earth-500" />
+                      <ChevronDown size={20} className="text-earth-600" />
                     )}
                   </div>
                 </button>
@@ -648,7 +648,7 @@ export default function EndOfDayPage(): React.ReactElement {
                   <span className="hidden sm:inline">Schedule Auto-Logout</span>
                   <span className="sm:hidden">Logout</span>
                 </button>
-                <p className="text-xs text-earth-500 text-center mt-3">
+                <p className="text-xs text-earth-600 text-center mt-3">
                   You will be automatically logged out in 5 minutes
                 </p>
               </div>

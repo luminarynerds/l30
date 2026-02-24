@@ -204,7 +204,7 @@ export function SessionTimeAwareness({
             <h3 className="font-medium text-earth-900 dark:text-earth-100">Session Info</h3>
             <button
               onClick={() => setShowSessionInfo(false)}
-              className="text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
+              className="text-earth-500 hover:text-earth-600 dark:hover:text-earth-300"
               aria-label="Close session info"
             >
               <X className="w-4 h-4" aria-hidden="true" />

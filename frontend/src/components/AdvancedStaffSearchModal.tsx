@@ -215,12 +215,12 @@ export function AdvancedStaffSearchModal({
         className="w-full max-w-2xl rounded-lg bg-white shadow-2xl"
       >
         {/* Search Input */}
-        <div className="border-b border-gray-200 p-4">
+        <div className="border-b border-earth-200 p-4">
           <div className="flex items-center gap-2">
             {isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-gray-500" />
+              <Loader2 className="h-5 w-5 animate-spin text-earth-600" />
             ) : (
-              <Search className="h-5 w-5 text-gray-500" />
+              <Search className="h-5 w-5 text-earth-600" />
             )}
             <input
               ref={searchInputRef}
@@ -234,10 +234,10 @@ export function AdvancedStaffSearchModal({
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="p-1 hover:bg-gray-100 rounded"
+                className="p-1 hover:bg-earth-100 rounded"
                 aria-label="Clear search"
               >
-                <X className="h-5 w-5 text-gray-500" aria-hidden="true" />
+                <X className="h-5 w-5 text-earth-600" aria-hidden="true" />
               </button>
             )}
             {isListening ? (
@@ -250,10 +250,10 @@ export function AdvancedStaffSearchModal({
             ) : (
               <button
                 onClick={startVoiceSearch}
-                className="p-2 hover:bg-gray-100 rounded-lg"
+                className="p-2 hover:bg-earth-100 rounded-lg"
                 title="Voice search (Accessibility)"
               >
-                <Mic className="h-5 w-5 text-gray-500" />
+                <Mic className="h-5 w-5 text-earth-600" />
               </button>
             )}
           </div>
@@ -267,7 +267,7 @@ export function AdvancedStaffSearchModal({
                 className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                   selectedType === type
                     ? 'bg-blue-500 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-earth-100 text-earth-700 hover:bg-earth-200'
                 }`}
               >
                 {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
@@ -310,7 +310,7 @@ export function AdvancedStaffSearchModal({
 
               {/* Pagination */}
               {filteredResults.has_more && (
-                <div className="p-4 text-center border-t border-gray-200">
+                <div className="p-4 text-center border-t border-earth-200">
                   <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
                     Load more results
                   </button>
@@ -318,20 +318,20 @@ export function AdvancedStaffSearchModal({
               )}
 
               {/* Result count */}
-              <div className="p-2 text-xs text-gray-500 text-center border-t border-gray-200">
+              <div className="p-2 text-xs text-earth-600 text-center border-t border-earth-200">
                 {filteredResults.total_results} result
                 {filteredResults.total_results !== 1 ? 's' : ''} found in{' '}
                 <span className="font-medium">search</span>
               </div>
             </div>
           ) : query.trim() ? (
-            <div className="p-8 text-center text-gray-500">
+            <div className="p-8 text-center text-earth-600">
               <p>No results found for "{query}"</p>
               <p className="text-sm mt-1">Try searching by patron name, ISBN, or item title</p>
             </div>
           ) : recentSearches.length > 0 ? (
             <div className="p-4">
-              <h3 className="text-xs font-semibold text-gray-700 uppercase mb-3">
+              <h3 className="text-xs font-semibold text-earth-700 uppercase mb-3">
                 Recent Searches
               </h3>
               <div className="space-y-2">
@@ -339,10 +339,10 @@ export function AdvancedStaffSearchModal({
                   <button
                     key={idx}
                     onClick={() => handleRecentSearchClick(search)}
-                    className="w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors text-sm text-gray-700"
+                    className="w-full text-left px-3 py-2 rounded hover:bg-earth-100 transition-colors text-sm text-earth-700"
                   >
                     <div className="flex items-center gap-2">
-                      <Search className="h-4 w-4 text-gray-500" />
+                      <Search className="h-4 w-4 text-earth-600" />
                       {search}
                     </div>
                   </button>
@@ -355,7 +355,7 @@ export function AdvancedStaffSearchModal({
                     staffSearchService.clearRecentSearches();
                     setRecentSearches([]);
                   }}
-                  className="w-full mt-3 text-xs text-gray-500 hover:text-gray-700"
+                  className="w-full mt-3 text-xs text-earth-600 hover:text-earth-700"
                 >
                   Clear recent searches
                 </button>
@@ -365,9 +365,9 @@ export function AdvancedStaffSearchModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500">
+        <div className="border-t border-earth-200 bg-earth-50 px-4 py-3 text-xs text-earth-600">
           <div className="flex justify-between items-center">
-            <span>Press <kbd className="px-2 py-1 bg-white border border-gray-300 rounded font-mono text-xs">ESC</kbd> to close</span>
+            <span>Press <kbd className="px-2 py-1 bg-white border border-earth-300 rounded font-mono text-xs">ESC</kbd> to close</span>
             <span>Voice search available for accessibility</span>
           </div>
         </div>
@@ -399,19 +399,19 @@ function SearchResultItem({ result }: SearchResultItemProps) {
   return (
     <a
       href={result.url || '#'}
-      className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer"
+      className="flex items-start gap-3 px-4 py-3 hover:bg-earth-50 transition-colors cursor-pointer"
     >
       <span className="text-lg">{getIcon(result.entity_type)}</span>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-gray-900">{result.title}</p>
+        <p className="font-medium text-earth-900">{result.title}</p>
         {result.subtitle && (
-          <p className="text-sm text-gray-600 truncate">{result.subtitle}</p>
+          <p className="text-sm text-earth-600 truncate">{result.subtitle}</p>
         )}
         {result.snippet && (
-          <p className="text-xs text-gray-500 truncate mt-0.5">{result.snippet}</p>
+          <p className="text-xs text-earth-600 truncate mt-0.5">{result.snippet}</p>
         )}
       </div>
-      <span className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">
+      <span className="text-xs px-2 py-1 bg-earth-100 text-earth-600 rounded">
         {result.entity_type}
       </span>
     </a>
