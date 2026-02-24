@@ -85,7 +85,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                       <p className="font-medium text-earth-900 dark:text-white">
                         {item.item_title}
                       </p>
-                      <p className="text-xs text-earth-600 dark:text-earth-500">
+                      <p className="text-xs text-earth-600 dark:text-earth-400">
                         {item.item_author || 'Unknown author'}
                       </p>
                     </div>
@@ -97,7 +97,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                       <p className="font-medium text-earth-900 dark:text-white">
                         {item.patron_name}
                       </p>
-                      <p className="text-xs text-earth-600 dark:text-earth-500">
+                      <p className="text-xs text-earth-600 dark:text-earth-400">
                         {item.patron_email || 'No email'}
                       </p>
                     </div>
@@ -122,7 +122,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                       <p className="font-semibold text-earth-900 dark:text-white">
                         ${item.fine_amount.toFixed(2)}
                       </p>
-                      <p className="text-xs text-earth-600 dark:text-earth-500">
+                      <p className="text-xs text-earth-600 dark:text-earth-400">
                         {item.fine_status}
                       </p>
                     </div>
@@ -158,7 +158,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
               ))
             ) : (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-earth-600 dark:text-earth-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-earth-600 dark:text-earth-400">
                   No overdue items
                 </td>
               </tr>
@@ -170,7 +170,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between px-4 py-3 bg-earth-50 dark:bg-earth-700/50">
-          <div className="text-xs text-earth-600 dark:text-earth-500">
+          <div className="text-xs text-earth-600 dark:text-earth-400">
             Page {page + 1} of {totalPages} • {overdue?.total || 0} total items
           </div>
 
