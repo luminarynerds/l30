@@ -804,8 +804,7 @@ async def get_ebooks_mine__ebook_id__submit(
     current_user: User = Depends(get_current_user),
 ):
     """Get /ebooks/mine/{ebook_id}/submit information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -816,8 +815,7 @@ async def get_ebooks_mine__ebook_id__unpublish(
     current_user: User = Depends(get_current_user),
 ):
     """Get /ebooks/mine/{ebook_id}/unpublish information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -828,8 +826,7 @@ async def get_ebooks_mine__ebook_id__upload(
     current_user: User = Depends(get_current_user),
 ):
     """Get /ebooks/mine/{ebook_id}/upload information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -840,6 +837,5 @@ async def get_ebooks_mine__ebook_id__versions_revert(
     current_user: User = Depends(get_current_user),
 ):
     """Get /ebooks/mine/{ebook_id}/versions/revert information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
