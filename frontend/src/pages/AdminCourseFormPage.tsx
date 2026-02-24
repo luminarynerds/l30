@@ -986,7 +986,7 @@ export default function AdminCourseFormPage() {
                             }
                             className="
                               p-2 rounded-lg text-red-600 dark:text-red-400
-                              hover:bg-red-100 dark:hover:bg-red-900/20
+                              hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/20
                               focus:outline-none focus:ring-2 focus:ring-red-500
                               min-w-[44px] min-h-[44px] flex items-center justify-center
                             "
@@ -1080,7 +1080,7 @@ export default function AdminCourseFormPage() {
                                       }
                                       className="
                                         p-2 rounded-lg text-red-600 dark:text-red-400
-                                        hover:bg-red-100 dark:hover:bg-red-900/20
+                                        hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/20
                                         focus:outline-none focus:ring-2 focus:ring-red-500
                                         min-w-[44px] min-h-[44px] flex items-center justify-center
                                       "

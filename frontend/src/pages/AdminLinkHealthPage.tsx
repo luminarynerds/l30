@@ -323,7 +323,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       case "broken":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-earth-500" />
+        return <Clock className="w-4 h-4 text-earth-500 dark:text-earth-400" />
     }
   }
 
@@ -610,7 +610,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                 fetchUrlHistory(link.url)
                                 setViewMode("history")
                               }}
-                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-white dark:hover:bg-earth-700 rounded-lg"
+                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-700 rounded-lg"
                             >
                               <History className="w-4 h-4" />
                             </button>
@@ -934,7 +934,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </div>
                       {urlHistory.length === 0 ? (
                         <div className="p-8 text-center">
-                          <History className="w-12 h-12 mx-auto text-earth-500 mb-4" />
+                          <History className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-400 mb-4" />
                           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No history found for this URL</p>
                         </div>
                       ) : (

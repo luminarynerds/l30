@@ -79,15 +79,15 @@ export default function StaffPrintManagementPage() {
 
       {/* Alerts Section */}
       {alerts.length > 0 && (
-        <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded">
-          <h2 className="text-lg font-semibold text-red-800 mb-3">Active Alerts ({alerts.length})</h2>
+        <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 mb-6 rounded">
+          <h2 className="text-lg font-semibold text-red-800 dark:text-red-300 mb-3">Active Alerts ({alerts.length})</h2>
           <div className="space-y-2">
             {alerts.map((alert) => (
-              <div key={alert.id} className="flex items-start justify-between bg-white p-3 rounded">
+              <div key={alert.id} className="flex items-start justify-between bg-white dark:bg-earth-800 p-3 rounded">
                 <div className="flex-1">
-                  <p className="font-medium text-earth-800">{alert.printer_name}</p>
-                  <p className="text-sm text-earth-600">{alert.message}</p>
-                  <p className="text-xs text-earth-600 mt-1">{alert.printer_location}</p>
+                  <p className="font-medium text-earth-800 dark:text-earth-100">{alert.printer_name}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">{alert.message}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{alert.printer_location}</p>
                 </div>
                 <button
                   onClick={() => handleResolveAlert(alert.id)}
@@ -106,7 +106,7 @@ export default function StaffPrintManagementPage() {
         <button
           onClick={() => setActiveTab('printers')}
           className={`px-4 py-2 font-semibold border-b-2 ${
-            activeTab === 'printers' ? 'border-blue-600 text-blue-600' : 'border-transparent text-earth-600'
+            activeTab === 'printers' ? 'border-blue-600 text-blue-600' : 'border-transparent text-earth-600 dark:text-earth-400'
           }`}
         >
           Printers ({printers.length})
@@ -114,7 +114,7 @@ export default function StaffPrintManagementPage() {
         <button
           onClick={() => setActiveTab('queue')}
           className={`px-4 py-2 font-semibold border-b-2 ${
-            activeTab === 'queue' ? 'border-blue-600 text-blue-600' : 'border-transparent text-earth-600'
+            activeTab === 'queue' ? 'border-blue-600 text-blue-600' : 'border-transparent text-earth-600 dark:text-earth-400'
           }`}
         >
           Print Queue ({queue.length})
@@ -129,17 +129,17 @@ export default function StaffPrintManagementPage() {
           {activeTab === 'printers' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {printers.map((printer) => (
-                <div key={printer.id} className="bg-white rounded-lg shadow p-6">
+                <div key={printer.id} className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h3 className="text-lg font-semibold text-earth-800">{printer.name}</h3>
-                      <p className="text-sm text-earth-600">{printer.location}</p>
+                      <h3 className="text-lg font-semibold text-earth-800 dark:text-earth-100">{printer.name}</h3>
+                      <p className="text-sm text-earth-600 dark:text-earth-400">{printer.location}</p>
                     </div>
                     <span
                       className={`px-3 py-1 rounded text-xs font-semibold ${
                         printer.status === 'online'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-red-100 text-red-800'
+                          ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+                          : 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
                       }`}
                     >
                       {printer.status.toUpperCase()}
@@ -153,7 +153,7 @@ export default function StaffPrintManagementPage() {
                           <span>Black Toner</span>
                           <span>{printer.black_toner_level}%</span>
                         </div>
-                        <div className="w-full bg-earth-200 rounded-full h-2">
+                        <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                           <div
                             className={`h-2 rounded-full ${
                               printer.black_toner_level > 20 ? 'bg-earth-800' : 'bg-red-500'
@@ -170,7 +170,7 @@ export default function StaffPrintManagementPage() {
                           <span>Paper Level</span>
                           <span>{printer.paper_level}%</span>
                         </div>
-                        <div className="w-full bg-earth-200 rounded-full h-2">
+                        <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                           <div
                             className={`h-2 rounded-full ${
                               printer.paper_level > 15 ? 'bg-blue-500' : 'bg-orange-500'
@@ -183,7 +183,7 @@ export default function StaffPrintManagementPage() {
                   </div>
 
                   <div className="mt-4 pt-4 border-t">
-                    <button className="w-full px-3 py-2 bg-blue-100 text-blue-600 rounded hover:bg-blue-200 text-sm font-medium">
+                    <button className="w-full px-3 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded hover:bg-blue-200 text-sm font-medium">
                       View Stats
                     </button>
                   </div>
@@ -194,34 +194,34 @@ export default function StaffPrintManagementPage() {
 
           {/* Queue Tab */}
           {activeTab === 'queue' && (
-            <div className="bg-white rounded-lg shadow overflow-hidden">
+            <div className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
               <table className="w-full">
-                <thead className="bg-earth-50 border-b">
+                <thead className="bg-earth-50 dark:bg-earth-900 border-b">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-earth-700">Job Name</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-earth-700">Pages</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-earth-700">Status</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-earth-700">Submitted</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-earth-700 dark:text-earth-200">Job Name</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-earth-700 dark:text-earth-200">Pages</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-earth-700 dark:text-earth-200">Status</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-earth-700 dark:text-earth-200">Submitted</th>
                   </tr>
                 </thead>
                 <tbody>
                   {queue.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-6 py-8 text-center text-earth-600">
+                      <td colSpan={4} className="px-6 py-8 text-center text-earth-600 dark:text-earth-400">
                         No jobs in queue
                       </td>
                     </tr>
                   ) : (
                     queue.map((job) => (
-                      <tr key={job.id} className="border-b hover:bg-earth-50">
-                        <td className="px-6 py-3 text-sm text-earth-900">{job.job_name}</td>
-                        <td className="px-6 py-3 text-sm text-earth-900">{job.pages}</td>
+                      <tr key={job.id} className="border-b hover:bg-earth-50 dark:hover:bg-earth-800">
+                        <td className="px-6 py-3 text-sm text-earth-900 dark:text-earth-50">{job.job_name}</td>
+                        <td className="px-6 py-3 text-sm text-earth-900 dark:text-earth-50">{job.pages}</td>
                         <td className="px-6 py-3 text-sm">
-                          <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-semibold">
+                          <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded text-xs font-semibold">
                             {job.status}
                           </span>
                         </td>
-                        <td className="px-6 py-3 text-sm text-earth-600">
+                        <td className="px-6 py-3 text-sm text-earth-600 dark:text-earth-400">
                           {new Date(job.submitted_at).toLocaleTimeString()}
                         </td>
                       </tr>

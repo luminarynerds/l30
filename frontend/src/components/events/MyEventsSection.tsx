@@ -191,7 +191,7 @@ export default function MyEventsSection({
                             onCancelRegistration(registration.eventId, registration.registrationId)
                           }
                         }}
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                         aria-label={`Cancel registration for ${registration.eventTitle}`}
                       >
                         <X aria-hidden="true" className="w-4 h-4" />

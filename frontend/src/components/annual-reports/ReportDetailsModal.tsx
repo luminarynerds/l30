@@ -118,19 +118,19 @@ export default function ReportDetailsModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-96 overflow-y-auto">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-96 overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-white">
-          <h2 className="text-2xl font-bold text-earth-900">
+        <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-white dark:bg-earth-800">
+          <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">
             FY{report.fiscal_year} {report.state_code} Report
           </h2>
-          <button onClick={onClose} className="text-earth-600 hover:text-earth-700">
+          <button onClick={onClose} className="text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b sticky top-16 bg-white">
+        <div className="flex border-b sticky top-16 bg-white dark:bg-earth-800">
           {(['overview', 'statistics', 'yoy', 'validation'] as const).map((tab) => (
             <button
               key={tab}
@@ -138,7 +138,7 @@ export default function ReportDetailsModal({
               className={`px-4 py-3 font-medium text-sm transition ${
                 activeTab === tab
                   ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-earth-600 hover:text-earth-900'
+                  : 'text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -153,25 +153,25 @@ export default function ReportDetailsModal({
               {/* Basic Info */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-earth-600">Library Name</p>
-                  <p className="font-medium text-earth-900">{report.library_name}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Library Name</p>
+                  <p className="font-medium text-earth-900 dark:text-earth-50">{report.library_name}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600">Library ID</p>
-                  <p className="font-medium text-earth-900">{report.library_id || 'N/A'}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Library ID</p>
+                  <p className="font-medium text-earth-900 dark:text-earth-50">{report.library_id || 'N/A'}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600">Fiscal Year</p>
-                  <p className="font-medium text-earth-900">FY{report.fiscal_year}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">Fiscal Year</p>
+                  <p className="font-medium text-earth-900 dark:text-earth-50">FY{report.fiscal_year}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600">State</p>
-                  <p className="font-medium text-earth-900">{report.state_code}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">State</p>
+                  <p className="font-medium text-earth-900 dark:text-earth-50">{report.state_code}</p>
                 </div>
               </div>
 
               {/* Status */}
-              <div className="bg-blue-50 border border-blue-200 rounded p-4">
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-4">
                 <div className="flex items-start gap-3">
                   {report.is_validated ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
@@ -179,10 +179,10 @@ export default function ReportDetailsModal({
                     <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
                   )}
                   <div>
-                    <p className="font-medium text-earth-900">
+                    <p className="font-medium text-earth-900 dark:text-earth-50">
                       Status: {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
                     </p>
-                    <p className="text-sm text-earth-700 mt-1">
+                    <p className="text-sm text-earth-700 dark:text-earth-200 mt-1">
                       {report.is_validated
                         ? 'This report has been validated and is ready for submission.'
                         : 'This report needs to be validated before submission.'}
@@ -229,7 +229,7 @@ export default function ReportDetailsModal({
             <div className="space-y-6">
               {/* Key Metrics */}
               <div>
-                <h3 className="font-semibold text-earth-900 mb-4">Key Performance Indicators</h3>
+                <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Key Performance Indicators</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Checkouts"
@@ -265,7 +265,7 @@ export default function ReportDetailsModal({
 
               {/* Financial */}
               <div>
-                <h3 className="font-semibold text-earth-900 mb-4">Financial Metrics</h3>
+                <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Financial Metrics</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Revenue"
@@ -288,7 +288,7 @@ export default function ReportDetailsModal({
 
               {/* Operational */}
               <div>
-                <h3 className="font-semibold text-earth-900 mb-4">Operational Metrics</h3>
+                <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Operational Metrics</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <MetricCard
                     label="Total Staff FTE"
@@ -327,7 +327,7 @@ export default function ReportDetailsModal({
                 </button>
               ) : (
                 <>
-                  <h3 className="font-semibold text-earth-900">Growth Metrics</h3>
+                  <h3 className="font-semibold text-earth-900 dark:text-earth-50">Growth Metrics</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <YoYCard
                       label="Checkout Growth"
@@ -372,18 +372,18 @@ export default function ReportDetailsModal({
                 </button>
               ) : (
                 <>
-                  <div className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-200 rounded">
+                  <div className="flex items-center gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded">
                     {validationData.is_valid ? (
                       <>
                         <CheckCircle className="w-5 h-5 text-green-600" />
-                        <p className="text-green-800">
+                        <p className="text-green-800 dark:text-green-300">
                           <strong>Valid:</strong> Report passes all validation rules
                         </p>
                       </>
                     ) : (
                       <>
                         <AlertCircle className="w-5 h-5 text-red-600" />
-                        <p className="text-red-800">
+                        <p className="text-red-800 dark:text-red-300">
                           <strong>Invalid:</strong> {validationData.error_count} error(s) found
                         </p>
                       </>
@@ -392,12 +392,12 @@ export default function ReportDetailsModal({
 
                   {validationData.errors.length > 0 && (
                     <div>
-                      <h3 className="font-semibold text-earth-900 mb-3">Validation Errors</h3>
+                      <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Validation Errors</h3>
                       <div className="space-y-2">
                         {validationData.errors.map((error, idx) => (
-                          <div key={idx} className="bg-red-50 border border-red-200 rounded p-3">
-                            <p className="font-medium text-red-900">{error.field}</p>
-                            <p className="text-sm text-red-700 mt-1">{error.message}</p>
+                          <div key={idx} className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-3">
+                            <p className="font-medium text-red-900 dark:text-red-200">{error.field}</p>
+                            <p className="text-sm text-red-700 dark:text-red-300 mt-1">{error.message}</p>
                           </div>
                         ))}
                       </div>
@@ -413,7 +413,7 @@ export default function ReportDetailsModal({
         <div className="border-t p-4 flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-earth-300 text-earth-700 rounded-lg hover:bg-earth-50 transition"
+            className="px-4 py-2 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
           >
             Close
           </button>
@@ -432,9 +432,9 @@ function MetricCard({
   value: string
 }): React.ReactElement {
   return (
-    <div className="bg-earth-50 rounded p-3">
-      <p className="text-xs text-earth-600">{label}</p>
-      <p className="text-lg font-semibold text-earth-900 mt-1">{value}</p>
+    <div className="bg-earth-50 dark:bg-earth-900 rounded p-3">
+      <p className="text-xs text-earth-600 dark:text-earth-400">{label}</p>
+      <p className="text-lg font-semibold text-earth-900 dark:text-earth-50 mt-1">{value}</p>
     </div>
   )
 }
@@ -454,14 +454,14 @@ function YoYCard({
   const isPositive = value !== 'N/A' && !value.includes('-')
 
   return (
-    <div className={`rounded p-3 ${isPositive ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-      <p className={`text-xs font-medium ${isPositive ? 'text-green-700' : 'text-red-700'}`}>
+    <div className={`rounded p-3 ${isPositive ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'}`}>
+      <p className={`text-xs font-medium ${isPositive ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
         {label}
       </p>
-      <p className={`text-xl font-bold mt-1 ${isPositive ? 'text-green-900' : 'text-red-900'}`}>
+      <p className={`text-xl font-bold mt-1 ${isPositive ? 'text-green-900 dark:text-green-200' : 'text-red-900'}`}>
         {value}
       </p>
-      <p className="text-xs text-earth-600 mt-2">
+      <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
         Current: {formatNumber(current)} | Prior: {formatNumber(prior)}
       </p>
     </div>

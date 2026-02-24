@@ -82,7 +82,7 @@ export default function RubricsPage() {
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-earth-500" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-400" />
               <input
                 type="text"
                 value={search}
@@ -114,7 +114,7 @@ export default function RubricsPage() {
               className={`px-4 py-2 rounded-lg border flex items-center gap-2 transition-colors ${
                 showFeaturedOnly
                   ? 'bg-amber-100 border-amber-300 text-amber-700 dark:bg-amber-900/40 dark:border-amber-700 dark:text-amber-300'
-                  : 'border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700'
+                  : 'border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700'
               }`}
             >
               <Star className={`h-4 w-4 ${showFeaturedOnly ? 'fill-current' : ''}`} />

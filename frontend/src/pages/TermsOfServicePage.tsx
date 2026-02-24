@@ -21,7 +21,7 @@ export default function TermsOfServicePage(): React.ReactElement {
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 bg-white/10 rounded-xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
             <FileText aria-hidden="true" className="w-8 h-8" />
           </div>
           <div>

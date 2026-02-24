@@ -63,7 +63,7 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
               popular.items.map((item, index) => (
                 <tr
                   key={item.item_id}
-                  className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
+                  className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50 transition-colors"
                 >
                   {/* Rank */}
                   <td className="px-4 py-3 text-center">

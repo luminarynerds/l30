@@ -90,7 +90,7 @@ export function SearchLoadingState({
           )}
           {status === 'cancelled' && (
             <>
-              <Clock className="w-4 h-4 text-earth-600" aria-hidden="true" />
+              <Clock className="w-4 h-4 text-earth-600 dark:text-earth-400" aria-hidden="true" />
               <span>Search cancelled</span>
             </>
           )}

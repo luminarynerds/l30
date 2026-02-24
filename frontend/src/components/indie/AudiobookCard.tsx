@@ -89,12 +89,12 @@ export function AudiobookCard({
         <div className="absolute top-2 right-2">
           {isAvailable ? (
             <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500 text-white text-xs font-semibold rounded-full">
-              <span className="w-2 h-2 bg-white rounded-full" />
+              <span className="w-2 h-2 bg-white dark:bg-earth-800 rounded-full" />
               Available
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 px-2 py-1 bg-orange-500 text-white text-xs font-semibold rounded-full">
-              <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
+              <span className="w-2 h-2 bg-white dark:bg-earth-800 rounded-full animate-pulse" />
               {available_copies === 0 ? 'Waitlist' : 'Limited'}
             </span>
           )}

@@ -57,13 +57,13 @@ export default function DecisionTreeBrowser() {
               setSelectedTreeId(null);
               setCurrentNodeId('');
             }}
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium"
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-300 mb-6 font-medium"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to Trees
           </button>
-          <div className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
-            <p className="text-green-800 text-lg font-medium">
+          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
+            <p className="text-green-800 dark:text-green-300 text-lg font-medium">
               Decision process complete!
             </p>
           </div>
@@ -81,19 +81,19 @@ export default function DecisionTreeBrowser() {
             setSelectedTreeId(null);
             setCurrentNodeId('');
           }}
-          className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium"
+          className="flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-300 mb-6 font-medium"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Trees
         </button>
 
-        <div className="bg-white border border-earth-200 rounded-lg p-8">
-          <h2 className="text-2xl font-bold text-earth-900 mb-8">
+        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-8">
+          <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-8">
             {selectedTree.title}
           </h2>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-8 mb-8 text-center">
-            <p className="text-xl font-semibold text-earth-900 mb-6">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-8 mb-8 text-center">
+            <p className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-6">
               {currentNode.question}
             </p>
 
@@ -126,16 +126,16 @@ export default function DecisionTreeBrowser() {
           </div>
 
           {isYesResult && typeof currentNode.yes_next === 'object' && (
-            <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
-              <h3 className="font-semibold text-green-900 mb-2">Result (Yes path):</h3>
-              <p className="text-green-800">{currentNode.yes_next.result}</p>
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6 mb-6">
+              <h3 className="font-semibold text-green-900 dark:text-green-200 mb-2">Result (Yes path):</h3>
+              <p className="text-green-800 dark:text-green-300">{currentNode.yes_next.result}</p>
             </div>
           )}
 
           {isNoResult && typeof currentNode.no_next === 'object' && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-              <h3 className="font-semibold text-red-900 mb-2">Result (No path):</h3>
-              <p className="text-red-800">{currentNode.no_next.result}</p>
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
+              <h3 className="font-semibold text-red-900 dark:text-red-200 mb-2">Result (No path):</h3>
+              <p className="text-red-800 dark:text-red-300">{currentNode.no_next.result}</p>
             </div>
           )}
         </div>
@@ -152,8 +152,8 @@ export default function DecisionTreeBrowser() {
       )}
 
       {!isLoading && (!trees || trees.length === 0) && (
-        <div className="text-center py-12 bg-earth-50 rounded-lg border border-earth-200">
-          <p className="text-earth-600">No decision trees available yet.</p>
+        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+          <p className="text-earth-600 dark:text-earth-400">No decision trees available yet.</p>
         </div>
       )}
 
@@ -165,17 +165,17 @@ export default function DecisionTreeBrowser() {
               setSelectedTreeId(tree.id);
               setCurrentNodeId(tree.tree_data.root_node);
             }}
-            className="bg-white border border-earth-200 rounded-lg p-6 hover:shadow-lg transition cursor-pointer"
+            className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6 hover:shadow-lg transition cursor-pointer"
           >
-            <h3 className="text-lg font-semibold text-earth-900 mb-2">
+            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">
               {tree.title}
             </h3>
             {tree.description && (
-              <p className="text-earth-600 text-sm mb-4 line-clamp-2">
+              <p className="text-earth-600 dark:text-earth-400 text-sm mb-4 line-clamp-2">
                 {tree.description}
               </p>
             )}
-            <div className="flex items-center justify-between text-sm text-earth-600">
+            <div className="flex items-center justify-between text-sm text-earth-600 dark:text-earth-400">
               <span>{tree.category}</span>
               <ChevronRight className="w-4 h-4" />
             </div>

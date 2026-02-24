@@ -110,9 +110,9 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
               </div>
             </div>
             {expanded ? (
-              <ChevronUp className="w-5 h-5 text-earth-500" />
+              <ChevronUp className="w-5 h-5 text-earth-500 dark:text-earth-400" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-earth-500" />
+              <ChevronDown className="w-5 h-5 text-earth-500 dark:text-earth-400" />
             )}
           </div>
         </div>

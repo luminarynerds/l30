@@ -175,7 +175,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 text-sm">
           {error}
           <button onClick={() => setError(null)} className="ml-2 underline">
             Dismiss
@@ -252,7 +252,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                       key={checkout.id}
                       className={`p-4 rounded-xl border-2 ${
                         isExpired(checkout.expires_at)
-                          ? 'border-red-300 bg-red-50'
+                          ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
                           : isExpiringSoon(checkout.expires_at)
                           ? 'border-amber/50 bg-amber/10'
                           : 'border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800'
@@ -339,7 +339,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                             <button
                               onClick={() => handleReturn(checkout.id)}
                               disabled={returningId === checkout.id}
-                              className="flex items-center gap-1 px-3 py-1.5 text-red-600 text-sm hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
+                              className="flex items-center gap-1 px-3 py-1.5 text-red-600 text-sm hover:bg-red-50 dark:bg-red-900/20 rounded-xl transition-colors disabled:opacity-50"
                             >
                               {returningId === checkout.id ? (
                                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -400,9 +400,9 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                                 <span
                                   className={`px-2 py-0.5 text-xs rounded-full font-medium flex items-center gap-1 ${
                                     hold.status === 'ready'
-                                      ? 'bg-green-100 text-green-800'
+                                      ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                                       : hold.status === 'suspended'
-                                      ? 'bg-earth-100 text-earth-600'
+                                      ? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
                                       : 'bg-amber/20 text-amber'
                                   }`}
                                 >
@@ -443,7 +443,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                               </div>
                             )}
                             {hold.status === 'ready' && hold.expires_at && (
-                              <div className="flex items-center gap-1 text-green-700 font-medium">
+                              <div className="flex items-center gap-1 text-green-700 dark:text-green-300 font-medium">
                                 <AlertCircle className="w-4 h-4" />
                                 <span>Ready! Expires: {formatDate(hold.expires_at)}</span>
                               </div>
@@ -467,7 +467,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                               <button
                                 onClick={() => handleCancelHold(hold.id)}
                                 disabled={cancellingId === hold.id}
-                                className="flex items-center gap-1 px-3 py-1.5 text-red-600 text-sm hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
+                                className="flex items-center gap-1 px-3 py-1.5 text-red-600 text-sm hover:bg-red-50 dark:bg-red-900/20 rounded-xl transition-colors disabled:opacity-50"
                               >
                                 {cancellingId === hold.id ? (
                                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

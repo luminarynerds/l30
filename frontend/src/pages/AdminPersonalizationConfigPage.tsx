@@ -40,8 +40,8 @@ const AVAILABLE_THEMES: OptionConfig[] = [
     value: 'light',
     description: 'Bright background with dark text, ideal for daytime use',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-white border border-earth-200 rounded">
-        <span className="text-earth-900 text-sm">Light Theme</span>
+      <div className="flex items-center justify-center h-16 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded">
+        <span className="text-earth-900 dark:text-earth-50 text-sm">Light Theme</span>
       </div>
     ),
   },
@@ -70,8 +70,8 @@ const AVAILABLE_THEMES: OptionConfig[] = [
     value: 'sepia',
     description: 'Warm, vintage appearance with reduced blue light',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-yellow-100 border border-yellow-200 rounded">
-        <span className="text-amber-900 text-sm">Sepia Theme</span>
+      <div className="flex items-center justify-center h-16 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded">
+        <span className="text-amber-900 dark:text-amber-200 text-sm">Sepia Theme</span>
       </div>
     ),
   },
@@ -83,8 +83,8 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     value: 'default',
     description: 'Standard sans-serif font for general readability',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-earth-50 border border-earth-200 rounded font-sans">
-        <span className="text-earth-900">Aa Default</span>
+      <div className="flex items-center justify-center h-16 bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded font-sans">
+        <span className="text-earth-900 dark:text-earth-50">Aa Default</span>
       </div>
     ),
   },
@@ -93,8 +93,8 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     value: 'dyslexia-friendly',
     description: 'OpenDyslexic font designed for dyslexic users',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-blue-50 border border-blue-200 rounded">
-        <span className="text-blue-900">Aa Dyslexia-Friendly</span>
+      <div className="flex items-center justify-center h-16 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded">
+        <span className="text-blue-900 dark:text-blue-200">Aa Dyslexia-Friendly</span>
       </div>
     ),
   },
@@ -103,8 +103,8 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     value: 'large',
     description: 'Larger default font size for better visibility',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-green-50 border border-green-200 rounded">
-        <span className="text-green-900 text-lg">Aa Large</span>
+      <div className="flex items-center justify-center h-16 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded">
+        <span className="text-green-900 dark:text-green-200 text-lg">Aa Large</span>
       </div>
     ),
   },
@@ -113,8 +113,8 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     value: 'monospace',
     description: 'Fixed-width monospace font for code and technical content',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-purple-50 border border-purple-200 rounded font-mono">
-        <span className="text-purple-900">Aa Mono</span>
+      <div className="flex items-center justify-center h-16 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded font-mono">
+        <span className="text-purple-900 dark:text-purple-200">Aa Mono</span>
       </div>
     ),
   },
@@ -126,8 +126,8 @@ const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
     value: 'pomodoro',
     description: '25-minute focused work sessions with 5-minute breaks',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-red-50 border border-red-200 rounded">
-        <span className="text-red-900 text-sm">25/5 Pomodoro</span>
+      <div className="flex items-center justify-center h-16 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded">
+        <span className="text-red-900 dark:text-red-200 text-sm">25/5 Pomodoro</span>
       </div>
     ),
   },
@@ -136,8 +136,8 @@ const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
     value: 'zen',
     description: 'Distraction-free mode with minimal UI elements',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-orange-50 border border-orange-200 rounded">
-        <span className="text-orange-900 text-sm">Zen Mode</span>
+      <div className="flex items-center justify-center h-16 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded">
+        <span className="text-orange-900 dark:text-orange-200 text-sm">Zen Mode</span>
       </div>
     ),
   },
@@ -146,8 +146,8 @@ const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
     value: 'timed',
     description: 'Customizable timer for flexible work intervals',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-cyan-50 border border-cyan-200 rounded">
-        <span className="text-cyan-900 text-sm">Custom Timer</span>
+      <div className="flex items-center justify-center h-16 bg-cyan-50 dark:bg-cyan-900/20 border border-cyan-200 dark:border-cyan-800 rounded">
+        <span className="text-cyan-900 dark:text-cyan-200 text-sm">Custom Timer</span>
       </div>
     ),
   },
@@ -156,8 +156,8 @@ const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
     value: 'forest',
     description: 'Grow a virtual forest while maintaining focus',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-green-50 border border-green-200 rounded">
-        <span className="text-green-900 text-sm">Forest</span>
+      <div className="flex items-center justify-center h-16 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded">
+        <span className="text-green-900 dark:text-green-200 text-sm">Forest</span>
       </div>
     ),
   },
@@ -472,7 +472,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => handleMoveOption(config.key, option.value, 'up')}
                               disabled={index === 0}
-                              className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               title="Move up"
                             >
                               <ChevronUp className="w-4 h-4" />
@@ -480,7 +480,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => handleMoveOption(config.key, option.value, 'down')}
                               disabled={index === config.options.length - 1}
-                              className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               title="Move down"
                             >
                               <ChevronDown className="w-4 h-4" />
@@ -490,7 +490,7 @@ export default function AdminPersonalizationConfigPage() {
                                 handleRemoveOption(config.key, option.value);
                                 toast.success(`${option.value} removed`);
                               }}
-                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
+                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded transition-colors"
                               title="Remove option"
                             >
                               <Trash2 className="w-4 h-4" />

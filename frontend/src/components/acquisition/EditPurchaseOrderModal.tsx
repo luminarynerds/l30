@@ -633,7 +633,7 @@ export default function EditPurchaseOrderModal({
                             <button
                               onClick={() => setDeleteLineItemConfirm({ id: item.id, title: item.title })}
                               disabled={!isEditable || loading}
-                              className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>

@@ -271,7 +271,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                 </button>
                 <button
                   onClick={() => setShowResetConfirm(false)}
-                  className="px-4 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                  className="px-4 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
@@ -279,7 +279,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
             ) : (
               <button
                 onClick={() => setShowResetConfirm(true)}
-                className="flex items-center gap-2 px-4 py-2 text-sm text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-sm text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 Reset all onboarding

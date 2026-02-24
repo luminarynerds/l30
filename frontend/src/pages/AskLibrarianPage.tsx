@@ -146,7 +146,7 @@ export default function AskLibrarianPage() {
                     onClick={() => {
                       setChatSession(null);
                     }}
-                    className="hover:bg-white/20 p-2 rounded-lg transition"
+                    className="hover:bg-white dark:bg-earth-800/20 p-2 rounded-lg transition"
                   >
                     <ArrowLeft className="h-6 w-6" />
                   </button>

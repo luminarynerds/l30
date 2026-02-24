@@ -54,7 +54,7 @@ export function SourceAttribution({
   className,
 }: SourceAttributionProps): React.ReactElement {
   if (!attributions || attributions.length === 0) {
-    return <div className="text-sm text-earth-600">No source attribution available</div>
+    return <div className="text-sm text-earth-600 dark:text-earth-400">No source attribution available</div>
   }
 
   const primaryAttribution = attributions.find(attr => attr.isPrimary)! || attributions[0]

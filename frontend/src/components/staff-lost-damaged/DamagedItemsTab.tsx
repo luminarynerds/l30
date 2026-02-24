@@ -100,7 +100,7 @@ export function DamagedItemsTab({
                         {(item.status === "reported" || item.status === "assessing") && (
                           <button
                             onClick={() => { setSelectedDamagedItem(item); setShowMendingModal(true) }}
-                            className="p-1.5 text-purple-600 hover:bg-purple-100 dark:hover:bg-purple-900/30 rounded-lg transition-colors"
+                            className="p-1.5 text-purple-600 hover:bg-purple-100 dark:bg-purple-900/30 dark:hover:bg-purple-900/30 rounded-lg transition-colors"
                             title="Send to Mending"
                           >
                             <Wrench className="w-4 h-4" />

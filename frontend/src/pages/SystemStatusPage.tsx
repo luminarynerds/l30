@@ -83,8 +83,8 @@ export default function SystemStatusPage() {
     return (
       <div className="max-w-4xl mx-auto p-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-earth-200 rounded w-1/3" />
-          <div className="h-32 bg-earth-200 rounded" />
+          <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3" />
+          <div className="h-32 bg-earth-200 dark:bg-earth-600 rounded" />
         </div>
       </div>
     )
@@ -94,8 +94,8 @@ export default function SystemStatusPage() {
     <div className="max-w-4xl mx-auto p-6 space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-earth-900">System Status</h1>
-        <p className="text-earth-600 mt-1">
+        <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">System Status</h1>
+        <p className="text-earth-600 dark:text-earth-400 mt-1">
           Transparent, real-time information about our systems.
         </p>
       </div>
@@ -159,7 +159,7 @@ function StatusOverview({
       <p className={`mt-2 ${config.subtext}`}>{status?.message}</p>
 
       {offlineActive && (
-        <div className="mt-3 flex items-center gap-2 text-amber-700 bg-amber-50 rounded px-3 py-2">
+        <div className="mt-3 flex items-center gap-2 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded px-3 py-2">
           <CloudOff className="w-4 h-4" aria-hidden="true" />
           <span className="text-sm font-medium">
             Offline mode is active. Paper backup procedures are in use.
@@ -172,12 +172,12 @@ function StatusOverview({
 
 function getStatusConfig(level: SystemStatusLevel): { border: string; bg: string; dot: string; text: string; subtext: string; label: string } {
   const configs: Record<SystemStatusLevel, { border: string; bg: string; dot: string; text: string; subtext: string; label: string }> = {
-    operational: { border: 'border-green-300', bg: 'bg-green-50', dot: 'bg-green-500', text: 'text-green-800', subtext: 'text-green-700', label: 'All Systems Operational' },
-    slow: { border: 'border-yellow-300', bg: 'bg-yellow-50', dot: 'bg-yellow-500', text: 'text-yellow-800', subtext: 'text-yellow-700', label: 'Running Slow Today' },
-    degraded: { border: 'border-orange-300', bg: 'bg-orange-50', dot: 'bg-orange-500', text: 'text-orange-800', subtext: 'text-orange-700', label: 'Degraded Performance' },
-    partial_outage: { border: 'border-orange-400', bg: 'bg-orange-50', dot: 'bg-orange-600', text: 'text-orange-900', subtext: 'text-orange-700', label: 'Partial Outage' },
-    major_outage: { border: 'border-red-400', bg: 'bg-red-50', dot: 'bg-red-600', text: 'text-red-900', subtext: 'text-red-700', label: 'Major Outage' },
-    maintenance: { border: 'border-blue-300', bg: 'bg-blue-50', dot: 'bg-blue-500', text: 'text-blue-800', subtext: 'text-blue-700', label: 'Scheduled Maintenance' },
+    operational: { border: 'border-green-300 dark:border-green-700', bg: 'bg-green-50 dark:bg-green-900/20', dot: 'bg-green-500', text: 'text-green-800', subtext: 'text-green-700 dark:text-green-300', label: 'All Systems Operational' },
+    slow: { border: 'border-yellow-300 dark:border-yellow-700', bg: 'bg-yellow-50 dark:bg-yellow-900/20', dot: 'bg-yellow-500', text: 'text-yellow-800', subtext: 'text-yellow-700 dark:text-yellow-300', label: 'Running Slow Today' },
+    degraded: { border: 'border-orange-300 dark:border-orange-700', bg: 'bg-orange-50 dark:bg-orange-900/20', dot: 'bg-orange-500', text: 'text-orange-800 dark:text-orange-300', subtext: 'text-orange-700', label: 'Degraded Performance' },
+    partial_outage: { border: 'border-orange-400', bg: 'bg-orange-50 dark:bg-orange-900/20', dot: 'bg-orange-600', text: 'text-orange-900 dark:text-orange-200', subtext: 'text-orange-700', label: 'Partial Outage' },
+    major_outage: { border: 'border-red-400', bg: 'bg-red-50 dark:bg-red-900/20', dot: 'bg-red-600', text: 'text-red-900', subtext: 'text-red-700 dark:text-red-300', label: 'Major Outage' },
+    maintenance: { border: 'border-blue-300 dark:border-blue-700', bg: 'bg-blue-50 dark:bg-blue-900/20', dot: 'bg-blue-500', text: 'text-blue-800', subtext: 'text-blue-700 dark:text-blue-300', label: 'Scheduled Maintenance' },
   }
   return configs[level]
 }
@@ -222,27 +222,27 @@ function ActiveIssuesSection({
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3">Active Issues</h2>
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">Active Issues</h2>
       <div className="space-y-3">
         {issues.map((issue) => (
-          <div key={issue.id} className="border rounded-lg p-4 bg-white">
+          <div key={issue.id} className="border rounded-lg p-4 bg-white dark:bg-earth-800">
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
-                  <h3 className="font-medium text-earth-900">{issue.title}</h3>
+                  <h3 className="font-medium text-earth-900 dark:text-earth-50">{issue.title}</h3>
                 </div>
-                <p className="text-sm text-earth-600 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                   {issue.patron_message || issue.description}
                 </p>
                 {issue.degraded_features && issue.degraded_features.length > 0 && (
-                  <p className="text-xs text-earth-600 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                     Affected: {issue.degraded_features.join(', ')}
                   </p>
                 )}
               </div>
               {issue.estimated_fix_time && (
-                <div className="flex items-center gap-1 text-sm text-earth-600 flex-shrink-0">
+                <div className="flex items-center gap-1 text-sm text-earth-600 dark:text-earth-400 flex-shrink-0">
                   <Clock className="w-4 h-4" aria-hidden="true" />
                   <span>
                     Est. fix:{' '}
@@ -276,7 +276,7 @@ function ActiveIssuesSection({
                         Resolve & Send "We're Back" Alert
                       </button>
                       <button
-                        className="px-3 py-1 text-earth-600 text-sm hover:text-earth-800"
+                        className="px-3 py-1 text-earth-600 text-sm hover:text-earth-800 dark:text-earth-100"
                         onClick={() => setResolvingId(null)}
                       >
                         Cancel
@@ -285,7 +285,7 @@ function ActiveIssuesSection({
                   </div>
                 ) : (
                   <button
-                    className="text-sm text-green-600 hover:text-green-800"
+                    className="text-sm text-green-600 hover:text-green-800 dark:text-green-300"
                     onClick={() => setResolvingId(issue.id)}
                   >
                     Mark as resolved
@@ -307,14 +307,14 @@ function ActiveIssuesSection({
 function DegradationSection({ degradation }: { degradation: { degraded_features: string[]; available_features: string[]; alternatives: Record<string, string> } }) {
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3">What's Working & What's Not</h2>
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">What's Working & What's Not</h2>
       <div className="grid md:grid-cols-2 gap-4">
         {degradation.available_features.length > 0 && (
-          <div className="border rounded-lg p-4 bg-green-50">
-            <h3 className="font-medium text-green-800 flex items-center gap-2">
+          <div className="border rounded-lg p-4 bg-green-50 dark:bg-green-900/20">
+            <h3 className="font-medium text-green-800 dark:text-green-300 flex items-center gap-2">
               <CheckCircle className="w-4 h-4" aria-hidden="true" /> Working
             </h3>
-            <ul className="mt-2 space-y-1 text-sm text-green-700">
+            <ul className="mt-2 space-y-1 text-sm text-green-700 dark:text-green-300">
               {degradation.available_features.map((f) => (
                 <li key={f}>{f}</li>
               ))}
@@ -322,11 +322,11 @@ function DegradationSection({ degradation }: { degradation: { degraded_features:
           </div>
         )}
         {degradation.degraded_features.length > 0 && (
-          <div className="border rounded-lg p-4 bg-orange-50">
-            <h3 className="font-medium text-orange-800 flex items-center gap-2">
+          <div className="border rounded-lg p-4 bg-orange-50 dark:bg-orange-900/20">
+            <h3 className="font-medium text-orange-800 dark:text-orange-300 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" aria-hidden="true" /> Affected
             </h3>
-            <ul className="mt-2 space-y-1 text-sm text-orange-700">
+            <ul className="mt-2 space-y-1 text-sm text-orange-700 dark:text-orange-300">
               {degradation.degraded_features.map((f) => (
                 <li key={f}>
                   {f}
@@ -364,45 +364,45 @@ function StaffNotificationsSection({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <Bell className="w-5 h-5" aria-hidden="true" /> Staff Alerts
       </h2>
-      <p className="text-sm text-earth-600 mb-3">
+      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
         You're notified first so you can help patrons proactively. Tech issues are never your fault.
       </p>
       <div className="space-y-2">
         {data.notifications.map((n) => (
           <div
             key={n.id}
-            className={`border rounded-lg p-4 ${n.acknowledged ? 'bg-earth-50' : 'bg-white border-blue-200'}`}
+            className={`border rounded-lg p-4 ${n.acknowledged ? 'bg-earth-50' : 'bg-white dark:bg-earth-800 border-blue-200 dark:border-blue-800'}`}
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-medium text-earth-900 text-sm">{n.title}</p>
-                <p className="text-sm text-earth-600 mt-1">{n.message}</p>
+                <p className="font-medium text-earth-900 dark:text-earth-50 text-sm">{n.title}</p>
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{n.message}</p>
                 {n.patron_talking_points && (
-                  <div className="mt-2 bg-blue-50 rounded px-3 py-2">
-                    <p className="text-xs font-medium text-blue-800">What to tell patrons:</p>
-                    <p className="text-xs text-blue-700 mt-0.5">{n.patron_talking_points}</p>
+                  <div className="mt-2 bg-blue-50 dark:bg-blue-900/20 rounded px-3 py-2">
+                    <p className="text-xs font-medium text-blue-800 dark:text-blue-300">What to tell patrons:</p>
+                    <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">{n.patron_talking_points}</p>
                   </div>
                 )}
                 {n.workaround_instructions && (
-                  <div className="mt-2 bg-amber-50 rounded px-3 py-2">
-                    <p className="text-xs font-medium text-amber-800">Workaround:</p>
-                    <p className="text-xs text-amber-700 mt-0.5">{n.workaround_instructions}</p>
+                  <div className="mt-2 bg-amber-50 dark:bg-amber-900/20 rounded px-3 py-2">
+                    <p className="text-xs font-medium text-amber-800 dark:text-amber-300">Workaround:</p>
+                    <p className="text-xs text-amber-700 dark:text-amber-300 mt-0.5">{n.workaround_instructions}</p>
                   </div>
                 )}
               </div>
               {!n.acknowledged && (
                 <button
-                  className="text-xs text-blue-600 hover:text-blue-800 flex-shrink-0"
+                  className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-300 flex-shrink-0"
                   onClick={() => ackMutation.mutate(n.id)}
                 >
                   Acknowledge
                 </button>
               )}
             </div>
-            <p className="text-xs text-earth-500 mt-2">
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
               {n.created_at && new Date(n.created_at).toLocaleString()}
             </p>
           </div>
@@ -428,7 +428,7 @@ function HealthMetricsSection({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <Activity className="w-5 h-5" aria-hidden="true" /> System Health Metrics
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -478,9 +478,9 @@ function MetricCard({
   status: 'ok' | 'warning'
 }) {
   return (
-    <div className={`border rounded-lg p-3 ${status === 'warning' ? 'bg-amber-50 border-amber-200' : 'bg-white'}`}>
-      <div className="flex items-center gap-2 text-earth-600 text-xs">{icon} {label}</div>
-      <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-amber-700' : 'text-earth-900'}`}>
+    <div className={`border rounded-lg p-3 ${status === 'warning' ? 'bg-amber-50 border-amber-200 dark:border-amber-800' : 'bg-white dark:bg-earth-800'}`}>
+      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400 text-xs">{icon} {label}</div>
+      <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-amber-700' : 'text-earth-900 dark:text-earth-50'}`}>
         {value}
       </p>
     </div>
@@ -514,7 +514,7 @@ function WebSocketHealthSection() {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <Wifi className="w-5 h-5" aria-hidden="true" /> WebSocket Connections
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -544,7 +544,7 @@ function WebSocketHealthSection() {
         />
       </div>
       {Object.keys(data.channel_subscriptions).length > 0 && (
-        <div className="mt-3 text-xs text-earth-600 flex flex-wrap gap-2">
+        <div className="mt-3 text-xs text-earth-600 dark:text-earth-400 flex flex-wrap gap-2">
           {Object.entries(data.channel_subscriptions).map(([ch, count]) => (
             <span key={ch} className="rounded bg-earth-100 px-2 py-0.5 dark:bg-earth-700 dark:text-earth-300">
               {ch}: {count}
@@ -552,7 +552,7 @@ function WebSocketHealthSection() {
           ))}
         </div>
       )}
-      <p className="text-xs text-earth-500 mt-2">
+      <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
         Total messages sent: {data.total_messages_sent.toLocaleString()} |
         Total connections accepted: {data.total_connections_accepted.toLocaleString()}
       </p>
@@ -593,21 +593,21 @@ function OfflineModeSection({
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <CloudOff className="w-5 h-5" aria-hidden="true" /> Offline Mode
       </h2>
-      <p className="text-sm text-earth-600 mb-3">
+      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
         When the system is down, activate offline mode. Staff continue serving patrons with paper forms.
         All data syncs when connectivity returns.
       </p>
 
       {offlineStatus?.offline_mode_active ? (
-        <div className="border-2 border-amber-300 rounded-lg p-4 bg-amber-50">
-          <div className="flex items-center gap-2 text-amber-800 font-medium">
+        <div className="border-2 border-amber-300 dark:border-amber-700 rounded-lg p-4 bg-amber-50 dark:bg-amber-900/20">
+          <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-medium">
             <WifiOff className="w-4 h-4" aria-hidden="true" />
             Offline Mode Active
           </div>
-          <p className="text-sm text-amber-700 mt-1">
+          <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
             Started: {offlineStatus.started_at && new Date(offlineStatus.started_at).toLocaleString()}
             {offlineStatus.reason && ` - ${offlineStatus.reason}`}
           </p>
@@ -619,7 +619,7 @@ function OfflineModeSection({
           </button>
         </div>
       ) : (
-        <div className="border rounded-lg p-4 bg-white">
+        <div className="border rounded-lg p-4 bg-white dark:bg-earth-800">
           <div className="flex gap-2">
             <input
               type="text"
@@ -653,10 +653,10 @@ function PaperBackupsSection({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <FileText className="w-5 h-5" aria-hidden="true" /> Paper Backup Procedures
       </h2>
-      <p className="text-sm text-earth-600 mb-3">
+      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
         Ready-to-print forms and step-by-step manual procedures.
         Library service never stops, even during a complete outage.
       </p>
@@ -664,20 +664,20 @@ function PaperBackupsSection({ token }: { token: string }) {
       {data?.procedures && data.procedures.length > 0 ? (
         <div className="grid md:grid-cols-2 gap-3">
           {data.procedures.map((proc) => (
-            <div key={proc.id} className="border rounded-lg p-4 bg-white hover:bg-earth-50">
+            <div key={proc.id} className="border rounded-lg p-4 bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800">
               <div className="flex items-center justify-between">
-                <h3 className="font-medium text-earth-900 text-sm">{proc.title}</h3>
-                <span className="text-xs text-earth-600 bg-earth-100 px-2 py-0.5 rounded">
+                <h3 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{proc.title}</h3>
+                <span className="text-xs text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded">
                   {proc.backup_type.replace(/_/g, ' ')}
                 </span>
               </div>
-              <p className="text-xs text-earth-600 mt-1">{proc.description}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{proc.description}</p>
               {proc.trigger_conditions && (
                 <p className="text-xs text-amber-600 mt-1">Use when: {proc.trigger_conditions}</p>
               )}
               <div className="mt-2 flex gap-2">
                 <button
-                  className="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                  className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-300 flex items-center gap-1"
                   onClick={() => window.print()}
                 >
                   <Printer className="w-3 h-3" /> Print Form
@@ -687,7 +687,7 @@ function PaperBackupsSection({ token }: { token: string }) {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-earth-600 italic">
+        <p className="text-sm text-earth-600 dark:text-earth-400 italic">
           No paper backup procedures configured yet. Admin can add them from the settings.
         </p>
       )}
@@ -730,22 +730,22 @@ function ReportIssueSection({ token }: { token: string }) {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <Shield className="w-5 h-5" aria-hidden="true" /> Report System Issue
       </h2>
 
       {!open ? (
         <button
-          className="px-4 py-2 border border-earth-300 rounded text-sm text-earth-700 hover:bg-earth-50"
+          className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded text-sm text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
           onClick={() => setOpen(true)}
         >
           Report a new issue
         </button>
       ) : (
-        <div className="border rounded-lg p-4 bg-white space-y-3">
+        <div className="border rounded-lg p-4 bg-white dark:bg-earth-800 space-y-3">
           <div className="grid md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-earth-700">Severity</label>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Severity</label>
               <select
                 className="mt-1 w-full border rounded px-3 py-2 text-sm"
                 value={form.status}
@@ -759,7 +759,7 @@ function ReportIssueSection({ token }: { token: string }) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700">Component</label>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Component</label>
               <select
                 className="mt-1 w-full border rounded px-3 py-2 text-sm"
                 value={form.component}
@@ -781,7 +781,7 @@ function ReportIssueSection({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700">Title</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Title</label>
             <input
               type="text"
               className="mt-1 w-full border rounded px-3 py-2 text-sm"
@@ -792,7 +792,7 @@ function ReportIssueSection({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700">Description</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Description</label>
             <textarea
               className="mt-1 w-full border rounded px-3 py-2 text-sm"
               placeholder="What's happening? Include any error messages."
@@ -803,7 +803,7 @@ function ReportIssueSection({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700">Estimated Fix Time (optional)</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Estimated Fix Time (optional)</label>
             <input
               type="datetime-local"
               className="mt-1 w-full border rounded px-3 py-2 text-sm"
@@ -821,14 +821,14 @@ function ReportIssueSection({ token }: { token: string }) {
               Report Issue & Notify Staff
             </button>
             <button
-              className="px-4 py-2 text-earth-600 text-sm hover:text-earth-800"
+              className="px-4 py-2 text-earth-600 text-sm hover:text-earth-800 dark:text-earth-100"
               onClick={() => setOpen(false)}
             >
               Cancel
             </button>
           </div>
 
-          <p className="text-xs text-earth-600">
+          <p className="text-xs text-earth-600 dark:text-earth-400">
             A patron-friendly message will be automatically generated.
             Staff will receive talking points so they can help patrons without feeling blamed.
           </p>
@@ -845,20 +845,20 @@ function ReportIssueSection({ token }: { token: string }) {
 function RecoveriesSection({ recoveries }: { recoveries: Array<{ id: number; title: string; component: string | null; resolved_at: string | null; resolution_notes: string | null; duration_minutes: number | null }> }) {
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <CheckCircle className="w-5 h-5 text-green-600" aria-hidden="true" /> Recently Resolved
       </h2>
       <div className="space-y-2">
         {recoveries.map((r) => (
-          <div key={r.id} className="border rounded-lg p-3 bg-green-50">
+          <div key={r.id} className="border rounded-lg p-3 bg-green-50 dark:bg-green-900/20">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-green-800">{r.title}</p>
+              <p className="text-sm font-medium text-green-800 dark:text-green-300">{r.title}</p>
               <p className="text-xs text-green-600">
                 {r.duration_minutes != null && `Resolved in ${r.duration_minutes} min`}
               </p>
             </div>
             {r.resolution_notes && (
-              <p className="text-xs text-green-700 mt-1">{r.resolution_notes}</p>
+              <p className="text-xs text-green-700 dark:text-green-300 mt-1">{r.resolution_notes}</p>
             )}
           </div>
         ))}

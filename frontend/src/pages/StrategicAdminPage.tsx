@@ -826,7 +826,7 @@ export default function StrategicAdminPage() {
                     </button>
                     <button
                       onClick={() => setDeleteGoalConfirm({ id: goal.id!, title: goal.title })}
-                      className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                      className="p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded"
                       aria-label={`Delete goal ${goal.title}`}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -894,7 +894,7 @@ export default function StrategicAdminPage() {
                     </button>
                     <button
                       onClick={() => setDeleteMilestoneConfirm({ id: milestone.id!, title: milestone.title })}
-                      className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                      className="p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded"
                       aria-label={`Delete milestone ${milestone.title}`}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -1010,7 +1010,7 @@ export default function StrategicAdminPage() {
                     </button>
                     <button
                       onClick={() => deleteTimelineEvent(i)}
-                      className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                      className="p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

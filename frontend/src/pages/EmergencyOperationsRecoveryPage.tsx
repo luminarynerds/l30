@@ -149,7 +149,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   const salvageRate = totalItems > 0 ? ((totalSalvaged / totalItems) * 100).toFixed(1) : 0
 
   return (
-    <div className="flex min-h-screen bg-earth-50">
+    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
       <StaffSidebar />
 
       <div className="flex-1 p-8">
@@ -160,8 +160,8 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-4xl font-bold text-earth-900">Collection Recovery Projects</h1>
-              <p className="text-earth-600 mt-1">Track damaged items and recovery operations</p>
+              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Collection Recovery Projects</h1>
+              <p className="text-earth-600 dark:text-earth-400 mt-1">Track damaged items and recovery operations</p>
             </div>
           </div>
           <button
@@ -176,33 +176,33 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
         {/* Overall Statistics */}
         {projects.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-earth-900">Total Items</h3>
+                <h3 className="font-semibold text-earth-900 dark:text-earth-50">Total Items</h3>
                 <BarChart3 className="w-5 h-5 text-blue-600" />
               </div>
               <div className="text-3xl font-bold text-blue-600">{totalItems}</div>
             </div>
 
-            <div className="bg-white rounded-lg border-2 border-green-200 p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-green-900">Salvaged</h3>
+                <h3 className="font-semibold text-green-900 dark:text-green-200">Salvaged</h3>
                 <CheckCircle2 className="w-5 h-5 text-green-600" />
               </div>
               <div className="text-3xl font-bold text-green-600">{totalSalvaged}</div>
             </div>
 
-            <div className="bg-white rounded-lg border-2 border-red-200 p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-red-200 dark:border-red-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-red-900">Lost/Unsalvageable</h3>
+                <h3 className="font-semibold text-red-900 dark:text-red-200">Lost/Unsalvageable</h3>
                 <AlertCircle className="w-5 h-5 text-red-600" />
               </div>
               <div className="text-3xl font-bold text-red-600">{totalLost}</div>
             </div>
 
-            <div className="bg-white rounded-lg border-2 border-purple-200 p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-purple-200 dark:border-purple-800 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-purple-900">Salvage Rate</h3>
+                <h3 className="font-semibold text-purple-900 dark:text-purple-200">Salvage Rate</h3>
                 <TrendingUp className="w-5 h-5 text-purple-600" />
               </div>
               <div className="text-3xl font-bold text-purple-600">{salvageRate}%</div>
@@ -217,7 +217,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
             {projects.map((project) => (
               <div
                 key={project.id}
-                className="bg-white rounded-lg border-2 border-pink-300 p-6 hover:shadow-lg transition-shadow"
+                className="bg-white dark:bg-earth-800 rounded-lg border-2 border-pink-300 dark:border-pink-700 p-6 hover:shadow-lg transition-shadow"
               >
                 <div
                   className="cursor-pointer"
@@ -225,41 +225,41 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h3 className="text-xl font-bold text-earth-900">{project.project_name}</h3>
+                      <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{project.project_name}</h3>
                       {project.project_description && (
-                        <p className="text-sm text-earth-600 mt-1">{project.project_description}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{project.project_description}</p>
                       )}
                     </div>
                     {expandedProject === project.id ? (
-                      <EyeOff className="w-5 h-5 text-earth-600" />
+                      <EyeOff className="w-5 h-5 text-earth-600 dark:text-earth-400" />
                     ) : (
-                      <Eye className="w-5 h-5 text-earth-600" />
+                      <Eye className="w-5 h-5 text-earth-600 dark:text-earth-400" />
                     )}
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                    <div className="p-3 bg-earth-50 rounded border border-earth-200">
-                      <div className="text-xs text-earth-600 font-semibold">Disaster Type</div>
-                      <div className="text-lg font-bold text-earth-900 capitalize">{project.disaster_type}</div>
+                    <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+                      <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Disaster Type</div>
+                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50 capitalize">{project.disaster_type}</div>
                     </div>
 
-                    <div className="p-3 bg-earth-50 rounded border border-earth-200">
-                      <div className="text-xs text-earth-600 font-semibold">Date</div>
-                      <div className="text-lg font-bold text-earth-900">
+                    <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+                      <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Date</div>
+                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50">
                         {new Date(project.disaster_date).toLocaleDateString()}
                       </div>
                     </div>
 
-                    <div className="p-3 bg-earth-50 rounded border border-earth-200">
-                      <div className="text-xs text-earth-600 font-semibold">Items Assessed</div>
-                      <div className="text-lg font-bold text-earth-900">{project.total_items_assessed}</div>
+                    <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+                      <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Items Assessed</div>
+                      <div className="text-lg font-bold text-earth-900 dark:text-earth-50">{project.total_items_assessed}</div>
                     </div>
 
-                    <div className="p-3 bg-earth-50 rounded border border-earth-200">
-                      <div className="text-xs text-earth-600 font-semibold">Status</div>
+                    <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+                      <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Status</div>
                       <div
                         className={`text-lg font-bold ${
-                          project.is_active ? "text-blue-600" : "text-earth-600"
+                          project.is_active ? "text-blue-600" : "text-earth-600 dark:text-earth-400"
                         }`}
                       >
                         {project.is_active ? "Active" : "Completed"}
@@ -271,7 +271,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   <div className="mb-4">
                     <div className="flex justify-between mb-2">
                       <span className="font-semibold text-sm">Assessment Progress</span>
-                      <span className="text-sm text-earth-600">
+                      <span className="text-sm text-earth-600 dark:text-earth-400">
                         {project.estimated_items_affected
                           ? (
                               ((project.total_items_assessed /
@@ -282,7 +282,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                         %
                       </span>
                     </div>
-                    <div className="w-full bg-earth-200 rounded-full h-3 overflow-hidden">
+                    <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3 overflow-hidden">
                       <div
                         className="bg-pink-600 h-full transition-all"
                         style={{
@@ -302,34 +302,34 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
 
                   {/* Item Status Summary */}
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 bg-green-50 border border-green-200 rounded text-center">
+                    <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded text-center">
                       <div className="text-2xl font-bold text-green-600">{project.items_salvaged}</div>
-                      <div className="text-xs text-green-800 font-semibold">Salvaged</div>
+                      <div className="text-xs text-green-800 dark:text-green-300 font-semibold">Salvaged</div>
                     </div>
-                    <div className="p-3 bg-red-50 border border-red-200 rounded text-center">
+                    <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-center">
                       <div className="text-2xl font-bold text-red-600">{project.items_lost}</div>
-                      <div className="text-xs text-red-800 font-semibold">Lost</div>
+                      <div className="text-xs text-red-800 dark:text-red-300 font-semibold">Lost</div>
                     </div>
-                    <div className="p-3 bg-yellow-50 border border-yellow-200 rounded text-center">
+                    <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded text-center">
                       <div className="text-2xl font-bold text-yellow-600">
                         {project.total_items_assessed - project.items_salvaged - project.items_lost}
                       </div>
-                      <div className="text-xs text-yellow-800 font-semibold">Assessing</div>
+                      <div className="text-xs text-yellow-800 dark:text-yellow-300 font-semibold">Assessing</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Expanded Details */}
                 {expandedProject === project.id && (
-                  <div className="mt-4 pt-4 border-t-2 border-earth-200 space-y-4">
+                  <div className="mt-4 pt-4 border-t-2 border-earth-200 dark:border-earth-700 space-y-4">
                     {project.affected_areas.length > 0 && (
                       <div>
-                        <h4 className="font-semibold text-earth-900 mb-2">Affected Areas:</h4>
+                        <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Affected Areas:</h4>
                         <div className="flex flex-wrap gap-2">
                           {project.affected_areas.map((area) => (
                             <span
                               key={area}
-                              className="px-3 py-1 bg-pink-100 text-pink-800 rounded-full text-sm font-semibold"
+                              className="px-3 py-1 bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300 rounded-full text-sm font-semibold"
                             >
                               {area}
                             </span>
@@ -351,10 +351,10 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <div className="bg-pink-50 border-2 border-pink-200 rounded-lg p-8 text-center">
+          <div className="bg-pink-50 dark:bg-pink-900/20 border-2 border-pink-200 dark:border-pink-800 rounded-lg p-8 text-center">
             <Package className="w-12 h-12 text-pink-600 mx-auto mb-3" />
-            <p className="text-earth-700 font-semibold">No recovery projects created yet</p>
-            <p className="text-earth-600 text-sm">Create a project to begin tracking collection recovery efforts</p>
+            <p className="text-earth-700 dark:text-earth-200 font-semibold">No recovery projects created yet</p>
+            <p className="text-earth-600 dark:text-earth-400 text-sm">Create a project to begin tracking collection recovery efforts</p>
           </div>
         )}
       </div>
@@ -362,7 +362,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
       {/* Create Project Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-bold flex items-center gap-2">
                 <Package className="w-6 h-6 text-pink-600" />
@@ -381,7 +381,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   value={form.project_name}
                   onChange={(e) => setForm({ ...form, project_name: e.target.value })}
                   placeholder="e.g., Water Damage - East Wing"
-                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-pink-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-pink-500 outline-none"
                 />
               </div>
 
@@ -391,7 +391,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   value={form.project_description}
                   onChange={(e) => setForm({ ...form, project_description: e.target.value })}
                   placeholder="Describe the recovery project..."
-                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-pink-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-pink-500 outline-none"
                   rows={2}
                 />
               </div>
@@ -402,7 +402,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   <select
                     value={form.disaster_type}
                     onChange={(e) => setForm({ ...form, disaster_type: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-pink-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-pink-500 outline-none"
                   >
                     <option value="">Select...</option>
                     {disasterTypes.map((type) => (
@@ -419,7 +419,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                     type="date"
                     value={form.disaster_date}
                     onChange={(e) => setForm({ ...form, disaster_date: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-pink-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-pink-500 outline-none"
                   />
                 </div>
               </div>
@@ -434,7 +434,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                     setForm({ ...form, estimated_items_affected: e.target.value ? parseInt(e.target.value) : undefined })
                   }
                   placeholder="Estimated count of damaged items"
-                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-pink-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-pink-500 outline-none"
                 />
               </div>
 
@@ -443,7 +443,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {["Main Floor", "Children's Area", "Teen Area", "Adult Area", "Reference", "Makerspace"].map(
                     (area) => (
-                      <label key={area} className="flex items-center gap-2 p-2 hover:bg-earth-50">
+                      <label key={area} className="flex items-center gap-2 p-2 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
                         <input
                           type="checkbox"
                           checked={form.affected_areas.includes(area)}
@@ -472,7 +472,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

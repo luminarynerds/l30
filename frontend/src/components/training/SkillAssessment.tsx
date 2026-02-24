@@ -331,7 +331,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 </div>
                 <button
                   onClick={() => setDeleteQuestionConfirm({ index, question: question.question })}
-                  className="rounded-xl p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                  className="rounded-xl p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
                   aria-label="Delete question"
                 >
                   <Trash2 className="w-5 h-5" aria-hidden="true" />

@@ -246,19 +246,19 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       <div className={`flex items-center gap-1 ${className}`}>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="p-2 rounded-lg hover:bg-earth-100 transition-colors"
+          className="p-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
           aria-label="Share this item"
           aria-expanded={isOpen}
           disabled={isLoading}
         >
-          <Share2 aria-hidden="true" className="w-5 h-5 text-earth-600" />
+          <Share2 aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-400" />
         </button>
         {shouldShowCounts && totalShares > 0 && (
-          <span className="text-xs font-medium text-earth-600">{totalShares}</span>
+          <span className="text-xs font-medium text-earth-600 dark:text-earth-400">{totalShares}</span>
         )}
 
         {isOpen && (
-          <div className="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border border-earth-200 p-2 z-50 flex gap-1">
+          <div className="absolute right-0 mt-2 bg-white dark:bg-earth-800 rounded-lg shadow-lg border border-earth-200 dark:border-earth-700 p-2 z-50 flex gap-1">
             {enabledPlatforms.map(platform => (
               <button
                 key={platform}

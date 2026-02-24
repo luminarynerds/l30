@@ -200,7 +200,7 @@ describe('EventCardSkeleton Component', () => {
     it('has dark mode classes on content elements', () => {
       render(<EventCardSkeleton />)
 
-      const elements = document.querySelectorAll('.skeleton-body .bg-earth-200')
+      const elements = document.querySelectorAll('.skeleton-body .bg-earth-200 dark:bg-earth-600')
       elements.forEach(element => {
         expect(element.className).toContain('dark:bg-earth-700')
       })

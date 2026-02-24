@@ -514,7 +514,7 @@ export default function CareersPage(): React.ReactElement {
                       </div>
                     </div>
                     <div className="flex-shrink-0">
-                      <ArrowRight className="w-5 h-5 text-earth-500 group-open:rotate-90 transition-transform" />
+                      <ArrowRight className="w-5 h-5 text-earth-500 dark:text-earth-400 group-open:rotate-90 transition-transform" />
                     </div>
                   </div>
                 </summary>
@@ -559,7 +559,7 @@ export default function CareersPage(): React.ReactElement {
                       <ul className="space-y-2">
                         {job.preferred.map((item, index) => (
                           <li key={index} className="flex items-start gap-2 text-sm text-earth-600 dark:text-earth-400">
-                            <span className="text-earth-500">•</span>
+                            <span className="text-earth-500 dark:text-earth-400">•</span>
                             {item}
                           </li>
                         ))}

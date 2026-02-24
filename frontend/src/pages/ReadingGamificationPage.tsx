@@ -102,9 +102,9 @@ export default function ReadingGamificationPage(): React.ReactElement {
   const getBadgeColor = (type: string) => {
     const colors: Record<string, string> = {
       bronze: 'bg-amber-700 text-amber-100',
-      silver: 'bg-earth-400 text-earth-900',
-      gold: 'bg-yellow-500 text-yellow-900',
-      platinum: 'bg-purple-400 text-purple-900',
+      silver: 'bg-earth-400 text-earth-900 dark:text-earth-50',
+      gold: 'bg-yellow-500 text-yellow-900 dark:text-yellow-200',
+      platinum: 'bg-purple-400 text-purple-900 dark:text-purple-200',
     }
     return colors[type] || colors.bronze
   }
@@ -145,7 +145,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
               </div>
               <button
                 onClick={() => setShowLogModal(true)}
-                className="flex items-center gap-2 px-6 py-3 bg-white text-lsc-orange rounded-lg font-semibold hover:bg-orange-100 transition-colors"
+                className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-earth-800 text-lsc-orange rounded-lg font-semibold hover:bg-orange-100 transition-colors"
               >
                 <Clock className="w-5 h-5" />
                 Log Reading
@@ -310,8 +310,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     className={`p-4 flex items-center gap-4 ${entry.user_id === user?.id ? 'bg-lsc-orange/10' : ''}`}
                   >
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-                      index === 0 ? 'bg-yellow-500 text-yellow-900' :
-                      index === 1 ? 'bg-earth-400 text-earth-900' :
+                      index === 0 ? 'bg-yellow-500 text-yellow-900 dark:text-yellow-200' :
+                      index === 1 ? 'bg-earth-400 text-earth-900 dark:text-earth-50' :
                       index === 2 ? 'bg-amber-600 text-amber-100' :
                       'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
                     }`}>
@@ -357,7 +357,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
                         achievement.earned_at ? getBadgeColor(achievement.badge_type) : 'bg-earth-200 dark:bg-earth-700'
                       }`}>
-                        <Medal className={`w-7 h-7 ${achievement.earned_at ? '' : 'text-earth-500'}`} />
+                        <Medal className={`w-7 h-7 ${achievement.earned_at ? '' : 'text-earth-500 dark:text-earth-400'}`} />
                       </div>
                       <div className="flex-1">
                         <h4 className="font-semibold text-earth-900 dark:text-earth-100">{achievement.name}</h4>
@@ -462,7 +462,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                               <p className="text-sm text-earth-600 dark:text-earth-400">{milestone.milestone}</p>
                             </div>
                           </div>
-                          <span className="text-xs text-earth-500">{new Date(milestone.achieved_at).toLocaleDateString()}</span>
+                          <span className="text-xs text-earth-500 dark:text-earth-400">{new Date(milestone.achieved_at).toLocaleDateString()}</span>
                         </div>
                       ))}
                     </div>
