@@ -27,6 +27,7 @@ from ..core.exceptions import (
     ForbiddenError,
     ResourceNotFoundError,
 )
+from ..core.tracing import get_tracer, add_span_attributes, record_exception
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.user import User
@@ -38,6 +39,7 @@ from .unified_circulation_service import (
 )
 
 logger = logging.getLogger(__name__)
+tracer = get_tracer(__name__)
 
 HOLD_EXPIRY_DAYS = 7
 
@@ -84,58 +86,70 @@ class CheckoutFacadeService:
             ResourceNotFoundError: If patron or item not found
             ForbiddenError: If patron account is blocked
         """
-        warnings = []
-
-        # Fetch patron
-        patron_result = await self.db.execute(
-            select(User).where(User.id == patron_id)
-        )
-        patron = patron_result.scalar_one_or_none()
-
-        if not patron:
-            raise ResourceNotFoundError(code=ErrorCode.PATRON_NOT_FOUND, message="Patron not found")
-        if not patron.is_active:
-            raise ForbiddenError(code=ErrorCode.PATRON_BLOCKED, message="Patron account is blocked")
-
-        # Check card expiration - staff can override but should be warned
-        card_valid, days_remaining = await check_card_expiration(patron, self.db)
-        if not card_valid:
-            days_expired = abs(days_remaining) if days_remaining is not None else 0
-            warnings.append(
-                f"WARNING: Patron's library card expired {days_expired} days ago. "
-                f"Consider renewing their card."
+        with tracer.start_as_current_span("checkout.staff_checkout") as span:
+            add_span_attributes(
+                **{"checkout.patron_id": patron_id, "checkout.barcode": barcode,
+                   "checkout.staff_id": staff_user.id}
             )
-            logger.warning(
-                f"Staff {staff_user.id} checking out to patron {patron_id} with expired card "
-                f"(expired {days_expired} days ago)"
-            )
-        elif days_remaining is not None and days_remaining <= 30:
-            # Warn about cards expiring soon
-            warnings.append(
-                f"NOTE: Patron's library card expires in {days_remaining} days."
-            )
+            warnings = []
 
-        # Fetch item by barcode
-        item_result = await self.db.execute(
-            select(CatalogItem).where(CatalogItem.barcode == barcode)
-        )
-        item = item_result.scalar_one_or_none()
+            # Fetch patron
+            with tracer.start_as_current_span("checkout.fetch_patron"):
+                patron_result = await self.db.execute(
+                    select(User).where(User.id == patron_id)
+                )
+                patron = patron_result.scalar_one_or_none()
 
-        if not item:
-            raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found with that barcode")
+            if not patron:
+                raise ResourceNotFoundError(code=ErrorCode.PATRON_NOT_FOUND, message="Patron not found")
+            if not patron.is_active:
+                raise ForbiddenError(code=ErrorCode.PATRON_BLOCKED, message="Patron account is blocked")
 
-        # Use unified service with staff override
-        checkout_response, _ = await checkout_item(
-            patron=patron,
-            item_id=item.id,
-            db=self.db,
-            is_staff_operation=True,
-        )
+            # Check card expiration - staff can override but should be warned
+            with tracer.start_as_current_span("checkout.check_card_expiration"):
+                card_valid, days_remaining = await check_card_expiration(patron, self.db)
+            if not card_valid:
+                days_expired = abs(days_remaining) if days_remaining is not None else 0
+                add_span_attributes(**{"checkout.card_expired": True, "checkout.days_expired": days_expired})
+                warnings.append(
+                    f"WARNING: Patron's library card expired {days_expired} days ago. "
+                    f"Consider renewing their card."
+                )
+                logger.warning(
+                    f"Staff {staff_user.id} checking out to patron {patron_id} with expired card "
+                    f"(expired {days_expired} days ago)"
+                )
+            elif days_remaining is not None and days_remaining <= 30:
+                # Warn about cards expiring soon
+                warnings.append(
+                    f"NOTE: Patron's library card expires in {days_remaining} days."
+                )
 
-        return {
-            "checkout": checkout_response,
-            "warnings": warnings if warnings else None,
-        }
+            # Fetch item by barcode
+            with tracer.start_as_current_span("checkout.fetch_item"):
+                item_result = await self.db.execute(
+                    select(CatalogItem).where(CatalogItem.barcode == barcode)
+                )
+                item = item_result.scalar_one_or_none()
+
+            if not item:
+                raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found with that barcode")
+
+            add_span_attributes(**{"checkout.item_id": item.id, "checkout.item_title": item.title})
+
+            # Use unified service with staff override
+            with tracer.start_as_current_span("checkout.execute_checkout"):
+                checkout_response, _ = await checkout_item(
+                    patron=patron,
+                    item_id=item.id,
+                    db=self.db,
+                    is_staff_operation=True,
+                )
+
+            return {
+                "checkout": checkout_response,
+                "warnings": warnings if warnings else None,
+            }
 
     async def staff_checkin(
         self,
@@ -156,77 +170,88 @@ class CheckoutFacadeService:
             ResourceNotFoundError: If checkout not found
             BusinessLogicError: If checkout is not active
         """
-        result = await self.db.execute(select(Checkout).where(Checkout.id == checkout_id))
-        checkout = result.scalar_one_or_none()
-
-        if not checkout:
-            raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="Checkout not found")
-
-        if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-            raise BusinessLogicError(code=ErrorCode.INVALID_STATE, message="This checkout is not active")
-
-        item_result = await self.db.execute(
-            select(CatalogItem).where(CatalogItem.id == checkout.item_id)
-        )
-        item = item_result.scalar_one_or_none()
-
-        checkout.status = CheckoutStatus.returned
-        checkout.returned_at = utc_now()
-
-        # Process any expired holds first
-        from .lifecycle import process_expired_holds
-
-        await process_expired_holds(self.db, item_id=checkout.item_id)
-
-        hold_result = await self.db.execute(
-            select(Hold)
-            .where(Hold.item_id == checkout.item_id, Hold.status == HoldStatus.pending)
-            .order_by(Hold.position)
-        )
-        next_hold = hold_result.scalar_one_or_none()
-
-        if next_hold:
-            item.status = ItemStatus.on_hold
-            next_hold.status = HoldStatus.ready
-            next_hold.notified_at = utc_now()
-            hold_user_result = await self.db.execute(
-                select(User).where(User.id == next_hold.user_id)
+        with tracer.start_as_current_span("checkout.staff_checkin") as span:
+            add_span_attributes(
+                **{"checkin.checkout_id": checkout_id, "checkin.staff_id": staff_user.id}
             )
-            hold_user = hold_user_result.scalar_one_or_none()
-            hold_expiry = (
-                await get_user_hold_expiry(hold_user, self.db)
-                if hold_user
-                else HOLD_EXPIRY_DAYS
+
+            result = await self.db.execute(select(Checkout).where(Checkout.id == checkout_id))
+            checkout = result.scalar_one_or_none()
+
+            if not checkout:
+                raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="Checkout not found")
+
+            if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
+                raise BusinessLogicError(code=ErrorCode.INVALID_STATE, message="This checkout is not active")
+
+            item_result = await self.db.execute(
+                select(CatalogItem).where(CatalogItem.id == checkout.item_id)
             )
-            next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
-        else:
-            item.status = ItemStatus.available
+            item = item_result.scalar_one_or_none()
 
-        await self.db.commit()
-        await self.db.refresh(checkout)
+            checkout.status = CheckoutStatus.returned
+            checkout.returned_at = utc_now()
 
-        # Invalidate cache
-        await invalidate_catalog_cache()
+            # Process any expired holds first
+            from .lifecycle import process_expired_holds
 
-        # Send notification if hold became ready
-        if next_hold and item:
-            await self._notify_hold_ready(next_hold, item)
+            with tracer.start_as_current_span("checkin.process_expired_holds"):
+                await process_expired_holds(self.db, item_id=checkout.item_id)
 
-        return {
-            "message": "Item checked in successfully",
-            "checkout": CheckoutResponse(
-                id=checkout.id,
-                user_id=checkout.user_id,
-                item_id=checkout.item_id,
-                status=checkout.status,
-                checked_out_at=checkout.checked_out_at,
-                due_date=checkout.due_date,
-                returned_at=checkout.returned_at,
-                renewal_count=checkout.renewal_count,
-                item_title=item.title if item else None,
-                item_author=item.author if item else None,
-            ),
-        }
+            with tracer.start_as_current_span("checkin.check_next_hold"):
+                hold_result = await self.db.execute(
+                    select(Hold)
+                    .where(Hold.item_id == checkout.item_id, Hold.status == HoldStatus.pending)
+                    .order_by(Hold.position)
+                )
+                next_hold = hold_result.scalar_one_or_none()
+
+            if next_hold:
+                add_span_attributes(**{"checkin.has_next_hold": True, "checkin.next_hold_id": next_hold.id})
+                item.status = ItemStatus.on_hold
+                next_hold.status = HoldStatus.ready
+                next_hold.notified_at = utc_now()
+                hold_user_result = await self.db.execute(
+                    select(User).where(User.id == next_hold.user_id)
+                )
+                hold_user = hold_user_result.scalar_one_or_none()
+                hold_expiry = (
+                    await get_user_hold_expiry(hold_user, self.db)
+                    if hold_user
+                    else HOLD_EXPIRY_DAYS
+                )
+                next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+            else:
+                add_span_attributes(**{"checkin.has_next_hold": False})
+                item.status = ItemStatus.available
+
+            await self.db.commit()
+            await self.db.refresh(checkout)
+
+            # Invalidate cache
+            with tracer.start_as_current_span("checkin.invalidate_cache"):
+                await invalidate_catalog_cache()
+
+            # Send notification if hold became ready
+            if next_hold and item:
+                with tracer.start_as_current_span("checkin.notify_hold_ready"):
+                    await self._notify_hold_ready(next_hold, item)
+
+            return {
+                "message": "Item checked in successfully",
+                "checkout": CheckoutResponse(
+                    id=checkout.id,
+                    user_id=checkout.user_id,
+                    item_id=checkout.item_id,
+                    status=checkout.status,
+                    checked_out_at=checkout.checked_out_at,
+                    due_date=checkout.due_date,
+                    returned_at=checkout.returned_at,
+                    renewal_count=checkout.renewal_count,
+                    item_title=item.title if item else None,
+                    item_author=item.author if item else None,
+                ),
+            }
 
     async def staff_checkin_barcode(
         self,
