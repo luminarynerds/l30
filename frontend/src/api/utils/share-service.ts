@@ -33,6 +33,67 @@ export interface ShareStats {
   last_shared_at: string | null
 }
 
+export interface SharingConfig {
+  sharing_enabled: boolean
+  share_buttons_enabled: boolean
+  share_counts_enabled: boolean
+  utm_tracking_enabled: boolean
+  utm_source?: string | null
+  utm_medium?: string | null
+}
+
+/** Cached config with expiry to avoid hitting the API on every share. */
+let _configCache: { data: SharingConfig; expiresAt: number } | null = null
+const CONFIG_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
+
+/**
+ * Fetch social sharing config from the backend.
+ * Uses a 5-minute in-memory cache to avoid redundant requests.
+ */
+export async function fetchSharingConfig(): Promise<SharingConfig | null> {
+  if (_configCache && Date.now() < _configCache.expiresAt) {
+    return _configCache.data
+  }
+
+  try {
+    const response = await fetchApi<Response>('/v1/sharing/config', { method: 'GET' })
+    if (!response.ok) return null
+    const data: SharingConfig = await response.json()
+    _configCache = { data, expiresAt: Date.now() + CONFIG_CACHE_TTL_MS }
+    return data
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Append UTM parameters to a URL based on the sharing config.
+ * The platform name is used as utm_campaign so each share channel is trackable.
+ */
+export function appendUtmParams(
+  url: string,
+  platform: SharePlatform,
+  config: SharingConfig,
+): string {
+  if (!config.utm_tracking_enabled) return url
+
+  try {
+    const parsed = new URL(url)
+    if (config.utm_source) parsed.searchParams.set('utm_source', config.utm_source)
+    if (config.utm_medium) parsed.searchParams.set('utm_medium', config.utm_medium)
+    parsed.searchParams.set('utm_campaign', platform)
+    return parsed.toString()
+  } catch {
+    // If the URL can't be parsed (e.g. relative path), fall back to string concatenation
+    const separator = url.includes('?') ? '&' : '?'
+    const parts: string[] = []
+    if (config.utm_source) parts.push(`utm_source=${encodeURIComponent(config.utm_source)}`)
+    if (config.utm_medium) parts.push(`utm_medium=${encodeURIComponent(config.utm_medium)}`)
+    parts.push(`utm_campaign=${encodeURIComponent(platform)}`)
+    return `${url}${separator}${parts.join('&')}`
+  }
+}
+
 /**
  * Generate URL-encoded text for sharing
  */
@@ -231,13 +292,13 @@ export async function trackShare(
   platform: SharePlatform
 ): Promise<{ success: boolean; message?: string }> {
   try {
-    const response = await fetchApi<Response>('/v1/sharing/track', {
+    const params = new URLSearchParams({
+      resource_type: resourceType,
+      resource_id: String(resourceId),
+      platform: platform,
+    })
+    const response = await fetchApi<Response>(`/v1/sharing/track?${params.toString()}`, {
       method: 'POST',
-      body: JSON.stringify({
-        resource_type: resourceType,
-        resource_id: resourceId,
-        platform: platform,
-      }),
     })
 
     if (!response.ok) {
@@ -277,7 +338,10 @@ export async function getShareStats(
 }
 
 /**
- * Share a resource and track the action
+ * Share a resource and track the action.
+ *
+ * Fetches the admin sharing config to apply UTM parameters to the resource
+ * URL before generating platform-specific share URLs.
  */
 export async function shareResource(
   platform: SharePlatform,
@@ -288,12 +352,20 @@ export async function shareResource(
     console.error('Failed to track share event:', getErrorMessage(error, 'Failed to track share'))
   })
 
+  // Fetch sharing config to apply UTM params (uses cache, non-blocking on failure)
+  const config = await fetchSharingConfig()
+
+  // Build a resource copy with UTM-tagged URL when config is available
+  const taggedResource: ShareableResource = config
+    ? { ...resource, url: appendUtmParams(resource.url, platform, config) }
+    : resource
+
   // Get the share URL
-  const shareUrl = getShareUrl(platform, resource)
+  const shareUrl = getShareUrl(platform, taggedResource)
 
   // Open share window or copy to clipboard
   if (platform === 'copy_link') {
-    return await copyToClipboard(shareUrl)
+    return await copyToClipboard(taggedResource.url)
   } else if (platform === 'email') {
     window.location.href = shareUrl
     return true
