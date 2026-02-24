@@ -128,7 +128,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             onBlur={() => handleFieldBlur('name')}
             placeholder="e.g., Reference Interview Techniques"
-            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-400 dark:placeholder-earth-400 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
+            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
               touched.name && errors.name
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
                 : 'border-lsc-border bg-white dark:border-earth-700 dark:bg-lsc-brown'
@@ -155,7 +155,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             placeholder="Describe what this skill encompasses..."
             rows={4}
-            className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-400 dark:placeholder-earth-400 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           />
         </div>
 
@@ -172,7 +172,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             onBlur={() => handleFieldBlur('category')}
             placeholder="e.g., Circulation, Reference, Technical Services"
-            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-400 dark:placeholder-earth-400 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
+            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
               touched.category && errors.category
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
                 : 'border-lsc-border bg-white dark:border-earth-700 dark:bg-lsc-brown'

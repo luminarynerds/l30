@@ -138,7 +138,7 @@ export default function AddRoleModal({
                 aria-required="true"
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? 'add-role-name-error' : undefined}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-400 dark:placeholder-earth-400 ${
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 ${
                   errors.name
                     ? 'border-red-500 dark:border-red-500'
                     : 'border-earth-300 dark:border-earth-600'
@@ -165,7 +165,7 @@ export default function AddRoleModal({
                 rows={4}
                 aria-invalid={!!errors.description}
                 aria-describedby={errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-400 dark:placeholder-earth-400 resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
                   errors.description
                     ? 'border-red-500 dark:border-red-500'
                     : 'border-earth-300 dark:border-earth-600'

@@ -567,7 +567,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <input type="text" placeholder="Search trainings..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search trainings" className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+                  <input type="text" placeholder="Search trainings..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search trainings" className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
                 </div>
                 <div className="flex items-center gap-2">
                   <label htmlFor="status-filter" className="sr-only">Filter by status</label>
