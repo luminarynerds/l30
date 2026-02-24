@@ -77,7 +77,7 @@ async def _check_redis() -> Dict[str, Any]:
     start = time.perf_counter()
     try:
         redis_client = aioredis.from_url(
-            settings.REDIS_URL,
+            settings.redis_url,
             encoding="utf-8",
             decode_responses=True,
             socket_connect_timeout=5,
