@@ -114,12 +114,29 @@ async def _check_redis() -> Dict[str, Any]:
 
 def _check_scheduler() -> Dict[str, Any]:
     """Check APScheduler state, job count, and next-run time."""
+    import fcntl
+
     try:
         from ...services.schedulers.main import get_scheduler
 
         sched = get_scheduler()
         if sched is None:
-            return {"status": "disabled", "message": "Scheduler not initialised"}
+            # This worker doesn't own the scheduler. Check if another worker
+            # holds the lock (meaning the scheduler is running elsewhere).
+            if not settings.scheduler_enabled:
+                return {"status": "disabled", "message": "Scheduler disabled via config"}
+            try:
+                lock_fd = open("/tmp/.lsc_scheduler.lock", "r")
+                fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                # We got the lock — no other worker has it, scheduler isn't running
+                fcntl.flock(lock_fd, fcntl.LOCK_UN)
+                lock_fd.close()
+                return {"status": "unhealthy", "message": "Scheduler enabled but not running"}
+            except (IOError, OSError):
+                # Lock is held by another worker — scheduler is running there
+                return {"status": "healthy", "message": "Running on another worker"}
+            except FileNotFoundError:
+                return {"status": "unhealthy", "message": "Scheduler lock file not found"}
 
         running = sched.running
         jobs = sched.get_jobs()
