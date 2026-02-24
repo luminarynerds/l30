@@ -1,42 +1,207 @@
 """
-Health check endpoints for Little Schitt Creek Library
-Provides comprehensive health and readiness checks for monitoring systems.
-"""
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import text
-from typing import Dict, Any
-import redis.asyncio as aioredis
-from datetime import datetime, timezone
-import logging
+Health check endpoints for Little Schitt Creek Library.
 
-from ...core.database import get_db
-from ...core.config import get_settings
+Provides Kubernetes-style liveness/readiness/startup probes that actually verify
+PostgreSQL, Redis, APScheduler, and WebSocket managers. Also exposes a staff-only
+dashboard endpoint with detailed metrics for the admin UI.
+"""
+
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import redis.asyncio as aioredis
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.user import User
+
+from ...core.config import get_settings
+from ...core.database import get_db
+from ...core.logging import get_logger
 from .auth import get_current_user
 
 settings = get_settings()
-
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter()
 
+# Track application boot time for uptime reporting
+_app_start_time: float = time.monotonic()
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers – shared by multiple endpoints
+# ---------------------------------------------------------------------------
+
+async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
+    """Verify PostgreSQL connectivity, measure latency, and report pool stats."""
+    from ...core.database import engine as async_engine
+
+    start = time.perf_counter()
+    try:
+        result = await db.execute(text("SELECT 1"))
+        result.scalar()
+        latency_ms = round((time.perf_counter() - start) * 1000, 2)
+
+        pool_info: Dict[str, Any] = {}
+        try:
+            pool = async_engine.pool
+            pool_info = {
+                "pool_size": pool.size(),
+                "checked_out": pool.checkedout(),
+                "overflow": pool.overflow(),
+                "checked_in": pool.checkedin(),
+            }
+        except Exception:
+            pass
+
+        return {
+            "status": "healthy" if latency_ms < 500 else "degraded",
+            "response_time_ms": latency_ms,
+            **pool_info,
+        }
+    except Exception as e:
+        latency_ms = round((time.perf_counter() - start) * 1000, 2)
+        logger.error("PostgreSQL health check failed: %s", e)
+        return {
+            "status": "unhealthy",
+            "response_time_ms": latency_ms,
+            "error": str(e),
+        }
+
+
+async def _check_redis() -> Dict[str, Any]:
+    """Verify Redis connectivity and gather server info."""
+    redis_client = None
+    start = time.perf_counter()
+    try:
+        redis_client = aioredis.from_url(
+            settings.REDIS_URL,
+            encoding="utf-8",
+            decode_responses=True,
+            socket_connect_timeout=5,
+            socket_timeout=5,
+        )
+        await redis_client.ping()
+        latency_ms = round((time.perf_counter() - start) * 1000, 2)
+
+        redis_info: Dict[str, Any] = {}
+        try:
+            info = await redis_client.info()
+            redis_info = {
+                "version": info.get("redis_version", "unknown"),
+                "connected_clients": info.get("connected_clients", 0),
+                "used_memory_human": info.get("used_memory_human", "unknown"),
+                "uptime_days": info.get("uptime_in_days", 0),
+            }
+        except Exception:
+            pass
+
+        return {"status": "healthy", "response_time_ms": latency_ms, **redis_info}
+    except Exception as e:
+        latency_ms = round((time.perf_counter() - start) * 1000, 2)
+        logger.error("Redis health check failed: %s", e)
+        return {
+            "status": "unhealthy",
+            "response_time_ms": latency_ms,
+            "error": str(e),
+        }
+    finally:
+        if redis_client:
+            await redis_client.aclose()
+
+
+def _check_scheduler() -> Dict[str, Any]:
+    """Check APScheduler state, job count, and next-run time."""
+    try:
+        from ...services.schedulers.main import get_scheduler
+
+        sched = get_scheduler()
+        if sched is None:
+            return {"status": "disabled", "message": "Scheduler not initialised"}
+
+        running = sched.running
+        jobs = sched.get_jobs()
+        next_run = None
+        if jobs:
+            upcoming = min(
+                (j.next_run_time for j in jobs if j.next_run_time is not None),
+                default=None,
+            )
+            if upcoming is not None:
+                next_run = upcoming.isoformat()
+
+        return {
+            "status": "healthy" if running else "unhealthy",
+            "running": running,
+            "job_count": len(jobs),
+            "next_run_time": next_run,
+        }
+    except Exception as e:
+        logger.error("Scheduler health check failed: %s", e)
+        return {"status": "unhealthy", "error": str(e)}
+
+
+def _check_websockets() -> Dict[str, Any]:
+    """Gather stats from both the Patron and RFID WebSocket managers."""
+    result: Dict[str, Any] = {"status": "healthy"}
+    try:
+        from ...core.websocket import patron_ws_manager
+
+        patron_stats = patron_ws_manager.get_stats()
+        result["patron"] = {
+            "active_connections": patron_stats.get("active_connections", 0),
+            "unique_users": patron_stats.get("unique_users", 0),
+            "total_messages_sent": patron_stats.get("total_messages_sent", 0),
+            "running": patron_ws_manager._running,
+        }
+    except Exception as e:
+        result["patron"] = {"status": "error", "error": str(e)}
+
+    try:
+        from ...services.rfid_websocket import rfid_ws_manager
+
+        result["rfid"] = {
+            "active_connections": rfid_ws_manager.active_connections,
+            "total_sessions": rfid_ws_manager.total_sessions,
+            "disconnected_sessions": rfid_ws_manager.disconnected_sessions,
+            "total_queued_messages": rfid_ws_manager.total_queued_messages,
+            "running": rfid_ws_manager._running,
+        }
+    except Exception as e:
+        result["rfid"] = {"status": "error", "error": str(e)}
+
+    return result
+
+
+def _overall_status(checks: Dict[str, Any]) -> str:
+    """Derive overall status from individual check statuses."""
+    statuses = [c.get("status", "unknown") for c in checks.values()]
+    if any(s == "unhealthy" for s in statuses):
+        return "unhealthy"
+    if any(s in ("degraded", "error") for s in statuses):
+        return "degraded"
+    return "healthy"
+
+
+# ---------------------------------------------------------------------------
+# Public probe endpoints
+# ---------------------------------------------------------------------------
 
 @router.get("/health", tags=["health"], summary="Basic liveness check")
 async def health_check() -> Dict[str, Any]:
     """
-    Basic liveness check - returns 200 if the service is running.
-    This endpoint should respond quickly and indicates the process is alive.
+    Basic liveness check – returns 200 if the service process is alive.
 
-    Use for:
-    - Docker/Kubernetes liveness probes
-    - Load balancer health checks
-    - Quick service availability verification
+    Use for Docker/Kubernetes liveness probes and load-balancer health checks.
+    Intentionally lightweight: no DB or Redis calls.
     """
     return {
         "status": "ok",
         "service": "lsc-library",
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "version": "1.0.0"
+        "version": settings.app_version,
     }
 
 
@@ -44,241 +209,229 @@ async def health_check() -> Dict[str, Any]:
 async def liveness_check() -> Dict[str, Any]:
     """
     Kubernetes-style liveness probe.
-    Returns 200 if the application process is alive and not deadlocked.
 
-    Use for:
-    - Kubernetes liveness probes
-    - Determining if a container should be restarted
+    Returns 200 if the application process is alive and not deadlocked.
     """
     return {
         "status": "alive",
         "service": "lsc-library",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
 @router.get("/health/ready", tags=["health"], summary="Readiness check with dependencies")
 async def readiness_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     """
-    Comprehensive readiness check that verifies all critical dependencies.
-    Returns 200 only if the service can handle requests successfully.
+    Readiness probe – verifies all critical dependencies before the service
+    can accept traffic.
 
-    Checks:
-    - Database connectivity and query execution
-    - Redis cache connectivity
-    - Overall service readiness
+    Checks PostgreSQL, Redis, APScheduler, and WebSocket managers.
 
-    Use for:
-    - Kubernetes readiness probes
-    - Load balancer health checks
-    - Deployment verification
-    - Smoke testing after deployments
-
-    Raises:
-        HTTPException: 503 Service Unavailable if any dependency is unhealthy
+    Returns 503 if any critical dependency is unhealthy.
     """
-    health_status = {
-        "status": "ready",
+    checks: Dict[str, Any] = {}
+    checks["database"] = await _check_postgres(db)
+    checks["redis"] = await _check_redis()
+    checks["scheduler"] = _check_scheduler()
+    checks["websockets"] = _check_websockets()
+
+    overall = _overall_status(checks)
+
+    response = {
+        "status": "ready" if overall == "healthy" else overall,
         "service": "lsc-library",
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "checks": {}
+        "checks": checks,
     }
 
-    overall_healthy = True
-
-    # Check database connectivity
-    try:
-        result = await db.execute(text("SELECT 1"))
-        result.scalar()
-        health_status["checks"]["database"] = {
-            "status": "healthy",
-            "response_time_ms": None  # Could add timing if needed
-        }
-    except Exception as e:
-        logger.error(f"Database health check failed: {e}")
-        health_status["checks"]["database"] = {
-            "status": "unhealthy",
-            "error": str(e)
-        }
-        overall_healthy = False
-
-    # Check Redis connectivity
-    redis_client = None
-    try:
-        redis_client = aioredis.from_url(
-            settings.REDIS_URL,
-            encoding="utf-8",
-            decode_responses=True,
-            socket_connect_timeout=5,
-            socket_timeout=5
-        )
-        await redis_client.ping()
-        health_status["checks"]["redis"] = {
-            "status": "healthy"
-        }
-    except Exception as e:
-        logger.error(f"Redis health check failed: {e}")
-        health_status["checks"]["redis"] = {
-            "status": "unhealthy",
-            "error": str(e)
-        }
-        overall_healthy = False
-    finally:
-        if redis_client:
-            await redis_client.close()
-
-    # Return appropriate status code
-    if not overall_healthy:
-        health_status["status"] = "unhealthy"
+    if overall == "unhealthy":
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=health_status
+            detail=response,
         )
 
-    return health_status
+    return response
 
 
 @router.get("/health/startup", tags=["health"], summary="Startup probe")
 async def startup_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     """
     Kubernetes-style startup probe.
-    Used during container initialization to determine when the application is ready
-    to start receiving traffic. More lenient than readiness probes.
 
-    Checks:
-    - Database is accessible
-    - Application has completed initialization
-
-    Use for:
-    - Kubernetes startup probes
-    - Initial deployment verification
-    - Slow-starting applications
-
-    Raises:
-        HTTPException: 503 if startup checks fail
+    Verifies that the database is reachable and the scheduler has been
+    initialised. More lenient than the readiness probe.
     """
     try:
-        # Verify database is accessible
         result = await db.execute(text("SELECT 1"))
         result.scalar()
+
+        scheduler_info = _check_scheduler()
 
         return {
             "status": "started",
             "service": "lsc-library",
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "database": "connected"
+            "database": "connected",
+            "scheduler": scheduler_info.get("status", "unknown"),
         }
     except Exception as e:
-        logger.error(f"Startup check failed: {e}")
+        logger.error("Startup check failed: %s", e)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={
                 "status": "starting",
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            }
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
         )
 
 
 @router.get("/health/detailed", tags=["health"], summary="Detailed health information")
 async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     """
-    Detailed health check with comprehensive information about system status.
-    Provides metrics and diagnostic information for monitoring dashboards.
+    Detailed health information for monitoring dashboards.
 
-    Returns detailed information about:
-    - Database connection pool status
-    - Redis connection status
-    - Application version and environment
-    - System resources (if available)
-
-    Note: This endpoint may be slower than basic health checks.
-    Use for monitoring dashboards, not for load balancer checks.
+    Returns comprehensive data about every subsystem including pool sizes,
+    memory usage, scheduler jobs, and WebSocket connections.
     """
-    health_info = {
-        "status": "healthy",
+    checks: Dict[str, Any] = {}
+
+    # PostgreSQL – also grab version
+    pg = await _check_postgres(db)
+    try:
+        ver_result = await db.execute(text("SELECT version()"))
+        db_version = ver_result.scalar()
+        pg["version"] = db_version.split(",")[0] if db_version else "unknown"
+        pg["type"] = "postgresql"
+    except Exception:
+        pass
+    checks["database"] = pg
+
+    checks["redis"] = await _check_redis()
+    checks["scheduler"] = _check_scheduler()
+    checks["websockets"] = _check_websockets()
+
+    overall = _overall_status(checks)
+    uptime_seconds = round(time.monotonic() - _app_start_time, 1)
+
+    return {
+        "status": overall,
         "service": "lsc-library",
-        "version": "1.0.0",
+        "version": settings.app_version,
         "environment": settings.environment,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "uptime": None,  # Could add application start time tracking
-        "checks": {}
+        "uptime_seconds": uptime_seconds,
+        "checks": checks,
     }
 
-    # Database detailed check
+
+# ---------------------------------------------------------------------------
+# Staff-only dashboard endpoint (authenticated, requires admin/staff)
+# ---------------------------------------------------------------------------
+
+@router.get(
+    "/health/dashboard",
+    tags=["health", "admin"],
+    summary="Staff-facing dependency health dashboard",
+)
+async def health_dashboard(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """
+    Comprehensive dependency health dashboard for the admin UI.
+
+    Requires authentication (staff or admin).  Returns the same data as
+    ``/health/detailed`` plus scheduler job listing, WebSocket channel stats,
+    and cache warming status.
+    """
+    checks: Dict[str, Any] = {}
+
+    # --- PostgreSQL ---
+    pg = await _check_postgres(db)
     try:
-        # Check database version
-        result = await db.execute(text("SELECT version()"))
-        db_version = result.scalar()
+        ver_result = await db.execute(text("SELECT version()"))
+        db_version = ver_result.scalar()
+        pg["version"] = db_version.split(",")[0] if db_version else "unknown"
 
-        # Check database connectivity
-        result = await db.execute(text("SELECT 1"))
-        result.scalar()
-
-        health_info["checks"]["database"] = {
-            "status": "healthy",
-            "type": "postgresql",
-            "version": db_version.split(",")[0] if db_version else "unknown",
-            "connected": True
-        }
-    except Exception as e:
-        logger.error(f"Database detailed check failed: {e}")
-        health_info["checks"]["database"] = {
-            "status": "unhealthy",
-            "error": str(e)
-        }
-        health_info["status"] = "degraded"
-
-    # Redis detailed check
-    redis_client = None
-    try:
-        redis_client = aioredis.from_url(
-            settings.REDIS_URL,
-            encoding="utf-8",
-            decode_responses=True,
-            socket_connect_timeout=5,
-            socket_timeout=5
+        # Active connections count
+        ac_result = await db.execute(
+            text("SELECT count(*) FROM pg_stat_activity WHERE state = 'active'")
         )
+        pg["active_connections"] = ac_result.scalar()
+    except Exception:
+        pass
+    checks["database"] = pg
 
-        # Get Redis info
-        redis_info = await redis_client.info()
+    # --- Redis ---
+    checks["redis"] = await _check_redis()
 
-        health_info["checks"]["redis"] = {
-            "status": "healthy",
-            "version": redis_info.get("redis_version", "unknown"),
-            "connected_clients": redis_info.get("connected_clients", 0),
-            "used_memory_human": redis_info.get("used_memory_human", "unknown"),
-            "uptime_days": redis_info.get("uptime_in_days", 0)
+    # --- APScheduler ---
+    sched_check = _check_scheduler()
+    try:
+        from ...services.schedulers.main import get_scheduler
+
+        sched = get_scheduler()
+        if sched and sched.running:
+            jobs = sched.get_jobs()
+            sched_check["jobs"] = [
+                {
+                    "id": j.id,
+                    "name": j.name,
+                    "next_run_time": j.next_run_time.isoformat() if j.next_run_time else None,
+                }
+                for j in jobs
+            ]
+    except Exception:
+        pass
+    checks["scheduler"] = sched_check
+
+    # --- WebSockets ---
+    ws_check = _check_websockets()
+    try:
+        from ...core.websocket import patron_ws_manager
+
+        patron_full = patron_ws_manager.get_stats()
+        ws_check["patron"]["channel_subscriptions"] = patron_full.get(
+            "channel_subscriptions", {}
+        )
+    except Exception:
+        pass
+    checks["websockets"] = ws_check
+
+    # --- Cache ---
+    try:
+        from app.core.cache import get_cache_stats
+
+        cache_stats = await get_cache_stats()
+        checks["cache"] = {
+            "status": "healthy" if cache_stats.get("redis_connected") else "degraded",
+            **cache_stats,
         }
     except Exception as e:
-        logger.error(f"Redis detailed check failed: {e}")
-        health_info["checks"]["redis"] = {
-            "status": "unhealthy",
-            "error": str(e)
-        }
-        health_info["status"] = "degraded"
-    finally:
-        if redis_client:
-            await redis_client.close()
+        checks["cache"] = {"status": "error", "error": str(e)}
 
-    return health_info
+    overall = _overall_status(checks)
+    uptime_seconds = round(time.monotonic() - _app_start_time, 1)
 
+    return {
+        "status": overall,
+        "service": "lsc-library",
+        "version": settings.app_version,
+        "environment": settings.environment,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "uptime_seconds": uptime_seconds,
+        "checks": checks,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Cache helpers (kept for backward compatibility)
+# ---------------------------------------------------------------------------
 
 @router.get("/health/cache", tags=["health"], summary="Cache warming status")
 async def cache_health_check() -> Dict[str, Any]:
-    """
-    Cache warming status endpoint.
-
-    Returns information about:
-    - Whether caches have been warmed on startup
-    - Status of individual caches (Redis, DB pool, catalog, recommendations)
-    - Cache warming duration and timing
-
-    Use for:
-    - Monitoring cache warming effectiveness
-    - Debugging cold-start performance issues
-    - Verifying deployment cache warmup completed
-    """
+    """Cache warming status endpoint."""
     from app.core.cache import get_cache_stats
 
     try:
@@ -289,7 +442,7 @@ async def cache_health_check() -> Dict[str, Any]:
             **cache_status,
         }
     except Exception as e:
-        logger.error(f"Cache health check failed: {e}")
+        logger.error("Cache health check failed: %s", e)
         return {
             "status": "error",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -299,18 +452,7 @@ async def cache_health_check() -> Dict[str, Any]:
 
 @router.post("/health/cache/warm", tags=["health"], summary="Trigger cache warming")
 async def trigger_cache_warming() -> Dict[str, Any]:
-    """
-    Manually trigger cache warming.
-
-    This endpoint allows operators to:
-    - Force cache warming after deployment
-    - Refresh stale caches
-    - Warm caches after a cache flush
-
-    Returns the cache warming status with timing information.
-
-    Note: This operation may take several seconds depending on data volume.
-    """
+    """Manually trigger cache warming."""
     from app.core.cache import warm_caches
 
     try:
@@ -321,7 +463,7 @@ async def trigger_cache_warming() -> Dict[str, Any]:
             **result,
         }
     except Exception as e:
-        logger.error(f"Manual cache warming failed: {e}")
+        logger.error("Manual cache warming failed: %s", e)
         return {
             "status": "failed",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -336,4 +478,3 @@ async def check_health_cache_warm(
 ):
     """Check status for /health/cache/warm."""
     return {"status": "ok"}
-

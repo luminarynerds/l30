@@ -52,6 +52,7 @@ const AdminRecommendationsPage = lazy(() => import('../pages/AdminRecommendation
 const AdminSemanticSearchPage = lazy(() => import('../pages/AdminSemanticSearchPage'))
 const AdminSystemLimitsPage = lazy(() => import('../pages/AdminSystemLimitsPage'))
 const AdminAPIStatusPage = lazy(() => import('../pages/AdminAPIStatusPage'))
+const AdminSystemHealthPage = lazy(() => import('../pages/AdminSystemHealthPage'))
 const AdminMonitoringPage = lazy(() => import('../pages/AdminMonitoringPage'))
 const AdminCacheMetricsPage = lazy(() => import('../pages/AdminCacheMetricsPage'))
 const AdminLinkHealthPage = lazy(() => import('../pages/AdminLinkHealthPage'))
@@ -129,6 +130,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="semantic-search" element={<StaffAuth><AdminSemanticSearchPage /></StaffAuth>} />
       <Route path="system-limits" element={<AdminAuth><AdminSystemLimitsPage /></AdminAuth>} />
       <Route path="api-status" element={<AdminAuth><AdminAPIStatusPage /></AdminAuth>} />
+      <Route path="system-health" element={<AdminAuth><AdminSystemHealthPage /></AdminAuth>} />
       <Route path="monitoring" element={<AdminAuth><AdminMonitoringPage /></AdminAuth>} />
       <Route path="cache" element={<AdminAuth><AdminCacheMetricsPage /></AdminAuth>} />
       <Route path="link-health" element={<AdminAuth><AdminLinkHealthPage /></AdminAuth>} />
