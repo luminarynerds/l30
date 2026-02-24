@@ -173,3 +173,145 @@ Build a unified dependency health system with Kubernetes-compatible probes:
 - `backend/app/api/v1/system_status.py` (add dashboard endpoint)
 - `docker-compose.yml` (update health check config)
 - `frontend/src/pages/AdminMonitoringPage.tsx` (display dashboard)
+
+---
+
+## Enhancement 4: OpenAPI-Generated TypeScript Client to Replace Hand-Maintained API Layer
+
+### Problem
+
+The frontend has **128 hand-written API client files** in `frontend/src/api/` (e.g., `circulation-api.ts`, `catalog-api.ts`, `board-api.ts`), each manually defining request functions, URL paths, and TypeScript types that must stay in sync with the backend's FastAPI endpoints and Pydantic schemas. Meanwhile, FastAPI automatically produces a complete OpenAPI 3.1 specification at `/openapi.json` that already describes every route, parameter, request body, and response model.
+
+There is no mechanism to detect when a backend schema change (renaming a field, adding a required parameter, changing a response shape) breaks the frontend. Drift between the two layers is discovered only at runtime or during manual testing. With 297 backend endpoint files and 128 frontend API files, keeping them aligned manually does not scale.
+
+### Proposed Solution
+
+Auto-generate the frontend API client from the backend's OpenAPI spec:
+
+**Tooling changes:**
+
+1. Add `openapi-typescript` (for type generation) and `openapi-fetch` (for a type-safe fetch wrapper) to `frontend/package.json` as dev/runtime dependencies. These are lightweight, well-maintained libraries specifically designed for this workflow.
+
+2. Add a `generate:api` npm script that fetches `http://localhost:8000/openapi.json` and produces `frontend/src/api/generated/schema.d.ts` containing all request/response types.
+
+3. Create a thin `frontend/src/api/generated/client.ts` wrapper using `openapi-fetch` that provides typed `GET`, `POST`, `PUT`, `DELETE` methods keyed by path, replacing the manual fetch calls in the 128 individual files.
+
+**CI changes:**
+
+4. Add a CI step that generates the types from the backend's OpenAPI spec and runs `tsc --noEmit` to catch type mismatches. If a backend PR changes a response shape that the frontend depends on, the build fails immediately.
+
+**Migration path:**
+
+5. Migrate incrementally: new API calls use the generated client, existing files are converted domain-by-domain. The hand-written files can coexist with the generated client during transition.
+
+### Impact
+
+- Eliminates an entire class of bugs (frontend/backend type drift) caught only at runtime today
+- Reduces boilerplate: new backend endpoints are immediately callable from the frontend with full type safety -- no manual API file needed
+- CI catches breaking API changes before merge, not after deployment
+- Reduces 128 hand-maintained API files to a single generated source of truth
+
+### Key files to modify
+
+- `frontend/package.json` (add `openapi-typescript`, `openapi-fetch`)
+- New: `frontend/src/api/generated/schema.d.ts` (auto-generated types)
+- New: `frontend/src/api/generated/client.ts` (type-safe fetch wrapper)
+- New: `scripts/generate-api-types.sh` (generation script)
+- CI configuration (add type-check step after generation)
+- Incremental migration of existing `frontend/src/api/*.ts` files
+
+---
+
+## Enhancement 5: Background Job Dashboard with Retry Controls
+
+### Problem
+
+The system runs **37 APScheduler background jobs** (fine calculation, hold expiration, overdue notifications, cache warming, data retention, and more) managed by `backend/app/services/unified_scheduler.py` and `backend/app/services/job_manager.py`. While a `JobExecutionContext` and `RetryConfig` exist in `backend/app/services/job_failure_service.py`, there are two operational gaps:
+
+1. **No staff-visible job dashboard.** Job execution history, failure records, and dead letter queue entries are stored in the database (`JobExecutionLog`, `FailedJobRecord` models) but there is no admin UI to view them. When a nightly fine calculation fails, the only evidence is a Sentry alert or a log line -- staff cannot see which jobs are healthy, which have failed, or retry them.
+
+2. **Inconsistent retry adoption.** The `RetryConfig` class supports exponential backoff with jitter (initial delay 2s, max 300s, configurable retries), but not all job handlers wrap their logic in the retry decorator. The `calculate_daily_overdue_fines` function uses `JobExecutionContext` for tracking, but the retry-with-backoff path is not uniformly applied across all 37 jobs.
+
+Additionally, the `PerformanceMiddleware` (`backend/app/middleware/performance_middleware.py`) exists and is fully implemented but is **never registered** in the middleware stack (`backend/app/core/middleware_config.py`), so no structured endpoint-level latency metrics are being collected.
+
+### Proposed Solution
+
+**Backend changes:**
+
+1. Create `backend/app/api/v1/job_dashboard.py` with staff-authenticated endpoints:
+   - `GET /api/v1/jobs` -- list all registered jobs with last execution time, status, next run
+   - `GET /api/v1/jobs/{job_id}/history` -- paginated execution history from `JobExecutionLog`
+   - `GET /api/v1/jobs/failures` -- dead letter queue entries from `FailedJobRecord`
+   - `POST /api/v1/jobs/{job_id}/retry` -- manually retry a failed job
+   - `POST /api/v1/jobs/{job_id}/trigger` -- manually trigger an on-demand run
+
+2. Audit all 37 job handlers in `job_executor.py` and wrap any that lack retry logic with the existing `RetryConfig` / `@with_retry` decorator from `job_failure_service.py`, ensuring consistent failure handling.
+
+3. Register `PerformanceMiddleware` in `middleware_config.py` to activate the endpoint-level metrics that are already implemented but dormant.
+
+**Frontend changes:**
+
+4. Add a "Background Jobs" tab to the admin monitoring section showing job status cards, execution timeline, failure alerts, and retry buttons.
+
+### Impact
+
+- Gives operations staff visibility into the 37 background jobs that silently maintain system health (fines, holds, notifications, cache)
+- Enables manual intervention: if the nightly fine job fails, staff can see the error and retry it from the UI instead of waiting for the next scheduled run
+- Activates the already-written `PerformanceMiddleware` to collect endpoint latency data with zero new code
+- Standardizes retry behavior across all background jobs
+
+### Key files to modify
+
+- New: `backend/app/api/v1/job_dashboard.py`
+- `backend/app/services/job_executor.py` (wrap handlers with `@with_retry`)
+- `backend/app/core/middleware_config.py` (register `PerformanceMiddleware`)
+- `backend/app/main.py` (register job dashboard router)
+- New: `frontend/src/pages/AdminJobDashboardPage.tsx`
+
+---
+
+## Enhancement 6: Migrate Synchronous ORM Calls to Async and Add Query Performance Guards
+
+### Problem
+
+The backend is an async-first application built on FastAPI with `asyncpg` and SQLAlchemy's `AsyncSession`. However, several service files still use the **legacy synchronous `Session.query()` API** instead of the modern `select()` + `AsyncSession.execute()` pattern:
+
+- `backend/app/services/callout_coverage_service.py` -- accepts `Session` (sync), uses `self.db.query(...)` in ~15 places
+- `backend/app/services/constraint_schedule_solver.py` -- ~3 synchronous `.query()` calls
+- `backend/app/services/exhaustion_tracking_service.py` -- ~2 synchronous `.query()` calls
+
+When these synchronous calls execute inside an async request handler, they **block the event loop**, preventing all other concurrent requests from making progress until the database round-trip completes. Under load, this serializes requests and degrades throughput for the entire application, not just the affected endpoint.
+
+Separately, while the caching layer (`backend/app/core/cache.py`, `cache_strategies.py`) is excellent -- with stale-while-revalidate, stampede protection, and tiered TTLs -- there are no runtime guards to detect slow queries or N+1 patterns before they reach production. The optimized_queries.py file documents **5 specific N+1 fixes** that were found and corrected, suggesting more may exist undiscovered.
+
+### Proposed Solution
+
+**Backend changes -- async migration:**
+
+1. Convert `CalloutCoverageService` to accept `AsyncSession` and replace all `self.db.query(Model).filter(...)` calls with `await self.db.execute(select(Model).where(...))`. Update the constructor type hint from `Session` to `AsyncSession` and all callers accordingly.
+
+2. Apply the same conversion to `ConstraintScheduleSolverService` and `ExhaustionTrackingService`.
+
+3. Add a development-mode lint rule or startup check that scans for `from sqlalchemy.orm import Session` imports in service files (as opposed to `AsyncSession`) to prevent regressions.
+
+**Backend changes -- query performance guards:**
+
+4. Add a SQLAlchemy event listener on `after_execute` that logs a warning when any single query exceeds a configurable threshold (default: 200ms). This is lightweight (one timestamp comparison per query) and catches slow queries in development and staging before they reach production.
+
+5. Add an optional N+1 detection mode for development: track the number of queries per request via middleware and log a warning when a single request issues more than a configurable threshold (default: 20 queries). This catches the pattern that `optimized_queries.py` documents fixing manually.
+
+### Impact
+
+- Unblocks the event loop for 3 service files (~20 synchronous DB calls) that currently serialize concurrent requests
+- Prevents future regressions by flagging synchronous ORM usage at lint/startup time
+- Catches slow queries and N+1 patterns early in development rather than discovering them in production under load
+- The slow-query listener adds negligible overhead (one `time.perf_counter()` call per query) and can be disabled in production if desired
+
+### Key files to modify
+
+- `backend/app/services/callout_coverage_service.py` (sync → async conversion)
+- `backend/app/services/constraint_schedule_solver.py` (sync → async conversion)
+- `backend/app/services/exhaustion_tracking_service.py` (sync → async conversion)
+- All route files that inject these services (update dependency signatures)
+- New: `backend/app/core/query_guards.py` (slow query listener + N+1 detector)
+- `backend/app/core/database.py` (register event listeners)
