@@ -533,18 +533,48 @@ async def upload_job_file(
             detail=f"File type not allowed. Allowed types: {', '.join(allowed_extensions)}"
         )
 
-    # Save file (in production, use proper file storage)
+    # Read and validate file size
+    MAX_MAKERSPACE_UPLOAD_SIZE = 100 * 1024 * 1024  # 100 MB
+    content = await file.read()
+    if len(content) > MAX_MAKERSPACE_UPLOAD_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File too large. Maximum size is {MAX_MAKERSPACE_UPLOAD_SIZE // (1024 * 1024)} MB",
+        )
+    if len(content) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file is empty",
+        )
+
+    # SECURITY: Sanitize filename to prevent path traversal attacks.
+    # file.filename is user-controlled and could contain ../../ sequences.
+    from pathlib import Path as FilePath
     import os
+    safe_filename = FilePath(file.filename).name  # strips directory components
+    if not safe_filename or safe_filename.startswith('.'):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid filename",
+        )
+
     upload_dir = f"/tmp/makerspace_uploads/{job.job_number}"
     os.makedirs(upload_dir, exist_ok=True)
-    file_path = f"{upload_dir}/{file.filename}"
+    file_path = os.path.join(upload_dir, safe_filename)
 
-    content = await file.read()
+    # Verify resolved path stays within upload directory
+    resolved = os.path.realpath(file_path)
+    if not resolved.startswith(os.path.realpath(upload_dir) + os.sep):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid filename",
+        )
+
     with open(file_path, "wb") as f:
         f.write(content)
 
     # Update job with file info
-    job.file_name = file.filename
+    job.file_name = safe_filename
     job.file_path = file_path
     job.file_size_bytes = len(content)
     job.file_format = file_ext
@@ -552,10 +582,10 @@ async def upload_job_file(
 
     await db.commit()
 
-    logger.info(f"File uploaded for job {job.job_number}: {file.filename}")
+    logger.info(f"File uploaded for job {job.job_number}: {safe_filename}")
     return {
         "message": "File uploaded successfully",
-        "file_name": file.filename,
+        "file_name": safe_filename,
         "file_size": len(content)
     }
 
