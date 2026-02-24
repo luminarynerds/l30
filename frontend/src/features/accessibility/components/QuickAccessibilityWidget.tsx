@@ -6,7 +6,6 @@
  */
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import FocusTrap from 'focus-trap-react';
 import {
   Accessibility,
   X,
@@ -139,10 +138,10 @@ export function QuickAccessibilityWidget({
 
   // Toggle functions
   const toggleTheme = useCallback(() => {
-    const themes: Array<'light' | 'dark' | 'system'> = ['light', 'dark', 'system'];
-    const currentIndex = themes.indexOf(settings.theme as unknown);
-    const nextTheme = themes[(currentIndex + 1) % themes.length];
-    updateSetting('theme', nextTheme);
+    const themes = ['light', 'dark', 'high-contrast', 'system'] as const;
+    const currentIndex = themes.indexOf(settings.theme);
+    const nextIndex = (currentIndex + 1) % themes.length;
+    updateSetting('theme', themes[nextIndex]!);
   }, [settings.theme, updateSetting]);
 
   const getThemeIcon = () => {

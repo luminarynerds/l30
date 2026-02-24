@@ -57,6 +57,5 @@ export { usePlainLanguage } from './usePlainLanguage';
 export { default as usePlainLanguageDefault } from './usePlainLanguage';
 
 // Neurodivergent-first component hooks
-export { useBreakReminder } from '../components/BreakReminder';
 export { useReadingRuler } from '../components/ReadingRuler';
 export { useBlinders } from '../components/BlindersOverlay';

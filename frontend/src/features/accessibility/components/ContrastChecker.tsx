@@ -12,7 +12,6 @@ import {
   suggestAccessibleColor,
   rgbToHex,
   getCommonContrastPairs,
-  type ContrastResult,
   type WCAGLevel,
 } from '../utils/contrastChecker';
 
