@@ -264,7 +264,10 @@ def _profile_to_response(profile: VendorEDIProfile) -> VendorEDIProfileResponse:
         try:
             vendor_settings = json.loads(profile.vendor_settings)
         except json.JSONDecodeError:
-            pass
+            logger.warning(
+                "Failed to parse vendor_settings JSON for EDI profile %s",
+                profile.id,
+            )
 
     return VendorEDIProfileResponse(
         id=profile.id,
@@ -484,7 +487,10 @@ async def get_transaction(
         try:
             parsed_data = json.loads(t.parsed_data)
         except json.JSONDecodeError:
-            pass
+            logger.warning(
+                "Failed to parse parsed_data JSON for EDI transaction %s",
+                t.id,
+            )
 
     vendor_name = None
     if t.vendor_edi_profile and t.vendor_edi_profile.vendor:
@@ -825,7 +831,10 @@ def _invoice_to_detail(inv: EDIInvoice) -> EDIInvoiceDetail:
                     match_status=item.get("match_status")
                 ))
         except json.JSONDecodeError:
-            pass
+            logger.warning(
+                "Failed to parse line_items JSON for EDI invoice %s",
+                inv.id,
+            )
 
     return EDIInvoiceDetail(
         id=inv.id,
