@@ -611,12 +611,4 @@ async def get_staff_goals(
     }
 
 
-@router.get("/import")
-async def get_import(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /import information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
 

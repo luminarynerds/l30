@@ -190,12 +190,4 @@ async def get_reading_leaderboard(
     ]
 
 
-@router.get("/log")
-async def get_log(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /log information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
 
