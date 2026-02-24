@@ -110,7 +110,7 @@ class SharingAnalytics:
                 ShareEvent.resource_type,
                 ShareEvent.resource_id,
                 func.count(ShareEvent.id).label("share_count"),
-            ).where(ShareEvent.created_at >= start_date).group_by(
+            ).where(ShareEvent.shared_at >= start_date).group_by(
                 ShareEvent.resource_type, ShareEvent.resource_id
             ).order_by(
                 func.count(ShareEvent.id).desc()
@@ -183,7 +183,7 @@ class SharingAnalytics:
             query = select(
                 ShareEvent.platform,
                 func.count(ShareEvent.id).label("share_count"),
-            ).where(ShareEvent.created_at >= start_date).group_by(
+            ).where(ShareEvent.shared_at >= start_date).group_by(
                 ShareEvent.platform
             ).order_by(
                 func.count(ShareEvent.id).desc()
@@ -218,14 +218,14 @@ class SharingAnalytics:
         try:
             # Get total shares
             total_result = await self.db.execute(
-                select(func.count(ShareEvent.id)).where(ShareEvent.created_at >= start_date)
+                select(func.count(ShareEvent.id)).where(ShareEvent.shared_at >= start_date)
             )
             total_shares = total_result.scalar() or 0
 
             # Get unique sharers
             unique_result = await self.db.execute(
                 select(func.count(func.distinct(ShareEvent.user_id))).where(
-                    ShareEvent.created_at >= start_date
+                    ShareEvent.shared_at >= start_date
                 )
             )
             unique_sharers = unique_result.scalar() or 0
@@ -254,7 +254,7 @@ class SharingAnalytics:
                 func.count(ShareEvent.id).label("share_count"),
             ).where(
                 and_(
-                    ShareEvent.created_at >= start_date,
+                    ShareEvent.shared_at >= start_date,
                     ShareEvent.user_id.isnot(None),
                 )
             ).group_by(
@@ -300,7 +300,7 @@ class SharingAnalytics:
             ).where(
                 and_(
                     ShareEvent.user_id == user_id,
-                    ShareEvent.created_at >= start_date,
+                    ShareEvent.shared_at >= start_date,
                 )
             ).group_by(
                 ShareEvent.platform
@@ -324,15 +324,15 @@ class SharingAnalytics:
         try:
             # Query shares grouped by date
             query = select(
-                func.date(ShareEvent.created_at).label("date"),
+                func.date(ShareEvent.shared_at).label("date"),
                 func.count(ShareEvent.id).label("total_shares"),
                 func.count(func.distinct(ShareEvent.user_id)).label("unique_sharers"),
             ).where(
-                ShareEvent.created_at >= start_date
+                ShareEvent.shared_at >= start_date
             ).group_by(
-                func.date(ShareEvent.created_at)
+                func.date(ShareEvent.shared_at)
             ).order_by(
-                func.date(ShareEvent.created_at)
+                func.date(ShareEvent.shared_at)
             )
 
             result = await self.db.execute(query)
@@ -376,8 +376,8 @@ class SharingAnalytics:
             result = await self.db.execute(
                 select(func.count(ShareEvent.id)).where(
                     and_(
-                        ShareEvent.created_at >= start_date,
-                        ShareEvent.created_at < end_date,
+                        ShareEvent.shared_at >= start_date,
+                        ShareEvent.shared_at < end_date,
                     )
                 )
             )
