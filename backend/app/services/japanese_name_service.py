@@ -10,8 +10,11 @@ enabling:
 - Pseudonym management
 """
 
+import logging
 from typing import List, Optional, Dict, Any, Tuple
 import json
+
+logger = logging.getLogger(__name__)
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_
 
@@ -281,7 +284,8 @@ class JapaneseNameService:
                     for alt_name in alt_names:
                         if isinstance(alt_name, dict):
                             variations.append(alt_name.get("name", ""))
-                except (json.JSONDecodeError, TypeError):
+                except (json.JSONDecodeError, TypeError) as e:
+                    logger.warning("Failed to parse alternate_names JSON: %s", e)
                     pass
 
             # Calculate relevance score

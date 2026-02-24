@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...models.equipment import (
     Equipment,
@@ -74,7 +75,7 @@ router = APIRouter(prefix="/equipment", tags=["equipment"])
 @router.get("", response_model=EquipmentListResponse)
 async def list_equipment(
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     equipment_type: Optional[EquipmentType] = Query(None),
     status: Optional[EquipmentStatus] = Query(None),
     condition: Optional[EquipmentCondition] = Query(None),
@@ -456,7 +457,7 @@ async def renew_equipment_checkout(
 async def get_my_equipment_checkouts(
     include_history: bool = Query(False),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -513,7 +514,7 @@ async def get_patron_equipment_checkouts(
     patron_id: int,
     include_history: bool = Query(False),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
@@ -911,7 +912,7 @@ async def cancel_reservation(
 @router.get("/reservations/my", response_model=ReservationListResponse)
 async def get_my_reservations(
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -1158,7 +1159,7 @@ async def complete_maintenance(
 async def get_equipment_maintenance_history(
     equipment_id: int,
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
