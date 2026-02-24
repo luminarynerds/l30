@@ -830,11 +830,4 @@ async def generate_proxy_url(
     )
 
 
-@router.get("/generate-proxy-url")
-async def get_generate_proxy_url(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /generate-proxy-url information."""
-    raise HTTPException(status_code=501, detail="Not implemented")
 
