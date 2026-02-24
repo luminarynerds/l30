@@ -315,7 +315,8 @@ class QueryAnalyzer:
             logger.debug(f"Could not get query plan: {e}")
             try:
                 await db.rollback()
-            except Exception:
+            except Exception as rollback_err:
+                logger.debug("Rollback after failed query plan also failed: %s", rollback_err)
                 pass
             return None
 

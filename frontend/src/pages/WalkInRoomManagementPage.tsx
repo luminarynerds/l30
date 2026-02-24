@@ -5,6 +5,7 @@ import { walkInRoomsApi } from '../api/walk-in-rooms-api';
 import WalkInRoomAvailabilityDisplay from '../components/walk-in/WalkInRoomAvailabilityDisplay';
 import WalkInBookingFlow from '../components/walk-in/WalkInBookingFlow';
 import QueueDisplay from '../components/walk-in/QueueDisplay';
+import { DASHBOARD_REFRESH_INTERVAL_MS } from '@/constants/timeouts';
 
 interface WalkInRoom {
   id: number;
@@ -27,7 +28,7 @@ export default function WalkInRoomManagementPage() {
   const { data: availableRooms = [], isLoading, error } = useQuery({
     queryKey: ['walk-in-rooms-available'],
     queryFn: () => walkInRoomsApi.getAvailableRooms(),
-    refetchInterval: 30000, // Refresh every 30 seconds
+    refetchInterval: DASHBOARD_REFRESH_INTERVAL_MS, // Refresh every 30 seconds
   });
 
   if (error) {

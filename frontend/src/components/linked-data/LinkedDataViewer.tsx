@@ -7,6 +7,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Code, Copy, Check, ChevronDown, ExternalLink } from 'lucide-react'
+import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 
 interface LinkedDataViewerProps {
   /** Function to fetch JSON-LD data */
@@ -95,7 +96,7 @@ export default function LinkedDataViewer({
     try {
       await navigator.clipboard.writeText(getCurrentContent())
       setCopied(true)
-      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000)
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
     } catch {
       // Fallback for older browsers
       const textarea = document.createElement('textarea')
@@ -105,7 +106,7 @@ export default function LinkedDataViewer({
       document.execCommand('copy')
       document.body.removeChild(textarea)
       setCopied(true)
-      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000)
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
     }
   }
 

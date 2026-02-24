@@ -10,6 +10,8 @@ Endpoints for:
 
 import logging
 
+logger = logging.getLogger(__name__)
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional
@@ -100,7 +102,8 @@ async def list_learners(
     if status:
         try:
             parsed_status = [s for s in LiteracyLearner.__table__.columns if s.name == 'status'][0]
-        except:
+        except Exception as e:
+            logger.warning("Failed to parse learner status filter: %s", e)
             pass
 
     learners, total = await service.list_learners(

@@ -112,6 +112,7 @@ class CircuitBreaker(Generic[T]):
                 "breaker": self.name, "from": from_state, "to": to_state,
             })
         except Exception:
+            _cb_logger.debug("Failed to emit circuit breaker state change metric for %s", self.name)
             pass  # Metrics must never break the breaker
         _cb_logger.warning(
             f"Circuit breaker '{self.name}' state change: {from_state} -> {to_state}",

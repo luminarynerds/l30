@@ -440,8 +440,7 @@ async def get_favorites__catalog_item_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /favorites/{catalog_item_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -452,5 +451,4 @@ async def get_lists__list_id__share_generate_token(
     current_user: User = Depends(get_current_user),
 ):
     """Get /lists/{list_id}/share/generate-token information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")

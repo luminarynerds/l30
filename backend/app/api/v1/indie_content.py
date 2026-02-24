@@ -656,6 +656,7 @@ async def revert_ebook_to_version(
                 try:
                     old_value = ContentRating(old_value)
                 except ValueError:
+                    logger.warning("Invalid ContentRating enum value: %s", old_value)
                     pass
 
             if hasattr(current_value, 'value'):

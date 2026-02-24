@@ -16,6 +16,9 @@ export const SUCCESS_FEEDBACK_DURATION_MS = 3000
 /** Duration to show "copied to clipboard" feedback (2 seconds) */
 export const COPY_FEEDBACK_DURATION_MS = 2000
 
+/** Duration for brief visual feedback indicators like retry/save status (2 seconds) */
+export const BRIEF_FEEDBACK_DURATION_MS = 2000
+
 // ==================== Polling Intervals ====================
 
 /** Default polling interval for print queue and similar (5 seconds) */

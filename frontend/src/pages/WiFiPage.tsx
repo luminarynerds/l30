@@ -1,6 +1,7 @@
 import { Wifi, Smartphone, Laptop, Eye, EyeOff, Copy, Check, AlertCircle, HelpCircle } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 
 export default function WiFiPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -13,7 +14,7 @@ export default function WiFiPage() {
     navigator.clipboard.writeText(text)
     setCopied(label)
     toast.success(`Copied ${label}!`)
-    setTimeout(() => setCopied(null), 2000)
+    setTimeout(() => setCopied(null), COPY_FEEDBACK_DURATION_MS)
   }
 
   return (

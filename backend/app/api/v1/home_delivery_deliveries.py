@@ -1248,8 +1248,7 @@ async def get_deliveries_my__delivery_id__reschedule(
     current_user: User = Depends(get_current_user),
 ):
     """Get /deliveries/my/{delivery_id}/reschedule information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1260,6 +1259,5 @@ async def get_deliveries__delivery_id__feedback(
     current_user: User = Depends(get_current_user),
 ):
     """Get /deliveries/{delivery_id}/feedback information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

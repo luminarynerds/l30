@@ -466,7 +466,8 @@ async def resend_parental_consent(
             child_name=child.full_name,
             consent_token=consent_token,
         )
-    except Exception:
+    except Exception as e:
+        logger.warning("Failed to send parental consent email: %s", e)
         pass
 
     return {"message": "If a pending child account exists, a consent email has been sent."}

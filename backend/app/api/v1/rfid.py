@@ -1034,8 +1034,7 @@ async def get_inventory_scan__session_id_(
     current_user: User = Depends(get_current_user),
 ):
     """Get /inventory/scan/{session_id} information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1045,6 +1044,5 @@ async def get_inventory_start(
     current_user: User = Depends(get_current_user),
 ):
     """Get /inventory/start information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

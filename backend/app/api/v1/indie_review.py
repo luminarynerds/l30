@@ -395,5 +395,6 @@ async def run_ai_review(ebook_id: int):
                 ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
                 ebook.ai_flagged_issues = [f"AI review error: {str(e)}"]
                 await db.commit()
-            except Exception:
+            except Exception as fallback_err:
+                logger.warning("Failed to mark ebook %s for staff review after AI error: %s", ebook_id, fallback_err)
                 pass

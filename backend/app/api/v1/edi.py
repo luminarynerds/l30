@@ -1055,8 +1055,7 @@ async def get_invoices_auto_approve(
     current_user: User = Depends(get_current_user),
 ):
     """Get /invoices/auto-approve information."""
-    # TODO: Implement based on domain logic
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1077,8 +1076,7 @@ async def get_invoices__invoice_id__approve(
     current_user: User = Depends(get_current_user),
 ):
     """Get /invoices/{invoice_id}/approve information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1089,8 +1087,7 @@ async def get_invoices__invoice_id__dispute(
     current_user: User = Depends(get_current_user),
 ):
     """Get /invoices/{invoice_id}/dispute information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 
@@ -1101,6 +1098,5 @@ async def get_invoices__invoice_id__reconcile(
     current_user: User = Depends(get_current_user),
 ):
     """Get /invoices/{invoice_id}/reconcile information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

@@ -88,6 +88,7 @@ def _track_payment(payment_type: str, amount: Decimal, staff_id: int) -> None:
         increment("payment_total", {"type": payment_type, "status": "success"})
         increment("payment_amount_cents_total", {"type": payment_type}, int(amount * 100))
     except Exception:
+        logger.debug("Failed to emit payment metrics for %s", payment_type)
         pass
     logger.info(
         f"Payment recorded: {payment_type}",

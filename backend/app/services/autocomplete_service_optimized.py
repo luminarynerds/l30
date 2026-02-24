@@ -212,7 +212,8 @@ class OptimizedAutocompleteService:
                     try:
                         authors_list = json.loads(row.authors) if isinstance(row.authors, str) else row.authors
                         authors_str = ", ".join(a.get("name", "") for a in authors_list)
-                    except (ValueError, TypeError):
+                    except (ValueError, TypeError) as e:
+                        logger.warning("Failed to parse Gutenberg authors JSON: %s", e)
                         pass
 
                 suggestions.append({

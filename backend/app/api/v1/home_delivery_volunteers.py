@@ -692,6 +692,5 @@ async def get_hours__log_id__verify(
     current_user: User = Depends(get_current_user),
 ):
     """Get /hours/{log_id}/verify information."""
-    # TODO: Implement based on domain logic
-    raise HTTPException(status_code=404, detail="Resource not found")
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
