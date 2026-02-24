@@ -115,7 +115,7 @@ const statusColors: Record<string, string> = {
   running: 'text-blue-600 dark:text-blue-400',
   completed: 'text-green-600 dark:text-green-400',
   failed: 'text-red-600 dark:text-red-400',
-  cancelled: 'text-earth-600 dark:text-earth-500',
+  cancelled: 'text-earth-600 dark:text-earth-400',
 }
 
 const statusIcons: Record<string, typeof CheckCircle2> = {
@@ -247,7 +247,7 @@ function WorkflowDetail({
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               workflow.active
                 ? 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300'
-                : 'bg-earth-100 text-earth-600 hover:bg-earth-200 dark:bg-earth-800 dark:text-earth-500'
+                : 'bg-earth-100 text-earth-600 hover:bg-earth-200 dark:bg-earth-800 dark:text-earth-400'
             }`}
           >
             {workflow.active ? <><Pause className="w-3.5 h-3.5 inline mr-1" /> Active</> : <><Play className="w-3.5 h-3.5 inline mr-1" /> Inactive</>}

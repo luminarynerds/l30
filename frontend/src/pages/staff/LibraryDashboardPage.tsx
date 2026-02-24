@@ -109,7 +109,7 @@ const LibraryDashboardPage: React.FC = () => {
             <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
               Library Operations Dashboard
             </h1>
-            <p className="text-earth-600 dark:text-earth-500 mt-2">
+            <p className="text-earth-600 dark:text-earth-400 mt-2">
               Real-time circulation metrics and operational intelligence
             </p>
           </div>
@@ -170,7 +170,7 @@ const LibraryDashboardPage: React.FC = () => {
                 <h2 className="text-xl font-bold text-earth-900 dark:text-white">
                   Overdue Management
                 </h2>
-                <p className="text-sm text-earth-600 dark:text-earth-500 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                   {metrics?.overdue_count} items currently overdue
                 </p>
               </div>
@@ -183,7 +183,7 @@ const LibraryDashboardPage: React.FC = () => {
                 <h2 className="text-xl font-bold text-earth-900 dark:text-white">
                   Popular Items (90 days)
                 </h2>
-                <p className="text-sm text-earth-600 dark:text-earth-500 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                   Top borrowing titles
                 </p>
               </div>
@@ -197,7 +197,7 @@ const LibraryDashboardPage: React.FC = () => {
               <h2 className="text-xl font-bold text-earth-900 dark:text-white">
                 Theme Circulation Velocity
               </h2>
-              <p className="text-sm text-earth-600 dark:text-earth-500 mt-1">
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                 Checkout patterns by subject/theme (90 days)
               </p>
             </div>
@@ -233,7 +233,7 @@ const LibraryDashboardPage: React.FC = () => {
           <EmotionalSupportPanel />
 
           {/* Footer info */}
-          <div className="text-center text-sm text-earth-600 dark:text-earth-500">
+          <div className="text-center text-sm text-earth-600 dark:text-earth-400">
             <p>
               Last updated: {metrics?.timestamp ? new Date(metrics.timestamp).toLocaleString() : 'N/A'}
             </p>

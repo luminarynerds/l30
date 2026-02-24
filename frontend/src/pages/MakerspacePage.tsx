@@ -368,7 +368,7 @@ export default function MakerspacePage(): React.ReactElement {
       cancelled: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Cancelled' },
       failed: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Failed' },
     }
-    const config = statusMap[status]! ?? statusMap.pending_review ?? { bg: 'bg-earth-100 dark:bg-earth-900/30', text: 'text-earth-700 dark:text-earth-500', label: 'Unknown' }
+    const config = statusMap[status]! ?? statusMap.pending_review ?? { bg: 'bg-earth-100 dark:bg-earth-900/30', text: 'text-earth-700 dark:text-earth-400', label: 'Unknown' }
     return (
       <span className={`px-2 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         {config.label}

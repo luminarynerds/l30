@@ -170,7 +170,7 @@ const EmotionalSupportPanel: React.FC = () => {
           <HeartHandshake className="h-5 w-5 text-rose-500" />
           Emotional Support & Recovery
         </h2>
-        <p className="text-sm text-earth-600 dark:text-earth-500 mt-1">
+        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
           Acknowledge the emotional toll, support recovery, and normalize asking for backup.
         </p>
       </div>
@@ -251,7 +251,7 @@ const EmotionalSupportPanel: React.FC = () => {
               />
               <span>
                 Set “Having a hard day” status
-                <span className="block text-xs text-earth-600 dark:text-earth-500 mt-1">
+                <span className="block text-xs text-earth-600 dark:text-earth-400 mt-1">
                   Teammates see your status and can step in with extra kindness.
                 </span>
               </span>
@@ -271,7 +271,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 placeholder="Example: de-escalation, confidence at service desk"
               />
             </label>
-            <p className="text-xs text-earth-600 dark:text-earth-500 flex items-center gap-1.5">
+            <p className="text-xs text-earth-600 dark:text-earth-400 flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5" />
               {mentorFocus
                 ? `Matching request queued for ${mentorFocus}.`
@@ -286,7 +286,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 className="mt-2 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
               />
             </label>
-            <p className="text-xs text-earth-600 dark:text-earth-500">
+            <p className="text-xs text-earth-600 dark:text-earth-400">
               Suggested message preview: “{peerMessage || 'Sarah had a rough one'}”
             </p>
             <button
@@ -332,7 +332,7 @@ const EmotionalSupportPanel: React.FC = () => {
               </p>
               <ul className="space-y-2">
                 {peerSupportChannels.map((channel) => (
-                  <li key={channel.title} className="text-xs text-earth-600 dark:text-earth-500">
+                  <li key={channel.title} className="text-xs text-earth-600 dark:text-earth-400">
                     <p className="font-semibold text-earth-800 dark:text-earth-200">{channel.title}</p>
                     <p>{channel.description}</p>
                   </li>
@@ -350,7 +350,7 @@ const EmotionalSupportPanel: React.FC = () => {
             <div className="flex items-center gap-2 text-earth-900 dark:text-white font-semibold">
               <Trophy className="h-4 w-4 text-amber-500" /> Recognition & Appreciation
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-500">
+            <p className="text-xs text-earth-600 dark:text-earth-400">
               Feeling valued reduces stress. Make appreciation visible, consistent, and easy to share.
             </p>
 
@@ -478,7 +478,7 @@ const EmotionalSupportPanel: React.FC = () => {
               {deEscalationScripts.map((script) => (
                 <li key={script.title} className="text-sm text-earth-700 dark:text-earth-300">
                   <p className="font-medium">{script.title}</p>
-                  <p className="text-earth-600 dark:text-earth-500">“{script.line}”</p>
+                  <p className="text-earth-600 dark:text-earth-400">“{script.line}”</p>
                 </li>
               ))}
             </ul>
@@ -552,7 +552,7 @@ const EmotionalSupportPanel: React.FC = () => {
               <p className="text-sm font-medium text-earth-800 dark:text-earth-200">
                 Cumulative emotional labor score: {emotionalLaborScore}
               </p>
-              <p className="text-xs text-earth-600 dark:text-earth-500 mt-1">
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                 Based on flagged interactions, stress tags, and support submissions.
               </p>
               {emotionalLaborScore >= 6 && (

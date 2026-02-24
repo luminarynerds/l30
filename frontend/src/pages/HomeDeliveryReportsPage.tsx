@@ -799,7 +799,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                               <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
                                 v.volunteer_status === 'active'
                                   ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                                  : 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-500'
+                                  : 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-400'
                               }`}>
                                 {v.volunteer_status}
                               </span>
