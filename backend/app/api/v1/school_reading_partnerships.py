@@ -3,6 +3,7 @@ School Reading Partnerships API.
 Manages reading programs tied to schools, shared reading lists, and teacher dashboards.
 """
 
+import logging
 from datetime import datetime, timezone
 from typing import List, Optional
 
