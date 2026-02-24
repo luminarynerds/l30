@@ -7,6 +7,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import FocusTrap from 'focus-trap-react';
+import type { LucideIcon } from 'lucide-react';
 import {
   ChevronRight,
   ChevronLeft,
@@ -16,9 +17,7 @@ import {
   BookOpen,
   Brain,
   Hand,
-  Volume2,
   Palette,
-  Settings,
   Sparkles,
 } from 'lucide-react';
 import { useAccessibility } from '../hooks/useAccessibility';
@@ -28,7 +27,7 @@ interface OnboardingStep {
   id: string;
   title: string;
   description: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
   questions: OnboardingQuestion[];
 }
 
@@ -257,7 +256,7 @@ export function AccessibilityOnboarding({
 
       // Apply settings immediately
       Object.entries(settings).forEach(([key, value]) => {
-        updateSetting(key as keyof AccessibilitySettings, value as unknown);
+        updateSetting(key as keyof AccessibilitySettings, value as never);
       });
     },
     [updateSetting]

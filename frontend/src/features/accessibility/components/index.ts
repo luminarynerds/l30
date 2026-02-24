@@ -68,7 +68,7 @@ export { ContrastChecker } from './ContrastChecker';
 export { default as ContrastCheckerDefault } from './ContrastChecker';
 
 // Neurodivergent-first components
-export { BreakReminder, useBreakReminder } from './BreakReminder';
+export { BreakReminder } from './BreakReminder';
 export { default as BreakReminderDefault } from './BreakReminder';
 export type { BreakReminderProps } from './BreakReminder';
 

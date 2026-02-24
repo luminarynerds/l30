@@ -80,15 +80,15 @@ export default function ColorBlindSection({
           className="w-5 h-5 text-earth-600 dark:text-earth-700"
           aria-hidden="true"
         />
-        <label htmlFor="labelscolorblindmode" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
+        <span id="colorblind-section-label" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
           {labels.colorBlindMode}
-        </label>
+        </span>
       </div>
       <div
         ref={containerRef}
         className="space-y-2"
         role="radiogroup"
-        aria-label={labels.colorBlindMode}
+        aria-labelledby="colorblind-section-label"
       >
         {colorBlindOptions.map(({ value, label: optionLabel, description }, index) => {
           const isSelected = colorBlindMode === value;

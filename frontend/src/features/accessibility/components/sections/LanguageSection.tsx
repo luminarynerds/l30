@@ -51,7 +51,7 @@ export default function LanguageSection({
     }
 
     if (newIndex !== null) {
-      onLanguageChange(languageKeys[newIndex]);
+      onLanguageChange(languageKeys[newIndex]!);
       const buttons = containerRef.current?.querySelectorAll('button');
       buttons?.[newIndex]?.focus();
     }
@@ -64,14 +64,14 @@ export default function LanguageSection({
           className="w-5 h-5 text-earth-600 dark:text-earth-700"
           aria-hidden="true"
         />
-        <label htmlFor="label" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
+        <span id="language-section-label" className="font-semibold text-earth-900 dark:text-dark-text dark:text-earth-100">
           {label}
-        </label>
+        </span>
       </div>
       <div
         ref={containerRef}
         role="radiogroup"
-        aria-label={label}
+        aria-labelledby="language-section-label"
         className="grid grid-cols-1 sm:grid-cols-2 gap-2"
       >
         {languageKeys.map((lang, index) => {

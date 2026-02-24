@@ -365,8 +365,8 @@ export function FieldWithHint({
           hint={hint}
           details={hintDetails}
           type={hintType}
-          recommendedValue={recommendedValue}
-          popularityPercent={popularityPercent}
+          {...(recommendedValue !== undefined ? { recommendedValue } : {})}
+          {...(popularityPercent !== undefined ? { popularityPercent } : {})}
         />
       )}
 

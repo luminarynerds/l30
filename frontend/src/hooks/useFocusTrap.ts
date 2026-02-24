@@ -187,7 +187,7 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
 
         if (focusableElements.length > 0) {
           // Focus the first focusable element
-          focusableElements[0].focus()
+          focusableElements[0]!.focus()
         } else if (container.tabIndex >= 0) {
           // If no focusable elements, focus container
           container.focus()
@@ -241,7 +241,7 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
         // Check if active element is in our container
         if (!container.contains(activeElement)) {
           event.preventDefault()
-          firstElement.focus()
+          firstElement!.focus()
           return
         }
 
@@ -249,13 +249,13 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
           // Shift + Tab: moving backwards
           if (activeElement === firstElement) {
             event.preventDefault()
-            lastElement.focus()
+            lastElement!.focus()
           }
         } else {
           // Tab: moving forwards
           if (activeElement === lastElement) {
             event.preventDefault()
-            firstElement.focus()
+            firstElement!.focus()
           }
         }
       }
