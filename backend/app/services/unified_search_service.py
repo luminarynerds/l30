@@ -24,12 +24,14 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.tracing import get_tracer, add_span_attributes
 from ..models.catalog import CatalogItem
 from ..models.overdrive import OverDriveCatalogLink
 from ..services.overdrive_service import OverDriveService, get_overdrive_service
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
+tracer = get_tracer(__name__)
 
 
 class ContentSource(str, Enum):
@@ -195,64 +197,84 @@ class UnifiedSearchService:
         Returns:
             UnifiedSearchResponse with merged results
         """
-        start_time = utc_now()
+        with tracer.start_as_current_span("unified_search.search") as span:
+            add_span_attributes(
+                **{"search.query": query, "search.limit": limit, "search.offset": offset,
+                   "search.available_only": available_only, "search.deduplicate": deduplicate}
+            )
+            start_time = utc_now()
 
-        # Default to all sources
-        if sources is None:
-            sources = [ContentSource.LOCAL, ContentSource.OVERDRIVE]
+            # Default to all sources
+            if sources is None:
+                sources = [ContentSource.LOCAL, ContentSource.OVERDRIVE]
 
-        # Run searches in parallel
-        search_tasks = []
+            add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
-        if ContentSource.LOCAL in sources:
-            search_tasks.append(self._search_local_catalog(query, formats, limit + offset))
+            # Run searches in parallel
+            search_tasks = []
 
-        if ContentSource.OVERDRIVE in sources:
-            search_tasks.append(self._search_overdrive(query, formats, limit + offset))
+            if ContentSource.LOCAL in sources:
+                search_tasks.append(self._search_local_catalog(query, formats, limit + offset))
 
-        # Execute all searches concurrently
-        # Each search method handles its own errors and returns [] on failure
-        results_lists = await asyncio.gather(*search_tasks)
+            if ContentSource.OVERDRIVE in sources:
+                search_tasks.append(self._search_overdrive(query, formats, limit + offset))
 
-        # Collect results
-        all_results: list[UnifiedSearchResult] = []
-        source_counts: dict[str, int] = {}
-        sources_searched: list[str] = []
+            # Execute all searches concurrently
+            # Each search method handles its own errors and returns [] on failure
+            with tracer.start_as_current_span("unified_search.parallel_sources"):
+                results_lists = await asyncio.gather(*search_tasks)
 
-        for i, results in enumerate(results_lists):
-            source = [ContentSource.LOCAL, ContentSource.OVERDRIVE][i] if i < 2 else None
-            if source:
-                sources_searched.append(source.value)
+            # Collect results
+            all_results: list[UnifiedSearchResult] = []
+            source_counts: dict[str, int] = {}
+            sources_searched: list[str] = []
 
-            all_results.extend(results)
-            source_counts[source.value if source else "unknown"] = len(results)
+            for i, results in enumerate(results_lists):
+                source = [ContentSource.LOCAL, ContentSource.OVERDRIVE][i] if i < 2 else None
+                if source:
+                    sources_searched.append(source.value)
 
-        # Deduplicate by ISBN if requested
-        if deduplicate:
-            all_results = self._deduplicate_results(all_results)
+                all_results.extend(results)
+                source_counts[source.value if source else "unknown"] = len(results)
 
-        # Filter for availability if requested
-        if available_only:
-            all_results = [r for r in all_results if r.is_available]
+            # Deduplicate by ISBN if requested
+            if deduplicate:
+                pre_dedup_count = len(all_results)
+                with tracer.start_as_current_span("unified_search.deduplicate"):
+                    all_results = self._deduplicate_results(all_results)
+                add_span_attributes(**{
+                    "search.pre_dedup_count": pre_dedup_count,
+                    "search.post_dedup_count": len(all_results),
+                })
 
-        # Sort by relevance
-        all_results.sort(key=lambda r: r.relevance_score, reverse=True)
+            # Filter for availability if requested
+            if available_only:
+                all_results = [r for r in all_results if r.is_available]
 
-        # Paginate
-        total = len(all_results)
-        paginated = all_results[offset : offset + limit]
+            # Sort by relevance
+            all_results.sort(key=lambda r: r.relevance_score, reverse=True)
 
-        elapsed_ms = (utc_now() - start_time).total_seconds() * 1000
+            # Paginate
+            total = len(all_results)
+            paginated = all_results[offset : offset + limit]
 
-        return UnifiedSearchResponse(
-            query=query,
-            total_results=total,
-            results=paginated,
-            sources_searched=sources_searched,
-            source_counts=source_counts,
-            search_time_ms=round(elapsed_ms, 2),
-            has_more=total > offset + limit,
-        )
+            elapsed_ms = (utc_now() - start_time).total_seconds() * 1000
+
+            add_span_attributes(**{
+                "search.total_results": total,
+                "search.returned_results": len(paginated),
+                "search.elapsed_ms": round(elapsed_ms, 2),
+            })
+
+            return UnifiedSearchResponse(
+                query=query,
+                total_results=total,
+                results=paginated,
+                sources_searched=sources_searched,
+                source_counts=source_counts,
+                search_time_ms=round(elapsed_ms, 2),
+                has_more=total > offset + limit,
+            )
 
     # =========================================================================
     # Source-Specific Search Methods
@@ -265,66 +287,69 @@ class UnifiedSearchService:
         limit: int,
     ) -> list[UnifiedSearchResult]:
         """Search local catalog database."""
-        try:
-            # Build search query
-            search_filter = or_(
-                CatalogItem.title.ilike(f"%{query}%"),
-                CatalogItem.author.ilike(f"%{query}%"),
-                CatalogItem.isbn.ilike(f"%{query}%"),
-                CatalogItem.description.ilike(f"%{query}%"),
-            )
-
-            stmt = (
-                select(CatalogItem)
-                .where(search_filter)
-                .limit(limit)
-            )
-
-            result = await self.db.execute(stmt)
-            items = result.scalars().all()
-
-            results = []
-            for item in items:
-                # Map item type to format
-                format_type = self._map_local_format(item.item_type)
-
-                # Skip if format filter doesn't match
-                if formats and format_type not in formats:
-                    continue
-
-                # Calculate relevance (simple title match scoring)
-                relevance = self._calculate_relevance(query, item.title, item.author)
-
-                result = UnifiedSearchResult(
-                    id=f"local:{item.id}",
-                    source=ContentSource.LOCAL,
-                    source_id=str(item.id),
-                    title=item.title or "Unknown Title",
-                    author=item.author,
-                    authors=[item.author] if item.author else [],
-                    format=format_type,
-                    format_details=[item.item_type] if item.item_type else [],
-                    description=item.description,
-                    cover_url=item.cover_url,
-                    isbn=item.isbn,
-                    publisher=item.publisher,
-                    publication_year=item.publication_year,
-                    subjects=item.subjects if isinstance(item.subjects, list) else [],
-                    language=getattr(item, "language", None),
-                    is_available=getattr(item, "copies_available", 0) > 0,
-                    copies_available=getattr(item, "copies_available", None),
-                    copies_total=getattr(item, "copies_total", None),
-                    hold_count=getattr(item, "hold_count", None),
-                    relevance_score=relevance,
-                    dedup_key=self._generate_dedup_key(item.isbn, item.title, item.author),
+        with tracer.start_as_current_span("unified_search.local_catalog"):
+            add_span_attributes(**{"search.source": "local", "search.query": query})
+            try:
+                # Build search query
+                search_filter = or_(
+                    CatalogItem.title.ilike(f"%{query}%"),
+                    CatalogItem.author.ilike(f"%{query}%"),
+                    CatalogItem.isbn.ilike(f"%{query}%"),
+                    CatalogItem.description.ilike(f"%{query}%"),
                 )
-                results.append(result)
 
-            return results
+                stmt = (
+                    select(CatalogItem)
+                    .where(search_filter)
+                    .limit(limit)
+                )
 
-        except Exception as e:
-            logger.error(f"Local catalog search error: {e}")
-            return []
+                result = await self.db.execute(stmt)
+                items = result.scalars().all()
+
+                results = []
+                for item in items:
+                    # Map item type to format
+                    format_type = self._map_local_format(item.item_type)
+
+                    # Skip if format filter doesn't match
+                    if formats and format_type not in formats:
+                        continue
+
+                    # Calculate relevance (simple title match scoring)
+                    relevance = self._calculate_relevance(query, item.title, item.author)
+
+                    result = UnifiedSearchResult(
+                        id=f"local:{item.id}",
+                        source=ContentSource.LOCAL,
+                        source_id=str(item.id),
+                        title=item.title or "Unknown Title",
+                        author=item.author,
+                        authors=[item.author] if item.author else [],
+                        format=format_type,
+                        format_details=[item.item_type] if item.item_type else [],
+                        description=item.description,
+                        cover_url=item.cover_url,
+                        isbn=item.isbn,
+                        publisher=item.publisher,
+                        publication_year=item.publication_year,
+                        subjects=item.subjects if isinstance(item.subjects, list) else [],
+                        language=getattr(item, "language", None),
+                        is_available=getattr(item, "copies_available", 0) > 0,
+                        copies_available=getattr(item, "copies_available", None),
+                        copies_total=getattr(item, "copies_total", None),
+                        hold_count=getattr(item, "hold_count", None),
+                        relevance_score=relevance,
+                        dedup_key=self._generate_dedup_key(item.isbn, item.title, item.author),
+                    )
+                    results.append(result)
+
+                add_span_attributes(**{"search.local_result_count": len(results)})
+                return results
+
+            except Exception as e:
+                logger.error(f"Local catalog search error: {e}")
+                return []
 
     async def _search_overdrive(
         self,
@@ -333,76 +358,79 @@ class UnifiedSearchService:
         limit: int,
     ) -> list[UnifiedSearchResult]:
         """Search OverDrive digital catalog."""
-        try:
-            if not self.overdrive.is_configured:
-                return []
+        with tracer.start_as_current_span("unified_search.overdrive"):
+            add_span_attributes(**{"search.source": "overdrive", "search.query": query})
+            try:
+                if not self.overdrive.is_configured:
+                    return []
 
-            # Map formats to OverDrive format filter
-            format_filter = None
-            if formats:
-                if ContentFormat.EBOOK in formats:
-                    format_filter = "ebook-epub-adobe"
-                elif ContentFormat.AUDIOBOOK in formats:
-                    format_filter = "audiobook-mp3"
+                # Map formats to OverDrive format filter
+                format_filter = None
+                if formats:
+                    if ContentFormat.EBOOK in formats:
+                        format_filter = "ebook-epub-adobe"
+                    elif ContentFormat.AUDIOBOOK in formats:
+                        format_filter = "audiobook-mp3"
 
-            # Search OverDrive
-            od_results = await self.overdrive.search_catalog(
-                query=query,
-                limit=limit,
-                format_type=format_filter,
-            )
-
-            results = []
-            for product in od_results.get("products", []):
-                # Determine format from OverDrive formats
-                od_formats = product.get("formats", [])
-                format_type = self._map_overdrive_format(od_formats)
-
-                # Calculate relevance
-                title = product.get("title", "")
-                author = product.get("primaryCreator", {}).get("name", "")
-                relevance = self._calculate_relevance(query, title, author)
-
-                # Get availability
-                availability = product.get("availability", {})
-                copies_available = availability.get("copiesAvailable", 0)
-                copies_owned = availability.get("copiesOwned", 0)
-                holds = availability.get("numberOfHolds", 0)
-
-                result = UnifiedSearchResult(
-                    id=f"overdrive:{product.get('id')}",
-                    source=ContentSource.OVERDRIVE,
-                    source_id=product.get("id", ""),
-                    title=title or "Unknown Title",
-                    author=author,
-                    authors=[c.get("name") for c in product.get("creators", []) if c.get("name")],
-                    format=format_type,
-                    format_details=[f.get("id") for f in od_formats],
-                    description=product.get("shortDescription") or product.get("fullDescription"),
-                    cover_url=product.get("images", {}).get("cover", {}).get("href"),
-                    isbn=self._extract_overdrive_isbn(product),
-                    publisher=product.get("publisher", {}).get("name"),
-                    publication_year=self._parse_year(product.get("publishDate")),
-                    subjects=[s.get("name") for s in product.get("subjects", []) if s.get("name")],
-                    language=product.get("languages", [{}])[0].get("name") if product.get("languages") else None,
-                    is_available=copies_available > 0,
-                    copies_available=copies_available,
-                    copies_total=copies_owned,
-                    hold_count=holds,
-                    estimated_wait_days=availability.get("estimatedWaitDays"),
-                    download_formats=[f.get("id") for f in od_formats if f.get("id")],
-                    relevance_score=relevance,
-                    dedup_key=self._generate_dedup_key(
-                        self._extract_overdrive_isbn(product), title, author
-                    ),
+                # Search OverDrive
+                od_results = await self.overdrive.search_catalog(
+                    query=query,
+                    limit=limit,
+                    format_type=format_filter,
                 )
-                results.append(result)
 
-            return results
+                results = []
+                for product in od_results.get("products", []):
+                    # Determine format from OverDrive formats
+                    od_formats = product.get("formats", [])
+                    format_type = self._map_overdrive_format(od_formats)
 
-        except Exception as e:
-            logger.error(f"OverDrive search error: {e}")
-            return []
+                    # Calculate relevance
+                    title = product.get("title", "")
+                    author = product.get("primaryCreator", {}).get("name", "")
+                    relevance = self._calculate_relevance(query, title, author)
+
+                    # Get availability
+                    availability = product.get("availability", {})
+                    copies_available = availability.get("copiesAvailable", 0)
+                    copies_owned = availability.get("copiesOwned", 0)
+                    holds = availability.get("numberOfHolds", 0)
+
+                    result = UnifiedSearchResult(
+                        id=f"overdrive:{product.get('id')}",
+                        source=ContentSource.OVERDRIVE,
+                        source_id=product.get("id", ""),
+                        title=title or "Unknown Title",
+                        author=author,
+                        authors=[c.get("name") for c in product.get("creators", []) if c.get("name")],
+                        format=format_type,
+                        format_details=[f.get("id") for f in od_formats],
+                        description=product.get("shortDescription") or product.get("fullDescription"),
+                        cover_url=product.get("images", {}).get("cover", {}).get("href"),
+                        isbn=self._extract_overdrive_isbn(product),
+                        publisher=product.get("publisher", {}).get("name"),
+                        publication_year=self._parse_year(product.get("publishDate")),
+                        subjects=[s.get("name") for s in product.get("subjects", []) if s.get("name")],
+                        language=product.get("languages", [{}])[0].get("name") if product.get("languages") else None,
+                        is_available=copies_available > 0,
+                        copies_available=copies_available,
+                        copies_total=copies_owned,
+                        hold_count=holds,
+                        estimated_wait_days=availability.get("estimatedWaitDays"),
+                        download_formats=[f.get("id") for f in od_formats if f.get("id")],
+                        relevance_score=relevance,
+                        dedup_key=self._generate_dedup_key(
+                            self._extract_overdrive_isbn(product), title, author
+                        ),
+                    )
+                    results.append(result)
+
+                add_span_attributes(**{"search.overdrive_result_count": len(results)})
+                return results
+
+            except Exception as e:
+                logger.error(f"OverDrive search error: {e}")
+                return []
 
     # =========================================================================
     # Deduplication
