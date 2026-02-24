@@ -43,7 +43,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
   const totalPages = Math.ceil((overdue?.total || 0) / itemsPerPage);
 
   return (
-    <div className="divide-y divide-slate-200 dark:divide-slate-700">
+    <div className="divide-y divide-earth-200 dark:divide-earth-700">
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -66,7 +66,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+          <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
             {isLoading ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center">
