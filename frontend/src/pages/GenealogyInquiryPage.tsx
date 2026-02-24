@@ -80,7 +80,7 @@ function InquiryProgressBar({ status }: { status: string }) {
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                   : isCurrent
                     ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light'
-                    : 'bg-earth-100 text-earth-400 dark:bg-earth-700 dark:text-earth-500'
+                    : 'bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-400'
               )}
             >
               {isPast ? (
@@ -94,7 +94,7 @@ function InquiryProgressBar({ status }: { status: string }) {
               <ArrowRight
                 className={clsx(
                   'w-4 h-4 mx-1 flex-shrink-0',
-                  isPast ? 'text-green-400' : 'text-earth-300 dark:text-earth-600'
+                  isPast ? 'text-green-400' : 'text-earth-300 dark:text-earth-400'
                 )}
               />
             )}

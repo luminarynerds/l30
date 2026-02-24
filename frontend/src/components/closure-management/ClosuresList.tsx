@@ -48,7 +48,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (isLoading) {
     return (
-      <div className="p-6 text-center text-earth-500">
+      <div className="p-6 text-center text-earth-600">
         <Clock className="w-8 h-8 mx-auto mb-2 animate-spin" />
         Loading closures...
       </div>
@@ -57,7 +57,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (closures.length === 0) {
     return (
-      <div className="p-6 text-center text-earth-500">
+      <div className="p-6 text-center text-earth-600">
         <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-600" />
         <p>No active or upcoming closures</p>
       </div>
@@ -179,7 +179,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Calendar className="w-5 h-5 text-earth-400" />
+                      <Calendar className="w-5 h-5 text-earth-500" />
                       <h4 className="font-medium text-earth-900">
                         {closure.reason}
                       </h4>

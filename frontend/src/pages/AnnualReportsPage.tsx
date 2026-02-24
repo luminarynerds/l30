@@ -214,7 +214,7 @@ export default function AnnualReportsPage(): React.ReactElement {
           <ReportsList reports={reports} onRefresh={loadReports} />
         ) : (
           <div className="bg-white rounded-lg shadow p-8 text-center">
-            <FileText className="w-12 h-12 text-earth-400 mx-auto mb-4" />
+            <FileText className="w-12 h-12 text-earth-500 mx-auto mb-4" />
             <p className="text-earth-600 mb-4">No annual reports found</p>
             <button
               onClick={() => setShowGenerateModal(true)}

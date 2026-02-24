@@ -103,7 +103,7 @@ export default function ButtonGroup<T extends string>({
             className={`px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50 ${
               isSelected
                 ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
-                : 'border-earth-300 dark:border-dark-border text-earth-700 dark:text-earth-600 hover:border-blue-300'
+                : 'border-earth-300 dark:border-dark-border text-earth-700 dark:text-earth-400 hover:border-blue-300'
             }`}
           >
             {label}

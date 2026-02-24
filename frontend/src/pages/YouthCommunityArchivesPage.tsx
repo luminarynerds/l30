@@ -137,7 +137,7 @@ function getStatusColor(status: Submission['status']): string {
     case 'archived':
       return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
     default:
-      return 'bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-300'
+      return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-300'
   }
 }
 

@@ -122,14 +122,14 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Certificate Preview */}
-          <div className="bg-white border-2 border-gray-200 p-8 rounded-lg text-center space-y-4 shadow-sm">
-            <p className="text-sm text-gray-600">Certificate of Completion</p>
+          <div className="bg-white border-2 border-earth-200 p-8 rounded-lg text-center space-y-4 shadow-sm">
+            <p className="text-sm text-earth-600">Certificate of Completion</p>
             <h2 className="text-3xl font-bold text-blue-900">{userName}</h2>
-            <p className="text-gray-700">has successfully completed</p>
+            <p className="text-earth-700">has successfully completed</p>
             <p className="text-xl font-semibold text-blue-900">{certificate.course_title}</p>
-            <p className="text-sm text-gray-600">Issued: {issuedDate}</p>
+            <p className="text-sm text-earth-600">Issued: {issuedDate}</p>
             <div className="pt-4 border-t">
-              <p className="text-xs text-gray-500">Certificate ID: {certificate.certificate_number}</p>
+              <p className="text-xs text-earth-600">Certificate ID: {certificate.certificate_number}</p>
             </div>
           </div>
 
@@ -137,7 +137,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
           <div className="bg-blue-50 p-4 rounded-lg space-y-2">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Certificate Number</p>
+                <p className="text-sm text-earth-600">Certificate Number</p>
                 <p className="font-mono font-semibold text-sm">{certificate.certificate_number}</p>
               </div>
               <Button
@@ -153,7 +153,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
               </Button>
             </div>
             <div>
-              <p className="text-sm text-gray-600">Issued Date</p>
+              <p className="text-sm text-earth-600">Issued Date</p>
               <p className="font-semibold text-sm">{issuedDate}</p>
             </div>
           </div>
@@ -183,19 +183,19 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
                 <div className="absolute top-full left-0 right-0 mt-2 bg-white border rounded-lg shadow-lg p-2 z-10">
                   <button
                     onClick={() => handleShare('twitter')}
-                    className="w-full px-4 py-2 text-left hover:bg-gray-100 rounded text-sm"
+                    className="w-full px-4 py-2 text-left hover:bg-earth-100 rounded text-sm"
                   >
                     Share on X (Twitter)
                   </button>
                   <button
                     onClick={() => handleShare('linkedin')}
-                    className="w-full px-4 py-2 text-left hover:bg-gray-100 rounded text-sm"
+                    className="w-full px-4 py-2 text-left hover:bg-earth-100 rounded text-sm"
                   >
                     Share on LinkedIn
                   </button>
                   <button
                     onClick={() => handleShare('facebook')}
-                    className="w-full px-4 py-2 text-left hover:bg-gray-100 rounded text-sm"
+                    className="w-full px-4 py-2 text-left hover:bg-earth-100 rounded text-sm"
                   >
                     Share on Facebook
                   </button>
@@ -223,13 +223,13 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
           <CardTitle className="text-base">Verify Certificate</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
-          <p className="text-gray-600">
+          <p className="text-earth-600">
             This certificate can be verified using the certificate number below:
           </p>
-          <p className="font-mono bg-gray-100 p-2 rounded text-center font-semibold">
+          <p className="font-mono bg-earth-100 p-2 rounded text-center font-semibold">
             {certificate.certificate_number}
           </p>
-          <p className="text-gray-600 text-xs">
+          <p className="text-earth-600 text-xs">
             Certificate verification link: <br />
             {`${getPublicApiBaseUrl()}/learning/certificates/${certificate.certificate_number}/verify`}
           </p>

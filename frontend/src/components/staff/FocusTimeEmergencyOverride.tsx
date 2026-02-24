@@ -203,7 +203,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
                 }
                 className="w-full"
               />
-              <div className="text-sm text-gray-600 text-center">
+              <div className="text-sm text-earth-600 text-center">
                 Level {formData.urgency_level}
                 {formData.urgency_level === 5 && ' (CRITICAL)'}
               </div>
@@ -269,7 +269,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
           )}
 
           {/* Summary */}
-          <div className="bg-gray-50 rounded p-3 space-y-2 text-sm">
+          <div className="bg-earth-50 rounded p-3 space-y-2 text-sm">
             <div>
               <span className="font-semibold">Reason:</span> {selectedReason?.label}
             </div>
@@ -278,7 +278,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
             </div>
             <div>
               <span className="font-semibold">Description:</span>
-              <p className="text-gray-700 mt-1">{formData.description}</p>
+              <p className="text-earth-700 mt-1">{formData.description}</p>
             </div>
             {formData.requires_escalation && (
               <div className="text-red-700 font-semibold">

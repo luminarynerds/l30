@@ -40,7 +40,7 @@ export function ComputerReservationCard({
     const colors: Record<ComputerType, string> = {
       kids: "bg-purple-100 text-purple-800",
       teen: "bg-blue-100 text-blue-800",
-      adult: "bg-gray-100 text-gray-800",
+      adult: "bg-earth-100 text-earth-800",
       accessible: "bg-green-100 text-green-800",
     };
     return colors[type];
@@ -57,10 +57,10 @@ export function ComputerReservationCard({
       {/* Header */}
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">
+          <h3 className="text-lg font-semibold text-earth-900">
             {computer.name}
           </h3>
-          <p className="text-sm text-gray-600">{computer.computer_number}</p>
+          <p className="text-sm text-earth-600">{computer.computer_number}</p>
         </div>
         <span className={`px-3 py-1 rounded-full text-sm font-medium ${getTypeColor(computer.computer_type)}`}>
           {getComputerTypeLabel(computer.computer_type)}
@@ -69,7 +69,7 @@ export function ComputerReservationCard({
 
       {/* Location */}
       {computer.location && (
-        <div className="flex items-center gap-2 mb-3 text-sm text-gray-700">
+        <div className="flex items-center gap-2 mb-3 text-sm text-earth-700">
           <MapPin className="w-4 h-4" />
           {computer.location}
         </div>
@@ -97,7 +97,7 @@ export function ComputerReservationCard({
             Accessible
           </div>
         )}
-        <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 px-2 py-1 rounded">
+        <div className="flex items-center gap-2 text-sm text-earth-700 bg-earth-50 px-2 py-1 rounded">
           <Clock className="w-4 h-4" />
           {computer.max_session_minutes}min max
         </div>
@@ -106,18 +106,18 @@ export function ComputerReservationCard({
       {/* Software */}
       {computer.installed_software && computer.installed_software.length > 0 && (
         <div className="mb-4">
-          <p className="text-sm font-medium text-gray-700 mb-2">Software:</p>
+          <p className="text-sm font-medium text-earth-700 mb-2">Software:</p>
           <div className="flex flex-wrap gap-1">
             {computer.installed_software.slice(0, 4).map((software) => (
               <span
                 key={software}
-                className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded"
+                className="bg-earth-100 text-earth-700 text-xs px-2 py-1 rounded"
               >
                 {software}
               </span>
             ))}
             {computer.installed_software.length > 4 && (
-              <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
+              <span className="bg-earth-100 text-earth-700 text-xs px-2 py-1 rounded">
                 +{computer.installed_software.length - 4} more
               </span>
             )}
@@ -138,13 +138,13 @@ export function ComputerReservationCard({
       {isAvailable && (
         <div className="space-y-3 border-t pt-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-earth-700 mb-1">
               Session Duration
             </label>
             <select
               value={selectedDuration}
               onChange={(e) => setSelectedDuration(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value={30}>30 minutes</option>
               <option value={60}>1 hour</option>
@@ -153,20 +153,20 @@ export function ComputerReservationCard({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-earth-700 mb-1">
               Start Time
             </label>
             <input
               type="datetime-local"
               onChange={(e) => setSelectedTime(new Date(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <button
             onClick={handleReserve}
             disabled={!selectedTime}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 rounded-lg transition-colors"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-earth-400 text-white font-medium py-2 rounded-lg transition-colors"
           >
             Reserve Computer
           </button>

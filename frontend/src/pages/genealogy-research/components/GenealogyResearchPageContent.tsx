@@ -62,11 +62,11 @@ export default function GenealogyResearchPage() {
 
         {projects.length === 0 ? (
           <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-            <GitBranch className="w-16 h-16 mx-auto text-earth-400 mb-4" />
+            <GitBranch className="w-16 h-16 mx-auto text-earth-500 mb-4" />
             <h2 className="text-xl font-semibold text-earth-700 dark:text-earth-300 mb-2">
               No Research Projects Yet
             </h2>
-            <p className="text-earth-500 dark:text-earth-400 mb-6 max-w-md mx-auto">
+            <p className="text-earth-600 dark:text-earth-400 mb-6 max-w-md mx-auto">
               Create your first genealogy research project to start building family trees,
               managing documents, and collaborating with others.
             </p>
@@ -98,7 +98,7 @@ export default function GenealogyResearchPage() {
                     {project.description}
                   </p>
                 )}
-                <div className="flex gap-4 text-xs text-earth-500 dark:text-earth-400">
+                <div className="flex gap-4 text-xs text-earth-600 dark:text-earth-400">
                   <span className="flex items-center gap-1">
                     <Users className="w-3 h-3" />
                     {project.person_count} people
@@ -137,7 +137,7 @@ export default function GenealogyResearchPage() {
         >
           All Projects
         </button>
-        <ChevronRight className="w-4 h-4 text-earth-400" />
+        <ChevronRight className="w-4 h-4 text-earth-500" />
         <h1 className="text-2xl font-bold text-earth-900 dark:text-white">
           {selectedProject.name}
         </h1>
@@ -153,7 +153,7 @@ export default function GenealogyResearchPage() {
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'border-amber-500 text-amber-600 dark:text-amber-400'
-                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-300'
+                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-300'
               }`}
             >
               {tab.icon}
@@ -296,7 +296,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
             Recent People
           </h3>
           {dashboard.recent_persons.length === 0 ? (
-            <p className="text-sm text-earth-500">No people added yet. Start building your family tree.</p>
+            <p className="text-sm text-earth-600">No people added yet. Start building your family tree.</p>
           ) : (
             <div className="space-y-2">
               {dashboard.recent_persons.map(person => (
@@ -308,7 +308,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
                     <p className="text-sm font-medium text-earth-900 dark:text-white">
                       {person.given_names} {person.surname || ''}
                     </p>
-                    <p className="text-xs text-earth-500">
+                    <p className="text-xs text-earth-600">
                       {person.birth_date || 'Unknown'} - {person.is_living ? 'Living' : (person.death_date || 'Unknown')}
                     </p>
                   </div>
@@ -325,7 +325,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
             Research Suggestions
           </h3>
           {dashboard.active_guidance.length === 0 ? (
-            <p className="text-sm text-earth-500">No active suggestions. Add more people to generate research guidance.</p>
+            <p className="text-sm text-earth-600">No active suggestions. Add more people to generate research guidance.</p>
           ) : (
             <div className="space-y-3">
               {dashboard.active_guidance.map(suggestion => (
@@ -350,7 +350,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
           <Shield className="w-4 h-4 text-green-500" />
           Team ({dashboard.collaborator_count} member{dashboard.collaborator_count !== 1 ? 's' : ''})
         </h3>
-        <p className="text-sm text-earth-500">
+        <p className="text-sm text-earth-600">
           Invite collaborators from the Settings tab to research together.
         </p>
       </div>
@@ -376,7 +376,7 @@ function StatCard({ icon, label, value, color }: {
         {icon}
       </div>
       <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
-      <p className="text-sm text-earth-500">{label}</p>
+      <p className="text-sm text-earth-600">{label}</p>
     </div>
   )
 }
@@ -430,7 +430,7 @@ function FamilyTreeTab({ projectId }: { projectId: number }) {
 
       {persons.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <GitBranch className="w-12 h-12 mx-auto text-earth-400 mb-3" />
+          <GitBranch className="w-12 h-12 mx-auto text-earth-500 mb-3" />
           <p className="text-earth-600 dark:text-earth-400 mb-4">Your family tree is empty.</p>
           <button
             onClick={() => setShowAddPerson(true)}
@@ -458,7 +458,7 @@ function FamilyTreeTab({ projectId }: { projectId: number }) {
 
           {/* Legend */}
           <div className="border-t border-earth-200 dark:border-earth-700 px-6 py-3 bg-earth-50 dark:bg-earth-900/50">
-            <div className="flex gap-6 text-xs text-earth-500">
+            <div className="flex gap-6 text-xs text-earth-600">
               <span className="flex items-center gap-1">
                 <span className="w-3 h-3 rounded-full bg-blue-400" /> Male
               </span>
@@ -503,10 +503,10 @@ function PersonCard({ person, parentCount, childCount, spouseCount }: {
           <span className="text-[10px] px-1.5 py-0.5 bg-green-100 text-green-700 rounded">Living</span>
         )}
       </div>
-      <p className="text-xs text-earth-500 dark:text-earth-400">
+      <p className="text-xs text-earth-600 dark:text-earth-400">
         {person.birth_date || '?'} &ndash; {person.is_living ? '' : (person.death_date || '?')}
       </p>
-      <div className="flex gap-3 mt-2 text-[10px] text-earth-400">
+      <div className="flex gap-3 mt-2 text-[10px] text-earth-500">
         {parentCount > 0 && <span>{parentCount} parent{parentCount > 1 ? 's' : ''}</span>}
         {childCount > 0 && <span>{childCount} child{childCount > 1 ? 'ren' : ''}</span>}
         {spouseCount > 0 && <span>{spouseCount} spouse{spouseCount > 1 ? 's' : ''}</span>}
@@ -663,7 +663,7 @@ function DocumentsTab({ projectId }: { projectId: number }) {
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex-1 min-w-[200px]">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-500" />
             <input
               type="text"
               value={search}
@@ -691,8 +691,8 @@ function DocumentsTab({ projectId }: { projectId: number }) {
         <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
       ) : documents.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <FileText className="w-12 h-12 mx-auto text-earth-400 mb-3" />
-          <p className="text-earth-500">No documents found. Upload family records to get started.</p>
+          <FileText className="w-12 h-12 mx-auto text-earth-500 mb-3" />
+          <p className="text-earth-600">No documents found. Upload family records to get started.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -702,8 +702,8 @@ function DocumentsTab({ projectId }: { projectId: number }) {
                 <FileText className="w-8 h-8 text-amber-500 flex-shrink-0" />
                 <div className="min-w-0">
                   <p className="font-medium text-sm text-earth-900 dark:text-white truncate">{doc.title}</p>
-                  <p className="text-xs text-earth-500 mt-0.5">{doc.document_type.replace(/_/g, ' ')}</p>
-                  {doc.document_date && <p className="text-xs text-earth-400 mt-0.5">{doc.document_date}</p>}
+                  <p className="text-xs text-earth-600 mt-0.5">{doc.document_type.replace(/_/g, ' ')}</p>
+                  {doc.document_date && <p className="text-xs text-earth-500 mt-0.5">{doc.document_date}</p>}
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-3">
@@ -784,8 +784,8 @@ function TimelineTab({ projectId }: { projectId: number }) {
       <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Family Timeline</h2>
       {events.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <Clock className="w-12 h-12 mx-auto text-earth-400 mb-3" />
-          <p className="text-earth-500">No timeline events yet. Add life events to see them visualized here.</p>
+          <Clock className="w-12 h-12 mx-auto text-earth-500 mb-3" />
+          <p className="text-earth-600">No timeline events yet. Add life events to see them visualized here.</p>
         </div>
       ) : (
         <div className="relative">
@@ -799,14 +799,14 @@ function TimelineTab({ projectId }: { projectId: number }) {
                     <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
                       {event.event_date || 'Unknown date'}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded-full text-earth-500">
+                    <span className="text-[10px] px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded-full text-earth-600">
                       {event.event_type.replace(/_/g, ' ')}
                     </span>
                   </div>
                   <p className="font-medium text-sm text-earth-900 dark:text-white">{event.title}</p>
-                  <p className="text-xs text-earth-500 mt-1">{event.person_name}</p>
+                  <p className="text-xs text-earth-600 mt-1">{event.person_name}</p>
                   {event.location && (
-                    <p className="text-xs text-earth-400 mt-1 flex items-center gap-1">
+                    <p className="text-xs text-earth-500 mt-1 flex items-center gap-1">
                       <Globe className="w-3 h-3" /> {event.location}
                     </p>
                   )}
@@ -879,7 +879,7 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
     brick_wall: <AlertTriangle className="w-4 h-4 text-red-500" />,
     breakthrough: <Star className="w-4 h-4 text-green-500" />,
     question: <Search className="w-4 h-4 text-purple-500" />,
-    todo: <Check className="w-4 h-4 text-earth-500" />,
+    todo: <Check className="w-4 h-4 text-earth-600" />,
   }
 
   const noteTypeColors: Record<string, string> = {
@@ -927,7 +927,7 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
       {/* Filters */}
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[180px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-500" />
           <input
             type="text"
             value={searchQuery}
@@ -952,8 +952,8 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
 
       {filteredNotes.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <MessageSquare className="w-12 h-12 mx-auto text-earth-400 mb-3" />
-          <p className="text-earth-500 mb-4">
+          <MessageSquare className="w-12 h-12 mx-auto text-earth-500 mb-3" />
+          <p className="text-earth-600 mb-4">
             {notes.length === 0
               ? 'No research notes yet. Document your findings, hypotheses, and brick walls.'
               : 'No notes match your current filters.'}
@@ -972,11 +972,11 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
             } ${note.is_resolved ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
-                  {noteTypeIcons[note.note_type] || <MessageSquare className="w-4 h-4 text-earth-400" />}
+                  {noteTypeIcons[note.note_type] || <MessageSquare className="w-4 h-4 text-earth-500" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className={`font-medium text-sm ${note.is_resolved ? 'line-through text-earth-500' : 'text-earth-900 dark:text-white'}`}>
+                    <h4 className={`font-medium text-sm ${note.is_resolved ? 'line-through text-earth-600' : 'text-earth-900 dark:text-white'}`}>
                       {note.title}
                     </h4>
                     {note.is_pinned && <Star className="w-3 h-3 text-amber-500" />}
@@ -991,7 +991,7 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
                     )}
                   </div>
                   <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 line-clamp-2">{note.content}</p>
-                  <div className="flex items-center gap-3 mt-2 text-[10px] text-earth-400">
+                  <div className="flex items-center gap-3 mt-2 text-[10px] text-earth-500">
                     <span className="capitalize">{note.note_type.replace(/_/g, ' ')}</span>
                     <span>{new Date(note.created_at).toLocaleDateString()}</span>
                   </div>
@@ -999,14 +999,14 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
                 <div className="flex gap-1 flex-shrink-0">
                   <button
                     onClick={() => handleToggleResolved(note)}
-                    className={`p-1.5 rounded hover:bg-earth-50 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-green-500' : 'text-earth-400'}`}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-green-500' : 'text-earth-500'}`}
                     title={note.is_resolved ? 'Mark unresolved' : 'Mark resolved'}
                   >
                     {note.is_resolved ? <CheckCircle className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                   </button>
                   <button
                     onClick={() => handleTogglePinned(note)}
-                    className={`p-1.5 rounded hover:bg-earth-50 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-amber-500' : 'text-earth-400'}`}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-amber-500' : 'text-earth-500'}`}
                     title={note.is_pinned ? 'Unpin' : 'Pin note'}
                   >
                     <Star className="w-4 h-4" />
@@ -1194,14 +1194,14 @@ function RecordLinksTab({ projectId }: { projectId: number }) {
         </button>
       </div>
 
-      <p className="text-sm text-earth-500">
+      <p className="text-sm text-earth-600">
         The record linking engine uses fuzzy matching to automatically suggest connections between people and documents based on name, date, and location similarity.
       </p>
 
       {links.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <Link2 className="w-12 h-12 mx-auto text-earth-400 mb-3" />
-          <p className="text-earth-500">No record links yet. Click &quot;Find Matches&quot; to analyze your data.</p>
+          <Link2 className="w-12 h-12 mx-auto text-earth-500 mb-3" />
+          <p className="text-earth-600">No record links yet. Click &quot;Find Matches&quot; to analyze your data.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -1223,7 +1223,7 @@ function RecordLinksTab({ projectId }: { projectId: number }) {
                       {link.target_person_id ? `Person #${link.target_person_id}` : `Doc #${link.target_document_id}`}
                     </p>
                     {link.match_reasons && (
-                      <p className="text-xs text-earth-500 mt-0.5">
+                      <p className="text-xs text-earth-600 mt-0.5">
                         Matched: {JSON.parse(link.match_reasons).join(', ')}
                       </p>
                     )}
@@ -1298,8 +1298,8 @@ function DNATab({ projectId }: { projectId: number }) {
       </div>
       {profiles.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <Dna className="w-12 h-12 mx-auto text-earth-400 mb-3" />
-          <p className="text-earth-500">No DNA profiles yet. Add DNA test information to start tracking genetic connections.</p>
+          <Dna className="w-12 h-12 mx-auto text-earth-500 mb-3" />
+          <p className="text-earth-600">No DNA profiles yet. Add DNA test information to start tracking genetic connections.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1311,9 +1311,9 @@ function DNATab({ projectId }: { projectId: number }) {
                   {profile.test_type.replace(/_/g, ' ').toUpperCase()}
                 </span>
               </div>
-              {profile.testing_company && <p className="text-xs text-earth-500">Provider: {profile.testing_company}</p>}
-              {profile.haplogroup && <p className="text-xs text-earth-500">Haplogroup: {profile.haplogroup}</p>}
-              {profile.kit_number && <p className="text-xs text-earth-500">Kit: {profile.kit_number}</p>}
+              {profile.testing_company && <p className="text-xs text-earth-600">Provider: {profile.testing_company}</p>}
+              {profile.haplogroup && <p className="text-xs text-earth-600">Haplogroup: {profile.haplogroup}</p>}
+              {profile.kit_number && <p className="text-xs text-earth-600">Kit: {profile.kit_number}</p>}
             </div>
           ))}
         </div>
@@ -1384,7 +1384,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
   }
 
   const priorityLabels = ['Low', 'Medium', 'High']
-  const priorityColors = ['text-earth-500', 'text-amber-500', 'text-red-500']
+  const priorityColors = ['text-earth-600', 'text-amber-500', 'text-red-500']
 
   if (loading) {
     return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
@@ -1395,7 +1395,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Research Guidance</h2>
-          <p className="text-sm text-earth-500">AI-powered suggestions for your next research steps</p>
+          <p className="text-sm text-earth-600">AI-powered suggestions for your next research steps</p>
         </div>
         <button
           onClick={handleGenerate}
@@ -1409,8 +1409,8 @@ function GuidanceTab({ projectId }: { projectId: number }) {
 
       {suggestions.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <Lightbulb className="w-12 h-12 mx-auto text-earth-400 mb-3" />
-          <p className="text-earth-500">No active suggestions. Click &quot;Generate Suggestions&quot; to get personalized research guidance.</p>
+          <Lightbulb className="w-12 h-12 mx-auto text-earth-500 mb-3" />
+          <p className="text-earth-600">No active suggestions. Click &quot;Generate Suggestions&quot; to get personalized research guidance.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -1428,7 +1428,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
                     </div>
                     <p className="text-sm text-earth-600 dark:text-earth-400">{s.description}</p>
                     {s.rationale && (
-                      <p className="text-xs text-earth-400 mt-2 italic">{s.rationale}</p>
+                      <p className="text-xs text-earth-500 mt-2 italic">{s.rationale}</p>
                     )}
                     <div className="flex gap-3 mt-3 text-xs">
                       {s.suggested_database && (
@@ -1455,7 +1455,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
                     <Check className="w-4 h-4" />
                   </button>
                   <button onClick={() => handleDismiss(s.id)}
-                    className="p-1.5 text-earth-400 hover:bg-earth-50 rounded" title="Dismiss">
+                    className="p-1.5 text-earth-500 hover:bg-earth-50 rounded" title="Dismiss">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -1514,7 +1514,7 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
     <div className="space-y-5">
       <div>
         <h2 className="text-lg font-semibold text-earth-900 dark:text-white mb-1">Full-Text Search</h2>
-        <p className="text-sm text-earth-500">
+        <p className="text-sm text-earth-600">
           Search across all persons, documents (including OCR text), and research notes in this project.
         </p>
       </div>
@@ -1523,7 +1523,7 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
         <div className="flex gap-3 mb-4">
           <div className="flex-1 relative">
-            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-earth-400" />
+            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-earth-500" />
             <input
               type="text"
               value={query}
@@ -1569,18 +1569,18 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
       ) : searched && results.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <Search className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-          <p className="text-earth-500">No results found for "{query}"</p>
-          <p className="text-earth-400 text-sm mt-1">Try different search terms or expand the search scope.</p>
+          <p className="text-earth-600">No results found for "{query}"</p>
+          <p className="text-earth-500 text-sm mt-1">Try different search terms or expand the search scope.</p>
         </div>
       ) : results.length > 0 ? (
         <div className="space-y-3">
-          <p className="text-sm text-earth-500">{results.length} result{results.length !== 1 ? 's' : ''} for "{query}"</p>
+          <p className="text-sm text-earth-600">{results.length} result{results.length !== 1 ? 's' : ''} for "{query}"</p>
           {results.map((result, i) => (
             <div key={`${result.result_type}-${result.id}-${i}`}
               className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
-                  {typeIcons[result.result_type] || <FileText className="w-4 h-4 text-earth-400" />}
+                  {typeIcons[result.result_type] || <FileText className="w-4 h-4 text-earth-500" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -1589,7 +1589,7 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
                       {result.result_type}
                     </span>
                     {result.relevance_score > 0 && (
-                      <span className="text-[10px] text-earth-400">
+                      <span className="text-[10px] text-earth-500">
                         {Math.round(result.relevance_score * 100)}% relevance
                       </span>
                     )}
@@ -1655,7 +1655,7 @@ function ProjectSettingsTab({ project, onUpdate }: {
           <div>
             <label className="block text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">Visibility</label>
             <p className="text-earth-900 dark:text-white flex items-center gap-2">
-              {project.is_public ? <Globe className="w-4 h-4 text-green-500" /> : <Shield className="w-4 h-4 text-earth-500" />}
+              {project.is_public ? <Globe className="w-4 h-4 text-green-500" /> : <Shield className="w-4 h-4 text-earth-600" />}
               {project.is_public ? 'Public' : 'Private'}
             </p>
           </div>
@@ -1671,7 +1671,7 @@ function ProjectSettingsTab({ project, onUpdate }: {
           <Users className="w-4 h-4" />
           Collaborators
         </h3>
-        <p className="text-sm text-earth-500 mb-4">
+        <p className="text-sm text-earth-600 mb-4">
           Team members with access to this research project. Permission levels: Owner (full control),
           Admin (manage members), Editor (add/edit data), Viewer (read-only).
         </p>

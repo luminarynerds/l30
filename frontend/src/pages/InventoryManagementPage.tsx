@@ -318,14 +318,14 @@ export default function InventoryManagementPage(): React.ReactElement {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => { setSelectedCopy(copy); setShowHistoryModal(true) }}
-                              className="p-1 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                              className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
                               title="View History"
                             >
                               <History className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => { setSelectedCopy(copy); setNewCondition(copy.condition); setShowConditionModal(true) }}
-                              className="p-1 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                              className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
                               title="Update Condition"
                             >
                               <Edit className="w-4 h-4" />
@@ -492,7 +492,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                       </div>
                     ))}
                     {auditsData?.items.length === 0 && (
-                      <div className="p-8 text-center text-earth-500 dark:text-earth-400">
+                      <div className="p-8 text-center text-earth-600 dark:text-earth-400">
                         No audits found. Start a new audit to track inventory.
                       </div>
                     )}
@@ -509,7 +509,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             <form onSubmit={handleLookup} className="max-w-xl mx-auto">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500" />
                   <input
                     type="text"
                     value={barcode}
@@ -547,25 +547,25 @@ export default function InventoryManagementPage(): React.ReactElement {
                     <p className="text-earth-600 dark:text-earth-400">{lookupResult.catalog_item?.author ?? '-'}</p>
                     <div className="mt-4 grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">Barcode</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-400">Barcode</p>
                         <p className="font-mono text-earth-900 dark:text-earth-100">{lookupResult.barcode}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">Call Number</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-400">Call Number</p>
                         <p className="text-earth-900 dark:text-earth-100">{lookupResult.call_number}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">Location</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-400">Location</p>
                         <p className="text-earth-900 dark:text-earth-100">{lookupResult.location}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">Status</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-400">Status</p>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(lookupResult.status)}`}>
                           {lookupResult.status.replace('_', ' ')}
                         </span>
                       </div>
                       <div>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">Condition</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-400">Condition</p>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionBadge(lookupResult.condition)}`}>
                           {lookupResult.condition}
                         </span>
@@ -598,18 +598,18 @@ export default function InventoryManagementPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-lg w-full max-h-[80vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Condition History</h3>
-                <button onClick={() => setShowHistoryModal(false)} className="text-earth-500 hover:text-earth-700">
+                <button onClick={() => setShowHistoryModal(false)} className="text-earth-600 hover:text-earth-700">
                   <XCircle className="w-5 h-5" />
                 </button>
               </div>
               <div className="p-4 overflow-y-auto max-h-96">
                 {conditionHistory?.length === 0 ? (
-                  <p className="text-center text-earth-500 dark:text-earth-400">No condition changes recorded.</p>
+                  <p className="text-center text-earth-600 dark:text-earth-400">No condition changes recorded.</p>
                 ) : (
                   <div className="space-y-4">
                     {conditionHistory?.map((entry) => (
                       <div key={entry.id} className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-                        <History className="w-5 h-5 text-earth-400 mt-0.5" />
+                        <History className="w-5 h-5 text-earth-500 mt-0.5" />
                         <div>
                           <p className="text-sm text-earth-900 dark:text-earth-100">
                             <span className={`px-2 py-0.5 rounded text-xs ${getConditionBadge(entry.old_condition)}`}>{entry.old_condition}</span>
@@ -617,7 +617,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                             <span className={`px-2 py-0.5 rounded text-xs ${getConditionBadge(entry.new_condition)}`}>{entry.new_condition}</span>
                           </p>
                           {entry.notes && <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{entry.notes}</p>}
-                          <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                          <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                             {new Date(entry.changed_at).toLocaleString()} by {entry.changed_by_name ?? 'Unknown'}
                           </p>
                         </div>

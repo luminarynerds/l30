@@ -29,7 +29,7 @@ interface UpgradeRequest {
 
 const TIER_COLORS: { [key: string]: string } = {
   BRONZE: 'bg-amber-100 border-amber-300',
-  SILVER: 'bg-slate-100 border-slate-300',
+  SILVER: 'bg-earth-100 border-earth-300',
   GOLD: 'bg-yellow-100 border-yellow-300',
   PLATINUM: 'bg-purple-100 border-purple-300',
 }

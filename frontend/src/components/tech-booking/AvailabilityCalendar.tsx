@@ -143,7 +143,7 @@ export function AvailabilityCalendar({
                             selectedSlot?.time === slot.time
                             ? 'bg-green-500 text-white border border-green-600'
                             : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 cursor-pointer'
-                          : 'bg-earth-100 text-earth-400 border border-earth-200 cursor-not-allowed'
+                          : 'bg-earth-100 text-earth-500 border border-earth-200 cursor-not-allowed'
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1">

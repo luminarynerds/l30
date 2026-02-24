@@ -87,7 +87,7 @@ function getDifficultyColor(difficulty: string): string {
     case 'advanced':
       return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
     default:
-      return 'bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-300'
+      return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-300'
   }
 }
 

@@ -123,7 +123,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {activeTab === 'all' && (
           <div className="max-w-2xl mx-auto mb-8">
             <div className="relative">
-              <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+              <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500" />
               <input
                 type="text"
                 value={searchQuery}
@@ -202,13 +202,13 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(entry.entry_type)}`}>
                         {entry.entry_type}
                       </span>
-                      <span className="text-xs text-earth-500 dark:text-earth-400">{entry.category}</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-400">{entry.category}</span>
                     </div>
                     <h3 className="font-semibold text-earth-900 dark:text-earth-100 mb-2 line-clamp-2">{entry.title}</h3>
                     {entry.summary && (
                       <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2">{entry.summary}</p>
                     )}
-                    <div className="mt-3 flex items-center justify-between text-xs text-earth-500 dark:text-earth-400">
+                    <div className="mt-3 flex items-center justify-between text-xs text-earth-600 dark:text-earth-400">
                       <div className="flex items-center gap-1">
                         <ThumbsUp aria-hidden="true" className="w-3 h-3" />
                         {entry.helpful_count} found helpful
@@ -222,8 +222,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {entriesData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <FileText aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-                <p className="text-earth-500 dark:text-earth-400">No articles found.</p>
+                <FileText aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
+                <p className="text-earth-600 dark:text-earth-400">No articles found.</p>
               </div>
             )}
 
@@ -284,14 +284,14 @@ export default function KnowledgeBasePage(): React.ReactElement {
                         <HelpCircle className="w-5 h-5 text-lsc-orange flex-shrink-0" />
                         <span className="font-medium text-earth-900 dark:text-earth-100">{faq.title}</span>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-earth-400 transition-transform group-open:rotate-90" />
+                      <ChevronRight className="w-5 h-5 text-earth-500 transition-transform group-open:rotate-90" />
                     </summary>
                     <div className="px-4 pb-4 pl-12">
                       <p className="text-earth-600 dark:text-earth-400 whitespace-pre-wrap">{faq.content}</p>
                       <button
                         onClick={() => helpfulMutation.mutate(faq.id)}
                         disabled={helpfulMutation.isPending}
-                        className="mt-3 flex items-center gap-1 text-sm text-earth-500 hover:text-lsc-orange"
+                        className="mt-3 flex items-center gap-1 text-sm text-earth-600 hover:text-lsc-orange"
                       >
                         <ThumbsUp className="w-4 h-4" />
                         Helpful ({faq.helpful_count})
@@ -304,8 +304,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {faqsData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <HelpCircle className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-                <p className="text-earth-500 dark:text-earth-400">No FAQs found.</p>
+                <HelpCircle className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
+                <p className="text-earth-600 dark:text-earth-400">No FAQs found.</p>
               </div>
             )}
           </>
@@ -353,12 +353,12 @@ export default function KnowledgeBasePage(): React.ReactElement {
                         <BookOpen className="w-6 h-6 text-lsc-orange" />
                       </div>
                       <div>
-                        <p className="text-xs text-earth-500 dark:text-earth-400 mb-1">
+                        <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">
                           If you liked "{rec.source_title}" by {rec.source_author}
                         </p>
                         <h4 className="font-semibold text-earth-900 dark:text-earth-100">{rec.recommended_title}</h4>
                         <p className="text-sm text-earth-600 dark:text-earth-400">by {rec.recommended_author}</p>
-                        <p className="text-sm text-earth-500 dark:text-earth-400 mt-2">{rec.reason}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-2">{rec.reason}</p>
                         {rec.catalog_item_id && (
                           <Link
                             to={`/catalog/${rec.catalog_item_id}`}
@@ -373,7 +373,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 ))}
               </div>
             ) : (readAlikeSearch.title || readAlikeSearch.author) && !loadingReadAlikes ? (
-              <div className="text-center py-8 text-earth-500 dark:text-earth-400">
+              <div className="text-center py-8 text-earth-600 dark:text-earth-400">
                 No recommendations found. Try a different search.
               </div>
             ) : null}
@@ -389,9 +389,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(selectedEntry.entry_type)}`}>
                     {selectedEntry.entry_type}
                   </span>
-                  <span className="text-sm text-earth-500 dark:text-earth-400">{selectedEntry.category}</span>
+                  <span className="text-sm text-earth-600 dark:text-earth-400">{selectedEntry.category}</span>
                 </div>
-                <button onClick={() => setSelectedEntry(null)} className="text-earth-500 hover:text-earth-700" aria-label="Close dialog">
+                <button onClick={() => setSelectedEntry(null)} className="text-earth-600 hover:text-earth-700" aria-label="Close dialog">
                   <X aria-hidden="true" className="w-5 h-5" />
                 </button>
               </div>
@@ -404,7 +404,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 </div>
                 {selectedEntry.tags && selectedEntry.tags.length > 0 && (
                   <div className="mt-6 flex items-center gap-2 flex-wrap">
-                    <Tag aria-hidden="true" className="w-4 h-4 text-earth-400" />
+                    <Tag aria-hidden="true" className="w-4 h-4 text-earth-500" />
                     {selectedEntry.tags.map((tag) => (
                       <span key={tag} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-sm text-earth-600 dark:text-earth-400">
                         {tag}
@@ -421,7 +421,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     <ThumbsUp aria-hidden="true" className="w-4 h-4" />
                     Helpful ({entryDetail?.helpful_count ?? selectedEntry.helpful_count})
                   </button>
-                  <span className="text-sm text-earth-500 dark:text-earth-400">
+                  <span className="text-sm text-earth-600 dark:text-earth-400">
                     {selectedEntry.view_count} views
                   </span>
                 </div>

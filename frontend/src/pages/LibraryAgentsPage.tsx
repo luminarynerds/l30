@@ -68,7 +68,7 @@ function PersonalityBadge({ personality }: { personality: string }) {
     calm: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
     witty: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
     quirky: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300',
-    professional: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+    professional: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300',
   }
   return (
     <span className={clsx(

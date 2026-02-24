@@ -147,7 +147,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
       {/* Search & Filters */}
       <div className="bg-white border border-earth-200 rounded-lg p-4 space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-earth-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-earth-500" />
           <input
             type="text"
             placeholder="Search closure reasons..."
@@ -197,9 +197,9 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
       <div className="space-y-3">
         {filteredClosures.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 border border-earth-200 rounded-lg">
-            <History className="w-12 h-12 text-earth-400 mx-auto mb-3" />
+            <History className="w-12 h-12 text-earth-500 mx-auto mb-3" />
             <p className="text-earth-600 font-medium">No closures found</p>
-            <p className="text-earth-500 text-sm mt-1">
+            <p className="text-earth-600 text-sm mt-1">
               Try adjusting your filters or search terms
             </p>
           </div>

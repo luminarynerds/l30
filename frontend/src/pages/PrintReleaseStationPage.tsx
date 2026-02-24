@@ -148,7 +148,7 @@ export default function PrintReleaseStationPage() {
               {/* Divider */}
               <div className="flex items-center gap-3">
                 <div className="flex-1 border-t border-earth-300"></div>
-                <p className="text-xs font-semibold text-earth-500 uppercase">OR</p>
+                <p className="text-xs font-semibold text-earth-600 uppercase">OR</p>
                 <div className="flex-1 border-t border-earth-300"></div>
               </div>
 
@@ -225,7 +225,7 @@ export default function PrintReleaseStationPage() {
           {/* Queue Footer */}
           <div className="bg-earth-50 border-t border-earth-200 p-3 text-xs text-earth-600 text-center">
             <p className="mb-1">Auto-refreshing every 5 seconds</p>
-            <p className="text-xs text-earth-500">Last updated: {new Date().toLocaleTimeString()}</p>
+            <p className="text-xs text-earth-600">Last updated: {new Date().toLocaleTimeString()}</p>
           </div>
         </div>
       </div>

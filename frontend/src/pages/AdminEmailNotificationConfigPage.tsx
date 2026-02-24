@@ -378,7 +378,7 @@ export default function AdminEmailNotificationConfigPage() {
                     />
                     <span className="text-sm text-earth-600 dark:text-earth-400">days</span>
                   </div>
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
                     Example: Setting to 3 will send notices 3 days before items are due
                   </p>
                 </div>
@@ -705,7 +705,7 @@ export default function AdminEmailNotificationConfigPage() {
                       Subject: {template.subject}
                     </p>
                   </div>
-                  <span className="text-earth-400">
+                  <span className="text-earth-500">
                     {selectedTemplate?.id === template.id ? '▼' : '▶'}
                   </span>
                 </div>
@@ -789,13 +789,13 @@ export default function AdminEmailNotificationConfigPage() {
             className="w-full flex items-center justify-between"
           >
             <h2 className="text-xl font-semibold text-earth-900 dark:text-white">Audit Trail</h2>
-            <span className="text-earth-400">{showAuditTrail ? '▼' : '▶'}</span>
+            <span className="text-earth-500">{showAuditTrail ? '▼' : '▶'}</span>
           </button>
 
           {showAuditTrail && (
             <div className="mt-4 space-y-3 border-t border-earth-200 dark:border-earth-700 pt-4">
               {auditLogs.length === 0 ? (
-                <p className="text-sm text-earth-500 dark:text-earth-400">No audit logs available</p>
+                <p className="text-sm text-earth-600 dark:text-earth-400">No audit logs available</p>
               ) : (
                 auditLogs.map((log) => (
                   <div key={log.id} className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">

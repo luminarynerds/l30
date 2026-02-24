@@ -127,7 +127,7 @@ export function StaffTechBookingPage() {
                 ) : assignedBookings.length === 0 ? (
                   <div className="text-center py-8">
                     <Calendar className="w-12 h-12 text-earth-300 mx-auto mb-3" />
-                    <p className="text-earth-500">No sessions scheduled for this date</p>
+                    <p className="text-earth-600">No sessions scheduled for this date</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -797,7 +797,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
                 <div key={past.id} className="p-2 bg-white rounded border text-sm">
                   <div className="flex justify-between">
                     <span className="font-medium">{past.topic.replace(/_/g, ' ')}</span>
-                    <span className="text-earth-500 text-xs">
+                    <span className="text-earth-600 text-xs">
                       {format(new Date(past.start_time), 'MMM d, yyyy')}
                     </span>
                   </div>
@@ -808,7 +808,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
                         <p className="text-blue-600">Rec: {n.recommendations}</p>
                       )}
                       {n.patron_comprehension_level && (
-                        <p className="text-earth-500">Comprehension: {n.patron_comprehension_level}/5</p>
+                        <p className="text-earth-600">Comprehension: {n.patron_comprehension_level}/5</p>
                       )}
                     </div>
                   ))}
@@ -856,7 +856,7 @@ function AllBookingsView() {
       </CardHeader>
       <CardContent>
         {bookings.length === 0 ? (
-          <p className="text-earth-500">No bookings found</p>
+          <p className="text-earth-600">No bookings found</p>
         ) : (
           <div className="space-y-2">
             {bookings.map((booking) => (
