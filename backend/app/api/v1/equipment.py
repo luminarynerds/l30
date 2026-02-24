@@ -1606,7 +1606,7 @@ async def check_checkout(
     current_user: User = Depends(get_current_user),
 ):
     """Check status for /checkout."""
-    return {"status": "ok"}
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 

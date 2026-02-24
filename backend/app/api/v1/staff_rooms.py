@@ -9,6 +9,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.room import (RecurrencePattern, ReservationStatus, Room,
@@ -54,7 +55,7 @@ async def list_all_rooms(
     room_type: str | None = Query(None),
     branch_id: int | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(50, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -280,7 +281,7 @@ async def list_pending_reservations(
     request: Request,
     room_id: int | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(50, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -347,7 +348,7 @@ async def list_all_reservations(
     start_date: str | None = Query(None, description="YYYY-MM-DD"),
     end_date: str | None = Query(None, description="YYYY-MM-DD"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(50, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -1174,7 +1175,7 @@ async def update_prep_notes(
 async def list_incomplete_prep_notes(
     request: Request,
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     room_id: int | None = Query(None),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
@@ -1212,7 +1213,7 @@ async def get_room_waitlist(
     request: Request,
     room_id: int,
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
