@@ -95,24 +95,40 @@ export default function AdminDashboardPage() {
       const checks = readiness.checks || {};
 
       healthChecks.push({
-        name: 'Database Connection',
+        name: 'PostgreSQL',
         status: checks.database?.status === 'healthy' ? 'healthy' : 'error',
         lastChecked: now,
-        message: checks.database?.status === 'healthy' ? 'Connected' : (checks.database?.error || 'Unavailable'),
+        message: checks.database?.status === 'healthy'
+          ? `Connected (${checks.database?.response_time_ms ?? '?'} ms)`
+          : (checks.database?.error || 'Unavailable'),
       });
 
       healthChecks.push({
-        name: 'Cache (Redis)',
+        name: 'Redis',
         status: checks.redis?.status === 'healthy' ? 'healthy' : 'degraded',
         lastChecked: now,
-        message: checks.redis?.status === 'healthy' ? 'Connected' : (checks.redis?.error || 'Unavailable'),
+        message: checks.redis?.status === 'healthy'
+          ? `Connected (${checks.redis?.response_time_ms ?? '?'} ms)`
+          : (checks.redis?.error || 'Unavailable'),
       });
 
       healthChecks.push({
-        name: 'API Responsiveness',
-        status: readiness.status === 'ready' ? 'healthy' : 'degraded',
+        name: 'APScheduler',
+        status: checks.scheduler?.status === 'healthy' ? 'healthy'
+          : checks.scheduler?.status === 'disabled' ? 'degraded' : 'error',
         lastChecked: now,
-        message: readiness.status === 'ready' ? 'All systems operational' : 'Service degraded',
+        message: checks.scheduler?.status === 'healthy'
+          ? `Running (${checks.scheduler?.job_count ?? 0} jobs)`
+          : (checks.scheduler?.message || checks.scheduler?.error || 'Not running'),
+      });
+
+      healthChecks.push({
+        name: 'WebSockets',
+        status: checks.websockets?.status === 'healthy' ? 'healthy' : 'degraded',
+        lastChecked: now,
+        message: checks.websockets?.status === 'healthy'
+          ? `Patron: ${checks.websockets?.patron?.active_connections ?? 0} conn, RFID: ${checks.websockets?.rfid?.active_connections ?? 0} conn`
+          : 'Degraded',
       });
 
       healthChecks.push({
@@ -125,8 +141,10 @@ export default function AdminDashboardPage() {
       // Health endpoint itself failed
       healthChecks.push(
         { name: 'API Responsiveness', status: 'error', lastChecked: now, message: 'Health check failed' },
-        { name: 'Database Connection', status: 'error', lastChecked: now, message: 'Unable to verify' },
-        { name: 'Cache (Redis)', status: 'error', lastChecked: now, message: 'Unable to verify' },
+        { name: 'PostgreSQL', status: 'error', lastChecked: now, message: 'Unable to verify' },
+        { name: 'Redis', status: 'error', lastChecked: now, message: 'Unable to verify' },
+        { name: 'APScheduler', status: 'error', lastChecked: now, message: 'Unable to verify' },
+        { name: 'WebSockets', status: 'error', lastChecked: now, message: 'Unable to verify' },
         { name: 'Feature Flag Sync', status: features ? 'healthy' : 'degraded', lastChecked: now, message: features ? 'Synchronized' : 'Unable to load features' },
       );
     }
@@ -459,7 +477,15 @@ export default function AdminDashboardPage() {
 
           {/* System Health Section */}
           <div>
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">System Health</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">System Health</h2>
+              <a
+                href="/admin/system-health"
+                className="text-sm font-medium text-lsc-orange hover:text-lsc-orange/70 transition-colors"
+              >
+                View full dashboard &rarr;
+              </a>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {systemHealth.map((health) => (
                 <div
