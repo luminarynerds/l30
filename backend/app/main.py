@@ -12,7 +12,9 @@ from .core.logging import get_logger, setup_logging
 from .core.middleware_config import configure_middleware
 from .core.monitoring import setup_sentry
 from .core.rate_limit import limiter
+from .core.tracing import setup_tracing, shutdown_tracing
 from .middleware.security_headers import SecurityHeadersMiddleware
+from .middleware.tracing_middleware import TracingEnrichmentMiddleware
 from .middleware.caching_headers import CachingHeadersMiddleware
 from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .middleware.logging_middleware import RequestLoggingMiddleware
@@ -46,6 +48,9 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+# Initialize OpenTelemetry distributed tracing (must run before middleware setup)
+setup_tracing(app)
 
 # Rate limiting via slowapi (per-endpoint @limiter.limit() decorators)
 app.state.limiter = limiter
@@ -182,6 +187,11 @@ if settings.enable_endpoint_tracking:
 
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
+
+# OpenTelemetry span enrichment middleware (adds domain tags, request ID to spans)
+if settings.otel_enabled:
+    app.add_middleware(TracingEnrichmentMiddleware)
+    logger.info("OpenTelemetry tracing enrichment middleware enabled")
 
 # Memory profiling middleware (if enabled in settings)
 if settings.enable_memory_profiling:
@@ -356,6 +366,8 @@ async def shutdown_event():
     from .services.loc_bibframe_service import loc_bibframe_service
     await loc_bibframe_service.close()
     logger.info("LOC BIBFRAME client closed")
+    # Flush pending trace spans before exit
+    shutdown_tracing()
     logger.info("LSC Library API shutting down")
 
 

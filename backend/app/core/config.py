@@ -301,6 +301,22 @@ class Settings(BaseSettings):
     home_delivery_service_time_minutes: int = Field(default=10, alias="HOME_DELIVERY_SERVICE_TIME_MINUTES")
     home_delivery_average_speed_mph: float = Field(default=25.0, alias="HOME_DELIVERY_AVERAGE_SPEED_MPH")
 
+    # OpenTelemetry Distributed Tracing
+    otel_enabled: bool = Field(default=False, alias="OTEL_ENABLED")
+    otel_service_name: str = Field(default="lsc-library", alias="OTEL_SERVICE_NAME")
+    otel_exporter_otlp_endpoint: str = Field(
+        default="http://localhost:4317", alias="OTEL_EXPORTER_OTLP_ENDPOINT"
+    )
+    otel_exporter_otlp_protocol: str = Field(
+        default="grpc", alias="OTEL_EXPORTER_OTLP_PROTOCOL"
+    )  # "grpc" or "http/protobuf"
+    otel_traces_sample_rate: float = Field(
+        default=1.0, alias="OTEL_TRACES_SAMPLE_RATE"
+    )  # 1.0 = 100%, 0.1 = 10%
+    otel_log_spans: bool = Field(
+        default=False, alias="OTEL_LOG_SPANS"
+    )  # Export spans to console/logs (useful for dev)
+
     # Feature Flags - External Services
     # These flags allow disabling expensive or unnecessary services while preserving all data
     # Set to False to disable and free up costs; set to True to re-enable
