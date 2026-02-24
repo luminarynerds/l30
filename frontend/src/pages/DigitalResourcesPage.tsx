@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
+import CrossLink from '@/components/CrossLink'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { isStreamingEnabled } from '@/utils/streamingFeature'
 
@@ -231,26 +233,6 @@ const otherResources: Resource[] = [
       service: 'Ancestry Library Edition',
       steps: ['This is an in-library service with no account', 'No cancellation needed', 'Simply use it during library hours'],
       timeline: 'Available on library computers during all operating hours',
-    },
-  },
-  {
-    name: 'AI Writing Assistant',
-    description: 'Local AI-powered writing help. Runs privately on library computers - your words stay yours.',
-    icon: Sparkles,
-    badge: 'In-library only',
-    badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
-    details: 'Get help with brainstorming, editing, cover letters, or getting unstuck. Available on all library computers.',
-    timeEstimate: '2 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'None - use on public library computers',
-    deviceSupport: 'In-library computers only',
-    features: ['Brainstorming', 'Editing', 'Cover letter help', 'Private - your words stay on-site', 'No login required'],
-    offlineAccess: false,
-    // No external privacy policy - this is our own in-library tool
-    exitStrategy: {
-      service: 'AI Writing Assistant',
-      steps: ['This is an in-library service with no account', 'No cancellation needed', 'Access is automatic on all library computers'],
-      timeline: 'Available during library hours on all public computers',
     },
   },
 ]
@@ -502,20 +484,11 @@ export default function DigitalResourcesPage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="text-center">
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-          Digital Resources
-        </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
-          eBooks, audiobooks, movies, music, and learning tools. All free with your library card.
-        </p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-          75,000+ free eBooks through Project Gutenberg. 45,000+ titles through the state consortium.
-          Plus streaming, language learning, and more - from multiple independent sources.
-        </p>
-      </div>
+    <StandardPageLayout
+      title="Digital Resources"
+      subtitle="eBooks, audiobooks, movies, music, and learning tools. All free with your library card."
+      icon={Monitor}
+    >
 
       {/* Use-case guide - replaces the old single-option decision helper */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
@@ -669,6 +642,13 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* CrossLink to AI Tools */}
+      <CrossLink
+        text="Looking for AI-powered writing help, book recommendations, or other smart tools?"
+        linkText="Explore our AI Tools"
+        href="/ai"
+      />
+
       {/* Build Your Own AI Tools - Promotional Section */}
       <section className="rounded-xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
         <div className="max-w-3xl">
@@ -723,6 +703,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
           ))}
         </div>
       </section>
-    </div>
+    </StandardPageLayout>
   )
 }

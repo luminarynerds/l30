@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { BookOpen, Loader2, Info, Trophy, Clock, Users, Filter, X, ChevronRight, Award, TrendingUp, Flame } from 'lucide-react'
+import { BookOpen, BookMarked, Loader2, Info, Trophy, Clock, Users, Filter, X, ChevronRight, Award, TrendingUp, Flame } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import { getReadingPrograms, type ReadingProgramFilters } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ProgramCard from '@/components/ProgramCard'
@@ -94,48 +95,33 @@ export default function ReadingProgramsPage(): React.ReactElement {
   }, [activePrograms])
 
   return (
-    <div className="space-y-6">
-      {/* Hero section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-orange/5 dark:from-lsc-brown/50 dark:via-earth-800 dark:to-lsc-brown/30 rounded-xl p-6 md:p-8">
-        <div className="relative z-10">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div className="flex-1">
-              <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-                Reading Programs
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl">
-                Join reading challenges, track your progress, and earn achievements. Find the perfect program for your reading goals.
-              </p>
-            </div>
-
-            {/* User stats (if logged in and has registrations) */}
-            {isAuthenticated && userStats.totalPrograms > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center">
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalPrograms}</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Programs</div>
-                </div>
-                <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center">
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalBooks}</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books Read</div>
-                </div>
-                <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center">
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalMinutes}</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
-                </div>
-                <div className="bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm rounded-xl p-3 text-center">
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.avgProgress}%</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Avg Progress</div>
-                </div>
-              </div>
-            )}
+    <StandardPageLayout
+      title="Reading Programs"
+      subtitle="Join reading challenges, track your progress, and earn achievements. Find the perfect program for your reading goals."
+      icon={BookMarked}
+      isLoading={isLoadingPrograms}
+    >
+      {/* User stats (if logged in and has registrations) */}
+      {isAuthenticated && userStats.totalPrograms > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
+            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalPrograms}</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Programs</div>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
+            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalBooks}</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books Read</div>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
+            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalMinutes}</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
+            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.avgProgress}%</div>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Avg Progress</div>
           </div>
         </div>
-
-        {/* Decorative elements */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-lsc-orange/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" aria-hidden="true" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-lsc-orange/5 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2" aria-hidden="true" />
-      </div>
+      )}
 
       {/* Info banner - Neurodivergent friendly */}
       <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
@@ -372,7 +358,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
           isRegistered={registeredProgramIds.has(detailProgram.id)}
         />
       )}
-    </div>
+    </StandardPageLayout>
   )
 }
 

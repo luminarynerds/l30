@@ -4,6 +4,7 @@ import {
   Phone,
   Mail,
   Library,
+  BookOpen,
   Sparkles,
   BookMarked,
   Lightbulb,
@@ -15,6 +16,7 @@ import {
   Lock,
   Users,
 } from 'lucide-react';
+import StandardPageLayout from '@/components/StandardPageLayout'
 
 interface TimelineEvent {
   year: string;
@@ -223,18 +225,11 @@ const challenges = [
 
 export default function AboutPage(): React.ReactElement {
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      {/* Header */}
-      <header className="bg-lsc-cream dark:bg-lsc-dark pt-12 pb-8">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            About Our Library
-          </h1>
-          <p className="text-lg text-earth-600 dark:text-earth-400">
-            From dusty card catalogs to cutting-edge Makerspaces, we've been here for it all.
-          </p>
-        </div>
-      </header>
+    <StandardPageLayout
+      title="About the Library"
+      subtitle="From dusty card catalogs to cutting-edge Makerspaces, we've been here for it all."
+      icon={BookOpen}
+    >
 
       {/* How It All Started */}
       <section className="py-12 bg-white dark:bg-earth-800">
@@ -690,12 +685,6 @@ export default function AboutPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Footer attribution */}
-      <footer className="py-6 bg-sage-100 dark:bg-sage-900 text-center">
-        <p className="text-sm text-earth-600 dark:text-earth-400">
-          © {new Date().getFullYear()} Little Schitt Creek Regional Library System, Somewhere North
-        </p>
-      </footer>
-    </div>
+    </StandardPageLayout>
   );
 }

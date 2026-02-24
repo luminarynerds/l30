@@ -27,6 +27,7 @@ import {
   Headphones,
   BookOpen,
   Music,
+  Monitor,
   Loader2,
   RefreshCw,
   AlertTriangle,
@@ -35,6 +36,7 @@ import {
   ChevronRight,
   X,
 } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import toast from 'react-hot-toast'
 
 type TabType = 'browse' | 'checkouts' | 'limits'
@@ -80,45 +82,32 @@ export default function StreamingPage() {
     )
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
-      </div>
-    )
-  }
-
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <h1 className="text-3xl font-bold mb-2">Streaming Services</h1>
-          <p className="text-purple-100">
-            Watch movies, listen to audiobooks, and more with your library card
-          </p>
-
-          {/* Service Status */}
-          {dashboard && (
-            <div className="flex gap-4 mt-6">
-              {dashboard.services.map((service) => (
-                <div
-                  key={service.service}
-                  className="bg-white dark:bg-earth-800/10 backdrop-blur rounded-lg px-4 py-3"
-                >
-                  <div className="flex items-center gap-2">
-                    <Play className="w-5 h-5" />
-                    <span className="font-medium">{service.service_name}</span>
-                  </div>
-                  <p className="text-sm text-purple-100 mt-1">
-                    {service.remaining_checkouts} of {service.monthly_limit} checkouts remaining
-                  </p>
-                </div>
-              ))}
+    <StandardPageLayout
+      title="Streaming"
+      subtitle="Watch movies, listen to audiobooks, and more with your library card."
+      icon={Monitor}
+      isLoading={loading}
+    >
+      {/* Service Status */}
+      {dashboard && (
+        <div className="flex flex-wrap gap-4">
+          {dashboard.services.map((service) => (
+            <div
+              key={service.service}
+              className="bg-lsc-white dark:bg-earth-800 rounded-lg px-4 py-3 border border-lsc-border dark:border-earth-700"
+            >
+              <div className="flex items-center gap-2">
+                <Play className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <span className="font-medium text-earth-700 dark:text-lsc-cream">{service.service_name}</span>
+              </div>
+              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                {service.remaining_checkouts} of {service.monthly_limit} checkouts remaining
+              </p>
             </div>
-          )}
+          ))}
         </div>
-      </div>
+      )}
 
       {/* Tabs */}
       <div className="bg-white dark:bg-earth-800 border-b sticky top-0 z-10">
@@ -152,7 +141,7 @@ export default function StreamingPage() {
       </div>
 
       {/* Content */}
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div>
         {activeTab === 'browse' && token && (
           <BrowseTab token={token} onCheckout={fetchDashboard} />
         )}
@@ -166,7 +155,7 @@ export default function StreamingPage() {
         )}
         {activeTab === 'limits' && dashboard && <LimitsTab dashboard={dashboard} />}
       </div>
-    </div>
+    </StandardPageLayout>
   )
 }
 
