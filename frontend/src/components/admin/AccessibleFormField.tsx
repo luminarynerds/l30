@@ -42,7 +42,7 @@ export default function AccessibleFormField({
   const enhancedChildren = React.Children.map(children, (child) => {
     if (React.isValidElement(child)) {
       const describedBy = [helpTextId, errorId].filter(Boolean).join(' ') || undefined;
-      return React.cloneElement(child as React.ReactElement<unknown>, {
+      return React.cloneElement(child as React.ReactElement<Record<string, unknown>>, {
         id,
         'aria-describedby': describedBy,
         'aria-invalid': error ? true : undefined,

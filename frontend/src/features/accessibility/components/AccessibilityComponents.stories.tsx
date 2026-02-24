@@ -17,7 +17,7 @@ type Meta<T> = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-type StoryObj<T> = {
+type StoryObj<_T> = {
   args?: Record<string, unknown>;
   render?: (args: Record<string, unknown>) => React.ReactElement;
   parameters?: Record<string, unknown>;

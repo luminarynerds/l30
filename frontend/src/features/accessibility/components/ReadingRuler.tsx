@@ -72,7 +72,7 @@ export function ReadingRuler({
   const { settings } = useAccessibility();
   const [isActive, setIsActive] = useState(!showOnHoverOnly);
   const [cursorY, setCursorY] = useState(0);
-  const [isMouseMoving, setIsMouseMoving] = useState(false);
+  const [, setIsMouseMoving] = useState(false);
   const mouseMoveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
 
