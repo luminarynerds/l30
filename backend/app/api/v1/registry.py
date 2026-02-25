@@ -448,6 +448,12 @@ def register_shelf_reading_routers(app: FastAPI) -> None:
     app.include_router(shelf_reading.router, prefix="/api/v1")
 
 
+def register_event_marketing_routers(app: FastAPI) -> None:
+    """Register Event Marketing Automation routers for multi-channel distribution."""
+    event_marketing = _lazy_import('app.api.v1.event_marketing')
+    app.include_router(event_marketing.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -517,6 +523,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_attendance_routers(app)
     # Interlibrary Loan
     register_ill_routers(app)
+    # Event Marketing Automation - multi-channel distribution
+    register_event_marketing_routers(app)
     # Program Planning Tools
     register_program_planning_routers(app)
     # Smart weeding recommendations
