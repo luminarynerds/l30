@@ -70,6 +70,7 @@ const StaffAudiobookReviewPage = lazy(() => import('../pages/StaffAudiobookRevie
 const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesPage'))
 const EndOfShiftPage = lazy(() => import('../pages/staff/EndOfShiftPage'))
 const StaffPositivityHubPage = lazy(() => import('../pages/StaffPositivityHubPage'))
+const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
 const InterlibraryLoanPage = lazy(() => import('../pages/InterlibraryLoanPage'))
 const ProgramPlanningPage = lazy(() => import('../pages/ProgramPlanningPage'))
 const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseRequestsPage'))
@@ -149,6 +150,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><Auth><StaffBookChallengesPage /></Auth></RequireFeature>} />
       <Route path="end-of-shift" element={<Auth><EndOfShiftPage /></Auth>} />
       <Route path="positivity" element={<Auth><StaffPositivityHubPage /></Auth>} />
+      <Route path="attendance" element={<Auth><AttendanceTrackingPage /></Auth>} />
       <Route path="interlibrary-loan" element={<Auth><InterlibraryLoanPage /></Auth>} />
       <Route path="program-planning" element={<Auth><ProgramPlanningPage /></Auth>} />
       <Route path="purchase-requests" element={<Auth><StaffPurchaseRequestsPage /></Auth>} />

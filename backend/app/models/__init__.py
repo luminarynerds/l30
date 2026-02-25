@@ -429,6 +429,14 @@ from .journey_instrumentation import (
     JourneyAlert,
     JOURNEY_TYPES,
 )
+from .attendance import (
+    AttendanceSession,
+    AttendanceCheckIn,
+    AttendanceTrend,
+    CheckInMethod,
+    AgeRange,
+    AttendanceSessionStatus,
+    SurveyStatus,
 from .interlibrary_loan import (
     PartnerLibrary,
     ILLRequest,
@@ -872,6 +880,9 @@ __all__ = [
     # Journey Instrumentation Analytics
     'JourneyEvent', 'JourneyMetrics', 'JourneyDropOff', 'JourneyAlert',
     'JOURNEY_TYPES',
+    # Attendance Tracking
+    'AttendanceSession', 'AttendanceCheckIn', 'AttendanceTrend',
+    'CheckInMethod', 'AgeRange', 'AttendanceSessionStatus', 'SurveyStatus',
     # Interlibrary Loan
     'PartnerLibrary', 'ILLRequest', 'ILLTrackingUpdate', 'ILLCostRecord',
     'ILLRequestStatus', 'ILLRequestType', 'PartnerLibraryStatus',
