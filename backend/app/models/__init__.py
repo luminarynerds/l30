@@ -304,6 +304,17 @@ from .learning_path import (
     # Enums
     PathStatus, EnrollmentStatus
 )
+from .legal import (
+    LegalTopic, LegalGuide, LegalForm, LegalFormPacket, LegalFormPacketItem,
+    LegalServiceProvider, LegalClinic, LegalClinicRegistration,
+    LegalGlossaryTerm, EmergencyResource, CourtLocation,
+    KnowYourRightsGuide, LegalContentFeedback, LegalStaffGuideline,
+    LegalCollection, DeadlineRule, DeadlineCalculation,
+    FormCompletionSession, FormFinderWizardSession, FormFinderQuestion,
+    FeeWaiverEligibility, ExpungementEligibility, ComplianceRequirement,
+    LegalSearchLog, LegalContentAuditLog, LegalResourceStatistics,
+    LegalFormLinkCheck, FormFinderRule, LegalCatalogLink,
+)
 from .legal_compliance import (
     LegalDocument, DocumentVersion, LegalComplianceRequirement,
     ComplianceDocumentLink, ComplianceChecklistItem, DocumentReviewCycle,
@@ -437,6 +448,7 @@ from .attendance import (
     AgeRange,
     AttendanceSessionStatus,
     SurveyStatus,
+)
 from .interlibrary_loan import (
     PartnerLibrary,
     ILLRequest,
@@ -447,6 +459,7 @@ from .interlibrary_loan import (
     PartnerLibraryStatus,
     ShippingMethod,
     ILLCostCategory,
+)
 from .program_planning import (
     ProgramTemplate,
     TemplateBudgetItem,
