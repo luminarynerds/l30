@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.seeds.bootstrap_library_system import LibrarySystemBootstrap
 from app.seeds.seed_event_data import seed_events_and_related_data
+from app.seeds.seed_staff_knowledge_base import seed_staff_knowledge_base
 
 logger = logging.getLogger(__name__)
 
@@ -221,6 +222,14 @@ async def initialize_database(
         priority=SeedPriority.IMPORTANT,
         func=lambda: seed_events_and_related_data(session),
         description="Create comprehensive event seed data with registrations, reviews, and attendance info",
+        required=False,
+    )
+
+    seeder.register_task(
+        name="seed_staff_knowledge_base",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_staff_knowledge_base(session),
+        description="Populate staff knowledge base with articles, decision trees, videos, and Q&A",
         required=False,
     )
 

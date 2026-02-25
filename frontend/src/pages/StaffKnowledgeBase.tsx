@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { Search, BookOpen, HelpCircle, Video, CheckSquare2, MessageSquare, Bookmark, Flag } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  BookOpen,
+  HelpCircle,
+  Video,
+  CheckSquare2,
+  MessageSquare,
+  Bookmark,
+  Flag,
+  Zap,
+  BarChart3,
+  TrendingUp,
+} from 'lucide-react';
 import KnowledgeBaseSearch from '../components/knowledge-base/KnowledgeBaseSearch';
 import ArticleList from '../components/knowledge-base/ArticleList';
 import DecisionTreeBrowser from '../components/knowledge-base/DecisionTreeBrowser';
@@ -7,47 +19,127 @@ import VideoTutorials from '../components/knowledge-base/VideoTutorials';
 import OnboardingChecklist from '../components/knowledge-base/OnboardingChecklist';
 import StaffQA from '../components/knowledge-base/StaffQA';
 import BookmarkedArticles from '../components/knowledge-base/BookmarkedArticles';
+import QuickAnswers from '../components/knowledge-base/QuickAnswers';
+import ContentFlagsReview from '../components/knowledge-base/ContentFlagsReview';
+import { useAuth } from '../contexts/AuthContext';
+import api from '../api/api';
 
-type Tab = 'articles' | 'decision-trees' | 'videos' | 'onboarding' | 'qa' | 'bookmarks';
+type Tab =
+  | 'quick-answers'
+  | 'articles'
+  | 'decision-trees'
+  | 'videos'
+  | 'onboarding'
+  | 'qa'
+  | 'bookmarks'
+  | 'flags';
 
 export default function StaffKnowledgeBase() {
-  const [activeTab, setActiveTab] = useState<Tab>('articles');
+  const [activeTab, setActiveTab] = useState<Tab>('quick-answers');
   const [searchQuery, setSearchQuery] = useState('');
+  const { user } = useAuth();
+
+  const isStaff =
+    user?.role === 'STAFF' ||
+    user?.role === 'ADMIN' ||
+    user?.role === 'SUPER_ADMIN';
+
+  const { data: stats } = useQuery({
+    queryKey: ['kb-stats'],
+    queryFn: async () => {
+      try {
+        const [articlesRes, flagsRes, qaRes] = await Promise.all([
+          api.get('/staff-knowledge/articles', { params: { limit: 1 } }),
+          api.get('/staff-knowledge/flags', { params: { status: 'pending' } }).catch(() => ({ data: [] })),
+          api.get('/staff-knowledge/qa', { params: { answered_only: false, limit: 100 } }).catch(() => ({ data: [] })),
+        ]);
+        const unanswered = Array.isArray(qaRes.data)
+          ? qaRes.data.filter((q: { is_answered: boolean }) => !q.is_answered).length
+          : 0;
+        return {
+          pendingFlags: Array.isArray(flagsRes.data) ? flagsRes.data.length : 0,
+          unansweredQuestions: unanswered,
+        };
+      } catch {
+        return { pendingFlags: 0, unansweredQuestions: 0 };
+      }
+    },
+  });
 
   const tabs = [
-    { id: 'articles', label: 'Articles & Policies', icon: BookOpen },
-    { id: 'decision-trees', label: 'Decision Trees', icon: HelpCircle },
-    { id: 'videos', label: 'Video Tutorials', icon: Video },
-    { id: 'onboarding', label: 'Onboarding', icon: CheckSquare2 },
-    { id: 'qa', label: 'Ask a Colleague', icon: MessageSquare },
-    { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
-  ] as const;
+    { id: 'quick-answers' as const, label: 'How Do I...?', icon: Zap },
+    { id: 'articles' as const, label: 'Articles & Policies', icon: BookOpen },
+    { id: 'decision-trees' as const, label: 'Decision Trees', icon: HelpCircle },
+    { id: 'videos' as const, label: 'Videos', icon: Video },
+    { id: 'onboarding' as const, label: 'Onboarding', icon: CheckSquare2 },
+    { id: 'qa' as const, label: 'Ask a Colleague', icon: MessageSquare, badge: stats?.unansweredQuestions },
+    { id: 'bookmarks' as const, label: 'Bookmarks', icon: Bookmark },
+    ...(isStaff
+      ? [{ id: 'flags' as const, label: 'Flagged Content', icon: Flag, badge: stats?.pendingFlags }]
+      : []),
+  ];
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
-      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 sticky top-0 z-10">
+      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center gap-3 mb-6">
-            <BookOpen className="w-8 h-8 text-blue-600" />
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Staff Knowledge Base</h1>
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-3">
+              <BookOpen className="w-8 h-8 text-blue-600" />
+              <div>
+                <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+                  Staff Knowledge Base
+                </h1>
+                <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                  Policies, procedures, how-tos, and answers all in one place
+                </p>
+              </div>
+            </div>
+
+            {/* Quick Stats */}
+            {stats && (stats.pendingFlags > 0 || stats.unansweredQuestions > 0) && (
+              <div className="hidden md:flex items-center gap-4">
+                {stats.unansweredQuestions > 0 && (
+                  <button
+                    onClick={() => setActiveTab('qa')}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg text-sm text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    {stats.unansweredQuestions} unanswered
+                  </button>
+                )}
+                {stats.pendingFlags > 0 && isStaff && (
+                  <button
+                    onClick={() => setActiveTab('flags')}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-900/30 transition"
+                  >
+                    <Flag className="w-4 h-4" />
+                    {stats.pendingFlags} flags pending
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {activeTab === 'articles' && (
-            <KnowledgeBaseSearch
-              query={searchQuery}
-              onQueryChange={setSearchQuery}
-            />
+            <div className="mt-4">
+              <KnowledgeBaseSearch
+                query={searchQuery}
+                onQueryChange={setSearchQuery}
+              />
+            </div>
           )}
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700">
+      <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="flex overflow-x-auto gap-1">
+          <nav className="flex overflow-x-auto gap-1" aria-label="Knowledge base sections">
             {tabs.map(tab => {
               const Icon = tab.icon;
+              const badge = 'badge' in tab ? tab.badge : undefined;
               return (
                 <button
                   key={tab.id}
@@ -55,41 +147,37 @@ export default function StaffKnowledgeBase() {
                     setActiveTab(tab.id);
                     setSearchQuery('');
                   }}
-                  className={`flex items-center gap-2 px-4 py-4 border-b-2 font-medium text-sm whitespace-nowrap ${
+                  className={`flex items-center gap-2 px-4 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
                     activeTab === tab.id
                       ? 'border-blue-600 text-blue-600'
-                      : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100 hover:border-earth-300 dark:border-earth-600'
+                      : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-earth-100 hover:border-earth-300 dark:hover:border-earth-600'
                   }`}
+                  aria-current={activeTab === tab.id ? 'page' : undefined}
                 >
                   <Icon className="w-4 h-4" />
                   {tab.label}
+                  {badge !== undefined && badge > 0 && (
+                    <span className="ml-1 px-1.5 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] text-center">
+                      {badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
-          </div>
+          </nav>
         </div>
       </div>
 
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 py-8">
-        {activeTab === 'articles' && (
-          <ArticleList searchQuery={searchQuery} />
-        )}
-        {activeTab === 'decision-trees' && (
-          <DecisionTreeBrowser />
-        )}
-        {activeTab === 'videos' && (
-          <VideoTutorials />
-        )}
-        {activeTab === 'onboarding' && (
-          <OnboardingChecklist />
-        )}
-        {activeTab === 'qa' && (
-          <StaffQA />
-        )}
-        {activeTab === 'bookmarks' && (
-          <BookmarkedArticles />
-        )}
+        {activeTab === 'quick-answers' && <QuickAnswers />}
+        {activeTab === 'articles' && <ArticleList searchQuery={searchQuery} />}
+        {activeTab === 'decision-trees' && <DecisionTreeBrowser />}
+        {activeTab === 'videos' && <VideoTutorials />}
+        {activeTab === 'onboarding' && <OnboardingChecklist />}
+        {activeTab === 'qa' && <StaffQA />}
+        {activeTab === 'bookmarks' && <BookmarkedArticles />}
+        {activeTab === 'flags' && isStaff && <ContentFlagsReview />}
       </div>
     </div>
   );
