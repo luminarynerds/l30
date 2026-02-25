@@ -332,9 +332,15 @@ async def test_connection(
     transport = EDITransport(profile)
     test_result = await transport.test_connection()
 
+    connectivity_status = "connected" if test_result.success else "disconnected"
+    authentication_result = test_result.auth_status if test_result.success else None
+
     return TestConnectionResponse(
         success=test_result.success,
         message=test_result.message,
+        connectivity_status=connectivity_status,
+        latency_ms=test_result.latency_ms,
+        authentication_result=authentication_result,
         details={
             "host": profile.transport_host,
             "port": profile.transport_port,
