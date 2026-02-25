@@ -1,16 +1,22 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
-import { Heart, Sparkles, Send, Trophy, MessageSquareHeart, BookHeart, SmilePlus } from 'lucide-react'
+import { Heart, Sparkles, Send, Trophy, MessageSquareHeart, BookHeart, SmilePlus, Star, Shield, Megaphone, CheckCircle, XCircle } from 'lucide-react'
 import { StaffSidebar } from './StaffDashboardPage'
 import {
   createPositivityEntry,
   listPositivityEntries,
   getPositivityDigest,
   deletePositivityEntry,
+  toggleAdvocacyFlag,
+  getAdvocacyEntries,
+  getModerationQueue,
+  moderateEntry,
   type PositivityEntry,
   type PositivityDigest,
+  type AdvocacyEntriesResponse,
 } from '../api/staff-positivity-api'
 
 type PositivityEntryType = 'feedback' | 'win' | 'program' | 'thank-you' | 'compliment' | 'story' | 'appreciation'
+type TabId = 'joy-board' | 'moderation' | 'advocacy'
 
 const entryTypeLabels: Record<PositivityEntryType, string> = {
   feedback: 'Positive patron feedback',
@@ -22,23 +28,15 @@ const entryTypeLabels: Record<PositivityEntryType, string> = {
   appreciation: 'Staff appreciation',
 }
 
-export function summarizePositivity(
-  praiseCount: number,
-  complaintsCount: number
-): { praiseCount: number; ratioLabel: string } {
-  if (praiseCount === 0 && complaintsCount === 0) {
-    return { praiseCount, ratioLabel: 'No entries yet' }
-  }
-
-  if (complaintsCount === 0) {
-    return { praiseCount, ratioLabel: 'All praise this month' }
-  }
-
+export function summarizePositivity(praiseCount: number, complaintsCount: number): { praiseCount: number; ratioLabel: string } {
+  if (praiseCount === 0 && complaintsCount === 0) return { praiseCount, ratioLabel: 'No entries yet' }
+  if (complaintsCount === 0) return { praiseCount, ratioLabel: 'All praise this month' }
   const ratio = (praiseCount / complaintsCount).toFixed(1)
   return { praiseCount, ratioLabel: `${ratio}:1 praise-to-complaint` }
 }
 
 export default function StaffPositivityHubPage(): React.ReactElement {
+  const [activeTab, setActiveTab] = useState<TabId>('joy-board')
   const [entryType, setEntryType] = useState<PositivityEntryType>('feedback')
   const [entryText, setEntryText] = useState('')
   const [complaintsCount, setComplaintsCount] = useState(0)
@@ -46,81 +44,29 @@ export default function StaffPositivityHubPage(): React.ReactElement {
   const [digest, setDigest] = useState<PositivityDigest | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [moderationEntries, setModerationEntries] = useState<PositivityEntry[]>([])
+  const [moderationLoading, setModerationLoading] = useState(false)
+  const [rejectNotes, setRejectNotes] = useState<Record<number, string>>({})
+  const [showRejectInput, setShowRejectInput] = useState<number | null>(null)
+  const [advocacyData, setAdvocacyData] = useState<AdvocacyEntriesResponse | null>(null)
+  const [advocacyLoading, setAdvocacyLoading] = useState(false)
+  const [advocacyDays, setAdvocacyDays] = useState(90)
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setIsLoading(true)
-        setError(null)
-        const [entriesData, digestData] = await Promise.all([
-          listPositivityEntries(1, 15),
-          getPositivityDigest(30),
-        ])
-        setEntries(entriesData.entries)
-        setDigest(digestData)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load positivity entries')
-        console.error(err)
-      } finally {
-        setIsLoading(false)
-      }
-    }
+  useEffect(() => { const f = async () => { try { setIsLoading(true); setError(null); const [ed, dd] = await Promise.all([listPositivityEntries(1, 15), getPositivityDigest(30)]); setEntries(ed.entries); setDigest(dd) } catch (e) { setError(e instanceof Error ? e.message : 'Failed to load'); console.error(e) } finally { setIsLoading(false) } }; f() }, [])
+  useEffect(() => { if (activeTab === 'moderation') fetchMod() }, [activeTab])
+  useEffect(() => { if (activeTab === 'advocacy') fetchAdv() }, [activeTab, advocacyDays])
 
-    fetchData()
-  }, [])
+  const fetchMod = async () => { try { setModerationLoading(true); const d = await getModerationQueue(1, 50); setModerationEntries(d.entries) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } finally { setModerationLoading(false) } }
+  const fetchAdv = async () => { try { setAdvocacyLoading(true); const d = await getAdvocacyEntries(advocacyDays); setAdvocacyData(d) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } finally { setAdvocacyLoading(false) } }
 
-  const monthlyDigest = useMemo(
-    () =>
-      digest || {
-        feedback: 0,
-        win: 0,
-        program: 0,
-        thank_you: 0,
-        compliment: 0,
-        story: 0,
-        appreciation: 0,
-        total: 0,
-      },
-    [digest]
-  )
-
+  const monthlyDigest = useMemo(() => digest || { feedback: 0, win: 0, program: 0, thank_you: 0, compliment: 0, story: 0, appreciation: 0, total: 0, advocacy_flagged: 0, patron_submissions: 0, pending_moderation: 0 }, [digest])
   const positivitySummary = summarizePositivity(monthlyDigest.total, complaintsCount)
+  const pendingCount = digest?.pending_moderation ?? 0
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-
-    const trimmed = entryText.trim()
-    if (!trimmed) {
-      return
-    }
-
-    try {
-      const newEntry = await createPositivityEntry(entryType, trimmed)
-      setEntries((prev) => [newEntry, ...prev])
-      setEntryText('')
-
-      // Refresh digest after adding entry
-      const updatedDigest = await getPositivityDigest(30)
-      setDigest(updatedDigest)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save entry')
-      console.error(err)
-    }
-  }
-
-  const handleDeleteEntry = async (entryId: number) => {
-    try {
-      await deletePositivityEntry(entryId)
-      setEntries((prev) => prev.filter((e) => e.id !== entryId))
-
-      // Refresh digest after deletion
-      const updatedDigest = await getPositivityDigest(30)
-      setDigest(updatedDigest)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete entry')
-      console.error(err)
-    }
-  }
+  const handleSubmit = async (event: FormEvent) => { event.preventDefault(); const t = entryText.trim(); if (!t) return; try { const n = await createPositivityEntry(entryType, t); setEntries(p => [n, ...p]); setEntryText(''); setDigest(await getPositivityDigest(30)) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } }
+  const handleDeleteEntry = async (id: number) => { try { await deletePositivityEntry(id); setEntries(p => p.filter(e => e.id !== id)); setDigest(await getPositivityDigest(30)) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } }
+  const handleToggleFlag = async (entry: PositivityEntry) => { try { const u = await toggleAdvocacyFlag(entry.id, !entry.flagged_for_advocacy); setEntries(p => p.map(e => e.id === u.id ? u : e)); setDigest(await getPositivityDigest(30)) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } }
+  const handleModerate = async (id: number, action: 'approve' | 'reject') => { try { const note = action === 'reject' ? rejectNotes[id] : undefined; await moderateEntry(id, action, note); setModerationEntries(p => p.filter(e => e.id !== id)); setShowRejectInput(null); setRejectNotes(p => { const n = { ...p }; delete n[id]; return n }); const [ud] = await Promise.all([getPositivityDigest(30), action === 'approve' ? listPositivityEntries(1, 15).then(d => setEntries(d.entries)) : Promise.resolve()]); setDigest(ud) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } }
 
   return (
     <div className="min-h-screen bg-lsc-cream/30 dark:bg-earth-900">
@@ -129,150 +75,52 @@ export default function StaffPositivityHubPage(): React.ReactElement {
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Positivity Hub</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Counter negativity bias with documented joy. Track wins, gratitude, and stories that remind us why we do this work.</p>
         </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-[256px_1fr] gap-6">
           <StaffSidebar activeTab="positivity" />
-
           <main className="space-y-6">
-            <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <SmilePlus className="w-5 h-5 text-lsc-orange" />
-                Log positive patron feedback quickly
-              </h2>
-              {error && (
-                <div className="mt-3 rounded-lg bg-red-50 dark:bg-red-900/20 p-3">
-                  <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
-                </div>
-              )}
-              <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                    Entry type
-                    <select
-                      value={entryType}
-                      onChange={(event) => setEntryType(event.target.value as PositivityEntryType)}
-                      className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2"
-                    >
-                      {Object.entries(entryTypeLabels).map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                    Complaints logged this month
-                    <input
-                      type="number"
-                      min={0}
-                      value={complaintsCount}
-                      onChange={(event) => setComplaintsCount(Number(event.target.value || 0))}
-                      className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2"
-                    />
-                  </label>
-                </div>
+            <nav className="flex gap-1 bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-1">
+              <button onClick={() => setActiveTab('joy-board')} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'joy-board' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'}`}><Heart className="w-4 h-4" /> Joy Board</button>
+              <button onClick={() => setActiveTab('moderation')} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'moderation' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'}`}><Shield className="w-4 h-4" /> Moderation {pendingCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full">{pendingCount}</span>}</button>
+              <button onClick={() => setActiveTab('advocacy')} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'advocacy' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'}`}><Megaphone className="w-4 h-4" /> Advocacy</button>
+            </nav>
+            {error && <div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-3"><p className="text-sm text-red-800 dark:text-red-200">{error}</p></div>}
 
-                <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                  Add joy to the record
-                  <textarea
-                    required
-                    value={entryText}
-                    onChange={(event) => setEntryText(event.target.value)}
-                    className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2 min-h-[100px]"
-                    placeholder="Example: Patron said our digital literacy class helped them apply for a new job."
-                  />
-                </label>
+            {activeTab === 'joy-board' && (<>
+              <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><SmilePlus className="w-5 h-5 text-lsc-orange" />Log positive patron feedback quickly</h2>
+                <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Entry type<select value={entryType} onChange={e => setEntryType(e.target.value as PositivityEntryType)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2">{Object.entries(entryTypeLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+                    <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Complaints logged this month<input type="number" min={0} value={complaintsCount} onChange={e => setComplaintsCount(Number(e.target.value || 0))} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2" /></label>
+                  </div>
+                  <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Add joy to the record<textarea required value={entryText} onChange={e => setEntryText(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2 min-h-[100px]" placeholder="Example: Patron said our digital literacy class helped them apply for a new job." /></label>
+                  <div className="flex justify-end"><button type="submit" disabled={isLoading} className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange text-white px-4 py-2 font-medium hover:bg-lsc-orange-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"><Send className="w-4 h-4" />Save positivity entry</button></div>
+                </form>
+              </section>
+              <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Documented praise</p><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{positivitySummary.praiseCount}</p></article>
+                <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Balance tracker</p><p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mt-1">{positivitySummary.ratioLabel}</p></article>
+                <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Advocacy flagged</p><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{monthlyDigest.advocacy_flagged}</p></article>
+                <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Patron submissions</p><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{monthlyDigest.patron_submissions}</p></article>
+              </section>
+              <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Sparkles className="w-5 h-5 text-lsc-orange" />Monthly positivity digest</h2>
+                {isLoading ? <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p> : <div className="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-sm"><p><strong>{monthlyDigest.feedback}</strong> positive patron feedback entries</p><p><strong>{monthlyDigest.thank_you}</strong> thank-you notes stored</p><p><strong>{monthlyDigest.compliment}</strong> compliments ready to forward</p><p><strong>{monthlyDigest.story}</strong> heartwarming patron stories</p><p><strong>{monthlyDigest.appreciation}</strong> staff appreciation moments</p><p><strong>{monthlyDigest.win}</strong> win-of-the-day shares</p></div>}
+              </section>
+              <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
+                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Heart className="w-5 h-5 text-lsc-orange" />Joy board</h2>
+                {isLoading ? <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p> : entries.length === 0 ? <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No entries yet. Start with one compliment, one success, or one story that helped a patron.</p> : <ul className="mt-4 space-y-3">{entries.slice(0, 15).map(entry => <li key={entry.id} className="rounded-lg border border-lsc-border dark:border-earth-700 p-3"><div className="flex justify-between items-start gap-2"><div className="flex-1"><div className="flex items-center gap-2"><p className="text-xs uppercase tracking-wide text-lsc-orange font-semibold">{entryTypeLabels[entry.entry_type as PositivityEntryType] || entry.entry_type}</p>{entry.source === 'patron' && <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">Patron submission</span>}</div><p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">{entry.text}</p>{entry.source === 'patron' && entry.patron_name && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">- {entry.patron_name}</p>}</div><div className="flex items-center gap-1"><button onClick={() => handleToggleFlag(entry)} className={`p-1 rounded transition-colors ${entry.flagged_for_advocacy ? 'text-yellow-500 hover:text-yellow-600' : 'text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-yellow-500'}`} title={entry.flagged_for_advocacy ? 'Remove advocacy flag' : 'Flag for advocacy'}><Star className={`w-4 h-4 ${entry.flagged_for_advocacy ? 'fill-current' : ''}`} /></button><button onClick={() => handleDeleteEntry(entry.id)} className="text-xs text-red-500 hover:text-red-700 dark:text-red-300 transition-colors whitespace-nowrap p-1">Delete</button></div></div></li>)}</ul>}
+              </section>
+              <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><MessageSquareHeart className="w-4 h-4 text-lsc-orange" />Compliment forwarding</h3><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Copy names and quotes from the joy board into your staff channels to make praise visible fast.</p></article>
+                <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Trophy className="w-4 h-4 text-lsc-orange" />Remember why we do this</h3><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Use one story from this page in team huddles each week to reconnect staff with impact.</p></article>
+                <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm md:col-span-2"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><BookHeart className="w-4 h-4 text-lsc-orange" />Thank-you note repository</h3><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Log quick notes from cards, email replies, and verbal thanks so none of that care gets lost.</p></article>
+              </section>
+            </>)}
 
-                <div className="flex justify-end">
-                  <button type="submit" disabled={isLoading} className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange text-white px-4 py-2 font-medium hover:bg-lsc-orange-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    <Send className="w-4 h-4" />
-                    Save positivity entry
-                  </button>
-                </div>
-              </form>
-            </section>
+            {activeTab === 'moderation' && <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6"><h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Shield className="w-5 h-5 text-lsc-orange" />Patron submission moderation</h2><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Review patron-submitted experiences before they appear on the joy board.</p>{moderationLoading ? <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p> : moderationEntries.length === 0 ? <div className="mt-6 text-center py-8"><Shield className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto" /><p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No submissions awaiting review</p></div> : <ul className="mt-4 space-y-3">{moderationEntries.map(entry => <li key={entry.id} className="rounded-lg border border-lsc-border dark:border-earth-700 p-4"><div className="flex justify-between items-start gap-3"><div className="flex-1"><div className="flex items-center gap-2"><p className="text-xs uppercase tracking-wide text-lsc-orange font-semibold">{entryTypeLabels[entry.entry_type as PositivityEntryType] || entry.entry_type}</p><span className={`text-xs px-2 py-0.5 rounded-full ${entry.moderation_status === 'pending' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300' : entry.moderation_status === 'approved' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'}`}>{entry.moderation_status}</span></div><p className="text-sm text-lsc-dark dark:text-lsc-cream mt-2">{entry.text}</p>{entry.patron_name && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Submitted by: {entry.patron_name}</p>}<p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">{new Date(entry.created_at).toLocaleDateString()}</p></div>{entry.moderation_status === 'pending' && <div className="flex items-center gap-2"><button onClick={() => handleModerate(entry.id, 'approve')} className="inline-flex items-center gap-1 text-sm text-green-600 dark:text-green-400 hover:text-green-800 font-medium"><CheckCircle className="w-4 h-4" />Approve</button><button onClick={() => setShowRejectInput(showRejectInput === entry.id ? null : entry.id)} className="inline-flex items-center gap-1 text-sm text-red-600 dark:text-red-400 hover:text-red-800 font-medium"><XCircle className="w-4 h-4" />Reject</button></div>}</div>{showRejectInput === entry.id && <div className="mt-3 flex gap-2"><input type="text" placeholder="Optional rejection note..." value={rejectNotes[entry.id] || ''} onChange={e => setRejectNotes(p => ({ ...p, [entry.id]: e.target.value }))} className="flex-1 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-1.5 text-sm" /><button onClick={() => handleModerate(entry.id, 'reject')} className="rounded-lg bg-red-500 text-white px-3 py-1.5 text-sm font-medium hover:bg-red-600">Confirm reject</button></div>}</li>)}</ul>}</section>}
 
-            <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-              <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Documented praise</p>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{positivitySummary.praiseCount}</p>
-              </article>
-              <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Balance tracker</p>
-                <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mt-1">{positivitySummary.ratioLabel}</p>
-              </article>
-              <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Win of the day posts</p>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{monthlyDigest.win}</p>
-              </article>
-              <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Program celebrations</p>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{monthlyDigest.program}</p>
-              </article>
-            </section>
-
-            <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-lsc-orange" />
-                Monthly positivity digest
-              </h2>
-              {isLoading ? (
-                <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p>
-              ) : (
-                <div className="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-sm">
-                  <p><strong>{monthlyDigest.feedback}</strong> positive patron feedback entries</p>
-                  <p><strong>{monthlyDigest.thank_you}</strong> thank-you notes stored</p>
-                  <p><strong>{monthlyDigest.compliment}</strong> compliments ready to forward</p>
-                  <p><strong>{monthlyDigest.story}</strong> heartwarming patron stories</p>
-                  <p><strong>{monthlyDigest.appreciation}</strong> staff appreciation moments</p>
-                  <p><strong>{monthlyDigest.win}</strong> win-of-the-day shares</p>
-                </div>
-              )}
-            </section>
-
-            <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <Heart className="w-5 h-5 text-lsc-orange" />
-                Joy board
-              </h2>
-              {isLoading ? (
-                <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p>
-              ) : entries.length === 0 ? (
-                <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No entries yet. Start with one compliment, one success, or one story that helped a patron.</p>
-              ) : (
-                <ul className="mt-4 space-y-3">
-                  {entries.slice(0, 15).map((entry) => (
-                    <li key={entry.id} className="rounded-lg border border-lsc-border dark:border-earth-700 p-3">
-                      <div className="flex justify-between items-start gap-2">
-                        <div className="flex-1">
-                          <p className="text-xs uppercase tracking-wide text-lsc-orange font-semibold">{entryTypeLabels[entry.entry_type as PositivityEntryType] || entry.entry_type}</p>
-                          <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">{entry.text}</p>
-                        </div>
-                        <button
-                          onClick={() => handleDeleteEntry(entry.id)}
-                          className="text-xs text-red-500 hover:text-red-700 dark:text-red-300 dark:hover:text-red-300 transition-colors whitespace-nowrap"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><MessageSquareHeart className="w-4 h-4 text-lsc-orange" />Compliment forwarding</h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Copy names and quotes from the joy board into your staff channels to make praise visible fast.</p>
-              </article>
-              <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Trophy className="w-4 h-4 text-lsc-orange" />Remember why we do this</h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Use one story from this page in team huddles each week to reconnect staff with impact.</p>
-              </article>
-              <article className="bg-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm md:col-span-2">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><BookHeart className="w-4 h-4 text-lsc-orange" />Thank-you note repository</h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Log quick notes from cards, email replies, and verbal thanks so none of that care gets lost.</p>
-              </article>
-            </section>
+            {activeTab === 'advocacy' && <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6"><div className="flex items-center justify-between"><div><h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Megaphone className="w-5 h-5 text-lsc-orange" />Advocacy pipeline</h2><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{advocacyData ? `${advocacyData.count} stories flagged for advocacy` : 'Loading...'}</p></div><select value={advocacyDays} onChange={e => setAdvocacyDays(Number(e.target.value))} className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-1.5 text-sm"><option value={30}>Last 30 days</option><option value={60}>Last 60 days</option><option value={90}>Last 90 days</option><option value={365}>Last year</option></select></div>{advocacyLoading ? <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p> : !advocacyData || advocacyData.entries.length === 0 ? <div className="mt-6 text-center py-8"><Star className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto" /><p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No entries flagged for advocacy yet. Use the star icon on the Joy Board to flag entries.</p></div> : <ul className="mt-4 space-y-3">{advocacyData.entries.map(entry => <li key={entry.id} className="rounded-lg border border-lsc-border dark:border-earth-700 p-4"><div className="flex items-center gap-2 mb-2"><Star className="w-4 h-4 text-yellow-500 fill-current" /><p className="text-xs uppercase tracking-wide text-lsc-orange font-semibold">{entryTypeLabels[entry.entry_type as PositivityEntryType] || entry.entry_type}</p>{entry.source === 'patron' && <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">Patron</span>}</div><p className="text-sm text-lsc-dark dark:text-lsc-cream">{entry.text}</p><div className="mt-2 flex items-center gap-3 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{entry.flagged_by_name && <span>Flagged by {entry.flagged_by_name}</span>}{entry.flagged_at && <span>{new Date(entry.flagged_at).toLocaleDateString()}</span>}{entry.patron_name && <span>From: {entry.patron_name}</span>}</div></li>)}</ul>}</section>}
           </main>
         </div>
       </div>
