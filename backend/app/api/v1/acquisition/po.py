@@ -156,6 +156,27 @@ async def update_purchase_order(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
+@router.delete("/purchase-orders/{po_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_purchase_order(
+    po_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a purchase order (draft status only)"""
+    try:
+        require_staff(current_user)
+
+        facade = POFacadeService(db)
+        await facade.delete_purchase_order(po_id, current_user)
+        logger.info(f"Deleted PO {po_id} by user {current_user.id}")
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except (HTTPException, APIError):
+        raise
+    except Exception as e:
+        logger.exception("Failed to delete purchase order")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+
+
 # ============ PO Items ============
 
 
