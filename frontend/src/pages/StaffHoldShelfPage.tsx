@@ -2,7 +2,21 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { AlertTriangle, Loader2, PrinterIcon, Trash2, CheckCircle2, Clock } from "lucide-react"
+import {
+  AlertTriangle,
+  Loader2,
+  PrinterIcon,
+  Trash2,
+  CheckCircle2,
+  Clock,
+  QrCode,
+  RotateCcw,
+  MapPin,
+  UserX,
+  Navigation,
+  ScanLine,
+  LayoutGrid,
+} from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from "@/lib/api-client"
 
@@ -20,6 +34,10 @@ interface PullListItem {
   hold_expires_at: string | null
   hold_created_at: string
   days_until_expiry: number | null
+  shelf_slot: string | null
+  patron_on_way: boolean
+  qr_pickup_code: string | null
+  no_show_count: number
 }
 
 interface LocationGroup {
@@ -44,7 +62,51 @@ interface CapacityStatus {
   is_over_warning: boolean
   warning_threshold_percentage: number
   available_slots: number
+  expiring_today_count: number
+  expiring_tomorrow_count: number
 }
+
+interface ExpiringHold {
+  hold_id: number
+  item_id: number
+  item_title: string
+  item_author: string | null
+  patron_name: string
+  patron_initials: string
+  shelf_slot: string | null
+  expires_at: string | null
+  hours_until_expiry: number | null
+  patron_on_way: boolean
+  patron_library_card: string | null
+}
+
+interface ExpiringHoldsResponse {
+  holds: ExpiringHold[]
+  total_expiring: number
+  generated_at: string
+}
+
+// Type for mark-not-picked-up response
+interface MarkNotPickedUpResponse {
+  hold_id: number
+  status: string
+  no_show_count: number
+  next_hold_promoted: boolean
+  next_hold?: { hold_id: number; patron_name: string; shelf_slot: string | null }
+}
+
+const esc = (str: string): string =>
+  (str || "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[c] || c
+  )
 
 const getUrgencyColor = (daysUntilExpiry: number | null): string => {
   if (daysUntilExpiry === null) return "text-earth-600 dark:text-earth-400"
@@ -62,6 +124,8 @@ const getUrgencyLabel = (daysUntilExpiry: number | null): string => {
   return `${daysUntilExpiry} days`
 }
 
+type ViewMode = "pull-list" | "expiring"
+
 export default function StaffHoldShelfPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
@@ -71,6 +135,9 @@ export default function StaffHoldShelfPage(): React.ReactElement {
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
   const [capacityStatus, setCapacityStatus] = useState<CapacityStatus | null>(null)
   const [processingHoldId, setProcessingHoldId] = useState<number | null>(null)
+  const [viewMode, setViewMode] = useState<ViewMode>("pull-list")
+  const [expiringHolds, setExpiringHolds] = useState<ExpiringHoldsResponse | null>(null)
+  const [batchAssigning, setBatchAssigning] = useState(false)
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "PATRON")) {
@@ -109,7 +176,6 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           )
           setCapacityStatus(capacityResponse)
         } catch {
-          // Shelf capacity endpoint may not support location param yet
           setCapacityStatus(null)
         }
       }
@@ -120,11 +186,36 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     }
   }
 
+  const loadExpiringHolds = async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const response = await fetchApi<ExpiringHoldsResponse>(
+        "/api/v1/circulation/holds/expiring?hours=48",
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      setExpiringHolds(response)
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to load expiring holds")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleViewModeChange = (mode: ViewMode) => {
+    setViewMode(mode)
+    if (mode === "expiring") {
+      loadExpiringHolds()
+    } else {
+      loadPullList()
+    }
+  }
+
   const handleMarkNotPickedUp = async (holdId: number) => {
     if (!token) return
     setProcessingHoldId(holdId)
     try {
-      const response = await fetchApi<Response>(
+      const response = await fetchApi<MarkNotPickedUpResponse>(
         `/api/v1/circulation/holds/${holdId}/mark-not-picked-up`,
         {
           method: "POST",
@@ -133,7 +224,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
       )
       toast.success("Hold marked as not picked up")
       if (response.next_hold_promoted) {
-        toast.success(`Queue advanced to: ${response.next_hold.patron_name}`)
+        toast.success(`Queue advanced to: ${response.next_hold?.patron_name}`)
       }
       await loadPullList()
     } catch (err: unknown) {
@@ -143,12 +234,145 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     }
   }
 
-  const handlePrintLabels = (items: PullListItem[]) => {
-    // Generate printable labels with patron initials
-    const labelContent = items
-      .map(item => `${item.patron_initials} | ${item.item_title}`)
-      .join("\n")
+  const handleRequeue = async (holdId: number) => {
+    if (!token) return
+    setProcessingHoldId(holdId)
+    try {
+      const response = await fetchApi<{ message: string }>(
+        `/api/v1/circulation/holds/${holdId}/requeue`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      toast.success(response.message)
+      if (viewMode === "expiring") {
+        await loadExpiringHolds()
+      } else {
+        await loadPullList()
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to re-queue hold")
+    } finally {
+      setProcessingHoldId(null)
+    }
+  }
 
+  const handleBatchAssignSlots = async () => {
+    if (!token) return
+    setBatchAssigning(true)
+    try {
+      // Use branch_id=1 as default; in production this would use the selected branch
+      const response = await fetchApi<{ assigned_count: number }>(
+        "/api/v1/circulation/holds/batch-assign-slots?branch_id=1",
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      toast.success(`Assigned shelf slots to ${response.assigned_count} holds`)
+      await loadPullList()
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to batch assign slots")
+    } finally {
+      setBatchAssigning(false)
+    }
+  }
+
+  const handlePrintSlip = async (holdId: number) => {
+    if (!token) return
+    try {
+      const slip = await fetchApi<{
+        hold_id: number
+        item_title: string
+        item_author: string | null
+        call_number: string | null
+        patron_initials: string
+        patron_name: string
+        shelf_slot: string | null
+        expires_at: string | null
+        qr_pickup_code: string | null
+        barcode: string | null
+        pickup_location: string | null
+      }>(`/api/v1/circulation/holds/${holdId}/slip`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+      const printWindow = window.open("", "", "width=400,height=600")
+      if (printWindow) {
+        const expiresFormatted = slip.expires_at
+          ? new Date(slip.expires_at).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : "N/A"
+
+        const qrUrl = slip.qr_pickup_code
+          ? `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(slip.qr_pickup_code)}`
+          : ""
+
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Hold Shelf Slip</title>
+              <style>
+                body { font-family: Arial, sans-serif; margin: 0; padding: 8px; width: 280px; }
+                .slip { border: 2px solid #2C1810; padding: 10px; }
+                .initials { font-size: 36pt; font-weight: bold; text-align: center; color: #2C1810; padding: 8px 0; border-bottom: 2px solid #5C4F3D; margin-bottom: 8px; letter-spacing: 4px; }
+                .slot { font-size: 20pt; font-weight: bold; color: #2E7D32; text-align: center; padding: 6px; background: #E8F5E9; border-radius: 4px; margin-bottom: 8px; }
+                .title { font-weight: bold; font-size: 10pt; word-wrap: break-word; }
+                .author { font-size: 9pt; color: #666; }
+                .details { font-size: 8pt; color: #888; margin-top: 4px; }
+                .patron { font-size: 9pt; margin: 4px 0; }
+                .expiry { background: #FFF9E6; border: 1px solid #E89B44; padding: 6px; margin: 8px 0; text-align: center; border-radius: 4px; }
+                .expiry-label { font-size: 8pt; color: #666; }
+                .expiry-date { font-size: 11pt; font-weight: bold; color: #C41E3A; }
+                .qr { text-align: center; margin: 8px 0 4px; padding-top: 8px; border-top: 1px dashed #ccc; }
+                .qr img { width: 100px; height: 100px; }
+                .qr-label { font-size: 7pt; color: #999; margin-top: 4px; }
+                .location { font-size: 8pt; color: #666; text-align: center; margin-top: 4px; }
+              </style>
+            </head>
+            <body>
+              <div class="slip">
+                <div class="initials">${esc(slip.patron_initials)}</div>
+                ${slip.shelf_slot ? `<div class="slot">${esc(slip.shelf_slot)}</div>` : ""}
+                <div style="margin: 8px 0; padding: 6px 0; border-bottom: 1px dashed #ccc;">
+                  <div class="title">${esc(slip.item_title)}</div>
+                  ${slip.item_author ? `<div class="author">${esc(slip.item_author)}</div>` : ""}
+                  <div class="details">
+                    ${slip.call_number ? `Call#: ${esc(slip.call_number)}` : ""}
+                    ${slip.barcode ? ` | ${esc(slip.barcode)}` : ""}
+                  </div>
+                </div>
+                <div class="patron"><strong>${esc(slip.patron_name)}</strong></div>
+                <div class="expiry">
+                  <div class="expiry-label">PICK UP BY</div>
+                  <div class="expiry-date">${esc(expiresFormatted)}</div>
+                </div>
+                ${
+                  qrUrl
+                    ? `<div class="qr">
+                    <img src="${qrUrl}" alt="Pickup QR" />
+                    <div class="qr-label">Scan for self-pickup</div>
+                  </div>`
+                    : ""
+                }
+                ${slip.pickup_location ? `<div class="location">${esc(slip.pickup_location)}</div>` : ""}
+              </div>
+            </body>
+          </html>
+        `)
+        printWindow.document.close()
+        printWindow.print()
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to print slip")
+    }
+  }
+
+  const handlePrintLabels = (items: PullListItem[]) => {
     const printWindow = window.open("", "", "width=800,height=600")
     if (printWindow) {
       printWindow.document.write(`
@@ -162,7 +386,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 border: 1px solid #ccc;
                 padding: 10px;
                 margin: 5px;
-                width: 200px;
+                width: 220px;
                 text-align: center;
               }
               .initials {
@@ -170,10 +394,25 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 font-weight: bold;
                 color: #2563eb;
               }
+              .slot {
+                font-size: 16px;
+                font-weight: bold;
+                color: #2E7D32;
+                background: #E8F5E9;
+                padding: 2px 8px;
+                border-radius: 4px;
+                display: inline-block;
+                margin-top: 4px;
+              }
               .title {
-                font-size: 12px;
+                font-size: 11px;
                 margin-top: 5px;
                 word-wrap: break-word;
+              }
+              .on-way {
+                font-size: 10px;
+                color: #1565C0;
+                font-weight: bold;
               }
             </style>
           </head>
@@ -181,10 +420,12 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             <h2>Hold Shelf Labels</h2>
             ${items
               .map(
-                item => `
+                (item) => `
               <div class="label">
-                <div class="initials">${(item.patron_initials || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] || c))}</div>
-                <div class="title">${(item.item_title || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] || c))}</div>
+                <div class="initials">${esc(item.patron_initials)}</div>
+                ${item.shelf_slot ? `<div class="slot">${esc(item.shelf_slot)}</div>` : ""}
+                <div class="title">${esc(item.item_title)}</div>
+                ${item.patron_on_way ? '<div class="on-way">ON WAY</div>' : ""}
               </div>
             `
               )
@@ -205,15 +446,79 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     )
   }
 
+  const onWayCount = pullList
+    ? pullList.locations.reduce(
+        (sum, loc) => sum + loc.items.filter((i) => i.patron_on_way).length,
+        0
+      )
+    : 0
+
+  const noShowCount = pullList
+    ? pullList.locations.reduce(
+        (sum, loc) => sum + loc.items.filter((i) => i.no_show_count > 0).length,
+        0
+      )
+    : 0
+
   return (
     <div className="flex h-screen bg-earth-50 dark:bg-earth-900">
       <StaffSidebar />
 
       <div className="flex-1 overflow-auto">
         <div className="p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Hold Shelf Management</h1>
-            <p className="mt-2 text-earth-600 dark:text-earth-400">Manage ready holds and pickup deadlines efficiently</p>
+          <div className="mb-8 flex items-start justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
+                Smart Hold Shelf
+              </h1>
+              <p className="mt-2 text-earth-600 dark:text-earth-400">
+                Automated shelf management with slot assignment, QR pickup, and expiry tracking
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={handleBatchAssignSlots}
+                disabled={batchAssigning}
+                className="flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50"
+              >
+                {batchAssigning ? (
+                  <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
+                ) : (
+                  <LayoutGrid className="h-4 w-4" />
+                )}
+                Assign All Slots
+              </button>
+            </div>
+          </div>
+
+          {/* View Mode Tabs */}
+          <div className="mb-6 flex gap-2 border-b border-earth-200 dark:border-earth-700">
+            <button
+              onClick={() => handleViewModeChange("pull-list")}
+              className={`px-4 py-2 -mb-px font-medium transition-colors ${
+                viewMode === "pull-list"
+                  ? "border-b-2 border-blue-600 text-blue-600"
+                  : "text-earth-600 dark:text-earth-400 hover:text-earth-900"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <MapPin className="h-4 w-4" />
+                Hold Shelf
+              </span>
+            </button>
+            <button
+              onClick={() => handleViewModeChange("expiring")}
+              className={`px-4 py-2 -mb-px font-medium transition-colors ${
+                viewMode === "expiring"
+                  ? "border-b-2 border-red-600 text-red-600"
+                  : "text-earth-600 dark:text-earth-400 hover:text-earth-900"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Clock className="h-4 w-4" />
+                Expiring Soon
+              </span>
+            </button>
           </div>
 
           {/* Capacity Warning */}
@@ -221,18 +526,24 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             <div className="mb-6 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-4 flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-amber-900 dark:text-amber-200">Hold Shelf Capacity Warning</h3>
+                <h3 className="font-semibold text-amber-900 dark:text-amber-200">
+                  Hold Shelf Capacity Warning
+                </h3>
                 <p className="text-sm text-amber-800 dark:text-amber-300 mt-1">
                   {capacityStatus.branch_name} is at {capacityStatus.capacity_percentage}% capacity
-                  ({capacityStatus.ready_holds_count} of {capacityStatus.capacity_limit} items)
+                  ({capacityStatus.ready_holds_count} of {capacityStatus.capacity_limit} items).
+                  {capacityStatus.expiring_today_count > 0 &&
+                    ` ${capacityStatus.expiring_today_count} expire today.`}
+                  {capacityStatus.expiring_tomorrow_count > 0 &&
+                    ` ${capacityStatus.expiring_tomorrow_count} expire tomorrow.`}
                 </p>
               </div>
             </div>
           )}
 
-          {/* Pull List Stats */}
-          {pullList && (
-            <div className="mb-6 grid grid-cols-4 gap-4">
+          {/* Stats Bar */}
+          {viewMode === "pull-list" && pullList && (
+            <div className="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-400">Total Items</div>
                 <div className="text-2xl font-bold mt-1">{pullList.total_items}</div>
@@ -243,38 +554,50 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               </div>
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-400">Expiring Today</div>
-                <div className="text-2xl font-bold mt-1">
+                <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
                     (sum, loc) =>
-                      sum +
-                      loc.items.filter(item => item.days_until_expiry === 0).length,
+                      sum + loc.items.filter((item) => item.days_until_expiry === 0).length,
                     0
                   )}
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-400">Critical (≤1 day)</div>
+                <div className="text-sm text-earth-600 dark:text-earth-400">Critical (&le;1 day)</div>
                 <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
                     (sum, loc) =>
                       sum +
                       loc.items.filter(
-                        item => item.days_until_expiry !== null && item.days_until_expiry <= 1
+                        (item) => item.days_until_expiry !== null && item.days_until_expiry <= 1
                       ).length,
                     0
                   )}
                 </div>
               </div>
+              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+                <div className="text-sm text-earth-600 dark:text-earth-400 flex items-center gap-1">
+                  <Navigation className="h-3 w-3" /> On Way
+                </div>
+                <div className="text-2xl font-bold mt-1 text-blue-600">{onWayCount}</div>
+              </div>
+              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+                <div className="text-sm text-earth-600 dark:text-earth-400 flex items-center gap-1">
+                  <UserX className="h-3 w-3" /> No-Shows
+                </div>
+                <div className="text-2xl font-bold mt-1 text-orange-600">{noShowCount}</div>
+              </div>
             </div>
           )}
 
           {/* Location Filter */}
-          {pullList && pullList.locations.length > 1 && (
+          {viewMode === "pull-list" && pullList && pullList.locations.length > 1 && (
             <div className="mb-6 flex gap-2 flex-wrap">
               <button
                 onClick={() => {
                   setSelectedLocation(null)
                   setPullList(null)
+                  loadPullList()
                 }}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   selectedLocation === null
@@ -284,12 +607,13 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               >
                 All Locations
               </button>
-              {pullList.locations.map(loc => (
+              {pullList.locations.map((loc) => (
                 <button
                   key={loc.location}
                   onClick={() => {
                     setSelectedLocation(loc.location)
                     setPullList(null)
+                    loadPullList()
                   }}
                   className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                     selectedLocation === loc.location
@@ -303,20 +627,167 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             </div>
           )}
 
-          {/* Pull List Display */}
+          {/* Main Content */}
           {isLoading ? (
             <div className="flex justify-center py-12">
               <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-500 dark:text-earth-400" />
             </div>
+          ) : viewMode === "expiring" && expiringHolds ? (
+            /* Expiring Holds View */
+            <div className="rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden bg-white dark:bg-earth-800">
+              <div className="bg-red-50 dark:bg-red-900/20 px-6 py-4 border-b border-earth-200 dark:border-earth-700">
+                <h3 className="font-semibold text-red-900 dark:text-red-200">
+                  Holds Expiring in 48 Hours ({expiringHolds.total_expiring})
+                </h3>
+                <p className="text-sm text-red-800 dark:text-red-300 mt-1">
+                  Sorted by expiration time - most urgent first
+                </p>
+              </div>
+              {expiringHolds.holds.length === 0 ? (
+                <div className="p-12 text-center">
+                  <CheckCircle2 className="h-12 w-12 text-green-400 mx-auto mb-4" />
+                  <p className="text-earth-600 dark:text-earth-400 font-medium">
+                    No holds expiring in the next 48 hours
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          Slot
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          Patron
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          Item
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          Expires In
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          Status
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {expiringHolds.holds.map((hold) => (
+                        <tr
+                          key={hold.hold_id}
+                          className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
+                        >
+                          <td className="px-6 py-4">
+                            {hold.shelf_slot ? (
+                              <span className="inline-block bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 px-2 py-1 rounded font-mono font-bold text-sm">
+                                {hold.shelf_slot}
+                              </span>
+                            ) : (
+                              <span className="text-earth-400 text-sm">-</span>
+                            )}
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-2">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
+                                <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
+                                  {hold.patron_initials}
+                                </span>
+                              </div>
+                              <div className="text-sm">
+                                <div className="font-medium text-earth-900 dark:text-earth-50">
+                                  {hold.patron_name}
+                                </div>
+                                <div className="text-earth-600 dark:text-earth-400">
+                                  {hold.patron_library_card}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="text-sm font-medium text-earth-900 dark:text-earth-50">
+                              {hold.item_title}
+                            </div>
+                            {hold.item_author && (
+                              <div className="text-sm text-earth-600 dark:text-earth-400">
+                                {hold.item_author}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-6 py-4">
+                            <span
+                              className={`font-bold text-sm ${
+                                hold.hours_until_expiry !== null && hold.hours_until_expiry <= 6
+                                  ? "text-red-600"
+                                  : hold.hours_until_expiry !== null &&
+                                      hold.hours_until_expiry <= 24
+                                    ? "text-orange-600"
+                                    : "text-yellow-600"
+                              }`}
+                            >
+                              {hold.hours_until_expiry !== null
+                                ? hold.hours_until_expiry <= 1
+                                  ? "< 1 hr"
+                                  : `${Math.round(hold.hours_until_expiry)} hrs`
+                                : "Unknown"}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4">
+                            {hold.patron_on_way && (
+                              <span className="inline-flex items-center gap-1 text-blue-600 text-sm font-medium">
+                                <Navigation className="h-3 w-3" /> On Way
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="flex gap-1">
+                              <button
+                                onClick={() => handleRequeue(hold.hold_id)}
+                                disabled={processingHoldId === hold.hold_id}
+                                className="flex items-center gap-1 px-2 py-1 text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded hover:bg-amber-100 transition-colors disabled:opacity-50"
+                                title="Re-queue to end of line"
+                              >
+                                <RotateCcw className="h-3 w-3" />
+                                Re-queue
+                              </button>
+                              <button
+                                onClick={() => handleMarkNotPickedUp(hold.hold_id)}
+                                disabled={processingHoldId === hold.hold_id}
+                                className="flex items-center gap-1 px-2 py-1 text-xs bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
+                                title="Expire and advance queue"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                Remove
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           ) : pullList ? (
+            /* Pull List View */
             <div className="space-y-6">
-              {pullList.locations.map(locationGroup => (
-                <div key={locationGroup.location} className="rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden bg-white dark:bg-earth-800">
+              {pullList.locations.map((locationGroup) => (
+                <div
+                  key={locationGroup.location}
+                  className="rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden bg-white dark:bg-earth-800"
+                >
                   {/* Location Header */}
                   <div className="bg-earth-50 dark:bg-earth-900 px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                     <div>
-                      <h3 className="font-semibold text-earth-900 dark:text-earth-50">{locationGroup.location}</h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{locationGroup.item_count} items ready for pickup</p>
+                      <h3 className="font-semibold text-earth-900 dark:text-earth-50">
+                        {locationGroup.location}
+                      </h3>
+                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                        {locationGroup.item_count} items ready for pickup
+                      </p>
                     </div>
                     <button
                       onClick={() => handlePrintLabels(locationGroup.items)}
@@ -332,53 +803,133 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                     <table className="w-full">
                       <thead>
                         <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Patron</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Item Title</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Call #</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Expires</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Actions</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                            Slot
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                            Patron
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                            Item Title
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                            Call #
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                            Expires
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                            Status
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">
+                            Actions
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
-                        {locationGroup.items.map(item => (
-                          <tr key={item.hold_id} className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
-                            <td className="px-6 py-4">
+                        {locationGroup.items.map((item) => (
+                          <tr
+                            key={item.hold_id}
+                            className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
+                          >
+                            <td className="px-4 py-4">
+                              {item.shelf_slot ? (
+                                <span className="inline-block bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 px-2 py-1 rounded font-mono font-bold text-sm">
+                                  {item.shelf_slot}
+                                </span>
+                              ) : (
+                                <span className="text-earth-400 text-sm">-</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-4">
                               <div className="flex items-center gap-2">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
-                                  <span className="text-sm font-bold text-blue-700 dark:text-blue-300">{item.patron_initials}</span>
+                                  <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
+                                    {item.patron_initials}
+                                  </span>
                                 </div>
                                 <div className="text-sm">
-                                  <div className="font-medium text-earth-900 dark:text-earth-50">{item.patron_name}</div>
-                                  <div className="text-earth-600 dark:text-earth-400">{item.patron_library_card}</div>
+                                  <div className="font-medium text-earth-900 dark:text-earth-50">
+                                    {item.patron_name}
+                                  </div>
+                                  <div className="text-earth-600 dark:text-earth-400">
+                                    {item.patron_library_card}
+                                  </div>
                                 </div>
                               </div>
                             </td>
-                            <td className="px-6 py-4">
-                              <div className="text-sm font-medium text-earth-900 dark:text-earth-50">{item.item_title}</div>
+                            <td className="px-4 py-4">
+                              <div className="text-sm font-medium text-earth-900 dark:text-earth-50">
+                                {item.item_title}
+                              </div>
                               {item.item_author && (
-                                <div className="text-sm text-earth-600 dark:text-earth-400">{item.item_author}</div>
+                                <div className="text-sm text-earth-600 dark:text-earth-400">
+                                  {item.item_author}
+                                </div>
                               )}
                             </td>
-                            <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">{item.call_number || "-"}</td>
-                            <td className="px-6 py-4">
-                              <div className={`flex items-center gap-2 text-sm font-medium ${getUrgencyColor(item.days_until_expiry)}`}>
-                                <Clock className="h-4 w-4" />
+                            <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-400">
+                              {item.call_number || "-"}
+                            </td>
+                            <td className="px-4 py-4">
+                              <div
+                                className={`flex items-center gap-1 text-sm font-medium ${getUrgencyColor(item.days_until_expiry)}`}
+                              >
+                                <Clock className="h-3 w-3" />
                                 {getUrgencyLabel(item.days_until_expiry)}
                               </div>
                             </td>
-                            <td className="px-6 py-4">
-                              <button
-                                onClick={() => handleMarkNotPickedUp(item.hold_id)}
-                                disabled={processingHoldId === item.hold_id}
-                                className="flex items-center gap-2 px-3 py-2 text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
-                              >
-                                {processingHoldId === item.hold_id ? (
-                                  <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
-                                ) : (
-                                  <Trash2 className="h-4 w-4" />
+                            <td className="px-4 py-4">
+                              <div className="flex flex-col gap-1">
+                                {item.patron_on_way && (
+                                  <span className="inline-flex items-center gap-1 text-blue-600 text-xs font-medium">
+                                    <Navigation className="h-3 w-3" /> On Way
+                                  </span>
                                 )}
-                                Not Picked Up
-                              </button>
+                                {item.no_show_count > 0 && (
+                                  <span className="inline-flex items-center gap-1 text-orange-600 text-xs font-medium">
+                                    <UserX className="h-3 w-3" /> {item.no_show_count} no-show
+                                    {item.no_show_count > 1 ? "s" : ""}
+                                  </span>
+                                )}
+                                {item.qr_pickup_code && (
+                                  <span className="inline-flex items-center gap-1 text-green-600 text-xs">
+                                    <QrCode className="h-3 w-3" /> QR
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="flex gap-1">
+                                <button
+                                  onClick={() => handlePrintSlip(item.hold_id)}
+                                  className="flex items-center gap-1 px-2 py-1 text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-100 transition-colors"
+                                  title="Print shelf slip with QR code"
+                                >
+                                  <ScanLine className="h-3 w-3" />
+                                  Slip
+                                </button>
+                                <button
+                                  onClick={() => handleRequeue(item.hold_id)}
+                                  disabled={processingHoldId === item.hold_id}
+                                  className="flex items-center gap-1 px-2 py-1 text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded hover:bg-amber-100 transition-colors disabled:opacity-50"
+                                  title="Re-queue to end of line"
+                                >
+                                  <RotateCcw className="h-3 w-3" />
+                                </button>
+                                <button
+                                  onClick={() => handleMarkNotPickedUp(item.hold_id)}
+                                  disabled={processingHoldId === item.hold_id}
+                                  className="flex items-center gap-1 px-2 py-1 text-xs bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
+                                  title="Mark not picked up"
+                                >
+                                  {processingHoldId === item.hold_id ? (
+                                    <Loader2 className="h-3 w-3 motion-safe:animate-spin" />
+                                  ) : (
+                                    <Trash2 className="h-3 w-3" />
+                                  )}
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -391,8 +942,12 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           ) : (
             <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-12 text-center">
               <CheckCircle2 className="h-12 w-12 text-earth-300 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-400 font-medium">No ready holds at this time</p>
-              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">All patrons have picked up their items</p>
+              <p className="text-earth-600 dark:text-earth-400 font-medium">
+                No ready holds at this time
+              </p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                All patrons have picked up their items
+              </p>
             </div>
           )}
         </div>
