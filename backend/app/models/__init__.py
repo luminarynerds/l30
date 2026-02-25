@@ -428,6 +428,17 @@ from .journey_instrumentation import (
     JourneyAlert,
     JOURNEY_TYPES,
 )
+from .interlibrary_loan import (
+    PartnerLibrary,
+    ILLRequest,
+    ILLTrackingUpdate,
+    ILLCostRecord,
+    ILLRequestStatus,
+    ILLRequestType,
+    PartnerLibraryStatus,
+    ShippingMethod,
+    ILLCostCategory,
+)
 
 __all__ = [
     # Base
@@ -840,4 +851,8 @@ __all__ = [
     # Journey Instrumentation Analytics
     'JourneyEvent', 'JourneyMetrics', 'JourneyDropOff', 'JourneyAlert',
     'JOURNEY_TYPES',
+    # Interlibrary Loan
+    'PartnerLibrary', 'ILLRequest', 'ILLTrackingUpdate', 'ILLCostRecord',
+    'ILLRequestStatus', 'ILLRequestType', 'PartnerLibraryStatus',
+    'ShippingMethod', 'ILLCostCategory',
 ]
