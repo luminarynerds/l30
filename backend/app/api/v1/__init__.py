@@ -180,6 +180,7 @@ from . import (
     # training,  # DISABLED: optional
     # unified_compliance_audit,  # DISABLED: optional
     # postgres_search,  # DISABLED: optional
+    shelf_reading,
     unified_search,
     # usage_statistics,  # DISABLED: optional
     users,
@@ -348,6 +349,7 @@ __all__ = [
     "training",
     "unified_compliance_audit",
     "postgres_search",
+    "shelf_reading",
     "unified_search",
     "usage_statistics",
     "users",
