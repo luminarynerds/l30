@@ -10,6 +10,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { BRIEF_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 
 // ==================== Types ====================
 
@@ -165,7 +166,7 @@ export function usePatronAutoSave(
       setStatus('saved')
       setLastSaved(new Date())
       // Reset to idle after a moment
-      setTimeout(() => setStatus('idle'), 2000)
+      setTimeout(() => setStatus('idle'), BRIEF_FEEDBACK_DURATION_MS)
     } else {
       setStatus('error')
     }

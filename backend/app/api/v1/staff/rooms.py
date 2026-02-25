@@ -70,7 +70,7 @@ async def list_all_rooms(
             query = query.where(Room.room_type == rt)
             count_query = count_query.where(Room.room_type == rt)
         except ValueError:
-            pass
+            logger.warning("Invalid room_type filter ignored: %s", room_type)
 
     if branch_id:
         query = query.where(Room.branch_id == branch_id)
@@ -362,7 +362,7 @@ async def list_all_reservations(
             query = query.where(RoomReservation.status == status_enum)
             count_query = count_query.where(RoomReservation.status == status_enum)
         except ValueError:
-            pass
+            logger.warning("Invalid reservation status filter ignored: %s", status_filter)
 
     if patron_id:
         query = query.where(RoomReservation.patron_id == patron_id)
@@ -374,7 +374,7 @@ async def list_all_reservations(
             query = query.where(RoomReservation.start_time >= start)
             count_query = count_query.where(RoomReservation.start_time >= start)
         except ValueError:
-            pass
+            logger.warning("Invalid start_date filter ignored: %s", start_date)
 
     if end_date:
         try:
@@ -382,7 +382,7 @@ async def list_all_reservations(
             query = query.where(RoomReservation.start_time < end)
             count_query = count_query.where(RoomReservation.start_time < end)
         except ValueError:
-            pass
+            logger.warning("Invalid end_date filter ignored: %s", end_date)
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0

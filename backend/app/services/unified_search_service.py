@@ -568,7 +568,8 @@ class UnifiedSearchService:
                     year = int(date_str[i:i+4])
                     if 1800 <= year <= 2100:
                         return year
-        except (ValueError, IndexError):
+        except (ValueError, IndexError) as e:
+            logger.warning("Failed to extract year from date string %s: %s", date_str, e)
             pass
         return None
 

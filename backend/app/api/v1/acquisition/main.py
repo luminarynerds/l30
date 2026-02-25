@@ -263,4 +263,11 @@ async def rollover_funds(
         )
 
 
+@router.get("/funds/rollover")
+async def get_funds_rollover(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /funds/rollover information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

@@ -466,7 +466,8 @@ async def resend_parental_consent(
             child_name=child.full_name,
             consent_token=consent_token,
         )
-    except Exception:
+    except Exception as e:
+        logger.warning("Failed to send parental consent email: %s", e)
         pass
 
     return {"message": "If a pending child account exists, a consent email has been sent."}
@@ -1374,4 +1375,31 @@ async def update_privacy_settings(
     )
 
 
+@router.get("/child/consent")
+async def get_child_consent(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/consent information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/child/register")
+async def get_child_register(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/register information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/child/resend-consent")
+async def get_child_resend_consent(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /child/resend-consent information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

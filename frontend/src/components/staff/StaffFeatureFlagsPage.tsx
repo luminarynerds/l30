@@ -3,6 +3,7 @@ import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/O
 import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader, ToggleLeft, ToggleRight, RefreshCw } from 'lucide-react';
 import { AdminLayout } from '../admin/AdminLayout';
+import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 
 export const StaffFeatureFlagsPage: React.FC = () => {
   const { features, refetch, loading: featuresLoading } = useOrganizationFeatures();
@@ -118,7 +119,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
       await refetch();
 
       // Clear success message after 3 seconds
-      setTimeout(() => setSuccess(null), 3000);
+      setTimeout(() => setSuccess(null), SUCCESS_FEEDBACK_DURATION_MS);
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : 'Failed to update feature flag';
@@ -136,7 +137,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
     try {
       await refetch();
       setSuccess('Feature flags refreshed successfully');
-      setTimeout(() => setSuccess(null), 3000);
+      setTimeout(() => setSuccess(null), SUCCESS_FEEDBACK_DURATION_MS);
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : 'Failed to refresh feature flags'

@@ -626,6 +626,7 @@ class RecommendationService:
             increment("recommendation_cache_fallback_total")
             set_gauge("recommendation_cache_size", len(self._cache))
         except Exception:
+            logger.debug("Failed to emit recommendation cache fallback metrics")
             pass
         cache_key = f"ebook_rec_{ebook_id}_{limit}"
         if cache_key in self._cache:

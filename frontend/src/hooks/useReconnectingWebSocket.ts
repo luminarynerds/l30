@@ -14,6 +14,12 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import {
+  WS_INITIAL_RECONNECT_DELAY_MS,
+  WS_MAX_RECONNECT_DELAY_MS,
+  WS_PING_INTERVAL_MS,
+  WS_PONG_TIMEOUT_MS,
+} from '@/constants/timeouts'
 
 // ==================== Types ====================
 
@@ -74,10 +80,10 @@ export interface UseReconnectingWebSocketReturn {
 
 // ==================== Constants ====================
 
-const DEFAULT_INITIAL_RECONNECT_DELAY = 1000
-const DEFAULT_MAX_RECONNECT_DELAY = 30000
-const DEFAULT_PING_INTERVAL = 30000
-const DEFAULT_PONG_TIMEOUT = 5000
+const DEFAULT_INITIAL_RECONNECT_DELAY = WS_INITIAL_RECONNECT_DELAY_MS
+const DEFAULT_MAX_RECONNECT_DELAY = WS_MAX_RECONNECT_DELAY_MS
+const DEFAULT_PING_INTERVAL = WS_PING_INTERVAL_MS
+const DEFAULT_PONG_TIMEOUT = WS_PONG_TIMEOUT_MS
 
 // ==================== Hook ====================
 

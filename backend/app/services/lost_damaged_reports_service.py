@@ -16,6 +16,10 @@ from sqlalchemy import and_, case, extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 from ..models.catalog import CatalogItem, ItemType
 from ..models.fine import Fine, FineStatus, FineType
 from ..models.inventory import ItemCopy
@@ -276,6 +280,7 @@ class LostDamagedReportsService:
                 status = LostItemStatus(status_filter)
                 query = query.where(LostItemRecord.status == status)
             except ValueError:
+                logger.warning("Invalid lost item status filter value: %s", status_filter)
                 pass
 
         # Get count

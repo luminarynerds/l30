@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
+import { EntityStatus, WorkflowStatus } from "@/constants/statuses"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
   Cpu, Loader2, Search, Plus, Clock, Calendar, Users,
@@ -198,8 +199,8 @@ export default function StaffMakerspacePage(): React.ReactElement {
 
   // Calculate certification stats
   const certStats = {
-    active: certsData?.items?.filter((c: StaffCertificationListItem) => c.status === "active").length || 0,
-    pending: certsData?.items?.filter((c: StaffCertificationListItem) => c.status === "pending").length || 0,
+    active: certsData?.items?.filter((c: StaffCertificationListItem) => c.status === EntityStatus.ACTIVE).length || 0,
+    pending: certsData?.items?.filter((c: StaffCertificationListItem) => c.status === WorkflowStatus.PENDING).length || 0,
     expiring: expiringCertsData?.length || 0,
     suspended: certsData?.items?.filter((c: StaffCertificationListItem) => c.status === "suspended").length || 0,
   }

@@ -8,6 +8,7 @@
  * - Clear success/error states
  */
 import React, { useState } from 'react'
+import { BRIEF_FEEDBACK_DURATION_MS, SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import {
   RefreshCw,
   CreditCard,
@@ -54,10 +55,10 @@ function QuickAction({
       await onAction()
       setStatus('success')
       // Reset status after showing success
-      setTimeout(() => setStatus('idle'), 2000)
+      setTimeout(() => setStatus('idle'), BRIEF_FEEDBACK_DURATION_MS)
     } catch {
       setStatus('error')
-      setTimeout(() => setStatus('idle'), 3000)
+      setTimeout(() => setStatus('idle'), SUCCESS_FEEDBACK_DURATION_MS)
     } finally {
       setIsLoading(false)
     }

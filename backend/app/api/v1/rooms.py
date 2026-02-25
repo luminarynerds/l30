@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.pagination_config import PaginationDefaults
 from ...core.rate_limit import limiter
 from ...models.room import (ReservationStatus, Room, RoomEquipment,
                             RoomReservation, RoomType, RoomWaitlist)
@@ -39,7 +40,7 @@ async def list_rooms(
     min_capacity: int | None = Query(None, ge=1, description="Minimum capacity"),
     amenity: str | None = Query(None, description="Required amenity"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -472,7 +473,7 @@ async def get_my_reservations(
     status_filter: str | None = Query(None, description="Filter by status"),
     upcoming_only: bool = Query(True, description="Only show upcoming reservations"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -848,7 +849,7 @@ async def join_waitlist(
 async def get_my_waitlist(
     request: Request,
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
