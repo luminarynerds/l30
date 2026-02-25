@@ -93,7 +93,7 @@ export default function StreamingAvailability({
     return (
       <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`} role="status" aria-live="polite" aria-label="Checking streaming availability">
         <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none text-blue-500" aria-hidden="true" />
-        <span className="text-earth-600">Checking streaming...</span>
+        <span className="text-earth-600 dark:text-earth-400">Checking streaming...</span>
       </div>
     )
   }
@@ -127,8 +127,8 @@ export default function StreamingAvailability({
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 option.service_name === 'hoopla'
-                  ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
-                  : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                  ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50'
+                  : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50'
               }`}
               aria-label={`Stream on ${serviceLabel}`}
             >
@@ -142,10 +142,10 @@ export default function StreamingAvailability({
   }
 
   return (
-    <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-100 p-4">
+    <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-purple-100 dark:border-purple-800 p-4">
       <div className="flex items-center gap-2 mb-3">
         <Play className="w-5 h-5 text-purple-600" />
-        <h3 className="font-semibold text-earth-900">Streaming Available</h3>
+        <h3 className="font-semibold text-earth-900 dark:text-earth-50">Streaming Available</h3>
       </div>
 
       <div className="space-y-3">
@@ -154,12 +154,12 @@ export default function StreamingAvailability({
           return (
           <div
             key={option.id}
-            className="bg-white rounded-lg p-4 flex items-center justify-between"
+            className="bg-white dark:bg-earth-800 rounded-lg p-4 flex items-center justify-between"
           >
             <div className="flex items-center gap-4">
               <div
                 className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                  option.service_name === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100'
+                  option.service_name === 'hoopla' ? 'bg-purple-100 dark:bg-purple-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                 }`}
               >
                 <Play
@@ -169,8 +169,8 @@ export default function StreamingAvailability({
                 />
               </div>
               <div>
-                <p className="font-medium text-earth-900">{serviceLabel}</p>
-                <div className="flex items-center gap-2 text-sm text-earth-600">
+                <p className="font-medium text-earth-900 dark:text-earth-50">{serviceLabel}</p>
+                <div className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
                   <span>{formatContentType(option.content_type)}</span>
                   {option.duration_minutes && (
                     <>
@@ -203,7 +203,7 @@ export default function StreamingAvailability({
                     className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors ${
                       option.is_available
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'bg-earth-200 text-earth-600 cursor-not-allowed'
+                        : 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-400 cursor-not-allowed'
                     }`}
                   >
                     {checkingOut === option.id ? (
@@ -218,7 +218,7 @@ export default function StreamingAvailability({
                       href={option.web_deep_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 text-earth-600 hover:text-earth-700 hover:bg-earth-100 rounded-lg transition-colors"
+                      className="p-2 text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                       aria-label={`Open ${serviceLabel} in browser`}
                     >
                       <Globe className="w-5 h-5" aria-hidden="true" />
@@ -227,7 +227,7 @@ export default function StreamingAvailability({
                   {option.app_deep_link && (
                     <a
                       href={option.app_deep_link}
-                      className="p-2 text-earth-600 hover:text-earth-700 hover:bg-earth-100 rounded-lg transition-colors"
+                      className="p-2 text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                       aria-label={`Open ${serviceLabel} in app`}
                     >
                       <Smartphone className="w-5 h-5" aria-hidden="true" />
@@ -235,14 +235,14 @@ export default function StreamingAvailability({
                   )}
                 </>
               ) : (
-                <p className="text-sm text-earth-600">Sign in to check out</p>
+                <p className="text-sm text-earth-600 dark:text-earth-400">Sign in to check out</p>
               )}
             </div>
           </div>
         )})}
       </div>
 
-      <p className="text-xs text-earth-600 mt-3">
+      <p className="text-xs text-earth-600 dark:text-earth-400 mt-3">
         Streaming checkouts count toward your monthly limit and expire automatically.
       </p>
     </div>
@@ -270,7 +270,7 @@ export function StreamingBadge({ catalogItemId }: { catalogItemId: number }) {
   if (hasStreaming === null || !hasStreaming) return null
 
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs font-medium rounded-full">
       <Play className="w-3 h-3" />
       Streaming
     </span>

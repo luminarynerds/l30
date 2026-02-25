@@ -158,7 +158,7 @@ export function AccessibleToggle({
         <span
           aria-hidden="true"
           className={`
-            absolute w-5 h-5 bg-white rounded-full shadow
+            absolute w-5 h-5 bg-white dark:bg-earth-800 rounded-full shadow
             motion-safe:transition-transform
             ${checked ? 'left-6' : 'left-1'}
           `}

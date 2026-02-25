@@ -31,9 +31,9 @@ export default function WalkInRoomAvailabilityDisplay() {
 
   if (error) {
     return (
-      <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-lg">
+      <div className="flex items-center gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
         <AlertCircle className="w-5 h-5 text-red-600" />
-        <span className="text-red-700">Failed to load room availability</span>
+        <span className="text-red-700 dark:text-red-300">Failed to load room availability</span>
       </div>
     );
   }
@@ -89,16 +89,16 @@ export default function WalkInRoomAvailabilityDisplay() {
           {roomsDisplay.map((room) => (
             <div
               key={room.room_id}
-              className="bg-white border rounded-lg p-4 shadow hover:shadow-lg transition"
+              className="bg-white dark:bg-earth-800 border dark:border-earth-700 rounded-lg p-4 shadow hover:shadow-lg transition"
             >
               <div className="flex items-start justify-between mb-3">
-                <h3 className="font-bold text-lg text-earth-900">{room.room_name}</h3>
+                <h3 className="font-bold text-lg text-earth-900 dark:text-earth-50">{room.room_name}</h3>
                 {room.rooms_available_now > 0 ? (
-                  <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold animate-pulse">
+                  <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-xs font-bold animate-pulse">
                     READY
                   </span>
                 ) : (
-                  <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold">
+                  <span className="bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full text-xs font-bold">
                     QUEUED
                   </span>
                 )}
@@ -106,7 +106,7 @@ export default function WalkInRoomAvailabilityDisplay() {
 
               {/* Queue Status */}
               {room.queue_length > 0 ? (
-                <div className="text-sm text-earth-600 mb-2">
+                <div className="text-sm text-earth-600 dark:text-earth-400 mb-2">
                   <p className="font-semibold">{room.queue_length} waiting</p>
                   {room.first_in_queue_wait_minutes !== null &&
                     room.first_in_queue_wait_minutes !== undefined && (
@@ -120,7 +120,7 @@ export default function WalkInRoomAvailabilityDisplay() {
               )}
 
               {/* Status Bar */}
-              <div className="w-full bg-earth-200 rounded-full h-2">
+              <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all ${
                     room.rooms_available_now > 0 ? 'bg-green-500' : 'bg-orange-500'
@@ -131,21 +131,21 @@ export default function WalkInRoomAvailabilityDisplay() {
                 ></div>
               </div>
 
-              <p className="text-xs text-earth-600 mt-2 text-center">
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-2 text-center">
                 Last updated {lastUpdated.toLocaleTimeString()}
               </p>
             </div>
           ))}
         </div>
       ) : isLoading ? (
-        <div className="text-center py-8 text-earth-600">
+        <div className="text-center py-8 text-earth-600 dark:text-earth-400">
           <div className="animate-pulse">Loading room status...</div>
         </div>
       ) : (
-        <div className="text-center py-8 bg-yellow-50 border border-yellow-200 rounded-lg">
+        <div className="text-center py-8 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
           <AlertCircle className="w-12 h-12 mx-auto mb-2 text-yellow-600" />
-          <p className="text-yellow-700 font-semibold">No walk-in rooms available</p>
-          <p className="text-sm text-yellow-600 mt-1">Check back soon or reserve a room in advance</p>
+          <p className="text-yellow-700 dark:text-yellow-300 font-semibold">No walk-in rooms available</p>
+          <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-1">Check back soon or reserve a room in advance</p>
         </div>
       )}
     </div>

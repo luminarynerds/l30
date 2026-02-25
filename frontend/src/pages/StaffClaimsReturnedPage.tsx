@@ -852,7 +852,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                             </button>
                             <button
                               onClick={() => setSelectedClaim(claim)}
-                              className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg"
+                              className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg"
                               title="View Details"
                             >
                               <Eye className="w-4 h-4" />
@@ -968,7 +968,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                             <td className="px-4 py-3">
                               <button
                                 onClick={() => setSelectedClaim(claim)}
-                                className="p-1.5 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                                className="p-1.5 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                                 title="View Details"
                               >
                                 <Eye className="w-4 h-4" />

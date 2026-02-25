@@ -77,7 +77,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
               overdue.items.map((item) => (
                 <tr
                   key={item.checkout_id}
-                  className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
+                  className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50 transition-colors"
                 >
                   {/* Title */}
                   <td className="px-4 py-3">
@@ -136,7 +136,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                         onClick={() => handleMarkReturned(item.checkout_id)}
                         disabled={actionInProgress === item.checkout_id}
                         title="Mark as returned"
-                        className="p-1.5 hover:bg-green-100 dark:hover:bg-green-900/20 text-green-600 dark:text-green-400 rounded transition-colors disabled:opacity-50"
+                        className="p-1.5 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/20 text-green-600 dark:text-green-400 rounded transition-colors disabled:opacity-50"
                         aria-label="Mark as returned"
                       >
                         <CheckCircle2 className="h-4 w-4" />
@@ -147,7 +147,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                         onClick={() => handleSendNotice(item.checkout_id)}
                         disabled={actionInProgress === item.checkout_id}
                         title="Send overdue notice"
-                        className="p-1.5 hover:bg-blue-100 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded transition-colors disabled:opacity-50"
+                        className="p-1.5 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded transition-colors disabled:opacity-50"
                         aria-label="Send overdue notice"
                       >
                         <Mail className="h-4 w-4" />
@@ -178,7 +178,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
             <button
               onClick={() => setPage(Math.max(0, page - 1))}
               disabled={page === 0}
-              className="p-1 hover:bg-earth-200 dark:hover:bg-earth-600 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               aria-label="Previous page"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -187,7 +187,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
             <button
               onClick={() => setPage(Math.min(totalPages - 1, page + 1))}
               disabled={page >= totalPages - 1}
-              className="p-1 hover:bg-earth-200 dark:hover:bg-earth-600 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               aria-label="Next page"
             >
               <ChevronRight className="h-4 w-4" />

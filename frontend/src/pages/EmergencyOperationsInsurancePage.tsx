@@ -112,7 +112,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
   }
 
   return (
-    <div className="flex min-h-screen bg-earth-50">
+    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
       <StaffSidebar />
 
       <div className="flex-1 p-8">
@@ -123,8 +123,8 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-4xl font-bold text-earth-900">Insurance Documentation</h1>
-              <p className="text-earth-600 mt-1">Manage disaster claims and recovery reimbursement</p>
+              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Insurance Documentation</h1>
+              <p className="text-earth-600 dark:text-earth-400 mt-1">Manage disaster claims and recovery reimbursement</p>
             </div>
           </div>
           <button
@@ -138,12 +138,12 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
 
         {/* Documentation Guidelines */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
             <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
               <FileText className="w-5 h-5 text-indigo-600" />
               Required Documentation
             </h3>
-            <ul className="space-y-2 text-sm text-earth-700 list-disc list-inside">
+            <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 list-disc list-inside">
               <li>Incident report with details</li>
               <li>Photographic evidence of damage</li>
               <li>Inventory list of damaged items</li>
@@ -154,12 +154,12 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
             </ul>
           </div>
 
-          <div className="bg-white rounded-lg border-2 border-earth-200 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
             <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
               <Clock className="w-5 h-5 text-orange-600" />
               Claims Timeline
             </h3>
-            <ul className="space-y-2 text-sm text-earth-700 list-disc list-inside">
+            <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 list-disc list-inside">
               <li>Day 1-3: Report incident to insurer</li>
               <li>Day 1-7: Gather all documentation</li>
               <li>Day 7-14: Submit initial claim</li>
@@ -173,10 +173,10 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
 
         {/* No Claims Yet */}
         {claims.length === 0 && (
-          <div className="bg-indigo-50 border-2 border-indigo-200 rounded-lg p-8 text-center">
+          <div className="bg-indigo-50 dark:bg-indigo-900/20 border-2 border-indigo-200 dark:border-indigo-800 rounded-lg p-8 text-center">
             <DollarSign className="w-12 h-12 text-indigo-600 mx-auto mb-3" />
-            <p className="text-earth-700 font-semibold">No insurance claims created yet</p>
-            <p className="text-earth-600 text-sm mt-1">
+            <p className="text-earth-700 dark:text-earth-200 font-semibold">No insurance claims created yet</p>
+            <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
               Create a new claim to begin managing insurance documentation and reimbursement
             </p>
           </div>
@@ -186,7 +186,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
         {claims.map((claim) => (
           <div
             key={claim.id}
-            className="bg-white rounded-lg border-2 border-indigo-300 p-6 mb-6 hover:shadow-lg transition-shadow"
+            className="bg-white dark:bg-earth-800 rounded-lg border-2 border-indigo-300 dark:border-indigo-700 p-6 mb-6 hover:shadow-lg transition-shadow"
           >
             <div
               className="cursor-pointer"
@@ -194,56 +194,56 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
             >
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="text-xl font-bold text-earth-900">{claim.incident_type}</h3>
-                  <p className="text-sm text-earth-600 mt-1">{claim.incident_description}</p>
+                  <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{claim.incident_type}</h3>
+                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{claim.incident_description}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {claim.claim_approved ? (
-                    <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">
+                    <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-xs font-bold">
                       APPROVED
                     </span>
                   ) : claim.claim_submitted ? (
-                    <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-bold">
+                    <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded-full text-xs font-bold">
                       SUBMITTED
                     </span>
                   ) : (
-                    <span className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold">
+                    <span className="px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 rounded-full text-xs font-bold">
                       PENDING
                     </span>
                   )}
 
                   {expandedClaim === claim.id ? (
-                    <EyeOff className="w-4 h-4 text-earth-600" />
+                    <EyeOff className="w-4 h-4 text-earth-600 dark:text-earth-400" />
                   ) : (
-                    <Eye className="w-4 h-4 text-earth-600" />
+                    <Eye className="w-4 h-4 text-earth-600 dark:text-earth-400" />
                   )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                <div className="p-3 bg-earth-50 rounded border border-earth-200">
-                  <div className="text-xs text-earth-600 font-semibold">Incident Date</div>
-                  <div className="text-lg font-bold text-earth-900">
+                <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+                  <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Incident Date</div>
+                  <div className="text-lg font-bold text-earth-900 dark:text-earth-50">
                     {new Date(claim.incident_date).toLocaleDateString()}
                   </div>
                 </div>
 
-                <div className="p-3 bg-earth-50 rounded border border-earth-200">
-                  <div className="text-xs text-earth-600 font-semibold">Insurance Company</div>
-                  <div className="text-lg font-bold text-earth-900">{claim.insurance_company}</div>
+                <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+                  <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Insurance Company</div>
+                  <div className="text-lg font-bold text-earth-900 dark:text-earth-50">{claim.insurance_company}</div>
                 </div>
 
-                <div className="p-3 bg-earth-50 rounded border border-earth-200">
-                  <div className="text-xs text-earth-600 font-semibold">Initial Estimate</div>
-                  <div className="text-lg font-bold text-earth-900">
+                <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+                  <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Initial Estimate</div>
+                  <div className="text-lg font-bold text-earth-900 dark:text-earth-50">
                     ${claim.initial_damage_estimate.toLocaleString()}
                   </div>
                 </div>
 
-                <div className="p-3 bg-indigo-50 rounded border border-indigo-200">
+                <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded border border-indigo-200 dark:border-indigo-800">
                   <div className="text-xs text-indigo-600 font-semibold">Status</div>
-                  <div className="text-lg font-bold text-indigo-900">
+                  <div className="text-lg font-bold text-indigo-900 dark:text-indigo-200">
                     {claim.claim_approved ? "Approved" : claim.claim_submitted ? "In Review" : "Draft"}
                   </div>
                 </div>
@@ -251,29 +251,29 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
 
               {/* Documentation Checklist */}
               <div className="mb-4">
-                <h4 className="font-semibold text-earth-900 mb-3">Documentation Status</h4>
+                <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Documentation Status</h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
+                  <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                     <CheckCircle2 className="w-4 h-4 text-green-600" />
                     <span className="text-sm">Incident Report</span>
                   </div>
-                  <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
+                  <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                     <CheckCircle2 className="w-4 h-4 text-green-600" />
                     <span className="text-sm">Photos</span>
                   </div>
-                  <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
+                  <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                     <AlertCircle className="w-4 h-4 text-yellow-600" />
                     <span className="text-sm">Inventory List</span>
                   </div>
-                  <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
+                  <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                     <CheckCircle2 className="w-4 h-4 text-green-600" />
                     <span className="text-sm">Estimates</span>
                   </div>
-                  <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
+                  <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                     <AlertCircle className="w-4 h-4 text-yellow-600" />
                     <span className="text-sm">Receipts</span>
                   </div>
-                  <div className="flex items-center gap-2 p-2 bg-earth-50 rounded">
+                  <div className="flex items-center gap-2 p-2 bg-earth-50 dark:bg-earth-900 rounded">
                     <AlertCircle className="w-4 h-4 text-yellow-600" />
                     <span className="text-sm">Assessment</span>
                   </div>
@@ -283,35 +283,35 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
 
             {/* Expanded Details */}
             {expandedClaim === claim.id && (
-              <div className="mt-4 pt-4 border-t-2 border-earth-200 space-y-4">
+              <div className="mt-4 pt-4 border-t-2 border-earth-200 dark:border-earth-700 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="font-semibold text-earth-900 text-sm">Agent Name</label>
-                    <p className="text-sm text-earth-600">{claim.agent_name}</p>
+                    <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Agent Name</label>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">{claim.agent_name}</p>
                   </div>
 
                   <div>
-                    <label className="font-semibold text-earth-900 text-sm">Agent Phone</label>
-                    <p className="text-sm text-earth-600">{claim.agent_email}</p>
+                    <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Agent Phone</label>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">{claim.agent_email}</p>
                   </div>
 
                   {claim.claim_number && (
                     <div>
-                      <label className="font-semibold text-earth-900 text-sm">Claim Number</label>
-                      <p className="text-sm text-earth-600 font-mono">{claim.claim_number}</p>
+                      <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Claim Number</label>
+                      <p className="text-sm text-earth-600 dark:text-earth-400 font-mono">{claim.claim_number}</p>
                     </div>
                   )}
 
                   {claim.approved_amount && (
                     <div>
-                      <label className="font-semibold text-earth-900 text-sm">Approved Amount</label>
+                      <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Approved Amount</label>
                       <p className="text-sm text-green-600 font-bold">${claim.approved_amount.toLocaleString()}</p>
                     </div>
                   )}
 
                   {claim.reimbursed_amount && (
                     <div>
-                      <label className="font-semibold text-earth-900 text-sm">Reimbursed Amount</label>
+                      <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Reimbursed Amount</label>
                       <p className="text-sm text-blue-600 font-bold">${claim.reimbursed_amount.toLocaleString()}</p>
                     </div>
                   )}
@@ -339,7 +339,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
       {/* Create Claim Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto">
-          <div className="bg-white rounded-lg max-w-2xl w-full mx-4 my-8 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full mx-4 my-8 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-bold flex items-center gap-2">
                 <DollarSign className="w-6 h-6 text-indigo-600" />
@@ -358,7 +358,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     type="date"
                     value={form.incident_date}
                     onChange={(e) => setForm({ ...form, incident_date: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -367,7 +367,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   <select
                     value={form.incident_type}
                     onChange={(e) => setForm({ ...form, incident_type: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   >
                     <option value="">Select...</option>
                     <option value="fire">Fire</option>
@@ -386,7 +386,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.incident_description}
                   onChange={(e) => setForm({ ...form, incident_description: e.target.value })}
                   placeholder="Describe the incident in detail..."
-                  className="w-full p-3 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -398,7 +398,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.incident_location}
                   onChange={(e) => setForm({ ...form, incident_location: e.target.value })}
                   placeholder="Building and area affected"
-                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                 />
               </div>
 
@@ -410,7 +410,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.insurance_company}
                     onChange={(e) => setForm({ ...form, insurance_company: e.target.value })}
                     placeholder="Company name"
-                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -421,7 +421,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     min="0"
                     value={form.initial_damage_estimate}
                     onChange={(e) => setForm({ ...form, initial_damage_estimate: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
               </div>
@@ -434,7 +434,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.agent_name}
                     onChange={(e) => setForm({ ...form, agent_name: e.target.value })}
                     placeholder="Insurance agent name"
-                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -445,7 +445,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.agent_phone}
                     onChange={(e) => setForm({ ...form, agent_phone: e.target.value })}
                     placeholder="(555) 123-4567"
-                    className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
               </div>
@@ -457,7 +457,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.agent_email}
                   onChange={(e) => setForm({ ...form, agent_email: e.target.value })}
                   placeholder="agent@insurance.com"
-                  className="w-full p-2 border-2 border-earth-300 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                 />
               </div>
 
@@ -465,7 +465,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-earth-300 rounded-lg hover:bg-earth-50 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

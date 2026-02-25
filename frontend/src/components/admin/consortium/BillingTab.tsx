@@ -221,7 +221,7 @@ function BillingTab({
                         {record.status === 'INVOICED' && (
                           <button
                             onClick={() => handleRecordPayment(record.id)}
-                            className="px-3 py-1 text-xs font-medium text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="px-3 py-1 text-xs font-medium text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
                           >
                             Mark Paid
                           </button>

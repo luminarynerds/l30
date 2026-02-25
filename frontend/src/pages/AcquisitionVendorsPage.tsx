@@ -169,7 +169,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {/* Search & Filters */}
         <div className="flex flex-wrap gap-4 mb-6">
           <div className="relative flex-1 min-w-full sm:min-w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-400" />
             <input
               type="text"
               value={searchQuery}
@@ -276,7 +276,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
                   {editingVendor ? 'Edit Vendor' : 'New Vendor'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} className="text-earth-600 hover:text-earth-700">
+                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -409,7 +409,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   >
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button onClick={() => setSelectedVendor(null)} className="text-earth-600 hover:text-earth-700">
+                  <button onClick={() => setSelectedVendor(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                     <X className="w-5 h-5" />
                   </button>
                 </div>

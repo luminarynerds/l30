@@ -218,7 +218,7 @@ export default function EventFilters({
               {filters.audience}
               <button
                 onClick={() => clearFilter('audience')}
-                className="ml-1 hover:bg-green-200 dark:hover:bg-green-800/50 rounded-full p-0.5"
+                className="ml-1 hover:bg-green-200 dark:bg-green-900/40 dark:hover:bg-green-800/50 rounded-full p-0.5"
                 aria-label={`Remove audience filter: ${filters.audience}`}
               >
                 <X className="w-3 h-3" />

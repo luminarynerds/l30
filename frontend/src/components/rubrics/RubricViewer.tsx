@@ -22,7 +22,7 @@ export const RubricViewer: React.FC<Props> = ({
 
   if (criteria.length === 0) {
     return (
-      <div className="text-center py-8 text-earth-600">
+      <div className="text-center py-8 text-earth-600 dark:text-earth-400">
         <Scale className="h-12 w-12 mx-auto mb-4 opacity-50" />
         <p>This rubric has no criteria defined yet.</p>
       </div>
@@ -115,7 +115,7 @@ export const RubricViewer: React.FC<Props> = ({
                           ))}
                         </ul>
                       ) : (
-                        <span className="text-earth-500 italic">Not specified</span>
+                        <span className="text-earth-500 dark:text-earth-400 italic">Not specified</span>
                       )}
                     </td>
                   );

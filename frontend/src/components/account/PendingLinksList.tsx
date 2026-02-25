@@ -131,7 +131,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-8 gap-2 text-earth-600">
+      <div className="flex items-center justify-center py-8 gap-2 text-earth-600 dark:text-earth-400">
         <Loader className="w-4 h-4 animate-spin" />
         <span>Loading pending requests...</span>
       </div>
@@ -140,7 +140,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
 
   if (pendingLinks.length === 0) {
     return (
-      <div className="p-4 text-center text-earth-600">
+      <div className="p-4 text-center text-earth-600 dark:text-earth-400">
         <p>No pending link requests</p>
       </div>
     );
@@ -149,31 +149,31 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
   return (
     <div className="space-y-4">
       {error && (
-        <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-md">
+        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
           <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-red-800">{error}</div>
+          <div className="text-sm text-red-800 dark:text-red-300">{error}</div>
         </div>
       )}
 
       {pendingLinks.map((link) => (
-        <div key={link.id} className="border border-earth-200 rounded-lg p-4 hover:bg-earth-50">
+        <div key={link.id} className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <h4 className="font-medium text-earth-900">{link.requester_name}</h4>
+              <h4 className="font-medium text-earth-900 dark:text-earth-50">{link.requester_name}</h4>
               {link.message && (
-                <p className="text-sm text-earth-600 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                   <span className="font-medium">Message:</span> {link.message}
                 </p>
               )}
-              <p className="text-xs text-earth-600 mt-1">
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                 Requested {new Date(link.created_at).toLocaleDateString()}
               </p>
             </div>
           </div>
 
           {showDeclineForm === link.id ? (
-            <div className="mt-4 space-y-3 p-3 bg-earth-50 rounded border border-earth-200">
-              <label className="block text-sm font-medium text-earth-700">
+            <div className="mt-4 space-y-3 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">
                 Reason for declining:
               </label>
               <textarea
@@ -184,7 +184,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                 placeholder="Briefly explain why you're declining..."
                 maxLength={500}
                 rows={3}
-                className="w-full px-3 py-2 border border-earth-300 rounded-md text-sm focus:outline-none focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md text-sm focus:outline-none focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
               />
               <div className="flex gap-2">
                 <button
@@ -192,7 +192,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                     setShowDeclineForm(null);
                     setDeclineReason({ ...declineReason, [link.id]: '' });
                   }}
-                  className="px-3 py-1.5 text-sm text-earth-700 bg-white border border-earth-300 rounded hover:bg-earth-50"
+                  className="px-3 py-1.5 text-sm text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded hover:bg-earth-50 dark:hover:bg-earth-800"
                 >
                   Cancel
                 </button>
@@ -220,7 +220,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
               <button
                 onClick={() => setShowDeclineForm(link.id)}
                 disabled={processingId === link.id}
-                className="flex-1 px-3 py-2 bg-earth-200 text-earth-800 rounded hover:bg-earth-300 disabled:bg-earth-100 flex items-center justify-center gap-2 text-sm"
+                className="flex-1 px-3 py-2 bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 rounded hover:bg-earth-300 dark:hover:bg-earth-500 disabled:bg-earth-100 dark:disabled:bg-earth-700 flex items-center justify-center gap-2 text-sm"
               >
                 <XCircle className="w-4 h-4" />
                 Decline

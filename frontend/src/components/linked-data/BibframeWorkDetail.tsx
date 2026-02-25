@@ -105,11 +105,11 @@ export default function BibframeWorkDetail({
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-2 py-1 text-xs font-medium bg-white/20 text-white rounded-lg">
+              <span className="px-2 py-1 text-xs font-medium bg-white dark:bg-earth-800/20 text-white rounded-lg">
                 {formatWorkType(work.work_type)}
               </span>
               {work.language && (
-                <span className="px-2 py-1 text-xs font-medium bg-white/20 text-white rounded-lg flex items-center gap-1">
+                <span className="px-2 py-1 text-xs font-medium bg-white dark:bg-earth-800/20 text-white rounded-lg flex items-center gap-1">
                   <Globe className="w-3 h-3" />
                   {work.language.toUpperCase()}
                 </span>

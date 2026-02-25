@@ -401,7 +401,7 @@ export default function MotionsSection({
                             <span className="text-green-600 dark:text-green-400">Yes: {motion.votes_for}</span>
                             <span className="text-red-600 dark:text-red-400">No: {motion.votes_against || 0}</span>
                             {motion.votes_abstain !== undefined && motion.votes_abstain > 0 && (
-                              <span className="text-earth-600">Abstain: {motion.votes_abstain}</span>
+                              <span className="text-earth-600 dark:text-earth-400">Abstain: {motion.votes_abstain}</span>
                             )}
                           </div>
                         )}
@@ -448,7 +448,7 @@ export default function MotionsSection({
                       {isAdmin && motion.status === 'draft' && (
                         <button
                           onClick={() => setEditingMotion(motion)}
-                          className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                          className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                           aria-label={`Edit motion ${motion.title}`}
                         >
                           <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />

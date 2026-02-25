@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Code2, Cpu, Users, Archive, Sparkles } from 'lucide-react'
+import { ArrowRight, Baby, BookOpen, Code2, Cpu, Users, Archive, Sparkles } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 
 interface YouthProgram {
   title: string
@@ -49,25 +50,13 @@ const youthPrograms: YouthProgram[] = [
 
 export default function YouthPage(): React.ReactElement {
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      <section className="border-b border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800">
-        <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-          <p className="inline-flex items-center gap-2 rounded-full bg-lsc-cream px-3 py-1 text-sm font-medium text-lsc-dark dark:bg-lsc-brown/50 dark:text-lsc-cream">
-            <Sparkles aria-hidden="true" className="h-4 w-4 text-lsc-orange" />
-            Youth at Little Schitt
-          </p>
-          <h1 className="mt-4 text-4xl font-bold text-lsc-dark dark:text-earth-50 md:text-5xl">
-            Learn, create, and connect.
-          </h1>
-          <p className="mt-4 max-w-3xl text-lg text-lsc-dark/80 dark:text-lsc-cream/80">
-            Explore youth-focused programs designed for homework support, digital skills, creative making,
-            and community leadership.
-          </p>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-10 md:py-12">
-        <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50">Featured youth pathways</h2>
+    <StandardPageLayout
+      title="Kids & Teens"
+      subtitle="Explore youth-focused programs designed for homework support, digital skills, creative making, and community leadership."
+      icon={Baby}
+    >
+      <section>
+        <h2 className="text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">Featured youth pathways</h2>
         <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
           Every program is free with a library card and led by staff who specialize in youth learning.
         </p>
@@ -99,6 +88,6 @@ export default function YouthPage(): React.ReactElement {
           ))}
         </div>
       </section>
-    </div>
+    </StandardPageLayout>
   )
 }

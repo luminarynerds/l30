@@ -421,7 +421,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   {isAuthenticated && (
                     <button
                       onClick={handleSignOut}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors touch-manipulation"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 transition-colors touch-manipulation"
                     >
                       <LogOut aria-hidden="true" className="w-5 h-5" />
                       <span className="text-base font-medium">{t('navigation.logout')}</span>

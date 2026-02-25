@@ -316,7 +316,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.fine_free_juvenile ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -431,7 +431,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.allow_hold_on_available ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -450,7 +450,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.auto_approve_transit ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -510,7 +510,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.require_address_verification ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -529,7 +529,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.allow_self_registration ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -550,7 +550,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.auto_transition_enabled ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -569,7 +569,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.forgive_reading_minutes_on_transition ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -641,7 +641,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.enable_self_checkout ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -663,7 +663,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.enable_floating_collections ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -685,7 +685,7 @@ export default function AdminSiteSettingsPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   settings.enable_reciprocal_borrowing ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />

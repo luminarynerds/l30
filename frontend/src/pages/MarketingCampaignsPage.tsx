@@ -364,7 +364,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
                               <button
                                 onClick={() => sendMutation.mutate(campaign.id)}
                                 disabled={sendMutation.isPending}
-                                className="p-2 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors disabled:opacity-50"
+                                className="p-2 text-green-600 dark:text-green-400 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors disabled:opacity-50"
                                 title="Send campaign"
                               >
                                 <Send className="w-4 h-4" />
@@ -373,7 +373,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
                           )}
                           <button
                             onClick={() => setDeleteConfirm(campaign)}
-                            className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                             title="Delete campaign"
                           >
                             <Trash2 className="w-4 h-4" />

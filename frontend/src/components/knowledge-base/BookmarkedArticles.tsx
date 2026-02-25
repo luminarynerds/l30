@@ -60,9 +60,9 @@ export default function BookmarkedArticles() {
 
   if (!articles || articles.length === 0) {
     return (
-      <div className="text-center py-12 bg-earth-50 rounded-lg border border-earth-200">
-        <p className="text-earth-600 mb-4">No bookmarked articles yet.</p>
-        <p className="text-sm text-earth-600">
+      <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+        <p className="text-earth-600 dark:text-earth-400 mb-4">No bookmarked articles yet.</p>
+        <p className="text-sm text-earth-600 dark:text-earth-400">
           Visit the Articles section and click the bookmark icon on any article to save it here.
         </p>
       </div>
@@ -71,14 +71,14 @@ export default function BookmarkedArticles() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold text-earth-900 mb-6">
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
         Bookmarked Articles ({articles.length})
       </h2>
 
       {articles.map(article => (
         <div
           key={article.id}
-          className="bg-white border border-earth-200 rounded-lg p-5 hover:shadow-lg transition"
+          className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition"
         >
           <div className="flex items-start justify-between gap-4">
             <div
@@ -86,18 +86,18 @@ export default function BookmarkedArticles() {
               className="flex-1 min-w-0 cursor-pointer"
             >
               <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded">
+                <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium rounded">
                   {article.content_type.replace('_', ' ')}
                 </span>
-                <span className="px-2 py-1 bg-earth-100 text-earth-800 text-xs font-medium rounded">
+                <span className="px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 text-xs font-medium rounded">
                   {article.category}
                 </span>
               </div>
-              <h3 className="text-lg font-semibold text-earth-900 mb-1 hover:text-blue-600 truncate">
+              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 hover:text-blue-600 truncate">
                 {article.title}
               </h3>
               {article.description && (
-                <p className="text-earth-600 text-sm line-clamp-2">
+                <p className="text-earth-600 dark:text-earth-400 text-sm line-clamp-2">
                   {article.description}
                 </p>
               )}
@@ -106,7 +106,7 @@ export default function BookmarkedArticles() {
             <button
               onClick={() => removeBookmarkMutation.mutate(article.id)}
               disabled={removeBookmarkMutation.isPending}
-              className="flex-shrink-0 p-2 text-earth-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-50"
+              className="flex-shrink-0 p-2 text-earth-500 dark:text-earth-400 hover:text-red-600 hover:bg-red-50 dark:bg-red-900/20 rounded-lg transition disabled:opacity-50"
               title="Remove bookmark"
             >
               <Trash2 className="w-5 h-5" />
@@ -114,7 +114,7 @@ export default function BookmarkedArticles() {
           </div>
 
           {/* Stats */}
-          <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 text-sm text-earth-600">
+          <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
             <div className="flex items-center gap-1">
               <Eye className="w-4 h-4" />
               {article.view_count} views
@@ -123,7 +123,7 @@ export default function BookmarkedArticles() {
               <ThumbsUp className="w-4 h-4" />
               {article.helpful_count} helpful
             </div>
-            <div className="text-xs text-earth-600 ml-auto">
+            <div className="text-xs text-earth-600 dark:text-earth-400 ml-auto">
               Added on {new Date(article.created_at).toLocaleDateString()}
             </div>
           </div>

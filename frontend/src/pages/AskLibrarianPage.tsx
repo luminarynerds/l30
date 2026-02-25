@@ -146,7 +146,7 @@ export default function AskLibrarianPage() {
                     onClick={() => {
                       setChatSession(null);
                     }}
-                    className="hover:bg-white/20 p-2 rounded-lg transition"
+                    className="hover:bg-white dark:bg-earth-800/20 p-2 rounded-lg transition"
                   >
                     <ArrowLeft className="h-6 w-6" />
                   </button>
@@ -215,7 +215,7 @@ export default function AskLibrarianPage() {
           // Agent Selection View
           <div>
             <div className="flex items-center gap-2 mb-8">
-              <Users className="h-6 w-6 text-lsc-orange" />
+              <Users className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
               <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 Choose a Librarian to Chat With
               </h2>
@@ -291,7 +291,7 @@ export default function AskLibrarianPage() {
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-3">
                         {agent.bio}
                       </p>
-                      <button className="text-lsc-orange hover:text-lsc-orange-dark text-sm font-semibold">
+                      <button className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange-dark dark:hover:text-amber-300 text-sm font-semibold">
                         Start Chat →
                       </button>
                     </div>

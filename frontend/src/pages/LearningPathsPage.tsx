@@ -55,7 +55,7 @@ export default function LearningPathsPage() {
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg mb-6">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 text-red-800 dark:text-red-300 px-4 py-3 rounded-lg mb-6">
           {error}
         </div>
       )}

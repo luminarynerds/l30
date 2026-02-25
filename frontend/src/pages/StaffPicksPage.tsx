@@ -628,8 +628,8 @@ export default function StaffPicksPage(): React.ReactElement {
                           onClick={() => handleToggleActive(selectedList)}
                           className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
                             selectedList.is_active
-                              ? "text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20"
-                              : "text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20"
+                              ? "text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:bg-orange-900/20 dark:hover:bg-orange-900/20"
+                              : "text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20"
                           }`}
                         >
                           {selectedList.is_active ? (

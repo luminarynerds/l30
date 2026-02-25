@@ -293,7 +293,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Checkout Trend</span>
                             <span className={`font-medium ${
                               circulation.checkout_trend.direction === 'up' ? 'text-green-600' :
-                              circulation.checkout_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              circulation.checkout_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {circulation.checkout_trend.direction === 'up' ? '↑' : circulation.checkout_trend.direction === 'down' ? '↓' : '→'} {circulation.checkout_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -306,7 +306,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Overdue Trend</span>
                             <span className={`font-medium ${
                               circulation.overdue_trend.direction === 'down' ? 'text-green-600' :
-                              circulation.overdue_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600'
+                              circulation.overdue_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {circulation.overdue_trend.direction === 'up' ? '↑' : circulation.overdue_trend.direction === 'down' ? '↓' : '→'} {circulation.overdue_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -440,7 +440,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Engagement Trend</span>
                             <span className={`font-medium ${
                               patronEngagement.engagement_trend.direction === 'up' ? 'text-green-600' :
-                              patronEngagement.engagement_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              patronEngagement.engagement_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {patronEngagement.engagement_trend.direction === 'up' ? '↑' : patronEngagement.engagement_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.engagement_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -453,7 +453,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">New Patrons Trend</span>
                             <span className={`font-medium ${
                               patronEngagement.new_patrons_trend.direction === 'up' ? 'text-green-600' :
-                              patronEngagement.new_patrons_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              patronEngagement.new_patrons_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {patronEngagement.new_patrons_trend.direction === 'up' ? '↑' : patronEngagement.new_patrons_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.new_patrons_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -506,7 +506,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Minutes Trend</span>
                             <span className={`font-medium ${
                               readingAnalytics.minutes_trend.direction === 'up' ? 'text-green-600' :
-                              readingAnalytics.minutes_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              readingAnalytics.minutes_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {readingAnalytics.minutes_trend.direction === 'up' ? '↑' : readingAnalytics.minutes_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.minutes_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -519,7 +519,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Books Completed Trend</span>
                             <span className={`font-medium ${
                               readingAnalytics.books_trend.direction === 'up' ? 'text-green-600' :
-                              readingAnalytics.books_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              readingAnalytics.books_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {readingAnalytics.books_trend.direction === 'up' ? '↑' : readingAnalytics.books_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.books_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -562,7 +562,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Outstanding Fines</span>
                             <span className={`font-medium ${
                               fineAnalytics.outstanding_trend.direction === 'down' ? 'text-green-600' :
-                              fineAnalytics.outstanding_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600'
+                              fineAnalytics.outstanding_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {fineAnalytics.outstanding_trend.direction === 'up' ? '↑' : fineAnalytics.outstanding_trend.direction === 'down' ? '↓' : '→'} {fineAnalytics.outstanding_trend.change_percentage.toFixed(1)}%
                             </span>

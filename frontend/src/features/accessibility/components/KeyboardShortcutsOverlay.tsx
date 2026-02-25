@@ -154,7 +154,7 @@ export function KeyboardShortcutsOverlay({
           <button
             type="button"
             onClick={handleClose}
-            className="p-2 text-earth-600 hover:text-earth-700 dark:hover:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label="Close keyboard shortcuts"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -185,7 +185,7 @@ export function KeyboardShortcutsOverlay({
                               {key}
                             </kbd>
                             {keyIndex < shortcut.keys.length - 1 && (
-                              <span className="text-earth-500">+</span>
+                              <span className="text-earth-500 dark:text-earth-400">+</span>
                             )}
                           </span>
                         ))}

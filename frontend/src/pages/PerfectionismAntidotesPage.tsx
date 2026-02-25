@@ -96,10 +96,10 @@ export default function PerfectionismAntidotesPage() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 mb-2">
+          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">
             Perfectionism Antidotes
           </h1>
-          <p className="text-xl text-earth-600">
+          <p className="text-xl text-earth-600 dark:text-earth-400">
             Permission to be human. Embrace progress over perfection.
           </p>
         </div>
@@ -113,7 +113,7 @@ export default function PerfectionismAntidotesPage() {
               className={`px-4 py-3 font-medium ${
                 tab === t
                   ? 'border-b-2 border-blue-500 text-blue-600'
-                  : 'text-earth-600 hover:text-earth-900'
+                  : 'text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100'
               }`}
             >
               {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -127,21 +127,21 @@ export default function PerfectionismAntidotesPage() {
             {antidotes.map((antidote) => (
               <div
                 key={antidote.id}
-                className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition"
+                className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 hover:shadow-lg transition"
                 style={{ borderTop: `4px solid ${antidote.color_code}` }}
               >
-                <h3 className="text-lg font-bold text-earth-900 mb-2">
+                <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
                   {antidote.title}
                 </h3>
-                <p className="text-earth-600 mb-4">{antidote.description}</p>
-                <div className="bg-blue-50 p-4 rounded mb-4 border-l-4 border-blue-400">
-                  <p className="text-sm font-semibold text-earth-900 mb-1">Reminder:</p>
-                  <p className="text-earth-700">{antidote.reminder_text}</p>
+                <p className="text-earth-600 dark:text-earth-400 mb-4">{antidote.description}</p>
+                <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded mb-4 border-l-4 border-blue-400">
+                  <p className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-1">Reminder:</p>
+                  <p className="text-earth-700 dark:text-earth-200">{antidote.reminder_text}</p>
                 </div>
                 {antidote.advice && (
                   <div className="mb-4">
-                    <p className="text-sm font-semibold text-earth-900 mb-1">Advice:</p>
-                    <p className="text-sm text-earth-700">{antidote.advice}</p>
+                    <p className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-1">Advice:</p>
+                    <p className="text-sm text-earth-700 dark:text-earth-200">{antidote.advice}</p>
                   </div>
                 )}
                 <div className="flex gap-2">
@@ -166,8 +166,8 @@ export default function PerfectionismAntidotesPage() {
         {tab === 'milestones' && (
           <div className="space-y-4">
             {milestones.length === 0 ? (
-              <div className="bg-white rounded-lg shadow p-8 text-center">
-                <p className="text-earth-600 text-lg">
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
+                <p className="text-earth-600 dark:text-earth-400 text-lg">
                   No milestones yet. Celebrate your progress by recording achievements!
                 </p>
               </div>
@@ -175,14 +175,14 @@ export default function PerfectionismAntidotesPage() {
               milestones.map((milestone) => (
                 <div
                   key={milestone.id}
-                  className="bg-white rounded-lg shadow p-6 border-l-4 border-green-400"
+                  className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 border-l-4 border-green-400"
                 >
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="text-lg font-bold text-earth-900">
+                      <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50">
                         {milestone.title}
                       </h3>
-                      <p className="text-earth-600 mt-2">{milestone.what_happened}</p>
+                      <p className="text-earth-600 dark:text-earth-400 mt-2">{milestone.what_happened}</p>
                     </div>
                     {!milestone.is_celebrated && (
                       <button
@@ -203,11 +203,11 @@ export default function PerfectionismAntidotesPage() {
         )}
 
         {tab === 'sessions' && (
-          <div className="bg-white rounded-lg shadow p-8">
-            <h2 className="text-2xl font-bold text-earth-900 mb-4">
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8">
+            <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
               Coaching Sessions
             </h2>
-            <p className="text-earth-600 mb-6">
+            <p className="text-earth-600 dark:text-earth-400 mb-6">
               Work with a coach or mentor to overcome perfectionism challenges.
             </p>
             <button className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">

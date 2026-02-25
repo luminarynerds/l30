@@ -108,10 +108,10 @@ export function StaffExpertiseSettings() {
     <div className="space-y-6">
       {/* Current Status */}
       {expertise && !isEditing && (
-        <Card className="border-blue-200 bg-blue-50">
+        <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-blue-900">
+              <CardTitle className="flex items-center gap-2 text-blue-900 dark:text-blue-100">
                 <Book className="w-5 h-5" />
                 Your Expertise Profile
               </CardTitle>
@@ -128,12 +128,12 @@ export function StaffExpertiseSettings() {
           <CardContent className="space-y-4">
             {/* Topics */}
             <div>
-              <Label className="text-sm font-semibold text-blue-900">
+              <Label className="text-sm font-semibold text-blue-900 dark:text-blue-100">
                 Teaching Topics
               </Label>
               <div className="flex flex-wrap gap-2 mt-2">
                 {expertise.expertise_topics.map((topic) => (
-                  <Badge key={topic} className="bg-blue-200 text-blue-900">
+                  <Badge key={topic} className="bg-blue-200 dark:bg-blue-800 text-blue-900 dark:text-blue-100">
                     {topic.replace(/_/g, ' ')}
                   </Badge>
                 ))}
@@ -143,20 +143,20 @@ export function StaffExpertiseSettings() {
             {/* Bio */}
             {expertise.bio && (
               <div>
-                <Label className="text-sm font-semibold text-blue-900">Bio</Label>
-                <p className="text-sm text-blue-800 mt-1">{expertise.bio}</p>
+                <Label className="text-sm font-semibold text-blue-900 dark:text-blue-100">Bio</Label>
+                <p className="text-sm text-blue-800 dark:text-blue-200 mt-1">{expertise.bio}</p>
               </div>
             )}
 
             {/* Other Info */}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-blue-700 font-semibold">Max Concurrent:</span>
+                <span className="text-blue-700 dark:text-blue-300 font-semibold">Max Concurrent:</span>
                 <span className="ml-2">{expertise.max_concurrent_sessions}</span>
               </div>
               {expertise.languages && expertise.languages.length > 0 && (
                 <div>
-                  <span className="text-blue-700 font-semibold">Languages:</span>
+                  <span className="text-blue-700 dark:text-blue-300 font-semibold">Languages:</span>
                   <span className="ml-2">{expertise.languages.join(', ')}</span>
                 </div>
               )}
@@ -191,12 +191,12 @@ export function StaffExpertiseSettings() {
                     onClick={() => toggleTopic(topic.value)}
                     className={`p-3 rounded border-2 text-left transition-all ${
                       selectedTopics.includes(topic.value)
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-earth-200 hover:border-earth-300'
+                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                        : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
                     }`}
                   >
                     <div className="font-medium text-sm">{topic.name}</div>
-                    <div className="text-xs text-earth-600 mt-1">
+                    <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                       {topic.description}
                     </div>
                   </button>
@@ -222,7 +222,7 @@ export function StaffExpertiseSettings() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-earth-600">
+              <p className="text-xs text-earth-600 dark:text-earth-400">
                 How many sessions can you conduct simultaneously?
               </p>
             </div>
@@ -277,17 +277,17 @@ export function StaffExpertiseSettings() {
             </div>
 
             {/* Volunteer Coordinator */}
-            <div className="flex items-center space-x-2 p-3 bg-purple-50 rounded border border-purple-200">
+            <div className="flex items-center space-x-2 p-3 bg-purple-50 dark:bg-purple-900/20 rounded border border-purple-200 dark:border-purple-800">
               <Checkbox
                 id="coordinator"
                 checked={isCoordinator}
                 onCheckedChange={setIsCoordinator}
               />
               <Label htmlFor="coordinator" className="cursor-pointer flex-1">
-                <div className="font-semibold text-purple-900">
+                <div className="font-semibold text-purple-900 dark:text-purple-100">
                   I'm a Volunteer Tutor Coordinator
                 </div>
-                <div className="text-sm text-purple-700">
+                <div className="text-sm text-purple-700 dark:text-purple-300">
                   Help recruit, train, and manage volunteer tech tutors
                 </div>
               </Label>
@@ -323,7 +323,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-blue-600">
                 {selectedTopics.length}
               </div>
-              <div className="text-xs text-earth-600 mt-1">Topics</div>
+              <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">Topics</div>
             </CardContent>
           </Card>
           <Card>
@@ -331,7 +331,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-green-600">
                 {maxConcurrent}
               </div>
-              <div className="text-xs text-earth-600 mt-1">Max Sessions</div>
+              <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">Max Sessions</div>
             </CardContent>
           </Card>
           <Card>
@@ -339,7 +339,7 @@ export function StaffExpertiseSettings() {
               <div className="text-2xl font-bold text-purple-600">
                 {languages.length}
               </div>
-              <div className="text-xs text-earth-600 mt-1">Languages</div>
+              <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">Languages</div>
             </CardContent>
           </Card>
         </div>

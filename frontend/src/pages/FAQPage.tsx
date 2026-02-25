@@ -7,6 +7,7 @@ import {
   Users,
   ArrowRight
 } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import { faqCategories, FAQCategory } from '../data/faq-data'
 
 export default function FAQPage(): React.ReactElement {
@@ -45,22 +46,11 @@ export default function FAQPage(): React.ReactElement {
   const totalQuestions = faqCategories.reduce((acc, cat) => acc + cat.items.length, 0)
 
   return (
-    <div className="space-y-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <section className="text-center py-6">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <HelpCircle aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
-          </div>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Frequently Asked Questions
-          </h1>
-        </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          Find answers to common questions about the Little Schitt Creek Regional Library, Somewhere North.
-          Can't find what you're looking for? <Link to="/contact" className="text-lsc-orange underline decoration-2 underline-offset-2 hover:decoration-lsc-orange/50">Contact us</Link> and we'll be happy to help.
-        </p>
-      </section>
+    <StandardPageLayout
+      title="Frequently Asked Questions"
+      subtitle="Find answers to common questions about the Little Schitt Creek Regional Library, Somewhere North."
+      icon={HelpCircle}
+    >
 
       {/* Search */}
       <section className="max-w-2xl mx-auto">
@@ -177,7 +167,7 @@ export default function FAQPage(): React.ReactElement {
           </a>
         </div>
       </section>
-    </div>
+    </StandardPageLayout>
   )
 }
 

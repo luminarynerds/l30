@@ -23,7 +23,7 @@ export const LearningPathList: React.FC<LearningPathListProps> = ({ paths, loadi
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[1, 2, 3].map((n) => (
-          <div key={n} className="bg-earth-200 rounded-lg h-96 motion-safe:animate-pulse" />
+          <div key={n} className="bg-earth-200 dark:bg-earth-600 rounded-lg h-96 motion-safe:animate-pulse" />
         ))}
       </div>
     );
@@ -32,7 +32,7 @@ export const LearningPathList: React.FC<LearningPathListProps> = ({ paths, loadi
   if (!paths || paths.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-earth-600 text-lg">No learning paths available yet.</p>
+        <p className="text-earth-600 dark:text-earth-400 text-lg">No learning paths available yet.</p>
       </div>
     );
   }

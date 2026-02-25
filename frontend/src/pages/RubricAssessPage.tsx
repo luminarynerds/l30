@@ -106,7 +106,7 @@ export default function RubricAssessPage() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to={`/rubrics/${rubric.id}`}
-              className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700"
+              className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
             >
               View Rubric
             </Link>
