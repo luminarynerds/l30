@@ -188,18 +188,18 @@ function stopSpeaking(): void {
 
 // Color palette for fallback covers based on item type
 const ITEM_TYPE_COLORS: Record<string, string> = {
-  book: 'bg-[#4A6fa5]',
-  audiobook: 'bg-[#6B5B95]',
-  ebook: 'bg-[#2C241B]',
-  dvd: 'bg-[#C67C48]',
-  bluray: 'bg-[#1E3A5F]',
-  cd: 'bg-[#5D4E6D]',
-  vinyl: 'bg-[#2D2D2D]',
-  magazine: 'bg-[#8C847B]',
-  game: 'bg-[#6B8E23]',
-  equipment: 'bg-[#4A7C59]',
-  kit: 'bg-[#8B4513]',
-  other: 'bg-[#6B7B8C]',
+  book: 'bg-blue-700',
+  audiobook: 'bg-purple-700',
+  ebook: 'bg-earth-800',
+  dvd: 'bg-lsc-orange',
+  bluray: 'bg-blue-900',
+  cd: 'bg-purple-800',
+  vinyl: 'bg-earth-900',
+  magazine: 'bg-earth-500',
+  game: 'bg-green-700',
+  equipment: 'bg-emerald-700',
+  kit: 'bg-amber-800',
+  other: 'bg-earth-600',
 }
 
 interface ItemCardProps {
@@ -254,7 +254,7 @@ function ItemCard({
   return (
     <Link
       to={`/catalog/${item.id}`}
-      className="block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-[#e7e4df] dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+      className="block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}`}
     >
       <div className="flex flex-col gap-4 items-start sm:flex-row">
@@ -299,7 +299,7 @@ function ItemCard({
 
           {/* Format and Status badges with icons */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <span className="text-xs px-2.5 py-1 bg-[#f3f2ef] dark:bg-lsc-brown text-[#4f6458] dark:text-lsc-orange-light rounded-full flex items-center gap-1">
+            <span className="text-xs px-2.5 py-1 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-earth-700 dark:text-lsc-orange-light rounded-full flex items-center gap-1">
               {formatIcon}
               {formatLabel}
             </span>
@@ -399,8 +399,8 @@ function ItemCard({
           <span className={clsx(
             'w-full text-center px-4 py-2 md:px-6 md:py-3 rounded-xl border text-sm md:text-base font-semibold',
             item.status === 'available'
-              ? 'bg-[#4f6458] border-[#4f6458] text-white'
-              : 'bg-white dark:bg-earth-800 border-[#d8d3cc] text-[#4f6458]'
+              ? 'bg-earth-700 dark:bg-earth-600 border-earth-700 dark:border-earth-600 text-white'
+              : 'bg-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-earth-700 dark:text-earth-200'
           )}>
             {actionLabel}
           </span>
@@ -983,9 +983,9 @@ export default function CatalogPage(): React.ReactElement {
   }
 
   return (
-    <div className={clsx('space-y-8 px-4 py-8 bg-[#f8f7f5] dark:bg-lsc-dark min-h-screen', focusMode && 'focus-deep-dive')}>
+    <div className={clsx('space-y-8 px-4 py-8 bg-lsc-cream dark:bg-lsc-dark min-h-screen', focusMode && 'focus-deep-dive')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
-        <p className="inline-flex items-center rounded-full bg-[#ece8e2] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#5f5a52]">
+        <p className="inline-flex items-center rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
           LITTLE SCHITT CREEK REGIONAL LIBRARY
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
@@ -1032,7 +1032,7 @@ export default function CatalogPage(): React.ReactElement {
             type="submit"
             disabled={isLoading}
             className={clsx(
-              'px-8 py-3 min-h-[48px] rounded-xl bg-[#4f6458] hover:bg-[#455b4f] text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
+              'px-8 py-3 min-h-[48px] rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 dark:bg-lsc-orange dark:hover:bg-lsc-orange/80 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
               reduceMotion && 'transition-none'
             )}
           >
@@ -1064,9 +1064,9 @@ export default function CatalogPage(): React.ReactElement {
       </form>
 
       <div className="max-w-3xl mx-auto flex flex-wrap justify-center gap-2">
-        <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white dark:bg-earth-800 px-6 py-2.5 text-sm font-semibold text-lsc-dark">Best Match</button>
-        <button onClick={handleQuickAvailableNow} className="rounded-xl border border-[#e3dfd8] bg-white dark:bg-earth-800 px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
-        <button onClick={handleQuickNewArrivals} className="rounded-xl border border-[#e3dfd8] bg-white dark:bg-earth-800 px-6 py-2.5 text-sm text-lsc-dark">New Arrivals</button>
+        <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 px-6 py-2.5 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Best Match</button>
+        <button onClick={handleQuickAvailableNow} className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 px-6 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream">Available Now</button>
+        <button onClick={handleQuickNewArrivals} className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 px-6 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream">New Arrivals</button>
       </div>
 
       {/* Sort and View Controls */}

@@ -18,7 +18,7 @@ interface Notification {
 
 interface Props {
   notifications: Notification[]
-  onNotificationClick: () => void
+  onNotificationClick: (notification: Notification) => void
 }
 
 export const ShiftSwapNotifications: React.FC<Props> = ({
@@ -85,7 +85,7 @@ export const ShiftSwapNotifications: React.FC<Props> = ({
                 <div
                   key={notification.id}
                   className={`notification-item ${notification.is_read ? 'read' : 'unread'}`}
-                  onClick={onNotificationClick}
+                  onClick={() => onNotificationClick(notification)}
                 >
                   <span className="icon">{getIconForType(notification.notification_type)}</span>
                   <div className="content">
