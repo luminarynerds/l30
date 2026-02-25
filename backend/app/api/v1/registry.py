@@ -430,6 +430,10 @@ def register_attendance_routers(app: FastAPI) -> None:
     """Register attendance tracking routers for event/program check-in."""
     attendance = _lazy_import('app.api.v1.attendance')
     app.include_router(attendance.router, prefix="/api/v1")
+def register_ill_routers(app: FastAPI) -> None:
+    """Register Interlibrary Loan routers."""
+    interlibrary_loan = _lazy_import('app.api.v1.interlibrary_loan')
+    app.include_router(interlibrary_loan.router, prefix="/api/v1")
 def register_program_planning_routers(app: FastAPI) -> None:
     """Register Program Planning Tools routers for templates, budgets, supplies, and evaluations."""
     program_planning = _lazy_import('app.api.v1.program_planning')
@@ -511,6 +515,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_marketing_hub_routers(app)
     # Attendance Tracking - digital check-in replacing paper sign-in
     register_attendance_routers(app)
+    # Interlibrary Loan
+    register_ill_routers(app)
     # Program Planning Tools
     register_program_planning_routers(app)
     # Smart weeding recommendations

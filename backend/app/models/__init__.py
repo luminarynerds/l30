@@ -437,6 +437,16 @@ from .attendance import (
     AgeRange,
     AttendanceSessionStatus,
     SurveyStatus,
+from .interlibrary_loan import (
+    PartnerLibrary,
+    ILLRequest,
+    ILLTrackingUpdate,
+    ILLCostRecord,
+    ILLRequestStatus,
+    ILLRequestType,
+    PartnerLibraryStatus,
+    ShippingMethod,
+    ILLCostCategory,
 from .program_planning import (
     ProgramTemplate,
     TemplateBudgetItem,
@@ -873,6 +883,10 @@ __all__ = [
     # Attendance Tracking
     'AttendanceSession', 'AttendanceCheckIn', 'AttendanceTrend',
     'CheckInMethod', 'AgeRange', 'AttendanceSessionStatus', 'SurveyStatus',
+    # Interlibrary Loan
+    'PartnerLibrary', 'ILLRequest', 'ILLTrackingUpdate', 'ILLCostRecord',
+    'ILLRequestStatus', 'ILLRequestType', 'PartnerLibraryStatus',
+    'ShippingMethod', 'ILLCostCategory',
     # Program Planning Tools
     'ProgramTemplate', 'TemplateBudgetItem', 'TemplateSupplyItem',
     'TemplateMarketingMilestone', 'ProgramPlan', 'ProgramBudgetItem',
