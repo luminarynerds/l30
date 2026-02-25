@@ -1,6 +1,7 @@
 import logging
+import time
 from logging.config import fileConfig
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import engine_from_config, event, pool, text
 from alembic import context
 import os
 import sys
@@ -23,6 +24,13 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
+# Default lock timeout to prevent migrations from holding locks indefinitely.
+# This causes any DDL statement that cannot acquire a lock within this duration
+# to fail rather than block application queries. Override via the
+# MIGRATION_LOCK_TIMEOUT environment variable (e.g. "10s", "30s").
+LOCK_TIMEOUT = os.getenv("MIGRATION_LOCK_TIMEOUT", "5s")
+
+
 def get_url():
     # Get the async URL and convert it to sync for migrations
     url = os.getenv("DATABASE_URL")
@@ -39,6 +47,23 @@ def get_url():
         url = url.split("?")[0]
     return url
 
+
+def _set_lock_timeout(connection):
+    """Set lock_timeout on the connection to prevent long-running locks.
+
+    This ensures that if a migration tries to acquire a lock on a table
+    that is currently locked by another transaction, it will fail after
+    the configured timeout rather than blocking indefinitely (which would
+    cascade into application-wide query timeouts).
+    """
+    db_url = get_url()
+    if db_url.startswith("postgresql"):
+        logger.info("Setting lock_timeout = '%s' for migration safety", LOCK_TIMEOUT)
+        connection.execute(text(f"SET lock_timeout = '{LOCK_TIMEOUT}'"))
+    else:
+        logger.debug("Skipping lock_timeout (not a PostgreSQL database)")
+
+
 def run_migrations_offline() -> None:
     url = get_url()
     context.configure(
@@ -50,36 +75,42 @@ def run_migrations_offline() -> None:
     with context.begin_transaction():
         context.run_migrations()
 
+
 def run_migrations_online() -> None:
-    logger.debug("Starting run_migrations_online")
+    migration_start = time.monotonic()
+    logger.info("=== Migration run starting ===")
+    logger.info("Lock timeout: %s", LOCK_TIMEOUT)
+
     configuration = config.get_section(config.config_ini_section)
     configuration["sqlalchemy.url"] = get_url()
-    logger.debug("URL configured: %s...", get_url()[:50])
 
-    logger.debug("Creating engine")
     connectable = engine_from_config(
         configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-    logger.debug("Engine created")
 
-    logger.debug("Connecting")
     with connectable.connect() as connection:
-        logger.debug("Connected, configuring context")
+        # Set lock timeout before running any migrations
+        _set_lock_timeout(connection)
+
         context.configure(
             connection=connection,
             target_metadata=target_metadata
         )
-        logger.debug("Context configured, beginning transaction")
-        with context.begin_transaction():
-            logger.debug("Running migrations")
-            context.run_migrations()
-            logger.debug("Migrations complete")
 
-    logger.debug("Disposing engine")
+        with context.begin_transaction():
+            logger.info("Beginning migration transaction")
+            step_start = time.monotonic()
+            context.run_migrations()
+            step_elapsed = time.monotonic() - step_start
+            logger.info("Migration transaction completed in %.2f seconds", step_elapsed)
+
     connectable.dispose()
-    logger.debug("Done")
+
+    total_elapsed = time.monotonic() - migration_start
+    logger.info("=== Migration run finished in %.2f seconds ===", total_elapsed)
+
 
 if context.is_offline_mode():
     run_migrations_offline()
