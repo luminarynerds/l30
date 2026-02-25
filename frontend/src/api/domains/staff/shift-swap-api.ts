@@ -126,9 +126,24 @@ export const shiftSwapApi = {
   },
 
   async markNotificationRead(notificationId: number) {
-    return await api.put(`/api/v1/shift-swap/notifications/${notificationId}`, {
-      is_read: true,
-    })
+    return await api.put(`/api/v1/shift-swap/notifications/${notificationId}/read`)
+  },
+
+  // Matches
+  async getMatches() {
+    return await api.get('/api/v1/shift-swap/matches')
+  },
+
+  async acceptMatch(matchId: number) {
+    return await api.post(`/api/v1/shift-swap/matches/${matchId}/accept`)
+  },
+
+  async rejectMatch(matchId: number) {
+    return await api.post(`/api/v1/shift-swap/matches/${matchId}/reject`)
+  },
+
+  async runMatching() {
+    return await api.post('/api/v1/shift-swap/matches/run')
   },
 
   // Dashboard
