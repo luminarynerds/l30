@@ -134,32 +134,17 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }
   }, [isAuthenticated, refreshPreferences]);
 
-  // Apply preferences to document
+  // Apply non-theme preferences to document.
+  // NOTE: Theme (.dark class) is NOT applied here — it is managed exclusively by
+  // UnifiedAccessibilityProvider via cssApplicator.ts. Applying it in both places
+  // caused the two providers to fight over the .dark class, flipping the user's
+  // theme preference on every render cycle.
   useEffect(() => {
     const root = document.documentElement;
-    
-    // Theme
-    const isDark = preferences.theme === 'dark' || 
-        (preferences.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
 
     // Font size
     const fontSizes: Record<string, string> = { small: '14px', medium: '16px', large: '18px' };
     root.style.fontSize = fontSizes[preferences.font_size] || '16px';
-
-    // Dyslexia font
-    root.classList.toggle('dyslexia-font', preferences.dyslexia_font);
-
-    // Reduced motion
-    root.classList.toggle('reduce-motion', preferences.reduced_motion);
-
-    // High contrast
-    root.classList.toggle('high-contrast', preferences.high_contrast);
 
     // Focus mode
     root.classList.remove('focus-quick-scan', 'focus-deep-dive');
@@ -173,24 +158,6 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('lsc-preferences', JSON.stringify(preferences));
 
   }, [preferences]);
-
-  // Listen for system theme changes
-  useEffect(() => {
-    if (preferences.theme !== 'system') return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => {
-      const root = document.documentElement;
-      if (mediaQuery.matches) {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [preferences.theme]);
 
   const updatePreferences = useCallback(async (updates: Partial<UserPreferences>) => {
     // Save previous state for rollback
