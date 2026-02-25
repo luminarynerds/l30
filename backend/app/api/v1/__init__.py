@@ -113,6 +113,7 @@ from . import (
     # indie_royalties,  # DISABLED: missing indie_author models
     # indie_stripe_connect,  # DISABLED: missing indie_author models
     inventory,
+    weeding,
     # intelligent_scheduling,  # DISABLED: optional
     # knowledge_base,  # DISABLED: optional
     # law_enforcement,  # DISABLED: references UserRole.DIRECTOR which doesn't exist yet
@@ -281,6 +282,7 @@ __all__ = [
     "indie_royalties",
     "indie_stripe_connect",
     "inventory",
+    "weeding",
     "intelligent_scheduling",
     "knowledge_base",
     "law_enforcement",
