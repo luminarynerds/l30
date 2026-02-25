@@ -429,6 +429,16 @@ from .journey_instrumentation import (
     JourneyAlert,
     JOURNEY_TYPES,
 )
+from .interlibrary_loan import (
+    PartnerLibrary,
+    ILLRequest,
+    ILLTrackingUpdate,
+    ILLCostRecord,
+    ILLRequestStatus,
+    ILLRequestType,
+    PartnerLibraryStatus,
+    ShippingMethod,
+    ILLCostCategory,
 from .program_planning import (
     ProgramTemplate,
     TemplateBudgetItem,
@@ -862,6 +872,10 @@ __all__ = [
     # Journey Instrumentation Analytics
     'JourneyEvent', 'JourneyMetrics', 'JourneyDropOff', 'JourneyAlert',
     'JOURNEY_TYPES',
+    # Interlibrary Loan
+    'PartnerLibrary', 'ILLRequest', 'ILLTrackingUpdate', 'ILLCostRecord',
+    'ILLRequestStatus', 'ILLRequestType', 'PartnerLibraryStatus',
+    'ShippingMethod', 'ILLCostCategory',
     # Program Planning Tools
     'ProgramTemplate', 'TemplateBudgetItem', 'TemplateSupplyItem',
     'TemplateMarketingMilestone', 'ProgramPlan', 'ProgramBudgetItem',

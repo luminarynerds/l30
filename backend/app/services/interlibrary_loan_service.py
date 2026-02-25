@@ -1,0 +1,883 @@
+"""
+Interlibrary Loan (ILL) service.
+
+Handles:
+- ILL request creation, updates, and lifecycle
+- Partner library management
+- Auto-search of partner catalogs
+- One-click request submission
+- Tracking updates to patrons
+- Due date reminder scheduling
+- Return shipping label generation
+- Cost tracking and reporting
+- Fill rate analytics
+- Reciprocal lending dashboard
+"""
+
+import logging
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import and_, case, func, or_, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload, selectinload
+
+from app.models.catalog import CatalogItem
+from app.models.interlibrary_loan import (
+    ILLCostCategory,
+    ILLCostRecord,
+    ILLRequest,
+    ILLRequestStatus,
+    ILLRequestType,
+    ILLTrackingUpdate,
+    PartnerLibrary,
+    PartnerLibraryStatus,
+    ShippingMethod,
+)
+from app.models.multi_branch import Branch
+from app.models.user import User
+
+logger = logging.getLogger(__name__)
+
+
+# Human-readable status labels
+STATUS_LABELS: dict[ILLRequestStatus, str] = {
+    ILLRequestStatus.pending: "Request submitted",
+    ILLRequestStatus.searching: "Searching partner libraries",
+    ILLRequestStatus.located: "Item located at partner library",
+    ILLRequestStatus.not_found: "Item not found at partner libraries",
+    ILLRequestStatus.submitted: "Request sent to lending library",
+    ILLRequestStatus.approved: "Request approved by lending library",
+    ILLRequestStatus.denied: "Request denied by lending library",
+    ILLRequestStatus.in_transit: "Item in transit to our library",
+    ILLRequestStatus.received: "Item received — ready for pickup",
+    ILLRequestStatus.checked_out: "Checked out to you",
+    ILLRequestStatus.returned: "Returned — being shipped back",
+    ILLRequestStatus.return_in_transit: "Return shipment in progress",
+    ILLRequestStatus.completed: "Completed",
+    ILLRequestStatus.cancelled: "Cancelled",
+    ILLRequestStatus.lost: "Lost",
+}
+
+
+class InterlibraryLoanService:
+    """Core service for all ILL operations."""
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    # =========================================================================
+    # PARTNER LIBRARY MANAGEMENT
+    # =========================================================================
+
+    async def create_partner_library(self, **kwargs) -> PartnerLibrary:
+        """Create a new partner library."""
+        partner = PartnerLibrary(**kwargs)
+        self.db.add(partner)
+        await self.db.flush()
+        await self.db.refresh(partner)
+        return partner
+
+    async def update_partner_library(
+        self, partner_id: int, updates: dict[str, Any]
+    ) -> PartnerLibrary | None:
+        """Update a partner library."""
+        result = await self.db.execute(
+            select(PartnerLibrary).where(PartnerLibrary.id == partner_id)
+        )
+        partner = result.scalar_one_or_none()
+        if not partner:
+            return None
+        for key, value in updates.items():
+            if value is not None:
+                setattr(partner, key, value)
+        await self.db.flush()
+        await self.db.refresh(partner)
+        return partner
+
+    async def get_partner_library(self, partner_id: int) -> PartnerLibrary | None:
+        result = await self.db.execute(
+            select(PartnerLibrary).where(PartnerLibrary.id == partner_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def list_partner_libraries(
+        self,
+        status: PartnerLibraryStatus | None = None,
+        search: str | None = None,
+        skip: int = 0,
+        limit: int = 50,
+    ) -> list[PartnerLibrary]:
+        """List partner libraries with optional filters."""
+        query = select(PartnerLibrary)
+        if status:
+            query = query.where(PartnerLibrary.status == status)
+        if search:
+            query = query.where(
+                or_(
+                    PartnerLibrary.name.ilike(f"%{search}%"),
+                    PartnerLibrary.code.ilike(f"%{search}%"),
+                    PartnerLibrary.city.ilike(f"%{search}%"),
+                )
+            )
+        query = query.order_by(PartnerLibrary.name).offset(skip).limit(limit)
+        result = await self.db.execute(query)
+        return list(result.scalars().all())
+
+    # =========================================================================
+    # ILL REQUEST LIFECYCLE
+    # =========================================================================
+
+    async def create_request(
+        self,
+        patron_id: int,
+        request_type: ILLRequestType = ILLRequestType.borrow,
+        staff_id: int | None = None,
+        **kwargs,
+    ) -> ILLRequest:
+        """Create a new ILL request (patron one-click or staff-initiated)."""
+        ill_request = ILLRequest(
+            patron_id=patron_id,
+            staff_id=staff_id,
+            request_type=request_type,
+            status=ILLRequestStatus.pending,
+            **kwargs,
+        )
+        self.db.add(ill_request)
+        await self.db.flush()
+        await self.db.refresh(ill_request)
+
+        # Create initial tracking update
+        await self._add_tracking_update(
+            ill_request.id,
+            ILLRequestStatus.pending,
+            "Your interlibrary loan request has been submitted.",
+            created_by_id=staff_id,
+        )
+
+        logger.info(
+            "ILL request created: id=%d patron=%d type=%s title=%s",
+            ill_request.id, patron_id, request_type.value, kwargs.get("title", ""),
+        )
+        return ill_request
+
+    async def get_request(self, request_id: int) -> ILLRequest | None:
+        result = await self.db.execute(
+            select(ILLRequest)
+            .options(
+                joinedload(ILLRequest.partner_library),
+                selectinload(ILLRequest.tracking_updates),
+                selectinload(ILLRequest.cost_records),
+            )
+            .where(ILLRequest.id == request_id)
+        )
+        return result.unique().scalar_one_or_none()
+
+    async def list_requests(
+        self,
+        patron_id: int | None = None,
+        partner_library_id: int | None = None,
+        request_type: ILLRequestType | None = None,
+        status: ILLRequestStatus | None = None,
+        active_only: bool = False,
+        skip: int = 0,
+        limit: int = 50,
+    ) -> list[ILLRequest]:
+        """List ILL requests with filters."""
+        query = select(ILLRequest).options(joinedload(ILLRequest.partner_library))
+
+        if patron_id is not None:
+            query = query.where(ILLRequest.patron_id == patron_id)
+        if partner_library_id is not None:
+            query = query.where(ILLRequest.partner_library_id == partner_library_id)
+        if request_type is not None:
+            query = query.where(ILLRequest.request_type == request_type)
+        if status is not None:
+            query = query.where(ILLRequest.status == status)
+        if active_only:
+            terminal = {
+                ILLRequestStatus.completed,
+                ILLRequestStatus.cancelled,
+                ILLRequestStatus.not_found,
+                ILLRequestStatus.denied,
+                ILLRequestStatus.lost,
+            }
+            query = query.where(ILLRequest.status.notin_(terminal))
+
+        query = query.order_by(ILLRequest.created_at.desc()).offset(skip).limit(limit)
+        result = await self.db.execute(query)
+        return list(result.unique().scalars().all())
+
+    async def update_request(
+        self,
+        request_id: int,
+        staff_id: int,
+        updates: dict[str, Any],
+        tracking_message: str | None = None,
+    ) -> ILLRequest | None:
+        """Update an ILL request and optionally add tracking."""
+        ill_request = await self.get_request(request_id)
+        if not ill_request:
+            return None
+
+        old_status = ill_request.status
+
+        for key, value in updates.items():
+            if value is not None:
+                setattr(ill_request, key, value)
+
+        new_status = updates.get("status")
+
+        # Auto-set date fields based on status changes
+        now = datetime.now(timezone.utc)
+        if new_status and new_status != old_status:
+            self._apply_status_dates(ill_request, new_status, now)
+
+        await self.db.flush()
+        await self.db.refresh(ill_request)
+
+        # Add tracking update
+        if new_status and new_status != old_status:
+            message = tracking_message or STATUS_LABELS.get(new_status, f"Status updated to {new_status.value}")
+            await self._add_tracking_update(
+                request_id, new_status, message, created_by_id=staff_id
+            )
+
+        return ill_request
+
+    async def cancel_request(
+        self, request_id: int, cancelled_by_id: int, reason: str = "Cancelled by user"
+    ) -> ILLRequest | None:
+        """Cancel an ILL request."""
+        cancellable = {
+            ILLRequestStatus.pending,
+            ILLRequestStatus.searching,
+            ILLRequestStatus.located,
+            ILLRequestStatus.submitted,
+        }
+        ill_request = await self.get_request(request_id)
+        if not ill_request or ill_request.status not in cancellable:
+            return None
+
+        ill_request.status = ILLRequestStatus.cancelled
+        await self.db.flush()
+        await self._add_tracking_update(
+            request_id, ILLRequestStatus.cancelled, reason, created_by_id=cancelled_by_id
+        )
+        return ill_request
+
+    async def renew_request(self, request_id: int, staff_id: int) -> ILLRequest | None:
+        """Renew an active ILL checkout (extend due date)."""
+        ill_request = await self.get_request(request_id)
+        if not ill_request:
+            return None
+        if ill_request.status != ILLRequestStatus.checked_out:
+            return None
+        if ill_request.renewal_count >= ill_request.max_renewals:
+            return None
+
+        # Extend by partner's loan period (default 21 days)
+        partner = ill_request.partner_library
+        extension_days = partner.max_loan_days if partner else 21
+        old_due = ill_request.due_date or date.today()
+        new_due = old_due + timedelta(days=extension_days)
+
+        ill_request.due_date = new_due
+        ill_request.renewal_count += 1
+        await self.db.flush()
+
+        await self._add_tracking_update(
+            request_id,
+            ILLRequestStatus.checked_out,
+            f"Renewal approved. New due date: {new_due.isoformat()}",
+            created_by_id=staff_id,
+        )
+        return ill_request
+
+    # =========================================================================
+    # AUTO-SEARCH PARTNER LIBRARIES
+    # =========================================================================
+
+    async def search_partner_catalogs(
+        self, title: str, author: str | None = None, isbn: str | None = None
+    ) -> list[dict[str, Any]]:
+        """Search active partner library catalogs for a title.
+
+        In a production system this would query Z39.50/NCIP endpoints.
+        Here we simulate availability based on partner data.
+        """
+        result = await self.db.execute(
+            select(PartnerLibrary).where(
+                PartnerLibrary.status == PartnerLibraryStatus.active
+            )
+        )
+        partners = list(result.scalars().all())
+
+        search_results = []
+        for partner in partners:
+            # Simulated availability check — in production this would use
+            # Z39.50 or NCIP protocol to query the partner's catalog
+            search_results.append({
+                "partner_library_id": partner.id,
+                "partner_library_name": partner.name,
+                "partner_library_code": partner.code,
+                "available": True,  # Would come from real catalog search
+                "call_number": None,
+                "estimated_delivery_days": 5 if partner.reciprocal_agreement else 10,
+                "lending_fee": float(partner.lending_fee),
+            })
+
+        logger.info(
+            "Partner catalog search: title=%s found=%d partners", title, len(search_results)
+        )
+        return search_results
+
+    async def auto_search_and_submit(
+        self,
+        request_id: int,
+        staff_id: int,
+    ) -> ILLRequest | None:
+        """Auto-search partners and submit to the best match."""
+        ill_request = await self.get_request(request_id)
+        if not ill_request:
+            return None
+
+        # Update status to searching
+        ill_request.status = ILLRequestStatus.searching
+        await self.db.flush()
+        await self._add_tracking_update(
+            request_id, ILLRequestStatus.searching,
+            "Searching partner library catalogs...",
+            created_by_id=staff_id,
+        )
+
+        # Search partners
+        results = await self.search_partner_catalogs(
+            title=ill_request.title,
+            author=ill_request.author,
+            isbn=ill_request.isbn,
+        )
+
+        available = [r for r in results if r["available"]]
+        if not available:
+            ill_request.status = ILLRequestStatus.not_found
+            await self.db.flush()
+            await self._add_tracking_update(
+                request_id, ILLRequestStatus.not_found,
+                "Item could not be located at any partner library.",
+                created_by_id=staff_id,
+            )
+            return ill_request
+
+        # Pick best partner: prefer reciprocal (free), then cheapest, then fastest
+        best = sorted(
+            available,
+            key=lambda r: (r["lending_fee"], r.get("estimated_delivery_days", 99)),
+        )[0]
+
+        ill_request.partner_library_id = best["partner_library_id"]
+        ill_request.estimated_cost = Decimal(str(best["lending_fee"]))
+        ill_request.status = ILLRequestStatus.located
+        await self.db.flush()
+
+        await self._add_tracking_update(
+            request_id, ILLRequestStatus.located,
+            f"Item located at {best['partner_library_name']}. Submitting request.",
+            created_by_id=staff_id,
+        )
+
+        # Auto-submit
+        ill_request.status = ILLRequestStatus.submitted
+        await self.db.flush()
+        await self._add_tracking_update(
+            request_id, ILLRequestStatus.submitted,
+            f"Request submitted to {best['partner_library_name']}.",
+            created_by_id=staff_id,
+        )
+
+        return ill_request
+
+    # =========================================================================
+    # TRACKING UPDATES
+    # =========================================================================
+
+    async def get_patron_tracking(self, request_id: int) -> list[ILLTrackingUpdate]:
+        """Get patron-visible tracking updates for a request."""
+        result = await self.db.execute(
+            select(ILLTrackingUpdate)
+            .where(
+                and_(
+                    ILLTrackingUpdate.ill_request_id == request_id,
+                    ILLTrackingUpdate.is_patron_visible == True,  # noqa: E712
+                )
+            )
+            .order_by(ILLTrackingUpdate.created_at.desc())
+        )
+        return list(result.scalars().all())
+
+    async def add_tracking_update(
+        self,
+        request_id: int,
+        status: ILLRequestStatus,
+        message: str,
+        created_by_id: int | None = None,
+        is_patron_visible: bool = True,
+    ) -> ILLTrackingUpdate:
+        return await self._add_tracking_update(
+            request_id, status, message, created_by_id, is_patron_visible
+        )
+
+    # =========================================================================
+    # DUE DATE REMINDERS
+    # =========================================================================
+
+    async def get_upcoming_due_requests(
+        self, days_ahead: int = 7
+    ) -> list[ILLRequest]:
+        """Get ILL requests with due dates within `days_ahead` days."""
+        target_date = date.today() + timedelta(days=days_ahead)
+        result = await self.db.execute(
+            select(ILLRequest)
+            .options(joinedload(ILLRequest.partner_library))
+            .where(
+                and_(
+                    ILLRequest.status == ILLRequestStatus.checked_out,
+                    ILLRequest.due_date != None,  # noqa: E711
+                    ILLRequest.due_date <= target_date,
+                    ILLRequest.due_date >= date.today(),
+                )
+            )
+            .order_by(ILLRequest.due_date)
+        )
+        return list(result.unique().scalars().all())
+
+    async def get_overdue_requests(self) -> list[ILLRequest]:
+        """Get ILL requests past due date."""
+        result = await self.db.execute(
+            select(ILLRequest)
+            .options(joinedload(ILLRequest.partner_library))
+            .where(
+                and_(
+                    ILLRequest.status == ILLRequestStatus.checked_out,
+                    ILLRequest.due_date != None,  # noqa: E711
+                    ILLRequest.due_date < date.today(),
+                )
+            )
+            .order_by(ILLRequest.due_date)
+        )
+        return list(result.unique().scalars().all())
+
+    # =========================================================================
+    # RETURN SHIPPING LABEL
+    # =========================================================================
+
+    async def generate_return_shipping_label(
+        self, request_id: int
+    ) -> dict[str, Any] | None:
+        """Generate return shipping label data for an ILL item.
+
+        In production this would integrate with a shipping API (USPS, UPS, etc).
+        Returns a dict with label information.
+        """
+        ill_request = await self.get_request(request_id)
+        if not ill_request or not ill_request.partner_library:
+            return None
+
+        partner = ill_request.partner_library
+        return {
+            "request_id": request_id,
+            "from_library": "Little Schitt Creek Library",
+            "from_address": "123 Main Street, Schitt's Creek",
+            "to_library": partner.name,
+            "to_address": partner.address or "",
+            "to_city": partner.city or "",
+            "to_state": partner.state or "",
+            "to_zip": partner.zip_code or "",
+            "to_country": partner.country or "US",
+            "shipping_method": (
+                ill_request.shipping_method.value
+                if ill_request.shipping_method
+                else "usps"
+            ),
+            "weight_estimate_oz": 16,  # Default 1 lb
+            "tracking_number": ill_request.return_tracking,
+            "label_format": "pdf",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    # =========================================================================
+    # COST TRACKING
+    # =========================================================================
+
+    async def add_cost_record(
+        self,
+        request_id: int,
+        category: ILLCostCategory,
+        amount: Decimal,
+        description: str | None = None,
+        created_by_id: int | None = None,
+    ) -> ILLCostRecord:
+        """Add a cost line item to an ILL request."""
+        cost = ILLCostRecord(
+            ill_request_id=request_id,
+            category=category,
+            amount=amount,
+            description=description,
+            created_by_id=created_by_id,
+        )
+        self.db.add(cost)
+        await self.db.flush()
+
+        # Update total actual cost on the request
+        total_result = await self.db.execute(
+            select(func.sum(ILLCostRecord.amount)).where(
+                ILLCostRecord.ill_request_id == request_id
+            )
+        )
+        total = total_result.scalar() or Decimal("0")
+        await self.db.execute(
+            update(ILLRequest)
+            .where(ILLRequest.id == request_id)
+            .values(actual_cost=total)
+        )
+        await self.db.flush()
+
+        return cost
+
+    async def get_cost_records(self, request_id: int) -> list[ILLCostRecord]:
+        result = await self.db.execute(
+            select(ILLCostRecord)
+            .where(ILLCostRecord.ill_request_id == request_id)
+            .order_by(ILLCostRecord.created_at)
+        )
+        return list(result.scalars().all())
+
+    async def get_cost_summary(
+        self, period_start: date, period_end: date
+    ) -> dict[str, Any]:
+        """Generate cost summary for a reporting period."""
+        # Borrowing costs
+        borrow_result = await self.db.execute(
+            select(func.coalesce(func.sum(ILLCostRecord.amount), 0)).where(
+                and_(
+                    ILLCostRecord.ill_request_id == ILLRequest.id,
+                    ILLRequest.request_type == ILLRequestType.borrow,
+                    ILLCostRecord.created_at >= datetime.combine(period_start, datetime.min.time()),
+                    ILLCostRecord.created_at <= datetime.combine(period_end, datetime.max.time()),
+                )
+            )
+        )
+        borrowing_costs = borrow_result.scalar() or Decimal("0")
+
+        # Lending revenue
+        lend_result = await self.db.execute(
+            select(func.coalesce(func.sum(ILLCostRecord.amount), 0)).where(
+                and_(
+                    ILLCostRecord.ill_request_id == ILLRequest.id,
+                    ILLRequest.request_type == ILLRequestType.lend,
+                    ILLCostRecord.created_at >= datetime.combine(period_start, datetime.min.time()),
+                    ILLCostRecord.created_at <= datetime.combine(period_end, datetime.max.time()),
+                )
+            )
+        )
+        lending_revenue = lend_result.scalar() or Decimal("0")
+
+        # By category
+        cat_result = await self.db.execute(
+            select(ILLCostRecord.category, func.sum(ILLCostRecord.amount))
+            .where(
+                and_(
+                    ILLCostRecord.created_at >= datetime.combine(period_start, datetime.min.time()),
+                    ILLCostRecord.created_at <= datetime.combine(period_end, datetime.max.time()),
+                )
+            )
+            .group_by(ILLCostRecord.category)
+        )
+        cost_by_category = {row[0].value: row[1] for row in cat_result}
+
+        # Count requests for average
+        count_result = await self.db.execute(
+            select(func.count(func.distinct(ILLCostRecord.ill_request_id))).where(
+                and_(
+                    ILLCostRecord.created_at >= datetime.combine(period_start, datetime.min.time()),
+                    ILLCostRecord.created_at <= datetime.combine(period_end, datetime.max.time()),
+                )
+            )
+        )
+        request_count = count_result.scalar() or 0
+
+        return {
+            "total_borrowing_costs": borrowing_costs,
+            "total_lending_revenue": lending_revenue,
+            "net_cost": borrowing_costs - lending_revenue,
+            "average_cost_per_request": (
+                borrowing_costs / request_count if request_count > 0 else Decimal("0")
+            ),
+            "cost_by_category": cost_by_category,
+            "period_start": period_start,
+            "period_end": period_end,
+        }
+
+    # =========================================================================
+    # FILL RATE REPORTING
+    # =========================================================================
+
+    async def get_fill_rate_report(
+        self, period_start: date, period_end: date
+    ) -> dict[str, Any]:
+        """Calculate fill rate statistics for ILL requests."""
+        start_dt = datetime.combine(period_start, datetime.min.time())
+        end_dt = datetime.combine(period_end, datetime.max.time())
+
+        base_filter = and_(
+            ILLRequest.request_type == ILLRequestType.borrow,
+            ILLRequest.created_at >= start_dt,
+            ILLRequest.created_at <= end_dt,
+        )
+
+        # Total requests
+        total_result = await self.db.execute(
+            select(func.count(ILLRequest.id)).where(base_filter)
+        )
+        total = total_result.scalar() or 0
+
+        # Filled = reached checked_out or beyond
+        filled_statuses = {
+            ILLRequestStatus.checked_out,
+            ILLRequestStatus.returned,
+            ILLRequestStatus.return_in_transit,
+            ILLRequestStatus.completed,
+        }
+        filled_result = await self.db.execute(
+            select(func.count(ILLRequest.id)).where(
+                and_(base_filter, ILLRequest.status.in_(filled_statuses))
+            )
+        )
+        filled = filled_result.scalar() or 0
+
+        # Cancelled
+        cancelled_result = await self.db.execute(
+            select(func.count(ILLRequest.id)).where(
+                and_(base_filter, ILLRequest.status == ILLRequestStatus.cancelled)
+            )
+        )
+        cancelled = cancelled_result.scalar() or 0
+
+        unfilled = total - filled - cancelled
+
+        # Average turnaround (submitted → received)
+        turnaround_result = await self.db.execute(
+            select(
+                func.avg(
+                    func.extract("epoch", ILLRequest.received_at)
+                    - func.extract("epoch", ILLRequest.created_at)
+                )
+            ).where(
+                and_(
+                    base_filter,
+                    ILLRequest.received_at != None,  # noqa: E711
+                )
+            )
+        )
+        avg_seconds = turnaround_result.scalar()
+        avg_days = round(avg_seconds / 86400, 1) if avg_seconds else None
+
+        return {
+            "total_requests": total,
+            "filled_requests": filled,
+            "unfilled_requests": unfilled,
+            "cancelled_requests": cancelled,
+            "fill_rate_percent": round((filled / total * 100) if total > 0 else 0, 1),
+            "average_turnaround_days": avg_days,
+            "period_start": period_start,
+            "period_end": period_end,
+        }
+
+    # =========================================================================
+    # RECIPROCAL LENDING DASHBOARD
+    # =========================================================================
+
+    async def get_reciprocal_lending_dashboard(
+        self, period_start: date, period_end: date
+    ) -> dict[str, Any]:
+        """Build reciprocal lending dashboard with per-partner stats."""
+        start_dt = datetime.combine(period_start, datetime.min.time())
+        end_dt = datetime.combine(period_end, datetime.max.time())
+
+        partners = await self.list_partner_libraries()
+
+        partner_stats = []
+        total_borrowed = 0
+        total_lent = 0
+        total_borrow_cost = Decimal("0")
+        total_lend_revenue = Decimal("0")
+
+        for partner in partners:
+            date_filter = and_(
+                ILLRequest.created_at >= start_dt,
+                ILLRequest.created_at <= end_dt,
+                ILLRequest.partner_library_id == partner.id,
+            )
+
+            # Items borrowed from this partner
+            borrow_result = await self.db.execute(
+                select(func.count(ILLRequest.id)).where(
+                    and_(date_filter, ILLRequest.request_type == ILLRequestType.borrow)
+                )
+            )
+            borrowed = borrow_result.scalar() or 0
+
+            # Items lent to this partner
+            lend_result = await self.db.execute(
+                select(func.count(ILLRequest.id)).where(
+                    and_(date_filter, ILLRequest.request_type == ILLRequestType.lend)
+                )
+            )
+            lent = lend_result.scalar() or 0
+
+            # Costs for this partner
+            borrow_cost_result = await self.db.execute(
+                select(func.coalesce(func.sum(ILLRequest.actual_cost), 0)).where(
+                    and_(date_filter, ILLRequest.request_type == ILLRequestType.borrow)
+                )
+            )
+            borrow_cost = borrow_cost_result.scalar() or Decimal("0")
+
+            lend_rev_result = await self.db.execute(
+                select(func.coalesce(func.sum(ILLRequest.actual_cost), 0)).where(
+                    and_(date_filter, ILLRequest.request_type == ILLRequestType.lend)
+                )
+            )
+            lend_revenue = lend_rev_result.scalar() or Decimal("0")
+
+            # Active borrows/lends
+            active_statuses = {
+                ILLRequestStatus.submitted,
+                ILLRequestStatus.approved,
+                ILLRequestStatus.in_transit,
+                ILLRequestStatus.received,
+                ILLRequestStatus.checked_out,
+            }
+            active_borrow_result = await self.db.execute(
+                select(func.count(ILLRequest.id)).where(
+                    and_(
+                        ILLRequest.partner_library_id == partner.id,
+                        ILLRequest.request_type == ILLRequestType.borrow,
+                        ILLRequest.status.in_(active_statuses),
+                    )
+                )
+            )
+            active_borrows = active_borrow_result.scalar() or 0
+
+            active_lend_result = await self.db.execute(
+                select(func.count(ILLRequest.id)).where(
+                    and_(
+                        ILLRequest.partner_library_id == partner.id,
+                        ILLRequest.request_type == ILLRequestType.lend,
+                        ILLRequest.status.in_(active_statuses),
+                    )
+                )
+            )
+            active_lends = active_lend_result.scalar() or 0
+
+            # Fill rate for this partner
+            total_partner_requests = borrowed
+            filled_result = await self.db.execute(
+                select(func.count(ILLRequest.id)).where(
+                    and_(
+                        date_filter,
+                        ILLRequest.request_type == ILLRequestType.borrow,
+                        ILLRequest.status.in_({
+                            ILLRequestStatus.checked_out,
+                            ILLRequestStatus.returned,
+                            ILLRequestStatus.return_in_transit,
+                            ILLRequestStatus.completed,
+                        }),
+                    )
+                )
+            )
+            partner_filled = filled_result.scalar() or 0
+            fill_rate = round(
+                (partner_filled / total_partner_requests * 100) if total_partner_requests > 0 else 0, 1
+            )
+
+            partner_stats.append({
+                "partner_library_id": partner.id,
+                "partner_library_name": partner.name,
+                "partner_library_code": partner.code,
+                "items_borrowed": borrowed,
+                "items_lent": lent,
+                "balance": borrowed - lent,
+                "total_borrowing_cost": borrow_cost,
+                "total_lending_revenue": lend_revenue,
+                "active_borrows": active_borrows,
+                "active_lends": active_lends,
+                "fill_rate_percent": fill_rate,
+            })
+
+            total_borrowed += borrowed
+            total_lent += lent
+            total_borrow_cost += borrow_cost
+            total_lend_revenue += lend_revenue
+
+        active_count = sum(
+            1 for p in partners if p.status == PartnerLibraryStatus.active
+        )
+
+        return {
+            "total_partners": len(partners),
+            "active_partners": active_count,
+            "total_items_borrowed": total_borrowed,
+            "total_items_lent": total_lent,
+            "overall_balance": total_borrowed - total_lent,
+            "net_cost": total_borrow_cost - total_lend_revenue,
+            "partner_stats": partner_stats,
+            "period_start": period_start,
+            "period_end": period_end,
+        }
+
+    # =========================================================================
+    # PRIVATE HELPERS
+    # =========================================================================
+
+    async def _add_tracking_update(
+        self,
+        request_id: int,
+        status: ILLRequestStatus,
+        message: str,
+        created_by_id: int | None = None,
+        is_patron_visible: bool = True,
+    ) -> ILLTrackingUpdate:
+        tracking = ILLTrackingUpdate(
+            ill_request_id=request_id,
+            status=status,
+            message=message,
+            is_patron_visible=is_patron_visible,
+            created_by_id=created_by_id,
+        )
+        self.db.add(tracking)
+        await self.db.flush()
+        return tracking
+
+    @staticmethod
+    def _apply_status_dates(
+        ill_request: ILLRequest,
+        new_status: ILLRequestStatus,
+        now: datetime,
+    ) -> None:
+        """Set timestamp fields based on status transitions."""
+        if new_status == ILLRequestStatus.in_transit:
+            ill_request.shipped_at = now
+        elif new_status == ILLRequestStatus.received:
+            ill_request.received_at = now
+        elif new_status == ILLRequestStatus.checked_out:
+            ill_request.checked_out_at = now
+            if not ill_request.due_date:
+                partner = ill_request.partner_library
+                loan_days = partner.max_loan_days if partner else 21
+                ill_request.due_date = (now + timedelta(days=loan_days)).date()
+        elif new_status == ILLRequestStatus.returned:
+            ill_request.returned_at = now
+        elif new_status == ILLRequestStatus.completed:
+            ill_request.completed_at = now
