@@ -56,7 +56,7 @@ export const CARD_STYLES = {
     padding: 'p-5',
     shadow: 'shadow-sm hover:shadow-md',
     border: 'border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange',
-    iconContainer: 'w-10 h-10 rounded-lg bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0',
+    iconContainer: 'w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0',
     iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
     transition: 'motion-safe:transition-all duration-200',
   },

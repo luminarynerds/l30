@@ -9,6 +9,7 @@ Provides REST API for:
 - Viewing reliability scores
 """
 
+import logging
 from datetime import datetime, date
 from typing import Optional
 
@@ -33,6 +34,8 @@ from ...schemas.shift_swap import (
     ShiftType,
 )
 from ...models import User
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/shift-swap", tags=["shift-swap"])
 
@@ -75,6 +78,7 @@ async def create_listing(
 async def get_listings(
     branch_id: Optional[int] = Query(None),
     listing_type: Optional[ShiftSwapListingType] = Query(None),
+    shift_type: Optional[ShiftType] = Query(None),
     status: Optional[ShiftSwapListingStatus] = Query(None),
     date_from: Optional[date] = Query(None),
     date_to: Optional[date] = Query(None),
@@ -89,6 +93,7 @@ async def get_listings(
         listings, total = await service.get_listings(
             branch_id=branch_id,
             listing_type=listing_type,
+            shift_type=shift_type,
             status=status,
             shift_date_from=date_from,
             shift_date_to=date_to,
@@ -428,6 +433,113 @@ async def get_notifications(
             unread_count=unread,
         )
     except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.put("/notifications/{notification_id}/read", dependencies=[Depends(require_staff)])
+async def mark_notification_read(
+    notification_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a notification as read"""
+    try:
+        service = ShiftSwapService(db)
+        notification = await service.mark_notification_read(notification_id, current_user.id)
+        await db.commit()
+        return ShiftSwapNotificationResponse.from_orm(notification)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ============================================================================
+# Matches Endpoints
+# ============================================================================
+
+@router.get("/matches", response_model=dict, dependencies=[Depends(require_staff)])
+async def get_my_matches(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get matches for the current user's listings"""
+    try:
+        service = ShiftSwapService(db)
+        matches = await service.get_user_matches(current_user.id)
+        return {
+            "matches": [
+                {
+                    **ShiftSwapMatchResponse.from_orm(m).dict(),
+                    "giver_listing": ShiftSwapListingResponse.from_orm(m.giver_listing).dict()
+                    if m.giver_listing else None,
+                    "taker_listing": ShiftSwapListingResponse.from_orm(m.taker_listing).dict()
+                    if m.taker_listing else None,
+                }
+                for m in matches
+            ],
+            "total": len(matches),
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/matches/{match_id}/accept", dependencies=[Depends(require_staff)])
+async def accept_match(
+    match_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Accept a shift swap match"""
+    try:
+        service = ShiftSwapService(db)
+        match = await service.accept_match(match_id, current_user.id)
+        await db.commit()
+        return ShiftSwapMatchResponse.from_orm(match)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/matches/{match_id}/reject", dependencies=[Depends(require_staff)])
+async def reject_match(
+    match_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reject a shift swap match"""
+    try:
+        service = ShiftSwapService(db)
+        match = await service.reject_match(match_id, current_user.id)
+        await db.commit()
+        return ShiftSwapMatchResponse.from_orm(match)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/matches/run", dependencies=[Depends(require_staff)])
+async def run_matching(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Trigger on-demand match finding for all open listings"""
+    try:
+        service = ShiftSwapService(db)
+        matches = await service.find_matches()
+        notified = await service.notify_matches(matches)
+        await db.commit()
+        return {
+            "matches_found": len(matches),
+            "notifications_sent": len(notified),
+        }
+    except Exception as e:
+        await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
 
 
