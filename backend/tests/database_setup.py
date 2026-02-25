@@ -80,12 +80,47 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
                 elif isinstance(column.type, BYTEA):
                     column.type = LargeBinary()
 
+        # Deduplicate indexes globally: models may define both column-level
+        # index=True AND explicit Index() for the same column, or reuse index
+        # names across tables, causing SQLite creation errors.
+        all_seen_names = set()
+        for table in Base.metadata.tables.values():
+            to_remove = []
+            for idx in table.indexes:
+                if idx.name in all_seen_names:
+                    to_remove.append(idx)
+                else:
+                    all_seen_names.add(idx.name)
+            for idx in to_remove:
+                table.indexes.discard(idx)
+
         # Create tables using synchronous engine
         engine = None
         try:
             engine = create_engine(sync_url)
-            # First try to create all tables with checkfirst=True
-            Base.metadata.create_all(engine, checkfirst=True)
+            # Drop all existing tables first for a clean start
+            import sqlite3
+            conn = sqlite3.connect(sync_url.replace("sqlite:///", ""))
+            conn.execute("PRAGMA writable_schema = ON")
+            # Get all table names and drop them
+            cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
+            tables_to_drop = [row[0] for row in cursor.fetchall() if row[0] != 'sqlite_sequence']
+            for tname in tables_to_drop:
+                conn.execute(f'DROP TABLE IF EXISTS "{tname}"')
+            # Drop all indexes too
+            cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='index'")
+            indexes_to_drop = [row[0] for row in cursor.fetchall()]
+            for iname in indexes_to_drop:
+                try:
+                    conn.execute(f'DROP INDEX IF EXISTS "{iname}"')
+                except Exception:
+                    pass
+            conn.execute("PRAGMA writable_schema = OFF")
+            conn.commit()
+            conn.close()
+
+            # Create all tables fresh
+            Base.metadata.create_all(engine)
             print("✅ Tables created from SQLAlchemy models")
             return True
         except Exception as e:

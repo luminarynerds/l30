@@ -166,7 +166,7 @@ class Volunteer(Base):
     status = Column(
         SQLEnum(VolunteerStatus, name="volunteerstatus", create_type=False),
         default=VolunteerStatus.pending_background,
-        nullable=False, index=True
+        nullable=False
     )
 
     # Volunteer roles and categories
@@ -231,7 +231,7 @@ class VolunteerApplication(Base):
     status = Column(
         SQLEnum(VolunteerApplicationStatus, name="volunteerapplicationstatus", create_type=False),
         default=VolunteerApplicationStatus.draft,
-        nullable=False, index=True
+        nullable=False
     )
 
     # Role preferences
@@ -489,7 +489,7 @@ class VolunteerShift(Base):
     )
 
     # Scheduling
-    shift_date = Column(Date, nullable=False, index=True)
+    shift_date = Column(Date, nullable=False)
     start_time = Column(String(10), nullable=False)
     end_time = Column(String(10), nullable=False)
     duration_hours = Column(Float, nullable=False)

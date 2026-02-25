@@ -58,7 +58,7 @@ class LegalTopicResponse(LegalTopicBase):
     """Response schema for legal topic."""
     id: int
     view_count: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
 
@@ -175,7 +175,7 @@ class LegalFormResponse(LegalFormBase):
     id: int
     download_count: int
     view_count: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
     last_reviewed_at: Optional[datetime] = None
@@ -305,7 +305,7 @@ class LegalFormPacketResponse(LegalFormPacketBase):
     id: int
     download_count: int
     view_count: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
     forms: list[LegalFormPacketItemResponse] = []
@@ -408,7 +408,7 @@ class LegalGuideResponse(LegalGuideBase):
     view_count: int
     helpful_count: int
     not_helpful_count: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     published_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
@@ -528,7 +528,7 @@ class LegalServiceProviderResponse(LegalServiceProviderBase):
     verified_at: Optional[datetime] = None
     view_count: int
     referral_count: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
 
@@ -653,7 +653,7 @@ class LegalClinicResponse(LegalClinicBase):
     current_registrations: int
     current_waitlist: int
     volunteer_count: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
     topic_name: Optional[str] = None
@@ -741,7 +741,7 @@ class LegalClinicRegistrationResponse(BaseModel):
     confirmation_sent: bool
     reminder_sent: bool
     checked_in_at: Optional[datetime] = None
-    created_at: datetime
+    created_at: Optional[datetime] = None
     clinic_title: Optional[str] = None
     clinic_date: Optional[date] = None
 
@@ -865,7 +865,7 @@ class CourtLocationUpdate(BaseModel):
 class CourtLocationResponse(CourtLocationBase):
     """Response schema for court location."""
     id: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
 
@@ -999,7 +999,7 @@ class LegalGlossaryTermResponse(LegalGlossaryTermBase):
     """Response schema for glossary term."""
     id: int
     view_count: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -1236,7 +1236,7 @@ class LegalContentFeedbackResponse(BaseModel):
     comments: Optional[str] = None
     staff_reviewed: bool
     resolved: bool
-    created_at: datetime
+    created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -1372,7 +1372,7 @@ class LegalCollectionResponse(LegalCollectionBase):
     completion_count: int
     helpful_count: int
     unhelpful_count: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
 
@@ -1430,8 +1430,8 @@ class ComplianceRequirementResponse(ComplianceRequirementBase):
     """Response schema for compliance requirement."""
     id: int
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
