@@ -412,6 +412,12 @@ def register_pto_routers(app: FastAPI) -> None:
     app.include_router(pto_promotion.router, prefix="/api/v1")
 
 
+def register_shift_swap_routers(app: FastAPI) -> None:
+    """Register shift swap board routers."""
+    shift_swap = _lazy_import('app.api.v1.shift_swap')
+    app.include_router(shift_swap.router, prefix="/api/v1")
+
+
 def register_marketing_hub_routers(app: FastAPI) -> None:
     """Register Marketing Hub routers for AI-powered content generation."""
     marketing_hub = _lazy_import('app.api.v1.marketing_hub')
@@ -422,6 +428,14 @@ def register_program_planning_routers(app: FastAPI) -> None:
     """Register Program Planning Tools routers for templates, budgets, supplies, and evaluations."""
     program_planning = _lazy_import('app.api.v1.program_planning')
     app.include_router(program_planning.router, prefix="/api/v1")
+def register_weeding_routers(app: FastAPI) -> None:
+    """Register smart weeding recommendation routers."""
+    weeding = _lazy_import('app.api.v1.weeding')
+    app.include_router(weeding.router, prefix="/api/v1")
+def register_shelf_reading_routers(app: FastAPI) -> None:
+    """Register shelf reading routers for shelf order verification."""
+    shelf_reading = _lazy_import('app.api.v1.shelf_reading')
+    app.include_router(shelf_reading.router, prefix="/api/v1")
 
 
 def register_all_routers(app: FastAPI) -> None:
@@ -491,3 +505,9 @@ def register_all_routers(app: FastAPI) -> None:
     register_marketing_hub_routers(app)
     # Program Planning Tools
     register_program_planning_routers(app)
+    # Smart weeding recommendations
+    register_weeding_routers(app)
+    # Shelf reading - shelf order verification
+    register_shelf_reading_routers(app)
+    # Shift Swap Board - staff shift trading
+    register_shift_swap_routers(app)
