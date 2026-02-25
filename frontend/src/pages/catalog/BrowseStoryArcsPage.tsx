@@ -78,9 +78,9 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
   }
 
   return (
-    <div className={clsx('space-y-8 px-4 py-8 bg-[#f8f7f5] dark:bg-lsc-dark min-h-screen')}>
+    <div className={clsx('space-y-8 px-4 py-8 bg-lsc-cream dark:bg-lsc-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
-        <p className="inline-flex items-center rounded-full bg-[#ece8e2] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#5f5a52]">
+        <p className="inline-flex items-center rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
           Story arc browser
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
@@ -135,7 +135,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
               <Link
                 key={arc.name}
                 to={`/catalog?q=${encodeURIComponent(arc.name)}`}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-[#e7e4df] dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark flex items-start gap-4"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark flex items-start gap-4"
               >
                 {/* Icon */}
                 <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
