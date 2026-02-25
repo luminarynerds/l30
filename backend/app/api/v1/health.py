@@ -405,6 +405,14 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
     checks["disk"] = _check_disk()
     checks["encryption"] = _check_encryption()
 
+    # Email safeguard stats
+    try:
+        from ...core.email_safeguards import get_email_stats
+
+        checks["email"] = await get_email_stats()
+    except Exception as e:
+        checks["email"] = {"status": "unknown", "error": str(e)}
+
     overall = _overall_status(checks)
     uptime_seconds = round(time.monotonic() - _app_start_time, 1)
 
