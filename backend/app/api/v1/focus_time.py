@@ -6,13 +6,14 @@ API for managing focus time blocks, approvals, overrides, and analytics.
 from datetime import datetime, timedelta
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .dependencies import require_staff, require_admin
+from .auth import get_current_user
 from ...models.focus_time import (
     ApprovalStatus,
     FocusTimeApproval,
@@ -24,7 +25,7 @@ from ...models.focus_time import (
     FocusWorkType,
     OverrideReason,
 )
-from ...models.user import User
+from ...models.user import User, UserRole
 from app.core.datetime_utils import utc_now
 
 router = APIRouter()
@@ -515,12 +516,19 @@ async def get_settings(
 async def get_user_focus_status(
     user_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """
-    Get current focus time status for a user (public endpoint for visual indicators)
+    Get current focus time status for a user.
 
+    Users can only view their own focus status, or staff can view any user's status.
     High rate limit for real-time status displays (door signs, status lights).
     """
+    if current_user.id != user_id and current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to view this user's focus status",
+        )
     now = utc_now()
 
     result = await db.execute(
