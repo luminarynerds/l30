@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.board.report import BoardReport
 from ..core.config import get_settings
-from .email_service import send_email
+from ..core.email import send_email
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -113,14 +113,28 @@ class BoardReportEmailService:
 """
 
             # Send emails to all recipients
+            # core.email.send_email supports a single attachment; prefer PDF, fall back to PPTX
+            attachment_data: Optional[bytes] = None
+            attachment_filename: Optional[str] = None
+            if attachments:
+                for att in attachments:
+                    if att["mimetype"] == "application/pdf":
+                        attachment_data = att["content"]
+                        attachment_filename = att["filename"]
+                        break
+                if attachment_data is None:
+                    attachment_data = attachments[0]["content"]
+                    attachment_filename = attachments[0]["filename"]
+
             failed_recipients = []
             for email in recipient_emails:
                 try:
                     await send_email(
-                        subject=f"Board Report - {period_str}",
                         to_email=email,
-                        html_body=email_body,
-                        attachments=attachments if include_attachments else None,
+                        subject=f"Board Report - {period_str}",
+                        html_content=email_body,
+                        attachment_data=attachment_data,
+                        attachment_filename=attachment_filename,
                     )
                     logger.info(f"Board report {report.id} sent to {email}")
                 except Exception as e:

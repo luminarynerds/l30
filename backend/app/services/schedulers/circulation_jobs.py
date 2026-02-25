@@ -7,7 +7,7 @@ from typing import Optional
 from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from ...core.config import get_settings
 from ...core.database import AsyncSessionLocal, engine
@@ -82,12 +82,14 @@ async def calculate_daily_overdue_fines() -> None:
             # Find all checkouts that are past due and not returned/lost
             # Use FOR UPDATE SKIP LOCKED to prevent duplicate processing
             # by concurrent scheduler instances
+            # Use selectinload instead of joinedload to avoid
+            # "FOR UPDATE cannot be applied to nullable side of outer join"
             stmt = (
                 select(Checkout)
                 .options(
-                    joinedload(Checkout.user),
-                    joinedload(Checkout.item),
-                    joinedload(Checkout.item_copy),
+                    selectinload(Checkout.user),
+                    selectinload(Checkout.item),
+                    selectinload(Checkout.item_copy),
                 )
                 .where(
                     and_(
@@ -204,11 +206,13 @@ async def expire_old_holds() -> None:
             #   1. expires_at is set and has passed, OR
             #   2. expires_at is NULL but notified_at + hold_expiry_days has passed
             #      (handles legacy data with missing expires_at)
+            # Use selectinload instead of joinedload to avoid
+            # "FOR UPDATE cannot be applied to nullable side of outer join"
             stmt = (
                 select(Hold)
                 .options(
-                    joinedload(Hold.item),
-                    joinedload(Hold.user),
+                    selectinload(Hold.item),
+                    selectinload(Hold.user),
                 )
                 .where(
                     and_(
