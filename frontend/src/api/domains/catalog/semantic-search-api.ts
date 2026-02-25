@@ -2,6 +2,7 @@
 // Client for AI-powered semantic search, autocomplete, discovery, and similarity
 
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { buildQueryString } from '@/lib/api-helpers'
 
 // ==================== Types ====================
 

@@ -1,8 +1,9 @@
-import React, { useState, useRef } from 'react'
+import React from 'react'
 import { Loader2, X } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { createRole } from '@/api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
+import { useFormModal } from '../hooks/useFormModal'
+import { notifySuccess, TOAST_MESSAGES } from '../utils/toastNotifications'
 import { AccessibleModal } from './training/AccessibleModal'
 
 interface AddRoleModalProps {
@@ -17,81 +18,46 @@ export default function AddRoleModal({
   onSuccess,
 }: AddRoleModalProps): React.ReactElement | null {
   const { token } = useAuth()
-  const [loading, setLoading] = useState(false)
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
+
+  const form = useFormModal({
+    initialData: {
+      name: '',
+      description: '',
+    },
+    onValidate: (data) => {
+      const errors: Record<string, string> = {}
+
+      if (!data.name.trim()) {
+        errors.name = 'Role name is required'
+      } else if (data.name.length > 100) {
+        errors.name = 'Role name cannot exceed 100 characters'
+      }
+
+      if (data.description && data.description.length > 500) {
+        errors.description = 'Description cannot exceed 500 characters'
+      }
+
+      return errors
+    },
+    onSuccess: () => {
+      notifySuccess(TOAST_MESSAGES.role.createSuccess)
+      onSuccess()
+      onClose()
+    },
   })
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const nameInputRef = useRef<HTMLInputElement>(null)
 
   if (!isOpen) return null
 
-  const validateForm = (): boolean => {
-    const newErrors: Record<string, string> = {}
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Role name is required'
-    } else if (formData.name.length > 100) {
-      newErrors.name = 'Role name cannot exceed 100 characters'
-    }
-
-    if (formData.description && formData.description.length > 500) {
-      newErrors.description = 'Description cannot exceed 500 characters'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!validateForm() || !token) return
-
-    setLoading(true)
-    try {
-      await createRole(token, {
-        name: formData.name,
-        ...(formData.description ? { description: formData.description } : {}),
-      })
-      toast.success('Role created successfully')
-      setFormData({
-        name: '',
-        description: '',
-      })
-      setErrors({})
-      onSuccess()
-      onClose()
-    } catch (_err) {
-      const message = _err instanceof Error ? _err.message : 'Failed to create role'
-      toast.error(message)
-      setErrors({ submit: message })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-    if (errors[name]) {
-      setErrors((prev) => {
-        const newErrors = { ...prev }
-        delete newErrors[name]
-        return newErrors
-      })
-    }
-  }
+  const handleFormSubmit = form.handleSubmit(async (data) => {
+    if (!token) throw new Error('Not authenticated')
+    await createRole(token, {
+      name: data.name,
+      ...(data.description ? { description: data.description } : {}),
+    })
+  })
 
   const handleClose = () => {
-    setFormData({
-      name: '',
-      description: '',
-    })
-    setErrors({})
+    form.resetForm()
     onClose()
   }
 
@@ -114,11 +80,11 @@ export default function AddRoleModal({
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <form onSubmit={handleFormSubmit} className="p-6 space-y-4">
             {/* Submit Error */}
-            {errors.submit && (
+            {form.errors.submit && (
               <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
-                <p className="text-sm text-red-800 dark:text-red-300">{errors.submit}</p>
+                <p className="text-sm text-red-800 dark:text-red-300">{form.errors.submit}</p>
               </div>
             )}
 
@@ -128,26 +94,25 @@ export default function AddRoleModal({
                 Role Name <span className="text-red-600" aria-label="required">*</span>
               </label>
               <input
-                ref={nameInputRef}
                 id="add-role-name"
                 type="text"
                 name="name"
-                value={formData.name}
-                onChange={handleChange}
+                value={form.formData.name}
+                onChange={form.handleChange}
                 placeholder="e.g., Catalog Manager"
                 aria-required="true"
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? 'add-role-name-error' : undefined}
+                aria-invalid={!!form.errors.name}
+                aria-describedby={form.errors.name ? 'add-role-name-error' : undefined}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 ${
-                  errors.name
+                  form.errors.name
                     ? 'border-red-500 dark:border-red-500'
                     : 'border-earth-300 dark:border-earth-600'
                 }`}
-                disabled={loading}
+                disabled={form.loading}
                 maxLength={100}
               />
-              {errors.name && (
-                <p id="add-role-name-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
+              {form.errors.name && (
+                <p id="add-role-name-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{form.errors.name}</p>
               )}
             </div>
 
@@ -159,25 +124,25 @@ export default function AddRoleModal({
               <textarea
                 id="add-role-description"
                 name="description"
-                value={formData.description}
-                onChange={handleChange}
+                value={form.formData.description}
+                onChange={form.handleChange}
                 placeholder="Describe the purpose of this role..."
                 rows={4}
-                aria-invalid={!!errors.description}
-                aria-describedby={errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}
+                aria-invalid={!!form.errors.description}
+                aria-describedby={form.errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
-                  errors.description
+                  form.errors.description
                     ? 'border-red-500 dark:border-red-500'
                     : 'border-earth-300 dark:border-earth-600'
                 }`}
-                disabled={loading}
+                disabled={form.loading}
                 maxLength={500}
               />
               <p id="add-role-desc-count" className="mt-1 text-xs text-earth-600 dark:text-earth-400">
-                {formData.description.length}/500
+                {form.formData.description.length}/500
               </p>
-              {errors.description && (
-                <p id="add-role-desc-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.description}</p>
+              {form.errors.description && (
+                <p id="add-role-desc-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{form.errors.description}</p>
               )}
             </div>
 
@@ -186,17 +151,17 @@ export default function AddRoleModal({
               <button
                 type="button"
                 onClick={handleClose}
-                disabled={loading}
+                disabled={form.loading}
                 className="flex-1 px-4 py-2 border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                disabled={loading}
+                disabled={form.loading}
                 className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
               >
-                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {form.loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 Create Role
               </button>
             </div>

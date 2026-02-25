@@ -6,6 +6,7 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { buildQueryString } from '@/lib/api-helpers'
 import { getAccessToken } from '../../../utils/tokenStore'
 
 // ==================== Types ====================
@@ -291,14 +292,10 @@ export async function getSimilarItems(
   limit: number = 10,
   strategy?: SimilarityStrategy
 ): Promise<IndieRecommendation[]> {
-  const params = new URLSearchParams()
-  params.append('limit', limit.toString())
-  if (strategy) {
-    params.append('strategy', strategy)
-  }
+  const queryString = buildQueryString({ limit, strategy })
 
   try {
-    return await fetchApi<IndieRecommendation[]>(`/indie/similar-to/${itemId}?${params}`)
+    return await fetchApi<IndieRecommendation[]>(`/indie/similar-to/${itemId}${queryString}`)
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch similar items')
