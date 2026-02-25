@@ -170,7 +170,7 @@ def _provider_to_response(provider) -> dict:
         "verified_at": provider.verified_at,
         "view_count": provider.view_count,
         "referral_count": provider.referral_count,
-        "created_at": provider.created_at,
-        "updated_at": provider.updated_at,
+        "created_at": getattr(provider, "created_at", None),
+        "updated_at": getattr(provider, "updated_at", None),
         "created_by_id": provider.created_by_id
     }
