@@ -453,6 +453,164 @@ class TestCheckInAndNoShow:
         assert no_show_count >= 1
         assert reservation.status == ReservationStatus.no_show
 
+    async def test_no_show_tracking_patron_count(self, test_db, test_study_room, test_patron):
+        """Test that patron no-show count is tracked."""
+        # Get initial no-show count
+        await test_db.refresh(test_patron)
+        initial_count = test_patron.room_reservation_no_show_count
+
+        # Create a reservation that started 20 minutes ago without check-in
+        start_time = datetime.now(timezone.utc) - timedelta(minutes=20)
+        end_time = start_time + timedelta(hours=1)
+
+        reservation = RoomReservation(
+            room_id=test_study_room.id,
+            patron_id=test_patron.id,
+            start_time=start_time,
+            end_time=end_time,
+            status=ReservationStatus.confirmed,
+            purpose="Missed meeting",
+            attendee_count=1,
+            contact_email=test_patron.email,
+        )
+        test_db.add(reservation)
+        await test_db.commit()
+
+        # Process no-shows
+        await room_service.process_no_shows(test_db)
+        await test_db.commit()
+
+        # Verify patron no-show count increased
+        await test_db.refresh(test_patron)
+        assert test_patron.room_reservation_no_show_count == initial_count + 1
+
+    async def test_no_show_within_grace_period_not_marked(self, test_db, test_study_room, test_patron):
+        """Test that reservations within grace period are not marked as no-show."""
+        # Create a reservation that started 10 minutes ago (within 15-min grace period)
+        start_time = datetime.now(timezone.utc) - timedelta(minutes=10)
+        end_time = start_time + timedelta(hours=1)
+
+        reservation = RoomReservation(
+            room_id=test_study_room.id,
+            patron_id=test_patron.id,
+            start_time=start_time,
+            end_time=end_time,
+            status=ReservationStatus.confirmed,
+            purpose="Within grace period",
+            attendee_count=1,
+            contact_email=test_patron.email,
+        )
+        test_db.add(reservation)
+        await test_db.commit()
+        await test_db.refresh(reservation)
+
+        # Process no-shows
+        no_show_count = await room_service.process_no_shows(test_db)
+        await test_db.commit()
+        await test_db.refresh(reservation)
+
+        # Should NOT be marked as no-show (still within 15-minute grace period)
+        assert no_show_count == 0
+        assert reservation.status == ReservationStatus.confirmed
+
+    async def test_no_show_past_grace_period_marked(self, test_db, test_study_room, test_patron):
+        """Test that reservations past grace period are marked as no-show."""
+        # Create a reservation that started 16 minutes ago (beyond 15-min grace period)
+        start_time = datetime.now(timezone.utc) - timedelta(minutes=16)
+        end_time = start_time + timedelta(hours=1)
+
+        reservation = RoomReservation(
+            room_id=test_study_room.id,
+            patron_id=test_patron.id,
+            start_time=start_time,
+            end_time=end_time,
+            status=ReservationStatus.confirmed,
+            purpose="Past grace period",
+            attendee_count=1,
+            contact_email=test_patron.email,
+        )
+        test_db.add(reservation)
+        await test_db.commit()
+        await test_db.refresh(reservation)
+
+        # Process no-shows
+        no_show_count = await room_service.process_no_shows(test_db)
+        await test_db.commit()
+        await test_db.refresh(reservation)
+
+        # Should be marked as no-show
+        assert no_show_count == 1
+        assert reservation.status == ReservationStatus.no_show
+
+    async def test_room_available_after_no_show(self, test_db, test_study_room, test_patron):
+        """Test that room becomes available for walk-ins after no-show."""
+        # Create a no-show reservation
+        start_time = datetime.now(timezone.utc) - timedelta(minutes=20)
+        end_time = start_time + timedelta(hours=1)
+
+        reservation = RoomReservation(
+            room_id=test_study_room.id,
+            patron_id=test_patron.id,
+            start_time=start_time,
+            end_time=end_time,
+            status=ReservationStatus.confirmed,
+            purpose="No-show test",
+            attendee_count=1,
+            contact_email=test_patron.email,
+        )
+        test_db.add(reservation)
+        await test_db.commit()
+        await test_db.refresh(reservation)
+
+        # Process no-shows
+        await room_service.process_no_shows(test_db)
+        await test_db.commit()
+        await test_db.refresh(reservation)
+
+        # Verify room status can now be used for walk-ins by checking availability
+        # (The slot should now be available since the reservation is marked no-show)
+        is_available = await room_service.check_room_availability(
+            test_db,
+            test_study_room.id,
+            start_time,
+            end_time
+        )
+        assert is_available is True
+
+    async def test_multiple_no_shows_tracked(self, test_db, test_study_room, test_patron):
+        """Test that multiple no-shows are accumulated for a patron."""
+        # Get initial count
+        await test_db.refresh(test_patron)
+        initial_count = test_patron.room_reservation_no_show_count
+
+        # Create and process multiple no-shows
+        for i in range(3):
+            start_time = datetime.now(timezone.utc) - timedelta(minutes=20, days=i)
+            end_time = start_time + timedelta(hours=1)
+
+            reservation = RoomReservation(
+                room_id=test_study_room.id,
+                patron_id=test_patron.id,
+                start_time=start_time,
+                end_time=end_time,
+                status=ReservationStatus.confirmed,
+                purpose=f"No-show #{i+1}",
+                attendee_count=1,
+                contact_email=test_patron.email,
+            )
+            test_db.add(reservation)
+
+        await test_db.commit()
+
+        # Process all no-shows
+        no_show_count = await room_service.process_no_shows(test_db)
+        await test_db.commit()
+
+        # Verify all no-shows were tracked
+        await test_db.refresh(test_patron)
+        assert no_show_count == 3
+        assert test_patron.room_reservation_no_show_count == initial_count + 3
+
 
 class TestCancellation:
     """Test reservation cancellation."""
