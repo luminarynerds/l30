@@ -168,6 +168,7 @@ def register_acquisition_routers(app: FastAPI) -> None:
     acquisition_vendors = _lazy_import('app.api.v1.acquisition.vendors')
     acquisition_selection = _lazy_import('app.api.v1.acquisition.selection')
     acquisition_external = _lazy_import('app.api.v1.acquisition.external')
+    purchase_requests = _lazy_import('app.api.v1.purchase_requests')
     releases = _lazy_import('app.api.v1.releases')
 
     app.include_router(acquisition_main.router, prefix="/api/v1")
@@ -175,6 +176,7 @@ def register_acquisition_routers(app: FastAPI) -> None:
     app.include_router(acquisition_vendors.router, prefix="/api/v1")
     app.include_router(acquisition_selection.router, prefix="/api/v1")
     app.include_router(acquisition_external.router, prefix="/api/v1")
+    app.include_router(purchase_requests.router, prefix="/api/v1")
     app.include_router(releases.router, prefix="/api/v1")
 
 
