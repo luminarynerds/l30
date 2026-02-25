@@ -1,6 +1,5 @@
 """
 Version History Model for tracking record changes over time.
-from app.models.mixins import TimestampMixin
 
 Provides:
 - Complete version history for any entity
@@ -20,6 +19,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+from .mixins import SoftDeleteMixin
 
 
 class EntityType(str, Enum):
@@ -136,34 +136,3 @@ class VersionHistory(Base):
             "deletion_reason": self.deletion_reason,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
-
-
-class SoftDeleteMixin:
-    """Mixin to add soft delete capabilities to any model."""
-
-    is_deleted = Column(Boolean, default=False, index=True)
-    deleted_at = Column(DateTime(timezone=True), nullable=True)
-    deleted_by_user_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
-    deletion_reason = Column(String(500), nullable=True)
-
-    def soft_delete(self, user_id: Optional[int] = None, reason: Optional[str] = None) -> None:
-        """Mark entity as deleted without removing data."""
-        self.is_deleted = True
-        self.deleted_at = datetime.now(timezone.utc)
-        self.deleted_by_user_id = user_id
-        self.deletion_reason = reason
-
-    def restore(self) -> None:
-        """Restore a soft-deleted entity."""
-        self.is_deleted = False
-        self.deleted_at = None
-        self.deleted_by_user_id = None
-        self.deletion_reason = None
-
-    def is_soft_deleted(self) -> bool:
-        """Check if entity is soft deleted."""
-        return self.is_deleted is True

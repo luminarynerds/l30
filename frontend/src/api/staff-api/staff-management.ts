@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { buildQueryString, extractErrorMessage } from '@/lib/apiHelpers'
 
 // ==================== User Management Types ====================
 
@@ -243,20 +244,18 @@ export async function searchUsers(
   perPage = 20
 ): Promise<UserSearchResult> {
   try {
-    const params = new URLSearchParams()
-    if (filters?.search) params.set('search', filters.search)
-    if (filters?.role) params.set('role', filters.role)
-    if (filters?.status) params.set('status', filters.status)
-    if (filters?.sort_by) params.set('sort_by', filters.sort_by)
-    if (filters?.sort_order) params.set('sort_order', filters.sort_order)
-    params.set('page', page.toString())
-    params.set('limit', perPage.toString())
-    return await fetchApi<UserSearchResult>(`/users?${params}`, { token })
+    const query = buildQueryString({
+      search: filters?.search,
+      role: filters?.role,
+      status: filters?.status,
+      sort_by: filters?.sort_by,
+      sort_order: filters?.sort_order,
+      page,
+      limit: perPage,
+    })
+    return await fetchApi<UserSearchResult>(`/users${query}`, { token })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch users')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Failed to fetch users'))
   }
 }
 
@@ -447,15 +446,14 @@ export async function exportUsersCSV(
 ): Promise<void> {
   const { API_BASE } = await import('../types')
 
-  const params = new URLSearchParams()
-  if (options.search) params.set('search', options.search)
-  if (options.role) params.set('role', options.role)
-  if (options.status) params.set('status', options.status)
-  if (options.userIds && options.userIds.length > 0) {
-    params.set('user_ids', options.userIds.join(','))
-  }
+  const query = buildQueryString({
+    search: options.search,
+    role: options.role,
+    status: options.status,
+    user_ids: options.userIds?.length ? options.userIds.join(',') : undefined,
+  })
 
-  const url = `${API_BASE}/users/export?${params.toString()}`
+  const url = `${API_BASE}/users/export${query}`
 
   const response = await fetch(url, {
     method: 'GET',
