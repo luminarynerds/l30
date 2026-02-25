@@ -94,6 +94,12 @@ class NotificationType(str, Enum):
     PTO_WELCOME_BACK = "pto_welcome_back"
     PTO_VACATION_EXPIRY_WARNING = "pto_vacation_expiry_warning"
 
+    # Patron Purchase Requests
+    PURCHASE_REQUEST_SUBMITTED = "purchase_request_submitted"
+    PURCHASE_REQUEST_ORDERED = "purchase_request_ordered"
+    PURCHASE_REQUEST_RECEIVED = "purchase_request_received"
+    PURCHASE_REQUEST_DECLINED = "purchase_request_declined"
+
 
 # =============================================================================
 # Domain-Specific Notification Type Enums
