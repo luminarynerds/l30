@@ -143,45 +143,48 @@ class EDIProcessor:
                 filename=filename
             )
             self.db.add(transaction)
-            # Commit the PENDING record first so we have a record even if
-            # the network call times out or the process crashes.
-            await self.db.commit()
+            # Flush to session (not DB yet) so transaction has an ID for references
+            await self.db.flush()
 
-            # Send via transport
-            transport = EDITransport(profile)
-            result = await transport.upload_file(message, filename)
+            try:
+                # Send via transport
+                transport = EDITransport(profile)
+                result = await transport.upload_file(message, filename)
 
-            if result.success:
-                transaction.status = EDITransactionStatus.SENT
-                transaction.sent_at = datetime.now()
-                transaction.file_path = result.file_path
+                if result.success:
+                    transaction.status = EDITransactionStatus.SENT
+                    transaction.sent_at = datetime.now()
+                    transaction.file_path = result.file_path
 
-                # Update PO status to submitted if not already
-                if po.status == PurchaseOrderStatus.APPROVED:
-                    po.status = PurchaseOrderStatus.SUBMITTED
+                    # Update PO status to submitted if not already
+                    if po.status == PurchaseOrderStatus.APPROVED:
+                        po.status = PurchaseOrderStatus.SUBMITTED
 
-                # Update profile last transmission
-                profile.last_transmission_at = datetime.now()
-                profile.last_successful_transmission_at = datetime.now()
+                    # Update profile last transmission
+                    profile.last_transmission_at = datetime.now()
+                    profile.last_successful_transmission_at = datetime.now()
 
-                await self.db.commit()
-                return True, transaction, "Order sent successfully"
-            else:
-                transaction.status = EDITransactionStatus.FAILED
-                transaction.last_error = result.error
-                transaction.retry_count = 0
-                transaction.next_retry_at = datetime.now() + timedelta(
-                    minutes=profile.retry_interval_minutes
-                )
+                    await self.db.commit()
+                    return True, transaction, "Order sent successfully"
+                else:
+                    transaction.status = EDITransactionStatus.FAILED
+                    transaction.last_error = result.error
+                    transaction.retry_count = 0
+                    transaction.next_retry_at = datetime.now() + timedelta(
+                        minutes=profile.retry_interval_minutes
+                    )
 
-                profile.last_transmission_at = datetime.now()
+                    profile.last_transmission_at = datetime.now()
 
-                await self.db.commit()
-                return False, transaction, f"Failed to send: {result.error}"
+                    await self.db.commit()
+                    return False, transaction, f"Failed to send: {result.error}"
+            except Exception as e:
+                # Network call failed — rollback the flushed PENDING transaction so retries work
+                await self.db.rollback()
+                raise
 
         except Exception as e:
             logger.exception(f"Error sending EDI order: {e}")
-            await self.db.rollback()
             return False, None, str(e)
 
     async def retry_failed_transaction(
