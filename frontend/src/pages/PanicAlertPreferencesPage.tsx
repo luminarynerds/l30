@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { AutoSaveIndicator } from '@/components/AutoSaveIndicator'
+import { getMyNotificationPreferences, setMyNotificationPreferences } from '@/api/panic-alert-api'
 
 interface NotificationPreferences {
   id?: number
@@ -30,12 +31,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
   // Fetch current preferences
   const { data: preferences, isLoading } = useQuery({
     queryKey: ['panic-alert-preferences'],
-    queryFn: async () => {
-      const token = getAccessToken()
-      return fetchApi<NotificationPreferences | null>('/panic-alerts/preferences/me', {
-        token: token ?? undefined,
-      })
-    },
+    queryFn: () => getMyNotificationPreferences(),
   })
 
   // Fetch available branches
@@ -68,14 +64,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
 
   // Auto-save mutation
   const saveMutation = useMutation({
-    mutationFn: async (data: NotificationPreferences) => {
-      const token = getAccessToken()
-      return fetchApi<NotificationPreferences>('/panic-alerts/preferences/me', {
-        method: 'POST',
-        body: data,
-        token: token ?? undefined,
-      })
-    },
+    mutationFn: (data: NotificationPreferences) => setMyNotificationPreferences(data),
     onMutate: () => {
       setIsSaving(true)
     },
