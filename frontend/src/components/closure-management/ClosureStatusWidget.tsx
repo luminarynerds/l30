@@ -72,7 +72,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
     return (
       <button
         onClick={onClick}
-        className="inline-flex items-center gap-2 px-3 py-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg font-medium transition"
+        className="inline-flex items-center gap-2 px-3 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-200 rounded-lg font-medium transition"
       >
         <AlertCircle className="w-4 h-4" />
         <span>Closure: {closure.reason}</span>
@@ -88,14 +88,14 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
   return (
     <div
       onClick={onClick}
-      className="bg-red-50 border-l-4 border-red-600 rounded p-4 cursor-pointer hover:bg-red-100 transition"
+      className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-600 rounded p-4 cursor-pointer hover:bg-red-100 transition"
     >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3 flex-1">
           <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="font-bold text-red-900">Active Closure</h4>
-            <p className="text-red-800 text-sm mt-1">{closure.reason}</p>
+            <h4 className="font-bold text-red-900 dark:text-red-200">Active Closure</h4>
+            <p className="text-red-800 dark:text-red-300 text-sm mt-1">{closure.reason}</p>
 
             {/* Status Grid */}
             <div className="grid grid-cols-2 gap-2 mt-3">
@@ -105,7 +105,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
                 ) : (
                   <Clock className="w-3 h-3 text-yellow-600" />
                 )}
-                <span className="text-red-800">Patrons</span>
+                <span className="text-red-800 dark:text-red-300">Patrons</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 {closure.staff_notified ? (
@@ -113,7 +113,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
                 ) : (
                   <Clock className="w-3 h-3 text-yellow-600" />
                 )}
-                <span className="text-red-800">Staff</span>
+                <span className="text-red-800 dark:text-red-300">Staff</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 {closure.website_updated ? (
@@ -121,7 +121,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
                 ) : (
                   <Clock className="w-3 h-3 text-yellow-600" />
                 )}
-                <span className="text-red-800">Website</span>
+                <span className="text-red-800 dark:text-red-300">Website</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 {closure.events_canceled ? (
@@ -129,17 +129,17 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
                 ) : (
                   <Clock className="w-3 h-3 text-yellow-600" />
                 )}
-                <span className="text-red-800">Events</span>
+                <span className="text-red-800 dark:text-red-300">Events</span>
               </div>
             </div>
 
             {/* Progress Bar */}
             <div className="mt-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-red-800">
+                <span className="text-xs font-medium text-red-800 dark:text-red-300">
                   Progress
                 </span>
-                <span className="text-xs font-bold text-red-900">
+                <span className="text-xs font-bold text-red-900 dark:text-red-200">
                   {completionPercentage}%
                 </span>
               </div>
@@ -151,7 +151,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
               </div>
             </div>
 
-            <p className="text-xs text-red-700 mt-2 font-medium">
+            <p className="text-xs text-red-700 dark:text-red-300 mt-2 font-medium">
               Click to manage closure details
             </p>
           </div>

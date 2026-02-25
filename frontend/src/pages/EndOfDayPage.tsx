@@ -63,20 +63,20 @@ const ConfirmationDialog = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm w-full mx-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6 max-w-sm w-full mx-4">
         <div className="flex items-start gap-3 mb-4">
           {isDangerous ? (
             <AlertTriangle size={24} className="text-red-600 flex-shrink-0 mt-1" />
           ) : (
             <AlertCircle size={24} className="text-blue-600 flex-shrink-0 mt-1" />
           )}
-          <h2 className="text-lg font-bold text-earth-900">{title}</h2>
+          <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50">{title}</h2>
         </div>
-        <p className="text-earth-600 mb-6">{message}</p>
+        <p className="text-earth-600 dark:text-earth-400 mb-6">{message}</p>
         <div className="flex gap-3 justify-end">
           <button
             onClick={onCancel}
-            className="px-4 py-2 rounded-lg border border-earth-300 text-earth-700 font-semibold hover:bg-earth-50 transition"
+            className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200 font-semibold hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
           >
             {cancelText}
           </button>
@@ -142,11 +142,11 @@ const TaskIcon = ({ taskType }: { taskType: string }) => {
 
 const StatusBadge = ({ status }: { status: string }) => {
   const styles: Record<string, string> = {
-    pending: "bg-earth-100 text-earth-800",
-    in_progress: "bg-blue-100 text-blue-800",
-    completed: "bg-green-100 text-green-800",
-    failed: "bg-red-100 text-red-800",
-    skipped: "bg-yellow-100 text-yellow-800",
+    pending: "bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100",
+    in_progress: "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300",
+    completed: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
+    failed: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300",
+    skipped: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
   }
 
   const labels: Record<string, string> = {
@@ -415,15 +415,15 @@ export default function EndOfDayPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-lg shadow-lg p-8 text-center">
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
             <Clock size={64} className="mx-auto mb-6 text-indigo-600" />
-            <h1 className="text-4xl font-bold mb-4 text-earth-900">End-of-Day Closing</h1>
-            <p className="text-lg text-earth-600 mb-8">
+            <h1 className="text-4xl font-bold mb-4 text-earth-900 dark:text-earth-50">End-of-Day Closing</h1>
+            <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
               Automate your closing procedures and finish in 5 minutes instead of 20
             </p>
 
             <div className="space-y-4 mb-8">
-              <p className="text-earth-700">Ready to start closing for {user?.branch_location}?</p>
+              <p className="text-earth-700 dark:text-earth-200">Ready to start closing for {user?.branch_location}?</p>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
                 <button
                   onClick={startSession}
@@ -453,30 +453,30 @@ export default function EndOfDayPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 p-4 md:p-8">
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-6 md:mb-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-earth-900">End-of-Day Closing</h1>
-              <p className="text-sm md:text-base text-earth-600">{user?.branch_location}</p>
+              <h1 className="text-2xl md:text-3xl font-bold text-earth-900 dark:text-earth-50">End-of-Day Closing</h1>
+              <p className="text-sm md:text-base text-earth-600 dark:text-earth-400">{user?.branch_location}</p>
             </div>
-            <div className="text-right bg-white rounded-lg p-3 md:bg-transparent md:p-0">
+            <div className="text-right bg-white dark:bg-earth-800 rounded-lg p-3 md:bg-transparent md:p-0">
               <p className="text-3xl md:text-4xl font-bold text-indigo-600">{formatTime(elapsedSeconds)}</p>
-              <p className="text-xs md:text-sm text-earth-600">Elapsed Time</p>
+              <p className="text-xs md:text-sm text-earth-600 dark:text-earth-400">Elapsed Time</p>
             </div>
           </div>
 
           {/* Progress Bar */}
-          <div className="bg-white rounded-lg shadow p-4">
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
             <div className="flex justify-between mb-2">
-              <span className="text-sm font-semibold text-earth-700">Progress</span>
-              <span className="text-sm font-semibold text-earth-700">
+              <span className="text-sm font-semibold text-earth-700 dark:text-earth-200">Progress</span>
+              <span className="text-sm font-semibold text-earth-700 dark:text-earth-200">
                 {session.completed_tasks} / {session.total_tasks} tasks
               </span>
             </div>
-            <div className="w-full bg-earth-200 rounded-full h-3">
+            <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
               <div
                 className="bg-green-500 h-3 rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
@@ -488,20 +488,20 @@ export default function EndOfDayPage(): React.ReactElement {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
           {/* Tasks Column */}
           <div className="md:col-span-2 space-y-4">
-            <h2 className="text-lg md:text-xl font-bold text-earth-900 mb-4">Closing Tasks</h2>
+            <h2 className="text-lg md:text-xl font-bold text-earth-900 dark:text-earth-50 mb-4">Closing Tasks</h2>
 
             {session.tasks.map((task) => (
               <div
                 key={task.id}
                 className={`border rounded-lg overflow-hidden transition ${
-                  expandedTask === task.id ? "bg-white shadow-lg" : "bg-white shadow"
+                  expandedTask === task.id ? "bg-white dark:bg-earth-800 shadow-lg" : "bg-white shadow"
                 }`}
               >
                 <button
                   onClick={() =>
                     setExpandedTask(expandedTask === task.id ? null : task.id)
                   }
-                  className="w-full p-3 md:p-4 flex items-center gap-3 md:gap-4 hover:bg-earth-50 transition min-h-[56px] md:min-h-auto"
+                  className="w-full p-3 md:p-4 flex items-center gap-3 md:gap-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition min-h-[56px] md:min-h-auto"
                 >
                   <div className="flex-shrink-0">
                     {task.status === "completed" ? (
@@ -514,22 +514,22 @@ export default function EndOfDayPage(): React.ReactElement {
                   </div>
 
                   <div className="flex-grow text-left">
-                    <h3 className="font-semibold text-earth-900">{task.display_name}</h3>
-                    <p className="text-sm text-earth-600">{task.task_type}</p>
+                    <h3 className="font-semibold text-earth-900 dark:text-earth-50">{task.display_name}</h3>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">{task.task_type}</p>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <StatusBadge status={task.status} />
                     {expandedTask === task.id ? (
-                      <ChevronUp size={20} className="text-earth-600" />
+                      <ChevronUp size={20} className="text-earth-600 dark:text-earth-400" />
                     ) : (
-                      <ChevronDown size={20} className="text-earth-600" />
+                      <ChevronDown size={20} className="text-earth-600 dark:text-earth-400" />
                     )}
                   </div>
                 </button>
 
                 {expandedTask === task.id && (
-                  <div className="border-t bg-earth-50 p-4 space-y-4">
+                  <div className="border-t bg-earth-50 dark:bg-earth-900 p-4 space-y-4">
                     {task.status === "pending" && (
                       <button
                         onClick={() => executeTask(task.id)}
@@ -549,9 +549,9 @@ export default function EndOfDayPage(): React.ReactElement {
                     )}
 
                     {task.status === "completed" && task.task_data && (
-                      <div className="bg-white rounded p-3 text-sm">
-                        <div className="font-semibold text-earth-900 mb-2">Results:</div>
-                        <div className="space-y-1 text-earth-700">
+                      <div className="bg-white dark:bg-earth-800 rounded p-3 text-sm">
+                        <div className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Results:</div>
+                        <div className="space-y-1 text-earth-700 dark:text-earth-200">
                           {Object.entries(task.task_data).map(([key, value]) => (
                             <div key={key}>
                               <span className="font-medium">{key}:</span> {String(value)}
@@ -562,7 +562,7 @@ export default function EndOfDayPage(): React.ReactElement {
                     )}
 
                     {task.error_message && (
-                      <div className="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-700">
+                      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-3 text-sm text-red-700 dark:text-red-300">
                         {task.error_message}
                       </div>
                     )}
@@ -575,19 +575,19 @@ export default function EndOfDayPage(): React.ReactElement {
           {/* Sidebar */}
           <div className="space-y-4 md:space-y-4">
             {/* Session Summary */}
-            <div className="bg-white rounded-lg shadow p-4 md:p-6">
-              <h3 className="font-bold text-earth-900 mb-4">Session Summary</h3>
+            <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4 md:p-6">
+              <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-4">Session Summary</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Session Code:</span>
+                  <span className="text-earth-600 dark:text-earth-400">Session Code:</span>
                   <span className="font-mono font-semibold">{session.session_code}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Status:</span>
+                  <span className="text-earth-600 dark:text-earth-400">Status:</span>
                   <span className="font-semibold capitalize">{session.status}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Completed:</span>
+                  <span className="text-earth-600 dark:text-earth-400">Completed:</span>
                   <span className="font-semibold">{session.completed_tasks} / {session.total_tasks}</span>
                 </div>
                 {session.failed_tasks > 0 && (
@@ -601,15 +601,15 @@ export default function EndOfDayPage(): React.ReactElement {
 
             {/* Statistics */}
             {session.statistics_summary && (
-              <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="font-bold text-earth-900 mb-4 flex items-center gap-2">
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+                <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                   <BarChart3 size={20} />
                   Today's Stats
                 </h3>
                 <div className="space-y-2 text-sm">
                   {Object.entries(session.statistics_summary).map(([key, value]) => (
                     <div key={key} className="flex justify-between">
-                      <span className="text-earth-600 capitalize">{key.replace(/_/g, " ")}:</span>
+                      <span className="text-earth-600 dark:text-earth-400 capitalize">{key.replace(/_/g, " ")}:</span>
                       <span className="font-semibold">{String(value)}</span>
                     </div>
                   ))}
@@ -619,7 +619,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
             {/* Actions */}
             {session.status !== "completed" && (
-              <div className="bg-white rounded-lg shadow p-4 md:p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4 md:p-6">
                 <button
                   onClick={showCompleteConfirm}
                   disabled={isLoading || session.completed_tasks < session.total_tasks}
@@ -639,7 +639,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
             {/* Auto-Logout */}
             {session.status === "completed" && (
-              <div className="bg-white rounded-lg shadow p-4 md:p-6">
+              <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4 md:p-6">
                 <button
                   onClick={showLogoutConfirm}
                   className="w-full bg-red-600 text-white py-2.5 md:py-3 rounded-lg font-semibold hover:bg-red-700 transition flex items-center justify-center gap-2 min-h-[44px]"
@@ -648,7 +648,7 @@ export default function EndOfDayPage(): React.ReactElement {
                   <span className="hidden sm:inline">Schedule Auto-Logout</span>
                   <span className="sm:hidden">Logout</span>
                 </button>
-                <p className="text-xs text-earth-600 text-center mt-3">
+                <p className="text-xs text-earth-600 dark:text-earth-400 text-center mt-3">
                   You will be automatically logged out in 5 minutes
                 </p>
               </div>

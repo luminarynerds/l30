@@ -179,7 +179,7 @@ export const VolunteerDashboard: React.FC = () => {
 
       {/* Milestones Section */}
       {milestones && milestones.length > 0 && (
-        <Card className="border-2 border-amber-300 bg-amber-50">
+        <Card className="border-2 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Award className="h-5 w-5 text-amber-600" />
@@ -794,10 +794,10 @@ const StatCard: React.FC<{
   color: string;
 }> = ({ title, value, icon, color }) => {
   const colorClasses = {
-    blue: 'bg-blue-50 text-blue-700',
-    green: 'bg-green-50 text-green-700',
-    purple: 'bg-purple-50 text-purple-700',
-    orange: 'bg-orange-50 text-orange-700',
+    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
+    green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300',
+    purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300',
+    orange: 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300',
   };
 
   return (

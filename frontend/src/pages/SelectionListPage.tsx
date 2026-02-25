@@ -331,7 +331,7 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </div>
                     ))}
-                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-600">No signals right now.</div>}
+                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-600 dark:text-earth-400">No signals right now.</div>}
                   </div>
                 </div>
               ))}
@@ -375,7 +375,7 @@ export default function SelectionListPage(): React.ReactElement {
               {pendingCount > 0 && (
                 <button
                   onClick={selectAllPending}
-                  className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+                  className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                 >
                   Select All Pending ({pendingCount})
                 </button>
@@ -400,7 +400,7 @@ export default function SelectionListPage(): React.ReactElement {
                         type="checkbox"
                         checked={selectedItems.length === pendingCount && pendingCount > 0}
                         onChange={() => selectedItems.length === pendingCount ? setSelectedItems([]) : selectAllPending()}
-                        className="rounded border-earth-300"
+                        className="rounded border-earth-300 dark:border-earth-600"
                       />
                     </th>
                     <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Title</th>
@@ -418,14 +418,14 @@ export default function SelectionListPage(): React.ReactElement {
                     const pendingIds = pendingItems.map(i => i.id)
                     const pendingIndex = pendingItems.findIndex(i => i.id === item.id)
                     return (
-                    <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30">
+                    <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
                       <td className="py-3 px-4">
                         {item.status === 'pending' && (
                           <input
                             type="checkbox"
                             checked={selectedItems.includes(item.id)}
                             onChange={(e) => toggleSelectItem(item.id, pendingIndex, pendingIds, e.nativeEvent instanceof MouseEvent && e.nativeEvent.shiftKey)}
-                            className="rounded border-earth-300"
+                            className="rounded border-earth-300 dark:border-earth-600"
                             title="Hold Shift to select range"
                           />
                         )}
@@ -454,7 +454,7 @@ export default function SelectionListPage(): React.ReactElement {
                       <td className="py-3 px-4 text-right">
                         <button
                           onClick={() => setDeleteConfirm(item)}
-                          className="p-1 text-red-500 hover:text-red-700"
+                          className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -481,7 +481,7 @@ export default function SelectionListPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Add to Selection List</h3>
-                <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-600 hover:text-earth-700">
+                <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -533,7 +533,7 @@ export default function SelectionListPage(): React.ReactElement {
                           className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700"
                         >
                           <div className="flex items-start gap-3">
-                            <BookOpen className="w-10 h-10 text-earth-500 flex-shrink-0" />
+                            <BookOpen className="w-10 h-10 text-earth-500 dark:text-earth-400 flex-shrink-0" />
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-earth-900 dark:text-earth-100">{result.title}</p>
                               <p className="text-sm text-earth-600 dark:text-earth-400">{result.author}</p>

@@ -69,7 +69,7 @@ function formatDate(d: string): string {
 function VolunteerStatusBadge({ status }: { status: VolunteerStatus }) {
   const label = status.replace(/_/g, ' ');
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[status] ?? 'bg-earth-100 text-earth-800'}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[status] ?? 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100'}`}>
       {label}
     </span>
   );

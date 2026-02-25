@@ -196,7 +196,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   <div
                     className={`p-3 rounded-lg ${
                       selectedTrack === track.id
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-white dark:bg-earth-800/20 text-white'
                         : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-orange dark:text-lsc-orange-light'
                     }`}
                   >
@@ -204,7 +204,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      selectedTrack === track.id ? 'bg-white/20 text-white' : getDifficultyColor(track.difficulty)
+                      selectedTrack === track.id ? 'bg-white dark:bg-earth-800/20 text-white' : getDifficultyColor(track.difficulty)
                     }`}
                   >
                     {track.difficulty.charAt(0).toUpperCase() + track.difficulty.slice(1)}
@@ -240,9 +240,9 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   }}
                   className={`w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                     enrolledTracks.includes(track.id)
-                      ? 'bg-white text-lsc-orange hover:bg-lsc-cream'
+                      ? 'bg-white dark:bg-earth-800 text-lsc-orange hover:bg-lsc-cream'
                       : selectedTrack === track.id
-                        ? 'bg-white text-lsc-orange hover:bg-lsc-cream'
+                        ? 'bg-white dark:bg-earth-800 text-lsc-orange hover:bg-lsc-cream'
                         : 'bg-lsc-orange text-white hover:bg-lsc-orange dark:hover:bg-lsc-orange'
                   }`}
                 >

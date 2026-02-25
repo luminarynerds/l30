@@ -199,7 +199,7 @@ function ReviewCard({ audiobook, onAction }: {
                 <Button
                   onClick={() => onAction('approve')}
                   variant="outline"
-                  className="w-full text-green-700 dark:text-green-200 border-green-200 dark:border-green-800 hover:bg-green-50 dark:hover:bg-green-900/30 text-sm"
+                  className="w-full text-green-700 dark:text-green-200 border-green-200 dark:border-green-800 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/30 text-sm"
                 >
                   Approve Audiobook
                 </Button>
@@ -220,7 +220,7 @@ function ReviewCard({ audiobook, onAction }: {
                 <Button
                   onClick={() => onAction('revision')}
                   variant="outline"
-                  className="w-full text-yellow-700 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 text-sm"
+                  className="w-full text-yellow-700 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800 hover:bg-yellow-50 dark:bg-yellow-900/20 dark:hover:bg-yellow-900/30 text-sm"
                   disabled={!revisionNotes.trim()}
                 >
                   Request Revision
@@ -242,7 +242,7 @@ function ReviewCard({ audiobook, onAction }: {
                 <Button
                   onClick={() => onAction('reject')}
                   variant="outline"
-                  className="w-full text-red-700 dark:text-red-200 border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-sm"
+                  className="w-full text-red-700 dark:text-red-200 border-red-200 dark:border-red-800 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/30 text-sm"
                   disabled={!rejectionReason.trim()}
                 >
                   Reject Audiobook

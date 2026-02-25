@@ -559,9 +559,9 @@ function LeaderboardView({
   const getMedalColor = (rank: number) => {
     switch (rank) {
       case 1:
-        return 'bg-yellow-400 text-yellow-900'
+        return 'bg-yellow-400 text-yellow-900 dark:text-yellow-200'
       case 2:
-        return 'bg-earth-300 text-earth-700'
+        return 'bg-earth-300 text-earth-700 dark:text-earth-200'
       case 3:
         return 'bg-amber-600 text-amber-100'
       default:

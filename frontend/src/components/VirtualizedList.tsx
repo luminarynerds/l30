@@ -149,10 +149,10 @@ export const VirtualizedPatronList = React.memo(
       renderItem={(patron) => (
         <button
           onClick={() => onSelectPatron(patron)}
-          className="w-full p-4 border-b hover:bg-earth-50 text-left"
+          className="w-full p-4 border-b hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 text-left"
         >
           <div className="font-semibold">{patron.name}</div>
-          <div className="text-sm text-earth-600">{patron.email}</div>
+          <div className="text-sm text-earth-600 dark:text-earth-400">{patron.email}</div>
         </button>
       )}
       getItemKey={(patron) => patron.id}

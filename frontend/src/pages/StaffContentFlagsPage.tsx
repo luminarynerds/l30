@@ -310,7 +310,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     </span>
                   )}
                   {flag.review_content?.is_removed === 1 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs">
                       Removed
                     </span>
                   )}

@@ -176,7 +176,7 @@ export function ReservationDetailModal({
               <button
                 onClick={onCancel}
                 disabled={cancelPending}
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg text-sm"
               >
                 <XCircle className="w-4 h-4" /> Cancel Reservation
               </button>

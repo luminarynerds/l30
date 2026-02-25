@@ -73,8 +73,8 @@ export default function OnboardingChecklist() {
 
   if (!checklists || checklists.length === 0) {
     return (
-      <div className="text-center py-12 bg-earth-50 rounded-lg border border-earth-200">
-        <p className="text-earth-600">No onboarding checklists assigned yet.</p>
+      <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
+        <p className="text-earth-600 dark:text-earth-400">No onboarding checklists assigned yet.</p>
       </div>
     );
   }
@@ -92,19 +92,19 @@ export default function OnboardingChecklist() {
         return (
           <div
             key={checklist.id}
-            className="bg-white border border-earth-200 rounded-lg p-6"
+            className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6"
           >
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="text-xl font-semibold text-earth-900 mb-1">
+                <h3 className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-1">
                   {checklist.title}
                 </h3>
                 {checklist.description && (
-                  <p className="text-earth-600 text-sm">{checklist.description}</p>
+                  <p className="text-earth-600 dark:text-earth-400 text-sm">{checklist.description}</p>
                 )}
               </div>
               {checklist.is_completed && (
-                <div className="bg-green-100 border border-green-300 rounded-full p-3">
+                <div className="bg-green-100 dark:bg-green-900/30 border border-green-300 dark:border-green-700 rounded-full p-3">
                   <Check className="w-6 h-6 text-green-600" />
                 </div>
               )}
@@ -113,14 +113,14 @@ export default function OnboardingChecklist() {
             {/* Progress Bar */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-earth-700">
+                <span className="text-sm font-medium text-earth-700 dark:text-earth-200">
                   Progress: {completedItems}/{totalItems}
                 </span>
-                <span className="text-sm text-earth-600">
+                <span className="text-sm text-earth-600 dark:text-earth-400">
                   {Math.round(progressPercent)}%
                 </span>
               </div>
-              <div className="w-full bg-earth-200 rounded-full h-2">
+              <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all ${
                     progressPercent === 100 ? 'bg-green-600' : 'bg-blue-600'
@@ -143,10 +143,10 @@ export default function OnboardingChecklist() {
                     key={item.id}
                     className={`flex items-start gap-3 p-3 rounded-lg border ${
                       item.completed
-                        ? 'bg-green-50 border-green-200'
+                        ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
                         : isOverdue
-                          ? 'bg-red-50 border-red-200'
-                          : 'bg-earth-50 border-earth-200'
+                          ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                          : 'bg-earth-50 dark:bg-earth-900 border-earth-200 dark:border-earth-700'
                     }`}
                   >
                     <button
@@ -156,7 +156,7 @@ export default function OnboardingChecklist() {
                           ? 'bg-green-600 border-green-600'
                           : isOverdue
                             ? 'border-red-400 hover:border-red-600'
-                            : 'border-earth-300 hover:border-blue-500'
+                            : 'border-earth-300 dark:border-earth-600 hover:border-blue-500'
                       }`}
                     >
                       {item.completed && (
@@ -167,27 +167,27 @@ export default function OnboardingChecklist() {
                       <p
                         className={`font-medium ${
                           item.completed
-                            ? 'text-earth-600 line-through'
-                            : 'text-earth-900'
+                            ? 'text-earth-600 dark:text-earth-400 line-through'
+                            : 'text-earth-900 dark:text-earth-50'
                         }`}
                       >
                         {item.title}
                       </p>
                       {item.description && (
-                        <p className="text-sm text-earth-600 mt-1">
+                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                           {item.description}
                         </p>
                       )}
-                      <div className="flex items-center gap-2 mt-2 text-xs text-earth-600">
+                      <div className="flex items-center gap-2 mt-2 text-xs text-earth-600 dark:text-earth-400">
                         <Clock className="w-3 h-3" />
                         Due in {item.due_days} days
                         {item.completed && (
-                          <span className="ml-2 text-green-700 font-medium">
+                          <span className="ml-2 text-green-700 dark:text-green-300 font-medium">
                             Completed
                           </span>
                         )}
                         {isOverdue && (
-                          <span className="ml-2 text-red-700 font-medium flex items-center gap-1">
+                          <span className="ml-2 text-red-700 dark:text-red-300 font-medium flex items-center gap-1">
                             <AlertCircle className="w-3 h-3" />
                             Overdue
                           </span>

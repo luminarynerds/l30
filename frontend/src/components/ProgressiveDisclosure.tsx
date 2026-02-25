@@ -59,7 +59,7 @@ export default function ProgressiveDisclosure({
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-5 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-inset"
+        className="w-full px-5 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/5 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-inset"
         aria-expanded={isExpanded}
       >
         <div className="flex items-center gap-3 flex-1">

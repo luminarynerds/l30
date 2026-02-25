@@ -324,7 +324,7 @@ export default function AdminEmailNotificationConfigPage() {
               }`}
             >
               <span
-                className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-6 w-6 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   config.notifications_enabled ? 'translate-x-7' : 'translate-x-1'
                 }`}
               />
@@ -350,7 +350,7 @@ export default function AdminEmailNotificationConfigPage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                     config.courtesy_notice_enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -402,7 +402,7 @@ export default function AdminEmailNotificationConfigPage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                     config.overdue_notice_enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -488,7 +488,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.hold_placed_notification_enabled ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -512,7 +512,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.hold_ready_notification_enabled ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -538,7 +538,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.hold_expiring_soon_notification_enabled ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -584,7 +584,7 @@ export default function AdminEmailNotificationConfigPage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                     config.event_reminder_enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -645,7 +645,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.patron_default_email_notifications ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -669,7 +669,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.patron_default_sms_notifications ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -696,7 +696,7 @@ export default function AdminEmailNotificationConfigPage() {
               <button
                 key={template.id}
                 onClick={() => setSelectedTemplate(selectedTemplate?.id === template.id ? null : template)}
-                className="w-full text-left p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
+                className="w-full text-left p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50 transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
@@ -705,7 +705,7 @@ export default function AdminEmailNotificationConfigPage() {
                       Subject: {template.subject}
                     </p>
                   </div>
-                  <span className="text-earth-500">
+                  <span className="text-earth-500 dark:text-earth-400">
                     {selectedTemplate?.id === template.id ? '▼' : '▶'}
                   </span>
                 </div>
@@ -789,7 +789,7 @@ export default function AdminEmailNotificationConfigPage() {
             className="w-full flex items-center justify-between"
           >
             <h2 className="text-xl font-semibold text-earth-900 dark:text-white">Audit Trail</h2>
-            <span className="text-earth-500">{showAuditTrail ? '▼' : '▶'}</span>
+            <span className="text-earth-500 dark:text-earth-400">{showAuditTrail ? '▼' : '▶'}</span>
           </button>
 
           {showAuditTrail && (

@@ -123,7 +123,7 @@ export function RoomList({
               <button
                 onClick={() => onDeactivateRoom(room.id)}
                 disabled={isDeactivating}
-                className="flex items-center gap-1 px-2 py-1 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                className="flex items-center gap-1 px-2 py-1 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded"
               >
                 <XCircle className="w-3 h-3" /> Deactivate
               </button>
@@ -131,7 +131,7 @@ export function RoomList({
               <button
                 onClick={() => onActivateRoom(room.id)}
                 disabled={isActivating}
-                className="flex items-center gap-1 px-2 py-1 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded"
+                className="flex items-center gap-1 px-2 py-1 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded"
               >
                 <Check className="w-3 h-3" /> Activate
               </button>

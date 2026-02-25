@@ -105,7 +105,7 @@ function ToastItem({
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 hover:text-earth-600 dark:text-earth-400 dark:hover:bg-earth-700 dark:hover:text-earth-300"
+        className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-earth-600 dark:text-earth-400 dark:hover:bg-earth-700 dark:hover:text-earth-300"
         aria-label="Dismiss notification"
       >
         <X aria-hidden="true" className="h-4 w-4" />
@@ -159,7 +159,7 @@ function NotificationItem({
       {!notification.read && (
         <button
           onClick={() => onMarkRead(notification.id)}
-          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 hover:text-blue-600 dark:text-earth-400 dark:hover:bg-earth-700"
+          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-blue-600 dark:text-earth-400 dark:hover:bg-earth-700"
           aria-label="Mark as read"
           title="Mark as read"
         >
@@ -247,7 +247,7 @@ export default function NotificationCenter({
       <div ref={panelRef} className={`relative ${className}`}>
         <button
           onClick={() => setIsOpen(prev => !prev)}
-          className="relative rounded-full p-2 text-earth-600 hover:bg-earth-100 hover:text-earth-900 dark:text-earth-300 dark:hover:bg-earth-700 dark:hover:text-earth-100"
+          className="relative rounded-full p-2 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-earth-900 dark:text-earth-300 dark:hover:bg-earth-700 dark:hover:text-earth-100"
           aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
           aria-expanded={isOpen}
           aria-haspopup="true"
@@ -281,7 +281,7 @@ export default function NotificationCenter({
                   className={`flex items-center gap-1 text-xs ${
                     isConnected
                       ? 'text-green-600 dark:text-green-400'
-                      : 'text-earth-500'
+                      : 'text-earth-500 dark:text-earth-400'
                   }`}
                   title={`WebSocket: ${connectionState}`}
                 >
@@ -290,7 +290,7 @@ export default function NotificationCenter({
                   ) : (
                     <button
                       onClick={reconnect}
-                      className="flex items-center gap-1 hover:text-earth-600"
+                      className="flex items-center gap-1 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300"
                       aria-label="Reconnect to notifications"
                     >
                       <WifiOff aria-hidden="true" className="h-3 w-3" />
@@ -301,7 +301,7 @@ export default function NotificationCenter({
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllRead}
-                    className="flex items-center gap-1 rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/20"
+                    className="flex items-center gap-1 rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-900/20"
                     title="Mark all as read"
                   >
                     <CheckCheck aria-hidden="true" className="h-3 w-3" />

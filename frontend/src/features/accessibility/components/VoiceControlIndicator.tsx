@@ -88,7 +88,7 @@ export function VoiceControlIndicator() {
           {isListening ? (
             <Mic className="w-4 h-4 text-green-500" aria-hidden="true" />
           ) : (
-            <MicOff className="w-4 h-4 text-earth-500" aria-hidden="true" />
+            <MicOff className="w-4 h-4 text-earth-500 dark:text-earth-400" aria-hidden="true" />
           )}
           <span className="text-sm">
             {isListening ? 'Listening...' : 'Paused'}
@@ -97,7 +97,7 @@ export function VoiceControlIndicator() {
 
         <button
           onClick={() => setShowHelp(true)}
-          className="p-1 hover:bg-white/10 rounded transition-colors"
+          className="p-1 hover:bg-white dark:bg-earth-800/10 rounded transition-colors"
           aria-label="Show voice commands help"
         >
           <HelpCircle className="w-4 h-4" aria-hidden="true" />
@@ -148,7 +148,7 @@ export function VoiceControlIndicator() {
               </h2>
               <button
                 onClick={() => setShowHelp(false)}
-                className="p-2 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                className="p-2 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg transition-colors"
                 aria-label="Close help"
               >
                 <X className="w-5 h-5" aria-hidden="true" />

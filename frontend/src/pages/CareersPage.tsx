@@ -21,6 +21,7 @@ import {
   BarChart3,
   Globe,
 } from 'lucide-react';
+import StandardPageLayout from '@/components/StandardPageLayout'
 
 interface JobListing {
   id: string;
@@ -283,18 +284,11 @@ const values = [
 
 export default function CareersPage(): React.ReactElement {
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      {/* Header */}
-      <header className="bg-lsc-cream dark:bg-lsc-dark pt-12 pb-8">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            Join Our Team
-          </h1>
-          <p className="text-lg text-earth-600 dark:text-earth-400">
-            Help us build the library of the future-where books meet bots and everyone belongs.
-          </p>
-        </div>
-      </header>
+    <StandardPageLayout
+      title="Careers"
+      subtitle="Help us build the library of the future — where books meet bots and everyone belongs."
+      icon={Briefcase}
+    >
 
       {/* Why Work Here */}
       <section className="py-12 bg-white dark:bg-earth-800">
@@ -514,7 +508,7 @@ export default function CareersPage(): React.ReactElement {
                       </div>
                     </div>
                     <div className="flex-shrink-0">
-                      <ArrowRight className="w-5 h-5 text-earth-500 group-open:rotate-90 transition-transform" />
+                      <ArrowRight className="w-5 h-5 text-earth-500 dark:text-earth-400 group-open:rotate-90 transition-transform" />
                     </div>
                   </div>
                 </summary>
@@ -559,7 +553,7 @@ export default function CareersPage(): React.ReactElement {
                       <ul className="space-y-2">
                         {job.preferred.map((item, index) => (
                           <li key={index} className="flex items-start gap-2 text-sm text-earth-600 dark:text-earth-400">
-                            <span className="text-earth-500">•</span>
+                            <span className="text-earth-500 dark:text-earth-400">•</span>
                             {item}
                           </li>
                         ))}
@@ -674,12 +668,6 @@ export default function CareersPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Footer attribution */}
-      <footer className="py-6 bg-sage-100 dark:bg-sage-900 text-center">
-        <p className="text-sm text-earth-600 dark:text-earth-400">
-          © {new Date().getFullYear()} Little Schitt Creek Regional Library System, Somewhere North
-        </p>
-      </footer>
-    </div>
+    </StandardPageLayout>
   );
 }

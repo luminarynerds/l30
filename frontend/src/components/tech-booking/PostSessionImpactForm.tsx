@@ -77,13 +77,13 @@ export function PostSessionImpactForm({
   }
 
   return (
-    <Card className="border-green-500 bg-green-50">
+    <Card className="border-green-500 bg-green-50 dark:bg-green-900/20">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-green-900">
+        <CardTitle className="flex items-center gap-2 text-green-900 dark:text-green-100">
           <CheckCircle className="w-5 h-5" />
           Record Session Impact
         </CardTitle>
-        <p className="text-sm text-green-700 mt-2">
+        <p className="text-sm text-green-700 dark:text-green-300 mt-2">
           Help us measure success and plan follow-up support
         </p>
       </CardHeader>
@@ -91,7 +91,7 @@ export function PostSessionImpactForm({
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Patron's Primary Goal */}
-          <div className="space-y-3 p-3 bg-white rounded border">
+          <div className="space-y-3 p-3 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
             <Label className="font-semibold">Was the primary goal achieved?</Label>
             <div className="flex items-center space-x-2">
               <Checkbox
@@ -146,7 +146,7 @@ export function PostSessionImpactForm({
 
           {/* Improvement Display */}
           {parseInt(confidenceAfter) > parseInt(confidenceBefore) && (
-            <div className="p-3 bg-green-100 border border-green-300 rounded text-sm text-green-900">
+            <div className="p-3 bg-green-100 dark:bg-green-900/30 border border-green-300 dark:border-green-700 rounded text-sm text-green-900 dark:text-green-100">
               <ThumbsUp className="w-4 h-4 inline mr-2" />
               Improvement of {parseInt(confidenceAfter) - parseInt(confidenceBefore)} level{parseInt(confidenceAfter) - parseInt(confidenceBefore) !== 1 ? 's' : ''}!
             </div>
@@ -240,7 +240,7 @@ export function PostSessionImpactForm({
           </div>
 
           {/* Follow-up Interest */}
-          <div className="space-y-3 p-3 bg-white rounded border">
+          <div className="space-y-3 p-3 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
             <Label className="font-semibold">Follow-up Interest</Label>
             <div className="flex items-center space-x-2">
               <Checkbox

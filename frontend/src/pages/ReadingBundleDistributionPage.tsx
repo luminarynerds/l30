@@ -363,7 +363,7 @@ export default function ReadingBundleDistributionPage() {
                   </thead>
                   <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                     {distributions.map((dist) => (
-                      <tr key={dist.id} className="hover:bg-earth-50 dark:hover:bg-earth-700 transition">
+                      <tr key={dist.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition">
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50 font-medium">
                           {dist.bundleTitle}
                         </td>
@@ -376,10 +376,10 @@ export default function ReadingBundleDistributionPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               dist.status === 'returned'
-                                ? 'bg-green-100 text-green-900'
+                                ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : dist.status === 'distributed'
-                                  ? 'bg-blue-100 text-blue-900'
-                                  : 'bg-yellow-100 text-yellow-900'
+                                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200'
+                                  : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                             }`}
                           >
                             {dist.status.charAt(0).toUpperCase() + dist.status.slice(1)}
@@ -389,7 +389,7 @@ export default function ReadingBundleDistributionPage() {
                           {dist.status === 'distributed' && (
                             <button
                               onClick={() => handleReturnBundle(dist.id)}
-                              className="px-3 py-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition text-sm"
+                              className="px-3 py-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded transition text-sm"
                             >
                               Mark Returned
                             </button>

@@ -374,7 +374,7 @@ export default function AdminCoursesPage() {
                             inline-flex items-center justify-center
                             w-11 h-11 rounded-lg
                             text-red-600 dark:text-red-400
-                            hover:bg-red-100 dark:hover:bg-red-900/20
+                            hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/20
                             motion-safe:transition-colors
                             focus:outline-none focus:ring-2 focus:ring-red-500
                           "

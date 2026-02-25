@@ -227,7 +227,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
         <div className="space-y-4">
           <div className="bg-earth-900 rounded-xl overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2 bg-earth-800 border-b border-earth-700">
-              <span className="text-sm text-earth-500">Code Editor</span>
+              <span className="text-sm text-earth-500 dark:text-earth-400">Code Editor</span>
             </div>
             <textarea
               value={userInput || content.initial_code || ''}
@@ -240,7 +240,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
 
           {output !== null && (
             <div className="bg-earth-800 rounded-xl p-4">
-              <span className="text-xs text-earth-500 block mb-2">Output:</span>
+              <span className="text-xs text-earth-500 dark:text-earth-400 block mb-2">Output:</span>
               <pre className="text-sm text-lsc-cream font-mono">{output}</pre>
             </div>
           )}

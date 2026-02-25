@@ -176,22 +176,22 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-earth-50 p-4 rounded-lg">
-                <p className="text-sm font-medium text-earth-600">Position</p>
+              <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
+                <p className="text-sm font-medium text-earth-600 dark:text-earth-400">Position</p>
                 <p className="text-lg font-semibold">{onboarding.position}</p>
               </div>
-              <div className="bg-earth-50 p-4 rounded-lg">
-                <p className="text-sm font-medium text-earth-600">Department</p>
+              <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
+                <p className="text-sm font-medium text-earth-600 dark:text-earth-400">Department</p>
                 <p className="text-lg font-semibold">{onboarding.department}</p>
               </div>
-              <div className="bg-earth-50 p-4 rounded-lg">
-                <p className="text-sm font-medium text-earth-600">Start Date</p>
+              <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
+                <p className="text-sm font-medium text-earth-600 dark:text-earth-400">Start Date</p>
                 <p className="text-lg font-semibold">
                   {new Date(onboarding.start_date).toLocaleDateString()}
                 </p>
               </div>
-              <div className="bg-earth-50 p-4 rounded-lg">
-                <p className="text-sm font-medium text-earth-600">Status</p>
+              <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
+                <p className="text-sm font-medium text-earth-600 dark:text-earth-400">Status</p>
                 <Badge className="mt-2">{onboarding.status}</Badge>
               </div>
             </div>
@@ -206,11 +206,11 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                   {onboarding.check_in_meetings.map((meeting) => (
                     <div
                       key={meeting.id}
-                      className="flex items-center justify-between p-2 bg-earth-50 rounded"
+                      className="flex items-center justify-between p-2 bg-earth-50 dark:bg-earth-900 rounded"
                     >
                       <div>
                         <p className="font-medium capitalize">{meeting.period}</p>
-                        <p className="text-sm text-earth-600">
+                        <p className="text-sm text-earth-600 dark:text-earth-400">
                           {new Date(meeting.scheduled_date).toLocaleDateString()}
                         </p>
                       </div>
@@ -225,7 +225,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                   ))}
                 </div>
               ) : (
-                <p className="text-earth-600">No check-in meetings scheduled</p>
+                <p className="text-earth-600 dark:text-earth-400">No check-in meetings scheduled</p>
               )}
             </div>
 
@@ -235,7 +235,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                   <Users className="w-4 h-4" />
                   Buddy/Mentor Assigned
                 </h3>
-                <p className="text-earth-700">Mentor ID: {onboarding.buddy_mentor_id}</p>
+                <p className="text-earth-700 dark:text-earth-200">Mentor ID: {onboarding.buddy_mentor_id}</p>
               </div>
             )}
           </TabsContent>
@@ -254,14 +254,14 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                     )}
                     <div className="flex-1">
                       <p className="font-medium">{item.title}</p>
-                      <p className="text-sm text-earth-600">{item.category}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-400">{item.category}</p>
                     </div>
                     <Badge variant="outline">{item.status}</Badge>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-earth-600">No checklist items</p>
+              <p className="text-earth-600 dark:text-earth-400">No checklist items</p>
             )}
 
             <div className="pt-4 border-t">
@@ -269,20 +269,20 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
               {onboarding.orientation_schedule && onboarding.orientation_schedule.length > 0 ? (
                 <div className="space-y-2">
                   {onboarding.orientation_schedule.map((item) => (
-                    <div key={item.id} className="p-3 border rounded bg-earth-50">
+                    <div key={item.id} className="p-3 border rounded bg-earth-50 dark:bg-earth-900">
                       <p className="font-medium">{item.activity_title}</p>
-                      <p className="text-sm text-earth-600 mt-1">{item.description}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{item.description}</p>
                       <div className="flex justify-between items-center mt-2 text-sm">
-                        <span className="text-earth-600">
+                        <span className="text-earth-600 dark:text-earth-400">
                           {new Date(item.scheduled_time).toLocaleString()}
                         </span>
-                        <span className="text-earth-600">{item.duration_minutes} min</span>
+                        <span className="text-earth-600 dark:text-earth-400">{item.duration_minutes} min</span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-earth-600">No orientation scheduled</p>
+                <p className="text-earth-600 dark:text-earth-400">No orientation scheduled</p>
               )}
             </div>
           </TabsContent>
@@ -309,17 +309,17 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                     </div>
                     <div className="grid grid-cols-3 gap-3 text-sm">
                       <div>
-                        <p className="text-earth-600">Due Date</p>
+                        <p className="text-earth-600 dark:text-earth-400">Due Date</p>
                         <p className="font-medium">
                           {new Date(assignment.due_date).toLocaleDateString()}
                         </p>
                       </div>
                       <div>
-                        <p className="text-earth-600">Score</p>
+                        <p className="text-earth-600 dark:text-earth-400">Score</p>
                         <p className="font-medium">{assignment.score ?? 'Not taken'}</p>
                       </div>
                       <div>
-                        <p className="text-earth-600">Duration</p>
+                        <p className="text-earth-600 dark:text-earth-400">Duration</p>
                         <p className="font-medium">
                           {assignment.training_module?.duration_minutes} min
                         </p>
@@ -329,7 +329,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-600">No training assignments</p>
+              <p className="text-earth-600 dark:text-earth-400">No training assignments</p>
             )}
           </TabsContent>
 
@@ -343,7 +343,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                       <CheckCircle2 className="w-5 h-5 text-green-600" />
                       <div>
                         <p className="font-medium">{ack.policy?.title}</p>
-                        <p className="text-sm text-earth-600">
+                        <p className="text-sm text-earth-600 dark:text-earth-400">
                           Acknowledged: {new Date(ack.acknowledged_at).toLocaleDateString()}
                         </p>
                       </div>
@@ -352,7 +352,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-600">No policies acknowledged yet</p>
+              <p className="text-earth-600 dark:text-earth-400">No policies acknowledged yet</p>
             )}
           </TabsContent>
 
@@ -376,7 +376,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                         {access.status}
                       </Badge>
                     </div>
-                    <p className="text-sm text-earth-600">{access.system_access?.description}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">{access.system_access?.description}</p>
                     {access.credentials_provided && (
                       <p className="text-sm text-green-600 mt-2">✓ Credentials provided</p>
                     )}
@@ -384,7 +384,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-600">No system access provisioned</p>
+              <p className="text-earth-600 dark:text-earth-400">No system access provisioned</p>
             )}
           </TabsContent>
         </Tabs>

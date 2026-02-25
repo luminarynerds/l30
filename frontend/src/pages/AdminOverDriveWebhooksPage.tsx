@@ -851,7 +851,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                               )}
                               <button
                                 onClick={() => handleDeleteEvent(event.id)}
-                                className="flex items-center gap-1 px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                                className="flex items-center gap-1 px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded"
                               >
                                 <Trash2 className="w-3 h-3" />
                                 Delete

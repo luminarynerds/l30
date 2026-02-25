@@ -112,7 +112,7 @@ function QuestionCard({
                     : 'border-lsc-border dark:border-earth-600'
                 }`}>
                   {localAnswer === option.value && (
-                    <div className="w-full h-full rounded-full bg-white scale-50 block" />
+                    <div className="w-full h-full rounded-full bg-white dark:bg-earth-800 scale-50 block" />
                   )}
                 </div>
                 <div>

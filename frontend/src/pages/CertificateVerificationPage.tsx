@@ -85,7 +85,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 mb-8">
           <form onSubmit={handleVerify} className="flex gap-3">
             <div className="relative flex-1">
-              <Award className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500" />
+              <Award className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-400" />
               <input
                 type="text"
                 value={certificateNumber}
@@ -125,21 +125,21 @@ export default function CertificateVerificationPage(): React.ReactElement {
 
                     <div className="bg-white dark:bg-earth-800 rounded-lg p-4 space-y-3">
                       <div className="flex items-center gap-3">
-                        <User className="w-5 h-5 text-earth-500" />
+                        <User className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                         <div>
                           <p className="text-sm text-earth-600 dark:text-earth-400">Recipient</p>
                           <p className="font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.user_name}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <BookOpen className="w-5 h-5 text-earth-500" />
+                        <BookOpen className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                         <div>
                           <p className="text-sm text-earth-600 dark:text-earth-400">Course</p>
                           <p className="font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.course_title}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <Calendar className="w-5 h-5 text-earth-500" />
+                        <Calendar className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                         <div>
                           <p className="text-sm text-earth-600 dark:text-earth-400">Issued</p>
                           <p className="font-medium text-earth-900 dark:text-earth-100">
@@ -148,7 +148,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <Award className="w-5 h-5 text-earth-500" />
+                        <Award className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                         <div>
                           <p className="text-sm text-earth-600 dark:text-earth-400">Certificate Number</p>
                           <p className="font-mono font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.certificate_number}</p>
@@ -193,7 +193,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
             ) : myCertificates && myCertificates.length > 0 ? (
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
                 {myCertificates.map((cert) => (
-                  <div key={cert.id} className="p-4 flex items-center justify-between hover:bg-earth-50 dark:hover:bg-earth-700/50">
+                  <div key={cert.id} className="p-4 flex items-center justify-between hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                     <div className="flex items-center gap-4">
                       <div className="p-2 rounded-full bg-lsc-orange/20">
                         <Award className="w-6 h-6 text-lsc-orange" />

@@ -390,7 +390,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                           {session.is_minor ? (
                             <UserX className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                           ) : (
-                            <Monitor className="w-5 h-5 text-earth-600" />
+                            <Monitor className="w-5 h-5 text-earth-600 dark:text-earth-400" />
                           )}
                         </div>
                         <div>
@@ -464,7 +464,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                       </div>
                       <button
                         onClick={() => handleRevokeBypass(bypass.id)}
-                        className="px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                        className="px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                       >
                         Revoke
                       </button>

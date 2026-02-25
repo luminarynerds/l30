@@ -257,7 +257,7 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
                     <span className="text-earth-700 dark:text-earth-300">Search Catalog</span>
                     <div className="flex gap-1">
                       <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Ctrl</kbd>
-                      <span className="text-earth-600">+</span>
+                      <span className="text-earth-600 dark:text-earth-400">+</span>
                       <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">K</kbd>
                     </div>
                   </div>
@@ -265,7 +265,7 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
                     <span className="text-earth-700 dark:text-earth-300">Go to Home Page</span>
                     <div className="flex gap-1">
                       <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Ctrl</kbd>
-                      <span className="text-earth-600">+</span>
+                      <span className="text-earth-600 dark:text-earth-400">+</span>
                       <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">H</kbd>
                     </div>
                   </div>
@@ -283,7 +283,7 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
                     <span className="text-earth-700 dark:text-earth-300">Activate Button/Link</span>
                     <div className="flex gap-1">
                       <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Enter</kbd>
-                      <span className="text-earth-600">or</span>
+                      <span className="text-earth-600 dark:text-earth-400">or</span>
                       <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Space</kbd>
                     </div>
                   </div>

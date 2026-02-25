@@ -42,9 +42,9 @@ const variantStyles = {
 
 const backgroundStyles = {
   default: 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/30',
-  danger: 'hover:bg-red-50 dark:hover:bg-red-900/20',
-  success: 'hover:bg-green-50 dark:hover:bg-green-900/20',
-  info: 'hover:bg-blue-50 dark:hover:bg-blue-900/20',
+  danger: 'hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20',
+  success: 'hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20',
+  info: 'hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20',
 }
 
 const sizeStyles = {
