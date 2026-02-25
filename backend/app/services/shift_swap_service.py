@@ -102,6 +102,7 @@ class ShiftSwapService:
         self,
         branch_id: Optional[int] = None,
         listing_type: Optional[ShiftSwapListingType] = None,
+        shift_type: Optional[str] = None,
         status: Optional[ShiftSwapListingStatus] = None,
         shift_date_from: Optional[date] = None,
         shift_date_to: Optional[date] = None,
@@ -118,6 +119,8 @@ class ShiftSwapService:
             filters.append(ShiftSwapListing.branch_id == branch_id)
         if listing_type is not None:
             filters.append(ShiftSwapListing.listing_type == listing_type)
+        if shift_type is not None:
+            filters.append(ShiftSwapListing.shift_type == shift_type)
         if status is not None:
             filters.append(ShiftSwapListing.status == status)
         if shift_date_from is not None:
@@ -745,6 +748,150 @@ class ShiftSwapService:
         await self.session.flush()
 
         return profile
+
+    # ========================================================================
+    # Match Management
+    # ========================================================================
+
+    async def get_user_matches(self, user_id: int) -> List[ShiftSwapMatch]:
+        """Get all matches involving the user's listings"""
+        # Get user's listing IDs
+        listing_result = await self.session.execute(
+            select(ShiftSwapListing.id).where(
+                ShiftSwapListing.user_id == user_id
+            )
+        )
+        user_listing_ids = [lid for lid in listing_result.scalars().all()]
+
+        if not user_listing_ids:
+            return []
+
+        # Get matches where user is either giver or taker
+        result = await self.session.execute(
+            select(ShiftSwapMatch)
+            .where(
+                or_(
+                    ShiftSwapMatch.giver_listing_id.in_(user_listing_ids),
+                    ShiftSwapMatch.taker_listing_id.in_(user_listing_ids),
+                )
+            )
+            .options(
+                selectinload(ShiftSwapMatch.giver_listing),
+                selectinload(ShiftSwapMatch.taker_listing),
+            )
+            .order_by(ShiftSwapMatch.compatibility_score.desc())
+        )
+        return list(result.scalars().all())
+
+    async def accept_match(self, match_id: int, user_id: int) -> ShiftSwapMatch:
+        """Accept a shift swap match"""
+        result = await self.session.execute(
+            select(ShiftSwapMatch)
+            .where(ShiftSwapMatch.id == match_id)
+            .options(
+                selectinload(ShiftSwapMatch.giver_listing),
+                selectinload(ShiftSwapMatch.taker_listing),
+            )
+        )
+        match = result.scalar_one_or_none()
+        if not match:
+            raise ValueError("Match not found")
+
+        # Verify user owns one of the listings
+        giver = match.giver_listing
+        taker = match.taker_listing
+        if not giver or not taker:
+            raise ValueError("Match listings not found")
+        if giver.user_id != user_id and taker.user_id != user_id:
+            raise ValueError("Not authorized to accept this match")
+
+        if match.status not in (SwapMatchStatus.notified, SwapMatchStatus.pending_notification):
+            raise ValueError(f"Match cannot be accepted in {match.status} state")
+
+        match.status = SwapMatchStatus.accepted
+        match.accepted_at = datetime.now()
+
+        # Notify the other party
+        other_user_id = taker.user_id if giver.user_id == user_id else giver.user_id
+        await self._create_notification(
+            other_user_id,
+            NotificationType.match_accepted,
+            title="Match accepted!",
+            message="The other party accepted a shift swap match with you",
+            match_id=match_id,
+        )
+
+        await self._audit_action(
+            user_id, "accepted_match", None, f"Accepted match {match_id}"
+        )
+
+        await self.session.flush()
+        return match
+
+    async def reject_match(self, match_id: int, user_id: int) -> ShiftSwapMatch:
+        """Reject a shift swap match"""
+        result = await self.session.execute(
+            select(ShiftSwapMatch)
+            .where(ShiftSwapMatch.id == match_id)
+            .options(
+                selectinload(ShiftSwapMatch.giver_listing),
+                selectinload(ShiftSwapMatch.taker_listing),
+            )
+        )
+        match = result.scalar_one_or_none()
+        if not match:
+            raise ValueError("Match not found")
+
+        giver = match.giver_listing
+        taker = match.taker_listing
+        if not giver or not taker:
+            raise ValueError("Match listings not found")
+        if giver.user_id != user_id and taker.user_id != user_id:
+            raise ValueError("Not authorized to reject this match")
+
+        if match.status not in (SwapMatchStatus.notified, SwapMatchStatus.pending_notification):
+            raise ValueError(f"Match cannot be rejected in {match.status} state")
+
+        match.status = SwapMatchStatus.rejected
+        match.rejected_at = datetime.now()
+
+        # Notify the other party
+        other_user_id = taker.user_id if giver.user_id == user_id else giver.user_id
+        await self._create_notification(
+            other_user_id,
+            NotificationType.match_rejected,
+            title="Match declined",
+            message="The other party declined a shift swap match",
+            match_id=match_id,
+        )
+
+        await self._audit_action(
+            user_id, "rejected_match", None, f"Rejected match {match_id}"
+        )
+
+        await self.session.flush()
+        return match
+
+    async def mark_notification_read(
+        self, notification_id: int, user_id: int
+    ) -> ShiftSwapNotification:
+        """Mark a notification as read"""
+        result = await self.session.execute(
+            select(ShiftSwapNotification).where(
+                and_(
+                    ShiftSwapNotification.id == notification_id,
+                    ShiftSwapNotification.user_id == user_id,
+                )
+            )
+        )
+        notification = result.scalar_one_or_none()
+        if not notification:
+            raise ValueError("Notification not found")
+
+        notification.is_read = True
+        notification.read_at = datetime.now()
+        await self.session.flush()
+        return notification
 
     # ========================================================================
     # Notifications & Audit
