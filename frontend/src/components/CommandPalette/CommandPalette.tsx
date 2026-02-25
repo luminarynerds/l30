@@ -47,6 +47,7 @@ const STAFF_COMMANDS: CommandItem[] = [
   { id: 'nav-workflows', label: 'Workflows', description: 'Workflow automation', category: 'navigation', url: '/staff/workflows', icon: 'Settings' },
   { id: 'nav-positivity', label: 'Positivity Hub', description: 'Track praise and wins', category: 'navigation', url: '/staff/positivity', icon: 'TrendingUp', keywords: ['praise', 'gratitude', 'win of the day', 'compliment'] },
   { id: 'nav-end-of-day', label: 'End of Day', description: 'End of day procedures', category: 'navigation', url: '/staff/end-of-day', icon: 'Clock' },
+  { id: 'nav-program-planning', label: 'Program Planning', description: 'Plan programs with templates, budgets, and supplies', category: 'navigation', url: '/staff/program-planning', icon: 'ClipboardCheck', keywords: ['program', 'planning', 'template', 'budget', 'supplies', 'marketing', 'volunteer', 'evaluation'] },
 ]
 
 function fuzzyMatch(query: string, text: string): boolean {
