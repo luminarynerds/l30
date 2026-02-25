@@ -25,15 +25,26 @@ from ...models.user import User, UserRole
 from ...schemas.circulation import (
     CheckoutCreate,
     CheckoutResponse,
+    ExpiringHoldItem,
+    ExpiringHoldsResponse,
     HoldCreate,
     HoldResponse,
     HoldAgingBracket,
     HoldAgingReport,
+    HoldShelfCapacityAlert,
+    HoldShelfSlipData,
     LocationGroup,
+    NoShowRecord,
+    PatronOnWayRequest,
+    PatronOnWayResponse,
     PullListItem,
     PullListResponse,
     ProblemResolutionRequest,
     ProblemResolutionResponse,
+    QrPickupRequest,
+    QrPickupResponse,
+    ReQueueResult,
+    ShelfSlotAssignment,
 )
 from ...schemas.common import JobResponse
 from ...schemas.fine import FineResponse, FineSummary
@@ -54,6 +65,19 @@ from ...services.collection_alert_service import (
     check_long_hold_queue_alert,
 )
 from ...services.hold_jobs import _send_hold_ready_notification
+from ...services.smart_hold_shelf_service import (
+    assign_shelf_slot,
+    auto_assign_slot_and_qr,
+    ensure_qr_code,
+    generate_hold_shelf_slip_data,
+    get_expiring_holds_sorted,
+    get_patron_no_show_stats,
+    get_shelf_capacity_with_expiring,
+    mark_patron_on_way,
+    record_no_show,
+    requeue_hold_after_no_show,
+    validate_qr_pickup,
+)
 from ...services.fine_service import (
     check_and_create_overdue_fine,
     get_user_fines_summary,
@@ -690,6 +714,8 @@ async def place_hold(
         hold.notified_at = utc_now()
         hold_expiry = await get_user_hold_expiry(current_user, db)
         hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+        # Auto-assign shelf slot and QR code for immediate pickup
+        await auto_assign_slot_and_qr(hold, db)
 
     await db.commit()
     await db.refresh(hold)
@@ -712,6 +738,10 @@ async def place_hold(
         created_at=hold.created_at,
         notified_at=hold.notified_at,
         expires_at=hold.expires_at,
+        shelf_slot=hold.shelf_slot,
+        patron_on_way=hold.patron_on_way,
+        qr_pickup_code=hold.qr_pickup_code,
+        no_show_count=hold.no_show_count,
         item_title=item.title,
         item_author=item.author,
     )
@@ -1037,6 +1067,10 @@ async def get_holds_pull_list(
             hold_expires_at=hold.expires_at,
             hold_created_at=hold.created_at,
             days_until_expiry=days_until_expiry,
+            shelf_slot=hold.shelf_slot,
+            patron_on_way=hold.patron_on_way,
+            qr_pickup_code=hold.qr_pickup_code,
+            no_show_count=hold.no_show_count,
         )
 
         if loc not in location_groups:
@@ -1329,3 +1363,389 @@ async def check_checkout(
 ):
     """Check status for /checkout."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+# =============================================================================
+# Smart Hold Shelf Management Endpoints
+# =============================================================================
+
+
+@router.post("/holds/{hold_id}/assign-shelf-slot", response_model=ShelfSlotAssignment)
+async def assign_hold_shelf_slot(
+    hold_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Assign an optimal shelf slot to a ready hold and generate a QR code.
+
+    Staff only. Automatically picks the lowest available slot for the
+    hold's pickup branch and generates a unique QR code for patron
+    self-pickup.
+    """
+    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(
+            status_code=400,
+            detail="Only ready holds can be assigned a shelf slot",
+        )
+
+    slot, qr_code = await auto_assign_slot_and_qr(hold, db)
+    await db.commit()
+
+    return ShelfSlotAssignment(
+        hold_id=hold.id,
+        shelf_slot=slot,
+        qr_pickup_code=qr_code,
+    )
+
+
+@router.get("/holds/expiring", response_model=ExpiringHoldsResponse)
+async def get_expiring_holds(
+    branch_id: int | None = Query(None, description="Filter by branch"),
+    hours: int = Query(48, ge=1, le=168, description="Hours threshold for expiring"),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get holds expiring within the given timeframe, sorted soonest-first.
+
+    Staff only. This is the daily "holds expiring" pull list.
+    Holds are sorted by expiration time so staff can prioritize
+    the most urgent ones.
+    """
+    now = utc_now()
+    holds = await get_expiring_holds_sorted(db, branch_id=branch_id, hours_threshold=hours)
+
+    items = []
+    for hold in holds:
+        patron = hold.user
+        patron_initials = ""
+        if patron and patron.first_name:
+            patron_initials += patron.first_name[0].upper()
+        if patron and patron.last_name:
+            patron_initials += patron.last_name[0].upper()
+
+        hours_left = None
+        if hold.expires_at:
+            exp = hold.expires_at
+            if exp.tzinfo is None:
+                exp = exp.replace(tzinfo=timezone.utc)
+            hours_left = round((exp - now).total_seconds() / 3600, 1)
+
+        items.append(ExpiringHoldItem(
+            hold_id=hold.id,
+            item_id=hold.item_id,
+            item_title=hold.item.title if hold.item else "Unknown",
+            item_author=hold.item.author if hold.item else None,
+            patron_name=patron.full_name if patron else "Unknown",
+            patron_initials=patron_initials or "?",
+            shelf_slot=hold.shelf_slot,
+            expires_at=hold.expires_at,
+            hours_until_expiry=hours_left,
+            patron_on_way=hold.patron_on_way,
+            patron_library_card=patron.library_card if patron else None,
+        ))
+
+    return ExpiringHoldsResponse(
+        holds=items,
+        total_expiring=len(items),
+        generated_at=now,
+    )
+
+
+@router.post("/holds/{hold_id}/patron-on-way", response_model=PatronOnWayResponse)
+async def patron_on_way(
+    hold_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Patron indicates they are on their way to pick up a hold.
+
+    If the hold is expiring soon, the expiration is extended by a few hours
+    to give the patron time to arrive. Available to the hold's patron or staff.
+    """
+    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(status_code=400, detail="Hold is not ready for pickup")
+
+    # Only the patron or staff can mark on-way
+    if hold.user_id != current_user.id and current_user.role == UserRole.PATRON:
+        raise HTTPException(status_code=403, detail="Not authorized for this hold")
+
+    extended = await mark_patron_on_way(hold, db)
+    await db.commit()
+
+    if extended:
+        msg = f"Hold extended until {extended.strftime('%I:%M %p')}. See you soon!"
+    else:
+        msg = "Got it! We'll keep your hold ready."
+
+    return PatronOnWayResponse(
+        hold_id=hold.id,
+        patron_on_way=True,
+        extended_expires_at=extended,
+        message=msg,
+    )
+
+
+@router.post("/holds/{hold_id}/requeue", response_model=ReQueueResult)
+async def requeue_hold(
+    hold_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Re-queue a hold after the pickup window expires (staff action).
+
+    Moves the hold back to the end of the queue, records a no-show,
+    clears the shelf slot, and promotes the next patron in line.
+    """
+    hold_result = await db.execute(
+        select(Hold).where(Hold.id == hold_id).with_for_update()
+    )
+    hold = hold_result.scalar_one_or_none()
+    if not hold:
+        raise HTTPException(status_code=404, detail="Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(status_code=400, detail="Only ready holds can be re-queued")
+
+    new_position = await requeue_hold_after_no_show(hold, db)
+    await db.commit()
+
+    await invalidate_catalog_cache()
+
+    return ReQueueResult(
+        hold_id=hold.id,
+        new_position=new_position,
+        no_show_count=hold.no_show_count,
+        message=f"Hold re-queued at position {new_position}. No-show count: {hold.no_show_count}",
+    )
+
+
+@router.post("/holds/{hold_id}/mark-not-picked-up")
+async def mark_hold_not_picked_up(
+    hold_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a hold as not picked up. Expires the hold and advances the queue.
+
+    Records a no-show for the patron and promotes the next hold in line.
+    """
+    hold_result = await db.execute(
+        select(Hold)
+        .options(selectinload(Hold.user), selectinload(Hold.item))
+        .where(Hold.id == hold_id)
+        .with_for_update()
+    )
+    hold = hold_result.unique().scalar_one_or_none()
+    if not hold:
+        raise HTTPException(status_code=404, detail="Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(status_code=400, detail="Hold is not in ready status")
+
+    # Record no-show
+    await record_no_show(hold, db)
+
+    # Expire the hold
+    hold.status = HoldStatus.expired
+    hold.shelf_slot = None
+
+    # Advance queue
+    next_hold_result = await db.execute(
+        select(Hold)
+        .where(
+            Hold.item_id == hold.item_id,
+            Hold.status == HoldStatus.pending,
+        )
+        .order_by(Hold.position)
+        .limit(1)
+        .with_for_update()
+    )
+    next_hold = next_hold_result.scalar_one_or_none()
+
+    response_data = {
+        "hold_id": hold.id,
+        "status": "expired",
+        "no_show_count": hold.no_show_count,
+        "next_hold_promoted": False,
+    }
+
+    if next_hold:
+        next_hold.status = HoldStatus.ready
+        next_hold.notified_at = utc_now()
+        next_hold.expires_at = utc_now() + timedelta(days=HOLD_EXPIRY_DAYS)
+
+        # Auto-assign slot and QR for promoted hold
+        await auto_assign_slot_and_qr(next_hold, db)
+
+        # Load next hold's user for notification
+        if next_hold.user_id:
+            user_result = await db.execute(
+                select(User).where(User.id == next_hold.user_id)
+            )
+            next_user = user_result.scalar_one_or_none()
+            if next_user and hold.item:
+                await _send_hold_ready_notification(next_user, hold.item, db)
+
+        response_data["next_hold_promoted"] = True
+        response_data["next_hold"] = {
+            "hold_id": next_hold.id,
+            "patron_name": next_user.full_name if next_user else "Unknown",
+            "shelf_slot": next_hold.shelf_slot,
+        }
+    else:
+        # No more holds - release item
+        if hold.item_id:
+            item_result = await db.execute(
+                select(CatalogItem)
+                .where(CatalogItem.id == hold.item_id)
+                .with_for_update()
+            )
+            item = item_result.scalar_one_or_none()
+            if item and item.status == ItemStatus.on_hold:
+                item.status = ItemStatus.available
+
+    await db.commit()
+    await invalidate_catalog_cache()
+
+    return response_data
+
+
+@router.get("/holds/{hold_id}/no-show-stats", response_model=NoShowRecord)
+async def get_hold_no_show_stats(
+    hold_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get no-show statistics for the patron of a specific hold."""
+    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+
+    if not hold.user_id:
+        raise HTTPException(status_code=400, detail="Hold has no associated patron")
+
+    # Get patron info
+    user = await get_or_404(db, User, hold.user_id, "Patron not found")
+    stats = await get_patron_no_show_stats(hold.user_id, db)
+
+    return NoShowRecord(
+        patron_id=hold.user_id,
+        patron_name=user.full_name,
+        total_no_shows=stats["total_no_shows"],
+        recent_no_show_holds=stats["recent_no_show_holds"],
+    )
+
+
+@router.post("/holds/qr-pickup", response_model=QrPickupResponse)
+async def qr_code_pickup(
+    request: QrPickupRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Validate a QR code for patron self-pickup.
+
+    Public endpoint (no auth required) - the QR code itself is the auth token.
+    Scanned at a self-checkout kiosk or by staff at the desk.
+    """
+    hold = await validate_qr_pickup(request.qr_code, db)
+
+    if not hold:
+        return QrPickupResponse(
+            valid=False,
+            message="Invalid or expired QR code. Please see staff for assistance.",
+        )
+
+    return QrPickupResponse(
+        valid=True,
+        hold_id=hold.id,
+        item_title=hold.item.title if hold.item else None,
+        patron_name=hold.user.full_name if hold.user else None,
+        shelf_slot=hold.shelf_slot,
+        message=f"Hold found! Pick up from shelf slot {hold.shelf_slot or 'N/A'}.",
+    )
+
+
+@router.get("/holds/{hold_id}/slip", response_model=HoldShelfSlipData)
+async def get_hold_shelf_slip(
+    hold_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get data for printing a one-scan hold shelf slip.
+
+    Returns all info needed for the slip: patron initials, item details,
+    shelf slot, QR code, and expiration date.
+    """
+    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(status_code=400, detail="Only ready holds have shelf slips")
+
+    # Auto-assign slot and QR if not already done
+    if not hold.shelf_slot or not hold.qr_pickup_code:
+        await auto_assign_slot_and_qr(hold, db)
+        await db.commit()
+
+    slip_data = await generate_hold_shelf_slip_data(hold, db)
+    return HoldShelfSlipData(**slip_data)
+
+
+@router.get(
+    "/holds/shelf-capacity-alert/{branch_id}",
+    response_model=HoldShelfCapacityAlert,
+)
+async def get_shelf_capacity_alert(
+    branch_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get enhanced hold shelf capacity status with expiring-hold counts.
+
+    Staff only. Returns capacity info plus counts of holds expiring
+    today and tomorrow, to help staff plan shelf space.
+    """
+    result = await get_shelf_capacity_with_expiring(branch_id, db)
+    if not result:
+        raise HTTPException(status_code=404, detail="Branch not found")
+
+    return HoldShelfCapacityAlert(**result)
+
+
+@router.post("/holds/batch-assign-slots")
+async def batch_assign_shelf_slots(
+    branch_id: int = Query(..., description="Branch to assign slots for"),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Batch-assign shelf slots and QR codes to all ready holds at a branch.
+
+    Staff only. Useful after processing a batch of holds or at start of day.
+    Only assigns to holds that don't already have a shelf slot.
+    """
+    result = await db.execute(
+        select(Hold)
+        .where(
+            Hold.status == HoldStatus.ready,
+            Hold.pickup_location_id == branch_id,
+            Hold.shelf_slot.is_(None),
+        )
+        .order_by(Hold.expires_at.nulls_last(), Hold.created_at)
+    )
+    holds = result.scalars().all()
+
+    assigned = []
+    for hold in holds:
+        slot, qr = await auto_assign_slot_and_qr(hold, db)
+        assigned.append({
+            "hold_id": hold.id,
+            "shelf_slot": slot,
+            "qr_pickup_code": qr,
+        })
+
+    await db.commit()
+
+    return {
+        "assigned_count": len(assigned),
+        "holds": assigned,
+    }

@@ -1,36 +1,53 @@
-import React, { useState } from 'react';
-import { Calendar, AlertCircle, CheckCircle, Lightbulb } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Calendar, AlertCircle, CheckCircle, Lightbulb, FileText, Users } from 'lucide-react';
 
 interface PTORequestFormProps {
   onSubmit: (data: PTORequestData) => Promise<void>;
   isLoading?: boolean;
   onCancel?: () => void;
+  userBalance?: Record<string, number>;
+  teamCoverage?: Array<{ user_name: string; start_date: string; end_date: string }>;
 }
 
 export interface PTORequestData {
   start_date: string;
   end_date: string;
-  pto_type: 'vacation' | 'sick' | 'personal' | 'bereavement' | 'medical';
+  pto_type: 'vacation' | 'sick' | 'personal' | 'bereavement' | 'medical' | 'jury_duty';
+  partial_day_type?: 'full_day' | 'morning_off' | 'leave_early';
   reason?: string;
   coverage_notes?: string;
   delegation_notes?: string;
   auto_delegate: boolean;
   gradual_return_enabled: boolean;
+  documentation_url?: string;
+  is_recurring?: boolean;
+  recurrence_rule?: string;
 }
 
-export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoading, onCancel }) => {
+export const PTORequestForm: React.FC<PTORequestFormProps> = ({
+  onSubmit,
+  isLoading,
+  onCancel,
+  userBalance,
+  teamCoverage,
+}) => {
   const [formData, setFormData] = useState<PTORequestData>({
     start_date: '',
     end_date: '',
     pto_type: 'vacation',
+    partial_day_type: 'full_day',
     reason: '',
     coverage_notes: '',
     delegation_notes: '',
     auto_delegate: true,
     gradual_return_enabled: true,
+    is_recurring: false,
   });
 
   const [error, setError] = useState<string>('');
+  const [conflicts, setConflicts] = useState<any[]>([]);
+  const [documentationFile, setDocumentationFile] = useState<File | null>(null);
+  const [checkingConflicts, setCheckingConflicts] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -38,6 +55,36 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
       ...prev,
       [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
     }));
+
+    // Check for conflicts when dates change
+    if ((name === 'start_date' || name === 'end_date') && formData.start_date && formData.end_date) {
+      checkForConflicts();
+    }
+  };
+
+  const checkForConflicts = async () => {
+    if (!formData.start_date || !formData.end_date) return;
+
+    setCheckingConflicts(true);
+    try {
+      // API call would go here - for now simulate
+      const response = await fetch(
+        `/api/v1/pto/conflicts?start_date=${formData.start_date}&end_date=${formData.end_date}&partial_day_type=${formData.partial_day_type}`
+      );
+      const data = await response.json();
+      setConflicts(data.conflicts || []);
+    } catch (err) {
+      console.error('Error checking conflicts:', err);
+    } finally {
+      setCheckingConflicts(false);
+    }
+  };
+
+  const handleDocumentationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setDocumentationFile(file);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -72,6 +119,19 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
         <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">Request Time Off</h2>
       </div>
 
+      {/* PTO Balance Summary */}
+      {userBalance && (
+        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+          <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mb-2">Your PTO Balance</p>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div>Vacation: <span className="font-bold">{userBalance.vacation || 0}</span> days</div>
+            <div>Sick: <span className="font-bold">{userBalance.sick || 0}</span> days</div>
+            <div>Personal: <span className="font-bold">{userBalance.personal || 0}</span> days</div>
+            <div>Other: <span className="font-bold">{userBalance.other || 0}</span> days</div>
+          </div>
+        </div>
+      )}
+
       {/* Type Selection */}
       <div>
         <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Type of Time Off</label>
@@ -86,6 +146,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
           <option value="personal">Personal Time</option>
           <option value="bereavement">Bereavement</option>
           <option value="medical">Medical</option>
+          <option value="jury_duty">Jury Duty</option>
         </select>
       </div>
 
@@ -115,6 +176,64 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
         </div>
       </div>
 
+      {/* Partial Day Options (for single-day requests) */}
+      {formData.start_date === formData.end_date && formData.start_date && (
+        <div>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Is This a Full Day Off?</label>
+          <div className="space-y-2">
+            {['full_day', 'morning_off', 'leave_early'].map((option) => (
+              <label key={option} className="flex items-center gap-2 p-2 hover:bg-earth-50 dark:hover:bg-earth-700 rounded cursor-pointer">
+                <input
+                  type="radio"
+                  name="partial_day_type"
+                  value={option}
+                  checked={formData.partial_day_type === option}
+                  onChange={handleChange}
+                  className="w-4 h-4 text-indigo-600"
+                />
+                <span className="text-sm font-medium text-earth-700 dark:text-earth-200">
+                  {option === 'full_day' && 'Full Day Off'}
+                  {option === 'morning_off' && 'Morning Off (back afternoon)'}
+                  {option === 'leave_early' && 'Leave Early (morning only)'}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Conflict Warnings */}
+      {conflicts.length > 0 && (
+        <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+          <p className="text-sm font-medium text-yellow-900 dark:text-yellow-100 mb-2">
+            ⚠️ Overlapping Requests Found
+          </p>
+          <ul className="text-xs text-yellow-800 dark:text-yellow-200 space-y-1">
+            {conflicts.map((conflict, idx) => (
+              <li key={idx}>• {conflict.start_date} to {conflict.end_date} ({conflict.pto_type})</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Team Coverage Info */}
+      {teamCoverage && teamCoverage.length > 0 && (
+        <div className="p-3 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
+          <div className="flex items-start gap-2 mb-2">
+            <Users className="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5" />
+            <p className="text-sm font-medium text-purple-900 dark:text-purple-100">Team Awareness</p>
+          </div>
+          <p className="text-xs text-purple-800 dark:text-purple-200">
+            These team members will also be off around these dates:
+          </p>
+          <ul className="text-xs text-purple-700 dark:text-purple-300 mt-2 space-y-1">
+            {teamCoverage.map((person, idx) => (
+              <li key={idx}>• {person.user_name} ({person.start_date})</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Days Summary */}
       {daysRequested > 0 && (
         <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
@@ -136,6 +255,59 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({ onSubmit, isLoad
           className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
         />
       </div>
+
+      {/* Recurring Request */}
+      <div className="space-y-3 p-3 bg-indigo-50 dark:bg-indigo-900/10 rounded-lg border border-indigo-200 dark:border-indigo-800">
+        <label className="flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            name="is_recurring"
+            checked={formData.is_recurring || false}
+            onChange={handleChange}
+            className="w-4 h-4 text-indigo-600"
+          />
+          <span className="text-sm font-medium text-earth-700 dark:text-earth-200">Make This Recurring</span>
+        </label>
+        {formData.is_recurring && (
+          <div>
+            <label className="block text-xs font-medium text-earth-700 dark:text-earth-200 mb-1">
+              Recurrence Pattern (e.g., every Wednesday for class)
+            </label>
+            <select
+              name="recurrence_rule"
+              value={formData.recurrence_rule || ''}
+              onChange={handleChange}
+              className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-600 rounded focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="">Select Pattern...</option>
+              <option value="FREQ=WEEKLY;BYDAY=MO">Every Monday</option>
+              <option value="FREQ=WEEKLY;BYDAY=WE">Every Wednesday</option>
+              <option value="FREQ=WEEKLY;BYDAY=FR">Every Friday</option>
+              <option value="FREQ=BIWEEKLY">Every Two Weeks</option>
+              <option value="FREQ=MONTHLY">Monthly</option>
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Documentation Upload */}
+      {['medical', 'bereavement', 'jury_duty'].includes(formData.pto_type) && (
+        <div>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+            <FileText className="w-4 h-4 inline mr-1" />
+            Attach Documentation (Optional but recommended)
+          </label>
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+            onChange={handleDocumentationChange}
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm"
+          />
+          {documentationFile && (
+            <p className="text-xs text-green-600 dark:text-green-400 mt-1">✓ File ready: {documentationFile.name}</p>
+          )}
+        </div>
+      )}
 
       {/* Coverage & Planning Section */}
       <div className="space-y-4 p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg border border-indigo-200 dark:border-indigo-800">
