@@ -6,6 +6,7 @@ PostgreSQL, Redis, APScheduler, and WebSocket managers. Also exposes a staff-onl
 dashboard endpoint with detailed metrics for the admin UI.
 """
 
+import shutil
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -192,12 +193,39 @@ def _check_websockets() -> Dict[str, Any]:
     return result
 
 
+def _check_disk() -> Dict[str, Any]:
+    """Check disk usage on the uploads volume and report status."""
+    try:
+        upload_path = settings.storage_local_path
+        usage = shutil.disk_usage(upload_path)
+        disk_percent = round((usage.used / usage.total) * 100, 1)
+
+        if disk_percent >= 90:
+            disk_status = "critical"
+        elif disk_percent >= 80:
+            disk_status = "warning"
+        else:
+            disk_status = "ok"
+
+        return {
+            "status": disk_status,
+            "path": upload_path,
+            "total_gb": round(usage.total / (1024 ** 3), 2),
+            "used_gb": round(usage.used / (1024 ** 3), 2),
+            "free_gb": round(usage.free / (1024 ** 3), 2),
+            "used_percent": disk_percent,
+        }
+    except Exception as e:
+        logger.error("Disk health check failed: %s", e)
+        return {"status": "unknown", "error": str(e)}
+
+
 def _overall_status(checks: Dict[str, Any]) -> str:
     """Derive overall status from individual check statuses."""
     statuses = [c.get("status", "unknown") for c in checks.values()]
     if any(s == "unhealthy" for s in statuses):
         return "unhealthy"
-    if any(s in ("degraded", "error") for s in statuses):
+    if any(s in ("degraded", "error", "critical", "warning") for s in statuses):
         return "degraded"
     return "healthy"
 
@@ -251,6 +279,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     checks["redis"] = await _check_redis()
     checks["scheduler"] = _check_scheduler()
     checks["websockets"] = _check_websockets()
+    checks["disk"] = _check_disk()
 
     overall = _overall_status(checks)
 
@@ -327,6 +356,7 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
     checks["redis"] = await _check_redis()
     checks["scheduler"] = _check_scheduler()
     checks["websockets"] = _check_websockets()
+    checks["disk"] = _check_disk()
 
     overall = _overall_status(checks)
     uptime_seconds = round(time.monotonic() - _app_start_time, 1)
@@ -415,6 +445,9 @@ async def health_dashboard(
     except Exception:
         pass
     checks["websockets"] = ws_check
+
+    # --- Disk ---
+    checks["disk"] = _check_disk()
 
     # --- Cache ---
     try:
