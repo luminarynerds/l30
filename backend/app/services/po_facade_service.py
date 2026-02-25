@@ -311,6 +311,41 @@ class POFacadeService:
         await self.db.refresh(po)
         return PurchaseOrderResponse.model_validate(po)
 
+    async def delete_purchase_order(
+        self,
+        po_id: int,
+        current_user: User,
+    ) -> None:
+        """
+        Delete a purchase order (draft status only).
+
+        Args:
+            po_id: Purchase order ID
+            current_user: Current user
+
+        Raises:
+            HTTPException on validation failures
+        """
+        self._require_staff(current_user)
+
+        po = await self.repo.get_purchase_order_by_id(self.db, po_id)
+        if not po:
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="Purchase order not found"
+            )
+
+        self._require_owner_or_director(current_user, po.created_by_id)
+
+        if po.status != PurchaseOrderStatus.DRAFT:
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Can only delete draft purchase orders"
+            )
+
+        await self.db.delete(po)
+        await self.db.commit()
+
     # =========================================================================
     # PO Items
     # =========================================================================
