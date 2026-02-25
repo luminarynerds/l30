@@ -100,6 +100,18 @@ class CardApplicationResponse(BaseModel):
         from_attributes = True
 
 
+class CardApplicationCoppaResponse(BaseModel):
+    """Response returned when a card application is blocked by COPPA age gate.
+
+    No PII is persisted.  The response directs the applicant (or their
+    parent/guardian) to complete registration in person at a branch.
+    """
+    consent_required: bool = True
+    message: str
+    applicant_age: int
+    minimum_online_age: int
+
+
 class CardApplicationListResponse(BaseModel):
     """Paginated list of card applications."""
     applications: list[CardApplicationResponse]
