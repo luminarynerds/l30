@@ -131,14 +131,15 @@ def register_staff_routers(app: FastAPI) -> None:
     staff_tech_booking = _lazy_import('app.api.v1.staff_tech_booking')
     staff_search = _lazy_import('app.api.v1.staff.staff_search')
     staff_positivity = _lazy_import('app.api.v1.staff_positivity')
-    app.include_router(staff.router, prefix="/api/v1")
+    # Register specific /staff/* routers BEFORE the catch-all /staff/{staff_id} router
+    app.include_router(staff_positivity.router, prefix="/api/v1")
     app.include_router(staff_catalog.router, prefix="/api/v1")
     app.include_router(staff_dashboard.router, prefix="/api/v1")
     app.include_router(staff_lost_damaged.router, prefix="/api/v1")
     app.include_router(staff_makerspace.router, prefix="/api/v1")
     app.include_router(staff_tech_booking.router, prefix="/api/v1")
     app.include_router(staff_search.router, prefix="/api/v1")
-    app.include_router(staff_positivity.router, prefix="/api/v1")
+    app.include_router(staff.router, prefix="/api/v1")
 
 
 def register_strategic_board_routers(app: FastAPI) -> None:
@@ -527,3 +528,6 @@ def register_all_routers(app: FastAPI) -> None:
     register_shelf_reading_routers(app)
     # Shift Swap Board - staff shift trading
     register_shift_swap_routers(app)
+    # Public positivity submissions (patron-facing, no auth)
+    public_positivity = _lazy_import('app.api.v1.public_positivity')
+    app.include_router(public_positivity.router, prefix="/api/v1")

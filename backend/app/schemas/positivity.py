@@ -31,9 +31,31 @@ class PositivityEntryResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class PositivityEntryFullResponse(BaseModel):
+    """Full response for a positivity entry including advocacy and moderation fields"""
+    id: int
+    entry_type: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    created_by_name: Optional[str] = None
+    source: str = "staff"
+    patron_name: Optional[str] = None
+    patron_email: Optional[str] = None
+    flagged_for_advocacy: bool = False
+    flagged_at: Optional[datetime] = None
+    flagged_by_name: Optional[str] = None
+    moderation_status: str = "approved"
+    moderated_at: Optional[datetime] = None
+    moderated_by_name: Optional[str] = None
+    moderation_note: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
 class PositivityEntriesListResponse(BaseModel):
     """Response for listing positivity entries"""
-    entries: List[PositivityEntryResponse]
+    entries: List[PositivityEntryFullResponse]
     total: int
     page: int
     per_page: int
@@ -50,3 +72,44 @@ class PositivityDigestResponse(BaseModel):
     story: int = 0
     appreciation: int = 0
     total: int = 0
+    advocacy_flagged: int = 0
+    patron_submissions: int = 0
+    pending_moderation: int = 0
+
+
+# --- Patron Submission Schemas ---
+
+class PatronPositivitySubmission(BaseModel):
+    """Patron-submitted positivity entry (no auth required)"""
+    entry_type: str = Field(..., description="Type: feedback, thank-you, or story")
+    text: str = Field(..., min_length=10, max_length=5000, description="The experience text")
+    patron_name: Optional[str] = Field(None, max_length=255, description="Optional patron name")
+    patron_email: Optional[str] = Field(None, max_length=255, description="Optional patron email")
+
+
+class PatronSubmissionResponse(BaseModel):
+    """Response after patron submits a positivity entry"""
+    message: str
+    id: int
+
+
+# --- Advocacy Schemas ---
+
+class AdvocacyFlagRequest(BaseModel):
+    """Toggle advocacy flag on an entry"""
+    flagged: bool
+
+
+class AdvocacyEntriesResponse(BaseModel):
+    """Response for advocacy-flagged entries"""
+    entries: List[PositivityEntryFullResponse]
+    count: int
+    period_days: int
+
+
+# --- Moderation Schemas ---
+
+class ModerationActionRequest(BaseModel):
+    """Approve or reject a patron submission"""
+    action: str = Field(..., description="'approve' or 'reject'")
+    note: Optional[str] = Field(None, max_length=1000, description="Optional moderation note")

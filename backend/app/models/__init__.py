@@ -404,7 +404,7 @@ from .immigrant_services import (
     PacketType, ImpactStoryStatus, PartnerStatus
 )
 from .household import HouseholdLink, HouseholdLinkStatus
-from .positivity import PositivityEntry, PositivityEntryType
+from .positivity import PositivityEntry, PositivityEntryType, PositivitySource, ModerationStatus
 from .notification_failure import (
     FailedNotificationRecord,
     NotificationMetrics,
@@ -877,7 +877,7 @@ __all__ = [
     'ProgramType', 'TranslationServiceType', 'TranslationStatus', 'ContactRole',
     'PacketType', 'ImpactStoryStatus', 'PartnerStatus',
     # Staff Positivity
-    'PositivityEntry', 'PositivityEntryType',
+    'PositivityEntry', 'PositivityEntryType', 'PositivitySource', 'ModerationStatus',
     # Notification Failure Tracking
     'FailedNotificationRecord', 'NotificationMetrics',
     'NotificationChannel', 'NotificationFailureStatus',
