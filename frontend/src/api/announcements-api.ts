@@ -1,5 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
+import { buildQueryString, extractErrorMessage } from '@/lib/apiHelpers'
 
 // Types
 export interface Announcement {
@@ -56,19 +57,16 @@ export async function getAnnouncements(params?: {
   per_page?: number
 }): Promise<{ items: Announcement[]; total: number; page: number }> {
   const token = getAccessToken()
-  const searchParams = new URLSearchParams()
-  if (params?.category) searchParams.set('category', params.category)
-  if (params?.status) searchParams.set('status', params.status)
-  if (params?.page) searchParams.set('page', params.page.toString())
-  if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
-  const query = searchParams.toString() ? `?${searchParams}` : ''
+  const query = buildQueryString({
+    category: params?.category,
+    status: params?.status,
+    page: params?.page,
+    per_page: params?.per_page,
+  })
   try {
     return await fetchApi<{ items: Announcement[]; total: number; page: number }>(`/announcements${query}`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Request failed'))
   }
 }
 
@@ -77,10 +75,7 @@ export async function getAnnouncement(id: number): Promise<Announcement> {
   try {
     return await fetchApi<Announcement>(`/announcements/${id}`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Request failed'))
   }
 }
 
@@ -94,10 +89,7 @@ export async function createAnnouncement(data: AnnouncementCreateData): Promise<
       body: data,
     })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Request failed'))
   }
 }
 
@@ -110,10 +102,7 @@ export async function updateAnnouncement(id: number, data: AnnouncementUpdateDat
       body: data,
     })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Request failed'))
   }
 }
 
@@ -126,10 +115,7 @@ export async function deleteAnnouncement(id: number): Promise<void> {
       skipJsonParse: true,
     })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Request failed'))
   }
 }
 
@@ -142,10 +128,7 @@ export async function publishAnnouncement(id: number): Promise<Announcement> {
       body: { status: 'published' },
     })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Request failed'))
   }
 }
 
@@ -158,10 +141,7 @@ export async function archiveAnnouncement(id: number): Promise<Announcement> {
       body: { status: 'archived' },
     })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Request failed'))
   }
 }
 
@@ -170,9 +150,6 @@ export async function getAnnouncementStats(): Promise<AnnouncementStats> {
   try {
     return await fetchApi<AnnouncementStats>('/announcements/admin/announcements/stats/summary', { ...(token ? { token } : {}) })
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
+    throw new Error(extractErrorMessage(error, 'Request failed'))
   }
 }

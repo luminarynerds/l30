@@ -1,0 +1,141 @@
+LSC BACKEND - CODE DUPLICATION QUICK REFERENCE
+===============================================
+
+FINDING 1: DUPLICATE ROUTE FILES (CRITICAL)
+-------------------------------------------
+60+ files exist in BOTH root (/api/v1/) AND subdirectories (/api/v1/acquisition/, etc.)
+
+Examples:
+  - /api/v1/acquisition_po.py (769 lines) vs /api/v1/acquisition/po.py (790 lines)
+  - /api/v1/board_committees.py vs /api/v1/board/committees.py
+  - /api/v1/staff_catalog.py vs /api/v1/staff/catalog.py
+
+Status: Started (staff_patrons_account.py is already a shim)
+Remaining: 13+ staff files, 15+ board files, 14+ indie files, 4+ acquisition files, etc.
+
+Fix: Convert old files to shims (7-line import wrappers)
+Impact: ~600 lines of duplicate code, maintenance nightmare
+
+
+FINDING 2: DUPLICATE AUTHORIZATION FUNCTIONS (CRITICAL)
+--------------------------------------------------------
+43 implementations of require_staff(), require_admin(), require_director() across 40+ files
+
+Canonical location: /api/v1/dependencies.py (lines 70-128)
+
+Files with duplicates (sample):
+  - acquisition_external.py:182
+  - acquisition_po.py:48, 54
+  - announcements.py:80
+  - attendance.py:46
+  - cannabis_strains.py:114, 120
+  - ... (35 more files)
+
+Issues:
+  - Different signatures (async vs sync, return type varies)
+  - Inconsistent error messages
+  - Some don't return the user object
+  - Bug in acquisition_po.py - require_staff() doesn't return!
+
+Fix: Remove all 43 duplicates, use centralized dependencies
+Impact: Bug fixes only need to happen in 1 place, cleaner imports
+
+
+FINDING 3: DUPLICATE EXCEPTION HANDLING (HIGH)
+-----------------------------------------------
+40+ endpoints repeat identical try-except blocks
+
+Pattern: try → call service → except HTTPException → except Exception → log + raise InternalServerError
+
+Files with high occurrence:
+  - acquisition_po.py: 10+ endpoints × 8 lines = 80+ lines
+  - acquisition_external.py: 15+ endpoints
+  - acquisition/po.py: Similar duplication
+  - Plus 25+ more files
+
+Variant issue: Some catch APIError, some don't
+
+Fix: Create @handle_service_errors() decorator
+Impact: Remove 400-600 lines of boilerplate, standardized error handling
+
+
+FINDING 4: DUPLICATE PAGINATION LOGIC (MEDIUM)
+-----------------------------------------------
+10 occurrences of: offset = (page - 1) * page_size across 4+ files
+
+Files:
+  - audit_logs.py (3 times in same file!)
+  - Plus 4+ more files
+
+Fix: Create PaginationParams utility class
+Impact: Single source of truth for pagination math
+
+
+FINDING 5: INCOMPLETE SHIM CONVERSION (HIGH)
+---------------------------------------------
+Only staff_patrons_account.py is a shim, but other staff_*.py files are full implementations
+
+Example shim (correct pattern):
+  /api/v1/staff_patrons_account.py (7 lines)
+  
+Non-shim files needing conversion:
+  - staff_catalog.py
+  - staff_command_search.py
+  - staff_fines.py
+  - staff_lost_damaged/* (subdirectory)
+  - ... (13+ more)
+
+Fix: Complete the refactor - convert all to shims
+Impact: Finish unfinished technical debt
+
+
+FINDING 6: MISPLACED SOFTDELETE MIXIN (LOW)
+--------------------------------------------
+SoftDeleteMixin is defined in /models/version_history.py (lines 141-170)
+Should be in /models/mixins.py with TimestampMixin, AuditMixin
+
+Fix: Move class, update imports
+Impact: Consistency, discoverability
+
+
+FINDING 7: SCATTERED VALIDATION FUNCTIONS (MEDIUM)
+---------------------------------------------------
+40+ files have their own check_* and validate_* functions
+
+Examples:
+  - acquisition_external.py:489 - check_catalog_existence()
+  - acquisition_po.py:358 - check_fund_budget()
+  - catalog.py:263 - check_for_duplicates()
+
+Pattern: All follow same structure - retrieve → validate → raise on error
+
+Fix: Create ValidationHelper service with get_or_404(), check_exists(), validate_unique()
+Impact: Consistent error messages, single test suite for validation logic
+
+
+EXECUTION ROADMAP
+=================
+
+Phase 1 (Sprints 1-2): CRITICAL - Establish consistency
+  1. Complete staff module shim conversion (13+ files)
+  2. Consolidate auth functions (remove 43 duplicates)
+  3. Choose canonical structure (subdirectories or root)
+
+Phase 2 (Sprints 3-4): HIGH - Reduce duplication
+  4. Create @handle_service_errors() decorator
+  5. Create ValidationHelper service
+  6. Create PaginationParams utility
+
+Phase 3 (Sprint 5): CLEANUP - Technical debt
+  7. Move SoftDeleteMixin to mixins.py
+  8. Update __init__.py exports
+  9. Run comprehensive test suite
+
+ESTIMATED OUTCOME
+=================
+- 60+ files converted to simple shims
+- 43 duplicate auth functions removed
+- 400-600 lines of exception boilerplate eliminated
+- ~5-10% codebase size reduction
+- 2-3x fewer subtle bugs from code drift
+- Single source of truth for: auth, error handling, validation, pagination

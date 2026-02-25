@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 logger = logging.getLogger(__name__)
 
 from ...core.database import get_db
+from ...core.pagination import PaginationParams, calculate_total_pages
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
@@ -113,8 +114,7 @@ async def list_events(
     featured_only: bool = Query(False, description="Only show featured events"),
     series_id: str | None = Query(None, description="Filter by series ID"),
     search: str | None = Query(None, description="Search in title and description"),
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
 ) -> PaginatedResponse[EventWithStats]:
     query = select(Event).where(Event.is_published == True)
@@ -159,9 +159,8 @@ async def list_events(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    offset = (page - 1) * per_page
     # Sort by featured status first (featured events come first), then by start time
-    query = query.offset(offset).limit(per_page).order_by(
+    query = query.offset(pagination.offset).limit(pagination.limit).order_by(
         Event.is_featured.desc(), Event.start_time
     )
 
@@ -217,16 +216,16 @@ async def list_events(
         )
         items.append(event_with_stats)
 
-    total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
+    total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
         data=items,
         pagination=PaginationInfo(
-            page=page,
-            per_page=per_page,
+            page=pagination.page,
+            per_page=pagination.page_size,
             total=total,
             total_pages=total_pages,
-            has_next=page < total_pages,
-            has_previous=page > 1,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
         ),
     )
 
@@ -819,8 +818,7 @@ async def submit_event_review(
 async def get_event_reviews(
     request: Request,
     event_id: int,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
 ):
     """Get all approved reviews for an event. Only shows approved reviews to patrons."""
@@ -828,15 +826,14 @@ async def get_event_reviews(
     event = await get_or_404(db, Event, event_id, "Event not found")
 
     # Get only approved and non-removed reviews
-    offset = (page - 1) * per_page
     reviews_result = await db.execute(
         select(EventReview)
         .where(EventReview.event_id == event_id)
         .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
         .where(EventReview.is_removed == 0)
         .order_by(EventReview.created_at.desc())
-        .offset(offset)
-        .limit(per_page)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
     reviews = reviews_result.scalars().all()
 
@@ -895,8 +892,7 @@ async def get_event_review_summary(
 
 @router.get("/moderation/queue", response_model=list[ReviewModerationQueue])
 async def get_moderation_queue(
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    pagination: PaginationParams = Depends(),
     status_filter: str = Query("PENDING", description="Filter by status: PENDING, APPROVED, REJECTED"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
@@ -905,8 +901,6 @@ async def get_moderation_queue(
     Get moderation queue for staff to review pending reviews.
     Requires staff or admin role.
     """
-    offset = (page - 1) * per_page
-
     # Build base query
     query = select(EventReview, Event.title).join(
         Event, EventReview.event_id == Event.id
@@ -917,7 +911,7 @@ async def get_moderation_queue(
         query = query.where(EventReview.moderation_status == status_filter)
 
     # Order by created_at descending (newest first)
-    query = query.order_by(EventReview.created_at.desc()).offset(offset).limit(per_page)
+    query = query.order_by(EventReview.created_at.desc()).offset(pagination.offset).limit(pagination.limit)
 
     result = await db.execute(query)
     rows = result.all()

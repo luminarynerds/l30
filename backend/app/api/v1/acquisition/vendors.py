@@ -15,14 +15,10 @@ from ....models.acquisition import Vendor
 from ....models.user import User, UserRole
 from ....schemas.acquisition import VendorCreate, VendorListResponse, VendorResponse, VendorUpdate
 from ..auth import get_current_user
+from ..dependencies import require_staff
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-vendors"])
 
-
-def require_staff(user: User):
-    """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 @router.get("/vendors", response_model=VendorListResponse)

@@ -38,25 +38,12 @@ from ....services.email_templates import (
 from ....services.po_facade_service import POFacadeService
 from ....services.po_pdf import generate_po_pdf
 from ..auth import get_current_user
+from ..dependencies import require_staff, require_director
 from ..lifecycle import create_lifecycle_event
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-po"])
-
-
-def require_staff(user: User) -> None:
-    """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-
-
-def require_director(user: User) -> None:
-    """Require user to be admin/director for approvals"""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Director access required for approvals"
-        )
 
 
 # ============ Purchase Order CRUD ============
@@ -74,7 +61,6 @@ async def list_purchase_orders(
 ):
     """List purchase orders with optional filters and pagination"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         result = await facade.list_purchase_orders(
@@ -101,7 +87,6 @@ async def create_purchase_order(
 ):
     """Create a new purchase order with items and budget validation"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po = await facade.create_purchase_order(po_in, current_user)
@@ -122,7 +107,6 @@ async def get_purchase_order(
 ):
     """Get purchase order details with items and relationships"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po = await facade.get_purchase_order(po_id, current_user)
@@ -143,7 +127,6 @@ async def update_purchase_order(
 ):
     """Update a purchase order (draft status only)"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po = await facade.update_purchase_order(po_id, po_in, current_user)
@@ -164,7 +147,6 @@ async def delete_purchase_order(
 ):
     """Delete a purchase order (draft status only)"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         await facade.delete_purchase_order(po_id, current_user)
@@ -190,7 +172,6 @@ async def add_po_item(
 ):
     """Add line item to purchase order (draft only)"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po_item = await facade.add_po_item(po_id, item_in, current_user)
@@ -213,7 +194,6 @@ async def delete_purchase_order_item(
 ):
     """Delete line item from DRAFT purchase order only"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         await facade.delete_po_item(po_id, item_id, current_user)
@@ -236,7 +216,6 @@ async def update_purchase_order_item(
 ):
     """Update line item in DRAFT purchase order only"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po_item = await facade.update_po_item(po_id, item_id, item_update, current_user)
@@ -267,7 +246,6 @@ async def validate_po_budget(
     from ....models.acquisition import Fund, FundStatus
 
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po = await facade.get_purchase_order(po_id, current_user)
@@ -391,7 +369,6 @@ async def check_fund_budget(
     from ....models.acquisition import Fund, FundStatus
 
     try:
-        require_staff(current_user)
 
         fund = await get_or_404(db, Fund, fund_id, "Fund not found")
 
@@ -478,7 +455,6 @@ async def submit_for_approval(
 ):
     """Submit purchase order for director approval"""
     try:
-        require_staff(current_user)
 
         async def notify_directors_callback(po):
             """Callback to notify all directors of pending approval"""
@@ -533,7 +509,6 @@ async def approve_purchase_order(
 ):
     """Approve a purchase order (Director only)"""
     try:
-        require_director(current_user)
 
         async def notify_creator_callback(po, approved_by_name):
             """Callback to notify PO creator of approval"""
@@ -579,7 +554,6 @@ async def reject_purchase_order(
 ):
     """Reject a purchase order (Director only)"""
     try:
-        require_director(current_user)
 
         async def notify_creator_callback(po, rejected_by_name):
             """Callback to notify PO creator of rejection"""
@@ -624,7 +598,6 @@ async def submit_to_vendor(
 ):
     """Submit approved order to vendor (encumbers budget)"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po = await facade.submit_to_vendor(po_id, current_user)
@@ -652,7 +625,6 @@ async def receive_order(
 ):
     """Receive items from vendor (creates catalog items, moves budget to spent)"""
     try:
-        require_staff(current_user)
 
         async def create_lifecycle_event_callback(
             item_copy_id,
@@ -700,7 +672,6 @@ async def download_purchase_order_pdf(
 ):
     """Download PO as PDF (creator or director only)"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po = await facade.get_purchase_order(po_id, current_user)
@@ -741,7 +712,6 @@ async def email_purchase_order_to_vendor(
 ):
     """Email approved purchase order to vendor with PDF attachment"""
     try:
-        require_staff(current_user)
 
         facade = POFacadeService(db)
         po = await facade.get_purchase_order(po_id, current_user)

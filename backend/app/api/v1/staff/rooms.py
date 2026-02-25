@@ -9,6 +9,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
+from ....core.pagination import PaginationParams, calculate_total_pages
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.room import (RecurrencePattern, ReservationStatus, Room,
@@ -51,8 +52,7 @@ async def list_all_rooms(
     include_inactive: bool = Query(False, description="Include inactive rooms"),
     room_type: str | None = Query(None),
     branch_id: int | None = Query(None),
-    page: int = Query(1, ge=1),
-    per_page: int = Query(50, ge=1, le=100),
+    pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -79,8 +79,7 @@ async def list_all_rooms(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(Room.name)
+    query = query.offset(pagination.offset).limit(pagination.limit).order_by(Room.name)
 
     result = await db.execute(query)
     rooms = result.scalars().all()
@@ -88,8 +87,8 @@ async def list_all_rooms(
     return {
         "items": [RoomResponse.model_validate(r) for r in rooms],
         "total": total,
-        "page": page,
-        "per_page": per_page,
+        "page": pagination.page,
+        "per_page": pagination.page_size,
     }
 
 
@@ -276,8 +275,7 @@ async def activate_room(
 async def list_pending_reservations(
     request: Request,
     room_id: int | None = Query(None),
-    page: int = Query(1, ge=1),
-    per_page: int = Query(50, ge=1, le=100),
+    pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -298,8 +296,7 @@ async def list_pending_reservations(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(RoomReservation.created_at)
+    query = query.offset(pagination.offset).limit(pagination.limit).order_by(RoomReservation.created_at)
 
     result = await db.execute(query)
     reservations = result.scalars().all()
@@ -329,8 +326,8 @@ async def list_pending_reservations(
     return {
         "items": items,
         "total": total,
-        "page": page,
-        "per_page": per_page,
+        "page": pagination.page,
+        "per_page": pagination.page_size,
     }
 
 
@@ -343,8 +340,7 @@ async def list_all_reservations(
     patron_id: int | None = Query(None),
     start_date: str | None = Query(None, description="YYYY-MM-DD"),
     end_date: str | None = Query(None, description="YYYY-MM-DD"),
-    page: int = Query(1, ge=1),
-    per_page: int = Query(50, ge=1, le=100),
+    pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -387,8 +383,7 @@ async def list_all_reservations(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(RoomReservation.start_time.desc())
+    query = query.offset(pagination.offset).limit(pagination.limit).order_by(RoomReservation.start_time.desc())
 
     result = await db.execute(query)
     reservations = result.scalars().all()
@@ -418,8 +413,8 @@ async def list_all_reservations(
     return {
         "items": items,
         "total": total,
-        "page": page,
-        "per_page": per_page,
+        "page": pagination.page,
+        "per_page": pagination.page_size,
     }
 
 
