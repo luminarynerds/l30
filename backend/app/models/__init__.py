@@ -428,6 +428,27 @@ from .journey_instrumentation import (
     JourneyAlert,
     JOURNEY_TYPES,
 )
+from .program_planning import (
+    ProgramTemplate,
+    TemplateBudgetItem,
+    TemplateSupplyItem,
+    TemplateMarketingMilestone,
+    ProgramPlan,
+    ProgramBudgetItem,
+    ProgramSupplyItem,
+    ProgramRoomBooking,
+    ProgramEquipmentBooking,
+    ProgramMarketingMilestone,
+    ProgramVolunteerAssignment,
+    ProgramEvaluation,
+    TemplateCategory,
+    BudgetItemCategory,
+    SupplyItemStatus,
+    BookingStatus,
+    MarketingMilestoneType,
+    VolunteerAssignmentStatus,
+    EvaluationRating,
+)
 
 __all__ = [
     # Base
@@ -840,4 +861,12 @@ __all__ = [
     # Journey Instrumentation Analytics
     'JourneyEvent', 'JourneyMetrics', 'JourneyDropOff', 'JourneyAlert',
     'JOURNEY_TYPES',
+    # Program Planning Tools
+    'ProgramTemplate', 'TemplateBudgetItem', 'TemplateSupplyItem',
+    'TemplateMarketingMilestone', 'ProgramPlan', 'ProgramBudgetItem',
+    'ProgramSupplyItem', 'ProgramRoomBooking', 'ProgramEquipmentBooking',
+    'ProgramMarketingMilestone', 'ProgramVolunteerAssignment',
+    'ProgramEvaluation', 'TemplateCategory', 'BudgetItemCategory',
+    'SupplyItemStatus', 'BookingStatus', 'MarketingMilestoneType',
+    'VolunteerAssignmentStatus', 'EvaluationRating',
 ]

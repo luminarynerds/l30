@@ -418,6 +418,12 @@ def register_marketing_hub_routers(app: FastAPI) -> None:
     app.include_router(marketing_hub.router, prefix="/api/v1")
 
 
+def register_program_planning_routers(app: FastAPI) -> None:
+    """Register Program Planning Tools routers for templates, budgets, supplies, and evaluations."""
+    program_planning = _lazy_import('app.api.v1.program_planning')
+    app.include_router(program_planning.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -483,3 +489,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_pto_routers(app)
     # Marketing Hub - AI content generation
     register_marketing_hub_routers(app)
+    # Program Planning Tools
+    register_program_planning_routers(app)

@@ -185,6 +185,7 @@ from . import (
     users,
     # work_relationships,  # DISABLED: optional
     z3950_cataloging,  # ENABLED: required for copy cataloging
+    program_planning,  # Program planning tools
 )
 
 __all__ = [
@@ -353,4 +354,5 @@ __all__ = [
     "users",
     "work_relationships",
     "z3950_cataloging",
+    "program_planning",
 ]
