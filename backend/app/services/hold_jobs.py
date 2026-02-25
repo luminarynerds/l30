@@ -598,3 +598,225 @@ async def _send_hold_expiration_reminder_notification(
             exc_info=True,
         )
         return False
+
+
+async def auto_requeue_expired_ready_holds() -> None:
+    """Automatically re-queue holds that expired without pickup.
+
+    This job runs hourly and:
+    1. Finds ready holds past their expiration that are NOT patron-on-way
+    2. Re-queues them to end of line (records no-show)
+    3. Promotes the next patron
+    4. Sends notifications
+
+    Holds where patron_on_way=True are given extra grace time before re-queuing.
+    """
+    from .smart_hold_shelf_service import (
+        requeue_hold_after_no_show,
+        ON_WAY_STALE_HOURS,
+    )
+
+    logger.info("Starting auto re-queue for expired ready holds")
+    requeued = 0
+    skipped_on_way = 0
+
+    try:
+        async with AsyncSessionLocal() as db:
+            now = datetime.now(timezone.utc)
+            stale_on_way_threshold = now - timedelta(hours=ON_WAY_STALE_HOURS)
+
+            # Find expired ready holds, excluding recent patron-on-way
+            stmt = (
+                select(Hold)
+                .options(joinedload(Hold.user), joinedload(Hold.item))
+                .where(
+                    and_(
+                        Hold.status == HoldStatus.ready,
+                        Hold.expires_at.isnot(None),
+                        Hold.expires_at < now,
+                        or_(
+                            Hold.patron_on_way == False,  # noqa: E712
+                            and_(
+                                Hold.patron_on_way == True,  # noqa: E712
+                                Hold.patron_on_way_at.isnot(None),
+                                Hold.patron_on_way_at < stale_on_way_threshold,
+                            ),
+                        ),
+                    )
+                )
+                .with_for_update(skip_locked=True)
+            )
+            result = await db.execute(stmt)
+            expired_holds = result.unique().scalars().all()
+
+            for hold in expired_holds:
+                try:
+                    await requeue_hold_after_no_show(hold, db)
+                    requeued += 1
+                except Exception as e:
+                    logger.error(
+                        f"Error re-queuing hold {hold.id}: {e}",
+                        exc_info=True,
+                    )
+
+            await db.commit()
+
+        logger.info(
+            "Auto re-queue completed",
+            extra={
+                "requeued": requeued,
+                "skipped_on_way": skipped_on_way,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Error in auto re-queue job: {e}", exc_info=True)
+        raise
+
+
+async def send_daily_expiring_holds_report() -> None:
+    """Generate and email a daily report of holds expiring today.
+
+    This job runs daily at 7 AM and sends staff a list of holds
+    expiring today so they can plan shelf clearing.
+    """
+    from .smart_hold_shelf_service import get_expiring_holds_sorted
+
+    logger.info("Generating daily expiring holds report")
+
+    try:
+        async with AsyncSessionLocal() as db:
+            # Get holds expiring in the next 24 hours
+            holds = await get_expiring_holds_sorted(db, hours_threshold=24)
+
+            if not holds:
+                logger.info("No holds expiring today")
+                return
+
+            # Build report email
+            items_html = ""
+            for hold in holds:
+                patron_name = hold.user.full_name if hold.user else "Unknown"
+                item_title = hold.item.title if hold.item else "Unknown"
+                slot = hold.shelf_slot or "Unassigned"
+                on_way = " (ON WAY)" if hold.patron_on_way else ""
+
+                items_html += f"""
+                <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">{slot}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">{item_title}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">{patron_name}{on_way}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">
+                        {hold.expires_at.strftime('%I:%M %p') if hold.expires_at else 'N/A'}
+                    </td>
+                </tr>
+                """
+
+            html_content = f"""
+            <div style="font-family: Arial, sans-serif; max-width: 700px; margin: 0 auto;">
+                <h2 style="color: {COLORS['heading']};">Daily Holds Expiring Report</h2>
+                <p><strong>{len(holds)} hold(s)</strong> expire today and need attention.</p>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background-color: #5C4F3D; color: white;">
+                            <th style="padding: 8px; text-align: left;">Shelf Slot</th>
+                            <th style="padding: 8px; text-align: left;">Title</th>
+                            <th style="padding: 8px; text-align: left;">Patron</th>
+                            <th style="padding: 8px; text-align: left;">Expires</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {items_html}
+                    </tbody>
+                </table>
+                <p style="color: {COLORS['text_light']}; font-size: 12px;">
+                    {settings.app_name} - Automated Hold Shelf Report
+                </p>
+            </div>
+            """
+
+            # Send to configured alert email or fallback to from_email
+            alert_email = settings.job_alert_email or settings.from_email
+            if alert_email:
+                await send_email(
+                    alert_email,
+                    f"Holds Expiring Today: {len(holds)} items",
+                    html_content,
+                )
+
+        logger.info(
+            "Daily expiring holds report sent",
+            extra={"holds_count": len(holds)},
+        )
+    except Exception as e:
+        logger.error(f"Error generating expiring holds report: {e}", exc_info=True)
+        raise
+
+
+async def check_shelf_capacity_alerts() -> None:
+    """Check hold shelf capacity across all branches and send alerts if needed.
+
+    This job runs every 2 hours and alerts staff when any branch
+    is over its warning threshold.
+    """
+    from .smart_hold_shelf_service import get_shelf_capacity_with_expiring
+    from ..models.multi_branch import Branch, BranchStatus
+
+    logger.info("Checking hold shelf capacity alerts")
+
+    try:
+        async with AsyncSessionLocal() as db:
+            # Get all active branches
+            branch_result = await db.execute(
+                select(Branch).where(Branch.status == BranchStatus.ACTIVE)
+            )
+            branches = branch_result.scalars().all()
+
+            alerts = []
+            for branch in branches:
+                capacity = await get_shelf_capacity_with_expiring(branch.id, db)
+                if capacity and capacity.get("is_over_warning"):
+                    alerts.append(capacity)
+
+            if not alerts:
+                logger.info("No shelf capacity alerts")
+                return
+
+            # Build alert email
+            alerts_html = ""
+            for alert in alerts:
+                alerts_html += f"""
+                <div style="background-color: #FFF3E0; padding: 15px; border-left: 4px solid #FF9800; margin: 10px 0;">
+                    <strong>{alert['branch_name']}</strong>:
+                    {alert['ready_holds_count']} / {alert['capacity_limit']}
+                    ({alert['capacity_percentage']}%)
+                    — {alert['expiring_today_count']} expire today,
+                    {alert['expiring_tomorrow_count']} expire tomorrow
+                </div>
+                """
+
+            html_content = f"""
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2 style="color: #E65100;">Hold Shelf Capacity Alert</h2>
+                <p>{len(alerts)} branch(es) are over the warning threshold.</p>
+                {alerts_html}
+                <p style="color: {COLORS['text_light']}; font-size: 12px;">
+                    {settings.app_name} - Automated Capacity Alert
+                </p>
+            </div>
+            """
+
+            alert_email = settings.job_alert_email or settings.from_email
+            if alert_email:
+                await send_email(
+                    alert_email,
+                    f"Hold Shelf Capacity Alert: {len(alerts)} branch(es) over threshold",
+                    html_content,
+                )
+
+        logger.info(
+            "Shelf capacity alerts sent",
+            extra={"alert_count": len(alerts)},
+        )
+    except Exception as e:
+        logger.error(f"Error checking shelf capacity: {e}", exc_info=True)
+        raise
