@@ -418,6 +418,12 @@ def register_marketing_hub_routers(app: FastAPI) -> None:
     app.include_router(marketing_hub.router, prefix="/api/v1")
 
 
+def register_shelf_reading_routers(app: FastAPI) -> None:
+    """Register shelf reading routers for shelf order verification."""
+    shelf_reading = _lazy_import('app.api.v1.shelf_reading')
+    app.include_router(shelf_reading.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -483,3 +489,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_pto_routers(app)
     # Marketing Hub - AI content generation
     register_marketing_hub_routers(app)
+    # Shelf reading - shelf order verification
+    register_shelf_reading_routers(app)
