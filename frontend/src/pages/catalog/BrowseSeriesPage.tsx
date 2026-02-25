@@ -77,9 +77,9 @@ export default function BrowseSeriesPage(): React.ReactElement {
   }
 
   return (
-    <div className={clsx('space-y-8 px-4 py-8 bg-[#f8f7f5] dark:bg-lsc-dark min-h-screen')}>
+    <div className={clsx('space-y-8 px-4 py-8 bg-lsc-cream dark:bg-lsc-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
-        <p className="inline-flex items-center rounded-full bg-[#ece8e2] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#5f5a52]">
+        <p className="inline-flex items-center rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
           Comic series browser
         </p>
         <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
@@ -137,10 +137,10 @@ export default function BrowseSeriesPage(): React.ReactElement {
             {seriesList.map((series) => (
               <article
                 key={series.series}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-[#e7e4df] dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200"
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-all duration-200"
               >
                 {/* Cover Image */}
-                <div className="w-full h-40 rounded-lg flex-shrink-0 overflow-hidden shadow-sm mb-4 bg-gradient-to-br from-[#4A6fa5] to-[#6B5B95]">
+                <div className="w-full h-40 rounded-lg flex-shrink-0 overflow-hidden shadow-sm mb-4 bg-gradient-to-br from-blue-700 to-purple-700">
                   {series.cover_url ? (
                     <img
                       src={series.cover_url}
@@ -149,7 +149,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                       loading="lazy"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#4A6fa5] to-[#6B5B95]">
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-700 to-purple-700">
                       <BookOpen aria-hidden="true" className="w-12 h-12 text-white/70" />
                     </div>
                   )}

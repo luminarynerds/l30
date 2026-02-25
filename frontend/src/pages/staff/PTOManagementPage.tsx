@@ -1,0 +1,316 @@
+import React, { useState, useEffect } from 'react';
+import { Calendar, Clock, AlertCircle, CheckCircle, Plus } from 'lucide-react';
+import { PTORequestForm, PTORequestData } from '../../components/pto/PTORequestForm';
+import { PTOBalanceCard } from '../../components/pto/PTOBalanceCard';
+import { PTOCalendarView } from '../../components/pto/PTOCalendarView';
+
+interface PTOBalance {
+  vacation: number;
+  sick: number;
+  personal: number;
+  bereavement: number;
+  [key: string]: number;
+}
+
+interface PTORequest {
+  id: number;
+  start_date: string;
+  end_date: string;
+  pto_type: string;
+  status: string;
+  reason?: string;
+}
+
+interface TeamCoverageInfo {
+  user_name: string;
+  start_date: string;
+  end_date: string;
+  pto_type: string;
+}
+
+export const PTOManagementPage: React.FC = () => {
+  const [showForm, setShowForm] = useState(false);
+  const [ptoBalance, setPTOBalance] = useState<PTOBalance>({
+    vacation: 0,
+    sick: 0,
+    personal: 0,
+    bereavement: 0,
+  });
+  const [requests, setRequests] = useState<PTORequest[]>([]);
+  const [teamCoverage, setTeamCoverage] = useState<TeamCoverageInfo[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>('');
+  const [success, setSuccess] = useState<string>('');
+
+  useEffect(() => {
+    loadPTOData();
+  }, []);
+
+  const loadPTOData = async () => {
+    setLoading(true);
+    try {
+      const [balanceRes, requestsRes, coverageRes] = await Promise.all([
+        fetch('/api/v1/pto/balance'),
+        fetch('/api/v1/pto/requests'),
+        fetch(`/api/v1/pto/team-coverage?start_date=${new Date().toISOString().split('T')[0]}&end_date=${getDateStr(90)}`),
+      ]);
+
+      if (balanceRes.ok) {
+        const balanceData = await balanceRes.json();
+        const balanceMap: PTOBalance = {
+          vacation: 0,
+          sick: 0,
+          personal: 0,
+          bereavement: 0,
+        };
+        balanceData.forEach((b: any) => {
+          balanceMap[b.pto_type] = b.accrued_days - b.used_days;
+        });
+        setPTOBalance(balanceMap);
+      }
+
+      if (requestsRes.ok) {
+        setRequests(await requestsRes.json());
+      }
+
+      if (coverageRes.ok) {
+        const coverage = await coverageRes.json();
+        setTeamCoverage(coverage.team_members_off || []);
+      }
+    } catch (err) {
+      setError('Failed to load PTO data');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getDateStr = (daysAhead: number): string => {
+    const date = new Date();
+    date.setDate(date.getDate() + daysAhead);
+    return date.toISOString().split('T')[0];
+  };
+
+  const handleFormSubmit = async (data: PTORequestData) => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/v1/pto/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+
+      setSuccess('PTO request submitted successfully!');
+      setShowForm(false);
+      await loadPTOData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to submit request');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancelRequest = async (requestId: number) => {
+    if (!confirm('Are you sure you want to cancel this request?')) return;
+
+    try {
+      const response = await fetch(`/api/v1/pto/requests/${requestId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to cancel request');
+      }
+
+      setSuccess('Request cancelled');
+      await loadPTOData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to cancel request');
+    }
+  };
+
+  const pendingRequests = requests.filter((r) => ['draft', 'submitted'].includes(r.status));
+  const approvedRequests = requests.filter((r) => r.status === 'approved');
+  const deniedRequests = requests.filter((r) => r.status === 'denied');
+
+  return (
+    <div className="space-y-8 p-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-3">
+            <Calendar className="w-8 h-8 text-indigo-600" />
+            PTO & Time Off
+          </h1>
+          <p className="text-earth-600 dark:text-earth-400 mt-1">
+            Request time off in under a minute. Rest is essential, not weakness.
+          </p>
+        </div>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700"
+        >
+          <Plus className="w-5 h-5" />
+          Request Time Off
+        </button>
+      </div>
+
+      {/* Success/Error Messages */}
+      {error && (
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex gap-3">
+          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+        </div>
+      )}
+      {success && (
+        <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex gap-3">
+          <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-green-700 dark:text-green-300">{success}</p>
+        </div>
+      )}
+
+      {/* Quick Request Form */}
+      {showForm && (
+        <div className="bg-white dark:bg-earth-800 rounded-lg p-6 shadow-lg border border-earth-200 dark:border-earth-700">
+          <PTORequestForm
+            onSubmit={handleFormSubmit}
+            isLoading={loading}
+            onCancel={() => setShowForm(false)}
+            userBalance={ptoBalance}
+            teamCoverage={teamCoverage}
+          />
+        </div>
+      )}
+
+      {/* Two-Column Layout: Balance + Calendar */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column: Balance and Info */}
+        <div className="lg:col-span-1 space-y-6">
+          {/* PTO Balance Cards */}
+          <div className="space-y-3">
+            <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50">Your PTO Balance</h2>
+            <PTOBalanceCard />
+          </div>
+
+          {/* Team at a Glance */}
+          <div className="bg-white dark:bg-earth-800 rounded-lg p-4 shadow border border-earth-200 dark:border-earth-700">
+            <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+              <Clock className="w-5 h-5 text-amber-600" />
+              Team Calendar Peek
+            </h3>
+            {teamCoverage.length > 0 ? (
+              <ul className="space-y-2 text-sm">
+                {teamCoverage.slice(0, 5).map((person, idx) => (
+                  <li key={idx} className="text-earth-700 dark:text-earth-300">
+                    <span className="font-medium">{person.user_name}</span>
+                    <span className="text-earth-600 dark:text-earth-400 text-xs ml-1">
+                      {person.start_date} to {person.end_date}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-earth-600 dark:text-earth-400">No team members out upcoming</p>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Calendar and Requests */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Calendar View */}
+          <div className="bg-white dark:bg-earth-800 rounded-lg p-4 shadow border border-earth-200 dark:border-earth-700">
+            <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">
+              {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+            </h2>
+            <PTOCalendarView />
+          </div>
+
+          {/* Requests Summary */}
+          <div className="space-y-3">
+            {/* Pending Requests */}
+            {pendingRequests.length > 0 && (
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                <h3 className="font-bold text-blue-900 dark:text-blue-100 mb-3">
+                  Pending Approval ({pendingRequests.length})
+                </h3>
+                <div className="space-y-2">
+                  {pendingRequests.map((req) => (
+                    <div key={req.id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
+                          {req.start_date} to {req.end_date}
+                        </p>
+                        <p className="text-xs text-earth-600 dark:text-earth-400">{req.pto_type}</p>
+                      </div>
+                      <button
+                        onClick={() => handleCancelRequest(req.id)}
+                        className="text-xs px-2 py-1 text-red-600 hover:text-red-700 dark:text-red-400"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Approved Requests */}
+            {approvedRequests.length > 0 && (
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                <h3 className="font-bold text-green-900 dark:text-green-100 mb-3">
+                  Approved ({approvedRequests.length})
+                </h3>
+                <div className="space-y-2">
+                  {approvedRequests.map((req) => (
+                    <div key={req.id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
+                          {req.start_date} to {req.end_date}
+                        </p>
+                        <p className="text-xs text-earth-600 dark:text-earth-400">{req.pto_type}</p>
+                      </div>
+                      <span className="text-xs font-medium text-green-600 dark:text-green-400">Approved ✓</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Denied Requests */}
+            {deniedRequests.length > 0 && (
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                <h3 className="font-bold text-red-900 dark:text-red-100 mb-3">
+                  Not Approved ({deniedRequests.length})
+                </h3>
+                <div className="space-y-2">
+                  {deniedRequests.map((req) => (
+                    <div key={req.id} className="p-2 bg-white dark:bg-earth-800 rounded">
+                      <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
+                        {req.start_date} to {req.end_date}
+                      </p>
+                      <p className="text-xs text-earth-600 dark:text-earth-400">{req.pto_type}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Empty State */}
+            {requests.length === 0 && (
+              <div className="p-6 bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg text-center">
+                <p className="text-earth-600 dark:text-earth-400">
+                  No PTO requests yet. Ready to request time off?
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
