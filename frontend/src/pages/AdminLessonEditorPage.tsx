@@ -517,7 +517,7 @@ export default function AdminLessonEditorPage() {
                         <button
                           type="button"
                           onClick={() => removeQuizQuestion(qIndex)}
-                          className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                          className="p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -552,7 +552,7 @@ export default function AdminLessonEditorPage() {
                               <button
                                 type="button"
                                 onClick={() => removeOption(qIndex, oIndex)}
-                                className="p-1 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition-colors"
+                                className="p-1 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded transition-colors"
                               >
                                 <X className="w-4 h-4" />
                               </button>

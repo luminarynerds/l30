@@ -117,7 +117,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             value={preferredWindow}
             onChange={(e) => setPreferredWindow(e.target.value)}
             placeholder="e.g., morning, afternoon, 9am-12pm"
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
           />
         </div>
 
@@ -131,7 +131,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             placeholder="e.g., Please leave at side door, special handling instructions"
             maxLength={500}
             rows={3}
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 resize-none"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
           />
           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
             {deliveryNotes.length}/500
@@ -234,7 +234,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             value={preferredWindow}
             onChange={(e) => setPreferredWindow(e.target.value)}
             placeholder="e.g., morning, afternoon, 9am-12pm"
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
           />
         </div>
 
@@ -248,7 +248,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             placeholder="e.g., Please leave at side door, large print edition preferred, accessible entrance required"
             maxLength={500}
             rows={4}
-            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 resize-none"
+            className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
           />
           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
             {deliveryNotes.length}/500 characters

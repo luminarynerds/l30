@@ -247,7 +247,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
                   </button>
                   <button
                     onClick={() => setDeleteConfirm(item)}
-                    className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                    className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                     title="Delete"
                   >
                     <Trash2 className="w-4 h-4" />

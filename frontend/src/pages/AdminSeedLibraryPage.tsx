@@ -729,7 +729,7 @@ function StrainsTab({
                       {!strain.is_verified && (
                         <button
                           onClick={() => onVerify(strain.id)}
-                          className="p-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
+                          className="p-2 text-green-600 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg transition-colors"
                           title="Verify"
                         >
                           <CheckCircle className="h-4 w-4" />
@@ -745,7 +745,7 @@ function StrainsTab({
                       {isAdmin && (
                         <button
                           onClick={() => onDelete(strain.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                          className="p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -842,14 +842,14 @@ function ModerationTab({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => onApprove(item.content_id)}
-                    className="p-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
+                    className="p-2 text-green-600 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg transition-colors"
                     title="Approve"
                   >
                     <CheckCircle className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setRejectingId(item.content_id)}
-                    className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                    className="p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                     title="Reject"
                   >
                     <XCircle className="h-5 w-5" />

@@ -277,7 +277,7 @@ export default function RoomBookingPage() {
         <button
           type="submit"
           disabled={loading || !selectedRoom || !selectedDate || !selectedTime}
-          className="w-full py-3 px-6 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 disabled:bg-gray-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+          className="w-full py-3 px-6 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
         >
           {loading ? (
             <>

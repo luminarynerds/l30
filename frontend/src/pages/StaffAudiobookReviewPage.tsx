@@ -194,12 +194,12 @@ function ReviewCard({ audiobook, onAction }: {
                   value={approvalNotes}
                   onChange={(e) => setApprovalNotes(e.target.value)}
                   placeholder="Optional approval notes..."
-                  className="w-full text-sm p-2 border border-green-200 dark:border-green-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-green-200 dark:border-green-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('approve')}
                   variant="outline"
-                  className="w-full text-green-700 dark:text-green-200 border-green-200 dark:border-green-800 hover:bg-green-50 dark:hover:bg-green-900/30 text-sm"
+                  className="w-full text-green-700 dark:text-green-200 border-green-200 dark:border-green-800 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/30 text-sm"
                 >
                   Approve Audiobook
                 </Button>
@@ -215,12 +215,12 @@ function ReviewCard({ audiobook, onAction }: {
                   value={revisionNotes}
                   onChange={(e) => setRevisionNotes(e.target.value)}
                   placeholder="What needs to be revised? (audio quality, metadata, etc.)"
-                  className="w-full text-sm p-2 border border-yellow-200 dark:border-yellow-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-yellow-200 dark:border-yellow-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('revision')}
                   variant="outline"
-                  className="w-full text-yellow-700 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 text-sm"
+                  className="w-full text-yellow-700 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800 hover:bg-yellow-50 dark:bg-yellow-900/20 dark:hover:bg-yellow-900/30 text-sm"
                   disabled={!revisionNotes.trim()}
                 >
                   Request Revision
@@ -237,12 +237,12 @@ function ReviewCard({ audiobook, onAction }: {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="Why is this audiobook being rejected?"
-                  className="w-full text-sm p-2 border border-red-200 dark:border-red-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-red-200 dark:border-red-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('reject')}
                   variant="outline"
-                  className="w-full text-red-700 dark:text-red-200 border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-sm"
+                  className="w-full text-red-700 dark:text-red-200 border-red-200 dark:border-red-800 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/30 text-sm"
                   disabled={!rejectionReason.trim()}
                 >
                   Reject Audiobook

@@ -60,11 +60,11 @@ export function UndoNotification({
 
   if (success) {
     return (
-      <div className="fixed bottom-4 right-4 bg-green-50 border border-green-200 rounded-lg p-4 shadow-lg flex items-center gap-3">
-        <CheckCircle className="text-green-600" size={20} />
+      <div className="fixed bottom-4 right-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 shadow-lg flex items-center gap-3" role="status">
+        <CheckCircle aria-hidden="true" className="text-green-600" size={20} />
         <div>
-          <p className="text-sm font-medium text-green-900">{actionDescription}</p>
-          <p className="text-xs text-green-700">Successfully undone</p>
+          <p className="text-sm font-medium text-green-900 dark:text-green-200">{actionDescription}</p>
+          <p className="text-xs text-green-700 dark:text-green-300">Successfully undone</p>
         </div>
       </div>
     );
@@ -72,30 +72,31 @@ export function UndoNotification({
 
   if (error) {
     return (
-      <div className="fixed bottom-4 right-4 bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg flex items-center gap-3">
-        <XCircle className="text-red-600" size={20} />
+      <div className="fixed bottom-4 right-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 shadow-lg flex items-center gap-3" role="alert">
+        <XCircle aria-hidden="true" className="text-red-600" size={20} />
         <div className="flex-1">
-          <p className="text-sm font-medium text-red-900">{actionDescription}</p>
-          <p className="text-xs text-red-700">{error}</p>
+          <p className="text-sm font-medium text-red-900 dark:text-red-200">{actionDescription}</p>
+          <p className="text-xs text-red-700 dark:text-red-300">{error}</p>
         </div>
         <button
           onClick={onDismiss}
-          className="text-red-600 hover:text-red-900 ml-2"
+          className="text-red-600 hover:text-red-900 dark:text-red-200 ml-2"
+          aria-label="Dismiss notification"
         >
-          ✕
+          <span aria-hidden="true">✕</span>
         </button>
       </div>
     );
   }
 
   return (
-    <div className="fixed bottom-4 right-4 bg-blue-50 border border-blue-200 rounded-lg p-4 shadow-lg max-w-sm">
+    <div className="fixed bottom-4 right-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 shadow-lg max-w-sm" role="alert">
       <div className="flex items-start gap-3">
-        <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
+        <AlertCircle aria-hidden="true" className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
 
         <div className="flex-1">
-          <p className="text-sm font-medium text-blue-900">{actionDescription}</p>
-          <p className="text-xs text-blue-700 mt-1">
+          <p className="text-sm font-medium text-blue-900 dark:text-blue-200">{actionDescription}</p>
+          <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
             Undo window expires in{' '}
             <span className="font-semibold">
               {timeRemaining} {timeRemaining === 1 ? 'second' : 'seconds'}
@@ -103,7 +104,7 @@ export function UndoNotification({
           </p>
 
           {isExpired && (
-            <p className="text-xs text-blue-700 font-semibold mt-2">
+            <p className="text-xs text-blue-700 dark:text-blue-300 font-semibold mt-2">
               ⏰ Undo window has expired
             </p>
           )}
@@ -125,7 +126,7 @@ export function UndoNotification({
               disabled={isLoading || isExpired}
               className={`px-3 py-1 text-sm font-medium rounded ${
                 isLoading || isExpired
-                  ? 'bg-blue-100 text-blue-400 cursor-not-allowed'
+                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-400 cursor-not-allowed'
                   : 'bg-blue-600 text-white hover:bg-blue-700'
               }`}
             >
@@ -135,9 +136,10 @@ export function UndoNotification({
 
           <button
             onClick={onDismiss}
-            className="text-blue-600 hover:text-blue-900"
+            className="text-blue-600 hover:text-blue-900 dark:text-blue-200"
+            aria-label="Dismiss notification"
           >
-            ✕
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
       </div>

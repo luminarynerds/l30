@@ -255,8 +255,8 @@ export default function FamilyReadingChallengesPage() {
                         <span
                           className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                             isActive
-                              ? 'bg-green-100 text-green-900'
-                              : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+                              ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                              : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-100'
                           }`}
                         >
                           {isActive ? 'Active' : 'Upcoming'}
@@ -388,10 +388,10 @@ export default function FamilyReadingChallengesPage() {
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-semibold ${
                         reg.progressPercentage >= 100
-                          ? 'bg-green-100 text-green-900'
+                          ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                           : reg.progressPercentage >= 75
-                            ? 'bg-blue-100 text-blue-900'
-                            : 'bg-yellow-100 text-yellow-900'
+                            ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200'
+                            : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                       }`}
                     >
                       {reg.progressPercentage.toFixed(0)}%
@@ -401,10 +401,10 @@ export default function FamilyReadingChallengesPage() {
                   <span
                     className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${
                       reg.status === 'completed'
-                        ? 'bg-green-100 text-green-900'
+                        ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                         : reg.status === 'active'
-                          ? 'bg-blue-100 text-blue-900'
-                          : 'bg-gray-100 text-gray-900'
+                          ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
                     }`}
                   >
                     {reg.status.charAt(0).toUpperCase() + reg.status.slice(1)}

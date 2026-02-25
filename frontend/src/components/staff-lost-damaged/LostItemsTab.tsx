@@ -120,14 +120,14 @@ export function LostItemsTab({
                           <>
                             <button
                               onClick={() => { setSelectedLostItem(item); setShowFoundModal(true) }}
-                              className="p-1.5 text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                              className="p-1.5 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
                               title="Mark as Found"
                             >
                               <CheckCircle className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => { setSelectedLostItem(item); setShowWriteOffModal(true) }}
-                              className="p-1.5 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-900/30 rounded-lg transition-colors"
+                              className="p-1.5 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-900/30 rounded-lg transition-colors"
                               title="Write Off"
                             >
                               <Archive className="w-4 h-4" />

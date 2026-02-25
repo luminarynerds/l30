@@ -69,39 +69,39 @@ Skill Level: ${booking.skill_level}
 
         <div className="space-y-6 py-4">
           {/* Booking Details */}
-          <div className="space-y-3 p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <h3 className="font-semibold text-blue-900">Session Details</h3>
+          <div className="space-y-3 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+            <h3 className="font-semibold text-blue-900 dark:text-blue-100">Session Details</h3>
 
             <div className="space-y-2 text-sm">
               <div className="flex items-start gap-2">
-                <span className="font-medium text-earth-600 min-w-24">Topic:</span>
-                <span className="text-earth-900">{booking.topic.replace(/_/g, ' ').toUpperCase()}</span>
+                <span className="font-medium text-earth-600 dark:text-earth-400 min-w-24">Topic:</span>
+                <span className="text-earth-900 dark:text-earth-50">{booking.topic.replace(/_/g, ' ').toUpperCase()}</span>
               </div>
 
               <div className="flex items-start gap-2">
-                <Calendar className="w-4 h-4 text-earth-600 mt-0.5" />
-                <div className="text-earth-900">
+                <Calendar className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5" />
+                <div className="text-earth-900 dark:text-earth-50">
                   {format(startTime, 'EEEE, MMMM d, yyyy')}
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <Clock className="w-4 h-4 text-earth-600 mt-0.5" />
-                <div className="text-earth-900">
+                <Clock className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5" />
+                <div className="text-earth-900 dark:text-earth-50">
                   {format(startTime, 'h:mm a')} - {format(endTime, 'h:mm a')} ({duration} min)
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <User className="w-4 h-4 text-earth-600 mt-0.5" />
-                <div className="text-earth-900">
+                <User className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5" />
+                <div className="text-earth-900 dark:text-earth-50">
                   Skill Level: <span className="font-medium">{booking.skill_level.charAt(0).toUpperCase() + booking.skill_level.slice(1)}</span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <span className="font-medium text-earth-600 min-w-24">Status:</span>
-                <span className="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
+                <span className="font-medium text-earth-600 dark:text-earth-400 min-w-24">Status:</span>
+                <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium rounded-full">
                   {booking.status.replace(/_/g, ' ').toUpperCase()}
                 </span>
               </div>
@@ -111,7 +111,7 @@ Skill Level: ${booking.skill_level}
           {/* Confirmation Code */}
           <div className="space-y-2">
             <Label className="text-sm font-semibold">Confirmation ID</Label>
-            <div className="flex items-center gap-2 p-3 bg-earth-100 rounded border border-earth-300">
+            <div className="flex items-center gap-2 p-3 bg-earth-100 dark:bg-earth-700 rounded border border-earth-300 dark:border-earth-600">
               <code className="flex-1 font-mono text-sm">{booking.id}</code>
               <Button
                 size="sm"
@@ -125,7 +125,7 @@ Skill Level: ${booking.skill_level}
           </div>
 
           {/* Reminder Preference */}
-          <div className="flex items-center space-x-2 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+          <div className="flex items-center space-x-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
             <Checkbox
               id="reminder"
               checked={wantReminder}
@@ -140,9 +140,9 @@ Skill Level: ${booking.skill_level}
           </div>
 
           {/* Next Steps */}
-          <div className="space-y-2 p-3 bg-earth-50 rounded border border-earth-200">
-            <h4 className="font-semibold text-sm text-earth-900">What's Next?</h4>
-            <ol className="space-y-1 text-sm text-earth-700 list-decimal list-inside">
+          <div className="space-y-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
+            <h4 className="font-semibold text-sm text-earth-900 dark:text-earth-50">What's Next?</h4>
+            <ol className="space-y-1 text-sm text-earth-700 dark:text-earth-200 list-decimal list-inside">
               <li>Check your email for confirmation details</li>
               <li>Arrive 5 minutes early to your session</li>
               <li>Our staff will help you achieve your tech goals!</li>
@@ -152,11 +152,11 @@ Skill Level: ${booking.skill_level}
 
           {/* Contact Info */}
           {booking.contact_email && (
-            <div className="flex items-start gap-2 p-3 bg-earth-50 rounded border border-earth-200 text-sm">
-              <Mail className="w-4 h-4 text-earth-600 mt-0.5 flex-shrink-0" />
+            <div className="flex items-start gap-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700 text-sm">
+              <Mail className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5 flex-shrink-0" />
               <div>
-                <div className="font-medium text-earth-900">Confirmation sent to:</div>
-                <div className="text-earth-600">{booking.contact_email}</div>
+                <div className="font-medium text-earth-900 dark:text-earth-50">Confirmation sent to:</div>
+                <div className="text-earth-600 dark:text-earth-400">{booking.contact_email}</div>
               </div>
             </div>
           )}

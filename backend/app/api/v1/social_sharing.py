@@ -17,7 +17,6 @@ from ...models import (
     SharePlatform, ShareStatistics
 )
 from ...models.social_sharing import SocialSharingConfig
-from .dependencies import get_current_user
 from ...models.user import User, UserRole
 from .auth import get_current_user
 

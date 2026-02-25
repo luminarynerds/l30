@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Sparkles, Server, ShieldCheck, EyeOff, Lightbulb,
+  Sparkles, Server, ShieldCheck, EyeOff, Lightbulb, Cpu,
   PenTool, BookOpen, Cat, Sprout, ChevronDown, ChevronUp, Send, Headphones,
   MapPin, Palette, Lock, Eye, Loader, ExternalLink
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
 interface ChatMessage {
@@ -241,22 +242,11 @@ export default function AIToolsPage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-10">
-      {/* Header */}
-      <div className="text-center">
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <Sparkles aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-        </div>
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-          AI at the Library
-        </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
-          Smart tools that run locally, respect your privacy, and actually help.
-        </p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-          Built by library people for library people. We promise no buzzwords.
-        </p>
-      </div>
+    <StandardPageLayout
+      title="AI at the Library"
+      subtitle="Smart tools that run locally, respect your privacy, and actually help."
+      icon={Cpu}
+    >
 
       {/* AI Promise */}
       <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
@@ -920,7 +910,7 @@ export default function AIToolsPage(): React.ReactElement {
                 disabled={ernieLoading}
                 placeholder="Ask Ernie something..."
                 aria-label="Ask Ernie AI a question"
-                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 disabled:opacity-50"
+                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 disabled:opacity-50"
               />
               <button
                 type="submit"
@@ -1111,6 +1101,6 @@ export default function AIToolsPage(): React.ReactElement {
           </a>
         </div>
       </section>
-    </div>
+    </StandardPageLayout>
   )
 }

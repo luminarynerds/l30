@@ -275,12 +275,12 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{v.name}</td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.email}</td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{v.phone || '-'}</td>
-                      <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-earth-100 text-earth-700'}`}>{v.status}</span></td>
+                      <td className="px-4 py-3"><span className={`px-2 py-1 text-xs rounded ${v.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200'}`}>{v.status}</span></td>
                       <td className="px-4 py-3 text-right flex gap-2 justify-end">
                         <button onClick={() => openVendorForm(v)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit vendor ${v.name}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
-                        <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-red-600 hover:text-red-700 rounded-xl" aria-label={`Delete vendor ${v.name}`}>
+                        <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-red-600 hover:text-red-700 dark:text-red-300 rounded-xl" aria-label={`Delete vendor ${v.name}`}>
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </td>
@@ -316,7 +316,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                         <button onClick={() => openOrderForm(o)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit order ${o.po_number}`}>
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
-                        <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-red-600 hover:text-red-700 rounded-xl" aria-label={`Delete order ${o.po_number}`}>
+                        <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-red-600 hover:text-red-700 dark:text-red-300 rounded-xl" aria-label={`Delete order ${o.po_number}`}>
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </td>

@@ -173,7 +173,7 @@ const FunnelChart: React.FC<{
 
   if (funnelData.length === 0) {
     return (
-      <div className="p-8 text-center text-gray-500">
+      <div className="p-8 text-center text-earth-600 dark:text-earth-400">
         No funnel data available
       </div>
     )
@@ -196,9 +196,9 @@ const FunnelChart: React.FC<{
           <div key={idx} className="space-y-1">
             <div className="flex justify-between text-sm">
               <span className="font-medium">{item.stage}</span>
-              <span className="text-gray-600">{item.count} sessions</span>
+              <span className="text-earth-600 dark:text-earth-400">{item.count} sessions</span>
             </div>
-            <div className="h-8 bg-gray-100 rounded-lg overflow-hidden">
+            <div className="h-8 bg-earth-100 dark:bg-earth-700 rounded-lg overflow-hidden">
               <div
                 className={cn(
                   'h-full flex items-center px-2 text-white text-xs font-semibold transition-all',
@@ -218,19 +218,19 @@ const FunnelChart: React.FC<{
       {/* Time metrics */}
       <div className="grid grid-cols-3 gap-4 pt-4 border-t">
         <div className="text-center">
-          <div className="text-xs text-gray-600">Avg Time</div>
+          <div className="text-xs text-earth-600 dark:text-earth-400">Avg Time</div>
           <div className="font-semibold">
             {(stages[stages.length - 1]?.avg_time_to_stage_ms / 1000).toFixed(1)}s
           </div>
         </div>
         <div className="text-center">
-          <div className="text-xs text-gray-600">Median Time</div>
+          <div className="text-xs text-earth-600 dark:text-earth-400">Median Time</div>
           <div className="font-semibold">
             {(stages[stages.length - 1]?.median_time_to_stage_ms / 1000).toFixed(1)}s
           </div>
         </div>
         <div className="text-center">
-          <div className="text-xs text-gray-600">Error Rate</div>
+          <div className="text-xs text-earth-600 dark:text-earth-400">Error Rate</div>
           <div className="font-semibold">
             {(
               (stages.reduce((sum, s) => sum + s.error_count, 0) /
@@ -252,7 +252,7 @@ const DropOffAnalysis: React.FC<{
 }> = ({ journey_type, dropoff_points, abandonment_rate }) => {
   if (dropoff_points.length === 0) {
     return (
-      <div className="p-8 text-center text-gray-500">
+      <div className="p-8 text-center text-earth-600 dark:text-earth-400">
         No drop-off data available
       </div>
     )
@@ -279,11 +279,11 @@ const DropOffAnalysis: React.FC<{
                   {point.dropoff_count} users
                 </span>
               </div>
-              <div className="text-xs text-gray-600">
+              <div className="text-xs text-earth-600 dark:text-earth-400">
                 {point.dropoff_rate.toFixed(1)}% abandonment rate
               </div>
               {point.primary_reason && (
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                   Reason: {point.primary_reason}
                 </div>
               )}
@@ -298,7 +298,7 @@ const DropOffAnalysis: React.FC<{
 const AlertsPanel: React.FC<{ alerts: RegressionAlert[] }> = ({ alerts }) => {
   if (alerts.length === 0) {
     return (
-      <Alert className="bg-green-50 border-green-200">
+      <Alert className="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
         <Activity className="h-4 w-4 text-green-600" />
         <AlertTitle>All Systems Healthy</AlertTitle>
         <AlertDescription>
@@ -315,10 +315,10 @@ const AlertsPanel: React.FC<{ alerts: RegressionAlert[] }> = ({ alerts }) => {
           key={alert.alert_id}
           className={cn(
             alert.severity === 'high'
-              ? 'bg-red-50 border-red-200'
+              ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
               : alert.severity === 'medium'
-                ? 'bg-yellow-50 border-yellow-200'
-                : 'bg-blue-50 border-blue-200'
+                ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800'
+                : 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
           )}
         >
           <AlertTriangle
@@ -349,7 +349,7 @@ const SegmentMetricsView: React.FC<{
 }> = ({ segments }) => {
   if (segments.length === 0) {
     return (
-      <div className="p-8 text-center text-gray-500">
+      <div className="p-8 text-center text-earth-600 dark:text-earth-400">
         No segment data available
       </div>
     )
@@ -368,13 +368,13 @@ const SegmentMetricsView: React.FC<{
             {deviceSegments.map((seg, idx) => (
               <Card key={idx}>
                 <CardContent className="pt-4">
-                  <div className="text-sm font-medium text-gray-600 mb-2">
+                  <div className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
                     {seg.device_type}
                   </div>
                   <div className="text-2xl font-bold text-blue-600 mb-2">
                     {seg.completion_rate.toFixed(1)}%
                   </div>
-                  <div className="text-xs text-gray-600">
+                  <div className="text-xs text-earth-600 dark:text-earth-400">
                     {seg.total_sessions} sessions
                   </div>
                 </CardContent>
@@ -391,13 +391,13 @@ const SegmentMetricsView: React.FC<{
             {userTypeSegments.map((seg, idx) => (
               <Card key={idx}>
                 <CardContent className="pt-4">
-                  <div className="text-sm font-medium text-gray-600 mb-2">
+                  <div className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
                     {seg.user_type}
                   </div>
                   <div className="text-2xl font-bold text-blue-600 mb-2">
                     {seg.completion_rate.toFixed(1)}%
                   </div>
-                  <div className="text-xs text-gray-600">
+                  <div className="text-xs text-earth-600 dark:text-earth-400">
                     {seg.total_sessions} sessions
                   </div>
                 </CardContent>
@@ -414,19 +414,19 @@ const SegmentMetricsView: React.FC<{
             <CardContent className="pt-4">
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <div className="text-xs text-gray-600">Completion Rate</div>
+                  <div className="text-xs text-earth-600 dark:text-earth-400">Completion Rate</div>
                   <div className="text-2xl font-bold text-blue-600">
                     {accessibilitySegments[0].completion_rate.toFixed(1)}%
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-600">Sessions</div>
+                  <div className="text-xs text-earth-600 dark:text-earth-400">Sessions</div>
                   <div className="text-2xl font-bold text-blue-600">
                     {accessibilitySegments[0].total_sessions}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-600">Error Rate</div>
+                  <div className="text-xs text-earth-600 dark:text-earth-400">Error Rate</div>
                   <div className="text-2xl font-bold text-red-600">
                     {accessibilitySegments[0].error_rate.toFixed(1)}%
                   </div>
@@ -490,7 +490,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
           <div className="animate-spin mb-4">
             <RefreshCw className="h-8 w-8 text-blue-600" />
           </div>
-          <p className="text-gray-600">Loading analytics...</p>
+          <p className="text-earth-600 dark:text-earth-400">Loading analytics...</p>
         </div>
       </div>
     )
@@ -500,15 +500,15 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
   const currentDropOffData = dashboardData?.dropoffs?.[selectedJourney]
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
               Journey Analytics Dashboard
             </h1>
-            <p className="text-gray-600 mt-1">
+            <p className="text-earth-600 dark:text-earth-400 mt-1">
               Real-time patron journey metrics and insights
             </p>
           </div>
@@ -550,7 +550,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
             />
             <label
               htmlFor="autoRefresh"
-              className="text-sm font-medium text-gray-700 cursor-pointer"
+              className="text-sm font-medium text-earth-700 dark:text-earth-200 cursor-pointer"
             >
               Auto-refresh ({refreshCountdown}s)
             </label>
@@ -559,7 +559,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
 
         {/* Alerts */}
         {dashboardData?.alerts && dashboardData.alerts.length > 0 && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
             <AlertsPanel alerts={dashboardData.alerts} />
           </div>
         )}
@@ -587,7 +587,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
                         journeyType={journey}
                       />
                     ) : (
-                      <div className="p-8 text-center text-gray-500">
+                      <div className="p-8 text-center text-earth-600 dark:text-earth-400">
                         No data available for this journey
                       </div>
                     )}
@@ -613,7 +613,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
                   abandonment_rate={currentDropOffData.overall_abandonment_rate}
                 />
               ) : (
-                <div className="p-8 text-center text-gray-500">
+                <div className="p-8 text-center text-earth-600 dark:text-earth-400">
                   No drop-off data
                 </div>
               )}
@@ -629,7 +629,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
               {dashboardData?.segments && dashboardData.segments.length > 0 ? (
                 <SegmentMetricsView segments={dashboardData.segments} />
               ) : (
-                <div className="p-8 text-center text-gray-500">
+                <div className="p-8 text-center text-earth-600 dark:text-earth-400">
                   No segmentation data
                 </div>
               )}
@@ -638,7 +638,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="text-center text-sm text-gray-600 py-4">
+        <div className="text-center text-sm text-earth-600 dark:text-earth-400 py-4">
           Last updated: {dashboardData?.timestamp && new Date(dashboardData.timestamp).toLocaleString()}
         </div>
       </div>

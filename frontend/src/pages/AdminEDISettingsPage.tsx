@@ -24,6 +24,7 @@ import {
 import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
 import * as ediApi from "../api/edi-api"
+import { getVendors, type Vendor } from "@/api/acquisition-api"
 
 export default function AdminEDISettingsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -39,6 +40,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
   const [isTesting, setIsTesting] = useState<number | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [vendorsList, setVendorsList] = useState<Vendor[]>([])
 
   const [profileForm, setProfileForm] = useState<ediApi.VendorEDIProfileCreate>({
     vendor_id: 0,
@@ -95,8 +97,16 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     }
   }, [])
 
+  const fetchVendors = useCallback(async () => {
+    try {
+      const data = await getVendors({ per_page: 100, status: 'active' })
+      setVendorsList(data.items)
+    } catch { /* silent */ }
+  }, [])
+
   useEffect(() => {
     if (token && isAuthenticated) {
+      fetchVendors()
       fetchProfiles()
       fetchStats()
       fetchTransactions()
@@ -451,7 +461,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => setDeleteConfirm(profile.id)}
-                            className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                            className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
                             title="Delete profile"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -562,14 +572,18 @@ export default function AdminEDISettingsPage(): React.ReactElement {
             <div className="p-4 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Vendor ID <span className="text-red-500">*</span>
+                  Vendor <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="number"
-                  value={profileForm.vendor_id || ""}
+                <select
+                  value={profileForm.vendor_id || 0}
                   onChange={(e) => setProfileForm({ ...profileForm, vendor_id: parseInt(e.target.value) || 0 })}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                />
+                >
+                  <option value={0}>Select vendor...</option>
+                  {vendorsList.map(v => (
+                    <option key={v.id} value={v.id}>{v.name} ({v.code})</option>
+                  ))}
+                </select>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>

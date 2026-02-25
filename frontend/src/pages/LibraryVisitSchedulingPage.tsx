@@ -242,10 +242,10 @@ export default function LibraryVisitSchedulingPage() {
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                           visit.status === 'scheduled'
-                            ? 'bg-blue-100 text-blue-900'
+                            ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200'
                             : visit.status === 'completed'
-                              ? 'bg-green-100 text-green-900'
-                              : 'bg-red-100 text-red-900'
+                              ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
+                              : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
                         }`}
                       >
                         {visit.status.charAt(0).toUpperCase() + visit.status.slice(1)}
@@ -343,7 +343,7 @@ export default function LibraryVisitSchedulingPage() {
                   </thead>
                   <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                     {requests.map((request) => (
-                      <tr key={request.id} className="hover:bg-earth-50 dark:hover:bg-earth-700 transition">
+                      <tr key={request.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition">
                         <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
                           {new Date(request.requestDate).toLocaleDateString()}
                         </td>
@@ -358,12 +358,12 @@ export default function LibraryVisitSchedulingPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${
                               request.status === 'approved'
-                                ? 'bg-green-100 text-green-900'
+                                ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : request.status === 'scheduled'
-                                  ? 'bg-blue-100 text-blue-900'
+                                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200'
                                   : request.status === 'pending'
-                                    ? 'bg-yellow-100 text-yellow-900'
-                                    : 'bg-red-100 text-red-900'
+                                    ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                                    : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
                             }`}
                           >
                             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}

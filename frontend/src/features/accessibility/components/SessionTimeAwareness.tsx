@@ -204,7 +204,7 @@ export function SessionTimeAwareness({
             <h3 className="font-medium text-earth-900 dark:text-earth-100">Session Info</h3>
             <button
               onClick={() => setShowSessionInfo(false)}
-              className="text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
+              className="text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300"
               aria-label="Close session info"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -274,7 +274,7 @@ export function SessionTimeAwareness({
             </button>
             <button
               onClick={dismissReminder}
-              className="px-3 py-1 bg-white/20 rounded-full text-sm hover:bg-white/30 transition-colors"
+              className="px-3 py-1 bg-white dark:bg-earth-800/20 rounded-full text-sm hover:bg-white/30 transition-colors"
               aria-label="Remind me later"
             >
               Later

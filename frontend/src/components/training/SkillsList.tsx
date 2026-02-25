@@ -117,7 +117,7 @@ export const SkillsList: React.FC<{
             aria-label="Search skills by name"
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-            className="w-full rounded-xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-400 dark:placeholder-earth-400 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="w-full rounded-xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           />
         </div>
 
@@ -261,7 +261,7 @@ export const SkillsList: React.FC<{
                       <button
                         onClick={() => setDeleteSkillConfirm({ id: skill.id, name: skill.name })}
                         disabled={deleting === skill.id}
-                        className="rounded-xl p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-xl p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
                         aria-label={`Delete skill ${skill.name}`}
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />

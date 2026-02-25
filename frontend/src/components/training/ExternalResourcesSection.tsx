@@ -177,7 +177,7 @@ export default function ExternalResourcesSection({
                 <h3 className="font-semibold text-earth-900 dark:text-white">Filter Resources</h3>
                 <button
                   onClick={() => setShowFilterPanel(false)}
-                  className="text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                  className="text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
                 >
                   <X className="w-5 h-5" />
                 </button>

@@ -177,7 +177,7 @@ export function KeyboardShortcutsSettings() {
                 disabled={!recordingKey || capturedKeys.length === 0}
                 className={`w-full px-4 py-3 rounded-lg font-medium transition-colors ${
                   !recordingKey || capturedKeys.length === 0
-                    ? 'bg-earth-200 dark:bg-earth-700 text-earth-500 cursor-not-allowed'
+                    ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-400 cursor-not-allowed'
                     : 'bg-blue-600 hover:bg-blue-700 text-white'
                 }`}
               >

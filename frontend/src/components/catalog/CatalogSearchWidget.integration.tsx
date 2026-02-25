@@ -22,7 +22,7 @@ export function CatalogPageWithModal() {
   return (
     <div className="min-h-screen bg-lsc-cream">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-lsc-border">
+      <header className="bg-white dark:bg-earth-800 shadow-sm border-b border-lsc-border">
         <div className="max-w-7xl mx-auto px-6 py-8">
           <h1 className="text-4xl font-bold font-serif text-lsc-dark">Library Catalog</h1>
           <p className="text-lsc-dark/70 mt-2">
@@ -65,7 +65,7 @@ export function CatalogPageWithNavigation() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white dark:bg-earth-800">
       <div className="max-w-7xl mx-auto px-6 py-12">
         <h1 className="text-3xl font-bold font-serif text-lsc-dark mb-8">Browse Catalog</h1>
         <CatalogSearchWidget
@@ -85,7 +85,7 @@ export function CatalogPageWithNavigation() {
  */
 export function ChildrensBooksSearch() {
   return (
-    <div className="p-6 bg-white">
+    <div className="p-6 bg-white dark:bg-earth-800">
       <h2 className="text-2xl font-bold font-serif text-lsc-dark mb-6">Children's Books</h2>
       <CatalogSearchWidget
         initialQuery="children"
@@ -106,7 +106,7 @@ export function FictionSearch() {
   })
 
   return (
-    <div className="p-6 bg-white">
+    <div className="p-6 bg-white dark:bg-earth-800">
       <h2 className="text-2xl font-bold font-serif text-lsc-dark mb-6">Fiction Books</h2>
       <CatalogSearchWidget
         showFilters={true}
@@ -128,7 +128,7 @@ export function SearchResultsPage({ query }: { query: string }) {
   const [resultCount, setResultCount] = React.useState(0)
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white dark:bg-earth-800">
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Search Header */}
         <div className="mb-8">
@@ -174,9 +174,9 @@ export function ItemDetailModal({
 }: ItemDetailModalProps) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
+      <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-lsc-border p-6 flex items-center justify-between">
+        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-border p-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold font-serif text-lsc-dark">Item Details</h2>
           <button
             onClick={onClose}
@@ -312,7 +312,7 @@ export function ItemDetailModal({
  */
 export function SearchDashboardWidget() {
   return (
-    <div className="bg-white rounded-lg shadow p-6 border border-lsc-border">
+    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 border border-lsc-border">
       <h3 className="text-lg font-bold font-serif text-lsc-dark mb-4">Quick Search</h3>
       <CatalogSearchWidget
         showFilters={false}
@@ -354,7 +354,7 @@ export function SearchWithRecommendations() {
 
       {/* Recommendations Sidebar */}
       {selectedItem && (
-        <aside className="bg-white rounded-lg p-6 border border-lsc-border shadow h-fit">
+        <aside className="bg-white dark:bg-earth-800 rounded-lg p-6 border border-lsc-border shadow h-fit">
           <h3 className="text-lg font-bold font-serif text-lsc-dark mb-4">
             Related to: {selectedItem.title}
           </h3>

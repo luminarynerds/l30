@@ -44,7 +44,7 @@ function ServiceCard({ title, description, icon, href, cta, highlights, color }:
     <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow group">
       {/* Header */}
       <div className={`${color} p-6`}>
-        <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-xl bg-white dark:bg-earth-800/20 flex items-center justify-center mb-3">
           {icon}
         </div>
         <h3 className="text-xl font-serif font-bold text-white">

@@ -106,7 +106,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
             `}
           >
             <Icon
-              className={`w-5 h-5 ${isActive ? colors.text : 'text-earth-500 dark:text-earth-400'}`}
+              className={`w-5 h-5 ${isActive ? colors.text : 'text-earth-600 dark:text-earth-400'}`}
               aria-hidden="true"
             />
           </div>
@@ -123,7 +123,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
             </div>
             <p
               id={`preset-${preset.id}-desc`}
-              className="text-sm text-earth-500 dark:text-earth-400 mt-0.5"
+              className="text-sm text-earth-600 dark:text-earth-400 mt-0.5"
             >
               {preset.description}
             </p>
@@ -134,7 +134,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
       {/* Expand details button */}
       <button
         onClick={() => setShowDetails(!showDetails)}
-        className="absolute top-4 right-4 p-1 text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 rounded"
+        className="absolute top-4 right-4 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300 rounded"
         aria-expanded={showDetails}
         aria-label={showDetails ? 'Hide details' : 'Show details'}
       >
@@ -232,7 +232,7 @@ export function AccessibilityPresetSelector({
         </div>
         <button
           onClick={handleReset}
-          className="flex items-center gap-2 px-3 py-2 text-sm text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-sm text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
           aria-label="Reset to default settings"
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function AccessibilityPresetSelector({
       </div>
 
       {filteredPresets.length === 0 && (
-        <p className="text-center text-earth-500 dark:text-earth-400 py-8">
+        <p className="text-center text-earth-600 dark:text-earth-400 py-8">
           No presets found matching "{searchQuery}"
         </p>
       )}

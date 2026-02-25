@@ -94,37 +94,37 @@ function getScoreColor(score: number): string {
 }
 
 function getScoreBg(score: number): string {
-  if (score >= 90) return 'bg-green-100';
-  if (score >= 80) return 'bg-green-50';
-  if (score >= 70) return 'bg-yellow-50';
-  if (score >= 60) return 'bg-orange-50';
-  return 'bg-red-50';
+  if (score >= 90) return 'bg-green-100 dark:bg-green-900/30';
+  if (score >= 80) return 'bg-green-50 dark:bg-green-900/20';
+  if (score >= 70) return 'bg-yellow-50 dark:bg-yellow-900/20';
+  if (score >= 60) return 'bg-orange-50 dark:bg-orange-900/20';
+  return 'bg-red-50 dark:bg-red-900/20';
 }
 
 function getFatigueBg(level: string): string {
   switch (level) {
-    case 'critical': return 'bg-red-100 text-red-800';
-    case 'high': return 'bg-orange-100 text-orange-800';
-    case 'moderate': return 'bg-yellow-100 text-yellow-800';
-    default: return 'bg-green-100 text-green-800';
+    case 'critical': return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300';
+    case 'high': return 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300';
+    case 'moderate': return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300';
+    default: return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300';
   }
 }
 
 function getUrgencyBg(urgency: string): string {
   switch (urgency) {
-    case 'emergency': return 'bg-red-100 text-red-800 border-red-300';
-    case 'high': return 'bg-orange-100 text-orange-800 border-orange-300';
-    case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-300';
-    default: return 'bg-blue-100 text-blue-800 border-blue-300';
+    case 'emergency': return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700';
+    case 'high': return 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 border-orange-300 dark:border-orange-700';
+    case 'medium': return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700';
+    default: return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-700';
   }
 }
 
 function getStatusBadge(status: string): string {
   switch (status) {
-    case 'optimal': return 'bg-green-100 text-green-800';
-    case 'feasible': return 'bg-yellow-100 text-yellow-800';
-    case 'infeasible': return 'bg-red-100 text-red-800';
-    default: return 'bg-earth-100 text-earth-800';
+    case 'optimal': return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300';
+    case 'feasible': return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300';
+    case 'infeasible': return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300';
+    default: return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100';
   }
 }
 
@@ -132,8 +132,8 @@ function getStatusBadge(status: string): string {
 function FairnessBar({ label, score }: { label: string; score: number }) {
   return (
     <div className="flex items-center gap-3 py-1">
-      <span className="text-sm text-earth-600 w-24">{label}</span>
-      <div className="flex-1 bg-earth-200 rounded-full h-2.5">
+      <span className="text-sm text-earth-600 dark:text-earth-400 w-24">{label}</span>
+      <div className="flex-1 bg-earth-200 dark:bg-earth-600 rounded-full h-2.5">
         <div
           className={`h-2.5 rounded-full ${
             score >= 80 ? 'bg-green-500' : score >= 60 ? 'bg-yellow-500' : 'bg-red-500'
@@ -212,8 +212,8 @@ export default function FairSchedulingDashboardPage() {
   if (error) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-red-800">{error}</p>
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+          <p className="text-red-800 dark:text-red-300">{error}</p>
           <button onClick={fetchDashboard} className="mt-2 text-red-600 underline">Retry</button>
         </div>
       </div>
@@ -227,8 +227,8 @@ export default function FairSchedulingDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-earth-900">Fair Scheduling Dashboard</h1>
-          <p className="text-sm text-earth-500">
+          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Fair Scheduling Dashboard</h1>
+          <p className="text-sm text-earth-600 dark:text-earth-400">
             Transparent, equitable staff scheduling with constraint optimization
           </p>
         </div>
@@ -244,14 +244,14 @@ export default function FairSchedulingDashboardPage() {
       {/* Top-Level Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className={`rounded-lg p-4 border ${getScoreBg(data.overall_fairness_score)}`}>
-          <p className="text-sm text-earth-600">Overall Fairness</p>
+          <p className="text-sm text-earth-600 dark:text-earth-400">Overall Fairness</p>
           <p className={`text-3xl font-bold ${getScoreColor(data.overall_fairness_score)}`}>
             {data.overall_fairness_score.toFixed(0)}
           </p>
-          <p className="text-xs text-earth-500">Target: 85+</p>
+          <p className="text-xs text-earth-600 dark:text-earth-400">Target: 85+</p>
         </div>
-        <div className="rounded-lg p-4 border bg-white">
-          <p className="text-sm text-earth-600">Active Generation</p>
+        <div className="rounded-lg p-4 border bg-white dark:bg-earth-800">
+          <p className="text-sm text-earth-600 dark:text-earth-400">Active Generation</p>
           <p className="text-lg font-semibold">
             {data.current_generation ? (
               <span className={`inline-flex px-2 py-0.5 text-xs rounded-full ${getStatusBadge(data.current_generation.status)}`}>
@@ -260,38 +260,38 @@ export default function FairSchedulingDashboardPage() {
             ) : 'None'}
           </p>
           {data.current_generation && (
-            <p className="text-xs text-earth-500">
+            <p className="text-xs text-earth-600 dark:text-earth-400">
               {data.current_generation.total_shifts_assigned} shifts assigned
             </p>
           )}
         </div>
-        <div className="rounded-lg p-4 border bg-white">
-          <p className="text-sm text-earth-600">Team Fatigue</p>
+        <div className="rounded-lg p-4 border bg-white dark:bg-earth-800">
+          <p className="text-sm text-earth-600 dark:text-earth-400">Team Fatigue</p>
           <p className="text-lg font-semibold">
             Avg: {data.fatigue_summary.average_score.toFixed(0)}/100
           </p>
           <div className="flex gap-1 mt-1">
             {data.fatigue_summary.levels.critical > 0 && (
-              <span className="text-xs px-1.5 py-0.5 rounded bg-red-100 text-red-700">
+              <span className="text-xs px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">
                 {data.fatigue_summary.levels.critical} critical
               </span>
             )}
             {data.fatigue_summary.levels.high > 0 && (
-              <span className="text-xs px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">
+              <span className="text-xs px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300">
                 {data.fatigue_summary.levels.high} high
               </span>
             )}
           </div>
         </div>
-        <div className="rounded-lg p-4 border bg-white">
-          <p className="text-sm text-earth-600">Open Call-Outs</p>
-          <p className="text-3xl font-bold text-earth-900">{data.open_callouts.length}</p>
-          <p className="text-xs text-earth-500">Needing coverage</p>
+        <div className="rounded-lg p-4 border bg-white dark:bg-earth-800">
+          <p className="text-sm text-earth-600 dark:text-earth-400">Open Call-Outs</p>
+          <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{data.open_callouts.length}</p>
+          <p className="text-xs text-earth-600 dark:text-earth-400">Needing coverage</p>
         </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="border-b border-earth-200 mb-6">
+      <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
         <nav className="flex gap-6">
           {(['overview', 'fairness', 'fatigue', 'callouts', 'preferences', 'payroll'] as const).map(tab => (
             <button
@@ -300,7 +300,7 @@ export default function FairSchedulingDashboardPage() {
               className={`pb-3 px-1 text-sm font-medium border-b-2 ${
                 activeTab === tab
                   ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-earth-500 hover:text-earth-700'
+                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -314,43 +314,43 @@ export default function FairSchedulingDashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Schedule Generation Status */}
           {data.current_generation && (
-            <div className="bg-white rounded-lg border p-5">
-              <h3 className="font-semibold text-earth-900 mb-3">Latest Schedule Generation</h3>
+            <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+              <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Latest Schedule Generation</h3>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Period</span>
+                  <span className="text-earth-600 dark:text-earth-400">Period</span>
                   <span>{data.current_generation.period_start} to {data.current_generation.period_end}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Status</span>
+                  <span className="text-earth-600 dark:text-earth-400">Status</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs ${getStatusBadge(data.current_generation.status)}`}>
                     {data.current_generation.status}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Shifts Assigned</span>
+                  <span className="text-earth-600 dark:text-earth-400">Shifts Assigned</span>
                   <span className="font-medium">{data.current_generation.total_shifts_assigned}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Violations</span>
+                  <span className="text-earth-600 dark:text-earth-400">Violations</span>
                   <span className={data.current_generation.total_violations > 0 ? 'text-red-600' : 'text-green-600'}>
                     {data.current_generation.total_violations}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Fairness Score</span>
+                  <span className="text-earth-600 dark:text-earth-400">Fairness Score</span>
                   <span className={`font-medium ${getScoreColor(data.current_generation.fairness_score || 0)}`}>
                     {data.current_generation.fairness_score?.toFixed(1) || 'N/A'}
                   </span>
                 </div>
                 {data.current_generation.solve_time_seconds && (
                   <div className="flex justify-between">
-                    <span className="text-earth-600">Solve Time</span>
+                    <span className="text-earth-600 dark:text-earth-400">Solve Time</span>
                     <span>{data.current_generation.solve_time_seconds.toFixed(1)}s</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Published</span>
+                  <span className="text-earth-600 dark:text-earth-400">Published</span>
                   <span>{data.current_generation.is_published ? 'Yes' : 'No'}</span>
                 </div>
               </div>
@@ -364,43 +364,43 @@ export default function FairSchedulingDashboardPage() {
           )}
 
           {/* Preference Insights */}
-          <div className="bg-white rounded-lg border p-5">
-            <h3 className="font-semibold text-earth-900 mb-3">Preference Learning</h3>
+          <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+            <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Preference Learning</h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-earth-600">Preferences Learned</span>
+                <span className="text-earth-600 dark:text-earth-400">Preferences Learned</span>
                 <span className="font-medium">{data.preference_insights.total_learned}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-earth-600">Staff Confirmed</span>
+                <span className="text-earth-600 dark:text-earth-400">Staff Confirmed</span>
                 <span className="font-medium">{data.preference_insights.confirmed}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-earth-600">High Confidence</span>
+                <span className="text-earth-600 dark:text-earth-400">High Confidence</span>
                 <span className="font-medium">{data.preference_insights.high_confidence}</span>
               </div>
             </div>
-            <p className="mt-3 text-xs text-earth-500">
+            <p className="mt-3 text-xs text-earth-600 dark:text-earth-400">
               Preferences are learned from shift swap patterns, call-out history,
               and stated preferences. Staff can confirm or override learned preferences.
             </p>
           </div>
 
           {/* Payroll Status */}
-          <div className="bg-white rounded-lg border p-5">
-            <h3 className="font-semibold text-earth-900 mb-3">Payroll Integration</h3>
+          <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+            <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Payroll Integration</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-earth-600">Latest Batch</span>
+                <span className="text-earth-600 dark:text-earth-400">Latest Batch</span>
                 <span className="font-mono text-xs">{data.payroll_status.latest_batch || 'None'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-earth-600">Status</span>
+                <span className="text-earth-600 dark:text-earth-400">Status</span>
                 <span className="capitalize">{data.payroll_status.latest_status}</span>
               </div>
               {data.payroll_status.latest_period && (
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Period</span>
+                  <span className="text-earth-600 dark:text-earth-400">Period</span>
                   <span>{data.payroll_status.latest_period}</span>
                 </div>
               )}
@@ -410,9 +410,9 @@ export default function FairSchedulingDashboardPage() {
       )}
 
       {activeTab === 'fairness' && (
-        <div className="bg-white rounded-lg border p-5">
-          <h3 className="font-semibold text-earth-900 mb-4">Staff Fairness Scores</h3>
-          <p className="text-sm text-earth-500 mb-4">
+        <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Staff Fairness Scores</h3>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
             Each staff member's schedule is scored for equity across hours, weekends,
             shift types, and preferences. Click a name to see why they got their schedule.
           </p>
@@ -421,8 +421,8 @@ export default function FairSchedulingDashboardPage() {
               <div key={staff.staff_id} className={`p-4 rounded-lg border ${getScoreBg(staff.overall_score)}`}>
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <span className="font-medium text-earth-900">{staff.name}</span>
-                    <span className="text-sm text-earth-500 ml-2">
+                    <span className="font-medium text-earth-900 dark:text-earth-50">{staff.name}</span>
+                    <span className="text-sm text-earth-600 dark:text-earth-400 ml-2">
                       {staff.total_hours.toFixed(1)}h scheduled
                     </span>
                   </div>
@@ -436,7 +436,7 @@ export default function FairSchedulingDashboardPage() {
               </div>
             ))}
             {data.staff_fairness.length === 0 && (
-              <p className="text-earth-500 text-center py-8">
+              <p className="text-earth-600 dark:text-earth-400 text-center py-8">
                 No fairness data available. Generate a schedule to see fairness scores.
               </p>
             )}
@@ -446,41 +446,41 @@ export default function FairSchedulingDashboardPage() {
 
       {activeTab === 'fatigue' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-lg border p-5">
-            <h3 className="font-semibold text-earth-900 mb-4">Team Fatigue Monitor</h3>
+          <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+            <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Team Fatigue Monitor</h3>
             <div className="grid grid-cols-4 gap-4 mb-4">
-              <div className="text-center p-3 rounded-lg bg-green-50">
+              <div className="text-center p-3 rounded-lg bg-green-50 dark:bg-green-900/20">
                 <p className="text-2xl font-bold text-green-600">{data.fatigue_summary.levels.low}</p>
-                <p className="text-xs text-green-700">Low</p>
+                <p className="text-xs text-green-700 dark:text-green-300">Low</p>
               </div>
-              <div className="text-center p-3 rounded-lg bg-yellow-50">
+              <div className="text-center p-3 rounded-lg bg-yellow-50 dark:bg-yellow-900/20">
                 <p className="text-2xl font-bold text-yellow-600">{data.fatigue_summary.levels.moderate}</p>
-                <p className="text-xs text-yellow-700">Moderate</p>
+                <p className="text-xs text-yellow-700 dark:text-yellow-300">Moderate</p>
               </div>
-              <div className="text-center p-3 rounded-lg bg-orange-50">
+              <div className="text-center p-3 rounded-lg bg-orange-50 dark:bg-orange-900/20">
                 <p className="text-2xl font-bold text-orange-600">{data.fatigue_summary.levels.high}</p>
-                <p className="text-xs text-orange-700">High</p>
+                <p className="text-xs text-orange-700 dark:text-orange-300">High</p>
               </div>
-              <div className="text-center p-3 rounded-lg bg-red-50">
+              <div className="text-center p-3 rounded-lg bg-red-50 dark:bg-red-900/20">
                 <p className="text-2xl font-bold text-red-600">{data.fatigue_summary.levels.critical}</p>
-                <p className="text-xs text-red-700">Critical</p>
+                <p className="text-xs text-red-700 dark:text-red-300">Critical</p>
               </div>
             </div>
           </div>
 
           {data.fatigue_summary.alerts.length > 0 && (
-            <div className="bg-white rounded-lg border p-5">
-              <h3 className="font-semibold text-red-900 mb-3">Fatigue Alerts</h3>
+            <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+              <h3 className="font-semibold text-red-900 dark:text-red-200 mb-3">Fatigue Alerts</h3>
               <div className="space-y-3">
                 {data.fatigue_summary.alerts.map((alert, i) => (
-                  <div key={i} className="p-3 rounded-lg bg-red-50 border border-red-200">
+                  <div key={i} className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
                     <div className="flex items-center gap-2 mb-1">
                       <span className={`px-2 py-0.5 text-xs rounded-full ${getFatigueBg(alert.fatigue_level)}`}>
                         {alert.fatigue_level}
                       </span>
                       <span className="text-sm font-medium">Score: {alert.fatigue_score}</span>
                     </div>
-                    <p className="text-sm text-red-800">{alert.alert}</p>
+                    <p className="text-sm text-red-800 dark:text-red-300">{alert.alert}</p>
                   </div>
                 ))}
               </div>
@@ -490,8 +490,8 @@ export default function FairSchedulingDashboardPage() {
       )}
 
       {activeTab === 'callouts' && (
-        <div className="bg-white rounded-lg border p-5">
-          <h3 className="font-semibold text-earth-900 mb-4">Call-Out Coverage</h3>
+        <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Call-Out Coverage</h3>
           {data.open_callouts.length > 0 ? (
             <div className="space-y-3">
               {data.open_callouts.map(callout => (
@@ -505,18 +505,18 @@ export default function FairSchedulingDashboardPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs uppercase font-semibold">{callout.urgency}</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-white">{callout.status}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-white dark:bg-earth-800">{callout.status}</span>
                     </div>
                   </div>
                   <p className="text-sm">{callout.staff_contacted_count} staff contacted</p>
-                  <button className="mt-2 px-3 py-1 bg-white rounded text-sm font-medium hover:bg-earth-50 border">
+                  <button className="mt-2 px-3 py-1 bg-white dark:bg-earth-800 rounded text-sm font-medium hover:bg-earth-50 dark:hover:bg-earth-800 border">
                     View Candidates
                   </button>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-earth-500 text-center py-8">
+            <p className="text-earth-600 dark:text-earth-400 text-center py-8">
               No open call-outs. All shifts are covered.
             </p>
           )}
@@ -524,30 +524,30 @@ export default function FairSchedulingDashboardPage() {
       )}
 
       {activeTab === 'preferences' && (
-        <div className="bg-white rounded-lg border p-5">
-          <h3 className="font-semibold text-earth-900 mb-4">Preference Learning</h3>
-          <p className="text-sm text-earth-500 mb-4">
+        <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Preference Learning</h3>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
             The system learns staff preferences from their behavior: shift swaps,
             call-out patterns, and explicit preferences. Staff can confirm or reject
             learned preferences to improve accuracy.
           </p>
           <div className="grid grid-cols-3 gap-4 mb-6">
-            <div className="text-center p-4 rounded-lg bg-indigo-50">
+            <div className="text-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
               <p className="text-2xl font-bold text-indigo-600">{data.preference_insights.total_learned}</p>
-              <p className="text-xs text-indigo-700">Preferences Learned</p>
+              <p className="text-xs text-indigo-700 dark:text-indigo-300">Preferences Learned</p>
             </div>
-            <div className="text-center p-4 rounded-lg bg-green-50">
+            <div className="text-center p-4 rounded-lg bg-green-50 dark:bg-green-900/20">
               <p className="text-2xl font-bold text-green-600">{data.preference_insights.confirmed}</p>
-              <p className="text-xs text-green-700">Staff Confirmed</p>
+              <p className="text-xs text-green-700 dark:text-green-300">Staff Confirmed</p>
             </div>
-            <div className="text-center p-4 rounded-lg bg-blue-50">
+            <div className="text-center p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20">
               <p className="text-2xl font-bold text-blue-600">{data.preference_insights.high_confidence}</p>
-              <p className="text-xs text-blue-700">High Confidence</p>
+              <p className="text-xs text-blue-700 dark:text-blue-300">High Confidence</p>
             </div>
           </div>
-          <div className="p-4 rounded-lg bg-earth-50 border border-earth-200">
-            <h4 className="text-sm font-medium text-earth-700 mb-2">How It Works</h4>
-            <ul className="text-sm text-earth-600 space-y-1">
+          <div className="p-4 rounded-lg bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700">
+            <h4 className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">How It Works</h4>
+            <ul className="text-sm text-earth-600 dark:text-earth-400 space-y-1">
               <li>Shift swaps reveal hidden preferences (trading away = dislike, seeking = like)</li>
               <li>Call-out patterns on specific days/shifts indicate avoidance</li>
               <li>Explicit stated preferences carry the strongest weight</li>
@@ -559,36 +559,36 @@ export default function FairSchedulingDashboardPage() {
       )}
 
       {activeTab === 'payroll' && (
-        <div className="bg-white rounded-lg border p-5">
-          <h3 className="font-semibold text-earth-900 mb-4">Payroll Integration</h3>
+        <div className="bg-white dark:bg-earth-800 rounded-lg border p-5">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Payroll Integration</h3>
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <h4 className="text-sm font-medium text-earth-700 mb-3">Latest Export</h4>
+              <h4 className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-3">Latest Export</h4>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Batch ID</span>
+                  <span className="text-earth-600 dark:text-earth-400">Batch ID</span>
                   <span className="font-mono text-xs">{data.payroll_status.latest_batch || 'None'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600">Status</span>
+                  <span className="text-earth-600 dark:text-earth-400">Status</span>
                   <span className="capitalize">{data.payroll_status.latest_status}</span>
                 </div>
               </div>
             </div>
             <div>
-              <h4 className="text-sm font-medium text-earth-700 mb-3">Hours Breakdown</h4>
-              <p className="text-sm text-earth-500">
+              <h4 className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-3">Hours Breakdown</h4>
+              <p className="text-sm text-earth-600 dark:text-earth-400">
                 Payroll automatically calculates regular, overtime, holiday,
                 weekend differential, and evening differential hours from
                 completed shift records.
               </p>
             </div>
           </div>
-          <div className="mt-4 p-4 rounded-lg bg-earth-50 border border-earth-200">
-            <h4 className="text-sm font-medium text-earth-700 mb-2">Supported Export Formats</h4>
+          <div className="mt-4 p-4 rounded-lg bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700">
+            <h4 className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Supported Export Formats</h4>
             <div className="flex gap-3">
               {['CSV', 'JSON', 'ADP', 'Paychex'].map(fmt => (
-                <span key={fmt} className="px-3 py-1 bg-white rounded-full border text-xs font-medium">
+                <span key={fmt} className="px-3 py-1 bg-white dark:bg-earth-800 rounded-full border text-xs font-medium">
                   {fmt}
                 </span>
               ))}

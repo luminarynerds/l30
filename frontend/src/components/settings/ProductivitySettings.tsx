@@ -66,7 +66,7 @@ export function ProductivitySettings() {
                 }
                 className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
                 Recommended: 25 minutes
               </p>
             </div>
@@ -88,7 +88,7 @@ export function ProductivitySettings() {
                 }
                 className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
                 Recommended: 5 minutes
               </p>
             </div>

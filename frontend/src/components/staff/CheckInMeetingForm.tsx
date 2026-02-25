@@ -188,7 +188,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       <CardContent className="space-y-6">
         {/* New Meeting Form */}
         {showNewForm && (
-          <form onSubmit={handleSchedule} className="space-y-4 p-4 border rounded-lg bg-earth-50">
+          <form onSubmit={handleSchedule} className="space-y-4 p-4 border rounded-lg bg-earth-50 dark:bg-earth-900">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="period" className="font-semibold">
@@ -198,7 +198,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                   id="period"
                   value={formData.period}
                   onChange={(e) => setFormData({ ...formData, period: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 >
                   {availablePeriods.length > 0 ? (
@@ -227,7 +227,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                     setFormData({ ...formData, scheduled_date: e.target.value })
                   }
                   required
-                  className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -242,7 +242,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                   onChange={(e) =>
                     setFormData({ ...formData, scheduled_time: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -305,8 +305,8 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                   key={meeting.id}
                   className={`p-4 border rounded-lg transition ${
                     meeting.completed_at
-                      ? 'bg-green-50 border-green-200'
-                      : 'hover:bg-earth-50'
+                      ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                      : 'hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800'
                   }`}
                 >
                   <div className="flex items-start justify-between mb-3">
@@ -316,23 +316,23 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                           {getPeriodLabel(meeting.period)} Check-in
                         </h3>
                         {meeting.completed_at ? (
-                          <Badge className="bg-green-100 text-green-800">
+                          <Badge className="bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200">
                             Completed
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-orange-700">
+                          <Badge variant="outline" className="text-orange-700 dark:text-orange-300">
                             Scheduled
                           </Badge>
                         )}
                       </div>
 
                       <div className="flex flex-wrap gap-4 text-sm">
-                        <div className="flex items-center gap-1 text-earth-700">
+                        <div className="flex items-center gap-1 text-earth-700 dark:text-earth-200">
                           <Calendar className="w-4 h-4" />
                           {new Date(meeting.scheduled_date).toLocaleDateString()}
                         </div>
                         {meeting.scheduled_time && (
-                          <div className="flex items-center gap-1 text-earth-700">
+                          <div className="flex items-center gap-1 text-earth-700 dark:text-earth-200">
                             <Clock className="w-4 h-4" />
                             {new Date(meeting.scheduled_time).toLocaleTimeString()}
                           </div>
@@ -361,7 +361,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
 
                   {/* Completion Form */}
                   {!meeting.completed_at && editingMeetingId === meeting.id && (
-                    <div className="mt-4 pt-4 border-t space-y-3 bg-earth-50 -m-4 p-4">
+                    <div className="mt-4 pt-4 border-t space-y-3 bg-earth-50 dark:bg-earth-900 -m-4 p-4">
                       <h4 className="font-semibold text-sm">Complete Meeting</h4>
 
                       <Textarea
@@ -449,7 +449,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                 </div>
               ))
           ) : (
-            <p className="text-earth-500 text-center py-8">No meetings scheduled yet</p>
+            <p className="text-earth-600 dark:text-earth-400 text-center py-8">No meetings scheduled yet</p>
           )}
         </div>
       </CardContent>

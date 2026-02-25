@@ -34,10 +34,10 @@ export default {
           100: '#F5F4F3',     // Subtle section fills
           200: '#ECEAE8',     // Card borders, dividers
           300: '#D5D3D0',     // Muted elements
-          400: '#A19D98',     // Placeholder text, secondary icons
-          500: '#7B7874',     // Muted body text, captions
-          600: '#5D5B57',     // Body text - 6.8:1 on light bg
-          700: '#3D3B38',     // Headings - 11.4:1 on light bg
+          400: '#A19D98',     // Decorative icons only (2.6:1) - NOT for text
+          500: '#7B7874',     // Icons, UI elements (4.2:1) - NOT for body text
+          600: '#5D5B57',     // Body text, captions (6.8:1) - min for readable text
+          700: '#3D3B38',     // Headings (11.4:1) - strong emphasis
           800: '#2F2E2C',     // Dark mode cards
           900: '#232221',     // Dark mode background
           950: '#1A1919',     // Deepest dark

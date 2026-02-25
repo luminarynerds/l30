@@ -47,7 +47,7 @@ interface CapacityStatus {
 }
 
 const getUrgencyColor = (daysUntilExpiry: number | null): string => {
-  if (daysUntilExpiry === null) return "text-earth-500"
+  if (daysUntilExpiry === null) return "text-earth-600 dark:text-earth-400"
   if (daysUntilExpiry <= 0) return "text-red-600"
   if (daysUntilExpiry === 1) return "text-orange-600"
   if (daysUntilExpiry <= 3) return "text-yellow-600"
@@ -206,23 +206,23 @@ export default function StaffHoldShelfPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex h-screen bg-earth-50">
+    <div className="flex h-screen bg-earth-50 dark:bg-earth-900">
       <StaffSidebar />
 
       <div className="flex-1 overflow-auto">
         <div className="p-8">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-earth-900">Hold Shelf Management</h1>
-            <p className="mt-2 text-earth-600">Manage ready holds and pickup deadlines efficiently</p>
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Hold Shelf Management</h1>
+            <p className="mt-2 text-earth-600 dark:text-earth-400">Manage ready holds and pickup deadlines efficiently</p>
           </div>
 
           {/* Capacity Warning */}
           {capacityStatus && capacityStatus.is_over_warning && (
-            <div className="mb-6 rounded-lg bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+            <div className="mb-6 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-4 flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-amber-900">Hold Shelf Capacity Warning</h3>
-                <p className="text-sm text-amber-800 mt-1">
+                <h3 className="font-semibold text-amber-900 dark:text-amber-200">Hold Shelf Capacity Warning</h3>
+                <p className="text-sm text-amber-800 dark:text-amber-300 mt-1">
                   {capacityStatus.branch_name} is at {capacityStatus.capacity_percentage}% capacity
                   ({capacityStatus.ready_holds_count} of {capacityStatus.capacity_limit} items)
                 </p>
@@ -233,16 +233,16 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {/* Pull List Stats */}
           {pullList && (
             <div className="mb-6 grid grid-cols-4 gap-4">
-              <div className="rounded-lg bg-white p-4 border border-earth-200">
-                <div className="text-sm text-earth-600">Total Items</div>
+              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+                <div className="text-sm text-earth-600 dark:text-earth-400">Total Items</div>
                 <div className="text-2xl font-bold mt-1">{pullList.total_items}</div>
               </div>
-              <div className="rounded-lg bg-white p-4 border border-earth-200">
-                <div className="text-sm text-earth-600">Locations</div>
+              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+                <div className="text-sm text-earth-600 dark:text-earth-400">Locations</div>
                 <div className="text-2xl font-bold mt-1">{pullList.locations.length}</div>
               </div>
-              <div className="rounded-lg bg-white p-4 border border-earth-200">
-                <div className="text-sm text-earth-600">Expiring Today</div>
+              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+                <div className="text-sm text-earth-600 dark:text-earth-400">Expiring Today</div>
                 <div className="text-2xl font-bold mt-1">
                   {pullList.locations.reduce(
                     (sum, loc) =>
@@ -252,8 +252,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   )}
                 </div>
               </div>
-              <div className="rounded-lg bg-white p-4 border border-earth-200">
-                <div className="text-sm text-earth-600">Critical (≤1 day)</div>
+              <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
+                <div className="text-sm text-earth-600 dark:text-earth-400">Critical (≤1 day)</div>
                 <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
                     (sum, loc) =>
@@ -279,7 +279,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   selectedLocation === null
                     ? "bg-blue-600 text-white"
-                    : "bg-white text-earth-700 border border-earth-200 hover:bg-earth-50"
+                    : "bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                 }`}
               >
                 All Locations
@@ -294,7 +294,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                     selectedLocation === loc.location
                       ? "bg-blue-600 text-white"
-                      : "bg-white text-earth-700 border border-earth-200 hover:bg-earth-50"
+                      : "bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                   }`}
                 >
                   {loc.location} ({loc.item_count})
@@ -306,21 +306,21 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {/* Pull List Display */}
           {isLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-400" />
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-500 dark:text-earth-400" />
             </div>
           ) : pullList ? (
             <div className="space-y-6">
               {pullList.locations.map(locationGroup => (
-                <div key={locationGroup.location} className="rounded-lg border border-earth-200 overflow-hidden bg-white">
+                <div key={locationGroup.location} className="rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden bg-white dark:bg-earth-800">
                   {/* Location Header */}
-                  <div className="bg-earth-50 px-6 py-4 border-b border-earth-200 flex items-center justify-between">
+                  <div className="bg-earth-50 dark:bg-earth-900 px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                     <div>
-                      <h3 className="font-semibold text-earth-900">{locationGroup.location}</h3>
-                      <p className="text-sm text-earth-600 mt-1">{locationGroup.item_count} items ready for pickup</p>
+                      <h3 className="font-semibold text-earth-900 dark:text-earth-50">{locationGroup.location}</h3>
+                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{locationGroup.item_count} items ready for pickup</p>
                     </div>
                     <button
                       onClick={() => handlePrintLabels(locationGroup.items)}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 transition-colors"
                     >
                       <PrinterIcon className="h-4 w-4" />
                       Print Labels
@@ -331,35 +331,35 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b border-earth-200 bg-earth-50">
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700">Patron</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700">Item Title</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700">Call #</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700">Expires</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700">Actions</th>
+                        <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Patron</th>
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Item Title</th>
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Call #</th>
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Expires</th>
+                          <th className="px-6 py-3 text-left text-xs font-semibold text-earth-700 dark:text-earth-200">Actions</th>
                         </tr>
                       </thead>
                       <tbody>
                         {locationGroup.items.map(item => (
-                          <tr key={item.hold_id} className="border-b border-earth-200 hover:bg-earth-50">
+                          <tr key={item.hold_id} className="border-b border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-2">
-                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
-                                  <span className="text-sm font-bold text-blue-700">{item.patron_initials}</span>
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
+                                  <span className="text-sm font-bold text-blue-700 dark:text-blue-300">{item.patron_initials}</span>
                                 </div>
                                 <div className="text-sm">
-                                  <div className="font-medium text-earth-900">{item.patron_name}</div>
-                                  <div className="text-earth-600">{item.patron_library_card}</div>
+                                  <div className="font-medium text-earth-900 dark:text-earth-50">{item.patron_name}</div>
+                                  <div className="text-earth-600 dark:text-earth-400">{item.patron_library_card}</div>
                                 </div>
                               </div>
                             </td>
                             <td className="px-6 py-4">
-                              <div className="text-sm font-medium text-earth-900">{item.item_title}</div>
+                              <div className="text-sm font-medium text-earth-900 dark:text-earth-50">{item.item_title}</div>
                               {item.item_author && (
-                                <div className="text-sm text-earth-600">{item.item_author}</div>
+                                <div className="text-sm text-earth-600 dark:text-earth-400">{item.item_author}</div>
                               )}
                             </td>
-                            <td className="px-6 py-4 text-sm text-earth-600">{item.call_number || "-"}</td>
+                            <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">{item.call_number || "-"}</td>
                             <td className="px-6 py-4">
                               <div className={`flex items-center gap-2 text-sm font-medium ${getUrgencyColor(item.days_until_expiry)}`}>
                                 <Clock className="h-4 w-4" />
@@ -370,7 +370,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                               <button
                                 onClick={() => handleMarkNotPickedUp(item.hold_id)}
                                 disabled={processingHoldId === item.hold_id}
-                                className="flex items-center gap-2 px-3 py-2 text-sm bg-red-50 text-red-700 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
+                                className="flex items-center gap-2 px-3 py-2 text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
                               >
                                 {processingHoldId === item.hold_id ? (
                                   <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -389,10 +389,10 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="rounded-lg border border-earth-200 p-12 text-center">
+            <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-12 text-center">
               <CheckCircle2 className="h-12 w-12 text-earth-300 mx-auto mb-4" />
-              <p className="text-earth-600 font-medium">No ready holds at this time</p>
-              <p className="text-sm text-earth-500 mt-1">All patrons have picked up their items</p>
+              <p className="text-earth-600 dark:text-earth-400 font-medium">No ready holds at this time</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">All patrons have picked up their items</p>
             </div>
           )}
         </div>

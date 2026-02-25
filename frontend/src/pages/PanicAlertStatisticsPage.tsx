@@ -67,7 +67,7 @@ export const PanicAlertStatisticsPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-gray-600">Loading statistics...</div>
+        <div className="text-earth-600 dark:text-earth-400">Loading statistics...</div>
       </div>
     )
   }
@@ -75,7 +75,7 @@ export const PanicAlertStatisticsPage: React.FC = () => {
   if (!stats) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-gray-600">No statistics available</div>
+        <div className="text-earth-600 dark:text-earth-400">No statistics available</div>
       </div>
     )
   }
@@ -91,22 +91,22 @@ export const PanicAlertStatisticsPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto py-8 px-4">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Panic Alert Statistics</h1>
-        <p className="mt-2 text-gray-600">
+        <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Panic Alert Statistics</h1>
+        <p className="mt-2 text-earth-600 dark:text-earth-400">
           Analytics and insights for panic alert system performance
         </p>
       </div>
 
       {/* Filters */}
-      <div className="bg-white shadow rounded-lg p-4 mb-6 flex gap-4">
+      <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-4 mb-6 flex gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
             Date Range
           </label>
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
+            className="border border-earth-300 dark:border-earth-600 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
           >
             <option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option>
@@ -116,13 +116,13 @@ export const PanicAlertStatisticsPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
             Branch
           </label>
           <select
             value={selectedBranch}
             onChange={(e) => setSelectedBranch(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
+            className="border border-earth-300 dark:border-earth-600 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
           >
             <option value="all">All Branches</option>
             {/* Add branch options dynamically if needed */}
@@ -132,28 +132,28 @@ export const PanicAlertStatisticsPage: React.FC = () => {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <div className="bg-white shadow rounded-lg p-6">
-          <div className="text-sm font-medium text-gray-500 mb-1">Total Alerts</div>
-          <div className="text-3xl font-bold text-gray-900">{stats.total_alerts}</div>
+        <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-6">
+          <div className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">Total Alerts</div>
+          <div className="text-3xl font-bold text-earth-900 dark:text-earth-50">{stats.total_alerts}</div>
         </div>
 
-        <div className="bg-white shadow rounded-lg p-6">
-          <div className="text-sm font-medium text-gray-500 mb-1">Active Alerts</div>
+        <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-6">
+          <div className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">Active Alerts</div>
           <div className="text-3xl font-bold text-red-600">{stats.active_alerts}</div>
         </div>
 
-        <div className="bg-white shadow rounded-lg p-6">
-          <div className="text-sm font-medium text-gray-500 mb-1">Avg Response Time</div>
-          <div className="text-3xl font-bold text-gray-900">
+        <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-6">
+          <div className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">Avg Response Time</div>
+          <div className="text-3xl font-bold text-earth-900 dark:text-earth-50">
             {stats.average_response_time_minutes
               ? `${stats.average_response_time_minutes.toFixed(1)} min`
               : 'N/A'}
           </div>
         </div>
 
-        <div className="bg-white shadow rounded-lg p-6">
-          <div className="text-sm font-medium text-gray-500 mb-1">False Alert Rate</div>
-          <div className="text-3xl font-bold text-gray-900">
+        <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-6">
+          <div className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">False Alert Rate</div>
+          <div className="text-3xl font-bold text-earth-900 dark:text-earth-50">
             {stats.false_alert_rate ? `${stats.false_alert_rate.toFixed(1)}%` : 'N/A'}
           </div>
         </div>
@@ -162,8 +162,8 @@ export const PanicAlertStatisticsPage: React.FC = () => {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Alert Status Distribution */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
             Alert Status Distribution
           </h3>
           {statusData.length > 0 ? (
@@ -188,13 +188,13 @@ export const PanicAlertStatisticsPage: React.FC = () => {
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-center text-gray-500 py-12">No data available</div>
+            <div className="text-center text-earth-600 dark:text-earth-400 py-12">No data available</div>
           )}
         </div>
 
         {/* Alerts by Branch */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Alerts by Branch</h3>
+        <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Alerts by Branch</h3>
           {stats.alerts_by_branch.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={stats.alerts_by_branch}>
@@ -207,14 +207,14 @@ export const PanicAlertStatisticsPage: React.FC = () => {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-center text-gray-500 py-12">No data available</div>
+            <div className="text-center text-earth-600 dark:text-earth-400 py-12">No data available</div>
           )}
         </div>
       </div>
 
       {/* Alerts by Time of Day */}
-      <div className="bg-white shadow rounded-lg p-6 mb-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Alerts by Time of Day</h3>
+      <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-6 mb-6">
+        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Alerts by Time of Day</h3>
         {stats.alerts_by_time_of_day.length > 0 ? (
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={stats.alerts_by_time_of_day}>
@@ -230,26 +230,26 @@ export const PanicAlertStatisticsPage: React.FC = () => {
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <div className="text-center text-gray-500 py-12">No data available</div>
+          <div className="text-center text-earth-600 dark:text-earth-400 py-12">No data available</div>
         )}
       </div>
 
       {/* Most Common Situations */}
-      <div className="bg-white shadow rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Most Common Situations</h3>
+      <div className="bg-white dark:bg-earth-800 shadow rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">Most Common Situations</h3>
         {stats.most_common_situations.length > 0 ? (
           <div className="space-y-2">
             {stats.most_common_situations.map((situation, index) => (
               <div key={index} className="flex justify-between items-center">
-                <span className="text-gray-700">{situation.keyword}</span>
-                <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                <span className="text-earth-700 dark:text-earth-200">{situation.keyword}</span>
+                <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-3 py-1 rounded-full text-sm font-medium">
                   {situation.count}
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <div className="text-center text-gray-500 py-12">No data available</div>
+          <div className="text-center text-earth-600 dark:text-earth-400 py-12">No data available</div>
         )}
       </div>
     </div>

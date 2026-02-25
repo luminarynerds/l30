@@ -50,7 +50,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', showClose
           {showCloseButton && (
             <button
               onClick={onClose}
-              className="text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
+              className="text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300"
               aria-label="Close"
             >
               <X className="w-5 h-5" />

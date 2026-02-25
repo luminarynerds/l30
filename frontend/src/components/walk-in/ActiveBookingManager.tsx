@@ -69,28 +69,28 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
   return (
     <div className="space-y-4">
       {/* Active Booking Card */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h3 className="text-2xl font-bold text-earth-900 mb-1">{booking.room_name}</h3>
-            <p className="text-sm text-earth-600">Walk-in Booking</p>
+            <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-1">{booking.room_name}</h3>
+            <p className="text-sm text-earth-600 dark:text-earth-400">Walk-in Booking</p>
           </div>
-          <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-1">
+          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-1">
             <CheckCircle className="w-5 h-5" />
             Active
           </span>
         </div>
 
         {/* Time Countdown */}
-        <div className="bg-white rounded-lg p-4 mb-4">
+        <div className="bg-white dark:bg-earth-800 rounded-lg p-4 mb-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-earth-600 mb-1">Time Remaining</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Time Remaining</p>
               <p className="text-4xl font-bold text-blue-600 font-mono">{timeRemaining}</p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-earth-600 mb-1">Check-out Time</p>
-              <p className="text-2xl font-bold text-earth-900">
+              <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Check-out Time</p>
+              <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                 {endTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
@@ -99,18 +99,18 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
 
         {/* Booking Info */}
         <div className="grid grid-cols-2 gap-4 text-sm mb-6">
-          <div className="bg-white rounded p-3">
-            <p className="text-earth-600 mb-1">Check-in</p>
-            <p className="font-semibold text-earth-900">
+          <div className="bg-white dark:bg-earth-800 rounded p-3">
+            <p className="text-earth-600 dark:text-earth-400 mb-1">Check-in</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">
               {new Date(booking.start_time).toLocaleTimeString([], {
                 hour: '2-digit',
                 minute: '2-digit',
               })}
             </p>
           </div>
-          <div className="bg-white rounded p-3">
-            <p className="text-earth-600 mb-1">Duration</p>
-            <p className="font-semibold text-earth-900">
+          <div className="bg-white dark:bg-earth-800 rounded p-3">
+            <p className="text-earth-600 dark:text-earth-400 mb-1">Duration</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">
               {Math.round(
                 (endTime.getTime() - new Date(booking.start_time).getTime()) / 60000
               )}{' '}
@@ -133,18 +133,18 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
               </button>
               <button
                 onClick={() => setReleaseConfirm(true)}
-                className="flex-1 flex items-center justify-center gap-2 bg-earth-200 hover:bg-earth-300 text-earth-900 font-semibold py-3 px-4 rounded-lg transition"
+                className="flex-1 flex items-center justify-center gap-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-900 dark:text-earth-50 font-semibold py-3 px-4 rounded-lg transition"
               >
                 <LogOut className="w-5 h-5" />
                 I'm Done Early
               </button>
             </div>
           ) : (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-              <p className="text-amber-900 font-semibold mb-3">
+            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+              <p className="text-amber-900 dark:text-amber-100 font-semibold mb-3">
                 Release {booking.room_name} early?
               </p>
-              <p className="text-sm text-amber-800 mb-4">
+              <p className="text-sm text-amber-800 dark:text-amber-200 mb-4">
                 This will free up the room for others and help reduce wasted study space.
               </p>
               <div className="flex gap-3">
@@ -157,7 +157,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
                 </button>
                 <button
                   onClick={() => setReleaseConfirm(false)}
-                  className="flex-1 bg-earth-200 hover:bg-earth-300 text-earth-900 font-semibold py-2 px-4 rounded transition"
+                  className="flex-1 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-900 dark:text-earth-50 font-semibold py-2 px-4 rounded transition"
                 >
                   Cancel
                 </button>
@@ -168,8 +168,8 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
 
         {/* Extension Options */}
         {canExtend && !releaseConfirm && (
-          <div className="mt-4 p-3 bg-white rounded-lg border border-earth-200">
-            <label className="text-sm font-medium text-earth-700">Extend by:</label>
+          <div className="mt-4 p-3 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+            <label className="text-sm font-medium text-earth-700 dark:text-earth-200">Extend by:</label>
             <div className="flex gap-2 mt-2">
               {[15, 30, 45, 60].map((mins) => (
                 <button
@@ -178,7 +178,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
                   className={`px-3 py-1 rounded text-sm font-medium transition ${
                     extendMinutes === mins
                       ? 'bg-blue-600 text-white'
-                      : 'bg-earth-100 text-earth-700 hover:bg-earth-200'
+                      : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
                   }`}
                 >
                   {mins}m
@@ -190,27 +190,27 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
 
         {/* Error Messages */}
         {releaseRoom.isError && (
-          <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
             <AlertCircle className="w-5 h-5 text-red-600" />
-            <span className="text-red-700 text-sm">Failed to release room. Please try again.</span>
+            <span className="text-red-700 dark:text-red-300 text-sm">Failed to release room. Please try again.</span>
           </div>
         )}
 
         {extendBooking.isError && (
-          <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
             <AlertCircle className="w-5 h-5 text-red-600" />
-            <span className="text-red-700 text-sm">Cannot extend: next time slot is booked.</span>
+            <span className="text-red-700 dark:text-red-300 text-sm">Cannot extend: next time slot is booked.</span>
           </div>
         )}
       </div>
 
       {/* Tips Section */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+        <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2 flex items-center gap-2">
           <Clock className="w-5 h-5" />
           Tips for Your Booking
         </h4>
-        <ul className="text-sm text-blue-800 space-y-1">
+        <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
           <li>✓ Releasing early helps others find available rooms</li>
           <li>✓ You can extend booking if the next slot is free</li>
           <li>✓ The room auto-releases if you don't extend</li>

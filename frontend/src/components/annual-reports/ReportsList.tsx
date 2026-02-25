@@ -9,11 +9,11 @@ interface ReportsListProps {
 }
 
 const STATUS_COLORS = {
-  draft: { bg: 'bg-earth-100', text: 'text-earth-800', icon: 'text-earth-500' },
-  generated: { bg: 'bg-blue-100', text: 'text-blue-800', icon: 'text-blue-500' },
-  validated: { bg: 'bg-green-100', text: 'text-green-800', icon: 'text-green-500' },
-  submitted: { bg: 'bg-purple-100', text: 'text-purple-800', icon: 'text-purple-500' },
-  rejected: { bg: 'bg-red-100', text: 'text-red-800', icon: 'text-red-500' },
+  draft: { bg: 'bg-earth-100 dark:bg-earth-700', text: 'text-earth-800 dark:text-earth-100', icon: 'text-earth-600' },
+  generated: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-800 dark:text-blue-300', icon: 'text-blue-500' },
+  validated: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-800 dark:text-green-300', icon: 'text-green-500' },
+  submitted: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-800 dark:text-purple-300', icon: 'text-purple-500' },
+  rejected: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-800 dark:text-red-300', icon: 'text-red-500' },
 }
 
 export default function ReportsList({
@@ -38,26 +38,26 @@ export default function ReportsList({
 
   return (
     <>
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
         <table className="w-full">
-          <thead className="bg-earth-50 border-b">
+          <thead className="bg-earth-50 dark:bg-earth-900 border-b">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
                 Fiscal Year
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
                 State
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
                 Library
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
                 Status
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
                 Created
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 uppercase">
+              <th className="px-6 py-3 text-left text-xs font-medium text-earth-700 dark:text-earth-200 uppercase">
                 Actions
               </th>
             </tr>
@@ -66,12 +66,12 @@ export default function ReportsList({
             {reports.map((report) => {
               const statusConfig = STATUS_COLORS[report.status as keyof typeof STATUS_COLORS] || STATUS_COLORS.draft
               return (
-                <tr key={report.id} className="hover:bg-earth-50">
-                  <td className="px-6 py-4 text-sm font-medium text-earth-900">
+                <tr key={report.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
+                  <td className="px-6 py-4 text-sm font-medium text-earth-900 dark:text-earth-50">
                     FY{report.fiscal_year}
                   </td>
-                  <td className="px-6 py-4 text-sm text-earth-700">{report.state_code}</td>
-                  <td className="px-6 py-4 text-sm text-earth-700">{report.library_name}</td>
+                  <td className="px-6 py-4 text-sm text-earth-700 dark:text-earth-200">{report.state_code}</td>
+                  <td className="px-6 py-4 text-sm text-earth-700 dark:text-earth-200">{report.library_name}</td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       {report.is_validated ? (
@@ -86,14 +86,14 @@ export default function ReportsList({
                       </span>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-earth-700">
+                  <td className="px-6 py-4 text-sm text-earth-700 dark:text-earth-200">
                     {formatDate(report.created_at)}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleViewDetails(report)}
-                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm"
+                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-300 text-sm"
                         title="View details"
                       >
                         <Eye className="w-4 h-4" />
@@ -101,7 +101,7 @@ export default function ReportsList({
                       </button>
                       {report.status !== 'draft' && (
                         <button
-                          className="inline-flex items-center gap-1 text-green-600 hover:text-green-800 text-sm"
+                          className="inline-flex items-center gap-1 text-green-600 hover:text-green-800 dark:text-green-300 text-sm"
                           title="Download report"
                         >
                           <Download className="w-4 h-4" />

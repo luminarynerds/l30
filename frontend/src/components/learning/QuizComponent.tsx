@@ -74,13 +74,13 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
   if (state === 'results' && result) {
     return (
       <div className="space-y-6">
-        <Card className={result.passed ? 'border-green-200 bg-green-50' : 'border-yellow-200 bg-yellow-50'}>
-          <CardHeader><CardTitle className={result.passed ? 'text-green-900' : 'text-yellow-900'}>Quiz Completed</CardTitle></CardHeader>
+        <Card className={result.passed ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20' : 'border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-900/20'}>
+          <CardHeader><CardTitle className={result.passed ? 'text-green-900 dark:text-green-300' : 'text-yellow-900 dark:text-yellow-300'}>Quiz Completed</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <div className="text-center">
               <p className="text-4xl font-bold">{result.percentage.toFixed(1)}%</p>
               <p className="text-lg font-semibold mt-2">{result.score} out of {result.total_questions} correct</p>
-              {result.passed ? <div className="mt-4 flex items-center justify-center gap-2 text-green-700"><CheckCircle className="w-5 h-5" /><span>Passed! Great job!</span></div> : <div className="mt-4 flex items-center justify-center gap-2 text-yellow-700"><AlertCircle className="w-5 h-5" /><span>Not quite there yet. Review and try again.</span></div>}
+              {result.passed ? <div className="mt-4 flex items-center justify-center gap-2 text-green-700 dark:text-green-300"><CheckCircle className="w-5 h-5" /><span>Passed! Great job!</span></div> : <div className="mt-4 flex items-center justify-center gap-2 text-yellow-700 dark:text-yellow-300"><AlertCircle className="w-5 h-5" /><span>Not quite there yet. Review and try again.</span></div>}
             </div>
           </CardContent>
         </Card>
@@ -95,9 +95,9 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
                   <p className="font-semibold mb-2">{questionText}</p>
                   <div className="flex items-center gap-2 mb-2">
                     {item.correct ? <CheckCircle className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-red-600" />}
-                    <span className={item.correct ? 'text-green-700' : 'text-red-700'}>{item.correct ? 'Correct' : 'Incorrect'}</span>
+                    <span className={item.correct ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>{item.correct ? 'Correct' : 'Incorrect'}</span>
                   </div>
-                  {item.explanation && <p className="text-sm text-gray-600 italic">{item.explanation}</p>}
+                  {item.explanation && <p className="text-sm text-earth-600 dark:text-earth-400 italic">{item.explanation}</p>}
                 </div>
               );
             })}
@@ -118,7 +118,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
             <p className="font-semibold mb-4">Question {idx + 1}: {question.question_text}</p>
             <div className="space-y-2">
               {question.options.map((option, optionIdx) => (
-                <label key={optionIdx} className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50" style={{ borderColor: answers[question.id] === optionIdx ? '#3b82f6' : '#e5e7eb', backgroundColor: answers[question.id] === optionIdx ? '#eff6ff' : undefined }}>
+                <label key={optionIdx} className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800" style={{ borderColor: answers[question.id] === optionIdx ? '#3b82f6' : '#e5e7eb', backgroundColor: answers[question.id] === optionIdx ? '#eff6ff' : undefined }}>
                   <input type="radio" name={`question-${question.id}`} checked={answers[question.id] === optionIdx} onChange={() => handleAnswerSelect(question.id, optionIdx)} className="w-4 h-4" />
                   <span className="ml-3">{option.text}</span>
                 </label>

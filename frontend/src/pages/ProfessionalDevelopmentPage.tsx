@@ -37,10 +37,10 @@ interface Certificate {
 }
 
 const CATEGORY_COLORS: { [key: string]: string } = {
-  'reading-strategies': 'bg-blue-100 text-blue-900',
-  'engagement': 'bg-green-100 text-green-900',
-  'assessment': 'bg-purple-100 text-purple-900',
-  'technology': 'bg-orange-100 text-orange-900',
+  'reading-strategies': 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200',
+  'engagement': 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200',
+  'assessment': 'bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-200',
+  'technology': 'bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:text-orange-200',
 }
 
 export default function ProfessionalDevelopmentPage() {
@@ -247,7 +247,7 @@ export default function ProfessionalDevelopmentPage() {
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                   view === 'browse'
                     ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
                 }`}
               >
                 Browse Modules
@@ -257,7 +257,7 @@ export default function ProfessionalDevelopmentPage() {
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                   view === 'progress'
                     ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
                 }`}
               >
                 My Progress
@@ -267,7 +267,7 @@ export default function ProfessionalDevelopmentPage() {
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                   view === 'certificates'
                     ? 'bg-earth-600 text-white'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50 hover:bg-earth-200 dark:hover:bg-earth-600'
                 }`}
               >
                 Certificates
@@ -308,7 +308,7 @@ export default function ProfessionalDevelopmentPage() {
                           <div className="flex gap-2 mb-3">
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                CATEGORY_COLORS[module.category] || 'bg-gray-100 text-gray-900'
+                                CATEGORY_COLORS[module.category] || 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
                               }`}
                             >
                               {module.category}
@@ -321,9 +321,9 @@ export default function ProfessionalDevelopmentPage() {
                         <div
                           className={`px-3 py-1 rounded-full text-xs font-semibold ${
                             status === 'completed'
-                              ? 'bg-green-100 text-green-900'
+                              ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                               : status === 'in_progress'
-                                ? 'bg-yellow-100 text-yellow-900'
+                                ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                                 : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
                           }`}
                         >
@@ -355,7 +355,7 @@ export default function ProfessionalDevelopmentPage() {
                           disabled={status === 'completed'}
                           className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                             status === 'completed'
-                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-400 dark:text-earth-500 cursor-not-allowed'
+                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-400 cursor-not-allowed'
                               : 'bg-earth-600 text-white hover:bg-earth-700'
                           }`}
                         >
@@ -400,7 +400,7 @@ export default function ProfessionalDevelopmentPage() {
                     {completions.map((completion) => (
                       <tr
                         key={completion.moduleId}
-                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">
                           {completion.moduleName}
@@ -409,10 +409,10 @@ export default function ProfessionalDevelopmentPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               completion.status === 'completed'
-                                ? 'bg-green-100 text-green-900'
+                                ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : completion.status === 'in_progress'
-                                  ? 'bg-yellow-100 text-yellow-900'
-                                  : 'bg-earth-100 text-earth-900'
+                                  ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                                  : 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'
                             }`}
                           >
                             {completion.status.charAt(0).toUpperCase() +
@@ -458,7 +458,7 @@ export default function ProfessionalDevelopmentPage() {
                   className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 border-4 border-yellow-400"
                 >
                   <div className="text-center">
-                    <h3 className="text-2xl font-bold text-yellow-700 mb-4">Certificate of Completion</h3>
+                    <h3 className="text-2xl font-bold text-yellow-700 dark:text-yellow-300 mb-4">Certificate of Completion</h3>
                     <p className="text-lg text-earth-900 dark:text-earth-50 font-semibold mb-2">
                       This certifies that
                     </p>
@@ -557,7 +557,7 @@ export default function ProfessionalDevelopmentPage() {
                         {selectedModule.quizItems[currentQuestion - 1].options.map((option, idx) => (
                           <label
                             key={idx}
-                            className="flex items-center p-3 border border-earth-300 dark:border-earth-600 rounded-lg cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                            className="flex items-center p-3 border border-earth-300 dark:border-earth-600 rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
                           >
                             <input
                               type="radio"

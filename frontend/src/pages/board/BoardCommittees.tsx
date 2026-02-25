@@ -31,9 +31,9 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  active: "bg-green-100 text-green-800",
-  inactive: "bg-yellow-100 text-yellow-800",
-  dissolved: "bg-earth-100 text-earth-600",
+  active: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
+  inactive: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
+  dissolved: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400",
 };
 
 export default function BoardCommittees() {

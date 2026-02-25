@@ -68,10 +68,10 @@ export default function BoardReportTemplatesPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-earth-200 rounded w-1/3"></div>
+          <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 bg-earth-200 rounded"></div>
+              <div key={i} className="h-20 bg-earth-200 dark:bg-earth-600 rounded"></div>
             ))}
           </div>
         </div>
@@ -353,7 +353,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors"
+                className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
               >
                 Cancel
               </button>

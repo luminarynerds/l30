@@ -17,9 +17,9 @@ export default function QueueDisplay() {
 
   if (error) {
     return (
-      <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-lg">
+      <div className="flex items-center gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
         <AlertCircle className="w-5 h-5 text-red-600" />
-        <span className="text-red-700">Failed to load queue information</span>
+        <span className="text-red-700 dark:text-red-300">Failed to load queue information</span>
       </div>
     );
   }
@@ -32,25 +32,25 @@ export default function QueueDisplay() {
   }
 
   return (
-    <div className="bg-white border border-earth-200 rounded-lg overflow-hidden shadow">
-      <div className="bg-amber-50 border-b border-amber-200 px-6 py-4">
-        <h3 className="font-bold text-earth-900 flex items-center gap-2">
+    <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden shadow">
+      <div className="bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800 px-6 py-4">
+        <h3 className="font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
           <Clock className="w-5 h-5 text-amber-600" />
           Wait Times for Busy Rooms
         </h3>
       </div>
 
       {isLoading ? (
-        <div className="p-6 text-center text-earth-500">
+        <div className="p-6 text-center text-earth-600 dark:text-earth-400">
           <div className="animate-pulse">Loading queue information...</div>
         </div>
       ) : (
-        <div className="divide-y divide-earth-200">
+        <div className="divide-y divide-earth-200 dark:divide-earth-700">
           {busyRooms.map((room) => (
-            <div key={room.room_id} className="p-4 hover:bg-earth-50 transition">
+            <div key={room.room_id} className="p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="font-semibold text-earth-900">{room.room_name}</h4>
-                <span className="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1">
+                <h4 className="font-semibold text-earth-900 dark:text-earth-50">{room.room_name}</h4>
+                <span className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1">
                   <Users className="w-4 h-4" />
                   {room.queue_length} waiting
                 </span>
@@ -58,7 +58,7 @@ export default function QueueDisplay() {
 
               {room.first_in_queue_wait_minutes !== null &&
                 room.first_in_queue_wait_minutes !== undefined && (
-                  <div className="text-sm text-earth-600">
+                  <div className="text-sm text-earth-600 dark:text-earth-400">
                     Estimated wait: <strong>~{Math.max(0, room.first_in_queue_wait_minutes)} minutes</strong>
                   </div>
                 )}
@@ -71,14 +71,14 @@ export default function QueueDisplay() {
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
                       i === 0
                         ? 'bg-amber-500 text-white'
-                        : 'bg-amber-100 text-amber-700'
+                        : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
                     }`}
                   >
                     {i + 1}
                   </div>
                 ))}
                 {room.queue_length > 5 && (
-                  <span className="text-xs text-earth-600">+{room.queue_length - 5} more</span>
+                  <span className="text-xs text-earth-600 dark:text-earth-400">+{room.queue_length - 5} more</span>
                 )}
               </div>
             </div>

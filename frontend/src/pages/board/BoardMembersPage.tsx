@@ -71,10 +71,10 @@ export default function BoardMembersPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-earth-200 rounded w-1/3"></div>
+          <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-64 bg-earth-200 rounded"></div>
+              <div key={i} className="h-64 bg-earth-200 dark:bg-earth-600 rounded"></div>
             ))}
           </div>
         </div>
@@ -132,11 +132,11 @@ export default function BoardMembersPage() {
 
       {error ? (
         <div className="text-center py-12">
-          <p className="text-earth-600">{error}</p>
+          <p className="text-earth-600 dark:text-earth-400">{error}</p>
         </div>
       ) : members.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-earth-600">
+          <p className="text-earth-600 dark:text-earth-400">
             Board member information will be available soon.
           </p>
         </div>

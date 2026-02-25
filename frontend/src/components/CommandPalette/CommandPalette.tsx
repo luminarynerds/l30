@@ -187,7 +187,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
               onKeyDown={handleKeyDown}
               placeholder="Search pages, patrons, or catalog items..."
               aria-label="Search pages, patrons, or catalog items"
-              className="flex-1 py-4 bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none text-base"
+              className="flex-1 py-4 bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none text-base"
               autoComplete="off"
               spellCheck={false}
             />

@@ -74,44 +74,44 @@ const getStoredPageSize = (): number => {
 // Role badge configuration with colors
 const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkBg: string; darkText: string }> = {
   SUPER_ADMIN: {
-    bg: 'bg-red-100',
-    text: 'text-red-700',
+    bg: 'bg-red-100 dark:bg-red-900/30',
+    text: 'text-red-700 dark:text-red-300',
     darkBg: 'dark:bg-red-900/30',
     darkText: 'dark:text-red-400',
   },
   ADMIN: {
-    bg: 'bg-purple-100',
-    text: 'text-purple-700',
+    bg: 'bg-purple-100 dark:bg-purple-900/30',
+    text: 'text-purple-700 dark:text-purple-300',
     darkBg: 'dark:bg-purple-900/30',
     darkText: 'dark:text-purple-400',
   },
   STAFF: {
-    bg: 'bg-blue-100',
-    text: 'text-blue-700',
+    bg: 'bg-blue-100 dark:bg-blue-900/30',
+    text: 'text-blue-700 dark:text-blue-300',
     darkBg: 'dark:bg-blue-900/30',
     darkText: 'dark:text-blue-400',
   },
   PATRON: {
-    bg: 'bg-green-100',
-    text: 'text-green-700',
+    bg: 'bg-green-100 dark:bg-green-900/30',
+    text: 'text-green-700 dark:text-green-300',
     darkBg: 'dark:bg-green-900/30',
     darkText: 'dark:text-green-400',
   },
   CHILD: {
-    bg: 'bg-amber-100',
-    text: 'text-amber-700',
+    bg: 'bg-amber-100 dark:bg-amber-900/30',
+    text: 'text-amber-700 dark:text-amber-300',
     darkBg: 'dark:bg-amber-900/30',
     darkText: 'dark:text-amber-400',
   },
   BOOKMOBILE: {
-    bg: 'bg-teal-100',
-    text: 'text-teal-700',
+    bg: 'bg-teal-100 dark:bg-teal-900/30',
+    text: 'text-teal-700 dark:text-teal-300',
     darkBg: 'dark:bg-teal-900/30',
     darkText: 'dark:text-teal-400',
   },
   HOME_DELIVERY: {
-    bg: 'bg-orange-100',
-    text: 'text-orange-700',
+    bg: 'bg-orange-100 dark:bg-orange-900/30',
+    text: 'text-orange-700 dark:text-orange-300',
     darkBg: 'dark:bg-orange-900/30',
     darkText: 'dark:text-orange-400',
   },
@@ -156,14 +156,14 @@ const getUserInitials = (firstName: string | null | undefined, lastName: string 
 
 // Get consistent avatar color based on user ID
 const getAvatarColor = (userId: number): string => {
-  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-gray-500 dark:bg-gray-600'
+  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-earth-500 dark:bg-earth-600'
 }
 
 // Role badge component
 const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
   const config = ROLE_BADGE_CONFIG[role] || {
-    bg: 'bg-earth-100',
-    text: 'text-earth-700',
+    bg: 'bg-earth-100 dark:bg-earth-700',
+    text: 'text-earth-700 dark:text-earth-200',
     darkBg: 'dark:bg-earth-900/30',
     darkText: 'dark:text-earth-400',
   }
@@ -710,7 +710,7 @@ export default function AdminUsersPage(): React.ReactElement {
               aria-label="Search by email or name"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
 
@@ -920,8 +920,8 @@ export default function AdminUsersPage(): React.ReactElement {
                               }
                               className={`p-2 rounded-lg transition-colors ${
                                 user.is_locked
-                                  ? 'hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
-                                  : 'hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
+                                  ? 'hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
+                                  : 'hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
                               }`}
                               aria-label={
                                 user.is_locked ? `Unlock account for ${user.email}` : `Lock account for ${user.email}`
@@ -945,7 +945,7 @@ export default function AdminUsersPage(): React.ReactElement {
                               className={`p-2 rounded-lg transition-colors ${
                                 user.is_locked
                                   ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
-                                  : 'hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                                  : 'hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                               }`}
                               aria-label={
                                 user.is_locked
@@ -963,7 +963,7 @@ export default function AdminUsersPage(): React.ReactElement {
                                   userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
                                 })
                               }
-                              className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400"
+                              className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400"
                               aria-label={`Delete user ${user.first_name || ''} ${user.last_name || user.email}`.trim()}
                             >
                               <Trash2 className="w-5 h-5" aria-hidden="true" />
@@ -1043,8 +1043,8 @@ export default function AdminUsersPage(): React.ReactElement {
                         }
                         className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                           user.is_locked
-                            ? 'hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
-                            : 'hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
+                            ? 'hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400'
+                            : 'hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 text-amber-600 dark:text-amber-400'
                         }`}
                       >
                         {user.is_locked ? (
@@ -1071,7 +1071,7 @@ export default function AdminUsersPage(): React.ReactElement {
                         className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                           user.is_locked
                             ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
-                            : 'hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                            : 'hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                         }`}
                         title={
                           user.is_locked
@@ -1089,7 +1089,7 @@ export default function AdminUsersPage(): React.ReactElement {
                             userName: `${user.first_name} ${user.last_name}`.trim() || user.email,
                           })
                         }
-                        className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400 text-sm font-medium flex items-center justify-center gap-2"
+                        className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-600 dark:text-red-400 text-sm font-medium flex items-center justify-center gap-2"
                       >
                         <Trash2 className="w-4 h-4" />
                         Delete

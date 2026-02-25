@@ -465,7 +465,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                         </button>
                         <button
                           onClick={() => handleDeleteService(service.id)}
-                          className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                          className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -521,7 +521,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                         {incident.status !== "resolved" && (
                           <button
                             onClick={() => handleResolveIncident(incident.id)}
-                            className="px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg"
+                            className="px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg"
                           >
                             Resolve
                           </button>

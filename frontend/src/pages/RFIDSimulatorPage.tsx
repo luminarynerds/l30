@@ -352,7 +352,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Test RFID functionality without physical hardware (Development Only)</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm font-medium rounded-full flex items-center gap-1">
+              <span className="px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-sm font-medium rounded-full flex items-center gap-1">
                 <Wrench className="w-4 h-4" />
                 Dev/Test Mode
               </span>
@@ -478,7 +478,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                       <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">
-                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-400" />}
+                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-500 dark:text-earth-400" />}
                             <div>
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
                               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>
@@ -889,7 +889,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                             </div>
                             <button
                               onClick={() => handleStopAutoScan(sessionId)}
-                              className="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded-full text-sm font-medium flex items-center gap-1"
+                              className="px-3 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 text-red-700 dark:text-red-300 rounded-full text-sm font-medium flex items-center gap-1"
                             >
                               <Square className="w-3 h-3" />Stop
                             </button>
@@ -942,12 +942,12 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                               <td className="px-3 py-2">
                                 <div className="flex flex-wrap gap-1">
                                   {result.is_registered ? (
-                                    <span className="px-1.5 py-0.5 text-xs bg-green-100 text-green-700 rounded">Registered</span>
+                                    <span className="px-1.5 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">Registered</span>
                                   ) : (
-                                    <span className="px-1.5 py-0.5 text-xs bg-earth-100 text-earth-700 rounded">Unknown</span>
+                                    <span className="px-1.5 py-0.5 text-xs bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 rounded">Unknown</span>
                                   )}
                                   {result.is_misplaced && (
-                                    <span className="px-1.5 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded">Misplaced</span>
+                                    <span className="px-1.5 py-0.5 text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded">Misplaced</span>
                                   )}
                                 </div>
                               </td>

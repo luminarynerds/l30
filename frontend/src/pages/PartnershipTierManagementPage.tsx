@@ -28,10 +28,10 @@ interface UpgradeRequest {
 }
 
 const TIER_COLORS: { [key: string]: string } = {
-  BRONZE: 'bg-amber-100 border-amber-300',
-  SILVER: 'bg-slate-100 border-slate-300',
-  GOLD: 'bg-yellow-100 border-yellow-300',
-  PLATINUM: 'bg-purple-100 border-purple-300',
+  BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700',
+  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-600',
+  GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700',
+  PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700',
 }
 
 const TIER_DESCRIPTIONS: { [key: string]: string } = {
@@ -229,16 +229,16 @@ export default function PartnershipTierManagementPage() {
                   key={tier.name}
                   className={`rounded-xl shadow-lg p-6 border-2 ${TIER_COLORS[tier.name]}`}
                 >
-                  <h3 className="text-2xl font-bold text-earth-900 mb-2">{tier.name}</h3>
-                  <p className="text-sm text-earth-700 mb-4">{tier.description}</p>
+                  <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">{tier.name}</h3>
+                  <p className="text-sm text-earth-700 dark:text-earth-200 mb-4">{tier.description}</p>
                   {tier.pricing && (
-                    <p className="text-lg font-semibold text-earth-900 mb-4">{tier.pricing}</p>
+                    <p className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">{tier.pricing}</p>
                   )}
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-earth-900 mb-3">Benefits:</h4>
+                    <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Benefits:</h4>
                     <ul className="space-y-1">
                       {tier.benefits.map((benefit, idx) => (
-                        <li key={idx} className="text-sm text-earth-700 flex items-start">
+                        <li key={idx} className="text-sm text-earth-700 dark:text-earth-200 flex items-start">
                           <span className="mr-2">✓</span>
                           <span>{benefit}</span>
                         </li>
@@ -282,7 +282,7 @@ export default function PartnershipTierManagementPage() {
                     {schools.map((school) => (
                       <tr
                         key={school.schoolId}
-                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{school.schoolName}</td>
                         <td className="px-6 py-4">
@@ -349,7 +349,7 @@ export default function PartnershipTierManagementPage() {
                     {upgradeRequests.map((request) => (
                       <tr
                         key={request.schoolId}
-                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{request.schoolName}</td>
                         <td className="px-6 py-4">
@@ -364,10 +364,10 @@ export default function PartnershipTierManagementPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               request.status === 'pending'
-                                ? 'bg-yellow-200 text-yellow-900'
+                                ? 'bg-yellow-200 text-yellow-900 dark:text-yellow-200'
                                 : request.status === 'approved'
-                                  ? 'bg-green-200 text-green-900'
-                                  : 'bg-red-200 text-red-900'
+                                  ? 'bg-green-200 dark:bg-green-900/40 text-green-900 dark:text-green-200'
+                                  : 'bg-red-200 text-red-900 dark:text-red-200'
                             }`}
                           >
                             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}

@@ -59,12 +59,12 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
     return (
       <div className="space-y-6">
         {/* Success Banner */}
-        <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6">
           <div className="flex gap-4">
             <CheckCircle className="w-8 h-8 text-green-600 flex-shrink-0 mt-1" />
             <div>
-              <h2 className="text-2xl font-bold text-green-900 mb-2">Room Booked!</h2>
-              <p className="text-green-700">
+              <h2 className="text-2xl font-bold text-green-900 dark:text-green-200 mb-2">Room Booked!</h2>
+              <p className="text-green-700 dark:text-green-300">
                 {room.name} is now reserved for you until {endTime}
               </p>
             </div>
@@ -72,39 +72,39 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
         </div>
 
         {/* Confirmation Details */}
-        <div className="bg-white border border-earth-200 rounded-lg p-6 space-y-4">
+        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6 space-y-4">
           <div>
-            <h3 className="font-semibold text-earth-900 mb-4">Booking Confirmation</h3>
+            <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Booking Confirmation</h3>
             <div className="space-y-3">
-              <div className="flex justify-between py-2 border-b border-earth-100">
-                <span className="text-earth-600">Room</span>
-                <span className="font-semibold text-earth-900">{room.name}</span>
+              <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
+                <span className="text-earth-600 dark:text-earth-400">Room</span>
+                <span className="font-semibold text-earth-900 dark:text-earth-50">{room.name}</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-earth-100">
-                <span className="text-earth-600">Duration</span>
-                <span className="font-semibold text-earth-900">{room.walk_in_duration_minutes} minutes</span>
+              <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
+                <span className="text-earth-600 dark:text-earth-400">Duration</span>
+                <span className="font-semibold text-earth-900 dark:text-earth-50">{room.walk_in_duration_minutes} minutes</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-earth-100">
-                <span className="text-earth-600">Check-in</span>
-                <span className="font-semibold text-earth-900">Now</span>
+              <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
+                <span className="text-earth-600 dark:text-earth-400">Check-in</span>
+                <span className="font-semibold text-earth-900 dark:text-earth-50">Now</span>
               </div>
               <div className="flex justify-between py-2">
-                <span className="text-earth-600">Check-out</span>
-                <span className="font-semibold text-earth-900">{endTime}</span>
+                <span className="text-earth-600 dark:text-earth-400">Check-out</span>
+                <span className="font-semibold text-earth-900 dark:text-earth-50">{endTime}</span>
               </div>
             </div>
           </div>
 
           {/* QR Code Section */}
-          <div className="border-t border-earth-200 pt-6">
+          <div className="border-t border-earth-200 dark:border-earth-700 pt-6">
             <div className="flex items-center justify-between mb-4">
-              <h4 className="font-semibold text-earth-900 flex items-center gap-2">
+              <h4 className="font-semibold text-earth-900 dark:text-earth-50 flex items-center gap-2">
                 <QrCode className="w-5 h-5" />
                 Booking QR Code
               </h4>
               <button
                 onClick={() => setShowQR(!showQR)}
-                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300 font-medium"
               >
                 {showQR ? 'Hide' : 'Show'}
               </button>
@@ -127,7 +127,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
                 // Share functionality - could integrate with native share API
                 alert('Booking details copied to clipboard');
               }}
-              className="flex-1 bg-earth-100 hover:bg-earth-200 text-earth-900 font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition"
+              className="flex-1 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-900 dark:text-earth-50 font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition"
             >
               <Share2 className="w-5 h-5" />
               Share
@@ -135,9 +135,9 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           </div>
 
           {/* Tips */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6">
-            <h4 className="font-semibold text-blue-900 mb-2">Quick Tips</h4>
-            <ul className="text-sm text-blue-800 space-y-1">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mt-6">
+            <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Quick Tips</h4>
+            <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
               <li>✓ Release early if you're done to help others</li>
               <li>✓ Extend your booking if the next slot is free</li>
               <li>✓ Show this QR code at the room entrance to check in</li>
@@ -148,7 +148,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
         {/* Back Button */}
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-earth-600 hover:text-earth-900 font-medium"
+          className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 font-medium"
         >
           <ArrowLeft className="w-5 h-5" />
           Back to Room List
@@ -161,12 +161,12 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
     return (
       <div className="space-y-6">
         {/* Queued Banner */}
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-6">
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-6">
           <div className="flex gap-4">
             <Clock className="w-8 h-8 text-amber-600 flex-shrink-0 mt-1" />
             <div>
-              <h2 className="text-2xl font-bold text-amber-900 mb-2">Added to Queue</h2>
-              <p className="text-amber-700">
+              <h2 className="text-2xl font-bold text-amber-900 dark:text-amber-200 mb-2">Added to Queue</h2>
+              <p className="text-amber-700 dark:text-amber-300">
                 {room.name} is currently booked. You're #{queuePosition} in queue.
               </p>
             </div>
@@ -174,29 +174,29 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
         </div>
 
         {/* Queue Information */}
-        <div className="bg-white border border-earth-200 rounded-lg p-6 space-y-4">
-          <h3 className="font-semibold text-earth-900 mb-4">Queue Status</h3>
+        <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6 space-y-4">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Queue Status</h3>
 
           <div className="space-y-3">
-            <div className="flex justify-between py-2 border-b border-earth-100">
-              <span className="text-earth-600">Position in Queue</span>
+            <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
+              <span className="text-earth-600 dark:text-earth-400">Position in Queue</span>
               <span className="font-bold text-blue-600 text-lg">#{queuePosition}</span>
             </div>
-            <div className="flex justify-between py-2 border-b border-earth-100">
-              <span className="text-earth-600">Estimated Wait</span>
-              <span className="font-semibold text-earth-900">
+            <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
+              <span className="text-earth-600 dark:text-earth-400">Estimated Wait</span>
+              <span className="font-semibold text-earth-900 dark:text-earth-50">
                 {estimatedWait ? `~${estimatedWait} minutes` : 'Calculating...'}
               </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-earth-600">Room</span>
-              <span className="font-semibold text-earth-900">{room.name}</span>
+              <span className="text-earth-600 dark:text-earth-400">Room</span>
+              <span className="font-semibold text-earth-900 dark:text-earth-50">{room.name}</span>
             </div>
           </div>
 
           {/* Notification Setup */}
-          <div className="border-t border-earth-200 pt-6 bg-blue-50 rounded p-4">
-            <p className="text-sm text-blue-900">
+          <div className="border-t border-earth-200 dark:border-earth-700 pt-6 bg-blue-50 dark:bg-blue-900/20 rounded p-4">
+            <p className="text-sm text-blue-900 dark:text-blue-200">
               <strong>You'll be notified by text message</strong> when {room.name} is ready for you.
               You'll have 5 minutes to check in.
             </p>
@@ -205,10 +205,10 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           {/* Progress Indicator */}
           <div className="mt-6">
             <div className="flex justify-between mb-2">
-              <span className="text-sm font-medium text-earth-700">Estimated Progress</span>
-              <span className="text-sm text-earth-500">{Math.min(queuePosition || 1, 100)}%</span>
+              <span className="text-sm font-medium text-earth-700 dark:text-earth-200">Estimated Progress</span>
+              <span className="text-sm text-earth-600 dark:text-earth-400">{Math.min(queuePosition || 1, 100)}%</span>
             </div>
-            <div className="w-full bg-earth-200 rounded-full h-3">
+            <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
               <div
                 className="bg-blue-600 h-3 rounded-full transition-all duration-500"
                 style={{
@@ -222,7 +222,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
         {/* Back Button */}
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-earth-600 hover:text-earth-900 font-medium"
+          className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 font-medium"
         >
           <ArrowLeft className="w-5 h-5" />
           Back to Room List
@@ -235,21 +235,21 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
   return (
     <div className="space-y-6 max-w-2xl">
       {/* Room Details */}
-      <div className="bg-white border border-earth-200 rounded-lg p-6 space-y-4">
-        <h2 className="text-2xl font-bold text-earth-900">Confirm Your Booking</h2>
+      <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6 space-y-4">
+        <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Confirm Your Booking</h2>
 
         <div className="space-y-4">
-          <div className="p-4 bg-earth-50 rounded-lg">
+          <div className="p-4 bg-earth-50 dark:bg-earth-900 rounded-lg">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="font-bold text-lg text-earth-900">{room.name}</h3>
-                {room.description && <p className="text-sm text-earth-600 mt-1">{room.description}</p>}
+                <h3 className="font-bold text-lg text-earth-900 dark:text-earth-50">{room.name}</h3>
+                {room.description && <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{room.description}</p>}
               </div>
             </div>
 
             <div className="space-y-2 text-sm">
               <div className="flex gap-2">
-                <Clock className="w-4 h-4 text-earth-500 mt-0.5" />
+                <Clock className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5" />
                 <span>
                   <strong>{room.walk_in_duration_minutes} minutes</strong> - expires at {endTime}
                 </span>
@@ -257,7 +257,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
               {room.amenities.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-3">
                   {room.amenities.map((amenity) => (
-                    <span key={amenity} className="bg-blue-100 text-blue-700 px-3 py-1 rounded text-xs">
+                    <span key={amenity} className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-3 py-1 rounded text-xs">
                       {amenity}
                     </span>
                   ))}
@@ -267,9 +267,9 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           </div>
 
           {/* Features */}
-          <div className="border-t border-earth-200 pt-4">
-            <h4 className="font-semibold text-earth-900 mb-3">Quick Features</h4>
-            <div className="space-y-2 text-sm text-earth-700">
+          <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
+            <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Quick Features</h4>
+            <div className="space-y-2 text-sm text-earth-700 dark:text-earth-200">
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-green-600" />
                 Release early if done - helps others
@@ -295,7 +295,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
       <div className="flex gap-3">
         <button
           onClick={onBack}
-          className="flex-1 bg-earth-100 hover:bg-earth-200 text-earth-900 font-semibold py-3 px-4 rounded-lg transition"
+          className="flex-1 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-900 dark:text-earth-50 font-semibold py-3 px-4 rounded-lg transition"
         >
           Cancel
         </button>
@@ -309,9 +309,9 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
       </div>
 
       {createReservation.isError && (
-        <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-lg">
+        <div className="flex items-center gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <AlertCircle className="w-5 h-5 text-red-600" />
-          <span className="text-red-700">Failed to create booking. Please try again.</span>
+          <span className="text-red-700 dark:text-red-300">Failed to create booking. Please try again.</span>
         </div>
       )}
     </div>

@@ -64,10 +64,10 @@ export default function ProblemResolutionModal({
 
   // Determine severity styling
   const severityColors = {
-    info: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
-    warning: { bg: "bg-yellow-50", border: "border-yellow-200", text: "text-yellow-700" },
-    error: { bg: "bg-red-50", border: "border-red-200", text: "text-red-700" },
-    critical: { bg: "bg-red-100", border: "border-red-300", text: "text-red-800" },
+    info: { bg: "bg-blue-50 dark:bg-blue-900/20", border: "border-blue-200 dark:border-blue-800", text: "text-blue-700 dark:text-blue-300" },
+    warning: { bg: "bg-yellow-50 dark:bg-yellow-900/20", border: "border-yellow-200 dark:border-yellow-800", text: "text-yellow-700 dark:text-yellow-300" },
+    error: { bg: "bg-red-50 dark:bg-red-900/20", border: "border-red-200 dark:border-red-800", text: "text-red-700 dark:text-red-300" },
+    critical: { bg: "bg-red-100 dark:bg-red-900/30", border: "border-red-300 dark:border-earth-600", text: "text-red-800 dark:text-red-300" },
   }
   const colors = severityColors[problem.severity as keyof typeof severityColors] || severityColors.warning
 
@@ -201,17 +201,17 @@ export default function ProblemResolutionModal({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className={`${colors.bg} ${colors.border} border rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto shadow-xl`}>
         {/* Header */}
-        <div className="flex items-start justify-between p-6 border-b sticky top-0 bg-white">
+        <div className="flex items-start justify-between p-6 border-b sticky top-0 bg-white dark:bg-earth-800">
           <div className="flex items-start gap-4 flex-1">
             <SeverityIcon className={`${colors.text} h-6 w-6 flex-shrink-0 mt-1`} />
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-gray-900">{problem.title}</h2>
-              <p className="text-sm text-gray-600 mt-1">{problem.description}</p>
+              <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50">{problem.title}</h2>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{problem.description}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 flex-shrink-0"
+            className="text-earth-500 dark:text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 flex-shrink-0"
             disabled={actionInProgress}
           >
             <X className="h-5 w-5" />
@@ -222,15 +222,15 @@ export default function ProblemResolutionModal({
         <div className="p-6 space-y-6">
           {/* Context Information */}
           {Object.keys(problem.context).length > 0 && (
-            <div className="bg-white rounded-lg p-4 border border-gray-200">
-              <h3 className="font-semibold text-gray-900 mb-2">Details</h3>
+            <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+              <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Details</h3>
               <dl className="grid grid-cols-1 gap-2 text-sm">
                 {Object.entries(problem.context).map(([key, value]) => {
                   if (Array.isArray(value)) return null // Skip arrays for now
                   return (
                     <div key={key} className="flex justify-between">
-                      <dt className="text-gray-600 font-medium">{humanizeKey(key)}:</dt>
-                      <dd className="text-gray-900 font-semibold">{formatValue(value)}</dd>
+                      <dt className="text-earth-600 dark:text-earth-400 font-medium">{humanizeKey(key)}:</dt>
+                      <dd className="text-earth-900 dark:text-earth-50 font-semibold">{formatValue(value)}</dd>
                     </div>
                   )
                 })}
@@ -240,19 +240,19 @@ export default function ProblemResolutionModal({
 
           {/* Suggested Solutions */}
           {problem.solutions.length > 0 && (
-            <div className="bg-white rounded-lg p-4 border border-gray-200">
+            <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
               <button
                 onClick={() => setExpandedSolutions(!expandedSolutions)}
                 className="flex items-center justify-between w-full"
               >
-                <h3 className="font-semibold text-gray-900">Suggested Solutions</h3>
+                <h3 className="font-semibold text-earth-900 dark:text-earth-50">Suggested Solutions</h3>
                 <MoreVertical className={`h-4 w-4 transition-transform ${expandedSolutions ? "rotate-180" : ""}`} />
               </button>
               {expandedSolutions && (
                 <ul className="mt-3 space-y-2">
                   {problem.solutions.map((solution, idx) => (
-                    <li key={idx} className="flex gap-2 text-sm text-gray-700">
-                      <span className="text-gray-400">•</span>
+                    <li key={idx} className="flex gap-2 text-sm text-earth-700 dark:text-earth-200">
+                      <span className="text-earth-500 dark:text-earth-400">•</span>
                       <span>{solution}</span>
                     </li>
                   ))}
@@ -264,7 +264,7 @@ export default function ProblemResolutionModal({
           {/* Resolution Actions */}
           {!selectedAction ? (
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3">Available Actions</h3>
+              <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">Available Actions</h3>
               <div className="grid grid-cols-1 gap-2">
                 {problem.actions.map((action) => {
                   const IconComponent = ActionIcons[action.icon] || CheckCircle
@@ -273,13 +273,13 @@ export default function ProblemResolutionModal({
                       key={action.action_type}
                       onClick={() => handleActionClick(action)}
                       disabled={actionInProgress}
-                      className="p-3 rounded-lg border border-gray-300 hover:border-blue-500 hover:bg-blue-50 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-3 rounded-lg border border-earth-300 dark:border-earth-600 hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <div className="flex items-start gap-3">
                         <IconComponent className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
                         <div className="flex-1">
-                          <div className="font-semibold text-gray-900">{action.label}</div>
-                          <div className="text-sm text-gray-600">{action.description}</div>
+                          <div className="font-semibold text-earth-900 dark:text-earth-50">{action.label}</div>
+                          <div className="text-sm text-earth-600 dark:text-earth-400">{action.description}</div>
                         </div>
                       </div>
                     </button>
@@ -289,28 +289,28 @@ export default function ProblemResolutionModal({
             </div>
           ) : (
             // Action Input Form
-            <div className="bg-white rounded-lg p-4 border border-gray-200">
+            <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
               <button
                 onClick={() => setSelectedAction(null)}
-                className="text-sm text-blue-600 hover:text-blue-700 mb-3"
+                className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300 mb-3"
               >
                 ← Back to actions
               </button>
 
-              <h3 className="font-semibold text-gray-900 mb-3">{selectedAction.label}</h3>
-              <p className="text-sm text-gray-600 mb-4">{selectedAction.description}</p>
+              <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">{selectedAction.label}</h3>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">{selectedAction.description}</p>
 
               {selectedAction.required_input && (
                 <div className="mb-4">
                   {selectedAction.required_input === "item_to_return_id" ? (
                     // Show list of current checkouts
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700">Select item to return:</label>
+                      <label className="text-sm font-medium text-earth-700 dark:text-earth-200">Select item to return:</label>
                       {problem.context.items_checked_out?.length > 0 ? (
                         <select
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md text-sm"
                         >
                           <option value="">Choose an item...</option>
                           {problem.context.items_checked_out.map((item: any) => (
@@ -325,7 +325,7 @@ export default function ProblemResolutionModal({
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
                           placeholder={getInputPlaceholder()}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md text-sm"
                         />
                       )}
                     </div>
@@ -336,7 +336,7 @@ export default function ProblemResolutionModal({
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       placeholder={getInputPlaceholder()}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md text-sm"
                       autoFocus
                     />
                   )}
@@ -349,7 +349,7 @@ export default function ProblemResolutionModal({
                   actionInProgress ||
                   (selectedAction.required_input && !inputValue)
                 }
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-earth-400 text-white py-2 px-4 rounded-lg font-medium transition-colors"
               >
                 {actionInProgress ? "Processing..." : `Confirm ${selectedAction.label}`}
               </button>
