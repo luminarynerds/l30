@@ -10,7 +10,7 @@ Provides endpoints for:
 """
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -387,4 +387,34 @@ async def restore_review(
     }
 
 
+@router.get("/borrows/{borrow_id}/return")
+async def get_borrows__borrow_id__return_status(
+    borrow_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /borrows/{borrow_id}/return action."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/borrows/{borrow_id}/review")
+async def get_borrows__borrow_id__review_status(
+    borrow_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /borrows/{borrow_id}/review action."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/borrows/{borrow_id}/review/restore")
+async def get_borrows__borrow_id__review_restore_status(
+    borrow_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /borrows/{borrow_id}/review/restore action."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

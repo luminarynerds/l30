@@ -21,8 +21,11 @@ References:
 """
 
 import json
+import logging
 from datetime import datetime
 from typing import Any, Optional
+
+logger = logging.getLogger(__name__)
 
 from ..models.bibframe import (
     BibframeContributor,
@@ -162,7 +165,8 @@ class SchemaOrgService:
                 genres = json.loads(work.genre_form) if isinstance(work.genre_form, str) else work.genre_form
                 if genres:
                     schema["genre"] = genres
-            except (json.JSONDecodeError, TypeError):
+            except (json.JSONDecodeError, TypeError) as e:
+                logger.warning("Failed to parse genre_form JSON for schema.org markup: %s", e)
                 pass
 
         # Add classification

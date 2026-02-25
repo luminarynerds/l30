@@ -181,8 +181,8 @@ async def handle_webhook(
     try:
         from ...core.metrics import increment
         increment("webhook_received_total", {"source": "overdrive", "event_type": payload.event_type, "status": "received"})
-    except Exception:
-        pass
+    except Exception as e:
+        logger.debug("Failed to record webhook receipt metric: %s", e)
 
     # Handle different event types
     try:
@@ -201,8 +201,8 @@ async def handle_webhook(
 
         try:
             increment("webhook_received_total", {"source": "overdrive", "event_type": payload.event_type, "status": "processed"})
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("Failed to record webhook processed metric: %s", e)
 
         return {"ok": True, "message": f"Processed {payload.event_type}"}
 

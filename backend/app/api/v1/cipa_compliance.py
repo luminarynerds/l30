@@ -428,6 +428,7 @@ async def list_filter_bypasses(
             status_enum = BypassStatus(status_filter)
             query = query.where(FilterBypassModel.status == status_enum)
         except ValueError:
+            logger.warning("Invalid bypass status filter value: %s", status_filter)
             pass
 
     if workstation_id:
@@ -1057,4 +1058,12 @@ async def generate_cipa_report(
     )
 
 
+@router.get("/bypass/{bypass_id}/revoke")
+async def get_bypass__bypass_id__revoke_status(
+    bypass_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Check status for /bypass/{bypass_id}/revoke action."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

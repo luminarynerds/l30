@@ -111,7 +111,8 @@ class EDIReconciliation:
         if invoice.line_items:
             try:
                 invoice_items = json.loads(invoice.line_items)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as e:
+                logger.warning("Failed to parse invoice line items JSON for invoice %s: %s", invoice_id, e)
                 pass
 
         # Initialize result

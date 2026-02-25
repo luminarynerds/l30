@@ -25,10 +25,10 @@ git status --porcelain
 ### 1.2 Secrets and environment file validation
 
 ```bash
-cp .env.example .env.production
+cp .env.example .env.prod
 # Fill values before continuing
-rg -n "CHANGE_ME|TODO|FIXME" .env.production
-chmod 600 .env.production
+rg -n "CHANGE_ME|TODO|FIXME" .env.prod
+chmod 600 .env.prod
 ```
 
 **Pass criteria:** no placeholder output and strict file permission applied.

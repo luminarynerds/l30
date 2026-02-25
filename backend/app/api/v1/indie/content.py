@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from io import BytesIO
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Query, UploadFile, File, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, Request, Query, UploadFile, File, BackgroundTasks, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -656,6 +656,7 @@ async def revert_ebook_to_version(
                 try:
                     old_value = ContentRating(old_value)
                 except ValueError:
+                    logger.warning("Invalid ContentRating enum value: %s", old_value)
                     pass
 
             if hasattr(current_value, 'value'):
@@ -775,4 +776,66 @@ async def delete_my_ebook(
     )
 
 
+@router.get("/ebooks")
+async def get_ebooks(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /ebooks information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/ebooks/mine/{ebook_id}/lending")
+async def get_ebooks_mine__ebook_id__lending(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /ebooks/mine/{ebook_id}/lending information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/ebooks/mine/{ebook_id}/submit")
+async def get_ebooks_mine__ebook_id__submit(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /ebooks/mine/{ebook_id}/submit information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/ebooks/mine/{ebook_id}/unpublish")
+async def get_ebooks_mine__ebook_id__unpublish(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /ebooks/mine/{ebook_id}/unpublish information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/ebooks/mine/{ebook_id}/upload")
+async def get_ebooks_mine__ebook_id__upload(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /ebooks/mine/{ebook_id}/upload information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/ebooks/mine/{ebook_id}/versions/revert")
+async def get_ebooks_mine__ebook_id__versions_revert(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /ebooks/mine/{ebook_id}/versions/revert information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

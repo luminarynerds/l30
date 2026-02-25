@@ -13,6 +13,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { getAccessToken } from '../utils/tokenStore'
+import { TOAST_DURATION_MS, WS_MAX_RECONNECT_DELAY_MS } from '@/constants/timeouts'
 
 // ==================== Types ====================
 
@@ -142,7 +143,7 @@ export function useLibraryEvents(
     enabled = true,
     maxNotifications = 50,
     showToasts = true,
-    toastDuration = 5000,
+    toastDuration = TOAST_DURATION_MS,
   } = options
 
   const queryClient = useQueryClient()
@@ -304,7 +305,7 @@ export function useLibraryEvents(
 
         setConnectionState('reconnecting')
         const delay = reconnectDelayRef.current
-        reconnectDelayRef.current = Math.min(delay * 2, 30000)
+        reconnectDelayRef.current = Math.min(delay * 2, WS_MAX_RECONNECT_DELAY_MS)
         reconnectTimeoutRef.current = setTimeout(connect, delay)
       }
     } catch {

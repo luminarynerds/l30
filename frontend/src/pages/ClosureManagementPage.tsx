@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { CloseTodayButton, ClosuresList } from '../components/closure-management'
 import { listUpcomingClosures } from '../api/branch-api'
+import { TOAST_DURATION_MS } from '@/constants/timeouts'
 
 interface BranchClosure {
   id: number
@@ -71,12 +72,12 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
       `Branch closed for today: ${closure.reason}`
     )
     loadClosures()
-    setTimeout(() => setSuccessMessage(null), 5000)
+    setTimeout(() => setSuccessMessage(null), TOAST_DURATION_MS)
   }
 
   const handleError = (message: string) => {
     setError(message)
-    setTimeout(() => setError(null), 5000)
+    setTimeout(() => setError(null), TOAST_DURATION_MS)
   }
 
   return (

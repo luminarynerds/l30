@@ -14,11 +14,14 @@ NCIP uses XML for message encoding and supports operations like:
 Reference: NISO Z39.83-2012
 """
 
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Optional
 from xml.etree import ElementTree as ET
+
+logger = logging.getLogger(__name__)
 
 
 # NCIP XML namespace
@@ -212,6 +215,7 @@ class NCIPProblem:
             try:
                 problem_type = NCIPProblemType(ptype_elem.text)
             except ValueError:
+                logger.warning("Unknown NCIP problem type: %s", ptype_elem.text)
                 pass
 
         return cls(
@@ -612,6 +616,7 @@ class RequestItemRequest(NCIPMessage):
             try:
                 req_type = NCIPRequestType(req_type_elem.text)
             except ValueError:
+                logger.warning("Unknown NCIP request type: %s", req_type_elem.text)
                 pass
 
         need_elem = element.find("NeedBeforeDate")
@@ -620,6 +625,7 @@ class RequestItemRequest(NCIPMessage):
             try:
                 need_date = datetime.fromisoformat(need_elem.text)
             except ValueError:
+                logger.warning("Failed to parse NCIP NeedBeforeDate: %s", need_elem.text)
                 pass
 
         pickup_elem = element.find("PickupLocation")
@@ -686,6 +692,7 @@ class RequestItemResponse(NCIPMessage):
             try:
                 req_type = NCIPRequestType(req_type_elem.text)
             except ValueError:
+                logger.warning("Unknown NCIP request type in RequestItemResponse: %s", req_type_elem.text)
                 pass
 
         return cls(
@@ -740,6 +747,7 @@ class CheckOutItemRequest(NCIPMessage):
             try:
                 due_date = datetime.fromisoformat(due_elem.text)
             except ValueError:
+                logger.warning("Failed to parse NCIP DesiredDateDue: %s", due_elem.text)
                 pass
 
         return cls(
@@ -795,6 +803,7 @@ class CheckOutItemResponse(NCIPMessage):
             try:
                 due_date = datetime.fromisoformat(due_elem.text)
             except ValueError:
+                logger.warning("Failed to parse NCIP DateDue: %s", due_elem.text)
                 pass
 
         return cls(
@@ -934,6 +943,7 @@ class AcceptItemRequest(NCIPMessage):
             try:
                 return_date = datetime.fromisoformat(return_elem.text)
             except ValueError:
+                logger.warning("Failed to parse NCIP DateForReturn: %s", return_elem.text)
                 pass
 
         return cls(
@@ -1029,6 +1039,7 @@ class CancelRequestItemRequest(NCIPMessage):
             try:
                 req_type = NCIPRequestType(req_type_elem.text)
             except ValueError:
+                logger.warning("Unknown NCIP request type in CancelRequestItem: %s", req_type_elem.text)
                 pass
 
         return cls(

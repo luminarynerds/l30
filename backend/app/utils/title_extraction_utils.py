@@ -12,7 +12,10 @@ Handles multiple variants:
 - Empty or missing titles with sensible defaults
 """
 
+import logging
 from typing import Any, List, Optional
+
+logger = logging.getLogger(__name__)
 
 
 def safe_extract_title(data: Any, default: str = "Unknown Title") -> str:
@@ -129,7 +132,8 @@ def extract_title_variants(data: Any) -> List[str]:
                         if isinstance(variants_list, list):
                             for v in variants_list:
                                 _extract_recursive(v)
-                except (json.JSONDecodeError, TypeError):
+                except (json.JSONDecodeError, TypeError) as e:
+                    logger.warning("Failed to parse title_variant JSON: %s", e)
                     pass
 
             return

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { learningApi, CertificateResponse } from '@/api/learning-api';
 import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 
 interface CertificateViewProps {
   courseId: number;
@@ -69,7 +70,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
     if (certificate) {
       navigator.clipboard.writeText(certificate.certificate_number);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS);
     }
   };
 

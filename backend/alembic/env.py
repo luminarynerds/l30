@@ -27,8 +27,10 @@ def get_url():
     # Get the async URL and convert it to sync for migrations
     url = os.getenv("DATABASE_URL")
     if not url:
-        # Fallback for development - but this should be set in .env
-        url = "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library"
+        raise RuntimeError(
+            "DATABASE_URL environment variable is not set. "
+            "Set it in your .env file before running migrations."
+        )
     # Replace async drivers with sync equivalents for migrations
     url = url.replace("postgresql+asyncpg://", "postgresql://")
     url = url.replace("sqlite+aiosqlite:///", "sqlite:///")

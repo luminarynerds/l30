@@ -215,6 +215,7 @@ class EDIParser:
                     try:
                         return datetime.strptime(date_str, fmt)
                     except ValueError:
+                        logger.debug("EDI date %s did not match format %s", date_str, fmt)
                         continue
         except ValueError as e:
             logger.warning(f"Failed to parse date {date_str}: {e}")
@@ -353,6 +354,7 @@ class EDIParser:
                     try:
                         current_item.line_number = int(elements[1])
                     except ValueError:
+                        logger.warning("Failed to parse EDI line number: %s", elements[1])
                         pass
 
                 if len(elements) >= 4:
@@ -390,6 +392,7 @@ class EDIParser:
                             elif qualifier == "83":  # Backorder
                                 current_item.quantity_backordered = qty
                         except ValueError:
+                            logger.warning("Failed to parse EDI quantity value: %s", components[1])
                             pass
 
             elif segment_id == "FTX" and current_item:
@@ -489,6 +492,7 @@ class EDIParser:
                     try:
                         result.package_count = int(elements[1])
                     except ValueError:
+                        logger.warning("Failed to parse EDI package count: %s", elements[1])
                         pass
 
             elif segment_id == "MEA":
@@ -509,6 +513,7 @@ class EDIParser:
                     try:
                         current_item.line_number = int(elements[1])
                     except ValueError:
+                        logger.warning("Failed to parse EDI shipping line number: %s", elements[1])
                         pass
 
                 if len(elements) >= 4:
@@ -538,6 +543,7 @@ class EDIParser:
                             if qualifier == "12":  # Despatched
                                 current_item.quantity_shipped = qty
                         except ValueError:
+                            logger.warning("Failed to parse EDI shipped quantity: %s", components[1])
                             pass
 
         if current_item:
@@ -632,6 +638,7 @@ class EDIParser:
                     try:
                         current_item.line_number = int(elements[1])
                     except ValueError:
+                        logger.warning("Failed to parse EDI invoice line number: %s", elements[1])
                         pass
 
                 if len(elements) >= 4:
@@ -661,6 +668,7 @@ class EDIParser:
                             if current_item and qualifier in ["47", "46"]:  # Invoiced
                                 current_item.quantity = qty
                         except ValueError:
+                            logger.warning("Failed to parse EDI invoice quantity: %s", components[1])
                             pass
 
             elif segment_id == "MOA":

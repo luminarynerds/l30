@@ -16,7 +16,7 @@ from datetime import datetime, time, timezone
 from typing import Optional
 from urllib.parse import parse_qsl
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Form
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Form, status
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, and_, func
@@ -969,4 +969,11 @@ async def set_global_dnd(
     }
 
 
+@router.get("/dnd")
+async def get_dnd(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /dnd information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

@@ -936,7 +936,8 @@ class StreamingServiceManager:
             try:
                 availability = await self.get_streaming_availability(item_id)
                 items.append(availability)
-            except StreamingServiceError:
+            except StreamingServiceError as e:
+                logger.warning("Streaming availability check failed for item %s: %s", item_id, e)
                 continue
 
         return BulkStreamingAvailability(items=items)

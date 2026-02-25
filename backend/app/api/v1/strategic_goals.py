@@ -306,4 +306,22 @@ async def reorder_goals(
     return {"message": "Goals reordered successfully"}
 
 
+@router.get("/goals/{goal_id}")
+async def get_goals__goal_id_(
+    goal_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /goals/{goal_id} information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+@router.get("/goals/{goal_id}/progress")
+async def get_goals__goal_id__progress(
+    goal_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /goals/{goal_id}/progress information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

@@ -295,7 +295,8 @@ class HooplaClient(BaseStreamingClient):
                     available_until = datetime.fromisoformat(
                         data["availableUntil"].replace("Z", "+00:00")
                     )
-                except (ValueError, TypeError):
+                except (ValueError, TypeError) as e:
+                    logger.warning("Failed to parse Hoopla availableUntil date: %s", e)
                     pass
 
             return StreamingContent(

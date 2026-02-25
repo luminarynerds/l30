@@ -180,6 +180,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                 from ..core.metrics import increment
                 increment("rate_limit_bypassed_total", {"reason": "redis_unavailable"})
             except Exception:
+                logger.debug("Failed to emit rate_limit_bypassed metric")
                 pass
             return await call_next(request)
 
