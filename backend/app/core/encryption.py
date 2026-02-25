@@ -9,6 +9,12 @@ Encryption uses Fernet (AES-128-CBC with HMAC) which provides:
 - Key-based encryption with secure key derivation
 - URL-safe base64 encoding for storage
 
+Key rotation support:
+- Set PII_ENCRYPTION_KEY to the new key
+- Set PII_ENCRYPTION_KEY_PREVIOUS to the old key
+- decrypt_pii() will try the current key first, then fall back to the previous key
+- Run the re-encryption migration script to update all records
+
 Usage:
     from app.core.encryption import encrypt_pii, decrypt_pii
 
@@ -26,6 +32,11 @@ logger = logging.getLogger(__name__)
 
 # Lazy import to avoid circular imports
 _fernet = None
+_fernet_previous = None
+
+# Metrics tracking for decryption operations
+_decryption_fallback_count = 0
+_decryption_failure_count = 0
 
 
 def _get_fernet():
@@ -53,6 +64,61 @@ def _get_fernet():
             return None
 
     return _fernet
+
+
+def _get_fernet_previous():
+    """Get Fernet instance for the previous encryption key (lazy initialization).
+
+    Used during key rotation to decrypt data that was encrypted with the old key.
+    """
+    global _fernet_previous
+    if _fernet_previous is None:
+        from .config import get_settings
+        settings = get_settings()
+
+        if not settings.pii_encryption_key_previous:
+            return None
+
+        try:
+            from cryptography.fernet import Fernet
+            _fernet_previous = Fernet(settings.pii_encryption_key_previous.encode())
+        except Exception as e:
+            logger.error(f"Failed to initialize previous Fernet encryption key: {e}")
+            return None
+
+    return _fernet_previous
+
+
+def _track_decryption_fallback():
+    """Track when decryption falls back to the previous key."""
+    global _decryption_fallback_count
+    _decryption_fallback_count += 1
+    try:
+        from .metrics import increment
+        increment("pii_decryption_fallback_total")
+    except Exception:
+        pass
+
+
+def _track_decryption_failure():
+    """Track when decryption fails with all available keys."""
+    global _decryption_failure_count
+    _decryption_failure_count += 1
+    try:
+        from .metrics import increment
+        increment("pii_decryption_failure_total")
+    except Exception:
+        pass
+
+
+def get_decryption_health() -> dict:
+    """Return decryption health metrics for monitoring."""
+    return {
+        "encryption_enabled": is_encryption_enabled(),
+        "previous_key_configured": _get_fernet_previous() is not None,
+        "fallback_decryptions": _decryption_fallback_count,
+        "failed_decryptions": _decryption_failure_count,
+    }
 
 
 def encrypt_pii(plaintext: Optional[str]) -> Optional[str]:
@@ -84,6 +150,10 @@ def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
     """
     Decrypt a PII field value from storage.
 
+    Supports key rotation: tries the current key first, then falls back to
+    the previous key if configured. If neither key works, returns the value
+    as-is (likely unencrypted legacy data).
+
     Args:
         ciphertext: The encrypted value
 
@@ -97,14 +167,31 @@ def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
     if fernet is None:
         return ciphertext  # Return as-is if encryption disabled
 
+    # Try current key first
     try:
         decrypted = fernet.decrypt(ciphertext.encode())
         return decrypted.decode()
-    except Exception as e:
-        # This might be unencrypted data from before encryption was enabled
-        # Log at debug level to avoid flooding logs during migration
-        logger.debug(f"Failed to decrypt PII (may be unencrypted): {e}")
-        return ciphertext  # Return as-is
+    except Exception:
+        pass
+
+    # Try previous key (key rotation support)
+    fernet_prev = _get_fernet_previous()
+    if fernet_prev is not None:
+        try:
+            decrypted = fernet_prev.decrypt(ciphertext.encode())
+            logger.warning(
+                "PII decrypted with previous key — data needs re-encryption. "
+                "Run the re-encryption migration to update all records."
+            )
+            _track_decryption_fallback()
+            return decrypted.decode()
+        except Exception:
+            pass
+
+    # Neither key worked — likely unencrypted legacy data
+    logger.debug(f"Failed to decrypt PII (may be unencrypted): returning as-is")
+    _track_decryption_failure()
+    return ciphertext
 
 
 def is_encryption_enabled() -> bool:

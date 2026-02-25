@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     # Field-level encryption for sensitive PII (REQUIRED in production)
     # Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
     pii_encryption_key: str = Field(default="", alias="PII_ENCRYPTION_KEY")
+    pii_encryption_key_previous: str = Field(default="", alias="PII_ENCRYPTION_KEY_PREVIOUS")
     pii_encryption_enabled: bool = Field(default=False, alias="PII_ENCRYPTION_ENABLED")
 
     @property
