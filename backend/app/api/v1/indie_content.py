@@ -42,6 +42,7 @@ from ...schemas.indie_author import (
 from .auth import get_current_user
 from ...services.indie_ebook_service import get_file_service
 from ...services.virus_scanner import get_virus_scanner, ScanResult
+from ...core.file_validation import validate_file_type, validate_file_size
 from .._core.indie_common import (
     get_author_profile, get_author_ebook, check_duplicate_title,
     log_author_action, log_ebook_action
@@ -393,6 +394,26 @@ async def upload_ebook_file(
     file_size = len(file_content)
     await file.seek(0)
 
+    # Magic-byte validation: reject files whose content doesn't match an allowed type
+    content_start = file_content[:16]
+    detected_mime = validate_file_type(content_start, file.filename or "unknown")
+    if detected_mime is None:
+        raise HTTPException(
+            status_code=400,
+            detail="File type not allowed. Accepted types: PDF, EPUB, MOBI, PNG, JPEG, GIF, WebP"
+        )
+
+    # Size validation by category
+    size_category = 'manuscript' if detected_mime in (
+        'application/pdf', 'application/epub+zip'
+    ) else 'image'
+    if not validate_file_size(file_size, size_category):
+        max_mb = file_size // (1024 * 1024)
+        raise HTTPException(
+            status_code=400,
+            detail=f"File too large for {size_category} category"
+        )
+
     is_valid, error_msg, file_format = file_service.validate_file(
         file.filename or "unknown",
         file_size,
@@ -415,7 +436,12 @@ async def upload_ebook_file(
             f"status={scan_result.status.value}, message={scan_result.message}"
         )
 
-        if scan_result.status == ScanResult.INFECTED:
+        if scan_result.status == ScanResult.ERROR:
+            raise HTTPException(
+                status_code=503,
+                detail="Virus scanning service is unavailable. Please try again later."
+            )
+        elif scan_result.status == ScanResult.INFECTED:
             detail = "The uploaded file has been flagged as potentially harmful and cannot be accepted."
         elif scan_result.status == ScanResult.SUSPICIOUS:
             detail = f"The uploaded file failed security validation: {scan_result.message}."
@@ -446,6 +472,16 @@ async def upload_ebook_file(
     ebook.page_count_estimate = page_count
 
     await db.commit()
+
+    logger.info(
+        "Upload audit: user_id=%s filename=%s size=%s mime=%s ebook_id=%s timestamp=%s",
+        current_user.id,
+        file.filename,
+        saved_size,
+        detected_mime,
+        ebook.id,
+        datetime.now(timezone.utc).isoformat(),
+    )
 
     log_ebook_action("ebook_file_uploaded", ebook.id, author.id, current_user.id,
                     {"file_size": saved_size, "word_count": word_count})
