@@ -113,6 +113,7 @@ from . import (
     # indie_royalties,  # DISABLED: missing indie_author models
     # indie_stripe_connect,  # DISABLED: missing indie_author models
     inventory,
+    weeding,
     # intelligent_scheduling,  # DISABLED: optional
     # knowledge_base,  # DISABLED: optional
     # law_enforcement,  # DISABLED: references UserRole.DIRECTOR which doesn't exist yet
@@ -180,6 +181,7 @@ from . import (
     # training,  # DISABLED: optional
     # unified_compliance_audit,  # DISABLED: optional
     # postgres_search,  # DISABLED: optional
+    shelf_reading,
     unified_search,
     # usage_statistics,  # DISABLED: optional
     users,
@@ -282,6 +284,7 @@ __all__ = [
     "indie_royalties",
     "indie_stripe_connect",
     "inventory",
+    "weeding",
     "intelligent_scheduling",
     "knowledge_base",
     "law_enforcement",
@@ -349,6 +352,7 @@ __all__ = [
     "training",
     "unified_compliance_audit",
     "postgres_search",
+    "shelf_reading",
     "unified_search",
     "usage_statistics",
     "users",
