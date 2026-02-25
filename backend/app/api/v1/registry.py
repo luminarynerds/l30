@@ -34,7 +34,9 @@ def register_auth_routers(app: FastAPI) -> None:
 def register_catalog_routers(app: FastAPI) -> None:
     """Register catalog and bibliographic data routers."""
     catalog = _lazy_import('app.api.v1.catalog')
+    database_subscriptions = _lazy_import('app.api.v1.database_subscriptions')
     app.include_router(catalog.router, prefix="/api/v1")
+    app.include_router(database_subscriptions.router, prefix="/api/v1")
 
 
 def register_circulation_routers(app: FastAPI) -> None:
