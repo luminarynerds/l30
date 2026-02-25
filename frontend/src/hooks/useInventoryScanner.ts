@@ -85,13 +85,15 @@ function getEncouragement(pct: number, section: string): string | null {
     .find((m) => pct >= m && pct < m + 2)
 
   if (milestone !== undefined) {
-    return MILESTONE_MESSAGES[milestone]
+    const msg = MILESTONE_MESSAGES[milestone]
+    if (msg) return msg
   }
 
   // Periodic encouragement every ~10%
   if (pct > 0 && pct % 10 < 2) {
     const idx = Math.floor(pct / 10) % ENCOURAGEMENT_MESSAGES.length
-    return ENCOURAGEMENT_MESSAGES[idx](Math.round(pct), section)
+    const fn = ENCOURAGEMENT_MESSAGES[idx]
+    if (fn) return fn(Math.round(pct), section)
   }
 
   return null
@@ -178,6 +180,7 @@ export function useInventoryScanner(
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const lastScanIndex = useRef(0)
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const syncFnRef = useRef<() => void>(() => {})
 
   // Build a lookup from barcode to expected index
   const barcodeIndexMap = useMemo(() => {
@@ -303,7 +306,7 @@ export function useInventoryScanner(
       timestamp: new Date().toISOString(),
       status: scanStatus,
       title,
-      expectedIndex,
+      ...(expectedIndex !== undefined ? { expectedIndex } : {}),
       actualIndex: session.scanRecords.length,
       synced: false,
     }
@@ -336,7 +339,7 @@ export function useInventoryScanner(
     // Auto-sync debounce
     if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current)
     syncTimeoutRef.current = setTimeout(() => {
-      if (navigator.onLine) syncOfflineQueue()
+      if (navigator.onLine) syncFnRef.current()
     }, 3000)
 
     return record
@@ -378,6 +381,9 @@ export function useInventoryScanner(
       setIsSyncing(false)
     }
   }, [auditId, isSyncing])
+
+  // Keep ref in sync
+  useEffect(() => { syncFnRef.current = syncOfflineQueue }, [syncOfflineQueue])
 
   // Sync when coming back online
   useEffect(() => {

@@ -181,7 +181,7 @@ function ScanFeed({
 }) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg max-h-[80vh] overflow-hidden">
+      <div className="bg-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
           <h3 className="font-semibold text-earth-900 dark:text-earth-100">Scan History</h3>
           <button onClick={onClose} className="p-2 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300" aria-label="Close scan history">
@@ -226,7 +226,7 @@ function MissingItemsPanel({
 }) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg max-h-[80vh] overflow-hidden">
+      <div className="bg-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
           <h3 className="font-semibold text-red-600 dark:text-red-400">
             Missing Items ({items.length})
