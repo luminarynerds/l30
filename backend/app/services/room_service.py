@@ -568,7 +568,16 @@ async def process_no_shows(db: AsyncSession) -> int:
     for reservation in no_shows:
         reservation.status = ReservationStatus.no_show
 
-        # Notify waitlist when a slot becomes available
+        # Track no-show count for patron
+        if reservation.patron_id:
+            patron_result = await db.execute(
+                select(User).where(User.id == reservation.patron_id)
+            )
+            patron = patron_result.scalar_one_or_none()
+            if patron:
+                patron.room_reservation_no_show_count += 1
+
+        # Notify waitlist when a slot becomes available - room becomes available for walk-ins
         room_result = await db.execute(
             select(Room).where(Room.id == reservation.room_id)
         )
