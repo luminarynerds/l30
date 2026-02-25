@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { usePreferences } from '../contexts/PreferencesContext'
+import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
 
 interface UseThemeToggleReturn {
   isDark: boolean
@@ -8,24 +8,24 @@ interface UseThemeToggleReturn {
 
 /**
  * Hook to manage theme toggling
- * Handles system preference detection and theme updates
+ * Uses UnifiedAccessibilityProvider which controls the .dark CSS class on the DOM.
  *
  * @returns Object with isDark flag and toggleTheme function
  */
 export function useThemeToggle(): UseThemeToggleReturn {
-  const { preferences, updatePreferences } = usePreferences()
+  const { settings, updateSetting } = useAccessibility()
 
   // Determine if dark mode is active
   const isDark = useMemo(() => {
-    return preferences.theme === 'dark' ||
-      (preferences.theme === 'system' && typeof window !== 'undefined' &&
+    return settings.theme === 'dark' ||
+      (settings.theme === 'system' && typeof window !== 'undefined' &&
        window.matchMedia('(prefers-color-scheme: dark)').matches)
-  }, [preferences.theme])
+  }, [settings.theme])
 
   // Toggle theme between light and dark
   const toggleTheme = useCallback(() => {
-    updatePreferences({ theme: isDark ? 'light' : 'dark' })
-  }, [isDark, updatePreferences])
+    updateSetting('theme', isDark ? 'light' : 'dark')
+  }, [isDark, updateSetting])
 
   return { isDark, toggleTheme }
 }
