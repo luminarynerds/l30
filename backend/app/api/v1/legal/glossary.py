@@ -116,6 +116,6 @@ def _glossary_to_response(term) -> dict:
         "topic_ids": term.topic_ids or [],
         "is_active": term.is_active,
         "view_count": term.view_count,
-        "created_at": term.created_at,
-        "updated_at": term.updated_at
+        "created_at": getattr(term, "created_at", None),
+        "updated_at": getattr(term, "updated_at", None)
     }
