@@ -423,6 +423,7 @@ class WaitlistResponse(BaseModel):
     desired_start_time: datetime
     desired_end_time: datetime
     status: str
+    position: int | None = None  # Position in queue (1-indexed), None if not pending
     notified_at: datetime | None
     created_at: datetime
     expires_at: datetime
