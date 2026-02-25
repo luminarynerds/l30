@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.authorization import require_role
 from .auth import get_current_user
+from .dependencies import is_admin
 from ...models.user import User, UserRole
 from ...models.version_history import EntityType
 from ...models.audit_log import AuditLog
@@ -352,6 +353,12 @@ async def get_user_change_history(
         hours: How many hours back to look
         limit: Maximum records to return
     """
+    if current_user.id != user_id and not is_admin(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to view this user's audit trail",
+        )
+
     service = VersionHistoryService(db)
     changes = await service.get_recent_changes(hours=hours, limit=limit)
 
