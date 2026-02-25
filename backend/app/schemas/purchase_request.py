@@ -1,0 +1,204 @@
+"""
+Pydantic schemas for patron purchase request module.
+"""
+
+from datetime import datetime
+
+from pydantic import BaseModel, Field
+
+from ..models.purchase_request import PurchaseRequestStatus, RequestMaterialType
+
+
+# ============ Patron-Facing Schemas ============
+
+
+class PurchaseRequestCreate(BaseModel):
+    """Schema for patrons submitting a new purchase request."""
+    title: str = Field(..., max_length=500, description="Title of the requested material")
+    author: str | None = Field(None, max_length=255)
+    isbn: str | None = Field(None, max_length=20)
+    material_type: RequestMaterialType = RequestMaterialType.BOOK
+    publisher: str | None = Field(None, max_length=255)
+    publication_year: int | None = Field(None, ge=1800, le=2100)
+    patron_notes: str | None = Field(None, max_length=1000, description="Why you want this item")
+
+
+class PurchaseRequestResponse(BaseModel):
+    """Response schema for a purchase request (patron view)."""
+    id: int
+    title: str
+    author: str | None
+    isbn: str | None
+    material_type: RequestMaterialType
+    publisher: str | None
+    publication_year: int | None
+    patron_notes: str | None
+    status: PurchaseRequestStatus
+    decline_reason: str | None = None
+    created_at: datetime
+    updated_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class PurchaseRequestListResponse(BaseModel):
+    """Paginated response for patron's requests."""
+    items: list[PurchaseRequestResponse]
+    total: int
+    page: int
+    per_page: int
+
+
+# ============ Staff-Facing Schemas ============
+
+
+class PurchaseRequestStaffResponse(BaseModel):
+    """Response schema with full staff details."""
+    id: int
+    title: str
+    author: str | None
+    isbn: str | None
+    material_type: RequestMaterialType
+    publisher: str | None
+    publication_year: int | None
+    patron_notes: str | None
+    status: PurchaseRequestStatus
+
+    # Patron info
+    patron_id: int
+    patron_name: str | None = None
+
+    # Review info
+    reviewed_by_id: int | None
+    reviewer_name: str | None = None
+    reviewed_at: datetime | None
+    staff_notes: str | None
+    decline_reason: str | None
+
+    # Duplicate detection
+    duplicate_of_catalog_id: int | None
+    duplicate_check_done: bool
+    duplicate_title: str | None = None  # Title of matching catalog item
+
+    # Review source data
+    review_source_rating: float | None
+    review_source_data: str | None
+    review_source_checked: bool
+
+    # Order link
+    purchase_order_id: int | None
+
+    # Timestamps
+    created_at: datetime
+    updated_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class PurchaseRequestStaffListResponse(BaseModel):
+    """Paginated staff view of requests."""
+    items: list[PurchaseRequestStaffResponse]
+    total: int
+    page: int
+    per_page: int
+
+
+class ApproveRequestBody(BaseModel):
+    """Body for approving a purchase request."""
+    staff_notes: str | None = Field(None, max_length=1000)
+
+
+class DeclineRequestBody(BaseModel):
+    """Body for declining a purchase request."""
+    decline_reason: str = Field(..., min_length=1, max_length=1000, description="Reason shown to patron")
+    staff_notes: str | None = Field(None, max_length=1000)
+
+
+class BulkActionRequest(BaseModel):
+    """Schema for bulk approve/decline operations."""
+    request_ids: list[int] = Field(..., min_length=1, description="IDs of requests to process")
+
+
+class BulkApproveRequest(BulkActionRequest):
+    staff_notes: str | None = Field(None, max_length=1000)
+
+
+class BulkDeclineRequest(BulkActionRequest):
+    decline_reason: str = Field(..., min_length=1, max_length=1000)
+    staff_notes: str | None = Field(None, max_length=1000)
+
+
+class BulkActionResult(BaseModel):
+    """Result of a single item in a bulk operation."""
+    request_id: int
+    success: bool
+    error: str | None = None
+
+
+class BulkActionResponse(BaseModel):
+    """Response for bulk operations."""
+    total_requested: int
+    succeeded: int
+    failed: int
+    results: list[BulkActionResult]
+
+
+class LinkToOrderRequest(BaseModel):
+    """Link an approved request to a purchase order."""
+    purchase_order_id: int
+
+
+class FulfillmentStatsResponse(BaseModel):
+    """Statistics on purchase request fulfillment."""
+    total_requests: int
+    pending_count: int
+    under_review_count: int
+    approved_count: int
+    ordered_count: int
+    received_count: int
+    declined_count: int
+    cancelled_count: int
+    fulfillment_rate: float  # Percentage of non-cancelled requests that reached received
+    avg_days_to_review: float | None
+    avg_days_to_fulfill: float | None
+
+
+# ============ Decline Reason Template Schemas ============
+
+
+class DeclineReasonTemplateCreate(BaseModel):
+    label: str = Field(..., max_length=100)
+    message: str = Field(..., min_length=1, max_length=2000)
+
+
+class DeclineReasonTemplateUpdate(BaseModel):
+    label: str | None = Field(None, max_length=100)
+    message: str | None = Field(None, max_length=2000)
+    is_active: bool | None = None
+
+
+class DeclineReasonTemplateResponse(BaseModel):
+    id: int
+    label: str
+    message: str
+    is_active: bool
+    usage_count: int
+    created_by_id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============ Duplicate Check Schemas ============
+
+
+class DuplicateCheckResult(BaseModel):
+    """Result of checking if the library already owns a similar item."""
+    has_duplicate: bool
+    catalog_item_id: int | None = None
+    catalog_title: str | None = None
+    catalog_author: str | None = None
+    match_type: str | None = None  # "isbn", "title_author"

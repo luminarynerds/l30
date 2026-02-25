@@ -25,6 +25,7 @@ from .favorite import Favorite
 from .reading_list import ReadingList, ListItem
 from .inventory import ItemCopy, ConditionChange, InventoryAudit
 from .acquisition import Vendor, Fund, PurchaseOrder, PurchaseOrderItem
+from .purchase_request import PatronPurchaseRequest, DeclineReasonTemplate, PurchaseRequestStatus, RequestMaterialType
 from .database_subscription import DatabaseSubscription
 from .edi import VendorEDIProfile
 from .equipment import (
