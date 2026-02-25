@@ -71,6 +71,7 @@ const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesP
 const EndOfShiftPage = lazy(() => import('../pages/staff/EndOfShiftPage'))
 const StaffPositivityHubPage = lazy(() => import('../pages/StaffPositivityHubPage'))
 const InterlibraryLoanPage = lazy(() => import('../pages/InterlibraryLoanPage'))
+const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseRequestsPage'))
 const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 
@@ -148,6 +149,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="end-of-shift" element={<Auth><EndOfShiftPage /></Auth>} />
       <Route path="positivity" element={<Auth><StaffPositivityHubPage /></Auth>} />
       <Route path="interlibrary-loan" element={<Auth><InterlibraryLoanPage /></Auth>} />
+      <Route path="purchase-requests" element={<Auth><StaffPurchaseRequestsPage /></Auth>} />
       <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
     </Routes>
