@@ -418,6 +418,12 @@ def register_marketing_hub_routers(app: FastAPI) -> None:
     app.include_router(marketing_hub.router, prefix="/api/v1")
 
 
+def register_attendance_routers(app: FastAPI) -> None:
+    """Register attendance tracking routers for event/program check-in."""
+    attendance = _lazy_import('app.api.v1.attendance')
+    app.include_router(attendance.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers for minimal core backend.
 
@@ -483,3 +489,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_pto_routers(app)
     # Marketing Hub - AI content generation
     register_marketing_hub_routers(app)
+    # Attendance Tracking - digital check-in replacing paper sign-in
+    register_attendance_routers(app)
