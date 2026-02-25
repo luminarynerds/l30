@@ -15,7 +15,7 @@ class PatronResponse(BaseModel):
     """Response schema for authenticated patron data including UI preferences."""
 
     id: int
-    email: EmailStr
+    email: str
     first_name: str
     last_name: str
     role: UserRole
