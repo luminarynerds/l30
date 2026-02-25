@@ -53,6 +53,12 @@ class NotificationType(str, Enum):
     # Emergency/Safety notifications
     PANIC_ALERT = "panic_alert"
 
+    # Patron Purchase Requests
+    PURCHASE_REQUEST_SUBMITTED = "purchase_request_submitted"
+    PURCHASE_REQUEST_ORDERED = "purchase_request_ordered"
+    PURCHASE_REQUEST_RECEIVED = "purchase_request_received"
+    PURCHASE_REQUEST_DECLINED = "purchase_request_declined"
+
 
 class NotificationStatus(str, Enum):
     """Status of a notification in the queue"""
