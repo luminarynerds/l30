@@ -587,3 +587,348 @@ class TestUsageStatistics:
         assert "by_hour" in popular
         assert "peak_hour" in popular
         assert "peak_day" in popular
+
+
+# ============================================================================
+# Date Range Availability Tests
+# ============================================================================
+
+class TestDateRangeAvailability:
+    """Test date range availability endpoint."""
+
+    async def test_get_availability_date_range(
+        self, client, test_study_room, test_patron
+    ):
+        """Test getting availability across a date range."""
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
+
+        response = client.get(
+            f"/api/v1/rooms/{test_study_room.id}/availability/range",
+            params={"start_date": start_date, "end_date": end_date},
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+        assert len(data) > 0
+
+        # Check structure of first availability response
+        first_availability = data[0]
+        assert "room_id" in first_availability
+        assert first_availability["room_id"] == test_study_room.id
+        assert "room_name" in first_availability
+        assert "date" in first_availability
+        assert "available_slots" in first_availability
+        assert "reservations" in first_availability
+
+        # Check available slots structure
+        if first_availability["available_slots"]:
+            slot = first_availability["available_slots"][0]
+            assert "start_time" in slot
+            assert "end_time" in slot
+            assert "duration_minutes" in slot
+
+    async def test_date_range_excludes_booked_slots(
+        self, client, test_db, test_study_room, test_patron
+    ):
+        """Test that already-booked slots are excluded from availability."""
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        booking_date = today + timedelta(days=2)
+        
+        # Create a confirmed reservation
+        start_time = booking_date.replace(hour=10, minute=0)
+        end_time = start_time + timedelta(hours=2)
+        
+        reservation = RoomReservation(
+            room_id=test_study_room.id,
+            patron_id=test_patron.id,
+            start_time=start_time,
+            end_time=end_time,
+            status=ReservationStatus.confirmed,
+            purpose="Booked session",
+            attendee_count=2,
+        )
+        test_db.add(reservation)
+        await test_db.commit()
+
+        start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
+
+        response = client.get(
+            f"/api/v1/rooms/{test_study_room.id}/availability/range",
+            params={"start_date": start_date, "end_date": end_date},
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+
+        # Find the booked date in response
+        booked_day_data = None
+        for availability in data:
+            if availability["date"] == booking_date.strftime("%Y-%m-%d"):
+                booked_day_data = availability
+                break
+
+        assert booked_day_data is not None
+        
+        # Check that the reservation appears in the reservations list
+        assert len(booked_day_data["reservations"]) > 0
+        booked_res = booked_day_data["reservations"][0]
+        assert booked_res["start_time"] == start_time.isoformat()
+        assert booked_res["end_time"] == end_time.isoformat()
+        assert booked_res["status"] == "confirmed"
+
+        # Check that available slots don't overlap with the reservation
+        for slot in booked_day_data["available_slots"]:
+            slot_start = datetime.fromisoformat(slot["start_time"])
+            slot_end = datetime.fromisoformat(slot["end_time"])
+            
+            # Slots should not overlap with the reservation
+            assert not (slot_start < end_time and slot_end > start_time)
+
+    async def test_date_range_invalid_dates(self, client, test_study_room):
+        """Test date range with invalid dates."""
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        
+        # Test with past date
+        past_date = (today - timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
+
+        response = client.get(
+            f"/api/v1/rooms/{test_study_room.id}/availability/range",
+            params={"start_date": past_date, "end_date": end_date},
+        )
+
+        assert response.status_code == 400
+
+        # Test with end_date before start_date
+        start_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+
+        response = client.get(
+            f"/api/v1/rooms/{test_study_room.id}/availability/range",
+            params={"start_date": start_date, "end_date": end_date},
+        )
+
+        assert response.status_code == 400
+
+        # Test with date range exceeding 90 days
+        start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=100)).strftime("%Y-%m-%d")
+
+        response = client.get(
+            f"/api/v1/rooms/{test_study_room.id}/availability/range",
+            params={"start_date": start_date, "end_date": end_date},
+        )
+
+        assert response.status_code == 400
+
+
+# ============================================================================
+# Multi-Room Availability Tests
+# ============================================================================
+
+class TestMultiRoomAvailability:
+    """Test multi-room availability endpoint."""
+
+    @pytest.fixture
+    async def three_rooms(self, test_db):
+        """Create three test rooms."""
+        rooms = []
+        for i in range(3):
+            room = Room(
+                name=f"Multi Test Room {i+1}",
+                room_type=RoomType.study_room,
+                capacity=4,
+                floor="1st Floor",
+                room_number=f"10{i+1}",
+                amenities=["WiFi"],
+                requires_approval=False,
+                max_duration_minutes=120,
+                min_duration_minutes=30,
+                advance_booking_days=14,
+                min_advance_hours=1,
+                operating_hours={
+                    "monday": {"open": "09:00", "close": "21:00"},
+                    "tuesday": {"open": "09:00", "close": "21:00"},
+                    "wednesday": {"open": "09:00", "close": "21:00"},
+                    "thursday": {"open": "09:00", "close": "21:00"},
+                    "friday": {"open": "09:00", "close": "18:00"},
+                    "saturday": {"open": "10:00", "close": "17:00"},
+                    "sunday": {"open": "12:00", "close": "17:00"},
+                },
+                is_active=True,
+            )
+            test_db.add(room)
+            rooms.append(room)
+
+        await test_db.commit()
+        for room in rooms:
+            await test_db.refresh(room)
+        return rooms
+
+    async def test_multi_room_availability(
+        self, client, three_rooms
+    ):
+        """Test getting availability across multiple rooms."""
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
+
+        room_ids = ",".join(str(r.id) for r in three_rooms)
+
+        response = client.get(
+            "/api/v1/rooms/availability/multi",
+            params={
+                "room_ids": room_ids,
+                "start_date": start_date,
+                "end_date": end_date,
+            },
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        
+        # Check that we have data for all three rooms
+        assert len(data) == 3
+        for room in three_rooms:
+            assert str(room.id) in data
+            room_availability = data[str(room.id)]
+            assert isinstance(room_availability, list)
+            assert len(room_availability) > 0
+
+    async def test_multi_room_with_bookings(
+        self, client, test_db, three_rooms, test_patron
+    ):
+        """Test multi-room availability with different booking patterns."""
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        booking_date = today + timedelta(days=2)
+
+        # Book room 1 at 10:00-12:00
+        res1 = RoomReservation(
+            room_id=three_rooms[0].id,
+            patron_id=test_patron.id,
+            start_time=booking_date.replace(hour=10, minute=0),
+            end_time=booking_date.replace(hour=12, minute=0),
+            status=ReservationStatus.confirmed,
+            purpose="Session 1",
+            attendee_count=2,
+        )
+
+        # Book room 2 at 14:00-16:00
+        res2 = RoomReservation(
+            room_id=three_rooms[1].id,
+            patron_id=test_patron.id,
+            start_time=booking_date.replace(hour=14, minute=0),
+            end_time=booking_date.replace(hour=16, minute=0),
+            status=ReservationStatus.confirmed,
+            purpose="Session 2",
+            attendee_count=2,
+        )
+
+        # Room 3 has no bookings
+
+        test_db.add(res1)
+        test_db.add(res2)
+        await test_db.commit()
+
+        start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
+
+        room_ids = ",".join(str(r.id) for r in three_rooms)
+
+        response = client.get(
+            "/api/v1/rooms/availability/multi",
+            params={
+                "room_ids": room_ids,
+                "start_date": start_date,
+                "end_date": end_date,
+            },
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+
+        # Check room 1 has a reservation on booking_date
+        room1_data = data[str(three_rooms[0].id)]
+        booking_date_str = booking_date.strftime("%Y-%m-%d")
+        room1_booking_day = next(
+            (av for av in room1_data if av["date"] == booking_date_str), None
+        )
+        assert room1_booking_day is not None
+        assert len(room1_booking_day["reservations"]) == 1
+
+        # Check room 2 has a reservation on booking_date
+        room2_data = data[str(three_rooms[1].id)]
+        room2_booking_day = next(
+            (av for av in room2_data if av["date"] == booking_date_str), None
+        )
+        assert room2_booking_day is not None
+        assert len(room2_booking_day["reservations"]) == 1
+
+        # Check room 3 has no reservations on booking_date
+        room3_data = data[str(three_rooms[2].id)]
+        room3_booking_day = next(
+            (av for av in room3_data if av["date"] == booking_date_str), None
+        )
+        assert room3_booking_day is not None
+        assert len(room3_booking_day["reservations"]) == 0
+
+    async def test_multi_room_too_many_rooms(self, client, test_study_room):
+        """Test multi-room endpoint with too many rooms."""
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
+
+        # Try to request more than 20 rooms
+        room_ids = ",".join(str(i) for i in range(1, 22))
+
+        response = client.get(
+            "/api/v1/rooms/availability/multi",
+            params={
+                "room_ids": room_ids,
+                "start_date": start_date,
+                "end_date": end_date,
+            },
+        )
+
+        assert response.status_code == 400
+
+    async def test_multi_room_invalid_room_ids(self, client, test_study_room):
+        """Test multi-room endpoint with invalid room IDs."""
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
+
+        # Test with non-existent room IDs
+        room_ids = "9999,9998,9997"
+
+        response = client.get(
+            "/api/v1/rooms/availability/multi",
+            params={
+                "room_ids": room_ids,
+                "start_date": start_date,
+                "end_date": end_date,
+            },
+        )
+
+        assert response.status_code == 404
+
+    async def test_multi_room_date_range_limit(self, client, test_study_room):
+        """Test multi-room endpoint respects 30-day limit."""
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
+        end_date = (today + timedelta(days=40)).strftime("%Y-%m-%d")  # 40 days, exceeds 30-day limit
+
+        response = client.get(
+            "/api/v1/rooms/availability/multi",
+            params={
+                "room_ids": str(test_study_room.id),
+                "start_date": start_date,
+                "end_date": end_date,
+            },
+        )
+
+        assert response.status_code == 400
