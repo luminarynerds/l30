@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import FileResponse
+from fastapi.responses import StreamingResponse
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,6 +31,7 @@ from ....schemas.board import (
 )
 from ....services.board_report_service import BoardReportService
 from ....services.board_report_generator import BoardReportGenerator
+from ....services.board_report_email_service import BoardReportEmailService
 from ....models.user import User, UserRole
 from ..auth import get_current_user
 
@@ -186,10 +187,10 @@ async def download_powerpoint(
     if not report or not report.file_powerpoint:
         raise HTTPException(status_code=404, detail="PowerPoint file not found")
 
-    return FileResponse(
+    return StreamingResponse(
         io.BytesIO(report.file_powerpoint),
         media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        filename=f"board_report_{report_id}.pptx",
+        headers={"Content-Disposition": f"attachment; filename=board_report_{report_id}.pptx"},
     )
 
 
@@ -210,10 +211,10 @@ async def download_pdf(
     if not report or not report.file_pdf:
         raise HTTPException(status_code=404, detail="PDF file not found")
 
-    return FileResponse(
+    return StreamingResponse(
         io.BytesIO(report.file_pdf),
         media_type="application/pdf",
-        filename=f"board_report_{report_id}.pdf",
+        headers={"Content-Disposition": f"attachment; filename=board_report_{report_id}.pdf"},
     )
 
 
@@ -421,3 +422,75 @@ async def get_monthly_report(
     except Exception as e:
         logger.exception("Error generating monthly report")
         raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
+
+
+# ============ Email Distribution Endpoints ============
+
+
+@router.post("/{report_id}/send-email")
+async def send_report_email(
+    report_id: int,
+    emails: List[str],
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    """
+    Send a generated board report to specified email addresses.
+
+    Attaches PowerPoint and/or PDF files if available.
+    """
+    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
+
+    query = select(BoardReport).where(BoardReport.id == report_id)
+    result = await db.execute(query)
+    report = result.scalars().first()
+
+    if not report:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    if not report.file_powerpoint and not report.file_pdf:
+        raise HTTPException(status_code=400, detail="Report has no export files to send")
+
+    success, error = await BoardReportEmailService.send_report_to_recipients(
+        db=db,
+        report=report,
+        recipient_emails=emails,
+        include_attachments=True,
+    )
+
+    if success:
+        return {"message": f"Report sent to {len(emails)} recipient(s)", "success": True}
+    else:
+        return {"message": error or "Failed to send report", "success": False}
+
+
+@router.get("/{report_id}/stats")
+async def get_report_stats(
+    report_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    """
+    Get the statistics snapshot for a specific report.
+
+    Returns the full stats data used for charts and visualizations.
+    """
+    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
+
+    query = select(BoardReport).where(BoardReport.id == report_id)
+    result = await db.execute(query)
+    report = result.scalars().first()
+
+    if not report:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    return {
+        "id": report.id,
+        "title": report.title,
+        "stats_snapshot": report.stats_snapshot,
+        "key_metrics": report.key_metrics,
+        "narrative_prompts": report.narrative_prompts,
+        "executive_summary": report.executive_summary,
+    }

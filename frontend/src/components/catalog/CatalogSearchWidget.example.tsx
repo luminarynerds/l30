@@ -72,7 +72,7 @@ export function FullCatalogSearch() {
   const [showDetail, setShowDetail] = useState(false)
 
   return (
-    <div className="min-h-screen bg-lsc-cream p-6">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-800 p-6">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-4xl font-bold font-serif text-lsc-dark mb-2">Search Our Catalog</h1>
         <p className="text-lsc-dark/70 mb-8">Find books, audiobooks, and more in our collection</p>
@@ -172,7 +172,7 @@ function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
                   className="w-full aspect-[3/4] object-cover rounded-lg shadow-md"
                 />
               ) : (
-                <div className="w-full aspect-[3/4] bg-lsc-cream rounded-lg flex items-center justify-center">
+                <div className="w-full aspect-[3/4] bg-lsc-cream dark:bg-earth-800 rounded-lg flex items-center justify-center">
                   <span className="text-lsc-dark/30">No cover</span>
                 </div>
               )}
@@ -195,7 +195,7 @@ function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
 
               {item.category && (
                 <p className="text-sm">
-                  <span className="inline-block px-3 py-1 bg-lsc-cream text-lsc-dark rounded-full">
+                  <span className="inline-block px-3 py-1 bg-lsc-cream dark:bg-earth-800 text-lsc-dark rounded-full">
                     {item.category}
                   </span>
                 </p>
@@ -203,7 +203,7 @@ function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
 
               <button
                 onClick={onClose}
-                className="mt-4 px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-[#8B4A1F] transition-colors font-medium"
+                className="mt-4 px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/80 transition-colors font-medium"
               >
                 View Full Details
               </button>
