@@ -224,6 +224,9 @@ class User(Base):
     # This allows unified holds/checkouts/fines views
     household_id = Column(Integer, nullable=True, index=True)
 
+    # Room reservation no-show tracking
+    room_reservation_no_show_count = Column(Integer, default=0, nullable=False)  # Track no-show count for room reservations
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
