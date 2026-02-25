@@ -114,6 +114,18 @@ class EDIProcessor:
             return False, None, "Vendor does not accept EDI orders"
 
         try:
+            # Idempotency check: prevent duplicate orders for the same PO.
+            # If a SENT or PENDING transaction already exists for this PO, don't resend.
+            existing = await self.db.execute(
+                select(EDITransaction).where(
+                    EDITransaction.purchase_order_id == po.id,
+                    EDITransaction.message_type == EDIMessageType.ORDERS,
+                    EDITransaction.status.in_([EDITransactionStatus.SENT, EDITransactionStatus.PENDING]),
+                )
+            )
+            if existing.scalar_one_or_none():
+                return False, None, "An EDI order has already been sent or is pending for this purchase order"
+
             # Generate EDI message
             generator = EDIGenerator(profile)
             message, control_number = generator.generate_orders_message(po)
@@ -131,7 +143,9 @@ class EDIProcessor:
                 filename=filename
             )
             self.db.add(transaction)
-            await self.db.flush()
+            # Commit the PENDING record first so we have a record even if
+            # the network call times out or the process crashes.
+            await self.db.commit()
 
             # Send via transport
             transport = EDITransport(profile)

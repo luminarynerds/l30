@@ -120,6 +120,11 @@ class Settings(BaseSettings):
     lockout_duration_minutes: int = Field(default=15, alias="LOCKOUT_DURATION_MINUTES")
     password_min_length: int = Field(default=10, alias="PASSWORD_MIN_LENGTH")
 
+    # Token blacklist behavior when Redis is unavailable.
+    # True = reject tokens when blacklist can't be checked (secure, may cause brief outages)
+    # False = allow tokens through (available, but logged-out users retain access briefly)
+    token_blacklist_fail_closed: bool = Field(default=False, alias="TOKEN_BLACKLIST_FAIL_CLOSED")
+
     # Email (SendGrid)
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
     from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")

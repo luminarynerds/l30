@@ -95,18 +95,21 @@ class BatchCheckInService:
 
         result = BatchProcessingResult(session_id=session.id)
 
-        # Process items one at a time (for consistency)
-        # Could be parallelized with care for database locking
+        # Process items one at a time using savepoints so a single
+        # item failure does not corrupt the entire batch.
         for item in items:
             try:
-                checkin_result = await self.book_drop_service.process_checkin(
-                    session=session,
-                    barcode=item.barcode,
-                    staff=staff,
-                    condition_status=item.condition_status if not skip_condition_check else None,
-                    condition_notes=item.condition_notes if not skip_condition_check else None,
-                    override_backdate=override_backdate
-                )
+                # Create a savepoint before each item so we can roll back
+                # only this item's changes if it fails.
+                async with self.db.begin_nested():
+                    checkin_result = await self.book_drop_service.process_checkin(
+                        session=session,
+                        barcode=item.barcode,
+                        staff=staff,
+                        condition_status=item.condition_status if not skip_condition_check else None,
+                        condition_notes=item.condition_notes if not skip_condition_check else None,
+                        override_backdate=override_backdate
+                    )
 
                 result.processed_count += 1
                 result.results.append(checkin_result)
@@ -130,10 +133,12 @@ class BatchCheckInService:
                     result.items_with_exceptions.append(checkin_result)
 
             except Exception as e:
+                # Savepoint is automatically rolled back on exception,
+                # so only this item's changes are reverted.
                 logger.error(f"Error processing item {item.barcode}: {e}")
                 result.errors.append(f"{item.barcode}: {str(e)}")
 
-        # Commit after batch
+        # Commit all successful items
         await self.db.commit()
 
         # Calculate processing time
