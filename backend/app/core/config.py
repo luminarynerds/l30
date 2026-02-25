@@ -125,6 +125,11 @@ class Settings(BaseSettings):
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
     from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
 
+    # Email safeguards (notification storm prevention)
+    email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
+    email_dedup_window_hours: int = Field(default=24, alias="EMAIL_DEDUP_WINDOW_HOURS")
+    email_alert_threshold: int = Field(default=100, alias="EMAIL_ALERT_THRESHOLD")  # Alert after this many in 1 hour
+
     # SMS (Twilio)
     twilio_account_sid: str = Field(default="", alias="TWILIO_ACCOUNT_SID")
     twilio_auth_token: str = Field(default="", alias="TWILIO_AUTH_TOKEN")
