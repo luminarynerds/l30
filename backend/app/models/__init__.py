@@ -437,6 +437,7 @@ from .attendance import (
     AgeRange,
     AttendanceSessionStatus,
     SurveyStatus,
+)
 from .interlibrary_loan import (
     PartnerLibrary,
     ILLRequest,
@@ -447,6 +448,7 @@ from .interlibrary_loan import (
     PartnerLibraryStatus,
     ShippingMethod,
     ILLCostCategory,
+)
 from .program_planning import (
     ProgramTemplate,
     TemplateBudgetItem,
