@@ -60,6 +60,11 @@ body {
   color: #2D2D2A;
 }
 
+.dark body,
+.dark #root {
+  background-color: #232221;
+}
+
 .dark {
   color-scheme: dark;
   background-color: #232221;       /* Dark mode background - cooler, less brown */
