@@ -412,6 +412,12 @@ def register_pto_routers(app: FastAPI) -> None:
     app.include_router(pto_promotion.router, prefix="/api/v1")
 
 
+def register_shift_swap_routers(app: FastAPI) -> None:
+    """Register shift swap board routers."""
+    shift_swap = _lazy_import('app.api.v1.shift_swap')
+    app.include_router(shift_swap.router, prefix="/api/v1")
+
+
 def register_marketing_hub_routers(app: FastAPI) -> None:
     """Register Marketing Hub routers for AI-powered content generation."""
     marketing_hub = _lazy_import('app.api.v1.marketing_hub')
@@ -483,3 +489,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_pto_routers(app)
     # Marketing Hub - AI content generation
     register_marketing_hub_routers(app)
+    # Shift Swap Board - staff shift trading
+    register_shift_swap_routers(app)
