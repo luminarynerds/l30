@@ -349,3 +349,125 @@ class PTOService:
             "coverage_manager": request.coverage_manager_assigned,
             "coverage_notes": request.coverage_notes,
         }
+
+    @staticmethod
+    async def check_conflicts(
+        db: AsyncSession,
+        user_id: int,
+        start_date: date,
+        end_date: date,
+        exclude_request_id: Optional[int] = None,
+    ) -> List[PTORequest]:
+        """
+        Check for conflicts with existing PTO requests.
+        Returns list of overlapping requests.
+        """
+        stmt = select(PTORequest).where(
+            and_(
+                PTORequest.user_id == user_id,
+                PTORequest.status.in_([PTORequestStatus.APPROVED, PTORequestStatus.SUBMITTED]),
+                PTORequest.start_date <= end_date,
+                PTORequest.end_date >= start_date,
+            )
+        )
+
+        if exclude_request_id:
+            stmt = stmt.where(PTORequest.id != exclude_request_id)
+
+        result = await db.execute(stmt)
+        return result.scalars().all()
+
+    @staticmethod
+    async def calculate_accrual(
+        user_id: int,
+        employee_type: str = "full_time",
+        hire_date: Optional[date] = None,
+    ) -> float:
+        """
+        Calculate annual PTO accrual based on employee type and tenure.
+
+        Default rates:
+        - Full-time: 20 days/year
+        - Part-time: 10 days/year
+        - Temporary: 0 days/year
+        """
+        if employee_type == "full_time":
+            return 20.0
+        elif employee_type == "part_time":
+            return 10.0
+        elif employee_type == "temporary":
+            return 0.0
+        else:
+            return 15.0  # Default
+
+    @staticmethod
+    async def monthly_accrual_job(db: AsyncSession):
+        """
+        Scheduled job to process monthly PTO accruals.
+        Adds accrued time to balances.
+        """
+        from app.models.pto import PTOBalance
+        from dateutil.relativedelta import relativedelta
+
+        current_date = date.today()
+        current_year = current_date.year
+
+        # Get all balances for current year
+        stmt = select(PTOBalance).where(PTOBalance.year == current_year)
+        result = await db.execute(stmt)
+        balances = result.scalars().all()
+
+        for balance in balances:
+            # Calculate monthly accrual (annual / 12)
+            monthly_accrual = balance.annual_allotment / 12.0
+            balance.accrued_days += monthly_accrual
+            balance.last_accrual_date = utc_now()
+            db.add(balance)
+
+        await db.commit()
+
+    @staticmethod
+    async def year_end_carryover_job(db: AsyncSession):
+        """
+        Scheduled job to process year-end carryover.
+        Enforces carryover limits and unused balance policies.
+        """
+        from app.models.pto import PTOBalance
+
+        current_year = date.today().year
+        next_year = current_year + 1
+
+        # Get all balances for current year
+        stmt = select(PTOBalance).where(PTOBalance.year == current_year)
+        result = await db.execute(stmt)
+        balances = result.scalars().all()
+
+        for balance in balances:
+            available = balance.accrued_days - balance.used_days - balance.pending_days
+
+            if available > 0:
+                # Apply carryover limit
+                carryover = min(available, balance.carryover_limit)
+
+                # Create or update next year balance
+                next_year_balance = (await db.execute(select(PTOBalance).where(
+                    and_(
+                        PTOBalance.user_id == balance.user_id,
+                        PTOBalance.pto_type == balance.pto_type,
+                        PTOBalance.year == next_year,
+                    )
+                ))).scalars().first()
+
+                if next_year_balance:
+                    next_year_balance.carryover_days = carryover
+                else:
+                    next_year_balance = PTOBalance(
+                        user_id=balance.user_id,
+                        pto_type=balance.pto_type,
+                        annual_allotment=balance.annual_allotment,
+                        carryover_days=carryover,
+                        year=next_year,
+                    )
+                    db.add(next_year_balance)
+
+        await db.commit()

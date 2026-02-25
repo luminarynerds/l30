@@ -68,17 +68,17 @@ const CATEGORY_OPTIONS = [
 const LANGUAGE_OPTIONS = ['All Languages', 'English', 'Spanish', 'French', 'German', 'Chinese', 'Japanese']
 
 const CATEGORY_COLORS: Record<string, string> = {
-  fiction: 'bg-[#4A6fa5]',
-  'non-fiction': 'bg-[#C67C48]',
-  science: 'bg-[#2C241B]',
-  history: 'bg-[#C67C48]',
-  biography: 'bg-[#8B7355]',
-  mystery: 'bg-[#5D4E6D]',
-  romance: 'bg-[#C67C8C]',
-  children: 'bg-[#4A90A4]',
-  'young-adult': 'bg-[#7D5A99]',
-  reference: 'bg-[#6B7B8C]',
-  default: 'bg-[#6B7B8C]',
+  fiction: 'bg-blue-700',
+  'non-fiction': 'bg-lsc-orange',
+  science: 'bg-earth-800',
+  history: 'bg-lsc-orange',
+  biography: 'bg-amber-700',
+  mystery: 'bg-purple-800',
+  romance: 'bg-rose-400',
+  children: 'bg-teal-600',
+  'young-adult': 'bg-purple-700',
+  reference: 'bg-earth-600',
+  default: 'bg-earth-600',
 }
 
 // ==================== Hooks ====================
@@ -555,7 +555,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     aria-label={`${item.title} by ${item.author}`}
                   >
                     {/* Book Cover */}
-                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-lsc-cream">
+                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-lsc-cream dark:bg-earth-800">
                       {hasCover ? (
                         <img
                           src={item.cover_url}
@@ -677,7 +677,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         {/* Empty State */}
         {!loading && searchResults && searchResults.items.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream rounded-lg border border-lsc-border">
+          <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
             <Search className="w-12 h-12 text-lsc-dark/30 mb-4" />
             <p className="text-lg font-semibold text-lsc-dark mb-2">No Results Found</p>
             <p className="text-sm text-lsc-dark/70 text-center max-w-sm mb-6">
@@ -695,7 +695,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         {/* Initial State */}
         {!loading && !searchResults && !error && (
-          <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream rounded-lg border border-lsc-border">
+          <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
             <Search className="w-12 h-12 text-lsc-dark/30 mb-4" />
             <p className="text-lg font-semibold text-lsc-dark mb-2">Start Your Search</p>
             <p className="text-sm text-lsc-dark/70 text-center max-w-sm">

@@ -321,5 +321,183 @@ async def get_inbox_return_schedule(
     return await PTOService.get_gradual_inbox_return_schedule(db, request_id)
 
 
+@router.get("/calendar")
+async def get_pto_calendar(
+    start_date: date = Query(...),
+    end_date: date = Query(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get calendar view of PTO with coverage information.
+    Shows own PTO and team awareness of who's off.
+    """
+    from app.models.pto import PTORequest
+    from sqlalchemy import and_
+
+    # Get all approved PTO requests in date range
+    stmt = select(PTORequest).where(
+        and_(
+            PTORequest.status == PTORequestStatus.APPROVED,
+            PTORequest.start_date <= end_date,
+            PTORequest.end_date >= start_date,
+        )
+    ).order_by(PTORequest.start_date)
+
+    result = await db.execute(stmt)
+    requests = result.scalars().all()
+
+    # Format calendar data
+    calendar_data = {}
+    for request in requests:
+        current = request.start_date
+        while current <= request.end_date:
+            date_str = current.isoformat()
+            if date_str not in calendar_data:
+                calendar_data[date_str] = []
+            calendar_data[date_str].append({
+                "id": request.id,
+                "user_id": request.user_id,
+                "user_name": request.user.full_name if request.user else "Unknown",
+                "pto_type": request.pto_type.value,
+                "partial_day_type": request.partial_day_type.value,
+                "coverage_assigned": request.coverage_manager_assigned is not None,
+            })
+            current += timedelta(days=1)
+
+    return {
+        "calendar": calendar_data,
+        "total_requests": len(requests),
+    }
+
+
+@router.get("/conflicts")
+async def check_pto_conflicts(
+    start_date: date = Query(...),
+    end_date: date = Query(...),
+    partial_day_type: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Check for conflicts with existing PTO requests before submitting.
+    Returns list of conflicting requests and suggestions.
+    """
+    from app.models.pto import PTORequest, PartialDayType
+    from sqlalchemy import and_, or_
+
+    # Find overlapping approved/submitted requests for same user
+    stmt = select(PTORequest).where(
+        and_(
+            PTORequest.user_id == current_user.id,
+            PTORequest.status.in_([PTORequestStatus.APPROVED, PTORequestStatus.SUBMITTED]),
+            PTORequest.start_date <= end_date,
+            PTORequest.end_date >= start_date,
+        )
+    )
+
+    result = await db.execute(stmt)
+    conflicting = result.scalars().all()
+
+    conflicts = []
+    for req in conflicting:
+        # Check if partial day overlaps
+        overlap = True
+        if partial_day_type == "morning_off" and req.partial_day_type == PartialDayType.LEAVE_EARLY:
+            overlap = False  # No conflict
+        elif partial_day_type == "leave_early" and req.partial_day_type == PartialDayType.MORNING_OFF:
+            overlap = False  # No conflict
+
+        if overlap:
+            conflicts.append({
+                "id": req.id,
+                "start_date": req.start_date.isoformat(),
+                "end_date": req.end_date.isoformat(),
+                "pto_type": req.pto_type.value,
+                "status": req.status.value,
+            })
+
+    return {
+        "has_conflicts": len(conflicts) > 0,
+        "conflicts": conflicts,
+        "message": f"Found {len(conflicts)} overlapping request(s)" if conflicts else "No conflicts detected",
+    }
+
+
+@router.get("/team-coverage")
+async def get_team_coverage(
+    start_date: date = Query(...),
+    end_date: date = Query(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    See who else is already off that day for team awareness.
+    Helps identify who to coordinate with.
+    """
+    from app.models.pto import PTORequest
+    from sqlalchemy import and_
+
+    # Get all approved PTO in date range (excluding current user)
+    stmt = select(PTORequest).where(
+        and_(
+            PTORequest.user_id != current_user.id,
+            PTORequest.status == PTORequestStatus.APPROVED,
+            PTORequest.start_date <= end_date,
+            PTORequest.end_date >= start_date,
+        )
+    ).order_by(PTORequest.start_date)
+
+    result = await db.execute(stmt)
+    team_pto = result.scalars().all()
+
+    coverage_info = []
+    for req in team_pto:
+        coverage_info.append({
+            "user_id": req.user_id,
+            "user_name": req.user.full_name if req.user else "Unknown",
+            "start_date": req.start_date.isoformat(),
+            "end_date": req.end_date.isoformat(),
+            "pto_type": req.pto_type.value,
+            "coverage_assigned": req.coverage_manager_assigned is not None,
+        })
+
+    return {
+        "team_members_off": coverage_info,
+        "total_out": len(coverage_info),
+    }
+
+
+@router.delete("/requests/{request_id}")
+async def cancel_pto_request(
+    request_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Cancel a pending PTO request"""
+    from app.models.pto import PTORequest
+
+    result = await db.execute(
+        select(PTORequest).where(PTORequest.id == request_id)
+    )
+    request = result.scalars().first()
+
+    if not request:
+        raise HTTPException(status_code=404, detail="PTO request not found")
+
+    if request.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to cancel this request")
+
+    if request.status not in [PTORequestStatus.DRAFT, PTORequestStatus.SUBMITTED]:
+        raise HTTPException(status_code=400, detail="Can only cancel draft or submitted requests")
+
+    request.status = PTORequestStatus.CANCELLED
+    await db.flush()
+    await db.commit()
+
+    return {"success": True, "message": "PTO request cancelled"}
+
+
 # Import models
 from app.models.pto import PTORequest
+from datetime import timedelta
