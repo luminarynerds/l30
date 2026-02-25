@@ -1,7 +1,7 @@
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Column, DateTime, Index, text
+from sqlalchemy import Boolean, Column, DateTime, Index, String, text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer
 from sqlalchemy.orm import relationship
@@ -122,6 +122,13 @@ class Hold(Base, TimestampMixin):
     expires_at = Column(DateTime(timezone=True), nullable=True)
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Smart hold shelf fields
+    shelf_slot = Column(String(20), nullable=True)  # Assigned shelf slot e.g. "A-03"
+    patron_on_way = Column(Boolean, default=False, nullable=False)  # Patron said they're coming
+    patron_on_way_at = Column(DateTime(timezone=True), nullable=True)  # When patron said on way
+    no_show_count = Column(Integer, default=0, nullable=False)  # Times patron didn't pick up
+    qr_pickup_code = Column(String(64), nullable=True, unique=True)  # QR code for self-pickup
+
     # Relationships
     user = relationship("User", back_populates="holds")
     item = relationship("CatalogItem", back_populates="holds")
@@ -147,4 +154,11 @@ class Hold(Base, TimestampMixin):
         Index("ix_holds_item_status_position", "item_id", "status", "position"),
         # Supports pickup-location filtering for ready-hold workflows
         Index("ix_holds_pickup_location_id", "pickup_location_id"),
+        # Smart shelf: lookup by shelf slot within a branch
+        Index(
+            "ix_holds_shelf_slot_ready",
+            "pickup_location_id",
+            "shelf_slot",
+            postgresql_where=text("status = 'ready' AND shelf_slot IS NOT NULL"),
+        ),
     )
