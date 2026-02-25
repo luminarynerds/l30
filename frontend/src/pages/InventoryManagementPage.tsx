@@ -207,9 +207,18 @@ export default function InventoryManagementPage(): React.ReactElement {
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Inventory Management</h1>
-          <p className="text-earth-600 dark:text-earth-400 mt-1">Manage item copies, conduct audits, and track conditions</p>
+        <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Inventory Management</h1>
+            <p className="text-earth-600 dark:text-earth-400 mt-1">Manage item copies, conduct audits, and track conditions</p>
+          </div>
+          <a
+            href="/staff/inventory/scan"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 font-medium"
+          >
+            <ScanBarcode className="w-4 h-4" />
+            Mobile Scan
+          </a>
         </div>
 
         {/* Tabs */}

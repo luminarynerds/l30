@@ -71,6 +71,8 @@ const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesP
 const EndOfShiftPage = lazy(() => import('../pages/staff/EndOfShiftPage'))
 const StaffPositivityHubPage = lazy(() => import('../pages/StaffPositivityHubPage'))
 const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseRequestsPage'))
+const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
+const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['STAFF', 'ADMIN']}>{children}</RequireAuth>
@@ -146,6 +148,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="end-of-shift" element={<Auth><EndOfShiftPage /></Auth>} />
       <Route path="positivity" element={<Auth><StaffPositivityHubPage /></Auth>} />
       <Route path="purchase-requests" element={<Auth><StaffPurchaseRequestsPage /></Auth>} />
+      <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
+      <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
     </Routes>
   )
 }

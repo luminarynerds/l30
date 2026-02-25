@@ -49,6 +49,12 @@ class HoldResponse(BaseModel):
     notified_at: datetime | None = None
     expires_at: datetime | None = None
 
+    # Smart hold shelf fields
+    shelf_slot: str | None = None
+    patron_on_way: bool = False
+    qr_pickup_code: str | None = None
+    no_show_count: int = 0
+
     # Include item details for convenience
     item_title: str | None = None
     item_author: str | None = None
@@ -101,6 +107,10 @@ class PullListItem(BaseModel):
     hold_expires_at: datetime | None = None
     hold_created_at: datetime
     days_until_expiry: int | None = None  # Days remaining to pickup
+    shelf_slot: str | None = None
+    patron_on_way: bool = False
+    qr_pickup_code: str | None = None
+    no_show_count: int = 0
 
     class Config:
         from_attributes = True
@@ -141,3 +151,114 @@ class ProblemResolutionResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# =============================================================================
+# Smart Hold Shelf Schemas
+# =============================================================================
+
+
+class ShelfSlotAssignment(BaseModel):
+    """Response after assigning a shelf slot to a hold."""
+    hold_id: int
+    shelf_slot: str
+    qr_pickup_code: str
+
+
+class PatronOnWayRequest(BaseModel):
+    """Request from patron indicating they are on their way."""
+    hold_id: int
+
+
+class PatronOnWayResponse(BaseModel):
+    """Response after marking patron on way."""
+    hold_id: int
+    patron_on_way: bool
+    extended_expires_at: datetime | None = None
+    message: str
+
+
+class NoShowRecord(BaseModel):
+    """No-show tracking record for a patron."""
+    patron_id: int
+    patron_name: str
+    total_no_shows: int
+    recent_no_show_holds: list[int]
+
+
+class ExpiringHoldItem(BaseModel):
+    """A hold that is expiring soon, sorted to front of shelf."""
+    hold_id: int
+    item_id: int
+    item_title: str
+    item_author: str | None = None
+    patron_name: str
+    patron_initials: str
+    shelf_slot: str | None = None
+    expires_at: datetime | None = None
+    hours_until_expiry: float | None = None
+    patron_on_way: bool = False
+    patron_library_card: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class ExpiringHoldsResponse(BaseModel):
+    """Daily list of holds expiring soon for staff action."""
+    holds: list[ExpiringHoldItem]
+    total_expiring: int
+    generated_at: datetime
+
+
+class QrPickupRequest(BaseModel):
+    """Request to validate a QR-code based self-pickup."""
+    qr_code: str
+
+
+class QrPickupResponse(BaseModel):
+    """Response after QR-code validation for self-pickup."""
+    valid: bool
+    hold_id: int | None = None
+    item_title: str | None = None
+    patron_name: str | None = None
+    shelf_slot: str | None = None
+    message: str
+
+
+class HoldShelfSlipData(BaseModel):
+    """Data for printing a one-scan hold shelf slip."""
+    hold_id: int
+    item_title: str
+    item_author: str | None = None
+    call_number: str | None = None
+    patron_initials: str
+    patron_name: str
+    shelf_slot: str | None = None
+    expires_at: datetime | None = None
+    qr_pickup_code: str | None = None
+    barcode: str | None = None
+    pickup_location: str | None = None
+
+
+class HoldShelfCapacityAlert(BaseModel):
+    """Alert when hold shelf capacity is nearing limits."""
+    branch_id: int
+    branch_name: str
+    ready_holds_count: int
+    capacity_limit: int
+    capacity_percentage: float
+    is_at_capacity: bool
+    is_over_warning: bool
+    warning_threshold_percentage: float
+    available_slots: int
+    expiring_today_count: int
+    expiring_tomorrow_count: int
+
+
+class ReQueueResult(BaseModel):
+    """Result after re-queuing a hold that wasn't picked up."""
+    hold_id: int
+    new_position: int
+    no_show_count: int
+    message: str
