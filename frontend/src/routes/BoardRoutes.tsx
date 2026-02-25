@@ -13,6 +13,9 @@ const BoardCommittees = lazy(() => import('../pages/board/BoardCommittees'))
 const BoardCommitteeDetail = lazy(() => import('../pages/board/BoardCommitteeDetail'))
 const PublicCommentsPage = lazy(() => import('../pages/board/PublicCommentsPage'))
 const MeetingPrepPage = lazy(() => import('../pages/board/MeetingPrepPage'))
+const BoardReportsPage = lazy(() => import('../pages/board/BoardReportsPage'))
+const BoardReportTemplatesPage = lazy(() => import('../pages/board/BoardReportTemplatesPage'))
+const BoardReportSchedulesPage = lazy(() => import('../pages/board/BoardReportSchedulesPage'))
 
 export default function BoardRoutes(): React.ReactElement {
   return (
@@ -29,6 +32,9 @@ export default function BoardRoutes(): React.ReactElement {
       <Route path="committees" element={<BoardCommittees />} />
       <Route path="committees/:committeeId" element={<BoardCommitteeDetail />} />
       <Route path="public-comments" element={<PublicCommentsPage />} />
+      <Route path="reports" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportsPage /></RequireAuth>} />
+      <Route path="reports/templates" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportTemplatesPage /></RequireAuth>} />
+      <Route path="reports/schedules" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportSchedulesPage /></RequireAuth>} />
     </Routes>
   )
 }

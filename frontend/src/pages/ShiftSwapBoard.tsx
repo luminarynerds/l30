@@ -1,10 +1,18 @@
 /**
  * Shift Swap Board
  *
- * Main page for staff to post and claim shift swaps
+ * Main page for staff to post and claim shift swaps.
+ * Features:
+ * - Post shifts to give away or pick up
+ * - Filter by date, location, shift type
+ * - One-click "I'll Take It" claim
+ * - Partial shift coverage
+ * - Standing "I want extra hours" preferences
+ * - Match notifications when compatible swaps exist
+ * - Karma/reliability score for swappers
  */
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { shiftSwapApi } from '../api/shift-swap-api'
 import ShiftSwapBoardView from '../components/shift-swap/ShiftSwapBoardView'
@@ -13,6 +21,7 @@ import ListingDetailsModal from '../components/shift-swap/ListingDetailsModal'
 import ShiftSwapNotifications from '../components/shift-swap/ShiftSwapNotifications'
 import PreferencesPanel from '../components/shift-swap/PreferencesPanel'
 import ReliabilityScore from '../components/shift-swap/ReliabilityScore'
+import MatchesPanel from '../components/shift-swap/MatchesPanel'
 import '../styles/shift-swap-board.css'
 
 export interface Listing {
@@ -37,6 +46,21 @@ export interface Listing {
   has_claimed?: boolean
 }
 
+export interface ShiftSwapMatch {
+  id: number
+  giver_listing_id: number
+  taker_listing_id: number
+  compatibility_score: number
+  status: 'pending_notification' | 'notified' | 'accepted' | 'rejected' | 'completed'
+  notified_at?: string
+  accepted_at?: string
+  rejected_at?: string
+  rejection_reason?: string
+  created_at: string
+  giver_listing?: Listing
+  taker_listing?: Listing
+}
+
 interface Notification {
   id: number
   user_id: number
@@ -50,36 +74,32 @@ interface Notification {
 export const ShiftSwapBoard: React.FC = () => {
   const { user } = useAuth()
   const [listings, setListings] = useState<Listing[]>([])
+  const [matches, setMatches] = useState<ShiftSwapMatch[]>([])
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showListingDetails, setShowListingDetails] = useState(false)
   const [showPreferences, setShowPreferences] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [matchesLoading, setMatchesLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState<'board' | 'my-swaps' | 'matches'>('board')
 
   // Filter states
   const [filterBranch, setFilterBranch] = useState<number | null>(null)
   const [filterType, setFilterType] = useState<'giving_away' | 'looking_for' | null>(null)
+  const [filterShiftType, setFilterShiftType] = useState<string | null>(null)
   const [filterDateFrom, setFilterDateFrom] = useState<string>('')
   const [filterDateTo, setFilterDateTo] = useState<string>('')
 
-  // Load listings
-  useEffect(() => {
-    loadListings()
-    loadNotifications()
-    const interval = setInterval(loadNotifications, 30000) // Refresh every 30 seconds
-    return () => clearInterval(interval)
-  }, [filterBranch, filterType, filterDateFrom, filterDateTo])
-
-  const loadListings = async () => {
+  const loadListings = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
-      const params: any = {}
+      const params: Record<string, string | number> = {}
       if (filterBranch) params.branch_id = filterBranch
       if (filterType) params.listing_type = filterType
+      if (filterShiftType) params.shift_type = filterShiftType
       if (filterDateFrom) params.date_from = filterDateFrom
       if (filterDateTo) params.date_to = filterDateTo
 
@@ -91,18 +111,45 @@ export const ShiftSwapBoard: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [filterBranch, filterType, filterShiftType, filterDateFrom, filterDateTo])
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     try {
       const response = await shiftSwapApi.getNotifications()
       setNotifications(response.notifications)
     } catch (err: unknown) {
       console.error('Error loading notifications:', err)
     }
-  }
+  }, [])
 
-  const handleCreateListing = async (data: any) => {
+  const loadMatches = useCallback(async () => {
+    try {
+      setMatchesLoading(true)
+      const response = await shiftSwapApi.getMatches()
+      setMatches(response.matches)
+    } catch (err: unknown) {
+      console.error('Error loading matches:', err)
+    } finally {
+      setMatchesLoading(false)
+    }
+  }, [])
+
+  // Load listings
+  useEffect(() => {
+    loadListings()
+    loadNotifications()
+    const interval = setInterval(loadNotifications, 30000)
+    return () => clearInterval(interval)
+  }, [loadListings, loadNotifications])
+
+  // Load matches when tab changes
+  useEffect(() => {
+    if (tab === 'matches') {
+      loadMatches()
+    }
+  }, [tab, loadMatches])
+
+  const handleCreateListing = async (data: Record<string, unknown>) => {
     try {
       await shiftSwapApi.createListing(data)
       setShowCreateModal(false)
@@ -112,11 +159,21 @@ export const ShiftSwapBoard: React.FC = () => {
     }
   }
 
-  const handleClaimShift = async (listingId: number, claimData: any) => {
+  const handleClaimShift = async (listingId: number, claimData: Record<string, unknown>) => {
     try {
       await shiftSwapApi.claimShift(listingId, claimData)
       setShowListingDetails(false)
       setSelectedListing(null)
+      loadListings()
+      loadNotifications()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to claim shift')
+    }
+  }
+
+  const handleQuickClaim = async (listing: Listing) => {
+    try {
+      await shiftSwapApi.claimShift(listing.id, {})
       loadListings()
       loadNotifications()
     } catch (err: unknown) {
@@ -129,8 +186,51 @@ export const ShiftSwapBoard: React.FC = () => {
     setShowListingDetails(true)
   }
 
+  const handleNotificationClick = async (notification: Notification) => {
+    if (!notification.is_read) {
+      try {
+        await shiftSwapApi.markNotificationRead(notification.id)
+        loadNotifications()
+      } catch (err: unknown) {
+        console.error('Error marking notification read:', err)
+      }
+    }
+    loadListings()
+  }
+
+  const handleAcceptMatch = async (matchId: number) => {
+    try {
+      await shiftSwapApi.acceptMatch(matchId)
+      loadMatches()
+      loadNotifications()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to accept match')
+    }
+  }
+
+  const handleRejectMatch = async (matchId: number) => {
+    try {
+      await shiftSwapApi.rejectMatch(matchId)
+      loadMatches()
+      loadNotifications()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to reject match')
+    }
+  }
+
+  const handleRunMatching = async () => {
+    try {
+      await shiftSwapApi.runMatching()
+      loadMatches()
+      loadNotifications()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to run matching')
+    }
+  }
+
   const myListings = listings.filter(l => l.is_owner && l.status !== 'completed')
   const availableListings = listings.filter(l => !l.is_owner && l.status === 'open')
+  const activeMatches = matches.filter(m => m.status === 'notified' || m.status === 'pending_notification')
 
   return (
     <div className="shift-swap-board">
@@ -142,7 +242,7 @@ export const ShiftSwapBoard: React.FC = () => {
               <ReliabilityScore userId={user.id} />
               <ShiftSwapNotifications
                 notifications={notifications}
-                onNotificationClick={loadListings}
+                onNotificationClick={handleNotificationClick}
               />
               <button
                 className="btn btn-primary"
@@ -154,7 +254,7 @@ export const ShiftSwapBoard: React.FC = () => {
                 className="btn btn-secondary"
                 onClick={() => setShowPreferences(!showPreferences)}
               >
-                ⚙️ Preferences
+                Preferences
               </button>
             </>
           )}
@@ -165,7 +265,7 @@ export const ShiftSwapBoard: React.FC = () => {
         <div className="alert alert-error" role="alert">
           {error}
           <button onClick={() => setError(null)} className="close">
-            ×
+            &times;
           </button>
         </div>
       )}
@@ -189,7 +289,9 @@ export const ShiftSwapBoard: React.FC = () => {
           className={`tab ${tab === 'matches' ? 'active' : ''}`}
           onClick={() => setTab('matches')}
         >
-          Matches
+          Matches {activeMatches.length > 0 && (
+            <span className="tab-badge">{activeMatches.length}</span>
+          )}
         </button>
       </div>
 
@@ -197,10 +299,11 @@ export const ShiftSwapBoard: React.FC = () => {
         <>
           <div className="filters">
             <div className="filter-group">
-              <label>Listing Type:</label>
+              <label htmlFor="filter-type">Listing Type:</label>
               <select
+                id="filter-type"
                 value={filterType || ''}
-                onChange={(e) => setFilterType(e.target.value as any || null)}
+                onChange={(e) => setFilterType((e.target.value as 'giving_away' | 'looking_for') || null)}
               >
                 <option value="">All</option>
                 <option value="giving_away">Giving Away</option>
@@ -209,8 +312,39 @@ export const ShiftSwapBoard: React.FC = () => {
             </div>
 
             <div className="filter-group">
-              <label>Date From:</label>
+              <label htmlFor="filter-shift-type">Shift Type:</label>
+              <select
+                id="filter-shift-type"
+                value={filterShiftType || ''}
+                onChange={(e) => setFilterShiftType(e.target.value || null)}
+              >
+                <option value="">All Types</option>
+                <option value="opening">Opening</option>
+                <option value="closing">Closing</option>
+                <option value="mid_day">Mid-Day</option>
+                <option value="full_day">Full Day</option>
+                <option value="partial">Partial</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label htmlFor="filter-branch">Location:</label>
+              <select
+                id="filter-branch"
+                value={filterBranch || ''}
+                onChange={(e) => setFilterBranch(e.target.value ? parseInt(e.target.value) : null)}
+              >
+                <option value="">All Locations</option>
+                <option value="1">Main Branch</option>
+                <option value="2">Downtown Branch</option>
+                <option value="3">Westside Branch</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label htmlFor="filter-date-from">Date From:</label>
               <input
+                id="filter-date-from"
                 type="date"
                 value={filterDateFrom}
                 onChange={(e) => setFilterDateFrom(e.target.value)}
@@ -218,8 +352,9 @@ export const ShiftSwapBoard: React.FC = () => {
             </div>
 
             <div className="filter-group">
-              <label>Date To:</label>
+              <label htmlFor="filter-date-to">Date To:</label>
               <input
+                id="filter-date-to"
                 type="date"
                 value={filterDateTo}
                 onChange={(e) => setFilterDateTo(e.target.value)}
@@ -229,6 +364,7 @@ export const ShiftSwapBoard: React.FC = () => {
             <button className="btn btn-secondary" onClick={() => {
               setFilterBranch(null)
               setFilterType(null)
+              setFilterShiftType(null)
               setFilterDateFrom('')
               setFilterDateTo('')
             }}>
@@ -247,6 +383,7 @@ export const ShiftSwapBoard: React.FC = () => {
             <ShiftSwapBoardView
               listings={availableListings}
               onListingClick={handleListingClick}
+              onQuickClaim={handleQuickClaim}
               isLoading={loading}
             />
           )}
@@ -276,9 +413,14 @@ export const ShiftSwapBoard: React.FC = () => {
       )}
 
       {tab === 'matches' && (
-        <div className="matches-section">
-          <p className="text-muted">Automatic matches coming soon</p>
-        </div>
+        <MatchesPanel
+          matches={matches}
+          loading={matchesLoading}
+          onAccept={handleAcceptMatch}
+          onReject={handleRejectMatch}
+          onRunMatching={handleRunMatching}
+          onRefresh={loadMatches}
+        />
       )}
 
       {showCreateModal && (
