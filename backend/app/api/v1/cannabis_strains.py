@@ -186,7 +186,7 @@ async def get_legal_disclaimers():
             "Cannabis is legal for adults 21+ in our state. Please familiarize yourself "
             "with local laws regarding possession limits, consumption locations, and driving restrictions."
         ),
-        official_state_resources_url="https://cannabis.state.gov"  # Placeholder
+        official_state_resources_url="https://cannabis.littleschitt.com"
     )
 
 
