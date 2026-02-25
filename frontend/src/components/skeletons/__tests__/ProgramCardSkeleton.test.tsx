@@ -210,7 +210,7 @@ describe('ProgramCardSkeleton Component', () => {
     it('has dark mode classes on all elements', () => {
       render(<ProgramCardSkeleton />)
 
-      const elements = document.querySelectorAll('.bg-earth-200')
+      const elements = document.querySelectorAll('.bg-earth-200 dark:bg-earth-600')
       elements.forEach(element => {
         expect(element.className).toContain('dark:bg-earth-700')
       })
@@ -381,7 +381,7 @@ describe('ProgramCardSkeleton Component', () => {
 
     it('works with cards in container', () => {
       const { container } = render(
-        <div className="bg-white rounded-lg shadow">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
           <ProgramCardSkeleton />
         </div>
       )

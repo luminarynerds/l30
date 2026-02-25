@@ -73,7 +73,7 @@ export default function PrintJobQueue({
   if (isLoading && jobs.length === 0) {
     return (
       <div
-        className={`flex items-center justify-center py-12 text-earth-600 ${className}`}
+        className={`flex items-center justify-center py-12 text-earth-600 dark:text-earth-400 ${className}`}
       >
         <p>Loading queue...</p>
       </div>
@@ -83,7 +83,7 @@ export default function PrintJobQueue({
   if (jobs.length === 0) {
     return (
       <div
-        className={`flex flex-col items-center justify-center py-12 text-earth-600 ${className}`}
+        className={`flex flex-col items-center justify-center py-12 text-earth-600 dark:text-earth-400 ${className}`}
       >
         <p className="text-lg font-semibold">No print jobs</p>
         <p className="text-sm">The queue is empty</p>
@@ -96,7 +96,7 @@ export default function PrintJobQueue({
       {/* Ready Jobs Section */}
       {sortedGroups.ready.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-earth-700 mb-2 px-2">
+          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2 px-2">
             Ready for Pickup ({sortedGroups.ready.length})
           </h3>
           <div className="space-y-2">
@@ -115,7 +115,7 @@ export default function PrintJobQueue({
       {/* Pending Jobs Section */}
       {sortedGroups.pending.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-earth-700 mb-2 px-2">
+          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2 px-2">
             Processing ({sortedGroups.pending.length})
           </h3>
           <div className="space-y-2">
@@ -134,7 +134,7 @@ export default function PrintJobQueue({
       {/* Released Jobs Section */}
       {sortedGroups.released.length > 0 && (
         <div className="opacity-60">
-          <h3 className="text-sm font-semibold text-earth-700 mb-2 px-2">
+          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2 px-2">
             Released ({sortedGroups.released.length})
           </h3>
           <div className="space-y-2">
@@ -153,7 +153,7 @@ export default function PrintJobQueue({
       {/* Failed Jobs Section */}
       {sortedGroups.failed.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-earth-700 mb-2 px-2">
+          <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2 px-2">
             Failed ({sortedGroups.failed.length})
           </h3>
           <div className="space-y-2">
@@ -186,27 +186,27 @@ function JobCard({ job, isSelected, onSelect }: JobCardProps) {
       onClick={() => onSelect?.(job.id)}
       className={`w-full text-left p-3 rounded-lg border-2 transition-all ${
         isSelected
-          ? 'border-blue-500 bg-blue-50'
-          : 'border-earth-200 bg-white hover:border-earth-300'
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+          : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-earth-300 dark:hover:border-earth-500'
       }`}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-earth-800 truncate">
+          <p className="font-semibold text-earth-800 dark:text-earth-100 truncate">
             {job.job_name}
           </p>
-          <p className="text-xs text-earth-600 mt-1">
+          <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Code: <span className="font-mono font-bold">{job.release_code}</span>
           </p>
         </div>
         <PrintJobStatusBadge status={job.status} size="sm" />
       </div>
-      <div className="flex items-center justify-between text-xs text-earth-600">
+      <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-400">
         <span>
           {job.pages} {job.pages === 1 ? 'page' : 'pages'} × {job.copies}{' '}
           {job.copies === 1 ? 'copy' : 'copies'}
         </span>
-        <span className="font-semibold text-earth-800">${job.cost.toFixed(2)}</span>
+        <span className="font-semibold text-earth-800 dark:text-earth-100">${job.cost.toFixed(2)}</span>
       </div>
     </button>
   )

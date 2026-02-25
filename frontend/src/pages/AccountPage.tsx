@@ -728,7 +728,7 @@ export default function AccountPage(): React.ReactElement {
                         <div
                           key={checkout.id}
                           className={`p-4 rounded-xl border-2 ${
-                            isOverdue(checkout.due_date) ? 'border-red-300 bg-red-50' : 'border-sage/20 bg-cream dark:bg-earth-800'
+                            isOverdue(checkout.due_date) ? 'border-red-300 dark:border-red-700 bg-red-50' : 'border-sage/20 bg-cream dark:bg-earth-800'
                           }`}
                         >
                           <div className="flex items-start justify-between">
@@ -822,9 +822,9 @@ export default function AccountPage(): React.ReactElement {
                               <div className="flex items-start gap-3">
                                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
                                 <span className={`px-3 py-1 text-xs rounded-full font-medium ${
-                                  hold.status === 'ready' ? 'bg-green-100 text-green-800' :
+                                  hold.status === 'ready' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
                                   hold.status === 'pending' ? 'bg-amber/20 text-amber' :
-                                  'bg-earth-100 text-earth-600'
+                                  'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
                                 }`}>
                                   {hold.status}
                                 </span>
@@ -1015,7 +1015,7 @@ export default function AccountPage(): React.ReactElement {
                             type="text"
                             value={user?.first_name || ''}
                             disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50"
+                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800/50"
                           />
                         </div>
                         <div>
@@ -1024,7 +1024,7 @@ export default function AccountPage(): React.ReactElement {
                             type="email"
                             value={user?.email || ''}
                             disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50"
+                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800/50"
                           />
                         </div>
                       </div>

@@ -34,9 +34,9 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
 
   const getPriorityColor = (priority: string) => {
     const colors: Record<string, string> = {
-      high: 'bg-red-100 border-red-300 text-red-700',
-      medium: 'bg-yellow-100 border-yellow-300 text-yellow-700',
-      low: 'bg-green-100 border-green-300 text-green-700',
+      high: 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300',
+      medium: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-300',
+      low: 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-700 dark:text-green-300',
     };
     return colors[priority] || colors.medium;
   };
@@ -54,30 +54,30 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
   const completionPercent = tasks.length > 0 ? (completedCount / tasks.length) * 100 : 0;
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-earth-900 mb-2">Pre-Vacation Task Triage</h2>
-        <p className="text-earth-600">
+        <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Pre-Vacation Task Triage</h2>
+        <p className="text-earth-600 dark:text-earth-400">
           You have <span className="font-semibold">{daysBefore}</span> days to prepare.
           Get organized and delegate strategically.
         </p>
       </div>
 
       {/* Timeline */}
-      <div className="mb-6 p-4 bg-indigo-50 rounded-lg border border-indigo-200">
-        <h3 className="font-semibold text-indigo-900 mb-3">Timeline</h3>
+      <div className="mb-6 p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg border border-indigo-200 dark:border-indigo-800">
+        <h3 className="font-semibold text-indigo-900 dark:text-indigo-200 mb-3">Timeline</h3>
         <div className="grid grid-cols-3 gap-4">
           <div className="text-center">
             <p className="text-2xl font-bold text-indigo-600">{daysBefore}</p>
-            <p className="text-xs text-indigo-700">Days to prepare</p>
+            <p className="text-xs text-indigo-700 dark:text-indigo-300">Days to prepare</p>
           </div>
           <div className="text-center">
             <p className="text-2xl font-bold text-indigo-600">{vacationStart.toLocaleDateString()}</p>
-            <p className="text-xs text-indigo-700">Vacation starts</p>
+            <p className="text-xs text-indigo-700 dark:text-indigo-300">Vacation starts</p>
           </div>
           <div className="text-center">
             <p className="text-2xl font-bold text-indigo-600">Return refreshed</p>
-            <p className="text-xs text-indigo-700">{vacationEnd.toLocaleDateString()}</p>
+            <p className="text-xs text-indigo-700 dark:text-indigo-300">{vacationEnd.toLocaleDateString()}</p>
           </div>
         </div>
       </div>
@@ -85,10 +85,10 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
       {/* Progress */}
       <div className="mb-6">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-medium text-earth-700">Task Preparation</span>
+          <span className="text-sm font-medium text-earth-700 dark:text-earth-200">Task Preparation</span>
           <span className="text-sm font-bold text-indigo-600">{completedCount}/{tasks.length}</span>
         </div>
-        <div className="w-full bg-earth-200 rounded-full h-2">
+        <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
           <div
             className="bg-gradient-to-r from-indigo-500 to-blue-500 h-2 rounded-full transition-all"
             style={{ width: `${Math.min(completionPercent, 100)}%` }}
@@ -100,12 +100,12 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
       <div className="space-y-6">
         {/* Before You Go - High Priority */}
         <div>
-          <h3 className="font-semibold text-earth-900 mb-3 flex items-center gap-2">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
             <AlertCircle className="w-5 h-5 text-red-600" />
             Complete Before You Leave (Critical)
           </h3>
-          <div className="space-y-2 bg-red-50 rounded-lg p-4 border border-red-200">
-            <div className="text-sm text-red-700">
+          <div className="space-y-2 bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border border-red-200 dark:border-red-800">
+            <div className="text-sm text-red-700 dark:text-red-300">
               <p className="font-medium mb-2">Examples:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
                 <li>Submit critical reports or approvals</li>
@@ -118,19 +118,19 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
             <input
               type="text"
               placeholder="Add a critical task..."
-              className="w-full mt-3 px-3 py-2 border border-red-300 rounded text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              className="w-full mt-3 px-3 py-2 border border-red-300 dark:border-red-700 rounded text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
             />
           </div>
         </div>
 
         {/* Delegate */}
         <div>
-          <h3 className="font-semibold text-earth-900 mb-3 flex items-center gap-2">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
             <Share2 className="w-5 h-5 text-blue-600" />
             Delegate (Auto-Assign to Coverage)
           </h3>
-          <div className="space-y-2 bg-blue-50 rounded-lg p-4 border border-blue-200">
-            <div className="text-sm text-blue-700">
+          <div className="space-y-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+            <div className="text-sm text-blue-700 dark:text-blue-300">
               <p className="font-medium mb-2">Examples:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
                 <li>Regular team meetings</li>
@@ -144,9 +144,9 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
               <input
                 type="text"
                 placeholder="Task to delegate..."
-                className="flex-1 px-3 py-2 border border-blue-300 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="flex-1 px-3 py-2 border border-blue-300 dark:border-blue-700 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
-              <select className="px-3 py-2 border border-blue-300 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              <select className="px-3 py-2 border border-blue-300 dark:border-blue-700 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                 <option>Assign to...</option>
                 <option>Coverage Manager</option>
               </select>
@@ -156,12 +156,12 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
 
         {/* Postpone */}
         <div>
-          <h3 className="font-semibold text-earth-900 mb-3 flex items-center gap-2">
+          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
             <Archive className="w-5 h-5 text-purple-600" />
             Postpone (Until After Return)
           </h3>
-          <div className="space-y-2 bg-purple-50 rounded-lg p-4 border border-purple-200">
-            <div className="text-sm text-purple-700">
+          <div className="space-y-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+            <div className="text-sm text-purple-700 dark:text-purple-300">
               <p className="font-medium mb-2">Examples:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
                 <li>Long-term project planning</li>
@@ -174,15 +174,15 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
             <input
               type="text"
               placeholder="Add a postponable task..."
-              className="w-full mt-3 px-3 py-2 border border-purple-300 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full mt-3 px-3 py-2 border border-purple-300 dark:border-purple-700 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
             />
           </div>
         </div>
       </div>
 
       {/* Quick Checklist */}
-      <div className="mt-8 p-6 bg-green-50 border border-green-200 rounded-lg">
-        <h3 className="font-semibold text-green-900 mb-4 flex items-center gap-2">
+      <div className="mt-8 p-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+        <h3 className="font-semibold text-green-900 dark:text-green-200 mb-4 flex items-center gap-2">
           <CheckCircle className="w-5 h-5 text-green-600" />
           Final Pre-Vacation Checklist
         </h3>
@@ -197,9 +197,9 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
             'Remind team of your return date',
             'Set reminder to read gradual inbox return messages',
           ].map((item, idx) => (
-            <label key={idx} className="flex items-center gap-3 cursor-pointer hover:bg-white p-2 rounded transition-colors">
+            <label key={idx} className="flex items-center gap-3 cursor-pointer hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 p-2 rounded transition-colors">
               <input type="checkbox" className="w-4 h-4 text-green-600 rounded" />
-              <span className="text-sm text-green-900">{item}</span>
+              <span className="text-sm text-green-900 dark:text-green-200">{item}</span>
             </label>
           ))}
         </div>

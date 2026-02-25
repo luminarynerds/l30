@@ -26,14 +26,14 @@ import {
   BookOpen,
   Target,
   Award,
-  CreditCard,
-  Calculator,
   Lightbulb,
   Users2,
-  Loader2,
+  Calculator,
 } from 'lucide-react'
 import { getEvents, type Event } from '@/api/api'
 import RegistrationModal from '@/components/RegistrationModal'
+import CrossLink from '@/components/CrossLink'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import { WorkshopCardSkeletonList } from '@/components/skeletons'
 
 type TabId = 'databases' | 'career' | 'smallbiz' | 'financial' | 'facilities'
@@ -175,14 +175,6 @@ const careerServices: ResourceCard[] = [
     access: 'free',
   },
   {
-    title: 'LinkedIn Learning',
-    description: 'Free access to thousands of online courses covering business skills, software, and professional development. Earn certificates to boost your resume.',
-    icon: <GraduationCap aria-hidden="true" className="w-6 h-6" />,
-    features: ['16,000+ courses', 'Certificates', 'Skill assessments', 'Learning paths'],
-    access: 'library-card',
-    url: '#',
-  },
-  {
     title: 'Career Counseling',
     description: 'Schedule a session with our career services coordinator for personalized guidance on career transitions, skill development, and job search strategies.',
     icon: <Target aria-hidden="true" className="w-6 h-6" />,
@@ -248,7 +240,7 @@ const smallBusinessSupport: ResourceCard[] = [
   },
 ]
 
-// Financial Literacy
+// Business Financial Tools (personal finance moved to Community Resources)
 const financialLiteracy: ResourceCard[] = [
   {
     title: 'Tax Preparation Resources',
@@ -258,38 +250,10 @@ const financialLiteracy: ResourceCard[] = [
     access: 'free',
   },
   {
-    title: 'Budgeting Tools & Workshops',
-    description: 'Learn to manage your money with budgeting workshops, online tools, and one-on-one financial coaching sessions.',
-    icon: <PiggyBank aria-hidden="true" className="w-6 h-6" />,
-    features: ['Budget templates', 'Expense tracking', 'Savings strategies', 'Debt management'],
-    access: 'free',
-  },
-  {
-    title: 'Investment Basics',
-    description: 'Educational resources on investing fundamentals including retirement accounts, stocks, bonds, and building long-term wealth.',
-    icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
-    features: ['Investment guides', 'Retirement planning', 'Risk assessment', 'Online courses'],
-    access: 'library-card',
-  },
-  {
-    title: 'Credit Building Program',
-    description: 'Understand and improve your credit score. Access credit reports, learn credit-building strategies, and get dispute assistance.',
-    icon: <CreditCard aria-hidden="true" className="w-6 h-6" />,
-    features: ['Free credit reports', 'Score improvement tips', 'Dispute assistance', 'Identity protection'],
-    access: 'free',
-  },
-  {
     title: 'Small Business Accounting',
     description: 'Resources for small business financial management including bookkeeping basics, QuickBooks training, and cash flow management.',
     icon: <Settings aria-hidden="true" className="w-6 h-6" />,
     features: ['Bookkeeping guides', 'QuickBooks training', 'Invoice templates', 'Cash flow tools'],
-    access: 'free',
-  },
-  {
-    title: 'Homebuyer Education',
-    description: 'First-time homebuyer resources including mortgage basics, down payment assistance programs, and homebuyer education certificates.',
-    icon: <Landmark aria-hidden="true" className="w-6 h-6" />,
-    features: ['Mortgage calculators', 'Assistance programs', 'HUD-approved courses', 'Closing cost guides'],
     access: 'free',
   },
 ]
@@ -492,27 +456,11 @@ export default function BusinessResourcesPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Building2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Business Resource Center
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                Free resources, support, and training for small business owners, entrepreneurs, and job seekers
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-8">
+    <StandardPageLayout
+      title="Business Resource Center"
+      subtitle="Free resources, support, and training for small business owners, entrepreneurs, and job seekers"
+      icon={Building2}
+    >
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
@@ -610,6 +558,11 @@ export default function BusinessResourcesPage(): React.ReactElement {
               </p>
             </div>
             <ResourceGrid resources={careerServices} />
+            <CrossLink
+              text="Professional development courses available through LinkedIn Learning."
+              linkText="Visit Digital Resources"
+              href="/digital"
+            />
           </div>
         )}
 
@@ -670,6 +623,11 @@ export default function BusinessResourcesPage(): React.ReactElement {
               </p>
             </div>
             <ResourceGrid resources={financialLiteracy} />
+            <CrossLink
+              text="Looking for personal finance help? Budgeting, credit building, homebuyer education, and more."
+              linkText="Visit Community Resources"
+              href="/community-resources"
+            />
           </div>
         )}
 
@@ -860,7 +818,6 @@ export default function BusinessResourcesPage(): React.ReactElement {
             )}
           </div>
         </div>
-      </div>
 
       {/* Registration Modal */}
       {selectedEvent && (
@@ -869,6 +826,6 @@ export default function BusinessResourcesPage(): React.ReactElement {
           onClose={() => setSelectedEvent(null)}
         />
       )}
-    </div>
+    </StandardPageLayout>
   )
 }

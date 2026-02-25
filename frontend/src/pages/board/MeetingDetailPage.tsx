@@ -181,7 +181,7 @@ export default function MeetingDetailPage() {
                 </span>
               </div>
               {meeting.is_cancelled && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-700">Cancelled</span>
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Cancelled</span>
               )}
             </div>
 

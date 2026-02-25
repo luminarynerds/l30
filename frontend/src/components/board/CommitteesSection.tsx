@@ -359,7 +359,7 @@ export default function CommitteesSection({
                       <>
                         <button
                           onClick={() => setEditingCommittee(committee)}
-                          className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                          className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                           aria-label={`Edit committee ${committee.name}`}
                         >
                           <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
@@ -367,7 +367,7 @@ export default function CommitteesSection({
                         {committee.status === 'active' && (
                           <button
                             onClick={() => setDissolveConfirm({ id: committee.id, name: committee.name })}
-                            className="p-2 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
                             aria-label={`Dissolve committee ${committee.name}`}
                           >
                             <UserMinus className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -376,7 +376,7 @@ export default function CommitteesSection({
                         {isSuperAdmin && (
                           <button
                             onClick={() => setDeleteConfirm({ id: committee.id, name: committee.name })}
-                            className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                             aria-label={`Delete committee ${committee.name}`}
                           >
                             <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />

@@ -133,7 +133,7 @@ export function NetworkError({
           {onRetry && !isRetrying && (
             <button
               onClick={handleRetry}
-              className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 hover:bg-white/20 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               aria-label="Retry connection"
             >
               <RefreshCw className="w-4 h-4" />

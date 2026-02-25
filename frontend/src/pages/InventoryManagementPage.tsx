@@ -300,7 +300,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   </thead>
                   <tbody>
                     {copiesData?.items.map((copy) => (
-                      <tr key={copy.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30">
+                      <tr key={copy.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
                         <td className="py-3 px-4 text-sm font-mono text-earth-900 dark:text-earth-100">{copy.barcode}</td>
                         <td className="py-3 px-4 text-sm text-earth-900 dark:text-earth-100">{copy.catalog_item?.title ?? '-'}</td>
                         <td className="py-3 px-4 text-sm text-earth-600 dark:text-earth-400">{copy.location}</td>
@@ -333,7 +333,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                             {copy.status !== 'withdrawn' && (
                               <button
                                 onClick={() => { setSelectedCopy(copy); setShowWithdrawConfirm(true) }}
-                                className="p-1 text-red-500 hover:text-red-700"
+                                className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
                                 title="Withdraw"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -471,7 +471,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     {auditsData?.items.map((audit) => (
                       <div
                         key={audit.id}
-                        className="p-4 hover:bg-earth-50 dark:hover:bg-earth-700/30 cursor-pointer"
+                        className="p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30 cursor-pointer"
                         onClick={() => setSelectedAudit(audit)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedAudit(audit))(); } }}
                       >
                         <div className="flex items-center justify-between">
@@ -509,7 +509,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             <form onSubmit={handleLookup} className="max-w-xl mx-auto">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500" />
+                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-400" />
                   <input
                     type="text"
                     value={barcode}
@@ -574,7 +574,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     <div className="mt-4 flex gap-2">
                       <button
                         onClick={() => { setSelectedCopy(lookupResult); setShowHistoryModal(true) }}
-                        className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+                        className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                       >
                         View History
                       </button>
@@ -598,7 +598,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-lg w-full max-h-[80vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Condition History</h3>
-                <button onClick={() => setShowHistoryModal(false)} className="text-earth-600 hover:text-earth-700">
+                <button onClick={() => setShowHistoryModal(false)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <XCircle className="w-5 h-5" />
                 </button>
               </div>
@@ -609,7 +609,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   <div className="space-y-4">
                     {conditionHistory?.map((entry) => (
                       <div key={entry.id} className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-                        <History className="w-5 h-5 text-earth-500 mt-0.5" />
+                        <History className="w-5 h-5 text-earth-500 dark:text-earth-400 mt-0.5" />
                         <div>
                           <p className="text-sm text-earth-900 dark:text-earth-100">
                             <span className={`px-2 py-0.5 rounded text-xs ${getConditionBadge(entry.old_condition)}`}>{entry.old_condition}</span>

@@ -15,6 +15,7 @@ import {
   CircleDollarSign,
   CheckCircle2
 } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 
 interface DonationTier {
   name: string
@@ -102,21 +103,11 @@ const impactAreas: ImpactArea[] = [
 
 export default function DonatePage(): React.ReactElement {
   return (
-    <main className="space-y-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <section className="text-center py-6">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <Heart aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          </div>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Support the Library
-          </h1>
-        </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          Your generosity helps us serve our community with free access to books, programs, technology, and so much more. Every donation makes a difference.
-        </p>
-      </section>
+    <StandardPageLayout
+      title="Support Your Library"
+      subtitle="Your generosity helps us serve our community with free access to books, programs, technology, and so much more. Every donation makes a difference."
+      icon={Heart}
+    >
 
       {/* Why Donate Banner */}
       <section className="bg-gradient-to-r from-lsc-orange/10 to-amber-100 dark:from-lsc-orange/20 dark:to-amber-900/20 border border-lsc-orange/20 dark:border-lsc-orange/30 rounded-xl p-6">
@@ -356,6 +347,6 @@ export default function DonatePage(): React.ReactElement {
           Every gift, no matter the size, helps us continue serving Little Schitt Creek and surrounding communities. We are grateful for your generosity.
         </p>
       </section>
-    </main>
+    </StandardPageLayout>
   )
 }

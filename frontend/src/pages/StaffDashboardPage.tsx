@@ -190,7 +190,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm overflow-hidden">
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6" /></div>
+            <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6" /></div>
             <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">LSCRL Management</p></div>
           </div>
         </div>
@@ -628,7 +628,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                       </Link>
                       <button
                         onClick={() => dismissAlert(alert.id)}
-                        className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream/70 rounded-xl hover:bg-white/50 dark:hover:bg-black/20"
+                        className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream/70 rounded-xl hover:bg-white dark:bg-earth-800/50 dark:hover:bg-black/20"
                         aria-label="Dismiss alert"
                       >
                         <X aria-hidden="true" className="w-4 h-4" />

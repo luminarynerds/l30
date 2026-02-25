@@ -142,7 +142,7 @@ function StatCard({
     <div className={`${bg} rounded-xl p-4 text-center`}>
       <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
       <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{label}</p>
-      {subValue && <p className="text-xs text-earth-500 mt-1">{subValue}</p>}
+      {subValue && <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{subValue}</p>}
     </div>
   )
 }
@@ -252,7 +252,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
           </div>
           <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{entityType.description}</p>
         </div>
-        <div className="flex-shrink-0 ml-3">{isLoading ? <Loader2 className="w-4 h-4 animate-spin text-earth-500" /> : statusBadge()}</div>
+        <div className="flex-shrink-0 ml-3">{isLoading ? <Loader2 className="w-4 h-4 animate-spin text-earth-500 dark:text-earth-400" /> : statusBadge()}</div>
       </div>
 
       {progress?.progress && (
@@ -273,7 +273,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
             </p>
           )}
           {progress.progress.completed_at && (
-            <p className="text-xs text-earth-500">
+            <p className="text-xs text-earth-500 dark:text-earth-400">
               Completed: {new Date(progress.progress.completed_at).toLocaleString()}
             </p>
           )}
@@ -647,7 +647,7 @@ export default function AdminSemanticSearchPage() {
                   max={500}
                   className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 />
-                <p className="text-xs text-earth-500 mt-1">Embeddings processed per API call (10–500)</p>
+                <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Embeddings processed per API call (10–500)</p>
               </div>
 
               <div>
@@ -663,7 +663,7 @@ export default function AdminSemanticSearchPage() {
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">Skip already-embedded items</span>
                 </label>
-                <p className="text-xs text-earth-500 mt-1 ml-6">
+                <p className="text-xs text-earth-500 dark:text-earth-400 mt-1 ml-6">
                   Recommended — only generates embeddings for new items
                 </p>
               </div>
@@ -729,7 +729,7 @@ export default function AdminSemanticSearchPage() {
                     Updates gem scores based on semantic similarity to popular books and current checkout counts.
                     Run weekly or after new items are cataloged.
                   </p>
-                  <p className="text-xs font-mono text-earth-500 mt-1">
+                  <p className="text-xs font-mono text-earth-500 dark:text-earth-400 mt-1">
                     gem_score = avg_similarity / (1 + log(circulation + 1))
                   </p>
                 </div>
@@ -821,7 +821,7 @@ export default function AdminSemanticSearchPage() {
         {/* Footer: link to search UI */}
         <div className="pt-4 border-t border-earth-100 dark:border-earth-800 flex items-center justify-between text-xs text-earth-500 dark:text-earth-400">
           <span>Powered by pgvector HNSW index · text-embedding-3-small · 1536 dimensions</span>
-          <Link to="/catalog/search" className="inline-flex items-center gap-1 hover:text-earth-600 dark:hover:text-earth-300">
+          <Link to="/catalog/search" className="inline-flex items-center gap-1 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300">
             <ArrowRight className="w-3 h-3" />
             Test in Search UI
           </Link>

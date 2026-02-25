@@ -116,7 +116,7 @@ export default function RubricDetailPage() {
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               activeTab === 'view'
                 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
-                : 'text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
             }`}
           >
             View Rubric
@@ -126,7 +126,7 @@ export default function RubricDetailPage() {
             className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${
               activeTab === 'assessments'
                 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
-                : 'text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700'
+                : 'text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
             }`}
           >
             <ClipboardList className="h-4 w-4" />
@@ -142,7 +142,7 @@ export default function RubricDetailPage() {
         <div className="flex gap-2">
           <button
             onClick={handleExportCSV}
-            className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700 flex items-center gap-2"
+            className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
             Export CSV
@@ -188,7 +188,7 @@ export default function RubricDetailPage() {
               {assessments.map((assessment) => (
                 <div
                   key={assessment.id}
-                  className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 cursor-pointer"
+                  className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 cursor-pointer"
                   onClick={() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => navigate(`/rubrics/${rubric.id}/assess/${assessment.id}`))(); } }}
                 >
                   <div className="flex justify-between items-start">

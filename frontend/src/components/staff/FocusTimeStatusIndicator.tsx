@@ -10,17 +10,17 @@ interface FocusTimeStatusIndicatorProps {
 }
 
 const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
-  cataloging: 'bg-blue-100 text-blue-800',
-  programming: 'bg-purple-100 text-purple-800',
-  writing: 'bg-green-100 text-green-800',
-  analysis: 'bg-orange-100 text-orange-800',
-  research: 'bg-indigo-100 text-indigo-800',
-  strategic_planning: 'bg-pink-100 text-pink-800',
-  collection_development: 'bg-cyan-100 text-cyan-800',
-  training: 'bg-yellow-100 text-yellow-800',
-  system_maintenance: 'bg-red-100 text-red-800',
-  content_creation: 'bg-emerald-100 text-emerald-800',
-  other: 'bg-earth-100 text-earth-800',
+  cataloging: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  programming: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
+  writing: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  analysis: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
+  research: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300',
+  strategic_planning: 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300',
+  collection_development: 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-800 dark:text-cyan-300',
+  training: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
+  system_maintenance: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  content_creation: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300',
+  other: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
 }
 
 /**
@@ -28,7 +28,7 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
  */
 const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
   if (!status.in_focus_time) {
-    return <span className="text-xs text-earth-600">Available</span>
+    return <span className="text-xs text-earth-600 dark:text-earth-400">Available</span>
   }
 
   const endTime = status.block?.end_time ? new Date(status.block.end_time) : null
@@ -38,7 +38,7 @@ const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => 
     <div className="flex items-center gap-1">
       <div className="w-2 h-2 bg-red-600 rounded-full animate-pulse" />
       <span className="text-xs font-semibold text-red-600">In Focus Time</span>
-      <span className="text-xs text-earth-600">({minutesLeft}m)</span>
+      <span className="text-xs text-earth-600 dark:text-earth-400">({minutesLeft}m)</span>
     </div>
   )
 }
@@ -49,10 +49,10 @@ const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => 
 const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
   if (!status.in_focus_time) {
     return (
-      <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+      <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 text-green-600" />
-          <span className="font-semibold text-green-900">Available</span>
+          <span className="font-semibold text-green-900 dark:text-green-200">Available</span>
         </div>
       </div>
     )
@@ -63,10 +63,10 @@ const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
   const workType = status.block?.work_type || 'Focus Work'
 
   return (
-    <div className="p-4 bg-red-50 border border-red-300 rounded-lg space-y-2">
+    <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg space-y-2">
       <div className="flex items-center gap-2">
         <div className="w-3 h-3 bg-red-600 rounded-full animate-pulse" />
-        <span className="font-bold text-red-900">IN FOCUS TIME</span>
+        <span className="font-bold text-red-900 dark:text-red-200">IN FOCUS TIME</span>
       </div>
       <div className="text-sm space-y-1">
         <div className="flex items-center gap-2">
@@ -75,7 +75,7 @@ const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
           </Badge>
         </div>
         {endTime && (
-          <div className="flex items-center gap-1 text-red-800">
+          <div className="flex items-center gap-1 text-red-800 dark:text-red-300">
             <Clock className="w-4 h-4" />
             <span>
               {minutesLeft > 60 ? `${Math.floor(minutesLeft / 60)}h ` : ''}
@@ -161,9 +161,9 @@ export const FocusTimeStatusIndicator: React.FC<FocusTimeStatusIndicatorProps> =
 
   if (!mounted || isLoading || !statusData) {
     if (variant === 'status-light') {
-      return <div className="w-6 h-6 bg-earth-300 rounded-full" />
+      return <div className="w-6 h-6 bg-earth-300 dark:bg-earth-600 rounded-full" />
     }
-    return <span className="text-xs text-earth-500">Loading...</span>
+    return <span className="text-xs text-earth-500 dark:text-earth-400">Loading...</span>
   }
 
   switch (variant) {

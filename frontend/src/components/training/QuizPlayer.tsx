@@ -343,7 +343,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
                       )}
                     >
                       {isSelected && (
-                        <span className="w-2 h-2 bg-white rounded-full" />
+                        <span className="w-2 h-2 bg-white dark:bg-earth-800 rounded-full" />
                       )}
                     </span>
                     <span

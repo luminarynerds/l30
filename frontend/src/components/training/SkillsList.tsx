@@ -261,7 +261,7 @@ export const SkillsList: React.FC<{
                       <button
                         onClick={() => setDeleteSkillConfirm({ id: skill.id, name: skill.name })}
                         disabled={deleting === skill.id}
-                        className="rounded-xl p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
+                        className="rounded-xl p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 disabled:opacity-50 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
                         aria-label={`Delete skill ${skill.name}`}
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />

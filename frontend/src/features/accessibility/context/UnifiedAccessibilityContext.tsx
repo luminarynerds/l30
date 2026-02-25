@@ -112,7 +112,7 @@ function AccessibilityErrorBoundary({
     return (
       <div
         role="alert"
-        className="fixed bottom-4 right-4 bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
+        className="fixed bottom-4 right-4 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-400 text-yellow-700 dark:text-yellow-300 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
         aria-live="assertive"
       >
         <div className="flex items-center">
@@ -129,7 +129,7 @@ function AccessibilityErrorBoundary({
             setError(null);
             window.location.reload();
           }}
-          className="mt-2 bg-yellow-200 hover:bg-yellow-300 text-yellow-800 px-3 py-1 rounded text-sm font-medium transition-colors"
+          className="mt-2 bg-yellow-200 hover:bg-yellow-300 text-yellow-800 dark:text-yellow-300 px-3 py-1 rounded text-sm font-medium transition-colors"
           aria-label="Reload page to restore accessibility features"
         >
           Reload Page
@@ -493,7 +493,7 @@ export function UnifiedAccessibilityProvider({
         {_error && (
           <div
             role="alert"
-            className="fixed top-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
+            className="fixed top-4 right-4 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg shadow-lg max-w-sm z-50"
             aria-live="assertive"
           >
             <div className="flex items-center">

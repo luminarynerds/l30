@@ -53,8 +53,8 @@ export default function LearningPathDetailPage() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="motion-safe:animate-pulse">
-          <div className="h-8 bg-earth-200 rounded w-1/3 mb-4"></div>
-          <div className="h-64 bg-earth-200 rounded"></div>
+          <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-4"></div>
+          <div className="h-64 bg-earth-200 dark:bg-earth-600 rounded"></div>
         </div>
       </div>
     );
@@ -63,7 +63,7 @@ export default function LearningPathDetailPage() {
   if (error || !path) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 text-red-800 dark:text-red-300 px-4 py-3 rounded-lg">
           {error || "Learning path not found"}
         </div>
         <Button variant="tertiary"

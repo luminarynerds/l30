@@ -137,7 +137,7 @@ export default function OurStoryPage() {
               </p>
             )}
             {data.plan_period && (
-              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur rounded-full text-lsc-cream">
+              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 backdrop-blur rounded-full text-lsc-cream">
                 <Calendar className="h-5 w-5" />
                 <span>Strategic Plan {data.plan_period}</span>
               </div>
@@ -387,7 +387,7 @@ export default function OurStoryPage() {
         <section className="py-20 bg-gradient-to-br from-earth-800 to-lsc-dark">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 text-lsc-dark/70 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 text-lsc-dark/70 rounded-full mb-6">
                 <Sparkles className="h-5 w-5" />
                 <span className="font-medium">Our Vision</span>
               </div>

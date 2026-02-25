@@ -126,7 +126,7 @@ export default function DatabasesPage(): React.ReactElement {
         <div className="flex flex-col md:flex-row gap-4">
           {/* Search */}
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-400" />
             <input
               type="text"
               placeholder="Search databases..."
@@ -139,7 +139,7 @@ export default function DatabasesPage(): React.ReactElement {
 
           {/* Category Filter */}
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-400" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -153,7 +153,7 @@ export default function DatabasesPage(): React.ReactElement {
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-500 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-500 dark:text-earth-400 pointer-events-none" />
           </div>
 
           {/* Featured Toggle */}
@@ -162,7 +162,7 @@ export default function DatabasesPage(): React.ReactElement {
               type="checkbox"
               checked={showFeaturedOnly}
               onChange={(e) => setShowFeaturedOnly(e.target.checked)}
-              className="w-4 h-4 text-blue-600 border-earth-300 rounded focus:ring-blue-500"
+              className="w-4 h-4 text-blue-600 border-earth-300 dark:border-earth-600 rounded focus:ring-blue-500"
             />
             <span className="text-earth-700 dark:text-earth-300 flex items-center gap-1">
               <Star className="h-4 w-4 text-yellow-500" />
@@ -346,7 +346,7 @@ function DatabaseCard({
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-earth-900 dark:text-white flex items-center gap-2">
             {database.name}
-            <ExternalLink className="h-4 w-4 text-earth-500" />
+            <ExternalLink className="h-4 w-4 text-earth-500 dark:text-earth-400" />
           </h3>
           <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2 mt-1">
             {database.description || 'Click to access this database.'}
@@ -418,7 +418,7 @@ function DatabaseListItem({
         <div className="flex items-center gap-2 ml-4">
           <button
             onClick={onToggleExpand}
-            className="p-2 text-earth-500 hover:text-earth-600 dark:hover:text-earth-200"
+            className="p-2 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-200"
             aria-label={expanded ? 'Hide details' : 'Show details'}
           >
             <Info className="h-5 w-5" />

@@ -425,13 +425,13 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => handleApproveReversal(request.id)}
-                              className="px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg"
+                              className="px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg"
                             >
                               Approve
                             </button>
                             <button
                               onClick={() => handleRejectReversal(request.id)}
-                              className="px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                              className="px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
                             >
                               Reject
                             </button>

@@ -38,14 +38,14 @@ export default function GenerateReportModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg max-w-md w-full mx-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full mx-4">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-bold text-earth-900">Generate Annual Report</h2>
+          <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">Generate Annual Report</h2>
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="text-earth-600 hover:text-earth-700"
+            className="text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200"
           >
             <X className="w-5 h-5" />
           </button>
@@ -55,7 +55,7 @@ export default function GenerateReportModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Fiscal Year */}
           <div>
-            <label htmlFor="fiscalYear" className="block text-sm font-medium text-earth-700 mb-2">
+            <label htmlFor="fiscalYear" className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
               Fiscal Year *
             </label>
             <select
@@ -63,7 +63,7 @@ export default function GenerateReportModal({
               value={fiscalYear}
               onChange={(e) => setFiscalYear(parseInt(e.target.value))}
               disabled={isLoading}
-              className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             >
               {fiscalYears.map((year) => (
                 <option key={year} value={year}>
@@ -71,14 +71,14 @@ export default function GenerateReportModal({
                 </option>
               ))}
             </select>
-            <p className="text-xs text-earth-600 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
               Standard fiscal year runs July - June
             </p>
           </div>
 
           {/* State Code */}
           <div>
-            <label htmlFor="stateCode" className="block text-sm font-medium text-earth-700 mb-2">
+            <label htmlFor="stateCode" className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
               State *
             </label>
             <select
@@ -86,7 +86,7 @@ export default function GenerateReportModal({
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
               disabled={isLoading}
-              className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             >
               {states.map((state) => (
                 <option key={state.code} value={state.code}>
@@ -100,7 +100,7 @@ export default function GenerateReportModal({
           <div>
             <label
               htmlFor="libraryName"
-              className="block text-sm font-medium text-earth-700 mb-2"
+              className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2"
             >
               Library Name *
             </label>
@@ -111,13 +111,13 @@ export default function GenerateReportModal({
               onChange={(e) => setLibraryName(e.target.value)}
               disabled={isLoading}
               placeholder="Enter library name"
-              className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             />
           </div>
 
           {/* Info Box */}
-          <div className="bg-blue-50 border border-blue-200 rounded p-3">
-            <p className="text-sm text-blue-800">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-3">
+            <p className="text-sm text-blue-800 dark:text-blue-300">
               <strong>Auto-populated fields:</strong> The system will automatically aggregate:
               circulation, patrons, collection, programs, finance, staff, facility, and technology
               data.
@@ -130,7 +130,7 @@ export default function GenerateReportModal({
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 px-4 py-2 border border-earth-300 text-earth-700 rounded-lg hover:bg-earth-50 transition disabled:opacity-50"
+              className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition disabled:opacity-50"
             >
               Cancel
             </button>

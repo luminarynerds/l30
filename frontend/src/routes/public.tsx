@@ -15,7 +15,7 @@ const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
 const AccountPage = lazy(() => import('../pages/AccountPage'))
 const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'))
 const CommunityResourcesPage = lazyWithRetry(() => import('../pages/CommunityResourcesPage'), 'community-resources-page')
-const AboutUsPage = lazy(() => import('../pages/AboutUsPage'))
+// AboutUsPage merged into AboutPage - redirect below
 const AccessibilityPage = lazy(() => import('../pages/AccessibilityPage'))
 const TechSupportPage = lazy(() => import('../pages/TechSupportPage'))
 const MakerspacePage = lazy(() => import('../pages/MakerspacePage'))
@@ -52,7 +52,7 @@ const RubricDetailPage = lazy(() => import('../pages/RubricDetailPage'))
 const RubricAssessPage = lazy(() => import('../pages/RubricAssessPage'))
 const BranchesPage = lazy(() => import('../pages/BranchesPage'))
 const DatabasesPage = lazy(() => import('../pages/DatabasesPage'))
-const SelfServiceTechSupportHub = lazy(() => import('../pages/SelfServiceTechSupportHub'))
+// SelfServiceTechSupportHub merged into TechSupportPage - redirect below
 const WirelessPrintingGuide = lazy(() => import('../pages/guides/WirelessPrintingGuide'))
 const EmailAccountGuide = lazy(() => import('../pages/guides/EmailAccountGuide'))
 const WiFiTroubleshootingGuide = lazy(() => import('../pages/guides/WiFiTroubleshootingGuide'))
@@ -153,7 +153,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="notifications/preferences" element={withAuth(<NotificationPreferencesPage />)} />
       <Route path="business" element={<BusinessResourcesPage />} />
       <Route path="community" element={withFeature('community_features_enabled', <CommunityResourcesPage />)} />
-      <Route path="about" element={<AboutUsPage />} />
+      <Route path="about" element={<Navigate to="/about/library" replace />} />
+      <Route path="about-us" element={<Navigate to="/about/library" replace />} />
       <Route path="about/our-story" element={<OurStoryPage />} />
       <Route path="about/library" element={<AboutPage />} />
       <Route path="tech" element={<TechSupportPage />} />
@@ -213,7 +214,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="certificates" element={<CertificateVerificationPage />} />
       <Route path="certificates/verify" element={<CertificateVerificationPage />} />
       <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
-      <Route path="tech-support" element={<SelfServiceTechSupportHub />} />
+      <Route path="tech-support" element={<Navigate to="/tech" replace />} />
+      <Route path="self-service-tech" element={<Navigate to="/tech" replace />} />
       <Route path="guides/wireless-printing" element={<WirelessPrintingGuide />} />
       <Route path="guides/email-account" element={<EmailAccountGuide />} />
       <Route path="guides/wifi-troubleshooting" element={<WiFiTroubleshootingGuide />} />

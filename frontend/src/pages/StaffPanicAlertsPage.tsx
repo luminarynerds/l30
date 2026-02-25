@@ -47,8 +47,8 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
         <div className="text-center">
           <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-earth-900 mb-2">Access Denied</h1>
-          <p className="text-earth-600">You do not have permission to access this page.</p>
+          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Access Denied</h1>
+          <p className="text-earth-600 dark:text-earth-400">You do not have permission to access this page.</p>
         </div>
       </div>
     )
@@ -122,7 +122,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <Bell className="w-8 h-8 text-red-600" />
-              <h1 className="text-3xl font-bold text-earth-900">
+              <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                 Panic Alerts Management
               </h1>
             </div>
@@ -139,7 +139,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
               Refresh
             </button>
           </div>
-          <p className="text-earth-600">
+          <p className="text-earth-600 dark:text-earth-400">
             Monitor and respond to staff panic alerts. Silent cry for help that needs
             your attention.
           </p>
@@ -147,10 +147,10 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white rounded-lg border border-earth-200 p-4 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 font-medium">Active Alerts</p>
+                <p className="text-sm text-earth-600 dark:text-earth-400 font-medium">Active Alerts</p>
                 <p className="text-3xl font-bold text-red-600">
                   {activeAlerts.length}
                 </p>
@@ -159,10 +159,10 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-earth-200 p-4 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 font-medium">Acknowledged</p>
+                <p className="text-sm text-earth-600 dark:text-earth-400 font-medium">Acknowledged</p>
                 <p className="text-3xl font-bold text-amber-600">
                   {activeAlerts.filter((a) => a.status === 'acknowledged').length}
                 </p>
@@ -171,11 +171,11 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-earth-200 p-4 shadow-sm">
+          <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 font-medium">Last Updated</p>
-                <p className="text-sm font-mono text-earth-700">
+                <p className="text-sm text-earth-600 dark:text-earth-400 font-medium">Last Updated</p>
+                <p className="text-sm font-mono text-earth-700 dark:text-earth-200">
                   {new Date().toLocaleTimeString()}
                 </p>
               </div>
@@ -188,16 +188,16 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         <div className="space-y-4">
           {activeAlertsLoading && activeAlerts.length === 0 ? (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-earth-500 mx-auto mb-4" />
-              <p className="text-earth-600">Loading active alerts...</p>
+              <Loader2 className="w-8 h-8 animate-spin text-earth-500 dark:text-earth-400 mx-auto mb-4" />
+              <p className="text-earth-600 dark:text-earth-400">Loading active alerts...</p>
             </div>
           ) : activeAlerts.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-lg border border-earth-200">
+            <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-earth-900 mb-2">
+              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">
                 No Active Alerts
               </h3>
-              <p className="text-earth-600">
+              <p className="text-earth-600 dark:text-earth-400">
                 All is well. No staff members need assistance right now.
               </p>
             </div>
@@ -207,8 +207,8 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                 key={alert.id}
                 className={`rounded-lg border p-6 transition-all ${
                   expandedAlert === alert.id
-                    ? 'bg-white border-lsc-orange'
-                    : 'bg-white border-earth-200 hover:border-earth-300'
+                    ? 'bg-white dark:bg-earth-800 border-lsc-orange'
+                    : 'bg-white dark:bg-earth-800 border-earth-200 hover:border-earth-300 dark:border-earth-600'
                 }`}
               >
                 {/* Alert Header */}
@@ -234,7 +234,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                       {/* Main Info */}
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <h3 className="text-lg font-bold text-earth-900">
+                          <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50">
                             Alert #{alert.id}
                           </h3>
                           <span className="px-2 py-1 text-xs font-semibold rounded-full capitalize" style={{
@@ -243,12 +243,12 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                           }}>
                             {alert.status}
                           </span>
-                          <span className="px-2 py-1 text-xs font-medium rounded bg-earth-100 text-earth-700">
+                          <span className="px-2 py-1 text-xs font-medium rounded bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200">
                             {getSourceLabel(alert.activation_source)}
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap gap-4 text-sm text-earth-600">
+                        <div className="flex flex-wrap gap-4 text-sm text-earth-600 dark:text-earth-400">
                           <div className="flex items-center gap-1">
                             <Clock className="w-4 h-4" />
                             <span>{formatTime(alert.created_at)}</span>
@@ -264,7 +264,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                     </div>
 
                     {/* Expand Indicator */}
-                    <div className="text-earth-500">
+                    <div className="text-earth-500 dark:text-earth-400">
                       {expandedAlert === alert.id ? '▼' : '▶'}
                     </div>
                   </div>
@@ -272,14 +272,14 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
 
                 {/* Expanded Details */}
                 {expandedAlert === alert.id && (
-                  <div className="mt-6 space-y-4 border-t border-earth-200 pt-4">
+                  <div className="mt-6 space-y-4 border-t border-earth-200 dark:border-earth-700 pt-4">
                     {/* Situation Notes */}
                     {alert.triggered_by_user_id && (
                       <div>
-                        <p className="text-sm font-semibold text-earth-700 mb-1">
+                        <p className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-1">
                           Triggered By
                         </p>
-                        <p className="text-earth-900">Staff Member ID: {alert.triggered_by_user_id}</p>
+                        <p className="text-earth-900 dark:text-earth-50">Staff Member ID: {alert.triggered_by_user_id}</p>
                       </div>
                     )}
 
@@ -289,7 +289,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                         <button
                           onClick={() => void handleAcknowledge(alert.id)}
                           disabled={acknowledging[alert.id]}
-                          className="flex items-center gap-2 px-4 py-2 bg-amber-100 hover:bg-amber-200 disabled:bg-earth-200 text-amber-900 rounded-lg transition-colors font-medium"
+                          className="flex items-center gap-2 px-4 py-2 bg-amber-100 hover:bg-amber-200 disabled:bg-earth-200 dark:bg-earth-600 text-amber-900 dark:text-amber-200 rounded-lg transition-colors font-medium"
                         >
                           {acknowledging[alert.id] ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -312,12 +312,12 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                                 [alert.id]: e.target.value,
                               }))
                             }
-                            className="flex-1 px-3 py-2 border border-earth-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                            className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                           />
                           <button
                             onClick={() => void handleResolve(alert.id)}
                             disabled={resolving[alert.id]}
-                            className="flex items-center gap-2 px-4 py-2 bg-green-100 hover:bg-green-200 disabled:bg-earth-200 text-green-900 rounded-lg transition-colors font-medium"
+                            className="flex items-center gap-2 px-4 py-2 bg-green-100 hover:bg-green-200 disabled:bg-earth-200 dark:bg-earth-600 text-green-900 dark:text-green-200 rounded-lg transition-colors font-medium"
                           >
                             {resolving[alert.id] ? (
                               <Loader2 className="w-4 h-4 animate-spin" />

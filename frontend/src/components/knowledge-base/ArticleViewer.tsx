@@ -92,7 +92,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
 
   if (!article) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">
+      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-red-800 dark:text-red-300">
         Article not found.
       </div>
     );
@@ -104,31 +104,31 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       <div className="flex items-center gap-4 mb-6">
         <button
           onClick={onBack}
-          className="p-2 hover:bg-earth-100 rounded-lg transition"
+          className="p-2 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg transition"
         >
-          <ArrowLeft className="w-6 h-6 text-earth-600" />
+          <ArrowLeft className="w-6 h-6 text-earth-600 dark:text-earth-400" />
         </button>
-        <h1 className="text-3xl font-bold text-earth-900">{article.title}</h1>
+        <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">{article.title}</h1>
       </div>
 
       {/* Metadata */}
-      <div className="bg-earth-50 rounded-lg border border-earth-200 p-4 mb-6">
+      <div className="bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-4 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
-            <p className="text-earth-600">Category</p>
-            <p className="font-medium text-earth-900">{article.category}</p>
+            <p className="text-earth-600 dark:text-earth-400">Category</p>
+            <p className="font-medium text-earth-900 dark:text-earth-50">{article.category}</p>
           </div>
           <div>
-            <p className="text-earth-600">Type</p>
-            <p className="font-medium text-earth-900">{article.content_type.replace('_', ' ')}</p>
+            <p className="text-earth-600 dark:text-earth-400">Type</p>
+            <p className="font-medium text-earth-900 dark:text-earth-50">{article.content_type.replace('_', ' ')}</p>
           </div>
           <div>
-            <p className="text-earth-600">Version</p>
-            <p className="font-medium text-earth-900">v{article.current_version}</p>
+            <p className="text-earth-600 dark:text-earth-400">Version</p>
+            <p className="font-medium text-earth-900 dark:text-earth-50">v{article.current_version}</p>
           </div>
           <div>
-            <p className="text-earth-600">Last Updated</p>
-            <p className="font-medium text-earth-900">
+            <p className="text-earth-600 dark:text-earth-400">Last Updated</p>
+            <p className="font-medium text-earth-900 dark:text-earth-50">
               {new Date(article.updated_at).toLocaleDateString()}
             </p>
           </div>
@@ -136,13 +136,13 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       </div>
 
       {/* Content */}
-      <div className="bg-white rounded-lg border border-earth-200 p-8 mb-6">
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-8 mb-6">
         {article.description && (
-          <p className="text-earth-700 mb-6 text-lg">{article.description}</p>
+          <p className="text-earth-700 dark:text-earth-200 mb-6 text-lg">{article.description}</p>
         )}
         <div className="prose prose-sm max-w-none">
           {article.content.split('\n').map((paragraph, index) => (
-            <p key={index} className="text-earth-700 mb-4 whitespace-pre-wrap">
+            <p key={index} className="text-earth-700 dark:text-earth-200 mb-4 whitespace-pre-wrap">
               {paragraph}
             </p>
           ))}
@@ -150,19 +150,19 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       </div>
 
       {/* Actions */}
-      <div className="bg-white rounded-lg border border-earth-200 p-6 mb-6">
-        <h3 className="font-semibold text-earth-900 mb-4">Found this helpful?</h3>
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 mb-6">
+        <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Found this helpful?</h3>
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => helpfulMutation.mutate(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-50 hover:bg-green-100 border border-green-200 rounded-lg text-green-700 font-medium transition"
+            className="flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-300 font-medium transition"
           >
             <ThumbsUp className="w-4 h-4" />
             Yes ({article.helpful_count})
           </button>
           <button
             onClick={() => helpfulMutation.mutate(false)}
-            className="flex items-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-red-700 font-medium transition"
+            className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300 font-medium transition"
           >
             <ThumbsDown className="w-4 h-4" />
             No ({article.unhelpful_count})
@@ -171,8 +171,8 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
             onClick={() => bookmarkMutation.mutate()}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
               isBookmarked
-                ? 'bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 text-yellow-700'
-                : 'bg-earth-100 hover:bg-earth-200 border border-earth-300 text-earth-700'
+                ? 'bg-yellow-100 dark:bg-yellow-900/30 hover:bg-yellow-200 border border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-300'
+                : 'bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200'
             }`}
           >
             <Bookmark className="w-4 h-4" />
@@ -180,7 +180,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
           </button>
           <button
             onClick={() => setShowFlagForm(!showFlagForm)}
-            className="flex items-center gap-2 px-4 py-2 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-lg text-orange-700 font-medium transition"
+            className="flex items-center gap-2 px-4 py-2 bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 border border-orange-200 dark:border-orange-800 rounded-lg text-orange-700 dark:text-orange-300 font-medium transition"
           >
             <Flag className="w-4 h-4" />
             Flag
@@ -190,20 +190,20 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
 
       {/* Flag Form */}
       {showFlagForm && (
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-6 mb-6">
-          <div className="flex items-center gap-2 mb-4 text-orange-800">
+        <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-6 mb-6">
+          <div className="flex items-center gap-2 mb-4 text-orange-800 dark:text-orange-300">
             <AlertCircle className="w-5 h-5" />
             <h4 className="font-semibold">Flag for Review</h4>
           </div>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 mb-1">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
                 Reason
               </label>
               <select
                 value={flagReason}
                 onChange={e => setFlagReason(e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
               >
                 <option value="">Select a reason...</option>
                 <option value="outdated">Outdated Information</option>
@@ -214,7 +214,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 mb-1">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
                 Description
               </label>
               <textarea
@@ -222,7 +222,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
                 onChange={e => setFlagDescription(e.target.value)}
                 placeholder="Please describe the issue..."
                 rows={4}
-                className="w-full px-3 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
               />
             </div>
             <div className="flex gap-3">
@@ -235,7 +235,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
               </button>
               <button
                 onClick={() => setShowFlagForm(false)}
-                className="px-4 py-2 bg-earth-200 hover:bg-earth-300 text-earth-700 rounded-lg font-medium transition"
+                className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-700 dark:text-earth-200 rounded-lg font-medium transition"
               >
                 Cancel
               </button>
@@ -245,10 +245,10 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       )}
 
       {/* Version History */}
-      <div className="bg-white rounded-lg border border-earth-200 p-6">
+      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
         <button
           onClick={() => setShowVersionHistory(!showVersionHistory)}
-          className="flex items-center gap-2 font-semibold text-earth-900 hover:text-blue-600 transition"
+          className="flex items-center gap-2 font-semibold text-earth-900 dark:text-earth-50 hover:text-blue-600 transition"
         >
           <History className="w-5 h-5" />
           Version History
@@ -257,15 +257,15 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
         {showVersionHistory && article.versions && (
           <div className="mt-4 space-y-3">
             {article.versions.map(version => (
-              <div key={version.id} className="border-l-4 border-blue-300 pl-4 py-2">
+              <div key={version.id} className="border-l-4 border-blue-300 dark:border-blue-700 pl-4 py-2">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="font-medium text-earth-900">v{version.version_number}</span>
-                  <span className="text-sm text-earth-600">
+                  <span className="font-medium text-earth-900 dark:text-earth-50">v{version.version_number}</span>
+                  <span className="text-sm text-earth-600 dark:text-earth-400">
                     {new Date(version.created_at).toLocaleDateString()}
                   </span>
                 </div>
                 {version.change_notes && (
-                  <p className="text-sm text-earth-600">{version.change_notes}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">{version.change_notes}</p>
                 )}
               </div>
             ))}

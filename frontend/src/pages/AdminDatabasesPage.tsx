@@ -206,7 +206,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
 
   if (!dashboard) {
     return (
-      <div className="text-center py-12 text-earth-600">
+      <div className="text-center py-12 text-earth-600 dark:text-earth-400">
         Unable to load dashboard data.
       </div>
     )
@@ -268,16 +268,16 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
                   <span
                     className={`inline-block px-2 py-1 text-xs font-medium rounded ${
                       alert.days_until_expiry <= 7
-                        ? 'bg-red-100 text-red-800'
+                        ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
                         : alert.days_until_expiry <= 30
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-blue-100 text-blue-800'
+                        ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
+                        : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
                     }`}
                   >
                     {alert.days_until_expiry} days left
                   </span>
                   {alert.annual_cost && (
-                    <p className="text-sm text-earth-600 mt-1">
+                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                       ${parseFloat(alert.annual_cost).toLocaleString()}/year
                     </p>
                   )}
@@ -353,7 +353,7 @@ function SubscriptionsTab({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-400" />
           <input
             type="text"
             placeholder="Search subscriptions..."
@@ -424,10 +424,10 @@ function SubscriptionsTab({
             </thead>
             <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
               {subscriptions?.map((sub) => (
-                <tr key={sub.id} className="hover:bg-earth-50 dark:hover:bg-earth-700/50">
+                <tr key={sub.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
-                      <Database className="h-5 w-5 text-earth-500" />
+                      <Database className="h-5 w-5 text-earth-500 dark:text-earth-400" />
                       <div>
                         <p className="font-medium text-earth-900 dark:text-white">
                           {sub.name}
@@ -452,7 +452,7 @@ function SubscriptionsTab({
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2 text-sm">
-                      <Calendar className="h-4 w-4 text-earth-500" />
+                      <Calendar className="h-4 w-4 text-earth-500 dark:text-earth-400" />
                       <span className="text-earth-900 dark:text-white">
                         {new Date(sub.subscription_end).toLocaleDateString()}
                       </span>
@@ -474,13 +474,13 @@ function SubscriptionsTab({
                         href={sub.access_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 text-earth-500 hover:text-earth-600 dark:hover:text-earth-200"
+                        className="p-2 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-200"
                         title="Open database"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </a>
                       <button
-                        className="p-2 text-earth-500 hover:text-blue-600"
+                        className="p-2 text-earth-500 dark:text-earth-400 hover:text-blue-600"
                         title="Edit"
                       >
                         <Edit className="h-4 w-4" />
@@ -492,7 +492,7 @@ function SubscriptionsTab({
                               onDelete(sub.id)
                             }
                           }}
-                          className="p-2 text-earth-500 hover:text-red-600"
+                          className="p-2 text-earth-500 dark:text-earth-400 hover:text-red-600"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -565,7 +565,7 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
                     )}
                   </div>
                 </div>
-                <button className="p-1 text-earth-500 hover:text-earth-600">
+                <button className="p-1 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300">
                   <Edit className="h-4 w-4" />
                 </button>
               </div>
@@ -644,7 +644,7 @@ function ProxyConfigTab({
                   <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
                     {config.name}
                     {config.is_default && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+                      <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">
                         Default
                       </span>
                     )}
@@ -660,7 +660,7 @@ function ProxyConfigTab({
                     config.is_active ? 'bg-green-500' : 'bg-earth-400'
                   }`}
                 />
-                <span className="text-xs text-earth-600">
+                <span className="text-xs text-earth-600 dark:text-earth-400">
                   {config.is_active ? 'Active' : 'Inactive'}
                 </span>
               </div>
@@ -674,10 +674,10 @@ function ProxyConfigTab({
 
             {isAdmin && (
               <div className="mt-4 flex gap-2">
-                <button className="text-sm text-blue-600 hover:text-blue-700">
+                <button className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300">
                   Edit
                 </button>
-                <button className="text-sm text-red-600 hover:text-red-700">
+                <button className="text-sm text-red-600 hover:text-red-700 dark:text-red-300">
                   Delete
                 </button>
               </div>
