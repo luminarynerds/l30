@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ThumbsUp, MessageSquare, X } from 'lucide-react';
+import { ThumbsUp, MessageSquare, X, Send, Search } from 'lucide-react';
 import api from '../../api/api';
+import { useAuth } from '../../contexts/AuthContext';
+import toast from 'react-hot-toast';
 
 interface Question {
   id: number;
@@ -12,6 +14,7 @@ interface Question {
   is_answered: boolean;
   is_closed: boolean;
   answer: string | null;
+  answered_by_id: number | null;
   answer_upvotes: number;
   created_at: string;
   answered_at: string | null;
@@ -22,7 +25,13 @@ export default function StaffQA() {
   const [newQuestion, setNewQuestion] = useState('');
   const [newCategory, setNewCategory] = useState('General');
   const [filterAnswered, setFilterAnswered] = useState(false);
+  const [answeringId, setAnsweringId] = useState<number | null>(null);
+  const [answerText, setAnswerText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  const isStaff = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
 
   const { data: questions, isLoading } = useQuery({
     queryKey: ['staff-qa', filterAnswered],
@@ -46,6 +55,25 @@ export default function StaffQA() {
       setNewQuestion('');
       setNewCategory('General');
       setShowNewQuestion(false);
+      toast.success('Question posted successfully');
+    },
+    onError: () => {
+      toast.error('Failed to post question');
+    },
+  });
+
+  const answerMutation = useMutation({
+    mutationFn: async ({ qaId, answer }: { qaId: number; answer: string }) => {
+      await api.post(`/staff-knowledge/qa/${qaId}/answer`, { answer });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['staff-qa'] });
+      setAnsweringId(null);
+      setAnswerText('');
+      toast.success('Answer submitted');
+    },
+    onError: () => {
+      toast.error('Failed to submit answer');
     },
   });
 
@@ -66,7 +94,20 @@ export default function StaffQA() {
     'Technology',
     'Staff Management',
     'Policies & Procedures',
+    'Safety & Security',
+    'Facilities',
+    'Reference',
   ];
+
+  const filteredQuestions = questions?.filter(q => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      q.question.toLowerCase().includes(query) ||
+      q.category.toLowerCase().includes(query) ||
+      (q.answer && q.answer.toLowerCase().includes(query))
+    );
+  });
 
   if (isLoading) {
     return (
@@ -78,29 +119,42 @@ export default function StaffQA() {
 
   return (
     <div>
-      {/* New Question Button */}
-      <div className="mb-6 flex gap-4 items-center">
+      {/* Controls */}
+      <div className="mb-6 flex flex-col sm:flex-row gap-4">
         <button
           onClick={() => setShowNewQuestion(!showNewQuestion)}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition"
+          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition flex items-center gap-2"
         >
+          <MessageSquare className="w-4 h-4" />
           Ask a Question
         </button>
 
-        <div className="flex-1 flex gap-2">
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-2.5 w-4 h-4 text-earth-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search questions and answers..."
+            aria-label="Search questions"
+            className="w-full pl-9 pr-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div className="flex gap-2">
           <button
             onClick={() => setFilterAnswered(false)}
-            className={`px-4 py-2 rounded-lg font-medium transition ${
+            className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               !filterAnswered
                 ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
                 : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700'
             }`}
           >
-            All Questions
+            All
           </button>
           <button
             onClick={() => setFilterAnswered(true)}
-            className={`px-4 py-2 rounded-lg font-medium transition ${
+            className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               filterAnswered
                 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800'
                 : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700'
@@ -146,7 +200,7 @@ export default function StaffQA() {
               <textarea
                 value={newQuestion}
                 onChange={e => setNewQuestion(e.target.value)}
-                placeholder="Ask your question here..."
+                placeholder="What do you need help with? Be specific so colleagues can give the best answer..."
                 rows={4}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               />
@@ -154,7 +208,7 @@ export default function StaffQA() {
             <div className="flex gap-3">
               <button
                 onClick={() => createMutation.mutate()}
-                disabled={!newQuestion.trim() || createMutation.isPending}
+                disabled={!newQuestion.trim() || newQuestion.trim().length < 10 || createMutation.isPending}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
               >
                 Post Question
@@ -172,15 +226,19 @@ export default function StaffQA() {
 
       {/* Questions List */}
       <div className="space-y-4">
-        {!questions || questions.length === 0 ? (
+        {!filteredQuestions || filteredQuestions.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
             <MessageSquare className="w-12 h-12 text-earth-500 dark:text-earth-400 mx-auto mb-3" />
             <p className="text-earth-600 dark:text-earth-400">
-              {filterAnswered ? 'No answered questions yet.' : 'No questions yet. Be the first to ask!'}
+              {searchQuery
+                ? 'No questions matching your search.'
+                : filterAnswered
+                  ? 'No answered questions yet.'
+                  : 'No questions yet. Be the first to ask!'}
             </p>
           </div>
         ) : (
-          questions.map(q => (
+          filteredQuestions.map(q => (
             <div
               key={q.id}
               className={`border rounded-lg p-6 ${
@@ -195,7 +253,7 @@ export default function StaffQA() {
                     {q.question}
                   </h4>
                   {q.is_answered && (
-                    <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium rounded-full">
+                    <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium rounded-full flex-shrink-0 ml-2">
                       Answered
                     </span>
                   )}
@@ -213,7 +271,12 @@ export default function StaffQA() {
               {q.is_answered && q.answer && (
                 <div className="bg-white dark:bg-earth-800 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-4">
                   <h5 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Answer:</h5>
-                  <p className="text-earth-700 dark:text-earth-200 mb-3">{q.answer}</p>
+                  <p className="text-earth-700 dark:text-earth-200 mb-3 whitespace-pre-wrap">{q.answer}</p>
+                  {q.answered_at && (
+                    <p className="text-xs text-earth-500 dark:text-earth-400 mb-3">
+                      Answered on {new Date(q.answered_at).toLocaleDateString()}
+                    </p>
+                  )}
                   <button
                     onClick={() => upvoteMutation.mutate(q.id)}
                     className="flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-300 font-medium text-sm"
@@ -224,7 +287,50 @@ export default function StaffQA() {
                 </div>
               )}
 
-              {!q.is_answered && (
+              {/* Answer form for unanswered questions (staff only) */}
+              {!q.is_answered && isStaff && answeringId === q.id && (
+                <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-4">
+                  <h5 className="font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
+                    <Send className="w-4 h-4 text-green-600" />
+                    Write Your Answer
+                  </h5>
+                  <textarea
+                    value={answerText}
+                    onChange={e => setAnswerText(e.target.value)}
+                    placeholder="Share your knowledge with your colleague..."
+                    rows={4}
+                    className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 mb-3"
+                  />
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => answerMutation.mutate({ qaId: q.id, answer: answerText })}
+                      disabled={!answerText.trim() || answerText.trim().length < 10 || answerMutation.isPending}
+                      className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition flex items-center gap-2"
+                    >
+                      <Send className="w-4 h-4" />
+                      Submit Answer
+                    </button>
+                    <button
+                      onClick={() => { setAnsweringId(null); setAnswerText(''); }}
+                      className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-700 dark:text-earth-200 rounded-lg font-medium transition"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!q.is_answered && isStaff && answeringId !== q.id && (
+                <button
+                  onClick={() => { setAnsweringId(q.id); setAnswerText(''); }}
+                  className="w-full py-3 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-300 font-medium text-sm transition flex items-center justify-center gap-2"
+                >
+                  <Send className="w-4 h-4" />
+                  Answer This Question
+                </button>
+              )}
+
+              {!q.is_answered && !isStaff && (
                 <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 text-center text-blue-800 dark:text-blue-300">
                   <p className="text-sm font-medium">Awaiting answer from a colleague...</p>
                 </div>

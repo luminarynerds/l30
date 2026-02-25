@@ -161,6 +161,9 @@ class ArticleVersion(Base):
     # Author and audit
     changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
     # Relationships
     article = relationship("StaffKnowledgeArticle", back_populates="versions")
 
@@ -188,6 +191,10 @@ class DecisionTree(Base):
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     view_count = Column(Integer, default=0, nullable=False)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<DecisionTree(title='{self.title}')>"
@@ -219,6 +226,10 @@ class VideoTutorial(Base):
 
     view_count = Column(Integer, default=0, nullable=False)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
     def __repr__(self) -> str:
         return f"<VideoTutorial(title='{self.title}')>"
 
@@ -244,6 +255,10 @@ class OnboardingChecklist(Base):
     start_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_date = Column(DateTime(timezone=True), nullable=True)
     assigned_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     def __repr__(self) -> str:
         return f"<OnboardingChecklist(user_id={self.user_id}, title='{self.title}')>"
@@ -274,6 +289,9 @@ class StaffQA(Base):
     answer_upvotes = Column(Integer, default=0, nullable=False)
     answered_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
     # Relationships
     related_article = relationship("StaffKnowledgeArticle", back_populates="qa_entries")
 
@@ -294,6 +312,9 @@ class ArticleBookmark(Base):
         Integer, ForeignKey("staff_knowledge_articles.id", ondelete="CASCADE"),
         nullable=False, index=True
     )
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     article = relationship("StaffKnowledgeArticle", back_populates="bookmarks")
@@ -323,6 +344,9 @@ class KnowledgeContentFlag(Base):
     reviewed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewer_notes = Column(Text, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     article = relationship("StaffKnowledgeArticle", back_populates="flags")
