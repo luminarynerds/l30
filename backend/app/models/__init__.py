@@ -439,6 +439,26 @@ from .interlibrary_loan import (
     PartnerLibraryStatus,
     ShippingMethod,
     ILLCostCategory,
+from .program_planning import (
+    ProgramTemplate,
+    TemplateBudgetItem,
+    TemplateSupplyItem,
+    TemplateMarketingMilestone,
+    ProgramPlan,
+    ProgramBudgetItem,
+    ProgramSupplyItem,
+    ProgramRoomBooking,
+    ProgramEquipmentBooking,
+    ProgramMarketingMilestone,
+    ProgramVolunteerAssignment,
+    ProgramEvaluation,
+    TemplateCategory,
+    BudgetItemCategory,
+    SupplyItemStatus,
+    BookingStatus,
+    MarketingMilestoneType,
+    VolunteerAssignmentStatus,
+    EvaluationRating,
 )
 
 __all__ = [
@@ -856,4 +876,12 @@ __all__ = [
     'PartnerLibrary', 'ILLRequest', 'ILLTrackingUpdate', 'ILLCostRecord',
     'ILLRequestStatus', 'ILLRequestType', 'PartnerLibraryStatus',
     'ShippingMethod', 'ILLCostCategory',
+    # Program Planning Tools
+    'ProgramTemplate', 'TemplateBudgetItem', 'TemplateSupplyItem',
+    'TemplateMarketingMilestone', 'ProgramPlan', 'ProgramBudgetItem',
+    'ProgramSupplyItem', 'ProgramRoomBooking', 'ProgramEquipmentBooking',
+    'ProgramMarketingMilestone', 'ProgramVolunteerAssignment',
+    'ProgramEvaluation', 'TemplateCategory', 'BudgetItemCategory',
+    'SupplyItemStatus', 'BookingStatus', 'MarketingMilestoneType',
+    'VolunteerAssignmentStatus', 'EvaluationRating',
 ]
