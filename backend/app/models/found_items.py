@@ -114,9 +114,9 @@ class FoundItem(Base):
     disposal_notes = Column(Text, nullable=True)
 
     # Who found it and staff notes
-    found_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
+    found_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     staff_notes = Column(Text, nullable=True)
-    logged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
+    logged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Timestamps, server_default=func.now(), nullable=False)
     storage_moved_at = Column(DateTime(timezone=True), nullable=True)
