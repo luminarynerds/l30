@@ -467,8 +467,8 @@ def _topic_to_response(topic) -> dict:
         "meta_description": topic.meta_description,
         "related_resources": topic.related_resources or [],
         "view_count": topic.view_count,
-        "created_at": topic.created_at,
-        "updated_at": topic.updated_at,
+        "created_at": getattr(topic, "created_at", None),
+        "updated_at": getattr(topic, "updated_at", None),
         "created_by_id": topic.created_by_id
     }
 
@@ -525,8 +525,8 @@ def _guide_to_response(guide) -> dict:
         "view_count": guide.view_count,
         "helpful_count": guide.helpful_count,
         "not_helpful_count": guide.not_helpful_count,
-        "created_at": guide.created_at,
-        "updated_at": guide.updated_at,
+        "created_at": getattr(guide, "created_at", None),
+        "updated_at": getattr(guide, "updated_at", None),
         "published_at": guide.published_at,
         "created_by_id": guide.created_by_id,
         "last_reviewed_at": guide.last_reviewed_at,
@@ -584,7 +584,7 @@ def _feedback_to_response(feedback) -> dict:
         "comments": feedback.comments,
         "staff_reviewed": feedback.staff_reviewed,
         "resolved": feedback.resolved,
-        "created_at": feedback.created_at
+        "created_at": getattr(feedback, "created_at", None)
     }
 
 
