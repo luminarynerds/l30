@@ -81,6 +81,7 @@ const LibraryVisitSchedulingPage = lazy(() => import('../pages/LibraryVisitSched
 const LibraryAgentsPage = lazy(() => import('../pages/LibraryAgentsPage'))
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
 const MyReadingInsightsPage = lazy(() => import('../pages/MyReadingInsightsPage'))
+const InterlibraryLoanPage = lazy(() => import('../pages/InterlibraryLoanPage'))
 const BookClubsPage = lazy(() => import('../pages/BookClubsPage'))
 const BookClubDetailPage = lazy(() => import('../pages/BookClubDetailPage'))
 const BookClubDiscussionPage = lazy(() => import('../pages/BookClubDiscussionPage'))
@@ -229,6 +230,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="indie-authors/register" element={<IndieAuthorRegisterPage />} />
       <Route path="indie-authors/books/new" element={withAuth(<IndieBookFormPage />)} />
       <Route path="indie/author/:slug" element={<IndieAuthorProfilePage />} />
+      <Route path="interlibrary-loan" element={withAuth(<InterlibraryLoanPage />)} />
+      <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />
       <Route path="shift-swap" element={withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN'])} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="*" element={<NotFoundPage />} />
