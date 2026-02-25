@@ -102,6 +102,9 @@ export function useBreadcrumbs(): Breadcrumb[] {
         case 'positivity':
           label = 'Positivity Hub'
           break
+        case 'program-planning':
+          label = 'Program Planning'
+          break
         case 'cataloging':
           label = 'Cataloging'
           break
