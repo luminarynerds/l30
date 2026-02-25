@@ -428,6 +428,15 @@ from .journey_instrumentation import (
     JourneyAlert,
     JOURNEY_TYPES,
 )
+from .attendance import (
+    AttendanceSession,
+    AttendanceCheckIn,
+    AttendanceTrend,
+    CheckInMethod,
+    AgeRange,
+    AttendanceSessionStatus,
+    SurveyStatus,
+)
 
 __all__ = [
     # Base
@@ -840,4 +849,7 @@ __all__ = [
     # Journey Instrumentation Analytics
     'JourneyEvent', 'JourneyMetrics', 'JourneyDropOff', 'JourneyAlert',
     'JOURNEY_TYPES',
+    # Attendance Tracking
+    'AttendanceSession', 'AttendanceCheckIn', 'AttendanceTrend',
+    'CheckInMethod', 'AgeRange', 'AttendanceSessionStatus', 'SurveyStatus',
 ]
