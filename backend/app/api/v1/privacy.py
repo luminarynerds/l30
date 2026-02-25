@@ -1240,8 +1240,9 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
         user.email = f"deleted-{user_id}@deleted.local"
         user.first_name = "Deleted"
         user.last_name = "User"
+        user.password_hash = "ACCOUNT_DELETED"
         user.is_active = False
-        user.deleted_at = now
+        user.deletion_requested_at = now
 
 
 async def send_parental_consent_email(
