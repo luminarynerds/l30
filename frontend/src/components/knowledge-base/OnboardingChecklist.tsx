@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Clock, AlertCircle } from 'lucide-react';
 import api from '../../api/api';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface ChecklistItem {
   id: string;
@@ -27,7 +28,8 @@ interface Checklist {
 
 export default function OnboardingChecklist() {
   const queryClient = useQueryClient();
-  const userId = (window as any).__userId; // Get from context or auth
+  const { user } = useAuth();
+  const userId = user?.id;
 
   const { data: checklists, isLoading } = useQuery({
     queryKey: ['onboarding-checklists', userId],
