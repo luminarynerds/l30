@@ -29,7 +29,7 @@ from ...schemas.gutenberg import (
 )
 from ...services.gutenberg_service import GutenbergService, GutenbergServiceError
 from .auth import get_current_user, get_current_user_optional
-from .dependencies import require_admin, require_staff
+from .dependencies import require_admin, require_staff, check_staff_access
 
 logger = logging.getLogger(__name__)
 
@@ -266,9 +266,9 @@ async def get_user_downloads(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get a user's download history. Staff and above."""
+    """Get a user's download history. Users can view their own, staff can view any user's."""
     if current_user.id != user_id:
-        await require_staff(current_user)
+        check_staff_access(current_user)
 
     service = GutenbergService(db)
 
