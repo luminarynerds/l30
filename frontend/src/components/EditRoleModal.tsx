@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 import { Loader2, X, AlertCircle } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { updateRole, deleteRole, type Role } from '@/api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
 import { extractErrorMessage } from '../lib/api-helpers'
+import { notifySuccess, notifyError, TOAST_MESSAGES } from '../utils/toastNotifications'
 import { AccessibleModal } from './training/AccessibleModal'
 import ConfirmDialog from './ConfirmDialog'
 
@@ -46,7 +46,7 @@ export default function EditRoleModal({
       return errors
     },
     onSuccess: () => {
-      toast.success('Role updated successfully')
+      notifySuccess(TOAST_MESSAGES.role.updateSuccess)
       onSuccess()
       onClose()
     },
@@ -69,13 +69,13 @@ export default function EditRoleModal({
     setDeleting(true)
     try {
       await deleteRole(token, role.id)
-      toast.success('Role deleted successfully')
+      notifySuccess(TOAST_MESSAGES.role.deleteSuccess)
       setShowDeleteConfirm(false)
       onSuccess()
       onClose()
     } catch (err) {
-      const message = extractErrorMessage(err, 'Failed to delete role')
-      toast.error(message)
+      const message = extractErrorMessage(err, TOAST_MESSAGES.role.deleteError)
+      notifyError(err, TOAST_MESSAGES.role.deleteError)
     } finally {
       setDeleting(false)
     }
