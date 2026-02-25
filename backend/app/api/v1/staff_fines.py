@@ -581,6 +581,21 @@ async def record_payment(
     new_amount_paid = fine.amount_paid + payment_data.amount
     new_remaining_balance = fine.amount - new_amount_paid
 
+    # Generate receipt number for payment tracking
+    receipt_number = generate_receipt_number()
+
+    # Create payment history record with receipt for audit trail
+    payment_record = FinePaymentHistory(
+        fine_id=fine.id,
+        user_id=fine.user_id,
+        amount=payment_data.amount,
+        payment_method=PaymentMethod.cash,  # Default payment method
+        notes=payment_data.notes,
+        receipt_number=receipt_number,
+        processed_by_id=staff_user.id,
+    )
+    db.add(payment_record)
+
     # Update fine with payment
     fine.amount_paid = new_amount_paid
 
@@ -591,17 +606,18 @@ async def record_payment(
     else:
         fine.status = FineStatus.partial
 
-    # Add payment note with timestamp
+    # Add payment note with timestamp and receipt reference
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
-    payment_note = f"\n[{timestamp}] Payment: ${payment_data.amount}"
+    payment_note = f"\n[{timestamp}] Payment: ${payment_data.amount}. Receipt: {receipt_number}"
     if payment_data.notes:
         payment_note += f" - {payment_data.notes}"
     fine.notes = (fine.notes or "") + payment_note
 
     try:
-        # Commit the payment
+        # Commit the payment and history record
         await db.commit()
         await db.refresh(fine)
+        await db.refresh(payment_record)
         _track_payment("fine_payment", payment_data.amount, staff_user.id)
 
         # Create audit log entry (after successful commit)
@@ -609,6 +625,8 @@ async def record_payment(
             "fine_id": fine.id,
             "fine_type": fine.fine_type.value,
             "payment_amount": str(payment_data.amount),
+            "payment_method": PaymentMethod.cash.value,
+            "receipt_number": receipt_number,
             "previous_amount_paid": str(prev_amount_paid),
             "new_amount_paid": str(new_amount_paid),
             "remaining_balance": str(new_remaining_balance),
