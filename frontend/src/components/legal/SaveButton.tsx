@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Bookmark, CheckCircle } from 'lucide-react'
 import { useBookmarks, BookmarkType } from '@/hooks/useBookmarks'
+import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 
 interface SaveButtonProps {
   id: number
@@ -28,7 +29,7 @@ export default function SaveButton({
     toggleBookmark(id, type, title, description)
     if (!bookmarked) {
       setShowConfirm(true)
-      setTimeout(() => setShowConfirm(false), 2000)
+      setTimeout(() => setShowConfirm(false), COPY_FEEDBACK_DURATION_MS)
     }
   }
 

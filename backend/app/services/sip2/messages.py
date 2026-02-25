@@ -13,10 +13,13 @@ Message Format:
 - Sequence number (optional): 'AY' + 1-digit sequence
 """
 
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 class SIP2Command(str, Enum):
@@ -228,6 +231,7 @@ def parse_sip2_date(date_str: str) -> datetime | None:
             # Date only: YYYYMMDD
             return datetime.strptime(date_str[:8], "%Y%m%d")
     except ValueError:
+        logger.warning("Failed to parse SIP2 date: %s", date_str)
         pass
 
     return None
@@ -293,7 +297,8 @@ class SIP2Parser:
             if len(parts) > 1 and parts[1]:
                 try:
                     sequence = int(parts[1][0])
-                except (ValueError, IndexError):
+                except (ValueError, IndexError) as e:
+                    logger.warning("Failed to parse SIP2 sequence number: %s", e)
                     pass
 
         # Parse variable fields (delimited by |)

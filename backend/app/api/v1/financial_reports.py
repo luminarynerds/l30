@@ -450,6 +450,13 @@ async def clear_cache(
         )
 
 
+@router.get("/cache/clear")
+async def get_cache_clear(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /cache/clear information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 @router.get("/board/dashboard-summary")

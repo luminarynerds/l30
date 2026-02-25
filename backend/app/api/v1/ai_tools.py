@@ -1,6 +1,9 @@
 """AI Tools API - Chat with AI personalities like Ernie, Reader Advisory, Writing Assistant"""
 
+import logging
 import os
+
+logger = logging.getLogger(__name__)
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -137,7 +140,8 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
         config = result.scalar_one_or_none()
         if config and config.config_value:
             return config.config_value.get("base_url", OLLAMA_BASE_URL)
-    except Exception:
+    except Exception as e:
+        logger.warning("Failed to load Ollama base URL from config: %s", e)
         pass
 
     return OLLAMA_BASE_URL

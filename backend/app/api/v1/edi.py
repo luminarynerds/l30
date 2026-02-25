@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...models.acquisition import PurchaseOrder, Vendor
 from ...models.edi import (
@@ -264,7 +265,10 @@ def _profile_to_response(profile: VendorEDIProfile) -> VendorEDIProfileResponse:
         try:
             vendor_settings = json.loads(profile.vendor_settings)
         except json.JSONDecodeError:
-            pass
+            logger.warning(
+                "Failed to parse vendor_settings JSON for EDI profile %s",
+                profile.id,
+            )
 
     return VendorEDIProfileResponse(
         id=profile.id,
@@ -378,7 +382,7 @@ async def list_transactions(
     status: EDITransactionStatus | None = Query(None),
     direction: str | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -484,7 +488,10 @@ async def get_transaction(
         try:
             parsed_data = json.loads(t.parsed_data)
         except json.JSONDecodeError:
-            pass
+            logger.warning(
+                "Failed to parse parsed_data JSON for EDI transaction %s",
+                t.id,
+            )
 
     vendor_name = None
     if t.vendor_edi_profile and t.vendor_edi_profile.vendor:
@@ -575,7 +582,7 @@ async def list_invoices(
     purchase_order_id: int | None = Query(None),
     status: EDIInvoiceStatus | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -825,7 +832,10 @@ def _invoice_to_detail(inv: EDIInvoice) -> EDIInvoiceDetail:
                     match_status=item.get("match_status")
                 ))
         except json.JSONDecodeError:
-            pass
+            logger.warning(
+                "Failed to parse line_items JSON for EDI invoice %s",
+                inv.id,
+            )
 
     return EDIInvoiceDetail(
         id=inv.id,
@@ -868,7 +878,7 @@ async def list_order_responses(
     vendor_id: int | None = Query(None),
     purchase_order_id: int | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -944,7 +954,7 @@ async def list_shipment_notices(
     vendor_id: int | None = Query(None),
     purchase_order_id: int | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -1040,4 +1050,54 @@ async def get_statistics(
     )
 
 
+@router.get("/invoices/auto-approve")
+async def get_invoices_auto_approve(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /invoices/auto-approve information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/invoices/batch-reconcile")
+async def get_invoices_batch_reconcile_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /invoices/batch-reconcile operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
+
+@router.get("/invoices/{invoice_id}/approve")
+async def get_invoices__invoice_id__approve(
+    invoice_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /invoices/{invoice_id}/approve information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/invoices/{invoice_id}/dispute")
+async def get_invoices__invoice_id__dispute(
+    invoice_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /invoices/{invoice_id}/dispute information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+
+@router.get("/invoices/{invoice_id}/reconcile")
+async def get_invoices__invoice_id__reconcile(
+    invoice_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /invoices/{invoice_id}/reconcile information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

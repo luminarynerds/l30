@@ -148,7 +148,8 @@ class KanopyClient(BaseStreamingClient):
             if "expiresAt" in response:
                 try:
                     expires_at = datetime.fromisoformat(response["expiresAt"].replace("Z", "+00:00"))
-                except (ValueError, TypeError):
+                except (ValueError, TypeError) as e:
+                    logger.warning("Failed to parse Kanopy expiresAt date: %s", e)
                     pass
 
             return StreamingCheckoutResult(
@@ -275,14 +276,16 @@ class KanopyClient(BaseStreamingClient):
             if "year" in data:
                 try:
                     release_year = int(data["year"])
-                except (ValueError, TypeError):
+                except (ValueError, TypeError) as e:
+                    logger.warning("Failed to parse Kanopy year value %s: %s", data["year"], e)
                     pass
             elif "releaseDate" in data:
                 try:
                     release_year = datetime.fromisoformat(
                         data["releaseDate"].replace("Z", "+00:00")
                     ).year
-                except (ValueError, TypeError):
+                except (ValueError, TypeError) as e:
+                    logger.warning("Failed to parse Kanopy releaseDate %s: %s", data["releaseDate"], e)
                     pass
 
             # Parse genres/subjects

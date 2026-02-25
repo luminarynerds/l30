@@ -11,6 +11,9 @@ Provides endpoints for staff to view and manage collection management alerts:
 from datetime import datetime
 from typing import List, Optional
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
@@ -214,7 +217,7 @@ async def get_collection_alert(
             context_dict = json.loads(alert.context_data)
             context = AlertContextInfo(**context_dict)
         except (json.JSONDecodeError, ValueError):
-            pass
+            logger.warning("Failed to parse alert context_data for alert %s", alert.id)
 
     return CollectionAlertResponse(
         id=alert.id,
@@ -258,7 +261,7 @@ async def dismiss_collection_alert(
             context_dict = json.loads(alert.context_data)
             context = AlertContextInfo(**context_dict)
         except (json.JSONDecodeError, ValueError):
-            pass
+            logger.warning("Failed to parse alert context_data for alert %s", alert.id)
 
     return CollectionAlertResponse(
         id=alert.id,
@@ -302,7 +305,7 @@ async def resolve_collection_alert(
             context_dict = json.loads(alert.context_data)
             context = AlertContextInfo(**context_dict)
         except (json.JSONDecodeError, ValueError):
-            pass
+            logger.warning("Failed to parse alert context_data for alert %s", alert.id)
 
     return CollectionAlertResponse(
         id=alert.id,

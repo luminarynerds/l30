@@ -455,4 +455,12 @@ async def trigger_sync(
         await service.close()
 
 
+@router.get("/favorites/{book_id}")
+async def get_favorites__book_id_(
+    book_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get /favorites/{book_id} information."""
+    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
