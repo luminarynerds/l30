@@ -20,6 +20,7 @@ from .middleware.endpoint_tracker import EndpointTrackerMiddleware
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.memory_profiler import MemoryProfilerMiddleware
 from .middleware.rate_limit_middleware import CategoryRateLimitMiddleware
+from .middleware.query_counter import QueryCounterMiddleware, install_query_counter_hook
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.exceptions import RequestValidationError
 
@@ -184,6 +185,17 @@ app.add_middleware(CachingHeadersMiddleware)
 if settings.enable_endpoint_tracking:
     app.add_middleware(EndpointTrackerMiddleware)
     logger.info("Endpoint tracking middleware enabled")
+
+# SQL query counter middleware — logs warnings for N+1 regressions and
+# exposes X-Query-Count header in debug mode.
+app.add_middleware(QueryCounterMiddleware, threshold=10, debug=settings.debug)
+
+# Install the SQLAlchemy engine hook so each SQL statement increments the
+# per-request counter.  The engine may be None during Alembic migrations.
+from .core.database import engine as _db_engine
+if _db_engine is not None:
+    install_query_counter_hook(_db_engine)
+    logger.info("SQL query counter middleware installed")
 
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
