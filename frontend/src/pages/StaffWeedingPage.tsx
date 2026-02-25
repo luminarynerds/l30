@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import {
-  Loader2, Leaf, BarChart3, Search, Check, X, Trash2, BookOpen,
-  Copy, Clock, AlertTriangle, ArrowUpDown, RefreshCw, Gift, Recycle,
+  Loader2, Leaf, BarChart3, Check, X, Trash2,
+  Copy, Clock, AlertTriangle, ArrowUpDown, Gift, Recycle,
   ChevronDown, ChevronRight, Archive, TrendingUp, Filter, Zap
 } from "lucide-react"
 import toast from "react-hot-toast"
 import type {
   WeedingCandidate, WeedingSummary, SectionPressure,
   DuplicateGroup, SupersededEdition,
-  WeedingStatus, WeedingReason, DisposalMethod, DispositionRecommendation,
+  WeedingStatus, WeedingReason, DisposalMethod,
 } from "../api/weeding-api"
 import * as weedingApi from "../api/weeding-api"
 
