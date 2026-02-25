@@ -472,7 +472,7 @@ function LogReadingView({
           onChange={(e) => setNote(e.target.value.slice(0, 200))}
           placeholder="What did you read? Any thoughts?"
           rows={3}
-          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
         />
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-right">
           {note.length}/200 characters
@@ -559,9 +559,9 @@ function LeaderboardView({
   const getMedalColor = (rank: number) => {
     switch (rank) {
       case 1:
-        return 'bg-yellow-400 text-yellow-900'
+        return 'bg-yellow-400 text-yellow-900 dark:text-yellow-200'
       case 2:
-        return 'bg-earth-300 text-earth-700'
+        return 'bg-earth-300 text-earth-700 dark:text-earth-200'
       case 3:
         return 'bg-amber-600 text-amber-100'
       default:

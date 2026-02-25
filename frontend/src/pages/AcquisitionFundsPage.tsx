@@ -158,7 +158,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowRolloverModal(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
             >
               <RefreshCw className="w-4 h-4" />
               Rollover
@@ -276,12 +276,12 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                       ? ((fund.spent_amount + fund.encumbered_amount) / fund.allocated_amount) * 100
                       : 0
                     return (
-                      <tr key={fund.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30">
+                      <tr key={fund.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
                         <td className="py-3 px-4">
                           <div>
                             <p className="font-medium text-earth-900 dark:text-earth-100">{fund.name}</p>
                             {fund.description && (
-                              <p className="text-xs text-earth-500 dark:text-earth-400">{fund.description}</p>
+                              <p className="text-xs text-earth-600 dark:text-earth-400">{fund.description}</p>
                             )}
                           </div>
                         </td>
@@ -309,7 +309,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => openEditModal(fund)}
-                            className="p-1 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                            className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -322,7 +322,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             </div>
 
             {fundsData?.items.length === 0 && (
-              <div className="p-8 text-center text-earth-500 dark:text-earth-400">
+              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
                 No funds found for FY {fiscalYear}.
               </div>
             )}
@@ -337,7 +337,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
                   {editingFund ? 'Edit Fund' : 'New Fund'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingFund(null) }} className="text-earth-500 hover:text-earth-700">
+                <button onClick={() => { setShowModal(false); setEditingFund(null) }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -381,7 +381,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     <div>
                       <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Initial Amount *</label>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-earth-500">$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-400">$</span>
                         <input
                           type="number"
                           value={formData.allocated_amount}

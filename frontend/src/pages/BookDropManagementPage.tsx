@@ -389,14 +389,14 @@ export default function BookDropManagementPage(): React.ReactElement {
                               handleSelectSession(session)
                               setViewMode("process")
                             }}
-                            className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/30 rounded-lg transition-colors"
                           >
                             <Play className="w-4 h-4" />
                             Continue
                           </button>
                           <button
                             onClick={() => handleEndSession(session.id)}
-                            className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                           >
                             <AlertTriangle className="w-4 h-4" />
                             End

@@ -96,7 +96,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
   }
 
   function getMatchStrength(cM: number | null): { label: string; color: string } {
-    if (!cM) return { label: 'Unknown', color: 'text-earth-500' }
+    if (!cM) return { label: 'Unknown', color: 'text-earth-600 dark:text-earth-400' }
     if (cM >= 2000) return { label: 'Very Close', color: 'text-purple-600 dark:text-purple-400' }
     if (cM >= 900) return { label: 'Close', color: 'text-blue-600 dark:text-blue-400' }
     if (cM >= 400) return { label: 'Moderate', color: 'text-green-600 dark:text-green-400' }
@@ -121,7 +121,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
             <Dna className="w-5 h-5 text-purple-500" />
             DNA Analysis
           </h2>
-          <p className="text-sm text-earth-500 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
             {profiles.length} DNA profile{profiles.length !== 1 ? 's' : ''} &bull; {profileMatches.length} matches loaded
           </p>
         </div>
@@ -158,7 +158,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-purple-500 text-purple-600 dark:text-purple-400'
-                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-300'
+                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-300'
               }`}
             >
               {tab.label}
@@ -179,7 +179,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
             <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
               <Dna className="w-14 h-14 mx-auto text-earth-300 mb-4" />
               <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">No DNA Profiles Yet</h3>
-              <p className="text-earth-500 text-sm mb-5 max-w-sm mx-auto">
+              <p className="text-earth-600 dark:text-earth-400 text-sm mb-5 max-w-sm mx-auto">
                 Add DNA test results for family members to track genetic connections and analyze matches across testing platforms.
               </p>
               <button onClick={() => setShowAddProfile(true)}
@@ -218,29 +218,29 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                     <div className="grid grid-cols-2 gap-2 text-xs text-earth-600 dark:text-earth-400">
                       {profile.testing_company && (
                         <div>
-                          <span className="text-earth-400">Company:</span> {profile.testing_company}
+                          <span className="text-earth-500 dark:text-earth-400">Company:</span> {profile.testing_company}
                         </div>
                       )}
                       {profile.kit_number && (
                         <div>
-                          <span className="text-earth-400">Kit:</span> {profile.kit_number}
+                          <span className="text-earth-500 dark:text-earth-400">Kit:</span> {profile.kit_number}
                         </div>
                       )}
                       {profile.haplogroup && (
                         <div>
-                          <span className="text-earth-400">Haplogroup:</span>
+                          <span className="text-earth-500 dark:text-earth-400">Haplogroup:</span>
                           <span className="font-mono ml-1 text-purple-600 dark:text-purple-400">{profile.haplogroup}</span>
                         </div>
                       )}
                       {profile.test_date && (
                         <div>
-                          <span className="text-earth-400">Tested:</span> {profile.test_date}
+                          <span className="text-earth-500 dark:text-earth-400">Tested:</span> {profile.test_date}
                         </div>
                       )}
                     </div>
                     {profile.ethnicity_estimate && (
                       <div className="mt-3 pt-3 border-t border-earth-100 dark:border-earth-700">
-                        <p className="text-xs text-earth-400 mb-1">Ethnicity Estimate</p>
+                        <p className="text-xs text-earth-500 dark:text-earth-400 mb-1">Ethnicity Estimate</p>
                         <p className="text-xs text-earth-700 dark:text-earth-300">{profile.ethnicity_estimate}</p>
                       </div>
                     )}
@@ -270,7 +270,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
           {!selectedProfile ? (
             <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
               <Dna className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-              <p className="text-earth-500">Select a DNA profile from the Profiles tab to view matches.</p>
+              <p className="text-earth-600 dark:text-earth-400">Select a DNA profile from the Profiles tab to view matches.</p>
             </div>
           ) : (
             <>
@@ -279,7 +279,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                   <h3 className="font-semibold text-earth-900 dark:text-white">
                     Matches for {getPersonName(selectedProfile.person_id)}
                   </h3>
-                  <p className="text-sm text-earth-500">
+                  <p className="text-sm text-earth-600 dark:text-earth-400">
                     {selectedProfile.testing_company} &bull; {selectedProfile.test_type.replace(/_/g, ' ').toUpperCase()}
                   </p>
                 </div>
@@ -300,7 +300,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                 <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
                   <Users className="w-12 h-12 mx-auto text-earth-300 mb-3" />
                   <h3 className="font-semibold text-earth-600 dark:text-earth-400 mb-2">No Matches Recorded</h3>
-                  <p className="text-earth-500 text-sm mb-4 max-w-sm mx-auto">
+                  <p className="text-earth-600 dark:text-earth-400 text-sm mb-4 max-w-sm mx-auto">
                     Record DNA matches from your testing platform's results. Enter shared centimorgans (cM) and segment data for relationship analysis.
                   </p>
                   <button onClick={() => setShowAddMatch(true)}
@@ -339,7 +339,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                               <div className="grid grid-cols-3 gap-3 text-xs">
                                 {match.shared_centimorgans !== null && match.shared_centimorgans !== undefined && (
                                   <div>
-                                    <p className="text-earth-400">Shared cM</p>
+                                    <p className="text-earth-500 dark:text-earth-400">Shared cM</p>
                                     <p className={`font-semibold text-sm ${strength.color}`}>
                                       {match.shared_centimorgans.toFixed(1)} cM
                                     </p>
@@ -348,13 +348,13 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                                 )}
                                 {match.shared_segments !== null && match.shared_segments !== undefined && (
                                   <div>
-                                    <p className="text-earth-400">Segments</p>
+                                    <p className="text-earth-500 dark:text-earth-400">Segments</p>
                                     <p className="font-medium text-earth-900 dark:text-white">{match.shared_segments}</p>
                                   </div>
                                 )}
                                 {match.longest_segment !== null && match.longest_segment !== undefined && (
                                   <div>
-                                    <p className="text-earth-400">Longest</p>
+                                    <p className="text-earth-500 dark:text-earth-400">Longest</p>
                                     <p className="font-medium text-earth-900 dark:text-white">{match.longest_segment.toFixed(1)} cM</p>
                                   </div>
                                 )}
@@ -365,14 +365,14 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
                                     <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
                                       <div className="h-full bg-purple-500 rounded-full" style={{ width: `${match.confidence_level * 100}%` }} />
                                     </div>
-                                    <span className="text-[10px] text-earth-400">
+                                    <span className="text-[10px] text-earth-500 dark:text-earth-400">
                                       {Math.round(match.confidence_level * 100)}% confidence
                                     </span>
                                   </div>
                                 </div>
                               )}
                               {match.notes && (
-                                <p className="text-xs text-earth-500 mt-2 italic">{match.notes}</p>
+                                <p className="text-xs text-earth-600 dark:text-earth-400 mt-2 italic">{match.notes}</p>
                               )}
                             </div>
                             <span className={`text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ${
@@ -434,7 +434,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
           <TrendingUp className="w-4 h-4 text-purple-500" />
           Shared DNA Reference Chart
         </h3>
-        <p className="text-xs text-earth-500 mb-4">
+        <p className="text-xs text-earth-600 dark:text-earth-400 mb-4">
           Use shared centimorgans (cM) to estimate relationships. Ranges overlap — use in combination with family tree information.
         </p>
         <div className="space-y-2">
@@ -446,7 +446,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
               <div className="flex-1">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono text-earth-700 dark:text-earth-300">{data.cm}</span>
-                  <span className="text-xs text-earth-400">{data.desc}</span>
+                  <span className="text-xs text-earth-500 dark:text-earth-400">{data.desc}</span>
                 </div>
               </div>
             </div>
@@ -464,7 +464,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
           {TEST_TYPES.map(type => (
             <div key={type.value} className="p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50">
               <p className="font-medium text-sm text-earth-900 dark:text-white">{type.label}</p>
-              <p className="text-xs text-earth-500 mt-0.5">{type.desc}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{type.desc}</p>
             </div>
           ))}
         </div>
@@ -493,9 +493,9 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="font-medium text-sm text-blue-600 dark:text-blue-400">{db.name}</span>
-                <ExternalLink className="w-3.5 h-3.5 text-earth-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-earth-500 dark:text-earth-400" />
               </div>
-              <p className="text-xs text-earth-500">{db.desc}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400">{db.desc}</p>
             </a>
           ))}
         </div>
@@ -638,7 +638,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
             <input type="checkbox" checked={formData.consent_given} onChange={e => setFormData(p => ({ ...p, consent_given: e.target.checked }))} className="mt-0.5 accent-purple-500" />
             <div>
               <p className="text-sm font-medium text-earth-900 dark:text-white">Privacy Consent Given</p>
-              <p className="text-xs text-earth-500 mt-0.5">The person whose DNA was tested has consented to its inclusion in this research project.</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">The person whose DNA was tested has consented to its inclusion in this research project.</p>
             </div>
           </label>
         </div>

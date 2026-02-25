@@ -70,7 +70,7 @@ export function ResultCard({
     <article
       className={clsx(
         'p-5 rounded-xl border border-earth-200 dark:border-earth-700 transition-all',
-        'bg-white dark:bg-earth-800 hover:shadow-md hover:border-earth-300 dark:hover:border-earth-600',
+        'bg-white dark:bg-earth-800 hover:shadow-md hover:border-earth-300 dark:border-earth-600 dark:hover:border-earth-600',
         'focus-within:ring-2 focus-within:ring-blue-500',
         onClick && 'cursor-pointer',
         className
@@ -138,7 +138,7 @@ export function ResultCard({
         <div className="flex-shrink-0 text-right">
           {/* Relevance Score */}
           <div className="text-sm">
-            <div className="text-xs text-earth-500 dark:text-earth-400 mb-1">Match</div>
+            <div className="text-xs text-earth-600 dark:text-earth-400 mb-1">Match</div>
             <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
               {result.relevanceScore}%
             </div>
@@ -155,17 +155,17 @@ export function ResultCard({
                       'w-3.5 h-3.5',
                       i < Math.round(result.rating!)
                         ? 'text-yellow-400 fill-yellow-400 dark:text-yellow-300 dark:fill-yellow-300'
-                        : 'text-earth-300 dark:text-earth-600'
+                        : 'text-earth-300 dark:text-earth-400'
                     )}
                     aria-hidden="true"
                   />
                 ))}
               </div>
-              <div className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">
+              <div className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
                 {result.rating.toFixed(1)}/5
               </div>
               {result.ratingCount && (
-                <div className="text-xs text-earth-400 dark:text-earth-500">
+                <div className="text-xs text-earth-500 dark:text-earth-400">
                   ({result.ratingCount.toLocaleString()})
                 </div>
               )}
@@ -225,7 +225,7 @@ export function ResultCard({
               </span>
             ))}
             {result.subjects.length > 5 && (
-              <span className="inline-block px-2 py-1 text-xs text-earth-500 dark:text-earth-400">
+              <span className="inline-block px-2 py-1 text-xs text-earth-600 dark:text-earth-400">
                 +{result.subjects.length - 5} more
               </span>
             )}
@@ -235,7 +235,7 @@ export function ResultCard({
 
       {/* ISBN */}
       {result.isbn && (
-        <div className="text-xs text-earth-500 dark:text-earth-400 mb-3">
+        <div className="text-xs text-earth-600 dark:text-earth-400 mb-3">
           ISBN: <code className="bg-earth-100 dark:bg-earth-700 px-1 rounded">{result.isbn}</code>
         </div>
       )}

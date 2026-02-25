@@ -56,19 +56,19 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-6 max-w-md">
-      <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+    <form onSubmit={handleSubmit} className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6 max-w-md">
+      <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6 flex items-center gap-2">
         <Ticket className="w-6 h-6" />
         Issue Guest Pass
       </h2>
 
       {/* Guest Name */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
           Guest Name *
         </label>
         <div className="relative">
-          <Users className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+          <Users className="absolute left-3 top-3 w-4 h-4 text-earth-500 dark:text-earth-400" />
           <input
             type="text"
             value={formData.guest_name}
@@ -76,7 +76,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               setFormData({ ...formData, guest_name: e.target.value })
             }
             placeholder="Full name"
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-700 dark:text-earth-100"
             required
           />
         </div>
@@ -84,11 +84,11 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Email */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
           Email (optional)
         </label>
         <div className="relative">
-          <Mail className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+          <Mail className="absolute left-3 top-3 w-4 h-4 text-earth-500 dark:text-earth-400" />
           <input
             type="email"
             value={formData.guest_email || ""}
@@ -96,18 +96,18 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               setFormData({ ...formData, guest_email: e.target.value })
             }
             placeholder="email@example.com"
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-700 dark:text-earth-100"
           />
         </div>
       </div>
 
       {/* Phone */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
           Phone (optional)
         </label>
         <div className="relative">
-          <Phone className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+          <Phone className="absolute left-3 top-3 w-4 h-4 text-earth-500 dark:text-earth-400" />
           <input
             type="tel"
             value={formData.guest_phone || ""}
@@ -115,14 +115,14 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               setFormData({ ...formData, guest_phone: e.target.value })
             }
             placeholder="(555) 123-4567"
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-700 dark:text-earth-100"
           />
         </div>
       </div>
 
       {/* Max Sessions */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
           Max Sessions
         </label>
         <select
@@ -133,7 +133,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               max_sessions: Number(e.target.value),
             })
           }
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-700 dark:text-earth-100"
         >
           <option value={1}>1 session</option>
           <option value={3}>3 sessions</option>
@@ -144,7 +144,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Session Duration */}
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">
           Max Duration per Session
         </label>
         <select
@@ -155,7 +155,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
               max_duration_minutes_per_session: Number(e.target.value),
             })
           }
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-700 dark:text-earth-100"
         >
           <option value={30}>30 minutes</option>
           <option value={60}>1 hour</option>
@@ -166,7 +166,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
 
       {/* Computer Types */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
           Allowed Computer Types (leave empty for all)
         </label>
         <div className="space-y-2">
@@ -176,9 +176,9 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
                 type="checkbox"
                 checked={selectedTypes.includes(type.value)}
                 onChange={() => handleToggleComputerType(type.value)}
-                className="w-4 h-4 rounded border-gray-300 focus:ring-2 focus:ring-blue-500"
+                className="w-4 h-4 rounded border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500"
               />
-              <span className="text-sm text-gray-700">{type.label}</span>
+              <span className="text-sm text-earth-700 dark:text-earth-200">{type.label}</span>
             </label>
           ))}
         </div>
@@ -188,7 +188,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 rounded-lg transition-colors"
+        className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-earth-400 dark:disabled:bg-earth-600 text-white font-medium py-2 rounded-lg transition-colors"
       >
         {isLoading ? "Creating..." : "Create Guest Pass"}
       </button>

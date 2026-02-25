@@ -42,31 +42,31 @@ interface ShiftSession {
 const CATEGORY_CONFIG = {
   wrap_up: {
     icon: Zap,
-    color: 'bg-blue-100 text-blue-900',
+    color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200',
     label: 'Wrap Up',
     emoji: '✅',
   },
   handoff: {
     icon: Heart,
-    color: 'bg-purple-100 text-purple-900',
+    color: 'bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-200',
     label: 'Hand Off',
     emoji: '🤝',
   },
   tomorrow: {
     icon: Zap,
-    color: 'bg-yellow-100 text-yellow-900',
+    color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200',
     label: "Tomorrow's Priorities",
     emoji: '📅',
   },
   mental: {
     icon: Moon,
-    color: 'bg-green-100 text-green-900',
+    color: 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200',
     label: 'Mental Transition',
     emoji: '🧘',
   },
   celebration: {
     icon: Trophy,
-    color: 'bg-pink-100 text-pink-900',
+    color: 'bg-pink-100 dark:bg-pink-900/30 text-pink-900 dark:text-pink-200',
     label: 'Celebrate Wins',
     emoji: '🎉',
   },
@@ -254,9 +254,9 @@ export function EndOfShiftChecklist() {
 
             {/* Required items alert */}
             {requiredIncomplete.length > 0 && (
-              <Alert className="bg-amber-50 border-amber-200">
+              <Alert className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800">
                 <AlertCircle className="h-4 w-4 text-amber-600" />
-                <AlertDescription className="text-amber-800">
+                <AlertDescription className="text-amber-800 dark:text-amber-200">
                   You have {requiredIncomplete.length} required item{requiredIncomplete.length > 1 ? 's' : ''} to complete
                   before leaving.
                 </AlertDescription>
@@ -265,9 +265,9 @@ export function EndOfShiftChecklist() {
 
             {/* Completion message */}
             {session.is_completed && (
-              <Alert className="bg-green-50 border-green-200">
+              <Alert className="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
                 <CheckCircle2 className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-green-800">
+                <AlertDescription className="text-green-800 dark:text-green-200">
                   ✨ All done! Permission to leave on time granted. Great work today! 👋
                 </AlertDescription>
               </Alert>
@@ -283,9 +283,9 @@ export function EndOfShiftChecklist() {
           const categoryComplete = items?.every((i) => i.status !== 'pending') || false;
 
           return (
-            <Card key={category} className={categoryComplete ? 'bg-gray-50' : ''}>
+            <Card key={category} className={categoryComplete ? 'bg-earth-50 dark:bg-earth-900' : ''}>
               <div
-                className="flex items-center justify-between p-6 cursor-pointer hover:bg-gray-50"
+                className="flex items-center justify-between p-6 cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
                 onClick={() => toggleCategory(category)}
               >
                 <div className="flex items-center gap-3">
@@ -315,7 +315,7 @@ export function EndOfShiftChecklist() {
                     <div
                       key={item.id}
                       className={`flex gap-3 p-3 rounded-lg transition-colors ${
-                        item.status === 'completed' ? 'bg-green-50' : 'bg-gray-50 hover:bg-gray-100'
+                        item.status === 'completed' ? 'bg-green-50 dark:bg-green-900/20' : 'bg-earth-50 dark:bg-earth-900 hover:bg-earth-100 dark:hover:bg-earth-700'
                       }`}
                     >
                       <div className="pt-1">
@@ -331,7 +331,7 @@ export function EndOfShiftChecklist() {
                           {item.status === 'completed' ? (
                             <CheckCircle2 className="w-6 h-6 text-green-600" />
                           ) : (
-                            <Circle className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+                            <Circle className="w-6 h-6 text-earth-500 dark:text-earth-400 hover:text-earth-600 dark:hover:text-earth-300" />
                           )}
                         </button>
                       </div>
@@ -362,7 +362,7 @@ export function EndOfShiftChecklist() {
                         </div>
 
                         {item.notes && (
-                          <div className="mt-2 p-2 bg-blue-50 rounded text-sm text-blue-900">
+                          <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded text-sm text-blue-900 dark:text-blue-200">
                             {item.notes}
                           </div>
                         )}
@@ -394,7 +394,7 @@ export function EndOfShiftChecklist() {
               {loggedWins.slice(0, 3).map((win) => (
                 <div
                   key={win.id}
-                  className="p-3 bg-yellow-50 rounded-lg border border-yellow-200 flex items-start gap-2"
+                  className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800 flex items-start gap-2"
                 >
                   <span className="text-xl mt-1">{win.emoji}</span>
                   <span className="text-sm">{win.description}</span>
@@ -404,7 +404,7 @@ export function EndOfShiftChecklist() {
           )}
 
           {showWinForm ? (
-            <div className="space-y-3 p-4 bg-pink-50 rounded-lg border border-pink-200">
+            <div className="space-y-3 p-4 bg-pink-50 dark:bg-pink-900/20 rounded-lg border border-pink-200 dark:border-pink-800">
               <Textarea
                 placeholder="What did you accomplish today? What are you proud of?"
                 value={dailyWin}
@@ -455,7 +455,7 @@ export function EndOfShiftChecklist() {
             </Button>
           </>
         ) : (
-          <Button disabled className="flex-1 bg-green-200 text-green-900">
+          <Button disabled className="flex-1 bg-green-200 dark:bg-green-900/40 text-green-900 dark:text-green-200">
             <CheckCircle2 className="w-4 h-4 mr-2" />
             Shift Complete - You're done!
           </Button>
@@ -464,9 +464,9 @@ export function EndOfShiftChecklist() {
 
       {/* Permission to leave */}
       {session.is_completed && (
-        <Alert className="bg-blue-50 border-blue-200">
+        <Alert className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
           <Heart className="h-4 w-4 text-blue-600" />
-          <AlertDescription className="text-blue-900">
+          <AlertDescription className="text-blue-900 dark:text-blue-200">
             <strong>Permission to leave on time granted.</strong> You've completed your end-of-shift
             wrap-up. Leave work at work and enjoy your time off! 👋
           </AlertDescription>

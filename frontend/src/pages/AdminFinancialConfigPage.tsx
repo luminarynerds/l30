@@ -377,7 +377,7 @@ export default function AdminFinancialConfigPage() {
         key={fieldConfig.key}
         className={`border rounded-lg p-4 transition-colors ${
           isChanged
-            ? 'border-amber-300 bg-amber-50 dark:bg-amber-900/20'
+            ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20'
             : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800'
         }`}
       >

@@ -32,7 +32,11 @@
     "validate:translations:verbose": "node ../scripts/validate-translations.js --verbose",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "audit:ui-api-coverage": "node scripts/check-ui-api-coverage.mjs"
+    "audit:ui-api-coverage": "node scripts/check-ui-api-coverage.mjs",
+    "api:generate-spec": "cd ../backend && DATABASE_URL=sqlite+aiosqlite:///./test.db SECRET_KEY=openapi-generation python scripts/generate_openapi.py --format json --output openapi.json",
+    "api:generate-types": "openapi-typescript ../backend/openapi.json -o src/api/generated/schema.d.ts",
+    "api:generate": "npm run api:generate-spec && npm run api:generate-types",
+    "api:check": "node scripts/check-api-types-freshness.mjs"
   },
   "dependencies": {
     "@sentry/browser": "^10.39.0",
@@ -43,6 +47,7 @@
     "dompurify": "^3.3.1",
     "focus-trap-react": "^10.3.1",
     "lucide-react": "^0.453.0",
+    "openapi-fetch": "^0.17.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-hot-toast": "^2.4.1",
@@ -85,6 +90,7 @@
     "happy-dom": "^20.6.1",
     "jest-axe": "^9.0.0",
     "linkinator": "^7.5.3",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.4.33",
     "prop-types": "^15.8.1",
     "rollup-plugin-visualizer": "^6.0.5",

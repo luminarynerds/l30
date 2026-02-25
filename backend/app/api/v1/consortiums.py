@@ -396,11 +396,13 @@ async def get_patron_link(
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get a patron link by ID."""
-    # Note: This would need a get_patron_link_by_id method
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Not implemented"
-    )
+    link = await service.get_patron_link_by_id(link_id)
+    if not link:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Patron link not found"
+        )
+    return link
 
 
 @router.get("/patron-links/{user_id}/{member_id}/block")

@@ -221,7 +221,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             </span>
                             <div>
                               <p className="text-sm font-medium text-earth-900 dark:text-earth-100 line-clamp-1">{item.title}</p>
-                              <p className="text-xs text-earth-500 dark:text-earth-400">{item.author ?? 'Unknown'}</p>
+                              <p className="text-xs text-earth-600 dark:text-earth-400">{item.author ?? 'Unknown'}</p>
                             </div>
                           </div>
                           <span className="text-sm text-earth-600 dark:text-earth-400">{item.checkout_count} checkouts</span>
@@ -243,7 +243,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           {index + 1}
                         </div>
                         <p className="mt-2 font-medium text-earth-900 dark:text-earth-100 text-sm">{reader.user_name}</p>
-                        <p className="text-xs text-earth-500 dark:text-earth-400">{reader.total_minutes.toLocaleString()} min</p>
+                        <p className="text-xs text-earth-600 dark:text-earth-400">{reader.total_minutes.toLocaleString()} min</p>
                       </div>
                     ))}
                   </div>
@@ -293,7 +293,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Checkout Trend</span>
                             <span className={`font-medium ${
                               circulation.checkout_trend.direction === 'up' ? 'text-green-600' :
-                              circulation.checkout_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              circulation.checkout_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {circulation.checkout_trend.direction === 'up' ? '↑' : circulation.checkout_trend.direction === 'down' ? '↓' : '→'} {circulation.checkout_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -306,7 +306,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Overdue Trend</span>
                             <span className={`font-medium ${
                               circulation.overdue_trend.direction === 'down' ? 'text-green-600' :
-                              circulation.overdue_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600'
+                              circulation.overdue_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {circulation.overdue_trend.direction === 'up' ? '↑' : circulation.overdue_trend.direction === 'down' ? '↓' : '→'} {circulation.overdue_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -440,7 +440,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Engagement Trend</span>
                             <span className={`font-medium ${
                               patronEngagement.engagement_trend.direction === 'up' ? 'text-green-600' :
-                              patronEngagement.engagement_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              patronEngagement.engagement_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {patronEngagement.engagement_trend.direction === 'up' ? '↑' : patronEngagement.engagement_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.engagement_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -453,7 +453,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">New Patrons Trend</span>
                             <span className={`font-medium ${
                               patronEngagement.new_patrons_trend.direction === 'up' ? 'text-green-600' :
-                              patronEngagement.new_patrons_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              patronEngagement.new_patrons_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {patronEngagement.new_patrons_trend.direction === 'up' ? '↑' : patronEngagement.new_patrons_trend.direction === 'down' ? '↓' : '→'} {patronEngagement.new_patrons_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -506,7 +506,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Minutes Trend</span>
                             <span className={`font-medium ${
                               readingAnalytics.minutes_trend.direction === 'up' ? 'text-green-600' :
-                              readingAnalytics.minutes_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              readingAnalytics.minutes_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {readingAnalytics.minutes_trend.direction === 'up' ? '↑' : readingAnalytics.minutes_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.minutes_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -519,7 +519,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Books Completed Trend</span>
                             <span className={`font-medium ${
                               readingAnalytics.books_trend.direction === 'up' ? 'text-green-600' :
-                              readingAnalytics.books_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600'
+                              readingAnalytics.books_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {readingAnalytics.books_trend.direction === 'up' ? '↑' : readingAnalytics.books_trend.direction === 'down' ? '↓' : '→'} {readingAnalytics.books_trend.change_percentage.toFixed(1)}%
                             </span>
@@ -562,17 +562,17 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                             <span className="text-earth-600 dark:text-earth-400">Outstanding Fines</span>
                             <span className={`font-medium ${
                               fineAnalytics.outstanding_trend.direction === 'down' ? 'text-green-600' :
-                              fineAnalytics.outstanding_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600'
+                              fineAnalytics.outstanding_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600 dark:text-earth-400'
                             }`}>
                               {fineAnalytics.outstanding_trend.direction === 'up' ? '↑' : fineAnalytics.outstanding_trend.direction === 'down' ? '↓' : '→'} {fineAnalytics.outstanding_trend.change_percentage.toFixed(1)}%
                             </span>
                           </div>
-                          <div className="mt-2 text-sm text-earth-500 dark:text-earth-400">
+                          <div className="mt-2 text-sm text-earth-600 dark:text-earth-400">
                             Previous: ${fineAnalytics.outstanding_trend.previous_value.toFixed(2)} → Current: ${fineAnalytics.outstanding_trend.current_value.toFixed(2)}
                           </div>
                         </div>
                       ) : (
-                        <p className="text-earth-500 dark:text-earth-400 text-center py-8">No trend data available</p>
+                        <p className="text-earth-600 dark:text-earth-400 text-center py-8">No trend data available</p>
                       )}
                     </div>
                   </div>

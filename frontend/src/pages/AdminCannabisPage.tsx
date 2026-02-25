@@ -453,7 +453,7 @@ function StrainsTab({
                         {!('is_verified' in strain && (strain as any).is_verified) && (
                           <button
                             onClick={() => onVerify(strain.id)}
-                            className="p-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
+                            className="p-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg transition-colors"
                             title="Verify strain"
                           >
                             <CheckCircle className="h-4 w-4" aria-hidden="true" />
@@ -469,7 +469,7 @@ function StrainsTab({
                         {isAdmin && (
                           <button
                             onClick={() => onDelete(strain.id)}
-                            className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                            className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                             title="Delete strain"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -582,14 +582,14 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
             <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 onClick={() => onApprove(item.content_id)}
-                className="p-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
+                className="p-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg transition-colors"
                 title="Approve"
               >
                 <CheckCircle className="h-5 w-5" aria-hidden="true" />
               </button>
               <button
                 onClick={() => setRejectingId(item.content_id)}
-                className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                 title="Reject"
               >
                 <XCircle className="h-5 w-5" aria-hidden="true" />

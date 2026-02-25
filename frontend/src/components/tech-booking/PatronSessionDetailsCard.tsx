@@ -49,13 +49,13 @@ export function PatronSessionDetailsCard({
   return (
     <Card className="overflow-hidden">
       {/* Header */}
-      <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 pb-3">
+      <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 pb-3">
         <div className="flex items-start justify-between">
           <div>
             <CardTitle className="text-lg">
               {booking.topic.replace(/_/g, ' ')}
             </CardTitle>
-            <div className="flex items-center gap-2 mt-2 text-sm text-earth-600">
+            <div className="flex items-center gap-2 mt-2 text-sm text-earth-600 dark:text-earth-400">
               <Calendar className="w-4 h-4" />
               {format(startTime, 'MMM d, yyyy')}
               <Clock className="w-4 h-4 ml-3" />
@@ -73,18 +73,18 @@ export function PatronSessionDetailsCard({
       <CardContent className="space-y-4 pt-4">
         {/* Quick Stats */}
         {impact && (
-          <div className="grid grid-cols-2 gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+          <div className="grid grid-cols-2 gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">
                 +{confidenceImprovement}
               </div>
-              <div className="text-xs text-green-700">Confidence Level</div>
+              <div className="text-xs text-green-700 dark:text-green-300">Confidence Level</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">
                 {impact.satisfaction_rating || '-'}
               </div>
-              <div className="text-xs text-green-700">Satisfaction</div>
+              <div className="text-xs text-green-700 dark:text-green-300">Satisfaction</div>
             </div>
             {impact.goal_achieved && (
               <div className="col-span-2 text-center">
@@ -114,11 +114,11 @@ export function PatronSessionDetailsCard({
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-3 mt-3">
               {booking.session_notes.map((note) => (
-                <div key={note.id} className="p-3 bg-earth-50 rounded border">
-                  <p className="text-sm text-earth-700 mb-2">{note.content}</p>
+                <div key={note.id} className="p-3 bg-earth-50 dark:bg-earth-900 rounded border dark:border-earth-700">
+                  <p className="text-sm text-earth-700 dark:text-earth-200 mb-2">{note.content}</p>
                   {note.topics_covered && note.topics_covered.length > 0 && (
                     <div className="mb-2">
-                      <div className="text-xs font-semibold text-earth-600 mb-1">
+                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-400 mb-1">
                         Topics Covered:
                       </div>
                       <div className="flex flex-wrap gap-1">
@@ -131,7 +131,7 @@ export function PatronSessionDetailsCard({
                     </div>
                   )}
                   {note.patron_comprehension_level && (
-                    <div className="text-xs text-earth-600">
+                    <div className="text-xs text-earth-600 dark:text-earth-400">
                       Comprehension Level: {note.patron_comprehension_level}/5
                     </div>
                   )}
@@ -163,19 +163,19 @@ export function PatronSessionDetailsCard({
               {booking.resources.map((resource) => (
                 <div
                   key={resource.id}
-                  className="p-3 bg-blue-50 rounded border border-blue-200 flex items-start justify-between gap-3"
+                  className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800 flex items-start justify-between gap-3"
                 >
                   <div>
-                    <div className="font-medium text-sm text-earth-900">
+                    <div className="font-medium text-sm text-earth-900 dark:text-earth-50">
                       {resource.title}
                     </div>
                     {resource.description && (
-                      <div className="text-xs text-earth-600 mt-1">
+                      <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                         {resource.description}
                       </div>
                     )}
                     {resource.sent_to_patron && (
-                      <div className="text-xs text-green-700 mt-1">
+                      <div className="text-xs text-green-700 dark:text-green-300 mt-1">
                         ✓ Sent {resource.sent_at ? format(new Date(resource.sent_at), 'MMM d') : 'to you'}
                       </div>
                     )}
@@ -219,13 +219,13 @@ export function PatronSessionDetailsCard({
             <CollapsibleContent className="space-y-3 mt-3">
               {impact.skills_learned && impact.skills_learned.length > 0 && (
                 <div>
-                  <div className="text-sm font-semibold text-earth-900 mb-2 flex items-center gap-2">
+                  <div className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-2 flex items-center gap-2">
                     <Award className="w-4 h-4" />
                     Skills Learned
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {impact.skills_learned.map((skill) => (
-                      <Badge key={skill} className="bg-purple-100 text-purple-800">
+                      <Badge key={skill} className="bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300">
                         {skill}
                       </Badge>
                     ))}
@@ -235,26 +235,26 @@ export function PatronSessionDetailsCard({
 
               {impact.patron_feedback && (
                 <div>
-                  <div className="text-sm font-semibold text-earth-900 mb-2 flex items-center gap-2">
+                  <div className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-2 flex items-center gap-2">
                     <MessageSquare className="w-4 h-4" />
                     Your Feedback
                   </div>
-                  <div className="text-sm text-earth-700 italic">
+                  <div className="text-sm text-earth-700 dark:text-earth-200 italic">
                     "{impact.patron_feedback}"
                   </div>
                 </div>
               )}
 
-              <div className="p-3 bg-indigo-50 rounded border border-indigo-200">
+              <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded border border-indigo-200 dark:border-indigo-800">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <div className="text-earth-600">Before</div>
+                    <div className="text-earth-600 dark:text-earth-400">Before</div>
                     <div className="text-lg font-bold text-indigo-600">
                       {impact.confidence_before || '-'}/5
                     </div>
                   </div>
                   <div>
-                    <div className="text-earth-600">After</div>
+                    <div className="text-earth-600 dark:text-earth-400">After</div>
                     <div className="text-lg font-bold text-green-600">
                       {impact.confidence_after || '-'}/5
                     </div>
@@ -263,16 +263,16 @@ export function PatronSessionDetailsCard({
               </div>
 
               {impact.staff_recommendation && (
-                <div className="p-3 bg-yellow-50 rounded border border-yellow-200 text-sm">
-                  <div className="font-semibold text-yellow-900 mb-1">
+                <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800 text-sm">
+                  <div className="font-semibold text-yellow-900 dark:text-yellow-100 mb-1">
                     Recommendation for Follow-up
                   </div>
-                  <div className="text-yellow-800">{impact.staff_recommendation}</div>
+                  <div className="text-yellow-800 dark:text-yellow-300">{impact.staff_recommendation}</div>
                 </div>
               )}
 
               {impact.interested_in_future_sessions && (
-                <Badge className="w-full justify-center bg-blue-100 text-blue-800">
+                <Badge className="w-full justify-center bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300">
                   Interested in Future Sessions
                 </Badge>
               )}

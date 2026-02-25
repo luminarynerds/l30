@@ -149,7 +149,7 @@ async def get_dashboard_stats(
             (SELECT COUNT(*) FROM holds WHERE status = 'pending') AS pending_holds,
             (SELECT COUNT(*) FROM holds WHERE status = 'ready') AS ready_holds,
             -- Patrons
-            (SELECT COUNT(*) FROM users WHERE role = 'patron') AS total_patrons,
+            (SELECT COUNT(*) FROM users WHERE role = 'PATRON') AS total_patrons,
             (SELECT COUNT(DISTINCT user_id) FROM checkouts
                 WHERE checked_out_at >= :thirty_days_ago) AS active_patrons_30d,
             -- Fines
@@ -255,7 +255,7 @@ async def get_dashboard_activity(
         SELECT
             'checkout' AS activity_type,
             ci.title AS item_title,
-            u.display_name AS patron_name,
+            u.first_name || ' ' || u.last_name AS patron_name,
             c.checked_out_at AS timestamp
         FROM checkouts c
         JOIN users u ON c.user_id = u.id

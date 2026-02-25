@@ -165,18 +165,18 @@ export function BranchFinder({
     return (
       <div className="flex items-center justify-center p-8" role="status" aria-live="polite" aria-label="Loading library locations">
         <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-blue-600" aria-hidden="true" />
-        <span className="ml-3 text-earth-600">Loading locations...</span>
+        <span className="ml-3 text-earth-600 dark:text-earth-400">Loading locations...</span>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-        <p className="text-red-700">{error}</p>
+      <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+        <p className="text-red-700 dark:text-red-300">{error}</p>
         <button
           onClick={() => window.location.reload()}
-          className="mt-2 text-red-600 underline hover:text-red-800"
+          className="mt-2 text-red-600 underline hover:text-red-800 dark:text-red-300"
         >
           Try again
         </button>
@@ -195,7 +195,7 @@ export function BranchFinder({
             aria-label="Search by name, city, or ZIP code"
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-full px-4 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-earth-800 dark:text-earth-50"
           />
         </div>
 
@@ -203,7 +203,7 @@ export function BranchFinder({
           <select
             value={selectedType}
             onChange={(e) => handleTypeFilter(e.target.value as BranchType | 'all')}
-            className="px-3 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
           >
             <option value="all">All Types</option>
             <option value="main">Main Library</option>
@@ -242,13 +242,13 @@ export function BranchFinder({
 
       {/* Location status/error */}
       {locationError && (
-        <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
+        <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-yellow-800 dark:text-yellow-300 text-sm">
           {locationError}
         </div>
       )}
 
       {userLocation && !locationError && (
-        <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm flex items-center gap-2">
+        <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-green-800 dark:text-green-300 text-sm flex items-center gap-2">
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
             <path
               fillRule="evenodd"
@@ -261,48 +261,48 @@ export function BranchFinder({
       )}
 
       {/* Results count */}
-      <div className="text-sm text-earth-600">
+      <div className="text-sm text-earth-600 dark:text-earth-400">
         {filteredBranches.length} location{filteredBranches.length !== 1 ? 's' : ''} found
       </div>
 
       {/* Branch list */}
       <div className="space-y-3">
         {filteredBranches.length === 0 ? (
-          <div className="p-6 text-center text-earth-500 bg-earth-50 rounded-lg">
+          <div className="p-6 text-center text-earth-600 dark:text-earth-400 bg-earth-50 dark:bg-earth-900 rounded-lg">
             No locations found matching your criteria.
           </div>
         ) : (
           filteredBranches.map((branch) => (
             <div
               key={branch.id}
-              className="p-4 border border-earth-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all bg-white"
+              className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all bg-white dark:bg-earth-800"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-lg text-earth-900">{branch.name}</h3>
+                    <h3 className="font-semibold text-lg text-earth-900 dark:text-earth-50">{branch.name}</h3>
                     <span
                       className={`px-2 py-0.5 text-xs rounded-full ${
                         branch.branch_type === 'bookmobile'
-                          ? 'bg-purple-100 text-purple-800'
+                          ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300'
                           : branch.branch_type === 'main'
-                          ? 'bg-blue-100 text-blue-800'
-                          : 'bg-earth-100 text-earth-800'
+                          ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100'
                       }`}
                     >
                       {getBranchTypeLabel(branch.branch_type)}
                     </span>
                     {branch.distance_miles !== null && (
-                      <span className="px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded-full">
+                      <span className="px-2 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full">
                         {formatDistance(branch.distance_miles)}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-earth-600 mt-1">{formatBranchAddress(branch)}</p>
+                  <p className="text-earth-600 dark:text-earth-400 mt-1">{formatBranchAddress(branch)}</p>
 
                   {branch.phone && (
-                    <p className="text-earth-600 text-sm mt-1">
+                    <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
                       <a href={`tel:${branch.phone}`} className="text-blue-600 hover:underline">
                         {branch.phone}
                       </a>
@@ -312,25 +312,25 @@ export function BranchFinder({
                   {/* Features */}
                   <div className="flex flex-wrap gap-2 mt-2">
                     {branch.is_ada_accessible && (
-                      <span className="text-xs text-earth-500">Accessible</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-400">Accessible</span>
                     )}
                     {branch.has_meeting_rooms && (
-                      <span className="text-xs text-earth-500">Meeting Rooms</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-400">Meeting Rooms</span>
                     )}
                     {branch.has_makerspace && (
-                      <span className="text-xs text-earth-500">Makerspace</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-400">Makerspace</span>
                     )}
                     {branch.has_drive_through && (
-                      <span className="text-xs text-earth-500">Drive-Through</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-400">Drive-Through</span>
                     )}
                     {branch.has_self_checkout && (
-                      <span className="text-xs text-earth-500">Self-Checkout</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-400">Self-Checkout</span>
                     )}
                   </div>
 
                   {/* Bookmobile-specific info */}
                   {showBookmobileFeatures && branch.branch_type === 'bookmobile' && (
-                    <div className="mt-2 p-2 bg-purple-50 rounded text-sm text-purple-800">
+                    <div className="mt-2 p-2 bg-purple-50 dark:bg-purple-900/20 rounded text-sm text-purple-800 dark:text-purple-300">
                       View schedule for stops and times
                     </div>
                   )}
@@ -341,7 +341,7 @@ export function BranchFinder({
                     href={getDirectionsUrl(branch)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-earth-100 text-earth-700 rounded-lg hover:bg-earth-200 min-w-[44px] min-h-[44px]"
+                    className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 min-w-[44px] min-h-[44px]"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path

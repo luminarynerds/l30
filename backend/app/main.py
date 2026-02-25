@@ -423,7 +423,7 @@ async def api_health():
         import redis.asyncio as _aioredis
         _start = _time.perf_counter()
         _rc = _aioredis.from_url(
-            settings.REDIS_URL, socket_connect_timeout=3, socket_timeout=3,
+            settings.redis_url, socket_connect_timeout=3, socket_timeout=3,
         )
         await _rc.ping()
         checks["redis"] = {

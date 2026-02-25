@@ -201,7 +201,7 @@ export default function BoardMeetingsPage() {
         <div className="flex justify-between items-start">
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{meeting.title}</h3>
           {meeting.is_cancelled && (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Cancelled</span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Cancelled</span>
           )}
         </div>
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark mt-2">
@@ -285,7 +285,7 @@ export default function BoardMeetingsPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search meetings by title, description, location, or agenda..."
             aria-label="Search meetings by title, description, location, or agenda"
-            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-brown"
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-brown"
           />
           {query && (
             <button
@@ -451,7 +451,7 @@ export default function BoardMeetingsPage() {
       )}
 
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-earth-900">Meeting Information</h2>
+        <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-earth-50">Meeting Information</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
           Regular board meetings are held on the second Tuesday of each month at
           6:00 PM at the Little Schitt Creek Library, 123 Main Street.

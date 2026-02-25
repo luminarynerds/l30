@@ -888,23 +888,6 @@ async def job_reset_monthly_limits(
     }
 
 
-@router.get("/config/{config_id}")
-async def get_config__config_id_(
-    config_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /config/{config_id} information."""
-    raise HTTPException(status_code=501, detail="Not implemented")
-
-
-@router.get("/jobs/aggregate-stats")
-async def get_jobs_aggregate_stats(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /jobs/aggregate-stats information."""
-    raise HTTPException(status_code=501, detail="Not implemented")
 
 
 @router.get("/jobs/expire-checkouts")
@@ -916,30 +899,3 @@ async def check_jobs_expire_checkouts(
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
-@router.get("/jobs/reset-monthly-limits")
-async def get_jobs_reset_monthly_limits(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /jobs/reset-monthly-limits information."""
-    raise HTTPException(status_code=501, detail="Not implemented")
-
-
-@router.get("/limits/patron/{user_id}/{service_config_id}")
-async def get_limits_patron__user_id___service_config_id_(
-    user_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /limits/patron/{user_id}/{service_config_id} information."""
-    raise HTTPException(status_code=501, detail="Not implemented")
-
-
-@router.get("/link/{streaming_item_id}/catalog/{catalog_item_id}")
-async def get_link__streaming_item_id__catalog__catalog_item_id_(
-    streaming_item_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /link/{streaming_item_id}/catalog/{catalog_item_id} information."""
-    raise HTTPException(status_code=501, detail="Not implemented")

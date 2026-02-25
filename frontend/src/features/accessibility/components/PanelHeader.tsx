@@ -32,7 +32,7 @@ export default function PanelHeader({
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="p-1.5 hover:bg-earth-100 dark:hover:bg-dark-bg-tertiary rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+          className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-dark-bg-tertiary rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
         >
           <X
             className="w-5 h-5 text-earth-600 dark:text-earth-800 dark:text-earth-200"

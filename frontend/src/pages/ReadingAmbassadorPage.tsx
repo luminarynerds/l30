@@ -14,10 +14,10 @@ interface Certification {
 }
 
 const LEVEL_COLORS: { [key: string]: string } = {
-  bronze: 'bg-amber-100 text-amber-900',
-  silver: 'bg-slate-100 text-slate-900',
-  gold: 'bg-yellow-100 text-yellow-900',
-  platinum: 'bg-purple-100 text-purple-900',
+  bronze: 'bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200',
+  silver: 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50',
+  gold: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200',
+  platinum: 'bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-200',
 }
 
 export default function ReadingAmbassadorPage() {
@@ -241,7 +241,7 @@ export default function ReadingAmbassadorPage() {
                     <p className="text-sm text-earth-600 dark:text-earth-400">{cert.schoolName}</p>
                   </div>
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[cert.level.toLowerCase()] || 'bg-earth-100 text-earth-900'}`}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[cert.level.toLowerCase()] || 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'}`}
                   >
                     {cert.level}
                   </span>
@@ -272,10 +272,10 @@ export default function ReadingAmbassadorPage() {
                   <span
                     className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
                       cert.status === 'active'
-                        ? 'bg-green-100 text-green-900'
+                        ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                         : cert.status === 'pending'
-                          ? 'bg-yellow-100 text-yellow-900'
-                          : 'bg-red-100 text-red-900'
+                          ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                          : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
                     }`}
                   >
                     {cert.status.charAt(0).toUpperCase() + cert.status.slice(1)}
@@ -336,7 +336,7 @@ export default function ReadingAmbassadorPage() {
                   </p>
                 </div>
 
-                <div className="border-t-2 border-earth-300 pt-6">
+                <div className="border-t-2 border-earth-300 dark:border-earth-600 pt-6">
                   <p className="text-sm text-earth-600 dark:text-earth-400">Date Earned</p>
                   <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
                     {new Date(selectedCert.dateEarned).toLocaleDateString()}

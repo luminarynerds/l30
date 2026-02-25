@@ -126,20 +126,20 @@ export default function DatabasesPage(): React.ReactElement {
         <div className="flex flex-col md:flex-row gap-4">
           {/* Search */}
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-400" />
             <input
               type="text"
               placeholder="Search databases..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search databases"
-              className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
 
           {/* Category Filter */}
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-400" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -153,7 +153,7 @@ export default function DatabasesPage(): React.ReactElement {
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-400 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-500 dark:text-earth-400 pointer-events-none" />
           </div>
 
           {/* Featured Toggle */}
@@ -162,7 +162,7 @@ export default function DatabasesPage(): React.ReactElement {
               type="checkbox"
               checked={showFeaturedOnly}
               onChange={(e) => setShowFeaturedOnly(e.target.checked)}
-              className="w-4 h-4 text-blue-600 border-earth-300 rounded focus:ring-blue-500"
+              className="w-4 h-4 text-blue-600 border-earth-300 dark:border-earth-600 rounded focus:ring-blue-500"
             />
             <span className="text-earth-700 dark:text-earth-300 flex items-center gap-1">
               <Star className="h-4 w-4 text-yellow-500" />
@@ -228,7 +228,7 @@ export default function DatabasesPage(): React.ReactElement {
               className={`w-8 h-8 rounded font-medium text-sm transition-colors ${
                 groupedDatabases[letter]
                   ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-800'
-                  : 'bg-earth-100 dark:bg-earth-800 text-earth-400 dark:text-earth-600 cursor-not-allowed'
+                  : 'bg-earth-100 dark:bg-earth-800 text-earth-500 dark:text-earth-400 cursor-not-allowed'
               }`}
             >
               {letter}
@@ -268,11 +268,11 @@ export default function DatabasesPage(): React.ReactElement {
       {/* Empty State */}
       {!isLoading && data && data.databases.length === 0 && (
         <div className="text-center py-12">
-          <Database className="h-16 w-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+          <Database className="h-16 w-16 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-earth-900 dark:text-white">
             No databases found
           </h3>
-          <p className="mt-2 text-earth-500 dark:text-earth-400">
+          <p className="mt-2 text-earth-600 dark:text-earth-400">
             Try adjusting your search or filters.
           </p>
         </div>
@@ -346,9 +346,9 @@ function DatabaseCard({
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-earth-900 dark:text-white flex items-center gap-2">
             {database.name}
-            <ExternalLink className="h-4 w-4 text-earth-400" />
+            <ExternalLink className="h-4 w-4 text-earth-500 dark:text-earth-400" />
           </h3>
-          <p className="text-sm text-earth-500 dark:text-earth-400 line-clamp-2 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2 mt-1">
             {database.description || 'Click to access this database.'}
           </p>
           <span className="inline-block mt-2 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded">
@@ -406,7 +406,7 @@ function DatabaseListItem({
             {database.subjects.slice(0, 2).map((subject) => (
               <span
                 key={subject}
-                className="text-xs text-earth-500 dark:text-earth-400 whitespace-nowrap flex-shrink-0"
+                className="text-xs text-earth-600 dark:text-earth-400 whitespace-nowrap flex-shrink-0"
               >
                 {subject}
               </span>
@@ -418,7 +418,7 @@ function DatabaseListItem({
         <div className="flex items-center gap-2 ml-4">
           <button
             onClick={onToggleExpand}
-            className="p-2 text-earth-400 hover:text-earth-600 dark:hover:text-earth-200"
+            className="p-2 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-200"
             aria-label={expanded ? 'Hide details' : 'Show details'}
           >
             <Info className="h-5 w-5" />
@@ -441,7 +441,7 @@ function DatabaseListItem({
               {database.description}
             </p>
           )}
-          <div className="flex flex-wrap gap-4 text-sm text-earth-500 dark:text-earth-400">
+          <div className="flex flex-wrap gap-4 text-sm text-earth-600 dark:text-earth-400">
             {database.help_url && (
               <a
                 href={database.help_url}

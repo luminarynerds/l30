@@ -70,29 +70,29 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
           <div className="grid grid-cols-3 gap-4 mt-4">
             <div className="text-center">
               <p className="text-2xl font-bold text-green-600">{progress.completed_lessons}</p>
-              <p className="text-xs text-gray-600">Completed</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400">Completed</p>
             </div>
             <div className="text-center">
               <p className="text-2xl font-bold text-blue-600">{progress.in_progress_lessons}</p>
-              <p className="text-xs text-gray-600">In Progress</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400">In Progress</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-gray-400">{remainingLessons}</p>
-              <p className="text-xs text-gray-600">Remaining</p>
+              <p className="text-2xl font-bold text-earth-500 dark:text-earth-400">{remainingLessons}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400">Remaining</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {progress.next_lesson_id && !allCompleted && (
-        <Card className="border-blue-200 bg-blue-50">
+        <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20">
           <CardHeader>
             <CardTitle className="text-base">Next Lesson</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
               <p className="font-semibold">{progress.next_lesson_title}</p>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                 {progress.total_lessons - progress.completed_lessons} lesson(s) remaining
               </p>
             </div>
@@ -108,12 +108,12 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
       )}
 
       {allCompleted && (
-        <Card className="border-green-200 bg-green-50">
+        <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20">
           <CardHeader>
-            <CardTitle className="text-green-900">Course Complete!</CardTitle>
+            <CardTitle className="text-green-900 dark:text-green-300">Course Complete!</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-green-800 mb-4">
+            <p className="text-sm text-green-800 dark:text-green-300 mb-4">
               You have successfully completed all lessons. You can now download your certificate.
             </p>
             <Button className="w-full bg-green-600 hover:bg-green-700">
@@ -130,15 +130,15 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
         <CardContent>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-600">Total Lessons</span>
+              <span className="text-earth-600 dark:text-earth-400">Total Lessons</span>
               <span className="font-semibold">{progress.total_lessons}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">Completion Rate</span>
+              <span className="text-earth-600 dark:text-earth-400">Completion Rate</span>
               <span className="font-semibold">{progress.progress_percentage.toFixed(1)}%</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">Status</span>
+              <span className="text-earth-600 dark:text-earth-400">Status</span>
               <span className={`font-semibold ${allCompleted ? 'text-green-600' : 'text-blue-600'}`}>
                 {allCompleted ? 'Completed' : 'In Progress'}
               </span>

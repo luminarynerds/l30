@@ -53,21 +53,21 @@ export default function EssentialsHomePage() {
               <button
                 key={task.title}
                 onClick={task.action}
-                className="p-5 sm:p-6 md:p-8 min-h-[140px] sm:min-h-[150px] bg-white/95 dark:bg-gray-800/95 rounded-xl shadow-md hover:shadow-lg transition-shadow text-left border border-gray-200 dark:border-white/10 active:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
+                className="p-5 sm:p-6 md:p-8 min-h-[140px] sm:min-h-[150px] bg-white/95 dark:bg-earth-800/95 rounded-xl shadow-md hover:shadow-lg transition-shadow text-left border border-earth-200 dark:border-white/10 active:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-900"
               >
                 <Icon className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8 text-lsc-brown mb-3 sm:mb-4" />
-                <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">
+                <h2 className="text-lg sm:text-xl font-bold text-earth-900 dark:text-white mb-1 sm:mb-2">
                   {task.title}
                 </h2>
-                <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">{task.description}</p>
+                <p className="text-sm sm:text-base text-earth-700 dark:text-earth-300">{task.description}</p>
               </button>
             )
           })}
         </div>
 
         {/* Library Status */}
-        <div className="bg-lsc-cream dark:bg-gray-800 rounded-lg p-4 sm:p-5 md:p-6 mb-8 sm:mb-10 md:mb-12">
-          <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">
+        <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-4 sm:p-5 md:p-6 mb-8 sm:mb-10 md:mb-12">
+          <p className="text-sm sm:text-base text-earth-700 dark:text-earth-300">
             <span className="font-bold">Library hours today:</span> Open until 8:00 PM
           </p>
         </div>
@@ -75,12 +75,12 @@ export default function EssentialsHomePage() {
         {/* Call to Action for Guests */}
         {!isAuthenticated && (
           <div className="text-center">
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-3 sm:mb-4">
+            <p className="text-sm sm:text-base text-earth-600 dark:text-earth-400 mb-3 sm:mb-4">
               Don't have a library card?
             </p>
             <button
               onClick={() => navigate('/card-application')}
-              className="px-6 sm:px-8 py-3 min-h-[44px] flex items-center justify-center bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 active:bg-lsc-brown/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+              className="px-6 sm:px-8 py-3 min-h-[44px] inline-flex items-center justify-center bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 active:bg-lsc-brown/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
             >
               Apply for a Card
             </button>

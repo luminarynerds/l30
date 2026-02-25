@@ -342,14 +342,14 @@ export function AccessibilityOnboarding({
               <h2 id="onboarding-title" className="text-xl font-semibold text-earth-900 dark:text-earth-100">
                 {currentStep.title}
               </h2>
-              <p className="text-sm text-earth-500 dark:text-earth-400 mt-0.5">
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
                 {currentStep.description}
               </p>
             </div>
           </div>
           <button
             onClick={handleSkip}
-            className="p-2 text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors"
+            className="p-2 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
             aria-label="Skip onboarding"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -377,7 +377,7 @@ export function AccessibilityOnboarding({
                   Your accessibility preferences have been saved.
                   You can adjust them anytime using the accessibility widget or settings page.
                 </p>
-                <div className="flex items-center justify-center gap-2 text-sm text-earth-500 dark:text-earth-400">
+                <div className="flex items-center justify-center gap-2 text-sm text-earth-600 dark:text-earth-400">
                   <span>Press</span>
                   <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs">?</kbd>
                   <span>for keyboard shortcuts</span>
@@ -394,7 +394,7 @@ export function AccessibilityOnboarding({
                   {question.question}
                 </h3>
                 {question.helpText && (
-                  <p className="text-sm text-earth-500 dark:text-earth-400 mb-3">
+                  <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
                     {question.helpText}
                   </p>
                 )}
@@ -433,7 +433,7 @@ export function AccessibilityOnboarding({
                           </span>
                         </div>
                         {option.description && (
-                          <p className="text-xs text-earth-500 dark:text-earth-400 mt-1 ml-6">
+                          <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 ml-6">
                             {option.description}
                           </p>
                         )}
@@ -455,8 +455,8 @@ export function AccessibilityOnboarding({
           className={`
             flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium
             ${isFirstStep
-              ? 'text-earth-300 dark:text-earth-600 cursor-not-allowed'
-              : 'text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-800'
+              ? 'text-earth-300 dark:text-earth-400 cursor-not-allowed'
+              : 'text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800'
             }
           `}
           aria-label="Go back"
@@ -466,7 +466,7 @@ export function AccessibilityOnboarding({
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-earth-400">
+          <span className="text-xs text-earth-500 dark:text-earth-400">
             {currentStepIndex + 1} / {ONBOARDING_STEPS.length}
           </span>
         </div>

@@ -5,6 +5,7 @@ import {
   Mail,
   MapPin,
   Clock,
+  MessageCircle,
   HelpCircle,
   ChevronDown,
   Send,
@@ -12,6 +13,7 @@ import {
   Navigation,
   ArrowRight
 } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 
 interface FAQItem {
   question: string
@@ -101,21 +103,11 @@ export default function ContactPage(): React.ReactElement {
   }
 
   return (
-    <main className="space-y-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <section className="text-center py-6">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <Mail aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          </div>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Contact Us
-          </h1>
-        </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          Have a question or feedback? We would love to hear from you. Reach out using any of the methods below.
-        </p>
-      </section>
+    <StandardPageLayout
+      title="Contact Us"
+      subtitle="Have a question or feedback? We would love to hear from you. Reach out using any of the methods below."
+      icon={MessageCircle}
+    >
 
       {/* Quick Help Banner */}
       <section className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
@@ -241,7 +233,7 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.name}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
                 placeholder="Your name"
               />
             </div>
@@ -258,7 +250,7 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.email}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
                 placeholder="your.email@example.com"
               />
             </div>
@@ -298,7 +290,7 @@ export default function ContactPage(): React.ReactElement {
               rows={5}
               value={formData.message}
               onChange={handleInputChange}
-              className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors resize-none"
+              className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors resize-none"
               placeholder="How can we help you?"
             />
           </div>
@@ -439,6 +431,6 @@ export default function ContactPage(): React.ReactElement {
           </div>
         </div>
       </section>
-    </main>
+    </StandardPageLayout>
   )
 }

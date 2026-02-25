@@ -13,19 +13,19 @@ export default function KnowledgeBaseSearch({
   return (
     <div className="relative">
       <div className="relative">
-        <Search className="absolute left-3 top-3 w-5 h-5 text-earth-400" />
+        <Search className="absolute left-3 top-3 w-5 h-5 text-earth-500 dark:text-earth-400" />
         <input
           type="text"
           value={query}
           onChange={e => onQueryChange(e.target.value)}
           placeholder="Search policies, procedures, how-to guides..."
           aria-label="Search policies, procedures, how-to guides"
-          className="w-full pl-10 pr-10 py-2 border border-earth-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full pl-10 pr-10 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
         />
         {query && (
           <button
             onClick={() => onQueryChange('')}
-            className="absolute right-3 top-3 text-earth-400 hover:text-earth-600"
+            className="absolute right-3 top-3 text-earth-500 dark:text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
           >
             <X className="w-5 h-5" />
           </button>

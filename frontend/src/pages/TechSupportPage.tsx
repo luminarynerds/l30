@@ -17,6 +17,7 @@ import {
   Users,
   ArrowRight,
 } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, TechClass, TechHelpOption, QuickAccessSection } from '@/api/tech-support-api'
 
 type TabId = 'resources' | 'classes' | 'help'
@@ -166,44 +167,18 @@ export default function TechSupportPage(): React.ReactElement {
   })
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Monitor aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Tech Support Center
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                Free technology help, classes, and resources for all skill levels
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-8">
+    <StandardPageLayout
+      title="Tech Support Center"
+      subtitle="Free technology help, classes, and resources for all skill levels"
+      icon={Laptop}
+      isLoading={loading}
+    >
         {/* Error Alert */}
         {error && (
           <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
             <p className="text-red-800 dark:text-red-200">{error}</p>
           </div>
         )}
-
-        {/* Loading State */}
-        {loading && (
-          <div className="text-center py-16">
-            <div className="inline-block motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange"></div>
-            <p className="mt-4 text-lsc-dark dark:text-lsc-cream">Loading tech support information...</p>
-          </div>
-        )}
-
-        {!loading && (
-          <>
         {/* Interactive Guides CTA */}
         <Link to="/tech-support" className="block mb-8">
           <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
@@ -302,7 +277,7 @@ export default function TechSupportPage(): React.ReactElement {
                     placeholder="Search tech resources..." aria-label="Search tech resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -463,9 +438,6 @@ export default function TechSupportPage(): React.ReactElement {
             ))}
           </div>
         )}
-          </>
-        )}
-      </div>
-    </div>
+    </StandardPageLayout>
   )
 }

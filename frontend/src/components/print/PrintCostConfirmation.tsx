@@ -38,34 +38,34 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg max-w-md w-full mx-4 p-6">
-        <h2 className="text-2xl font-bold mb-4">Confirm Print Payment</h2>
+      <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full mx-4 p-6">
+        <h2 className="text-2xl font-bold mb-4 text-earth-900 dark:text-earth-50">Confirm Print Payment</h2>
 
         {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
             {error}
           </div>
         )}
 
-        <div className="bg-earth-50 rounded-lg p-4 mb-6">
+        <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-4 mb-6">
           <div className="mb-4">
-            <p className="text-sm text-earth-600">Job Name</p>
-            <p className="font-semibold">{pendingJob.job_name}</p>
+            <p className="text-sm text-earth-600 dark:text-earth-400">Job Name</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">{pendingJob.job_name}</p>
           </div>
           <div className="mb-4">
-            <p className="text-sm text-earth-600">Total Pages</p>
-            <p className="font-semibold">{pendingJob.pages * pendingJob.copies}</p>
+            <p className="text-sm text-earth-600 dark:text-earth-400">Total Pages</p>
+            <p className="font-semibold text-earth-900 dark:text-earth-50">{pendingJob.pages * pendingJob.copies}</p>
           </div>
-          <div className="border-t pt-4">
+          <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
             <div className="flex justify-between items-center">
-              <span className="font-semibold">Total Cost:</span>
+              <span className="font-semibold text-earth-900 dark:text-earth-50">Total Cost:</span>
               <span className="text-2xl font-bold text-blue-600">${totalCost.toFixed(2)}</span>
             </div>
           </div>
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-medium text-earth-700 mb-3">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-3">
             Payment Method
           </label>
           <div className="space-y-2">
@@ -77,7 +77,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
                 className="rounded-full"
               />
-              <span className="ml-2">Credit/Debit Card</span>
+              <span className="ml-2 text-earth-900 dark:text-earth-50">Credit/Debit Card</span>
             </label>
             <label className="flex items-center">
               <input
@@ -87,7 +87,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
                 className="rounded-full"
               />
-              <span className="ml-2">Cash (at release station)</span>
+              <span className="ml-2 text-earth-900 dark:text-earth-50">Cash (at release station)</span>
             </label>
             <label className="flex items-center">
               <input
@@ -97,16 +97,16 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
                 className="rounded-full"
               />
-              <span className="ml-2">Account Balance</span>
+              <span className="ml-2 text-earth-900 dark:text-earth-50">Account Balance</span>
             </label>
           </div>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-6">
-          <p className="text-sm text-blue-700">
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-6">
+          <p className="text-sm text-blue-700 dark:text-blue-300">
             <strong>Your Release Code:</strong> <span className="font-mono font-bold text-lg">{releaseCode}</span>
           </p>
-          <p className="text-sm text-blue-600 mt-2">
+          <p className="text-sm text-blue-600 dark:text-blue-400 mt-2">
             Save this code to collect your prints at any print release station.
           </p>
         </div>
@@ -114,7 +114,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
         <div className="flex gap-4">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2 border border-earth-300 rounded-lg text-earth-700 hover:bg-earth-50"
+            className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
             disabled={loading}
           >
             Cancel

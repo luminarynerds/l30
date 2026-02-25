@@ -87,17 +87,17 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-xl font-bold text-earth-900">
+          <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">
             {isTeamView ? 'Team PTO Calendar' : 'Your PTO Calendar'}
           </h2>
-          {userName && <p className="text-sm text-earth-600">{userName}</p>}
+          {userName && <p className="text-sm text-earth-600 dark:text-earth-400">{userName}</p>}
         </div>
         <div className="text-center">
-          <p className="text-lg font-semibold text-earth-900">
+          <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </p>
         </div>
@@ -107,9 +107,9 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
       <div className="flex justify-between items-center mb-6">
         <button
           onClick={prevMonth}
-          className="p-2 hover:bg-earth-100 rounded-lg transition-colors"
+          className="p-2 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
-          <ChevronLeft className="w-5 h-5 text-earth-600" />
+          <ChevronLeft className="w-5 h-5 text-earth-600 dark:text-earth-400" />
         </button>
         <div className="flex gap-2">
           <button
@@ -121,9 +121,9 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
         </div>
         <button
           onClick={nextMonth}
-          className="p-2 hover:bg-earth-100 rounded-lg transition-colors"
+          className="p-2 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
-          <ChevronRight className="w-5 h-5 text-earth-600" />
+          <ChevronRight className="w-5 h-5 text-earth-600 dark:text-earth-400" />
         </button>
       </div>
 
@@ -132,24 +132,24 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
         {['vacation', 'sick', 'personal', 'bereavement', 'medical'].map(type => (
           <div key={type} className="flex items-center gap-2">
             <div className={`w-3 h-3 rounded ${getTypeColor(type)}`}></div>
-            <span className="text-earth-700 capitalize">{type}</span>
+            <span className="text-earth-700 dark:text-earth-200 capitalize">{type}</span>
           </div>
         ))}
       </div>
 
       {/* Calendar Grid */}
-      <div className="border border-earth-200 rounded-lg overflow-hidden">
+      <div className="border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden">
         {/* Day Headers */}
-        <div className="grid grid-cols-7 gap-0 bg-earth-100">
+        <div className="grid grid-cols-7 gap-0 bg-earth-100 dark:bg-earth-700">
           {dayNames.map(day => (
-            <div key={day} className="p-2 text-center font-semibold text-earth-700 text-sm border-r border-b border-earth-200 last:border-r-0">
+            <div key={day} className="p-2 text-center font-semibold text-earth-700 dark:text-earth-200 text-sm border-r border-b border-earth-200 dark:border-earth-700 last:border-r-0">
               {day}
             </div>
           ))}
         </div>
 
         {/* Calendar Days */}
-        <div className="grid grid-cols-7 gap-0 bg-white">
+        <div className="grid grid-cols-7 gap-0 bg-white dark:bg-earth-800">
           {days.map((day, index) => {
             const dayRequests = day ? getRequestsForDate(day) : [];
             const isToday = day && day.toDateString() === new Date().toDateString();
@@ -159,15 +159,15 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
               <div
                 key={index}
                 className={`
-                  min-h-20 p-2 border border-earth-200 text-sm
-                  ${!day ? 'bg-earth-50' : 'bg-white'}
-                  ${isToday ? 'bg-yellow-50' : ''}
-                  ${!isCurrentMonth ? 'text-earth-400' : 'text-earth-900'}
+                  min-h-20 p-2 border border-earth-200 dark:border-earth-700 text-sm
+                  ${!day ? 'bg-earth-50 dark:bg-earth-900' : 'bg-white dark:bg-earth-800'}
+                  ${isToday ? 'bg-yellow-50 dark:bg-yellow-900/20' : ''}
+                  ${!isCurrentMonth ? 'text-earth-500 dark:text-earth-400' : 'text-earth-900 dark:text-earth-50'}
                 `}
               >
                 {day && (
                   <>
-                    <p className={`font-medium mb-1 ${isToday ? 'text-yellow-700' : ''}`}>
+                    <p className={`font-medium mb-1 ${isToday ? 'text-yellow-700 dark:text-yellow-300' : ''}`}>
                       {day.getDate()}
                     </p>
                     <div className="space-y-1">
@@ -181,7 +181,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
                         </div>
                       ))}
                       {dayRequests.length > 2 && (
-                        <p className="text-xs text-earth-600 px-1">+{dayRequests.length - 2} more</p>
+                        <p className="text-xs text-earth-600 dark:text-earth-400 px-1">+{dayRequests.length - 2} more</p>
                       )}
                     </div>
                   </>
@@ -195,17 +195,17 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
       {/* Stats */}
       {requests.length > 0 && (
         <div className="mt-6 grid grid-cols-4 gap-4">
-          <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
             <p className="text-xs text-blue-600 font-medium">Total Approved</p>
-            <p className="text-lg font-bold text-blue-700">{requests.filter(r => r.status === 'approved').length}</p>
+            <p className="text-lg font-bold text-blue-700 dark:text-blue-300">{requests.filter(r => r.status === 'approved').length}</p>
           </div>
-          <div className="p-3 bg-purple-50 rounded-lg border border-purple-200">
+          <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
             <p className="text-xs text-purple-600 font-medium">Pending</p>
-            <p className="text-lg font-bold text-purple-700">{requests.filter(r => r.status === 'submitted').length}</p>
+            <p className="text-lg font-bold text-purple-700 dark:text-purple-300">{requests.filter(r => r.status === 'submitted').length}</p>
           </div>
-          <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+          <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
             <p className="text-xs text-green-600 font-medium">Total Days</p>
-            <p className="text-lg font-bold text-green-700">
+            <p className="text-lg font-bold text-green-700 dark:text-green-300">
               {requests.reduce((sum, r) => {
                 const start = new Date(r.start_date);
                 const end = new Date(r.end_date);
@@ -213,17 +213,17 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
               }, 0)}
             </p>
           </div>
-          <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
+          <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
             <p className="text-xs text-orange-600 font-medium">This Year</p>
-            <p className="text-lg font-bold text-orange-700">{new Date().getFullYear()}</p>
+            <p className="text-lg font-bold text-orange-700 dark:text-orange-300">{new Date().getFullYear()}</p>
           </div>
         </div>
       )}
 
       {/* Empty State */}
       {requests.length === 0 && (
-        <div className="mt-6 p-8 text-center bg-earth-50 rounded-lg">
-          <p className="text-earth-600">No PTO requests scheduled yet</p>
+        <div className="mt-6 p-8 text-center bg-earth-50 dark:bg-earth-900 rounded-lg">
+          <p className="text-earth-600 dark:text-earth-400">No PTO requests scheduled yet</p>
         </div>
       )}
     </div>

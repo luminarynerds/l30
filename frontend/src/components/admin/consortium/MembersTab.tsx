@@ -208,7 +208,7 @@ function MembersTab({
                                 name: `Library System #${member.library_system_id}`,
                               })
                             }}
-                            className="p-2 text-amber-600 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
+                            className="p-2 text-amber-600 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
                             title="Suspend member"
                           >
                             <Pause className="w-4 h-4" />
@@ -223,7 +223,7 @@ function MembersTab({
                                 name: `Library System #${member.library_system_id}`,
                               })
                             }}
-                            className="p-2 text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="p-2 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
                             title="Activate member"
                           >
                             <Play className="w-4 h-4" />

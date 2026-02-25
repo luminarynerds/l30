@@ -248,7 +248,7 @@ export default function StaffPositivityHubPage(): React.ReactElement {
                         </div>
                         <button
                           onClick={() => handleDeleteEntry(entry.id)}
-                          className="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-300 transition-colors whitespace-nowrap"
+                          className="text-xs text-red-500 hover:text-red-700 dark:text-red-300 dark:hover:text-red-300 transition-colors whitespace-nowrap"
                         >
                           Delete
                         </button>

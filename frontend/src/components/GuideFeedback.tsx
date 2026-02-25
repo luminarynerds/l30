@@ -105,7 +105,7 @@ export default function GuideFeedback({
               : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-green-50 dark:hover:bg-green-900/20'
           }`}
         >
-          <ThumbsUp className="w-4 h-4" />
+          <ThumbsUp aria-hidden="true" className="w-4 h-4" />
           <span className="text-sm">Yes, helpful</span>
         </button>
 
@@ -120,7 +120,7 @@ export default function GuideFeedback({
               : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-orange-50 dark:hover:bg-orange-900/20'
           }`}
         >
-          <ThumbsDown className="w-4 h-4" />
+          <ThumbsDown aria-hidden="true" className="w-4 h-4" />
           <span className="text-sm">Not helpful</span>
         </button>
       </div>
@@ -134,7 +134,7 @@ export default function GuideFeedback({
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Let us know what we can improve..."
-            className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             rows={3}
           />
         </div>
