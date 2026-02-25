@@ -101,6 +101,19 @@ Examples:
 - [ ] Type checking passes
 - [ ] All CI checks pass
 
+### Task Review Checklist
+
+Every PR must include a completed **Task Review Checklist** (populated automatically via the PR template). After finishing your implementation, fill out these sections honestly:
+
+1. **3 things you might have missed** -- Forces you to re-examine your work
+2. **3 assumptions that could be wrong** -- Surfaces hidden dependencies
+3. **3 edge cases not covered** -- Identifies gaps in testing
+4. **What would make this fail** -- Stress-tests your mental model
+5. **Confidence rating (1-10)** -- Calibrates reviewer attention
+6. **What would increase confidence** -- Guides follow-up work
+
+This structured self-review catches issues before reviewers do and improves the quality of every contribution. The PR template at `.github/PULL_REQUEST_TEMPLATE.md` includes these sections automatically.
+
 ## Reporting Issues
 
 When reporting issues, please include:
