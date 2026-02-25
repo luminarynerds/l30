@@ -384,7 +384,12 @@ async def cancel_reservation(
     reason: str | None = None,
     cancel_future_occurrences: bool = False,
 ) -> RoomReservation:
-    """Cancel a reservation."""
+    """
+    Cancel a reservation.
+
+    When a reservation is cancelled, notify any waitlisted patrons who may be interested
+    in the newly freed time slot.
+    """
     reservation.status = ReservationStatus.cancelled
     reservation.cancelled_at = datetime.now(timezone.utc)
     reservation.cancelled_by = cancelled_by.id if cancelled_by else None
@@ -410,6 +415,19 @@ async def cancel_reservation(
                 "parent_id": reservation.parent_reservation_id,
                 "now": now,
             }
+        )
+
+    # Notify waitlisted patrons of the freed time slot
+    room_result = await db.execute(
+        select(Room).where(Room.id == reservation.room_id)
+    )
+    room = room_result.scalar_one_or_none()
+
+    if room:
+        await notify_waitlist_if_available(
+            db, room,
+            reservation.start_time,
+            reservation.end_time
         )
 
     return reservation
@@ -478,6 +496,27 @@ async def get_active_waitlist(
         .order_by(RoomWaitlist.created_at)
     )
     return list(result.scalars().all())
+
+
+async def get_waitlist_position(
+    db: AsyncSession,
+    waitlist_entry: RoomWaitlist,
+) -> int:
+    """
+    Get the position of a waitlist entry in the queue (1-indexed).
+
+    Position is determined by creation date (FIFO) among active entries
+    for the same room.
+    """
+    result = await db.execute(
+        select(func.count(RoomWaitlist.id) + 1)
+        .where(RoomWaitlist.room_id == waitlist_entry.room_id)
+        .where(RoomWaitlist.status == RoomWaitlistStatus.pending)
+        .where(RoomWaitlist.expires_at > datetime.now(timezone.utc))
+        .where(RoomWaitlist.created_at < waitlist_entry.created_at)
+    )
+    position = result.scalar() or 1
+    return position
 
 
 async def notify_waitlist_if_available(

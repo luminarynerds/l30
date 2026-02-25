@@ -980,12 +980,17 @@ async def join_waitlist(
     await db.commit()
     await db.refresh(waitlist_entry)
 
+    # Calculate position in queue
+    position = await room_service.get_waitlist_position(db, waitlist_entry)
+
     logger.info(
         f"Patron added to waitlist",
-        extra={"room_id": room.id, "patron_id": current_user.id}
+        extra={"room_id": room.id, "patron_id": current_user.id, "position": position}
     )
 
-    return WaitlistResponse.model_validate(waitlist_entry)
+    response_data = WaitlistResponse.model_validate(waitlist_entry)
+    response_data.position = position
+    return response_data
 
 
 @router.get("/my/waitlist", response_model=WaitlistListResponse)
@@ -1016,8 +1021,18 @@ async def get_my_waitlist(
     result = await db.execute(query)
     waitlist_entries = list(result.scalars().all())
 
+    # Build response items with positions
+    items = []
+    for entry in waitlist_entries:
+        response_data = WaitlistResponse.model_validate(entry)
+        # Only calculate position for pending entries
+        if entry.status == "pending":
+            position = await room_service.get_waitlist_position(db, entry)
+            response_data.position = position
+        items.append(response_data)
+
     return WaitlistListResponse(
-        items=[WaitlistResponse.model_validate(entry) for entry in waitlist_entries],
+        items=items,
         total=total,
         page=page,
         per_page=per_page,
