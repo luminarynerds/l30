@@ -28,18 +28,18 @@ class UserRole(str, Enum):
 
 class NoticePreference(str, Enum):
     """Patron notice delivery preference"""
-    EMAIL = "email"
-    SMS = "sms"
-    PRINT = "print"
-    NONE = "none"
+    EMAIL = "EMAIL"
+    SMS = "SMS"
+    PRINT = "PRINT"
+    NONE = "NONE"
 
 
 class AddressStatus(str, Enum):
     """Status of patron's mailing address"""
-    VALID = "valid"
-    UNVERIFIED = "unverified"
-    RETURNED_MAIL = "returned_mail"
-    INVALID = "invalid"
+    VALID = "VALID"
+    UNVERIFIED = "UNVERIFIED"
+    RETURNED_MAIL = "RETURNED_MAIL"
+    INVALID = "INVALID"
 
 
 class PatronStatus(str, Enum):
@@ -53,10 +53,10 @@ class PatronStatus(str, Enum):
     - blocked: Administrative action by staff. Requires staff intervention to unblock.
     - deceased: Patron has passed away - all circulation blocked
     """
-    ACTIVE = "active"
-    SUSPENDED = "suspended"
-    BLOCKED = "blocked"
-    DECEASED = "deceased"
+    ACTIVE = "ACTIVE"
+    SUSPENDED = "SUSPENDED"
+    BLOCKED = "BLOCKED"
+    DECEASED = "DECEASED"
 
 
 class User(Base):
