@@ -1,26 +1,30 @@
 /**
  * Shift Swap Board View
  *
- * Displays shift swap listings in a grid
+ * Displays shift swap listings in a grid with one-click claim support
  */
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Listing } from '../../pages/ShiftSwapBoard'
 
 interface Props {
   listings: Listing[]
   onListingClick: (listing: Listing) => void
+  onQuickClaim?: (listing: Listing) => Promise<void>
   isLoading?: boolean
 }
 
 export const ShiftSwapBoardView: React.FC<Props> = ({
   listings,
   onListingClick,
+  onQuickClaim,
   isLoading = false,
 }) => {
+  const [claimingId, setClaimingId] = useState<number | null>(null)
+
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr)
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
   }
 
   const formatTime = (timeStr: string) => {
@@ -36,8 +40,20 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
       case 'opening': return '#FF6B6B'
       case 'closing': return '#4ECDC4'
       case 'mid_day': return '#95E1D3'
+      case 'full_day': return '#6C5CE7'
       case 'partial': return '#FFE66D'
       default: return '#999'
+    }
+  }
+
+  const getShiftTypeLabel = (type: string) => {
+    switch (type) {
+      case 'opening': return 'Opening'
+      case 'closing': return 'Closing'
+      case 'mid_day': return 'Mid-Day'
+      case 'full_day': return 'Full Day'
+      case 'partial': return 'Partial'
+      default: return type
     }
   }
 
@@ -49,6 +65,18 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
       case 'withdrawn': return <span className="badge badge-gray">Withdrawn</span>
       case 'expired': return <span className="badge badge-red">Expired</span>
       default: return null
+    }
+  }
+
+  const handleQuickClaim = async (e: React.MouseEvent, listing: Listing) => {
+    e.stopPropagation()
+    if (!onQuickClaim || claimingId) return
+
+    setClaimingId(listing.id)
+    try {
+      await onQuickClaim(listing)
+    } finally {
+      setClaimingId(null)
     }
   }
 
@@ -70,10 +98,10 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
           >
             <div className="card-header">
               <div className="shift-type-badge" style={{ backgroundColor: getShiftTypeColor(listing.shift_type) }}>
-                {listing.shift_type.toUpperCase()}
+                {getShiftTypeLabel(listing.shift_type)}
               </div>
               <div className="listing-type-badge">
-                {listing.listing_type === 'giving_away' ? '📤 Offering' : '📥 Seeking'}
+                {listing.listing_type === 'giving_away' ? 'Offering' : 'Seeking'}
               </div>
             </div>
 
@@ -108,12 +136,30 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
               <div className="status">
                 {getStatusBadge(listing.status)}
               </div>
-              {listing.listing_type === 'giving_away' && listing.status === 'open' && (
+              {listing.listing_type === 'giving_away' && listing.status === 'open' && onQuickClaim && (
+                <button
+                  className="btn btn-sm btn-take-it"
+                  onClick={(e) => handleQuickClaim(e, listing)}
+                  disabled={claimingId === listing.id}
+                >
+                  {claimingId === listing.id ? 'Claiming...' : "I'll Take It"}
+                </button>
+              )}
+              {listing.listing_type === 'looking_for' && listing.status === 'open' && onQuickClaim && (
+                <button
+                  className="btn btn-sm btn-help"
+                  onClick={(e) => handleQuickClaim(e, listing)}
+                  disabled={claimingId === listing.id}
+                >
+                  {claimingId === listing.id ? 'Claiming...' : 'I Can Help'}
+                </button>
+              )}
+              {!onQuickClaim && listing.listing_type === 'giving_away' && listing.status === 'open' && (
                 <button className="btn btn-sm btn-primary">
                   I'll Take It
                 </button>
               )}
-              {listing.listing_type === 'looking_for' && listing.status === 'open' && (
+              {!onQuickClaim && listing.listing_type === 'looking_for' && listing.status === 'open' && (
                 <button className="btn btn-sm btn-secondary">
                   I Can Help
                 </button>
