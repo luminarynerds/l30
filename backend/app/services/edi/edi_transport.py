@@ -31,6 +31,8 @@ class TransportResult:
     file_path: str | None = None
     error: str | None = None
     bytes_transferred: int = 0
+    latency_ms: float | None = None
+    auth_status: str | None = None
 
 
 @dataclass
@@ -106,9 +108,17 @@ class EDITransport:
 
     async def _test_sftp_connection(self) -> TransportResult:
         """Test SFTP connection."""
+        import time
+
         def _connect():
-            transport = paramiko.Transport((self.host, self.port))
+            import time
+            start_time = time.time()
+            transport = None
+            auth_status = "pending"
+
             try:
+                transport = paramiko.Transport((self.host, self.port))
+
                 if self.ssh_key:
                     # Load private key
                     key_file = io.StringIO(self.ssh_key)
@@ -118,8 +128,10 @@ class EDITransport:
                         key_file.seek(0)
                         pkey = paramiko.Ed25519Key.from_private_key(key_file)
                     transport.connect(username=self.username, pkey=pkey)
+                    auth_status = "authenticated_with_key"
                 else:
                     transport.connect(username=self.username, password=self.password)
+                    auth_status = "authenticated_with_password"
 
                 sftp = paramiko.SFTPClient.from_transport(transport)
 
@@ -131,44 +143,71 @@ class EDITransport:
 
                 sftp.close()
                 transport.close()
-                return True, "SFTP connection successful"
+
+                latency_ms = (time.time() - start_time) * 1000
+                return True, "SFTP connection successful", latency_ms, auth_status
             except Exception as e:
-                transport.close()
+                if transport:
+                    transport.close()
+                latency_ms = (time.time() - start_time) * 1000
                 raise e
 
-        success, message = await asyncio.get_event_loop().run_in_executor(
+        success, message, latency_ms, auth_status = await asyncio.get_event_loop().run_in_executor(
             None, _connect
         )
-        return TransportResult(success=success, message=message)
+        return TransportResult(
+            success=success,
+            message=message,
+            latency_ms=latency_ms,
+            auth_status=auth_status
+        )
 
     async def _test_ftp_connection(self) -> TransportResult:
         """Test FTP/FTPS connection."""
+        import time
+
         def _connect():
-            if self.protocol == TransportProtocol.FTPS:
-                context = ssl.create_default_context()
-                ftp = ftplib.FTP_TLS(context=context)
-            else:
-                ftp = ftplib.FTP()
+            import time
+            start_time = time.time()
+            auth_status = "pending"
 
-            ftp.connect(self.host, self.port, timeout=30)
-            ftp.login(self.username, self.password or "")
-
-            if self.protocol == TransportProtocol.FTPS:
-                ftp.prot_p()  # Switch to secure data connection
-
-            # Test directory access
             try:
-                ftp.cwd(self.outbound_dir)
-            except ftplib.error_perm:
-                pass  # Directory might not exist yet
+                if self.protocol == TransportProtocol.FTPS:
+                    context = ssl.create_default_context()
+                    ftp = ftplib.FTP_TLS(context=context)
+                else:
+                    ftp = ftplib.FTP()
 
-            ftp.quit()
-            return True, "FTP connection successful"
+                ftp.connect(self.host, self.port, timeout=30)
+                ftp.login(self.username, self.password or "")
+                auth_status = "authenticated_with_password"
 
-        success, message = await asyncio.get_event_loop().run_in_executor(
+                if self.protocol == TransportProtocol.FTPS:
+                    ftp.prot_p()  # Switch to secure data connection
+
+                # Test directory access
+                try:
+                    ftp.cwd(self.outbound_dir)
+                except ftplib.error_perm:
+                    pass  # Directory might not exist yet
+
+                ftp.quit()
+
+                latency_ms = (time.time() - start_time) * 1000
+                return True, "FTP connection successful", latency_ms, auth_status
+            except Exception as e:
+                latency_ms = (time.time() - start_time) * 1000
+                raise e
+
+        success, message, latency_ms, auth_status = await asyncio.get_event_loop().run_in_executor(
             None, _connect
         )
-        return TransportResult(success=success, message=message)
+        return TransportResult(
+            success=success,
+            message=message,
+            latency_ms=latency_ms,
+            auth_status=auth_status
+        )
 
     async def upload_file(
         self,
