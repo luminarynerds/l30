@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
 
 // ==================== Panic Alert Types ====================
 
@@ -204,11 +205,13 @@ export async function resolvePanicAlert(
  * Get current user's panic alert notification preferences
  */
 export async function getMyNotificationPreferences(): Promise<PanicAlertNotificationPreferences | null> {
+  const token = getAccessToken()
   try {
     return await fetchApi<PanicAlertNotificationPreferences>(
       '/panic-alerts/preferences/me',
       {
         method: 'GET',
+        ...(token ? { token } : {}),
       },
     )
   } catch (error: unknown) {
@@ -225,12 +228,14 @@ export async function getMyNotificationPreferences(): Promise<PanicAlertNotifica
 export async function setMyNotificationPreferences(
   preferences: PanicAlertNotificationPreferencesCreate,
 ): Promise<PanicAlertNotificationPreferences> {
+  const token = getAccessToken()
   try {
     return await fetchApi<PanicAlertNotificationPreferences>(
       '/panic-alerts/preferences/me',
       {
         method: 'POST',
         body: preferences,
+        ...(token ? { token } : {}),
       },
     )
   } catch (error: unknown) {
