@@ -30,25 +30,9 @@ from ....schemas.acquisition import (
     FundRolloverResponse, FundUpdate
 )
 from ..auth import get_current_user
+from ..dependencies import require_staff, require_director
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-funds"])
-
-
-# ============ Authorization Helpers ============
-
-
-def require_staff(user: User):
-    """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-
-
-def require_director(user: User):
-    """Require user to be admin/director for approvals"""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Director access required for approvals"
-        )
 
 
 # ============ Fund Routes ============

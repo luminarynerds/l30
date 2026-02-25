@@ -16,7 +16,7 @@ from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...core.pagination_config import PaginationDefaults
+from ...core.pagination import PaginationParams, calculate_total_pages
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, UserRole
 from .auth import get_current_user
@@ -190,8 +190,7 @@ async def get_privacy_audit_logs(
     days_back: int = Query(
         30, ge=1, le=365, description="Number of days to look back (default: 30)"
     ),
-    page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Results per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(verify_staff_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
@@ -267,8 +266,7 @@ async def get_privacy_audit_logs(
     query = query.order_by(desc(AuditLog.created_at))
 
     # Apply pagination
-    offset = (page - 1) * page_size
-    query = query.offset(offset).limit(page_size)
+    query = query.offset(pagination.offset).limit(pagination.limit)
 
     # Execute query
     result = await db.execute(query)
@@ -294,12 +292,12 @@ async def get_privacy_audit_logs(
             )
         )
 
-    total_pages = (total + page_size - 1) // page_size
+    total_pages = calculate_total_pages(total, pagination.page_size)
 
     return PrivacyAuditLogsResponse(
         total=total,
-        page=page,
-        page_size=page_size,
+        page=pagination.page,
+        page_size=pagination.page_size,
         total_pages=total_pages,
         logs=log_items,
     )
@@ -317,8 +315,7 @@ async def get_user_privacy_changes(
     days_back: int = Query(
         90, ge=1, le=365, description="Number of days to look back (default: 90)"
     ),
-    page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Results per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(verify_staff_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
@@ -359,8 +356,7 @@ async def get_user_privacy_changes(
     query = query.order_by(desc(AuditLog.created_at))
 
     # Apply pagination
-    offset = (page - 1) * page_size
-    query = query.offset(offset).limit(page_size)
+    query = query.offset(pagination.offset).limit(pagination.limit)
 
     # Execute query
     result = await db.execute(query)
@@ -386,12 +382,12 @@ async def get_user_privacy_changes(
             )
         )
 
-    total_pages = (total + page_size - 1) // page_size
+    total_pages = calculate_total_pages(total, pagination.page_size)
 
     return PrivacyAuditLogsResponse(
         total=total,
-        page=page,
-        page_size=page_size,
+        page=pagination.page,
+        page_size=pagination.page_size,
         total_pages=total_pages,
         logs=log_items,
     )
@@ -409,8 +405,7 @@ async def get_privacy_changes_by_type(
     days_back: int = Query(
         30, ge=1, le=365, description="Number of days to look back (default: 30)"
     ),
-    page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Results per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(verify_staff_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
@@ -448,8 +443,7 @@ async def get_privacy_changes_by_type(
     query = query.order_by(desc(AuditLog.created_at))
 
     # Apply pagination
-    offset = (page - 1) * page_size
-    paginated_result = await db.execute(query.offset(offset).limit(page_size))
+    paginated_result = await db.execute(query.offset(pagination.offset).limit(pagination.limit))
     paginated_logs = paginated_result.scalars().all()
 
     # Build response
@@ -472,12 +466,12 @@ async def get_privacy_changes_by_type(
             )
         )
 
-    total_pages = (total + page_size - 1) // page_size
+    total_pages = calculate_total_pages(total, pagination.page_size)
 
     return PrivacyAuditLogsResponse(
         total=total,
-        page=page,
-        page_size=page_size,
+        page=pagination.page,
+        page_size=pagination.page_size,
         total_pages=total_pages,
         logs=log_items,
     )
@@ -502,8 +496,7 @@ async def get_staff_activity_audit_logs(
     end_date: Optional[date] = Query(
         None, description="End date (YYYY-MM-DD)"
     ),
-    page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    page_size: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Results per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(verify_staff_access),
     db: AsyncSession = Depends(get_db),
 ) -> StaffAuditLogsResponse:
@@ -558,8 +551,7 @@ async def get_staff_activity_audit_logs(
     total = total_result.scalar() or 0
 
     query = query.order_by(desc(AuditLog.created_at))
-    offset = (page - 1) * page_size
-    query = query.offset(offset).limit(page_size)
+    query = query.offset(pagination.offset).limit(pagination.limit)
 
     result = await db.execute(query)
     logs = result.scalars().all()
@@ -578,12 +570,12 @@ async def get_staff_activity_audit_logs(
         for log in logs
     ]
 
-    total_pages = (total + page_size - 1) // page_size
+    total_pages = calculate_total_pages(total, pagination.page_size)
 
     return StaffAuditLogsResponse(
         total=total,
-        page=page,
-        page_size=page_size,
+        page=pagination.page,
+        page_size=pagination.page_size,
         total_pages=total_pages,
         logs=log_items,
     )

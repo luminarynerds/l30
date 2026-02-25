@@ -26,6 +26,7 @@ from ....models.catalog import CatalogItem
 from ....models.user import User, UserRole
 from ....schemas.acquisition import ExternalSearchResponse, ExternalSearchResult
 from ..auth import get_current_user
+from ..dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -178,11 +179,6 @@ def isbn_13_to_10(isbn_13: str) -> str | None:
     check_char = 'X' if check == 10 else str(check)
     return isbn_9 + check_char
 
-
-def require_staff(user: User):
-    """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 @router.get("/external-search", response_model=ExternalSearchResponse)

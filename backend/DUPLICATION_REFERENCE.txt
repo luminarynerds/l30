@@ -1,0 +1,192 @@
+LSC BACKEND DUPLICATION - DETAILED REFERENCE WITH LINE NUMBERS
+==============================================================
+
+=== DUPLICATE ROUTE FILES - COMPLETE LIST ===
+
+ACQUISITION MODULE:
+  Root-level file → Subdirectory file
+  /opt/lsc/backend/app/api/v1/acquisition_external.py (215 lines) → acquisition/external.py
+  /opt/lsc/backend/app/api/v1/acquisition_po.py (769 lines) → acquisition/po.py (790 lines) **769 vs 790 = 21 line diff**
+  /opt/lsc/backend/app/api/v1/acquisition_selection.py → acquisition/selection.py
+  /opt/lsc/backend/app/api/v1/acquisition_vendors.py → acquisition/vendors.py
+
+BOARD MODULE:
+  /opt/lsc/backend/app/api/v1/board_committees.py → board/committees.py
+  /opt/lsc/backend/app/api/v1/board_meeting_prep.py → board/main.py (different name)
+  /opt/lsc/backend/app/api/v1/board_motions.py → board/motions.py
+  + 15 more board files (committees, motions, members, meetings, notices, reports, etc.)
+
+STRATEGIC MODULE:
+  /opt/lsc/backend/app/api/v1/strategic_admin.py → strategic/admin.py
+  /opt/lsc/backend/app/api/v1/strategic_board.py → strategic/board.py
+  /opt/lsc/backend/app/api/v1/strategic_goals.py → strategic/goals.py
+  /opt/lsc/backend/app/api/v1/strategic_milestones.py → strategic/milestones.py
+  /opt/lsc/backend/app/api/v1/strategic_plans.py → strategic/plans.py
+
+INDIE MODULE:
+  /opt/lsc/backend/app/api/v1/indie_admin_advanced.py → indie/admin_advanced.py (implied)
+  /opt/lsc/backend/app/api/v1/indie_author_dashboard.py → indie/author_dashboard.py
+  /opt/lsc/backend/app/api/v1/indie_authors.py → indie/authors.py
+  /opt/lsc/backend/app/api/v1/indie_catalog.py → indie/catalog.py
+  /opt/lsc/backend/app/api/v1/indie_content.py → indie/content.py
+  /opt/lsc/backend/app/api/v1/indie_discovery.py → indie/discovery.py
+  /opt/lsc/backend/app/api/v1/indie_discovery_collections.py → indie/discovery_collections.py
+  /opt/lsc/backend/app/api/v1/indie_discovery_search.py → indie/discovery_search.py
+  /opt/lsc/backend/app/api/v1/indie_engagement.py → indie/engagement.py
+  /opt/lsc/backend/app/api/v1/indie_lending.py → indie/lending.py
+  /opt/lsc/backend/app/api/v1/indie_marc.py → indie/marc.py
+  /opt/lsc/backend/app/api/v1/indie_reading_lists.py → indie/reading_lists.py
+  /opt/lsc/backend/app/api/v1/indie_recommendations.py → indie/recommendations.py
+  /opt/lsc/backend/app/api/v1/indie_review.py → indie/review.py
+  /opt/lsc/backend/app/api/v1/indie_royalties.py → indie/royalties.py
+  /opt/lsc/backend/app/api/v1/indie_stripe_connect.py → indie/stripe_connect.py
+  /opt/lsc/backend/app/api/v1/indie_tax_compliance.py → indie/tax_compliance.py
+
+STAFF MODULE:
+  /opt/lsc/backend/app/api/v1/staff_catalog.py → staff/catalog.py
+  /opt/lsc/backend/app/api/v1/staff_command_search.py → staff/staff_search.py
+  /opt/lsc/backend/app/api/v1/staff_fines.py → staff/fines.py (implied)
+  /opt/lsc/backend/app/api/v1/staff_makerspace.py → staff/makerspace.py (implied)
+  /opt/lsc/backend/app/api/v1/staff_outreach.py → staff/outreach.py
+  /opt/lsc/backend/app/api/v1/staff_panic_alerts.py → staff/panic_alerts.py (implied)
+  /opt/lsc/backend/app/api/v1/staff_patrons_account.py → staff/patrons_account.py **ALREADY A SHIM**
+  /opt/lsc/backend/app/api/v1/staff_positivity.py → staff/positivity.py (implied)
+  /opt/lsc/backend/app/api/v1/staff_reports.py → staff/reports.py (implied)
+  /opt/lsc/backend/app/api/v1/staff_rooms.py → staff/rooms.py
+  /opt/lsc/backend/app/api/v1/staff_tech_booking.py → staff/tech_booking.py
+
+LEGAL MODULE (if exists):
+  /opt/lsc/backend/app/api/v1/legal_* (various) → legal/* (various)
+
+TOTAL: ~60+ files in duplicate pairs
+
+
+=== DUPLICATE AUTHORIZATION FUNCTIONS ===
+
+LOCATION OF CANONICAL VERSIONS:
+  /opt/lsc/backend/app/api/v1/dependencies.py:70-89
+    async def require_staff(current_user: User = Depends(get_current_user)) -> User:
+    
+  /opt/lsc/backend/app/api/v1/dependencies.py:92-109
+    async def require_admin(current_user: User = Depends(get_current_user)) -> User:
+    
+  /opt/lsc/backend/app/api/v1/dependencies.py:112-128
+    async def require_director(current_user: User = Depends(get_current_user)) -> User:
+    
+  /opt/lsc/backend/app/api/v1/dependencies.py:131-146
+    async def require_super_admin(current_user: User = Depends(get_current_user)) -> User:
+
+DUPLICATES TO REMOVE:
+  /opt/lsc/backend/app/api/v1/acquisition_external.py:182 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/acquisition_po.py:48 - def require_staff(user: User) -> None:  **BUG: doesn't return**
+  /opt/lsc/backend/app/api/v1/acquisition_po.py:54 - def require_director(user: User) -> None:
+  /opt/lsc/backend/app/api/v1/acquisition_selection.py:35 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/acquisition_vendors.py:22 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/announcements.py:80 - def require_admin(user: User) -> User:
+  /opt/lsc/backend/app/api/v1/attendance.py:46 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/audit_reversal.py:63 - async def require_admin_for_reversal(...)
+  /opt/lsc/backend/app/api/v1/cannabis_strains.py:114 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/cannabis_strains.py:120 - def require_admin(user: User):
+  /opt/lsc/backend/app/api/v1/catalog.py:254 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/circulation.py:92 - def require_admin_for_jobs(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/circulation_unified_router.py:36 - def require_staff(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/circulation_unified_router.py:43 - def require_admin(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/cohorts.py:114 - def require_staff_or_admin(user: User):
+  /opt/lsc/backend/app/api/v1/community.py:165 - def require_admin(user: User) -> User:
+  /opt/lsc/backend/app/api/v1/community.py:174 - def require_staff(user: User) -> User:
+  /opt/lsc/backend/app/api/v1/content_flags.py:48 - async def require_staff(user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/edi.py:77 - def require_staff(user: User) -> None:
+  /opt/lsc/backend/app/api/v1/edi.py:83 - def require_admin(user: User) -> None:
+  /opt/lsc/backend/app/api/v1/event_marketing.py:52 - def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/events.py:39 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/indie_marc.py:40 - async def require_staff(user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/indie_review.py:47 - async def require_staff(user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/journey_analytics.py:37 - async def require_staff(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/lcsh.py:18 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/outreach.py:57 - def require_staff(user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/overdrive_staff.py:48 - def require_staff(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/overdrive_staff.py:58 - def require_admin(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/patron_engagement.py:24 - async def require_staff_or_self(...)
+  /opt/lsc/backend/app/api/v1/program_planning.py:51 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/purchase_requests.py:72 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/reading.py:133 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/reading_certificates.py:118 - def require_admin(user: User):
+  /opt/lsc/backend/app/api/v1/reading_leaderboards.py:152 - def require_admin(user: User):
+  /opt/lsc/backend/app/api/v1/reading_prizes.py:145 - def require_admin(user: User):
+  /opt/lsc/backend/app/api/v1/reading_programs.py:89 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/releases.py:53 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/releases.py:59 - def require_admin(user: User):
+  /opt/lsc/backend/app/api/v1/review_responses.py:48 - async def require_staff(user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/rfid.py:51 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/rfid.py:57 - def require_admin(user: User):
+  /opt/lsc/backend/app/api/v1/rfid_simulator.py:24 - def require_admin(user: User):
+  /opt/lsc/backend/app/api/v1/school_reading_partnerships.py:67 - def require_staff(user: User):
+  /opt/lsc/backend/app/api/v1/staff_makerspace.py:65 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/staff_panic_alerts.py:42 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/staff_panic_alerts.py:52 - async def require_admin_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/staff_rooms.py:36 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/state_compliance.py:135 - def require_staff_or_higher(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/state_compliance.py:145 - def require_director_or_higher(current_user: User = Depends(get_current_user)) -> User:
+  /opt/lsc/backend/app/api/v1/strategic_admin.py:141 - def require_staff(current_user: User):
+  /opt/lsc/backend/app/api/v1/strategic_admin.py:148 - def require_admin(current_user: User):
+  /opt/lsc/backend/app/api/v1/strategic_board.py:131 - def require_staff(current_user: User):
+  /opt/lsc/backend/app/api/v1/strategic_board.py:138 - def require_admin(current_user: User):
+  /opt/lsc/backend/app/api/v1/strategic_goals.py:109 - def require_staff(current_user: User):
+  /opt/lsc/backend/app/api/v1/strategic_goals.py:116 - def require_admin(current_user: User):
+  /opt/lsc/backend/app/api/v1/strategic_plans.py:107 - def require_admin(current_user: User):
+  /opt/lsc/backend/app/api/v1/streaming.py:67 - def require_staff(current_user: User) -> None:
+  /opt/lsc/backend/app/api/v1/streaming.py:76 - def require_admin(current_user: User) -> None:
+  /opt/lsc/backend/app/api/v1/z3950_cataloging.py:18 - async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+
+TOTAL: 43 duplicate implementations
+
+
+=== DUPLICATE EXCEPTION HANDLING BLOCKS ===
+
+PATTERN (found 40+ times):
+  try:
+      require_staff(current_user)
+      facade = SomeService(db)
+      result = await facade.some_operation(...)
+      logger.info(f"Operation message")
+      return result
+  except HTTPException:
+      raise
+  except Exception as e:
+      logger.exception("Failed to do something")
+      raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+
+HIGHEST IMPACT FILES:
+  /opt/lsc/backend/app/api/v1/acquisition_po.py - 10+ endpoints with pattern (lines 103-115, 124-135, 145-157, etc.)
+  /opt/lsc/backend/app/api/v1/acquisition/po.py - Similar (lines 103-115, etc.)
+  /opt/lsc/backend/app/api/v1/acquisition_external.py - 15+ endpoints
+  /opt/lsc/backend/app/api/v1/acquisition/external.py - Parallel
+
+VARIANT ISSUE (different error handling):
+  acquisition_po.py catches: HTTPException only
+  acquisition/po.py catches: (HTTPException, APIError)
+  
+This causes different behavior between two "identical" files.
+
+
+=== PAGINATION DUPLICATION ===
+
+Pattern: offset = (page - 1) * page_size
+
+Located in:
+  /opt/lsc/backend/app/api/v1/audit_logs.py:270 (inside audit_logs endpoint 1)
+  /opt/lsc/backend/app/api/v1/audit_logs.py:362 (inside audit_logs endpoint 2)
+  /opt/lsc/backend/app/api/v1/audit_logs.py:451 (inside audit_logs endpoint 3)
+  + 7 more occurrences in other files
+
+Total: 10+ occurrences across 4+ files
+
+
+=== SOFTDELETE MIXIN LOCATION ===
+
+Current:
+  /opt/lsc/backend/app/models/version_history.py:141-170
+
+Should be:
+  /opt/lsc/backend/app/models/mixins.py (with TimestampMixin, AuditMixin)
+

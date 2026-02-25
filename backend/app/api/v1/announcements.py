@@ -9,6 +9,7 @@ from sqlalchemy import and_, case, cast, or_, select, String
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.pagination import PaginationParams
 from ...models.announcements import Announcement, AnnouncementPriority
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
@@ -121,8 +122,7 @@ async def list_announcements(
     homepage_only: bool = Query(
         default=False, description="Only return homepage announcements"
     ),
-    page: int = Query(1, ge=1, description="Page number (1-indexed)"),
-    per_page: int = Query(50, ge=1, le=200, description="Results per page"),
+    pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> List[AnnouncementResponse]:
@@ -172,11 +172,10 @@ async def list_announcements(
         else_=3,
     )
 
-    offset = (page - 1) * per_page
     query = (
         query.order_by(priority_rank.asc(), Announcement.created_at.desc())
-        .offset(offset)
-        .limit(per_page)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
 
     result = await db.execute(query)
