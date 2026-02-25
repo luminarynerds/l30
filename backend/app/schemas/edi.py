@@ -334,6 +334,9 @@ class TestConnectionRequest(BaseModel):
 class TestConnectionResponse(BaseModel):
     success: bool
     message: str
+    connectivity_status: str  # "connected" or "disconnected"
+    latency_ms: float | None = None
+    authentication_result: str | None = None
     details: dict | None = None
 
 
