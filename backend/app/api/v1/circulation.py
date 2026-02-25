@@ -35,8 +35,10 @@ from ...schemas.circulation import (
     HoldShelfSlipData,
     LocationGroup,
     NoShowRecord,
+    OnWayCancelResponse,
     PatronOnWayRequest,
     PatronOnWayResponse,
+    PatronOnWayStatusResponse,
     PullListItem,
     PullListResponse,
     ProblemResolutionRequest,
@@ -1486,6 +1488,142 @@ async def patron_on_way(
         patron_on_way=True,
         extended_expires_at=extended,
         message=msg,
+    )
+
+
+@router.post("/patron-on-way", response_model=PatronOnWayResponse)
+async def signal_patron_on_way(
+    request: PatronOnWayRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Unified endpoint for patron to signal they are on their way to pick up a hold.
+
+    Accepts a hold_id in the request body and marks the hold as on-way.
+    Returns PatronOnWayResponse with estimated arrival information.
+    """
+    hold = await get_or_404(db, Hold, request.hold_id, "Hold not found")
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(status_code=400, detail="Hold is not ready for pickup")
+
+    # Only the patron or staff can mark on-way
+    if hold.user_id != current_user.id and current_user.role == UserRole.PATRON:
+        raise HTTPException(status_code=403, detail="Not authorized for this hold")
+
+    extended = await mark_patron_on_way(hold, db)
+    await db.commit()
+
+    if extended:
+        msg = f"Hold extended until {extended.strftime('%I:%M %p')}. See you soon!"
+    else:
+        msg = "Got it! We'll keep your hold ready."
+
+    return PatronOnWayResponse(
+        hold_id=hold.id,
+        patron_on_way=True,
+        extended_expires_at=extended,
+        message=msg,
+    )
+
+
+@router.get("/patron-on-way/status", response_model=PatronOnWayStatusResponse)
+async def get_patron_on_way_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get real-time shelf readiness status for all patron's on-way holds.
+
+    Returns information about all holds the patron has signaled they are coming for,
+    including shelf readiness, item location, and estimated wait times.
+    """
+    # Get all on-way holds for the current user
+    result = await db.execute(
+        select(Hold)
+        .options(selectinload(Hold.item), selectinload(Hold.pickup_location))
+        .where(
+            and_(
+                Hold.user_id == current_user.id,
+                Hold.patron_on_way == True,
+                Hold.status == HoldStatus.ready,
+            )
+        )
+    )
+    holds = result.unique().scalars().all()
+
+    on_way_items = []
+    now = utc_now()
+
+    for hold in holds:
+        # Calculate if hold is ready (has shelf slot assigned)
+        is_ready = hold.shelf_slot is not None
+
+        # Calculate estimated wait time (conservative estimate: 5 minutes for shelf lookup)
+        estimated_wait_time_minutes = 5 if is_ready else 15
+
+        # Check if hold is expiring soon
+        if hold.expires_at:
+            expires_utc = hold.expires_at
+            if expires_utc.tzinfo is None:
+                expires_utc = expires_utc.replace(tzinfo=timezone.utc)
+            time_until_expiration = (expires_utc - now).total_seconds() / 60
+            # If expiring in less than 15 minutes, increase estimated wait
+            if time_until_expiration < 15:
+                estimated_wait_time_minutes = min(int(time_until_expiration), 5)
+
+        on_way_items.append(
+            PatronOnWayStatusItem(
+                hold_id=hold.id,
+                item_title=hold.item.title if hold.item else None,
+                item_author=hold.item.author if hold.item else None,
+                shelf_slot=hold.shelf_slot,
+                expires_at=hold.expires_at,
+                qr_pickup_code=hold.qr_pickup_code,
+                is_ready=is_ready,
+                estimated_wait_time_minutes=estimated_wait_time_minutes,
+            )
+        )
+
+    all_items_ready = all(item.is_ready for item in on_way_items)
+
+    return PatronOnWayStatusResponse(
+        on_way_holds=on_way_items,
+        total_on_way_count=len(on_way_items),
+        all_items_ready=all_items_ready,
+    )
+
+
+@router.post("/patron-on-way/{hold_id}/cancel", response_model=OnWayCancelResponse)
+async def cancel_patron_on_way(
+    hold_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Cancel a patron's on-way signal for a specific hold.
+
+    Removes the on-way signal, allowing the hold to be returned to the queue
+    if not picked up. Only the patron or staff can cancel the signal.
+    """
+    hold = await get_or_404(db, Hold, hold_id, "Hold not found")
+
+    # Only the patron or staff can cancel on-way
+    if hold.user_id != current_user.id and current_user.role == UserRole.PATRON:
+        raise HTTPException(status_code=403, detail="Not authorized for this hold")
+
+    if not hold.patron_on_way:
+        raise HTTPException(
+            status_code=400, detail="Hold is not marked as patron on-way"
+        )
+
+    # Cancel the on-way signal
+    hold.patron_on_way = False
+    hold.patron_on_way_at = None
+    await db.commit()
+
+    return OnWayCancelResponse(
+        hold_id=hold.id,
+        patron_on_way=False,
+        message="On-way signal cancelled. Hold will be returned to the queue if not picked up soon.",
     )
 
 
