@@ -612,7 +612,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                       setSelectedEquipment(equipment)
                                       setShowCheckoutModal(true)
                                     }}
-                                    className="p-1.5 text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 rounded"
+                                    className="p-1.5 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded"
                                     title="Checkout"
                                   >
                                     <ArrowLeftRight className="w-4 h-4" />
@@ -631,7 +631,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                     setMaintenanceForm({ ...maintenanceForm, equipment_id: equipment.id })
                                     setShowMaintenanceForm(true)
                                   }}
-                                  className="p-1.5 text-yellow-600 hover:bg-yellow-100 dark:hover:bg-yellow-900/30 rounded"
+                                  className="p-1.5 text-yellow-600 hover:bg-yellow-100 dark:bg-yellow-900/30 dark:hover:bg-yellow-900/30 rounded"
                                   title="Schedule Maintenance"
                                 >
                                   <Wrench className="w-4 h-4" />
@@ -647,7 +647,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                         })
                                       }
                                     }}
-                                    className="p-1.5 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded"
+                                    className="p-1.5 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded"
                                     title="Retire"
                                   >
                                     <Trash2 className="w-4 h-4" />

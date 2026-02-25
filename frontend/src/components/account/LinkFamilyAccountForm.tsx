@@ -62,12 +62,12 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
 
   if (success) {
     return (
-      <div className="p-6 bg-green-50 border border-green-200 rounded-lg">
+      <div className="p-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
         <div className="flex items-start gap-3">
           <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-semibold text-green-900">Link Request Sent</h3>
-            <p className="text-sm text-green-800 mt-1">
+            <h3 className="font-semibold text-green-900 dark:text-green-200">Link Request Sent</h3>
+            <p className="text-sm text-green-800 dark:text-green-300 mt-1">
               Your parent will receive a request to approve linking your accounts.
               Once approved, you'll be able to share family features.
             </p>
@@ -80,7 +80,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="parentEmail" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="parentEmail" className="block text-sm font-medium text-earth-700 dark:text-earth-200">
           Parent Email Address
         </label>
         <input
@@ -91,15 +91,15 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           placeholder="parent@example.com"
           required
           disabled={loading}
-          className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50"
+          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
           Enter the email address of the parent account you want to link to.
         </p>
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="message" className="block text-sm font-medium text-earth-700 dark:text-earth-200">
           Message (Optional)
         </label>
         <textarea
@@ -110,17 +110,17 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           disabled={loading}
           maxLength={500}
           rows={3}
-          className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50"
+          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
           {message.length}/500 characters
         </p>
       </div>
 
       {error && (
-        <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-md">
+        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
           <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-red-800">{error}</div>
+          <div className="text-sm text-red-800 dark:text-red-300">{error}</div>
         </div>
       )}
 
@@ -130,7 +130,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:bg-gray-50 disabled:opacity-50"
+            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-md hover:bg-earth-50 dark:hover:bg-earth-800 disabled:bg-earth-50 dark:disabled:bg-earth-900 disabled:opacity-50"
           >
             Cancel
           </button>

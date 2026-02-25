@@ -21,7 +21,7 @@ export function BasicCatalogSearch() {
   }
 
   return (
-    <div className="p-6 bg-white">
+    <div className="p-6 bg-white dark:bg-earth-800">
       <h1 className="text-3xl font-bold font-serif text-lsc-dark mb-6">Library Catalog</h1>
       <CatalogSearchWidget onSelectItem={handleSelectItem} />
     </div>
@@ -35,7 +35,7 @@ export function BasicCatalogSearch() {
  */
 export function CatalogSearchWithInitialQuery() {
   return (
-    <div className="p-6 bg-white">
+    <div className="p-6 bg-white dark:bg-earth-800">
       <h1 className="text-3xl font-bold font-serif text-lsc-dark mb-6">Search for Science Books</h1>
       <CatalogSearchWidget
         initialQuery="quantum physics"
@@ -103,7 +103,7 @@ export function FullCatalogSearch() {
  */
 export function CatalogPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white dark:bg-earth-800">
       {/* Breadcrumbs */}
       <nav className="px-6 py-4 border-b border-lsc-border">
         <div className="max-w-7xl mx-auto flex items-center gap-2 text-sm">
@@ -149,7 +149,7 @@ interface ItemDetailModalProps {
 function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border flex items-center justify-between">
           <h2 className="text-2xl font-bold font-serif text-lsc-dark">Item Details</h2>
           <button

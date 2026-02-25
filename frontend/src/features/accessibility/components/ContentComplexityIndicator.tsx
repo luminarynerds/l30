@@ -140,7 +140,7 @@ export function ContentComplexityIndicator({
 
         {/* Reading time */}
         {calculatedMetrics.readingTime > 0 && (
-          <span className="inline-flex items-center gap-1 text-xs text-earth-500 dark:text-earth-400">
+          <span className="inline-flex items-center gap-1 text-xs text-earth-600 dark:text-earth-400">
             <Clock className="w-3 h-3" aria-hidden="true" />
             {calculatedMetrics.readingTime} min
           </span>

@@ -36,6 +36,7 @@ export default tseslint.config(
       }],
       // Design token enforcement — see src/theme/design-tokens.ts
       'lsc-design-tokens/no-banned-tokens': 'error',
+      'lsc-design-tokens/no-low-contrast-text': 'warn',
       // Accessibility rules - enforce best practices
       'jsx-a11y/alt-text': 'warn',
       'jsx-a11y/anchor-has-content': 'warn',

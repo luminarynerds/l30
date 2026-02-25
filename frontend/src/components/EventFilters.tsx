@@ -218,7 +218,7 @@ export default function EventFilters({
               {filters.audience}
               <button
                 onClick={() => clearFilter('audience')}
-                className="ml-1 hover:bg-green-200 dark:hover:bg-green-800/50 rounded-full p-0.5"
+                className="ml-1 hover:bg-green-200 dark:bg-green-900/40 dark:hover:bg-green-800/50 rounded-full p-0.5"
                 aria-label={`Remove audience filter: ${filters.audience}`}
               >
                 <X className="w-3 h-3" />
@@ -250,7 +250,7 @@ export default function EventFilters({
           aria-label="Search events"
           value={filters.search || ''}
           onChange={(e) => handleSearchChange(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
         />
         {filters.search && (
           <button

@@ -58,12 +58,12 @@ function ConfidenceBadge({ confidence }: { confidence: string }) {
 
 function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
-    semantic: 'bg-purple-100 text-purple-700',
-    keyword: 'bg-blue-100 text-blue-700',
-    both: 'bg-indigo-100 text-indigo-700',
+    semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+    keyword: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    both: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
   }
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bgMap[matchType] || 'bg-earth-100 text-earth-600'}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bgMap[matchType] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'}`}>
       {getMatchTypeLabel(matchType)}
     </span>
   )
@@ -71,11 +71,11 @@ function MatchTypeBadge({ matchType }: { matchType: string }) {
 
 function SourceBadge({ source }: { source: string }) {
   const config: Record<string, { label: string; color: string }> = {
-    local: { label: 'Catalog', color: 'bg-green-100 text-green-700' },
-    gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700' },
-    overdrive: { label: 'OverDrive', color: 'bg-blue-100 text-blue-700' },
+    local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
+    gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
+    overdrive: { label: 'OverDrive', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' },
   }
-  const { label, color } = config[source] || { label: source, color: 'bg-earth-100 text-earth-600' }
+  const { label, color } = config[source] || { label: source, color: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400' }
   return (
     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${color}`}>
       {label}
@@ -103,7 +103,7 @@ function SearchResultCard({
             <img src={result.cover_url} alt="" className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-earth-400" />
+              <BookOpen className="w-6 h-6 text-earth-500 dark:text-earth-400" />
             </div>
           )}
         </div>
@@ -130,7 +130,7 @@ function SearchResultCard({
           )}
 
           {result.description && (
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1 line-clamp-2">
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 line-clamp-2">
               {result.description}
             </p>
           )}
@@ -176,12 +176,12 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
             </h3>
           </div>
           {gem.author && (
-            <p className="text-xs text-earth-500 mt-0.5">{gem.author}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{gem.author}</p>
           )}
           {gem.subjects && gem.subjects.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {gem.subjects.slice(0, 3).map((s, i) => (
-                <span key={i} className="px-1.5 py-0.5 bg-amber-100 text-amber-800 text-xs rounded">
+                <span key={i} className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs rounded">
                   {s}
                 </span>
               ))}
@@ -192,8 +192,8 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
           <div className="text-lg font-bold text-amber-600">
             {(gem.gem_score * 100).toFixed(0)}
           </div>
-          <div className="text-xs text-earth-500">gem score</div>
-          <div className="text-xs text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400">gem score</div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             {gem.circulation_count} checkouts
           </div>
         </div>
@@ -212,12 +212,12 @@ function SimilarAuthorCard({ author }: { author: SimilarAuthor }) {
           <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
             {author.author_name}
           </h3>
-          <p className="text-xs text-earth-500 mt-0.5">
+          <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
             {author.book_count} books in collection
           </p>
           {author.shared_subjects.length > 0 && (
             <div className="mt-2">
-              <span className="text-xs text-earth-400">Shared topics: </span>
+              <span className="text-xs text-earth-500 dark:text-earth-400">Shared topics: </span>
               <span className="text-xs text-indigo-600">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
@@ -261,7 +261,7 @@ function AutocompleteDropdown({
             {s.cover_url ? (
               <img src={s.cover_url} alt="" className="w-full h-full object-cover rounded" />
             ) : (
-              <BookOpen className="w-4 h-4 text-earth-400" />
+              <BookOpen className="w-4 h-4 text-earth-500 dark:text-earth-400" />
             )}
           </div>
           <div className="flex-1 min-w-0">
@@ -269,14 +269,14 @@ function AutocompleteDropdown({
               {s.title}
             </div>
             {s.author && (
-              <div className="text-xs text-earth-500 truncate">{s.author}</div>
+              <div className="text-xs text-earth-600 dark:text-earth-400 truncate">{s.author}</div>
             )}
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <span className={`text-xs px-1.5 py-0.5 rounded ${
-              s.match_type === 'prefix' ? 'bg-green-100 text-green-700'
-              : s.match_type === 'fuzzy' ? 'bg-yellow-100 text-yellow-700'
-              : 'bg-earth-100 text-earth-600'
+              s.match_type === 'prefix' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+              : s.match_type === 'fuzzy' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'
+              : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
             }`}>
               {s.match_type === 'prefix' ? 'exact' : `${Math.round(s.similarity_score * 100)}%`}
             </span>
@@ -490,7 +490,7 @@ export function SemanticSearch() {
       {/* Search Input */}
       <div className="relative" ref={searchInputRef}>
         <div className="relative flex items-center">
-          <div className="absolute left-3 text-earth-400">
+          <div className="absolute left-3 text-earth-500 dark:text-earth-400">
             {loading ? <Loader className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
           </div>
           {(mode === 'semantic' || mode === 'hybrid') && (
@@ -545,7 +545,7 @@ export function SemanticSearch() {
 
       {/* Search Metadata */}
       {searchTime !== null && !loading && (
-        <div className="flex items-center gap-3 mt-3 text-xs text-earth-500">
+        <div className="flex items-center gap-3 mt-3 text-xs text-earth-600 dark:text-earth-400">
           <span className="flex items-center gap-1">
             <Clock className="w-3 h-3" />
             {searchTime.toFixed(0)}ms
@@ -560,7 +560,7 @@ export function SemanticSearch() {
 
       {/* Error */}
       {error && (
-        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+        <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
@@ -589,8 +589,8 @@ export function SemanticSearch() {
 
         {/* Empty state */}
         {!loading && totalResults === 0 && searchTime !== null && (
-          <div className="text-center py-12 text-earth-500">
-            <Search className="w-10 h-10 mx-auto mb-3 text-earth-300" />
+          <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+            <Search className="w-10 h-10 mx-auto mb-3 text-earth-300 dark:text-earth-600" />
             <p className="text-sm">No results found. Try a different query or search mode.</p>
           </div>
         )}

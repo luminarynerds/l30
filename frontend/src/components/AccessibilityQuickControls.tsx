@@ -58,7 +58,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
   }
 
   return (
-    <div className="fixed bottom-24 right-4 lg:bottom-6 z-40 flex flex-col items-end gap-2" aria-label="Accessibility quick controls">
+    <div className="fixed bottom-24 right-4 lg:bottom-6 z-40 flex flex-col items-end gap-2" role="region" aria-label="Accessibility quick controls">
       {isOpen && (
         <section
           id="accessibility-quick-panel"
@@ -78,12 +78,13 @@ export default function AccessibilityQuickControls(): React.ReactElement {
             <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-1.5">
               <Type className="w-3.5 h-3.5" aria-hidden="true" /> Font size
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label="Font size">
               {FONT_OPTIONS.map((option) => (
                 <button
                   key={option.value}
                   onClick={() => updatePreferences({ font_size: option.value })}
                   aria-pressed={preferences.font_size === option.value}
+                  aria-label={`Font size ${option.value}`}
                   className={clsx(
                     'rounded-lg border px-2 py-1.5 text-sm font-medium',
                     preferences.font_size === option.value

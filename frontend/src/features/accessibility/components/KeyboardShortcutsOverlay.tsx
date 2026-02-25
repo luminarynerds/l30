@@ -154,7 +154,7 @@ export function KeyboardShortcutsOverlay({
           <button
             type="button"
             onClick={handleClose}
-            className="p-2 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label="Close keyboard shortcuts"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -166,7 +166,7 @@ export function KeyboardShortcutsOverlay({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {Object.entries(groupedShortcuts).map(([category, shortcuts]) => (
               <div key={category}>
-                <h3 className="text-sm font-medium text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-3">
+                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wider mb-3">
                   {category}
                 </h3>
                 <ul className="space-y-2">
@@ -185,7 +185,7 @@ export function KeyboardShortcutsOverlay({
                               {key}
                             </kbd>
                             {keyIndex < shortcut.keys.length - 1 && (
-                              <span className="text-earth-400">+</span>
+                              <span className="text-earth-500 dark:text-earth-400">+</span>
                             )}
                           </span>
                         ))}
@@ -200,7 +200,7 @@ export function KeyboardShortcutsOverlay({
 
         {/* Footer */}
         <div className="p-4 bg-earth-50 dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700">
-          <p className="text-xs text-earth-500 dark:text-earth-400 text-center">
+          <p className="text-xs text-earth-600 dark:text-earth-400 text-center">
             Press <kbd className="px-1.5 py-0.5 bg-earth-200 dark:bg-earth-700 rounded text-xs">Escape</kbd> or <kbd className="px-1.5 py-0.5 bg-earth-200 dark:bg-earth-700 rounded text-xs">?</kbd> to close
           </p>
         </div>

@@ -238,6 +238,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
                 className="w-full px-3 py-2 text-left flex items-center gap-3 transition-colors text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-dark/50 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                 role="menuitem"
                 tabIndex={-1}
+                aria-expanded={showMoreLanguages}
               >
                 <span className="text-lg">+</span>
                 <span className="flex-1 font-medium">{showMoreLanguages ? 'Hide more' : 'More languages'}</span>

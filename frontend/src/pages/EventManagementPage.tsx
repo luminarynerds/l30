@@ -328,7 +328,7 @@ export default function EventManagementPage(): React.ReactElement {
                             </button>
                             <button
                               onClick={() => handleDelete(event)}
-                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-xl transition-colors"
+                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-xl transition-colors"
                               aria-label={`Delete ${event.title}`}
                             >
                               <Trash2 className="w-4 h-4" />

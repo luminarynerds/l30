@@ -83,12 +83,12 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
         {mandatoryPolicies.length > 0 && (
           <div className="mt-2">
             <div className="flex items-center justify-between text-sm mb-2">
-              <span className="text-earth-600">Completion</span>
+              <span className="text-earth-600 dark:text-earth-400">Completion</span>
               <span className="font-semibold">
                 {acknowledgedCount}/{mandatoryCount}
               </span>
             </div>
-            <div className="w-full bg-earth-200 rounded-full h-2">
+            <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
               <div
                 className="bg-blue-600 h-2 rounded-full transition-all duration-300"
                 style={{
@@ -111,8 +111,8 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                   key={policy.id}
                   className={`border rounded-lg transition ${
                     isAcknowledged
-                      ? 'bg-green-50 border-green-200'
-                      : 'hover:bg-earth-50'
+                      ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                      : 'hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800'
                   }`}
                 >
                   <div className="p-4">
@@ -129,22 +129,22 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="font-semibold">{policy.title}</h3>
                           {isMandatory && (
-                            <Badge className="bg-red-100 text-red-800">Mandatory</Badge>
+                            <Badge className="bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300">Mandatory</Badge>
                           )}
                           {isAcknowledged && (
-                            <Badge className="bg-green-100 text-green-800">
+                            <Badge className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
                               Acknowledged
                             </Badge>
                           )}
                         </div>
 
                         {policy.description && (
-                          <p className="text-sm text-earth-600 mb-2">
+                          <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
                             {policy.description}
                           </p>
                         )}
 
-                        <p className="text-xs text-earth-500">
+                        <p className="text-xs text-earth-600 dark:text-earth-400">
                           v{policy.version} • Effective:{' '}
                           {new Date(policy.effective_date).toLocaleDateString()}
                         </p>
@@ -152,7 +152,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
 
                       <div className="flex-shrink-0">
                         {isAcknowledged ? (
-                          <Badge className="bg-green-100 text-green-800">✓</Badge>
+                          <Badge className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">✓</Badge>
                         ) : (
                           <Button
                             size="sm"
@@ -172,7 +172,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                     {/* Expandable Content */}
                     {expandedPolicyId === policy.id && (
                       <div className="mt-4 pt-4 border-t">
-                        <div className="bg-earth-50 p-3 rounded text-sm text-earth-700 max-h-64 overflow-y-auto whitespace-pre-wrap">
+                        <div className="bg-earth-50 dark:bg-earth-900 p-3 rounded text-sm text-earth-700 dark:text-earth-200 max-h-64 overflow-y-auto whitespace-pre-wrap">
                           {policy.content}
                         </div>
                         <Button
@@ -202,14 +202,14 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
             })}
           </div>
         ) : (
-          <p className="text-earth-500 text-center py-8">No policies available</p>
+          <p className="text-earth-600 dark:text-earth-400 text-center py-8">No policies available</p>
         )}
 
         {mandatoryCount > 0 && acknowledgedCount === mandatoryCount && (
-          <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+          <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-green-600" />
-              <p className="text-sm font-medium text-green-800">
+              <p className="text-sm font-medium text-green-800 dark:text-green-300">
                 All mandatory policies have been acknowledged!
               </p>
             </div>

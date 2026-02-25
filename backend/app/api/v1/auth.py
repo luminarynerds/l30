@@ -308,8 +308,16 @@ async def login(
             detail="Your account is locked for 30 minutes due to multiple failed login attempts. You can try again after 30 minutes, or call (613) 555-1234 for immediate help.",
         )
 
-    # Verify credentials
-    if not user or not verify_password(login_data.password, user.password_hash):
+    # SECURITY: Always run password verification to prevent timing-based user enumeration.
+    # If the user doesn't exist, verify against a dummy hash so the response time is
+    # consistent regardless of whether the email is valid.
+    _dummy_hash = "$2b$12$LJ3m4ys3Lg2VBe6p0C5Yn.OhIMFnXHPBpckgVMH/SkYFRsFfTeNHi"
+    password_valid = verify_password(
+        login_data.password,
+        user.password_hash if user else _dummy_hash,
+    )
+
+    if not user or not password_valid:
         # Increment failed login attempts
         if user:
             user.failed_login_attempts += 1

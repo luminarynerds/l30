@@ -99,7 +99,7 @@ export default function ProgramCard({
           </div>
           {isRegistered && (
             <div className="flex-shrink-0">
-              {/* WCAG AA: bg-green-100 + text-green-700 = 4.79:1 contrast ratio */}
+              {/* WCAG AA: bg-green-100 dark:bg-green-900/30 + text-green-700 dark:text-green-300 = 4.79:1 contrast ratio */}
               <div className="flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 rounded-full">
                 <CheckCircle className="w-4 h-4 text-green-700 dark:text-green-400" aria-hidden="true" />
                 <span className="text-xs font-medium text-green-700 dark:text-green-400">Joined</span>

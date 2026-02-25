@@ -459,7 +459,6 @@ async def seed_edi_transactions(session: AsyncSession, pos: list[PurchaseOrder])
             interchange_control_number="000000001",
             status=EDITransactionStatus.SENT,
             sent_at=datetime.now() - timedelta(days=14),
-            notes="Initial PO sent to vendor",
         )
         session.add(trans1)
         created += 1
@@ -667,19 +666,28 @@ async def main():
 
             print(f"\n📋 Using staff user: {staff_user.email}\n")
 
-            # Seed funds
+            # Seed funds (or fetch existing)
             funds = await seed_funds(session)
+            if not funds:
+                result = await session.execute(select(Fund))
+                funds = list(result.scalars().all())
 
-            # Seed vendors
+            # Seed vendors (or fetch existing)
             vendors = await seed_vendors(session)
+            if not vendors:
+                result = await session.execute(select(Vendor))
+                vendors = list(result.scalars().all())
 
             # Seed EDI profiles
             if vendors:
                 await seed_vendor_edi_profiles(session, vendors)
 
-            # Seed purchase orders
+            # Seed purchase orders (or fetch existing)
             if funds and vendors:
                 pos = await seed_purchase_orders(session, funds, vendors, staff_user)
+                if not pos:
+                    result = await session.execute(select(PurchaseOrder))
+                    pos = list(result.scalars().all())
             else:
                 pos = []
 

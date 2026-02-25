@@ -96,7 +96,7 @@ export default function AdminOrganizationFeaturesPage() {
           <div key={key} className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 last:border-0">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">{label}</h3>
-              <p className="text-sm text-earth-500 dark:text-earth-600">{description}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">{description}</p>
             </div>
             <button
               onClick={() => handleToggle(key)}
@@ -107,7 +107,7 @@ export default function AdminOrganizationFeaturesPage() {
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   (formData as unknown)[key] ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -124,7 +124,7 @@ export default function AdminOrganizationFeaturesPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
               Daily Goal (minutes)
             </label>
             <input
@@ -140,7 +140,7 @@ export default function AdminOrganizationFeaturesPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
               Max Holds per Patron
             </label>
             <input
@@ -156,7 +156,7 @@ export default function AdminOrganizationFeaturesPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
               Max Checkouts per Patron
             </label>
             <input
@@ -176,7 +176,7 @@ export default function AdminOrganizationFeaturesPage() {
       {/* Reason & Save */}
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div>
-          <label className="block text-sm font-medium text-earth-700 dark:text-earth-600 mb-1">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
             Reason for Changes (optional)
           </label>
           <textarea

@@ -75,73 +75,73 @@ type CategoryColorConfig = {
 
 const categoryColors: Record<string, CategoryColorConfig> = {
   'Business': {
-    bg: 'bg-blue-100',
+    bg: 'bg-blue-100 dark:bg-blue-900/30',
     bgDark: 'dark:bg-blue-900/30',
-    text: 'text-blue-700',
+    text: 'text-blue-700 dark:text-blue-300',
     textDark: 'dark:text-blue-300',
     headerBg: 'from-blue-600 to-blue-700',
     headerBgDark: 'dark:from-blue-800 dark:to-blue-900',
   },
   'Makerspace': {
-    bg: 'bg-purple-100',
+    bg: 'bg-purple-100 dark:bg-purple-900/30',
     bgDark: 'dark:bg-purple-900/30',
-    text: 'text-purple-700',
+    text: 'text-purple-700 dark:text-purple-300',
     textDark: 'dark:text-purple-300',
     headerBg: 'from-purple-600 to-purple-700',
     headerBgDark: 'dark:from-purple-800 dark:to-purple-900',
   },
   'Workshop': {
-    bg: 'bg-green-100',
+    bg: 'bg-green-100 dark:bg-green-900/30',
     bgDark: 'dark:bg-green-900/30',
-    text: 'text-green-700',
+    text: 'text-green-700 dark:text-green-300',
     textDark: 'dark:text-green-300',
     headerBg: 'from-green-600 to-green-700',
     headerBgDark: 'dark:from-green-800 dark:to-green-900',
   },
   'Storytime': {
-    bg: 'bg-pink-100',
+    bg: 'bg-pink-100 dark:bg-pink-900/30',
     bgDark: 'dark:bg-pink-900/30',
-    text: 'text-pink-700',
+    text: 'text-pink-700 dark:text-pink-300',
     textDark: 'dark:text-pink-300',
     headerBg: 'from-pink-500 to-pink-600',
     headerBgDark: 'dark:from-pink-700 dark:to-pink-800',
   },
   'Story Time': {
-    bg: 'bg-pink-100',
+    bg: 'bg-pink-100 dark:bg-pink-900/30',
     bgDark: 'dark:bg-pink-900/30',
-    text: 'text-pink-700',
+    text: 'text-pink-700 dark:text-pink-300',
     textDark: 'dark:text-pink-300',
     headerBg: 'from-pink-500 to-pink-600',
     headerBgDark: 'dark:from-pink-700 dark:to-pink-800',
   },
   'Book Club': {
-    bg: 'bg-amber-100',
+    bg: 'bg-amber-100 dark:bg-amber-900/30',
     bgDark: 'dark:bg-amber-900/30',
-    text: 'text-amber-700',
+    text: 'text-amber-700 dark:text-amber-300',
     textDark: 'dark:text-amber-300',
     headerBg: 'from-amber-500 to-amber-600',
     headerBgDark: 'dark:from-amber-700 dark:to-amber-800',
   },
   'Tech Class': {
-    bg: 'bg-cyan-100',
+    bg: 'bg-cyan-100 dark:bg-cyan-900/30',
     bgDark: 'dark:bg-cyan-900/30',
-    text: 'text-cyan-700',
+    text: 'text-cyan-700 dark:text-cyan-300',
     textDark: 'dark:text-cyan-300',
     headerBg: 'from-cyan-600 to-cyan-700',
     headerBgDark: 'dark:from-cyan-800 dark:to-cyan-900',
   },
   'Community': {
-    bg: 'bg-teal-100',
+    bg: 'bg-teal-100 dark:bg-teal-900/30',
     bgDark: 'dark:bg-teal-900/30',
-    text: 'text-teal-700',
+    text: 'text-teal-700 dark:text-teal-300',
     textDark: 'dark:text-teal-300',
     headerBg: 'from-teal-600 to-teal-700',
     headerBgDark: 'dark:from-teal-800 dark:to-teal-900',
   },
   'Reading': {
-    bg: 'bg-indigo-100',
+    bg: 'bg-indigo-100 dark:bg-indigo-900/30',
     bgDark: 'dark:bg-indigo-900/30',
-    text: 'text-indigo-700',
+    text: 'text-indigo-700 dark:text-indigo-300',
     textDark: 'dark:text-indigo-300',
     headerBg: 'from-indigo-600 to-indigo-700',
     headerBgDark: 'dark:from-indigo-800 dark:to-indigo-900',
@@ -320,7 +320,7 @@ function StarRating({ rating, reviewCount }: { rating: number | null; reviewCoun
             className={`w-4 h-4 ${
               star <= Math.round(rating)
                 ? 'text-amber-400 fill-amber-400'
-                : 'text-earth-300 dark:text-earth-600'
+                : 'text-earth-300 dark:text-earth-400'
             }`}
             aria-hidden="true"
           />
@@ -565,12 +565,12 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     </span>
                   )}
                   {event.audience && (
-                    <span className="text-xs px-3 py-1 bg-white/20 text-white rounded-full backdrop-blur-sm">
+                    <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/20 text-white rounded-full backdrop-blur-sm">
                       {event.audience}
                     </span>
                   )}
                   {isPastEvent && (
-                    <span className="text-xs px-3 py-1 bg-white/30 text-white rounded-full">
+                    <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/30 text-white rounded-full">
                       Past Event
                     </span>
                   )}
@@ -578,7 +578,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white/20 text-white backdrop-blur-sm"
+                      className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white dark:bg-earth-800/20 text-white backdrop-blur-sm"
                     >
                       <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                       {tag}
@@ -610,17 +610,17 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {event.category && (
-                      <span className="text-xs px-3 py-1 bg-white/20 text-white rounded-full">
+                      <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/20 text-white rounded-full">
                         {event.category}
                       </span>
                     )}
                     {event.audience && (
-                      <span className="text-xs px-3 py-1 bg-white/20 text-white rounded-full">
+                      <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/20 text-white rounded-full">
                         {event.audience}
                       </span>
                     )}
                     {isPastEvent && (
-                      <span className="text-xs px-3 py-1 bg-white/30 text-white rounded-full">
+                      <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/30 text-white rounded-full">
                         Past Event
                       </span>
                     )}
@@ -628,7 +628,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white/20 text-white"
+                        className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white dark:bg-earth-800/20 text-white"
                       >
                         <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                         {tag}
@@ -638,7 +638,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                  className="p-2 hover:bg-white dark:bg-earth-800/10 rounded-full transition-colors"
                   aria-label="Close"
                 >
                   <X className="w-6 h-6 text-white" />

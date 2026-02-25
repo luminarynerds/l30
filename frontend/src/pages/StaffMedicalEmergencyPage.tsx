@@ -175,7 +175,7 @@ function getEmergencyIcon(type: string) {
     case 'allergic_reaction':
       return <AlertCircle {...iconProps} className="w-5 h-5 text-purple-600" />;
     case 'unconscious_unresponsive':
-      return <Activity {...iconProps} className="w-5 h-5 text-red-700" />;
+      return <Activity {...iconProps} className="w-5 h-5 text-red-700 dark:text-red-300" />;
     case 'acute_mental_health':
       return <Shield {...iconProps} className="w-5 h-5 text-blue-600" />;
     default:
@@ -186,13 +186,13 @@ function getEmergencyIcon(type: string) {
 function getSeverityColor(severity: string) {
   switch (severity) {
     case 'life_threatening':
-      return 'bg-red-100 text-red-800 border-red-300';
+      return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700';
     case 'urgent':
-      return 'bg-orange-100 text-orange-800 border-orange-300';
+      return 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 border-orange-300 dark:border-orange-700';
     case 'serious':
-      return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+      return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700';
     default:
-      return 'bg-earth-100 text-earth-800 border-earth-300';
+      return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 border-earth-300 dark:border-earth-600';
   }
 }
 
@@ -204,10 +204,10 @@ function CPRGuideSection() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full font-semibold text-lg text-blue-900 hover:text-blue-700"
+        className="flex items-center justify-between w-full font-semibold text-lg text-blue-900 hover:text-blue-700 dark:text-blue-300"
       >
         <div className="flex items-center gap-3">
           <Heart className="w-6 h-6" />
@@ -219,8 +219,8 @@ function CPRGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-blue-900 mb-2">STEP 1: Check Responsiveness</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800">
+            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 1: Check Responsiveness</h4>
+            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
               <li>Tap shoulders and shout "Are you okay?"</li>
               <li>Check for normal breathing (max 10 seconds)</li>
               <li>If no response → begin CPR</li>
@@ -228,8 +228,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-blue-900 mb-2">STEP 2: Position the Person</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800">
+            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 2: Position the Person</h4>
+            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
               <li>Place on firm, flat surface</li>
               <li>Ensure airway is clear (remove obstructions)</li>
               <li>Tilt head back slightly to open airway</li>
@@ -237,8 +237,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-blue-900 mb-2">STEP 3: Hand Position for Compression</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800">
+            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 3: Hand Position for Compression</h4>
+            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
               <li>Place heel of one hand on center of chest</li>
               <li>Place other hand on top, fingers interlaced</li>
               <li>Keep arms straight, elbows locked</li>
@@ -246,8 +246,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-blue-900 mb-2">STEP 4: Chest Compressions</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800">
+            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 4: Chest Compressions</h4>
+            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
               <li>Push hard and fast at least 2 inches deep</li>
               <li>Rate: 100-120 compressions per minute (think "Stayin' Alive" beat)</li>
               <li>Allow chest to fully recoil between compressions</li>
@@ -255,8 +255,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-blue-900 mb-2">STEP 5: Rescue Breathing (30:2 Ratio)</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800">
+            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 5: Rescue Breathing (30:2 Ratio)</h4>
+            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
               <li>After 30 compressions, give 2 rescue breaths</li>
               <li>Pinch nose, seal mouth, blow for 1 second</li>
               <li>Watch for chest rise, repeat cycle</li>
@@ -264,9 +264,9 @@ function CPRGuideSection() {
             </ul>
           </div>
 
-          <div className="bg-blue-100 p-3 rounded border-l-4 border-blue-600 mt-4">
-            <p className="font-semibold text-blue-900">⏱️ Continue CPR until:</p>
-            <ul className="list-disc list-inside mt-2 text-blue-800 text-xs">
+          <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded border-l-4 border-blue-600 mt-4">
+            <p className="font-semibold text-blue-900 dark:text-blue-200">⏱️ Continue CPR until:</p>
+            <ul className="list-disc list-inside mt-2 text-blue-800 dark:text-blue-300 text-xs">
               <li>Person starts breathing/moving</li>
               <li>AED arrives and is applied</li>
               <li>Emergency responders take over</li>
@@ -287,10 +287,10 @@ function AEDGuideSection() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+    <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full font-semibold text-lg text-yellow-900 hover:text-yellow-700"
+        className="flex items-center justify-between w-full font-semibold text-lg text-yellow-900 hover:text-yellow-700 dark:text-yellow-300"
       >
         <div className="flex items-center gap-3">
           <Zap className="w-6 h-6" />
@@ -302,8 +302,8 @@ function AEDGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-yellow-900 mb-2">STEP 1: Retrieve the AED</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800">
+            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 1: Retrieve the AED</h4>
+            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>Locate nearest AED (see locations on this page)</li>
               <li>Check signage - public AEDs are clearly marked</li>
               <li>If locked, break glass or use access code (on this page)</li>
@@ -311,8 +311,8 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 mb-2">STEP 2: Prepare the Person</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800">
+            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 2: Prepare the Person</h4>
+            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>Remove clothing from chest (cut if needed)</li>
               <li>Dry chest if wet/sweaty (for pad adhesion)</li>
               <li>Remove any medication patches or jewelry</li>
@@ -321,8 +321,8 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 mb-2">STEP 3: Apply Pads</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800">
+            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 3: Apply Pads</h4>
+            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>Turn on AED (opens automatically or press power button)</li>
               <li>Remove pad backing and apply firmly:</li>
               <li>Right pad: Upper right chest below collarbone</li>
@@ -332,8 +332,8 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 mb-2">STEP 4: Analyze & Shock</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800">
+            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 4: Analyze & Shock</h4>
+            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>Don't touch person while AED analyzes rhythm</li>
               <li>If "SHOCK ADVISED" displayed:</li>
               <li>Say "CLEAR!" - ensure no one touches person</li>
@@ -343,8 +343,8 @@ function AEDGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 mb-2">STEP 5: Continue Protocol</h4>
-            <ul className="list-disc list-inside space-y-1 text-yellow-800">
+            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 5: Continue Protocol</h4>
+            <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
               <li>Follow AED voice prompts</li>
               <li>Continue CPR between shocks (2 minutes)</li>
               <li>AED will prompt to check rhythm periodically</li>
@@ -352,9 +352,9 @@ function AEDGuideSection() {
             </ul>
           </div>
 
-          <div className="bg-yellow-100 p-3 rounded border-l-4 border-yellow-600 mt-4">
-            <p className="font-semibold text-yellow-900">⚡ Critical Points:</p>
-            <ul className="list-disc list-inside mt-2 text-yellow-800 text-xs space-y-1">
+          <div className="bg-yellow-100 dark:bg-yellow-900/30 p-3 rounded border-l-4 border-yellow-600 mt-4">
+            <p className="font-semibold text-yellow-900 dark:text-yellow-200">⚡ Critical Points:</p>
+            <ul className="list-disc list-inside mt-2 text-yellow-800 dark:text-yellow-300 text-xs space-y-1">
               <li>AED is easy to use - voice prompts guide you</li>
               <li>Doesn't harm if person is breathing</li>
               <li>Should NOT be used on wet surface (dry first)</li>
@@ -375,10 +375,10 @@ function FirstAidBasicsSection() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+    <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full font-semibold text-lg text-green-900 hover:text-green-700"
+        className="flex items-center justify-between w-full font-semibold text-lg text-green-900 hover:text-green-700 dark:text-green-300"
       >
         <div className="flex items-center gap-3">
           <Home className="w-6 h-6" />
@@ -390,56 +390,56 @@ function FirstAidBasicsSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-green-900 mb-2">Basic First Aid Kit Contents</h4>
+            <h4 className="font-semibold text-green-900 dark:text-green-200 mb-2">Basic First Aid Kit Contents</h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900">Bandages & Gauze</p>
-                  <p className="text-green-700 text-xs">Multiple sizes for wound covering</p>
+                  <p className="font-semibold text-green-900 dark:text-green-200">Bandages & Gauze</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">Multiple sizes for wound covering</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900">Antiseptic Wipes</p>
-                  <p className="text-green-700 text-xs">Clean and disinfect wounds</p>
+                  <p className="font-semibold text-green-900 dark:text-green-200">Antiseptic Wipes</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">Clean and disinfect wounds</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900">Elastic Bandages</p>
-                  <p className="text-green-700 text-xs">For sprains and strains</p>
+                  <p className="font-semibold text-green-900 dark:text-green-200">Elastic Bandages</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">For sprains and strains</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900">Pain Relievers</p>
-                  <p className="text-green-700 text-xs">Ibuprofen, acetaminophen</p>
+                  <p className="font-semibold text-green-900 dark:text-green-200">Pain Relievers</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">Ibuprofen, acetaminophen</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900">Antihistamines</p>
-                  <p className="text-green-700 text-xs">For allergic reactions</p>
+                  <p className="font-semibold text-green-900 dark:text-green-200">Antihistamines</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">For allergic reactions</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
-                  <p className="font-semibold text-green-900">Gloves & Masks</p>
-                  <p className="text-green-700 text-xs">Protection for responder</p>
+                  <p className="font-semibold text-green-900 dark:text-green-200">Gloves & Masks</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">Protection for responder</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div>
-            <h4 className="font-semibold text-green-900 mb-2">Common Procedures</h4>
-            <ul className="space-y-2 text-green-800">
+            <h4 className="font-semibold text-green-900 dark:text-green-200 mb-2">Common Procedures</h4>
+            <ul className="space-y-2 text-green-800 dark:text-green-300">
               <li>
                 <strong>Severe Bleeding:</strong> Apply direct pressure, elevate limb, use tourniquet if needed
               </li>
@@ -455,9 +455,9 @@ function FirstAidBasicsSection() {
             </ul>
           </div>
 
-          <div className="bg-green-100 p-3 rounded border-l-4 border-green-600 mt-4">
-            <p className="font-semibold text-green-900">📍 First Aid Kit Locations:</p>
-            <p className="text-green-700 text-xs mt-1">
+          <div className="bg-green-100 dark:bg-green-900/30 p-3 rounded border-l-4 border-green-600 mt-4">
+            <p className="font-semibold text-green-900 dark:text-green-200">📍 First Aid Kit Locations:</p>
+            <p className="text-green-700 dark:text-green-300 text-xs mt-1">
               See "First Aid Kit Locations" section above for staff-trained access points and supplies
             </p>
           </div>
@@ -516,12 +516,12 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold text-red-700">Trigger Medical Emergency Alert</h3>
+          <h3 className="text-xl font-semibold text-red-700 dark:text-red-300">Trigger Medical Emergency Alert</h3>
           <button
             onClick={() => setIsOpen(false)}
-            className="text-earth-500 hover:text-earth-700"
+            className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200"
           >
             <X className="w-6 h-6" />
           </button>
@@ -529,7 +529,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
 
         <div className="space-y-4">
           <div>
-            <label className="block font-semibold text-earth-700 mb-2">Emergency Type</label>
+            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Emergency Type</label>
             <select
               value={emergencyType}
               onChange={(e) => setEmergencyType(e.target.value)}
@@ -546,7 +546,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 mb-2">Location</label>
+            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Location</label>
             <input
               type="text"
               value={location}
@@ -557,7 +557,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 mb-2">Patron ID (if known)</label>
+            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Patron ID (if known)</label>
             <input
               type="number"
               value={patronId}
@@ -568,7 +568,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 mb-2">Consciousness Level</label>
+            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Consciousness Level</label>
             <select
               value={consciousness}
               onChange={(e) => setConsciousness(e.target.value)}
@@ -581,7 +581,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 mb-2">Observed Symptoms</label>
+            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Observed Symptoms</label>
             <div className="space-y-2">
               {['Chest pain', 'Difficulty breathing', 'Bleeding', 'Severe injury', 'Loss of consciousness'].map(
                 (symptom) => (
@@ -606,7 +606,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 mb-2">Additional Notes</label>
+            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Additional Notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -632,7 +632,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
             </button>
             <button
               onClick={() => setIsOpen(false)}
-              className="px-4 py-2 border rounded hover:bg-earth-50"
+              className="px-4 py-2 border rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
             >
               Cancel
             </button>
@@ -686,7 +686,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
             <p className="text-sm opacity-75">{alert.location}</p>
           </div>
         </div>
-        <span className="text-xs font-semibold px-2 py-1 bg-white/50 rounded">
+        <span className="text-xs font-semibold px-2 py-1 bg-white dark:bg-earth-800/50 rounded">
           {new Date(alert.created_at).toLocaleTimeString()}
         </span>
       </div>
@@ -732,7 +732,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
       </div>
 
       {showResolve && (
-        <div className="mt-3 p-3 bg-white/50 rounded space-y-2">
+        <div className="mt-3 p-3 bg-white dark:bg-earth-800/50 rounded space-y-2">
           <button
             onClick={() => resolveMutation.mutate('stabilized')}
             className="w-full bg-yellow-600 text-white py-1 rounded hover:bg-yellow-700 text-sm"
@@ -762,7 +762,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
       )}
 
       {showPackage && responsePackage && (
-        <div className="mt-3 space-y-3 text-sm bg-white/50 p-3 rounded">
+        <div className="mt-3 space-y-3 text-sm bg-white dark:bg-earth-800/50 p-3 rounded">
           {responsePackage.patron_medical_info && (
             <div className="border-b pb-2">
               <h5 className="font-semibold mb-1">⚠️ Patron Medical Info:</h5>
@@ -842,14 +842,14 @@ export default function StaffMedicalEmergencyPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-earth-50">
+    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
       <StaffSidebar activeTab="dashboard" />
 
       <div className="flex-1 p-6">
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
-            <h1 className="text-3xl font-bold text-earth-900 mb-2">Medical Emergency Response System</h1>
-            <p className="text-earth-600">
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">Medical Emergency Response System</h1>
+            <p className="text-earth-600 dark:text-earth-400">
               Coordinated medical emergency response with staff training, equipment locations, and patron medical info
             </p>
           </div>
@@ -863,7 +863,7 @@ export default function StaffMedicalEmergencyPage() {
                 className={`px-4 py-2 font-semibold border-b-2 transition ${
                   activeTab === tab
                     ? 'border-red-600 text-red-600'
-                    : 'border-transparent text-earth-600 hover:text-earth-900'
+                    : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100'
                 }`}
               >
                 {tab === 'emergencies' && '🚨 Active Emergencies'}
@@ -878,9 +878,9 @@ export default function StaffMedicalEmergencyPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <h2 className="text-2xl font-bold text-earth-900 mb-1">Active Medical Emergencies</h2>
+                  <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-1">Active Medical Emergencies</h2>
                   {activeEmergencies && (
-                    <p className="text-earth-600">
+                    <p className="text-earth-600 dark:text-earth-400">
                       {activeEmergencies.total_active} active
                       {activeEmergencies.life_threatening_count > 0 &&
                         ` (${activeEmergencies.life_threatening_count} life-threatening)`}
@@ -901,9 +901,9 @@ export default function StaffMedicalEmergencyPage() {
                   ))}
                 </div>
               ) : (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
+                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
                   <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-                  <p className="text-earth-600 font-semibold">No active medical emergencies</p>
+                  <p className="text-earth-600 dark:text-earth-400 font-semibold">No active medical emergencies</p>
                 </div>
               )}
             </div>
@@ -913,8 +913,8 @@ export default function StaffMedicalEmergencyPage() {
           {activeTab === 'resources' && (
             <div className="space-y-6">
               {/* Trained Staff */}
-              <div className="bg-white rounded-lg border p-6">
-                <h3 className="text-xl font-bold text-earth-900 mb-4 flex items-center gap-2">
+              <div className="bg-white dark:bg-earth-800 rounded-lg border p-6">
+                <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                   <Users className="w-6 h-6 text-blue-600" />
                   Staff with Medical Training
                 </h3>
@@ -926,31 +926,31 @@ export default function StaffMedicalEmergencyPage() {
                 ) : trainedStaff && trainedStaff.length > 0 ? (
                   <div className="space-y-2">
                     {trainedStaff.map((staff: any) => (
-                      <div key={staff.id} className="p-3 bg-blue-50 rounded border border-blue-200">
+                      <div key={staff.id} className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
                         <div className="flex justify-between items-start">
                           <div>
-                            <p className="font-semibold text-earth-900">{staff.name}</p>
+                            <p className="font-semibold text-earth-900 dark:text-earth-50">{staff.name}</p>
                             <div className="flex gap-2 flex-wrap mt-1">
                               {staff.qualifications.map((q: string) => (
-                                <span key={q} className="bg-blue-200 text-blue-800 text-xs px-2 py-1 rounded">
+                                <span key={q} className="bg-blue-200 text-blue-800 dark:text-blue-300 text-xs px-2 py-1 rounded">
                                   {q}
                                 </span>
                               ))}
                             </div>
                           </div>
-                          <span className="text-xs text-earth-500">{staff.phone}</span>
+                          <span className="text-xs text-earth-600 dark:text-earth-400">{staff.phone}</span>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-500">No staff with medical training currently</p>
+                  <p className="text-earth-600 dark:text-earth-400">No staff with medical training currently</p>
                 )}
               </div>
 
               {/* AED Locations */}
-              <div className="bg-white rounded-lg border p-6">
-                <h3 className="text-xl font-bold text-earth-900 mb-4 flex items-center gap-2">
+              <div className="bg-white dark:bg-earth-800 rounded-lg border p-6">
+                <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                   <Zap className="w-6 h-6 text-yellow-600" />
                   AED (Automated External Defibrillator) Locations
                 </h3>
@@ -962,21 +962,21 @@ export default function StaffMedicalEmergencyPage() {
                 ) : aeds && aeds.length > 0 ? (
                   <div className="space-y-2">
                     {aeds.map((aed: any) => (
-                      <div key={aed.id} className="p-3 bg-yellow-50 rounded border border-yellow-200">
+                      <div key={aed.id} className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800">
                         <div>
-                          <p className="font-semibold text-earth-900">{aed.location_description}</p>
-                          {aed.room_number && <p className="text-sm text-earth-600">Room: {aed.room_number}</p>}
+                          <p className="font-semibold text-earth-900 dark:text-earth-50">{aed.location_description}</p>
+                          {aed.room_number && <p className="text-sm text-earth-600 dark:text-earth-400">Room: {aed.room_number}</p>}
                           {aed.access_instructions && (
-                            <p className="text-sm text-earth-700 mt-1">
+                            <p className="text-sm text-earth-700 dark:text-earth-200 mt-1">
                               <strong>Access:</strong> {aed.access_instructions}
                             </p>
                           )}
                           <div className="flex gap-2 mt-2 text-xs">
                             {aed.visible_signage && (
-                              <span className="bg-yellow-200 text-yellow-800 px-2 py-1 rounded">✓ Visible Signage</span>
+                              <span className="bg-yellow-200 text-yellow-800 dark:text-yellow-300 px-2 py-1 rounded">✓ Visible Signage</span>
                             )}
                             {aed.directional_signage && (
-                              <span className="bg-yellow-200 text-yellow-800 px-2 py-1 rounded">✓ Directional Signs</span>
+                              <span className="bg-yellow-200 text-yellow-800 dark:text-yellow-300 px-2 py-1 rounded">✓ Directional Signs</span>
                             )}
                           </div>
                         </div>
@@ -984,13 +984,13 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-500">No AED locations registered</p>
+                  <p className="text-earth-600 dark:text-earth-400">No AED locations registered</p>
                 )}
               </div>
 
               {/* First Aid Kit Locations */}
-              <div className="bg-white rounded-lg border p-6">
-                <h3 className="text-xl font-bold text-earth-900 mb-4 flex items-center gap-2">
+              <div className="bg-white dark:bg-earth-800 rounded-lg border p-6">
+                <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
                   <Home className="w-6 h-6 text-green-600" />
                   First Aid Kit Locations
                 </h3>
@@ -1002,25 +1002,25 @@ export default function StaffMedicalEmergencyPage() {
                 ) : firstAidKits && firstAidKits.length > 0 ? (
                   <div className="space-y-2">
                     {firstAidKits.map((kit: any) => (
-                      <div key={kit.id} className="p-3 bg-green-50 rounded border border-green-200">
+                      <div key={kit.id} className="p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
                         <div>
-                          <p className="font-semibold text-earth-900">{kit.location_description}</p>
-                          {kit.room_number && <p className="text-sm text-earth-600">Room: {kit.room_number}</p>}
-                          <p className="text-sm text-earth-600">Type: {kit.kit_type}</p>
+                          <p className="font-semibold text-earth-900 dark:text-earth-50">{kit.location_description}</p>
+                          {kit.room_number && <p className="text-sm text-earth-600 dark:text-earth-400">Room: {kit.room_number}</p>}
+                          <p className="text-sm text-earth-600 dark:text-earth-400">Type: {kit.kit_type}</p>
                           {kit.access_instructions && (
-                            <p className="text-sm text-earth-700 mt-1">
+                            <p className="text-sm text-earth-700 dark:text-earth-200 mt-1">
                               <strong>Access:</strong> {kit.access_instructions}
                             </p>
                           )}
                           {kit.staff_trained && (
-                            <p className="text-xs text-green-700 mt-1">✓ Staff trained on this kit</p>
+                            <p className="text-xs text-green-700 dark:text-green-300 mt-1">✓ Staff trained on this kit</p>
                           )}
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-500">No first aid kit locations registered</p>
+                  <p className="text-earth-600 dark:text-earth-400">No first aid kit locations registered</p>
                 )}
               </div>
             </div>
@@ -1029,12 +1029,12 @@ export default function StaffMedicalEmergencyPage() {
           {/* Tab: Guides */}
           {activeTab === 'guides' && (
             <div className="space-y-6">
-              <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
-                <h3 className="text-lg font-bold text-red-900 flex items-center gap-2 mb-2">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 mb-6">
+                <h3 className="text-lg font-bold text-red-900 dark:text-red-200 flex items-center gap-2 mb-2">
                   <AlertTriangle className="w-6 h-6" />
                   Critical: Always Call 911 First
                 </h3>
-                <p className="text-red-800">
+                <p className="text-red-800 dark:text-red-300">
                   In any serious medical emergency, immediately call 911. These guides are supplementary tools
                   while waiting for emergency responders. Professional medical care is always the priority.
                 </p>

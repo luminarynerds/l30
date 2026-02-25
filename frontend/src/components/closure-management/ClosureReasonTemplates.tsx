@@ -95,7 +95,7 @@ export const ClosureReasonTemplates: React.FC<
     <div className="space-y-6">
       {/* Templates Grid */}
       <div>
-        <h3 className="text-lg font-bold text-earth-900 mb-4">
+        <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">
           Common Closure Reasons
         </h3>
 
@@ -106,29 +106,29 @@ export const ClosureReasonTemplates: React.FC<
               onClick={() => handleSelectTemplate(template)}
               className={`text-left p-4 rounded-lg border-2 transition ${
                 selectedId === template.id
-                  ? 'border-blue-600 bg-blue-50'
-                  : 'border-earth-200 bg-white hover:border-earth-300'
+                  ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20'
+                  : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-earth-300 dark:hover:border-earth-600'
               }`}
             >
               <div className="flex items-start gap-3">
                 <div
                   className={`p-2 rounded ${
                     selectedId === template.id
-                      ? 'bg-blue-100 text-blue-600'
-                      : 'bg-earth-100 text-earth-600'
+                      ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                      : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
                   }`}
                 >
                   {template.icon}
                 </div>
 
                 <div className="flex-1">
-                  <h4 className="font-bold text-earth-900">{template.label}</h4>
-                  <p className="text-sm text-earth-600 mt-1">
+                  <h4 className="font-bold text-earth-900 dark:text-earth-50">{template.label}</h4>
+                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                     {template.description}
                   </p>
 
                   {template.documentation && (
-                    <div className="mt-3 p-2 bg-earth-50 rounded text-xs text-earth-700 border-l-2 border-earth-300">
+                    <div className="mt-3 p-2 bg-earth-50 dark:bg-earth-900 rounded text-xs text-earth-700 dark:text-earth-200 border-l-2 border-earth-300 dark:border-earth-600">
                       <p className="font-medium mb-1">Pre-filled documentation:</p>
                       <p>{template.documentation}</p>
                     </div>
@@ -145,12 +145,12 @@ export const ClosureReasonTemplates: React.FC<
       </div>
 
       {/* Custom Reason */}
-      <div className="border-t border-earth-200 pt-6">
+      <div className="border-t border-earth-200 dark:border-earth-700 pt-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-earth-900">Custom Reason</h3>
+          <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50">Custom Reason</h3>
           <button
             onClick={() => setShowCustom(!showCustom)}
-            className="px-3 py-2 text-earth-700 bg-earth-100 hover:bg-earth-200 rounded font-medium flex items-center gap-2 transition text-sm"
+            className="px-3 py-2 text-earth-700 dark:text-earth-200 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 rounded font-medium flex items-center gap-2 transition text-sm"
           >
             <Plus className="w-4 h-4" />
             Add Custom
@@ -158,9 +158,9 @@ export const ClosureReasonTemplates: React.FC<
         </div>
 
         {showCustom && (
-          <div className="bg-earth-50 border border-earth-200 rounded-lg p-4 space-y-3">
+          <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded-lg p-4 space-y-3">
             <div>
-              <label className="block text-sm font-medium text-earth-700 mb-2">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
                 Closure Reason
               </label>
               <input
@@ -169,9 +169,9 @@ export const ClosureReasonTemplates: React.FC<
                 onChange={(e) => setCustomReason(e.target.value)}
                 placeholder="Enter your custom closure reason..."
                 maxLength={255}
-                className="w-full px-3 py-2 border border-earth-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
               />
-              <p className="text-xs text-earth-500 mt-1">
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                 {customReason.length}/255 characters
               </p>
             </div>
@@ -189,7 +189,7 @@ export const ClosureReasonTemplates: React.FC<
                   setShowCustom(false)
                   setCustomReason('')
                 }}
-                className="flex-1 py-2 bg-earth-200 hover:bg-earth-300 text-earth-700 rounded font-medium transition"
+                className="flex-1 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-700 dark:text-earth-200 rounded font-medium transition"
               >
                 Cancel
               </button>
@@ -199,9 +199,9 @@ export const ClosureReasonTemplates: React.FC<
       </div>
 
       {/* Reference Guide */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h4 className="font-medium text-blue-900 mb-2">Reason Selection Tips</h4>
-        <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+        <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">Reason Selection Tips</h4>
+        <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1 list-disc list-inside">
           <li>Be concise but descriptive</li>
           <li>Use clear language patrons will understand</li>
           <li>Include timeframe if known</li>

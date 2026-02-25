@@ -212,15 +212,15 @@ export function AdvancedStaffSearchModal({
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-20">
       <div
         ref={modalRef}
-        className="w-full max-w-2xl rounded-lg bg-white shadow-2xl"
+        className="w-full max-w-2xl rounded-lg bg-white dark:bg-earth-800 shadow-2xl"
       >
         {/* Search Input */}
-        <div className="border-b border-gray-200 p-4">
+        <div className="border-b border-earth-200 dark:border-earth-700 p-4">
           <div className="flex items-center gap-2">
             {isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-gray-500" />
+              <Loader2 className="h-5 w-5 animate-spin text-earth-600 dark:text-earth-400" />
             ) : (
-              <Search className="h-5 w-5 text-gray-500" />
+              <Search className="h-5 w-5 text-earth-600 dark:text-earth-400" />
             )}
             <input
               ref={searchInputRef}
@@ -229,31 +229,31 @@ export function AdvancedStaffSearchModal({
               aria-label="Search patrons, items, checkouts, events"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              className="flex-1 bg-transparent outline-none text-lg"
+              className="flex-1 bg-transparent outline-none text-lg dark:text-earth-50"
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="p-1 hover:bg-gray-100 rounded"
+                className="p-1 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded"
                 aria-label="Clear search"
               >
-                <X className="h-5 w-5 text-gray-500" aria-hidden="true" />
+                <X className="h-5 w-5 text-earth-600 dark:text-earth-400" aria-hidden="true" />
               </button>
             )}
             {isListening ? (
               <button
                 onClick={stopVoiceSearch}
-                className="p-2 bg-red-100 hover:bg-red-200 rounded-lg"
+                className="p-2 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 rounded-lg"
               >
                 <Mic className="h-5 w-5 text-red-600" />
               </button>
             ) : (
               <button
                 onClick={startVoiceSearch}
-                className="p-2 hover:bg-gray-100 rounded-lg"
+                className="p-2 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
                 title="Voice search (Accessibility)"
               >
-                <Mic className="h-5 w-5 text-gray-500" />
+                <Mic className="h-5 w-5 text-earth-600 dark:text-earth-400" />
               </button>
             )}
           </div>
@@ -267,7 +267,7 @@ export function AdvancedStaffSearchModal({
                 className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                   selectedType === type
                     ? 'bg-blue-500 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
                 }`}
               >
                 {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
@@ -282,17 +282,17 @@ export function AdvancedStaffSearchModal({
             <div className="divide-y divide-gray-200">
               {/* Suggestions */}
               {filteredResults.suggestions && filteredResults.suggestions.length > 0 && (
-                <div className="p-4 bg-yellow-50 border-b border-yellow-200">
+                <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
                   <div className="flex items-start gap-2">
                     <AlertCircle className="h-4 w-4 text-yellow-600 mt-0.5" />
                     <div>
-                      <p className="text-sm font-medium text-yellow-900">Did you mean?</p>
+                      <p className="text-sm font-medium text-yellow-900 dark:text-yellow-200">Did you mean?</p>
                       <div className="flex gap-2 mt-1 flex-wrap">
                         {filteredResults.suggestions.map((suggestion, idx) => (
                           <button
                             key={idx}
                             onClick={() => setQuery(suggestion)}
-                            className="text-sm text-yellow-700 underline hover:no-underline"
+                            className="text-sm text-yellow-700 dark:text-yellow-300 underline hover:no-underline"
                           >
                             {suggestion}
                           </button>
@@ -310,28 +310,28 @@ export function AdvancedStaffSearchModal({
 
               {/* Pagination */}
               {filteredResults.has_more && (
-                <div className="p-4 text-center border-t border-gray-200">
-                  <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                <div className="p-4 text-center border-t border-earth-200 dark:border-earth-700">
+                  <button className="text-blue-600 hover:text-blue-700 dark:text-blue-300 text-sm font-medium">
                     Load more results
                   </button>
                 </div>
               )}
 
               {/* Result count */}
-              <div className="p-2 text-xs text-gray-500 text-center border-t border-gray-200">
+              <div className="p-2 text-xs text-earth-600 dark:text-earth-400 text-center border-t border-earth-200 dark:border-earth-700">
                 {filteredResults.total_results} result
                 {filteredResults.total_results !== 1 ? 's' : ''} found in{' '}
                 <span className="font-medium">search</span>
               </div>
             </div>
           ) : query.trim() ? (
-            <div className="p-8 text-center text-gray-500">
+            <div className="p-8 text-center text-earth-600 dark:text-earth-400">
               <p>No results found for "{query}"</p>
               <p className="text-sm mt-1">Try searching by patron name, ISBN, or item title</p>
             </div>
           ) : recentSearches.length > 0 ? (
             <div className="p-4">
-              <h3 className="text-xs font-semibold text-gray-700 uppercase mb-3">
+              <h3 className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase mb-3">
                 Recent Searches
               </h3>
               <div className="space-y-2">
@@ -339,10 +339,10 @@ export function AdvancedStaffSearchModal({
                   <button
                     key={idx}
                     onClick={() => handleRecentSearchClick(search)}
-                    className="w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors text-sm text-gray-700"
+                    className="w-full text-left px-3 py-2 rounded hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 transition-colors text-sm text-earth-700 dark:text-earth-200"
                   >
                     <div className="flex items-center gap-2">
-                      <Search className="h-4 w-4 text-gray-500" />
+                      <Search className="h-4 w-4 text-earth-600 dark:text-earth-400" />
                       {search}
                     </div>
                   </button>
@@ -355,7 +355,7 @@ export function AdvancedStaffSearchModal({
                     staffSearchService.clearRecentSearches();
                     setRecentSearches([]);
                   }}
-                  className="w-full mt-3 text-xs text-gray-500 hover:text-gray-700"
+                  className="w-full mt-3 text-xs text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200"
                 >
                   Clear recent searches
                 </button>
@@ -365,9 +365,9 @@ export function AdvancedStaffSearchModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500">
+        <div className="border-t border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-4 py-3 text-xs text-earth-600 dark:text-earth-400">
           <div className="flex justify-between items-center">
-            <span>Press <kbd className="px-2 py-1 bg-white border border-gray-300 rounded font-mono text-xs">ESC</kbd> to close</span>
+            <span>Press <kbd className="px-2 py-1 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded font-mono text-xs">ESC</kbd> to close</span>
             <span>Voice search available for accessibility</span>
           </div>
         </div>
@@ -399,19 +399,19 @@ function SearchResultItem({ result }: SearchResultItemProps) {
   return (
     <a
       href={result.url || '#'}
-      className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer"
+      className="flex items-start gap-3 px-4 py-3 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors cursor-pointer"
     >
       <span className="text-lg">{getIcon(result.entity_type)}</span>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-gray-900">{result.title}</p>
+        <p className="font-medium text-earth-900 dark:text-earth-50">{result.title}</p>
         {result.subtitle && (
-          <p className="text-sm text-gray-600 truncate">{result.subtitle}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-400 truncate">{result.subtitle}</p>
         )}
         {result.snippet && (
-          <p className="text-xs text-gray-500 truncate mt-0.5">{result.snippet}</p>
+          <p className="text-xs text-earth-600 dark:text-earth-400 truncate mt-0.5">{result.snippet}</p>
         )}
       </div>
-      <span className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">
+      <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 rounded">
         {result.entity_type}
       </span>
     </a>

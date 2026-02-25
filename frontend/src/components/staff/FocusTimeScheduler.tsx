@@ -286,13 +286,13 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
 
               {/* Info Messages */}
               {settings && (
-                <div className="bg-blue-50 border border-blue-200 rounded p-3">
-                  <p className="text-sm text-blue-800">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-3">
+                  <p className="text-sm text-blue-800 dark:text-blue-300">
                     {settings.requires_manager_approval
                       ? '✓ Your focus time will require manager approval'
                       : '✓ Your focus time is automatically approved'}
                   </p>
-                  <p className="text-sm text-blue-800">
+                  <p className="text-sm text-blue-800 dark:text-blue-300">
                     Min: {settings.min_duration_minutes}min | Max: {settings.max_duration_hours}h
                     | Max {settings.max_blocks_per_week} blocks/week
                   </p>
@@ -334,13 +334,13 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
         </CardHeader>
         <CardContent>
           {upcomingBlocks.length === 0 ? (
-            <p className="text-gray-500">No upcoming focus blocks scheduled</p>
+            <p className="text-earth-600 dark:text-earth-400">No upcoming focus blocks scheduled</p>
           ) : (
             <div className="space-y-3">
               {upcomingBlocks.map((block) => (
                 <div
                   key={block.id}
-                  className="border rounded-lg p-4 hover:bg-gray-50 transition-colors"
+                  className="border rounded-lg p-4 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -363,14 +363,14 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                           }
                         </span>
                       </div>
-                      <div className="text-sm text-gray-600 space-y-1">
+                      <div className="text-sm text-earth-600 dark:text-earth-400 space-y-1">
                         <div className="flex items-center gap-2">
                           <Clock className="w-4 h-4" />
                           {new Date(block.start_time).toLocaleString()} -
                           {new Date(block.end_time).toLocaleTimeString()}
                         </div>
                         {block.description && (
-                          <p className="text-gray-700">{block.description}</p>
+                          <p className="text-earth-700 dark:text-earth-200">{block.description}</p>
                         )}
                       </div>
                     </div>

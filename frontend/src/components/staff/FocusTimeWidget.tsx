@@ -54,7 +54,7 @@ export const FocusTimeWidget: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-gray-600">No focus time blocks scheduled</p>
+          <p className="text-sm text-earth-600 dark:text-earth-400">No focus time blocks scheduled</p>
           <Button
             size="sm"
             variant="outline"
@@ -80,13 +80,13 @@ export const FocusTimeWidget: React.FC = () => {
         {/* Today's Blocks */}
         {todayBlocks.length > 0 && (
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-gray-700 uppercase">Today</h4>
+            <h4 className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase">Today</h4>
             {todayBlocks.map((block) => (
-              <div key={block.id} className="text-sm p-2 bg-blue-50 rounded border border-blue-200">
-                <div className="font-semibold text-blue-900">
+              <div key={block.id} className="text-sm p-2 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
+                <div className="font-semibold text-blue-900 dark:text-blue-200">
                   {block.work_type.replace(/_/g, ' ')}
                 </div>
-                <div className="text-xs text-blue-800 mt-1">
+                <div className="text-xs text-blue-800 dark:text-blue-300 mt-1">
                   {new Date(block.start_time).toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit',
@@ -117,10 +117,10 @@ export const FocusTimeWidget: React.FC = () => {
         {/* Next Upcoming Block */}
         {nextBlock && (
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-gray-700 uppercase">Upcoming</h4>
-            <div className="text-sm p-2 bg-green-50 rounded border border-green-200">
-              <div className="font-semibold text-green-900">{nextBlock.work_type.replace(/_/g, ' ')}</div>
-              <div className="text-xs text-green-800 mt-1">
+            <h4 className="text-xs font-semibold text-earth-700 dark:text-earth-200 uppercase">Upcoming</h4>
+            <div className="text-sm p-2 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
+              <div className="font-semibold text-green-900 dark:text-green-200">{nextBlock.work_type.replace(/_/g, ' ')}</div>
+              <div className="text-xs text-green-800 dark:text-green-300 mt-1">
                 {new Date(nextBlock.start_time).toLocaleDateString()} at{' '}
                 {new Date(nextBlock.start_time).toLocaleTimeString([], {
                   hour: '2-digit',
@@ -138,14 +138,14 @@ export const FocusTimeWidget: React.FC = () => {
 
         {/* Pending Approvals Alert */}
         {approvals.length > 0 && (
-          <div className="bg-orange-50 border border-orange-200 rounded p-2">
+          <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded p-2">
             <div className="flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-orange-600 mt-0.5 flex-shrink-0" />
               <div className="text-xs">
-                <strong className="text-orange-900">
+                <strong className="text-orange-900 dark:text-orange-200">
                   {approvals.length} Approval{approvals.length > 1 ? 's' : ''}
                 </strong>
-                <p className="text-orange-800">Pending your review</p>
+                <p className="text-orange-800 dark:text-orange-300">Pending your review</p>
               </div>
             </div>
           </div>

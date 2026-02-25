@@ -6,25 +6,26 @@
  *
  * Rules:
  *   lsc-design-tokens/no-banned-tokens
- *     Flags usage of gray-*, rounded-md, rounded-2xl, shadow-xl, shadow-2xl
- *     in JSX className strings.
+ *     Flags usage of gray, slate, stone, zinc, neutral color families,
+ *     rounded-md/2xl/3xl, shadow-xl/2xl in JSX className strings.
+ *
+ *   lsc-design-tokens/no-low-contrast-text
+ *     Flags text-earth-400 and text-earth-500 which fail or barely pass
+ *     WCAG AA contrast requirements on light backgrounds.
  */
 
 // ── Banned patterns with their replacements ───────────────────
 
-const BANNED_COLORS = [
-  { pattern: /\bgray-50\b/g, replacement: 'earth-50' },
-  { pattern: /\bgray-100\b/g, replacement: 'earth-100' },
-  { pattern: /\bgray-200\b/g, replacement: 'earth-200' },
-  { pattern: /\bgray-300\b/g, replacement: 'earth-300' },
-  { pattern: /\bgray-400\b/g, replacement: 'earth-400' },
-  { pattern: /\bgray-500\b/g, replacement: 'earth-500' },
-  { pattern: /\bgray-600\b/g, replacement: 'earth-600' },
-  { pattern: /\bgray-700\b/g, replacement: 'earth-700' },
-  { pattern: /\bgray-800\b/g, replacement: 'earth-800' },
-  { pattern: /\bgray-900\b/g, replacement: 'earth-900' },
-  { pattern: /\bgray-950\b/g, replacement: 'earth-950' },
-];
+// All Tailwind gray families → earth-*
+const BANNED_GRAY_FAMILIES = ['gray', 'slate', 'stone', 'zinc', 'neutral'];
+const SHADE_STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
+
+const BANNED_COLORS = BANNED_GRAY_FAMILIES.flatMap((family) =>
+  SHADE_STEPS.map((shade) => ({
+    pattern: new RegExp(`\\b${family}-${shade}\\b`, 'g'),
+    replacement: `earth-${shade}`,
+  }))
+);
 
 const BANNED_RADII = [
   { pattern: /\brounded-md\b/g, replacement: 'rounded-lg' },
@@ -49,9 +50,9 @@ function checkStringForBannedTokens(context, node, value) {
     if (match) {
       const token = match[0];
       let category;
-      if (token.startsWith('gray-')) category = 'color';
-      else if (token.startsWith('rounded-')) category = 'border-radius';
-      else category = 'shadow';
+      if (token.startsWith('rounded-')) category = 'border-radius';
+      else if (token.startsWith('shadow-')) category = 'shadow';
+      else category = 'color';
 
       context.report({
         node,
@@ -68,7 +69,7 @@ const noBannedTokensRule = {
   meta: {
     type: 'problem',
     docs: {
-      description: 'Disallow banned design tokens (gray-*, rounded-md/2xl/3xl, shadow-xl/2xl)',
+      description: 'Disallow banned design tokens (gray/slate/stone/zinc/neutral-*, rounded-md/2xl/3xl, shadow-xl/2xl)',
       category: 'Design System',
       recommended: true,
     },
@@ -140,15 +141,103 @@ const noBannedTokensRule = {
   },
 };
 
+// ── Rule: no-low-contrast-text ────────────────────────────────
+// Flags text-earth-400 (2.6:1) and text-earth-500 (4.2:1) which fail or
+// barely pass WCAG AA on light backgrounds.  Suggests earth-600 (6.0:1).
+
+const LOW_CONTRAST_TEXT = [
+  { pattern: /\btext-earth-400\b/g, ratio: '2.6:1', replacement: 'text-earth-600' },
+  { pattern: /\btext-earth-500\b/g, ratio: '4.2:1', replacement: 'text-earth-600' },
+];
+
+function checkStringForLowContrastText(context, node, value) {
+  for (const { pattern, ratio, replacement } of LOW_CONTRAST_TEXT) {
+    pattern.lastIndex = 0;
+    const match = pattern.exec(value);
+    if (match) {
+      context.report({
+        node,
+        message: `Low-contrast text token "{{ token }}" ({{ ratio }} on white). Use "{{ replacement }}" (6.0:1) or darker for WCAG AA compliance.`,
+        data: { token: match[0], ratio, replacement },
+      });
+    }
+  }
+}
+
+const noLowContrastTextRule = {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description: 'Warn on text color tokens that fail WCAG AA contrast on light backgrounds',
+      category: 'Accessibility',
+      recommended: true,
+    },
+    schema: [],
+    messages: {},
+  },
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (node.name.name !== 'className') return;
+        if (node.value && node.value.type === 'Literal' && typeof node.value.value === 'string') {
+          checkStringForLowContrastText(context, node.value, node.value.value);
+        }
+      },
+
+      Literal(node) {
+        if (typeof node.value !== 'string') return;
+        if (!/\btext-earth-[45]00\b/.test(node.value)) return;
+
+        const ancestors = context.getAncestors ? context.getAncestors() : context.sourceCode.getAncestors(node);
+        const isInClassName = ancestors.some(
+          (a) => a.type === 'JSXAttribute' && a.name && a.name.name === 'className'
+        );
+        const isInClassnameCall = ancestors.some(
+          (a) =>
+            a.type === 'CallExpression' &&
+            a.callee &&
+            (a.callee.name === 'clsx' || a.callee.name === 'cn' || a.callee.name === 'twMerge')
+        );
+
+        if (isInClassName || isInClassnameCall) {
+          checkStringForLowContrastText(context, node, node.value);
+        }
+      },
+
+      TemplateLiteral(node) {
+        const ancestors = context.getAncestors ? context.getAncestors() : context.sourceCode.getAncestors(node);
+        const isInClassName = ancestors.some(
+          (a) => a.type === 'JSXAttribute' && a.name && a.name.name === 'className'
+        );
+        const isInClassnameCall = ancestors.some(
+          (a) =>
+            a.type === 'CallExpression' &&
+            a.callee &&
+            (a.callee.name === 'clsx' || a.callee.name === 'cn' || a.callee.name === 'twMerge')
+        );
+
+        if (!isInClassName && !isInClassnameCall) return;
+
+        for (const quasi of node.quasis) {
+          if (quasi.value && quasi.value.raw) {
+            checkStringForLowContrastText(context, quasi, quasi.value.raw);
+          }
+        }
+      },
+    };
+  },
+};
+
 // ── Plugin export ─────────────────────────────────────────────
 
 const plugin = {
   meta: {
     name: 'eslint-plugin-lsc-design-tokens',
-    version: '1.0.0',
+    version: '1.1.0',
   },
   rules: {
     'no-banned-tokens': noBannedTokensRule,
+    'no-low-contrast-text': noLowContrastTextRule,
   },
 };
 

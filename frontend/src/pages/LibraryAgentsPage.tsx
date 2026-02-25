@@ -68,7 +68,7 @@ function PersonalityBadge({ personality }: { personality: string }) {
     calm: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
     witty: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
     quirky: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300',
-    professional: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+    professional: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300',
   }
   return (
     <span className={clsx(
@@ -387,7 +387,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
           disabled={isLoading}
           placeholder={`Ask ${agent.name} something...`}
           aria-label={`Message to ${agent.name}`}
-          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:border-lsc-orange disabled:opacity-50 text-sm"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange disabled:opacity-50 text-sm"
         />
         <button
           type="submit"
@@ -452,7 +452,7 @@ function KnowledgeBasePanel() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search hours, events, services..."
           aria-label="Search knowledge base"
-          className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:border-lsc-orange"
+          className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange"
         />
         <button
           type="submit"

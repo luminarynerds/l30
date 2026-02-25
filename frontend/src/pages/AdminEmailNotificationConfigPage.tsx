@@ -324,7 +324,7 @@ export default function AdminEmailNotificationConfigPage() {
               }`}
             >
               <span
-                className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-6 w-6 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                   config.notifications_enabled ? 'translate-x-7' : 'translate-x-1'
                 }`}
               />
@@ -350,7 +350,7 @@ export default function AdminEmailNotificationConfigPage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                     config.courtesy_notice_enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -378,7 +378,7 @@ export default function AdminEmailNotificationConfigPage() {
                     />
                     <span className="text-sm text-earth-600 dark:text-earth-400">days</span>
                   </div>
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
                     Example: Setting to 3 will send notices 3 days before items are due
                   </p>
                 </div>
@@ -402,7 +402,7 @@ export default function AdminEmailNotificationConfigPage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                     config.overdue_notice_enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -488,7 +488,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.hold_placed_notification_enabled ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -512,7 +512,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.hold_ready_notification_enabled ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -538,7 +538,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.hold_expiring_soon_notification_enabled ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -584,7 +584,7 @@ export default function AdminEmailNotificationConfigPage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                     config.event_reminder_enabled ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -645,7 +645,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.patron_default_email_notifications ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -669,7 +669,7 @@ export default function AdminEmailNotificationConfigPage() {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
                       config.patron_default_sms_notifications ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
@@ -696,7 +696,7 @@ export default function AdminEmailNotificationConfigPage() {
               <button
                 key={template.id}
                 onClick={() => setSelectedTemplate(selectedTemplate?.id === template.id ? null : template)}
-                className="w-full text-left p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
+                className="w-full text-left p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50 transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
@@ -705,7 +705,7 @@ export default function AdminEmailNotificationConfigPage() {
                       Subject: {template.subject}
                     </p>
                   </div>
-                  <span className="text-earth-400">
+                  <span className="text-earth-500 dark:text-earth-400">
                     {selectedTemplate?.id === template.id ? '▼' : '▶'}
                   </span>
                 </div>
@@ -760,7 +760,7 @@ export default function AdminEmailNotificationConfigPage() {
               value={config.test_email_address || ''}
               onChange={(e) => handleConfigChange('test_email_address', e.target.value)}
               placeholder="admin@library.org"
-              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-400"
+              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500"
             />
             <button
               onClick={handleTestEmail}
@@ -789,13 +789,13 @@ export default function AdminEmailNotificationConfigPage() {
             className="w-full flex items-center justify-between"
           >
             <h2 className="text-xl font-semibold text-earth-900 dark:text-white">Audit Trail</h2>
-            <span className="text-earth-400">{showAuditTrail ? '▼' : '▶'}</span>
+            <span className="text-earth-500 dark:text-earth-400">{showAuditTrail ? '▼' : '▶'}</span>
           </button>
 
           {showAuditTrail && (
             <div className="mt-4 space-y-3 border-t border-earth-200 dark:border-earth-700 pt-4">
               {auditLogs.length === 0 ? (
-                <p className="text-sm text-earth-500 dark:text-earth-400">No audit logs available</p>
+                <p className="text-sm text-earth-600 dark:text-earth-400">No audit logs available</p>
               ) : (
                 auditLogs.map((log) => (
                   <div key={log.id} className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">

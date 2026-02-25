@@ -258,7 +258,7 @@ export function SettingsExportImport({
         Export & Import Settings
       </h3>
 
-      <p className="text-xs text-earth-500 dark:text-earth-400 mb-4">
+      <p className="text-xs text-earth-600 dark:text-earth-400 mb-4">
         Save your accessibility preferences to a file or share them via link.
       </p>
 

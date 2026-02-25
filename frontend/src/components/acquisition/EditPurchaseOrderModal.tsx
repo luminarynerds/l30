@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
-import { X, Plus, Edit2, Trash2, Save } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { X, Plus, Edit2, Trash2, Save, Search, AlertTriangle, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
+import { lookupISBN } from '@/api/acquisition-api'
+import { validatePOBudget } from '@/api/domains/admin/acquisition-po-api'
 
 interface PurchaseOrderItem {
   id: number
@@ -72,7 +74,7 @@ export default function EditPurchaseOrderModal({
     fund_id: purchaseOrder.fund_id || 0,
     notes: purchaseOrder.notes || ''
   })
-  
+
   const [editingItemId, setEditingItemId] = useState<number | null>(null)
   const [showAddItem, setShowAddItem] = useState(false)
   const [itemFormData, setItemFormData] = useState<LineItemFormData>({
@@ -83,18 +85,43 @@ export default function EditPurchaseOrderModal({
     unit_price: 0,
     notes: ''
   })
-  
+
   const [loading, setLoading] = useState(false)
   const [deleteLineItemConfirm, setDeleteLineItemConfirm] = useState<{ id: number; title: string } | null>(null)
+  const [isbnLoading, setIsbnLoading] = useState(false)
+  const [budgetWarning, setBudgetWarning] = useState<{ level: string; message: string } | null>(null)
 
   const isEditable = purchaseOrder.status === 'draft'
-  
+
+  const runBudgetValidation = useCallback(async () => {
+    if (!purchaseOrder.fund_id || purchaseOrder.fund_id === 0) {
+      setBudgetWarning(null)
+      return
+    }
+    try {
+      const result = await validatePOBudget(purchaseOrder.id)
+      if (result.warning_level === 'none') {
+        setBudgetWarning(null)
+      } else {
+        setBudgetWarning({ level: result.warning_level, message: result.message })
+      }
+    } catch {
+      // Silent — budget validation is advisory
+    }
+  }, [purchaseOrder.id, purchaseOrder.fund_id])
+
   useEffect(() => {
     if (!isEditable) {
       toast.error('Only purchase orders in draft status can be edited')
     }
   }, [isEditable])
-  
+
+  useEffect(() => {
+    if (isOpen && purchaseOrder.fund_id && purchaseOrder.fund_id > 0) {
+      runBudgetValidation()
+    }
+  }, [isOpen, purchaseOrder.fund_id, runBudgetValidation])
+
   const resetItemForm = () => {
     setItemFormData({
       title: '',
@@ -105,7 +132,42 @@ export default function EditPurchaseOrderModal({
       notes: ''
     })
   }
-  
+
+  const handleISBNLookup = async () => {
+    const rawIsbn = itemFormData.isbn.replace(/[-\s]/g, '')
+    if (rawIsbn.length < 10) {
+      toast.error('Enter a valid ISBN (10 or 13 digits)')
+      return
+    }
+    setIsbnLoading(true)
+    try {
+      const data = await lookupISBN(rawIsbn)
+      if (data.success && data.result) {
+        const r = data.result
+        setItemFormData(prev => ({
+          ...prev,
+          title: r.title || prev.title,
+          author: r.author || prev.author,
+          unit_price: r.estimated_price || prev.unit_price,
+          isbn: r.isbn_13 || r.isbn_10 || prev.isbn,
+        }))
+        toast.success(`Found: ${r.title} by ${r.author}`)
+        if (r.previously_ordered) {
+          toast(`Previously ordered on PO(s): ${r.previous_po_numbers.join(', ')}`, { icon: '⚠️' })
+        }
+        if (r.in_catalog) {
+          toast('This item is already in the catalog', { icon: 'ℹ️' })
+        }
+      } else {
+        toast.error(data.error || 'ISBN not found in external databases')
+      }
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'ISBN lookup failed')
+    } finally {
+      setIsbnLoading(false)
+    }
+  }
+
   const handleSavePOMetadata = async () => {
     setLoading(true)
     try {
@@ -117,21 +179,24 @@ export default function EditPurchaseOrderModal({
         },
         body: JSON.stringify(poData)
       })
-      
+
       if (!res.ok) {
         const err = await res.json()
         throw new Error(err.detail || 'Failed to update')
       }
-      
+
       toast.success('Purchase order updated successfully')
       onUpdate()
+      if (poData.fund_id > 0) {
+        runBudgetValidation()
+      }
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Unable to update purchase order. Please try again.')
     } finally {
       setLoading(false)
     }
   }
-  
+
   const handleAddLineItem = async () => {
     if (!itemFormData.title.trim()) {
       toast.error('Title is required')
@@ -158,13 +223,14 @@ export default function EditPurchaseOrderModal({
       setShowAddItem(false)
       resetItemForm()
       onUpdate()
+      runBudgetValidation()
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Unable to add item. Please try again.')
     } finally {
       setLoading(false)
     }
   }
-  
+
   const handleUpdateLineItem = async (itemId: number) => {
     setLoading(true)
     try {
@@ -176,7 +242,7 @@ export default function EditPurchaseOrderModal({
         },
         body: JSON.stringify(itemFormData)
       })
-      
+
       if (!res.ok) {
         const err = await res.json()
         throw new Error(err.detail || 'Unable to update item. Please try again.')
@@ -186,13 +252,14 @@ export default function EditPurchaseOrderModal({
       setEditingItemId(null)
       resetItemForm()
       onUpdate()
+      runBudgetValidation()
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Unable to update item. Please try again.')
     } finally {
       setLoading(false)
     }
   }
-  
+
   const handleDeleteLineItem = async (itemId: number) => {
     setLoading(true)
     try {
@@ -211,13 +278,14 @@ export default function EditPurchaseOrderModal({
       toast.success('Line item deleted successfully')
       setDeleteLineItemConfirm(null)
       onUpdate()
+      runBudgetValidation()
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Unable to delete item. Please try again.')
     } finally {
       setLoading(false)
     }
   }
-  
+
   const startEditingItem = (item: PurchaseOrderItem) => {
     setEditingItemId(item.id)
     setItemFormData({
@@ -229,14 +297,26 @@ export default function EditPurchaseOrderModal({
       notes: item.notes || ''
     })
   }
-  
+
   const cancelEditingItem = () => {
     setEditingItemId(null)
     resetItemForm()
   }
-  
+
+  const isbnLookupButton = (
+    <button
+      type="button"
+      onClick={handleISBNLookup}
+      disabled={isbnLoading || !itemFormData.isbn.replace(/[-\s]/g, '').length}
+      className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+      title="Lookup ISBN"
+    >
+      {isbnLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+    </button>
+  )
+
   if (!isOpen) return null
-  
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-5xl w-full max-h-[90vh] overflow-y-auto">
@@ -259,7 +339,7 @@ export default function EditPurchaseOrderModal({
             <X className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/80" />
           </button>
         </div>
-        
+
         <div className="p-6 space-y-6">
           {/* PO Metadata Section */}
           <div>
@@ -282,7 +362,7 @@ export default function EditPurchaseOrderModal({
                   ))}
                 </select>
               </div>
-              
+
               <div>
                 <label htmlFor="po-fund-select" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                   Fund
@@ -300,7 +380,7 @@ export default function EditPurchaseOrderModal({
                   ))}
                 </select>
               </div>
-              
+
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                   Notes
@@ -314,7 +394,7 @@ export default function EditPurchaseOrderModal({
                 />
               </div>
             </div>
-            
+
             <button
               onClick={handleSavePOMetadata}
               disabled={!isEditable || loading}
@@ -324,9 +404,40 @@ export default function EditPurchaseOrderModal({
               Save PO Information
             </button>
           </div>
-          
+
+          {/* Budget Warning */}
+          {budgetWarning && (
+            <div className={`flex items-start gap-3 p-4 rounded-xl border ${
+              budgetWarning.level === 'danger'
+                ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+                : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+            }`}>
+              <AlertTriangle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
+                budgetWarning.level === 'danger'
+                  ? 'text-red-600 dark:text-red-400'
+                  : 'text-amber-600 dark:text-amber-400'
+              }`} />
+              <div>
+                <p className={`text-sm font-medium ${
+                  budgetWarning.level === 'danger'
+                    ? 'text-red-800 dark:text-red-300'
+                    : 'text-amber-800 dark:text-amber-300'
+                }`}>
+                  {budgetWarning.level === 'danger' ? 'Budget Exceeded' : 'Budget Warning'}
+                </p>
+                <p className={`text-sm mt-0.5 ${
+                  budgetWarning.level === 'danger'
+                    ? 'text-red-700 dark:text-red-400'
+                    : 'text-amber-700 dark:text-amber-400'
+                }`}>
+                  {budgetWarning.message}
+                </p>
+              </div>
+            </div>
+          )}
+
           <hr className="border-lsc-border dark:border-earth-700" />
-          
+
           {/* Line Items Section */}
           <div>
             <div className="flex items-center justify-between mb-4">
@@ -340,7 +451,7 @@ export default function EditPurchaseOrderModal({
                 Add Item
               </button>
             </div>
-            
+
             {/* Add Item Form */}
             {showAddItem && (
               <div className="mb-4 p-4 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-cream dark:bg-lsc-brown">
@@ -364,14 +475,20 @@ export default function EditPurchaseOrderModal({
                       className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                     />
                   </div>
-                  <div>
+                  <div className="flex gap-1">
                     <input
                       type="text"
                       placeholder="ISBN"
                       value={itemFormData.isbn}
                       onChange={(e) => setItemFormData({ ...itemFormData, isbn: e.target.value })}
+                      onBlur={() => {
+                        if (itemFormData.isbn.replace(/[-\s]/g, '').length >= 10 && !itemFormData.title) {
+                          handleISBNLookup()
+                        }
+                      }}
                       className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                     />
+                    {isbnLookupButton}
                   </div>
                   <div>
                     <input
@@ -412,7 +529,7 @@ export default function EditPurchaseOrderModal({
                 </div>
               </div>
             )}
-            
+
             {/* Line Items Table */}
             <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
               <table className="w-full">
@@ -449,13 +566,14 @@ export default function EditPurchaseOrderModal({
                                 className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                               />
                             </div>
-                            <div>
+                            <div className="flex gap-1">
                               <input
                                 type="text"
                                 value={itemFormData.isbn}
                                 onChange={(e) => setItemFormData({ ...itemFormData, isbn: e.target.value })}
                                 className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
                               />
+                              {isbnLookupButton}
                             </div>
                             <div>
                               <input
@@ -515,7 +633,7 @@ export default function EditPurchaseOrderModal({
                             <button
                               onClick={() => setDeleteLineItemConfirm({ id: item.id, title: item.title })}
                               disabled={!isEditable || loading}
-                              className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -524,7 +642,7 @@ export default function EditPurchaseOrderModal({
                       </tr>
                     )
                   ))}
-                  
+
                   {purchaseOrder.items.length === 0 && (
                     <tr>
                       <td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -535,7 +653,7 @@ export default function EditPurchaseOrderModal({
                 </tbody>
               </table>
             </div>
-            
+
             {/* Total */}
             <div className="mt-4 flex justify-end">
               <div className="text-right">
@@ -545,7 +663,7 @@ export default function EditPurchaseOrderModal({
             </div>
           </div>
         </div>
-        
+
         {/* Footer */}
         <div className="sticky bottom-0 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 p-6 flex justify-end">
           <button

@@ -99,17 +99,17 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
     color?: 'green' | 'blue' | 'orange' | 'red'
   }> = ({ icon, label, value, unit = '', trend, color = 'blue' }) => {
     const bgColor = {
-      green: 'bg-green-50 border-green-200',
-      blue: 'bg-blue-50 border-blue-200',
-      orange: 'bg-orange-50 border-orange-200',
-      red: 'bg-red-50 border-red-200',
+      green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
+      blue: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
+      orange: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
+      red: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
     }[color]
 
     const textColor = {
-      green: 'text-green-900',
-      blue: 'text-blue-900',
-      orange: 'text-orange-900',
-      red: 'text-red-900',
+      green: 'text-green-900 dark:text-green-200',
+      blue: 'text-blue-900 dark:text-blue-200',
+      orange: 'text-orange-900 dark:text-orange-200',
+      red: 'text-red-900 dark:text-red-200',
     }[color]
 
     const iconColor = {
@@ -124,13 +124,13 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
         <CardContent className="pt-4">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">{label}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">{label}</p>
               <div className={`text-2xl font-bold ${textColor}`}>
                 {value}
                 {unit && <span className="text-sm ml-1">{unit}</span>}
               </div>
               {trend !== undefined && (
-                <p className="text-xs text-gray-600 mt-1">
+                <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                   {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}% from last period
                 </p>
               )}
@@ -147,12 +147,12 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
       {/* Header */}
       <div>
         <h2 className="text-2xl font-bold mb-2">Focus Time Analytics</h2>
-        <p className="text-gray-600">Track your deep work patterns and productivity metrics</p>
+        <p className="text-earth-600 dark:text-earth-400">Track your deep work patterns and productivity metrics</p>
       </div>
 
       {/* Period Selector */}
       <div className="flex gap-2">
-        <span className="text-sm font-semibold text-gray-700 py-2">Time Period:</span>
+        <span className="text-sm font-semibold text-earth-700 dark:text-earth-200 py-2">Time Period:</span>
         <Select value={period} onValueChange={setPeriod}>
           <SelectTrigger className="w-40">
             <SelectValue />
@@ -170,7 +170,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
       {analyticsLoading ? (
         <Card>
           <CardContent className="pt-6">
-            <p className="text-gray-500 text-center">Loading analytics...</p>
+            <p className="text-earth-600 dark:text-earth-400 text-center">Loading analytics...</p>
           </CardContent>
         </Card>
       ) : (
@@ -219,7 +219,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                     {metrics.completionRate.toFixed(1)}%
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
+                <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
                   <div
                     className="bg-green-600 h-3 rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(metrics.completionRate, 100)}%` }}
@@ -234,7 +234,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                     {metrics.interruptionRate.toFixed(1)}%
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
+                <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
                   <div
                     className="bg-orange-600 h-3 rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(metrics.interruptionRate, 100)}%` }}
@@ -243,7 +243,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
               </div>
 
               <div className="pt-4 border-t">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-earth-600 dark:text-earth-400">
                   {metrics.completionRate > 80
                     ? '✓ Great job protecting your focus time! You maintain high completion rates.'
                     : metrics.completionRate > 60
@@ -285,7 +285,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                     .slice(0, 6)
 
                   if (types.length === 0) {
-                    return <p className="text-gray-500">No focus blocks yet</p>
+                    return <p className="text-earth-600 dark:text-earth-400">No focus blocks yet</p>
                   }
 
                   const maxHours = Math.max(...types.map((t) => t[1].hours))
@@ -298,11 +298,11 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                             <span className="text-sm font-semibold capitalize">
                               {type.replace(/_/g, ' ')}
                             </span>
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-earth-600 dark:text-earth-400">
                               {stats.count} blocks · {stats.hours.toFixed(1)}h
                             </span>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                             <div
                               className="bg-blue-600 h-2 rounded-full"
                               style={{
@@ -327,9 +327,9 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
             <CardContent className="space-y-3">
               <div className="space-y-2">
                 {metrics.completionRate > 80 && (
-                  <div className="flex gap-3 p-3 bg-green-50 border border-green-200 rounded">
+                  <div className="flex gap-3 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded">
                     <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-green-900">
+                    <p className="text-sm text-green-900 dark:text-green-200">
                       <strong>Excellent protection:</strong> You've successfully completed{' '}
                       {metrics.completionRate.toFixed(0)}% of your focus blocks. Keep up this
                       pattern!
@@ -338,9 +338,9 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                 )}
 
                 {metrics.interruptionRate > 30 && (
-                  <div className="flex gap-3 p-3 bg-orange-50 border border-orange-200 rounded">
+                  <div className="flex gap-3 p-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded">
                     <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-orange-900">
+                    <p className="text-sm text-orange-900 dark:text-orange-200">
                       <strong>High interruption rate:</strong> {metrics.interruptionRate.toFixed(0)}
                       % of your blocks are interrupted. Consider scheduling during slower periods
                       or extending advance notice to managers.
@@ -349,9 +349,9 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                 )}
 
                 {metrics.avgDuration < 1 && (
-                  <div className="flex gap-3 p-3 bg-blue-50 border border-blue-200 rounded">
+                  <div className="flex gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded">
                     <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-blue-900">
+                    <p className="text-sm text-blue-900 dark:text-blue-200">
                       <strong>Short blocks:</strong> Your average focus block is{' '}
                       {(metrics.avgDuration * 60).toFixed(0)} minutes. Consider scheduling longer
                       blocks (2+ hours) to build better momentum.
@@ -360,9 +360,9 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                 )}
 
                 {metrics.totalBlocks < 4 && (
-                  <div className="flex gap-3 p-3 bg-blue-50 border border-blue-200 rounded">
+                  <div className="flex gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded">
                     <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-blue-900">
+                    <p className="text-sm text-blue-900 dark:text-blue-200">
                       <strong>Low volume:</strong> You're scheduling less than 1 block per week.
                       Consider using focus time more regularly for better workflow.
                     </p>

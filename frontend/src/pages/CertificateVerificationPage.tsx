@@ -85,7 +85,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 mb-8">
           <form onSubmit={handleVerify} className="flex gap-3">
             <div className="relative flex-1">
-              <Award className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+              <Award className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-400" />
               <input
                 type="text"
                 value={certificateNumber}
@@ -125,32 +125,32 @@ export default function CertificateVerificationPage(): React.ReactElement {
 
                     <div className="bg-white dark:bg-earth-800 rounded-lg p-4 space-y-3">
                       <div className="flex items-center gap-3">
-                        <User className="w-5 h-5 text-earth-400" />
+                        <User className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                         <div>
-                          <p className="text-sm text-earth-500 dark:text-earth-400">Recipient</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-400">Recipient</p>
                           <p className="font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.user_name}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <BookOpen className="w-5 h-5 text-earth-400" />
+                        <BookOpen className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                         <div>
-                          <p className="text-sm text-earth-500 dark:text-earth-400">Course</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-400">Course</p>
                           <p className="font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.course_title}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <Calendar className="w-5 h-5 text-earth-400" />
+                        <Calendar className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                         <div>
-                          <p className="text-sm text-earth-500 dark:text-earth-400">Issued</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-400">Issued</p>
                           <p className="font-medium text-earth-900 dark:text-earth-100">
                             {new Date(verificationResult.certificate.issued_at).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <Award className="w-5 h-5 text-earth-400" />
+                        <Award className="w-5 h-5 text-earth-500 dark:text-earth-400" />
                         <div>
-                          <p className="text-sm text-earth-500 dark:text-earth-400">Certificate Number</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-400">Certificate Number</p>
                           <p className="font-mono font-medium text-earth-900 dark:text-earth-100">{verificationResult.certificate.certificate_number}</p>
                         </div>
                       </div>
@@ -193,14 +193,14 @@ export default function CertificateVerificationPage(): React.ReactElement {
             ) : myCertificates && myCertificates.length > 0 ? (
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
                 {myCertificates.map((cert) => (
-                  <div key={cert.id} className="p-4 flex items-center justify-between hover:bg-earth-50 dark:hover:bg-earth-700/50">
+                  <div key={cert.id} className="p-4 flex items-center justify-between hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                     <div className="flex items-center gap-4">
                       <div className="p-2 rounded-full bg-lsc-orange/20">
                         <Award className="w-6 h-6 text-lsc-orange" />
                       </div>
                       <div>
                         <p className="font-medium text-earth-900 dark:text-earth-100">{cert.course_title}</p>
-                        <div className="flex items-center gap-3 text-sm text-earth-500 dark:text-earth-400 mt-1">
+                        <div className="flex items-center gap-3 text-sm text-earth-600 dark:text-earth-400 mt-1">
                           <span>Issued: {new Date(cert.issued_at).toLocaleDateString()}</span>
                           <span className="font-mono">{cert.certificate_number}</span>
                         </div>
@@ -217,8 +217,8 @@ export default function CertificateVerificationPage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="p-8 text-center text-earth-500 dark:text-earth-400">
-                <Award className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-600" />
+              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
+                <Award className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-400" />
                 <p>No certificates yet. Complete a course to earn your first certificate!</p>
               </div>
             )}

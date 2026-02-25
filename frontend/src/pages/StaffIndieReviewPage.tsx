@@ -109,7 +109,7 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
                   key={i}
                   className={clsx(
                     'text-xs px-2 py-0.5 rounded flex items-center gap-1',
-                    AI_ISSUE_COLORS[issue] || 'bg-earth-100 text-earth-700'
+                    AI_ISSUE_COLORS[issue] || 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200'
                   )}
                 >
                   <AlertTriangle className="w-3 h-3" />
@@ -125,9 +125,9 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
           {item.ai_quality_score !== null && (
             <div className={clsx(
               'text-sm font-medium px-2 py-0.5 rounded',
-              item.ai_quality_score >= 70 ? 'bg-green-100 text-green-700' :
-              item.ai_quality_score >= 40 ? 'bg-amber-100 text-amber-700' :
-              'bg-red-100 text-red-700'
+              item.ai_quality_score >= 70 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
+              item.ai_quality_score >= 40 ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' :
+              'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
             )}>
               AI: {item.ai_quality_score}%
             </div>
@@ -519,7 +519,7 @@ function AuthorVerificationCard({ author, onVerify }: {
           <div className="flex gap-3">
             <button
               onClick={() => onVerify('rejected', notes)}
-              className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30 flex items-center gap-2"
+              className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 dark:bg-red-900/20 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30 flex items-center gap-2"
             >
               <XCircle className="w-4 h-4" />
               Reject
@@ -645,7 +645,7 @@ function MARCEditModal({ ebookId, onClose }: {
                     {subject}
                     <button
                       onClick={() => removeSubject(subject)}
-                      className="hover:text-purple-900 dark:hover:text-purple-100"
+                      className="hover:text-purple-900 dark:text-purple-200 dark:hover:text-purple-100"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1044,7 +1044,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
               <div className="flex gap-2">
                 <button
                   onClick={() => setSelectedForExport([])}
-                  className="px-3 py-1.5 text-sm border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/50"
+                  className="px-3 py-1.5 text-sm border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300 rounded-lg hover:bg-purple-100 dark:bg-purple-900/30 dark:hover:bg-purple-900/50"
                 >
                   Clear Selection
                 </button>

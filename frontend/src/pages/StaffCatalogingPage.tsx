@@ -612,7 +612,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                           <button onClick={() => openEditForm(item)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/70 dark:hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl" title="Edit">
                             <Edit aria-hidden="true" className="w-4 h-4" />
                           </button>
-                          <button onClick={() => setDeleteConfirm(item)} className="p-2 text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl" title="Delete">
+                          <button onClick={() => setDeleteConfirm(item)} className="p-2 text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-xl" title="Delete">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>

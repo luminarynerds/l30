@@ -208,7 +208,7 @@ export default function ItemIssuesUnifiedPage(): React.ReactElement {
       return "bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-100"
     if (["resolved", "approved", "denied", "found", "written_off", "repaired", "withdrawn"].includes(status))
       return "bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100"
-    return "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
+    return "bg-earth-100 text-earth-900 dark:bg-earth-800 dark:text-earth-100"
   }
 
   const getTypeColor = (type: UnifiedIssueType): string => {

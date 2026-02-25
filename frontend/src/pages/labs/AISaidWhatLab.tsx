@@ -216,9 +216,9 @@ export default function AISaidWhatLab() {
                 Round {currentRound + 1} of {ROUNDS.length}
               </span>
             </div>
-            <div className="mt-2 h-1 bg-white/30 rounded-full">
+            <div className="mt-2 h-1 bg-white dark:bg-earth-800/30 rounded-full">
               <div
-                className="h-full bg-white rounded-full transition-all"
+                className="h-full bg-white dark:bg-earth-800 rounded-full transition-all"
                 style={{ width: `${((currentRound + 1) / ROUNDS.length) * 100}%` }}
               />
             </div>

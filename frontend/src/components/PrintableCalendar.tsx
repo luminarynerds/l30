@@ -346,7 +346,7 @@ export default function PrintableCalendar({
           </div>
 
           {/* Print preview content */}
-          <div ref={printRef} className="print-container p-6 bg-white text-black">
+          <div ref={printRef} className="print-container p-6 bg-white dark:bg-earth-800 text-black">
             {/* Header */}
             <div className="print-header">
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-black print:text-black">
@@ -437,7 +437,7 @@ export default function PrintableCalendar({
             </div>
 
             {/* Footer */}
-            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-earth-300 print:text-earth-500">
+            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-earth-300 print:text-earth-600">
               <p>
                 Little Schitt Creek Regional Library, Somewhere North | (555) 123-4567 | library@littleschitt.com
               </p>

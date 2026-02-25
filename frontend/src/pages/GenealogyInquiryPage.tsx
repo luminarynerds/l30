@@ -80,7 +80,7 @@ function InquiryProgressBar({ status }: { status: string }) {
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                   : isCurrent
                     ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light'
-                    : 'bg-earth-100 text-earth-400 dark:bg-earth-700 dark:text-earth-500'
+                    : 'bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-400'
               )}
             >
               {isPast ? (
@@ -94,7 +94,7 @@ function InquiryProgressBar({ status }: { status: string }) {
               <ArrowRight
                 className={clsx(
                   'w-4 h-4 mx-1 flex-shrink-0',
-                  isPast ? 'text-green-400' : 'text-earth-300 dark:text-earth-600'
+                  isPast ? 'text-green-400' : 'text-earth-300 dark:text-earth-400'
                 )}
               />
             )}
@@ -273,7 +273,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
     }
   }
 
-  const inputClass = 'w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
+  const inputClass = 'w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">

@@ -400,7 +400,7 @@ function ItemCard({
             'w-full text-center px-4 py-2 md:px-6 md:py-3 rounded-xl border text-sm md:text-base font-semibold',
             item.status === 'available'
               ? 'bg-[#4f6458] border-[#4f6458] text-white'
-              : 'bg-white border-[#d8d3cc] text-[#4f6458]'
+              : 'bg-white dark:bg-earth-800 border-[#d8d3cc] text-[#4f6458]'
           )}>
             {actionLabel}
           </span>
@@ -565,7 +565,7 @@ function FacetBadges({ facets, activeFilters, onFilterSelect }: FacetBadgesProps
                       className={clsx(
                         'text-xs px-1.5 py-0.5 rounded-full min-w-[1.25rem] text-center',
                         isActive
-                          ? 'bg-white/20 text-white'
+                          ? 'bg-white dark:bg-earth-800/20 text-white'
                           : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                       )}
                     >
@@ -1015,7 +1015,7 @@ export default function CatalogPage(): React.ReactElement {
               maxLength={1000}
               placeholder="Search by title, author, or topic..."
               aria-label="Search for books, audiobooks, and more"
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {searchQuery && (
               <button
@@ -1055,7 +1055,7 @@ export default function CatalogPage(): React.ReactElement {
             <Filter className="w-5 h-5" aria-hidden="true" />
             <span className="hidden sm:inline">{t('catalog.filters')}</span>
             {hasActiveFilters && (
-              <span className="bg-white text-lsc-orange text-xs px-2 py-1 rounded-full min-w-[1.25rem] text-center font-semibold">
+              <span className="bg-white dark:bg-earth-800 text-lsc-orange text-xs px-2 py-1 rounded-full min-w-[1.25rem] text-center font-semibold">
                 {activeFilterChips.length}
               </span>
             )}
@@ -1064,9 +1064,9 @@ export default function CatalogPage(): React.ReactElement {
       </form>
 
       <div className="max-w-3xl mx-auto flex flex-wrap justify-center gap-2">
-        <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm font-semibold text-lsc-dark">Best Match</button>
-        <button onClick={handleQuickAvailableNow} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
-        <button onClick={handleQuickNewArrivals} className="rounded-xl border border-[#e3dfd8] bg-white px-6 py-2.5 text-sm text-lsc-dark">New Arrivals</button>
+        <button onClick={() => handleSortChange('relevance')} className="rounded-xl border border-[#e3dfd8] bg-white dark:bg-earth-800 px-6 py-2.5 text-sm font-semibold text-lsc-dark">Best Match</button>
+        <button onClick={handleQuickAvailableNow} className="rounded-xl border border-[#e3dfd8] bg-white dark:bg-earth-800 px-6 py-2.5 text-sm text-lsc-dark">Available Now</button>
+        <button onClick={handleQuickNewArrivals} className="rounded-xl border border-[#e3dfd8] bg-white dark:bg-earth-800 px-6 py-2.5 text-sm text-lsc-dark">New Arrivals</button>
       </div>
 
       {/* Sort and View Controls */}

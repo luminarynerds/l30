@@ -139,14 +139,14 @@ export function SourceSelector({
       <div className="flex gap-2">
         <button
           onClick={selectAll}
-          className="text-xs px-2 py-1 rounded text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="text-xs px-2 py-1 rounded text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           aria-label="Select all sources"
         >
           All
         </button>
         <button
           onClick={selectNone}
-          className="text-xs px-2 py-1 rounded text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-earth-500 focus:ring-offset-2"
+          className="text-xs px-2 py-1 rounded text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-earth-500 focus:ring-offset-2"
           aria-label="Deselect all sources"
         >
           None
@@ -166,7 +166,7 @@ export function SourceSelector({
       </div>
 
       {/* Selected Count */}
-      <div className="text-xs text-earth-500 dark:text-earth-400 pt-2 border-t border-earth-200 dark:border-earth-700">
+      <div className="text-xs text-earth-600 dark:text-earth-400 pt-2 border-t border-earth-200 dark:border-earth-700">
         {selectedSources.length === 0
           ? 'No sources selected'
           : `${selectedSources.length} source${selectedSources.length === 1 ? '' : 's'} selected`}
@@ -190,13 +190,13 @@ interface SourceCheckboxProps {
  */
 function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): React.ReactElement {
   return (
-    <label className="flex items-start gap-3 p-2 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800/50 cursor-pointer transition-colors">
+    <label className="flex items-start gap-3 p-2 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800/50 cursor-pointer transition-colors">
       {/* Checkbox */}
       <input
         type="checkbox"
         checked={isSelected}
         onChange={onChange}
-        className="w-4 h-4 mt-0.5 rounded border-earth-300 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        className="w-4 h-4 mt-0.5 rounded border-earth-300 dark:border-earth-600 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500 cursor-pointer"
         aria-label={`Include ${source.name} in search`}
         aria-describedby={`source-desc-${source.id}`}
       />
@@ -230,7 +230,7 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
         </p>
 
         {/* Metadata */}
-        <div className="flex items-center justify-between mt-1.5 text-xs text-earth-500 dark:text-earth-500">
+        <div className="flex items-center justify-between mt-1.5 text-xs text-earth-600 dark:text-earth-400">
           <span>Avg. confidence: {source.averageConfidence}%</span>
           <span>~{source.estimatedResponseTime}ms</span>
         </div>

@@ -810,7 +810,7 @@ function CannabisContent(): React.ReactElement {
       setEducationLoading(true)
       getEducationResources(undefined, undefined, 1, 20)
         .then((data) => setResources(data.items))
-        .catch(() => {})
+        .catch((err) => console.error('Failed to load education resources:', err))
         .finally(() => setEducationLoading(false))
     }
 
@@ -818,7 +818,7 @@ function CannabisContent(): React.ReactElement {
       setEventsLoading(true)
       getCannabisEvents(undefined, 1, 10)
         .then((data) => setEvents(data))
-        .catch(() => {})
+        .catch((err) => console.error('Failed to load events:', err))
         .finally(() => setEventsLoading(false))
     }
 
@@ -826,7 +826,7 @@ function CannabisContent(): React.ReactElement {
       setThreadsLoading(true)
       getDiscussionThreads(undefined, 1, 10)
         .then((data) => setThreads(data.items))
-        .catch(() => {})
+        .catch((err) => console.error('Failed to load discussions:', err))
         .finally(() => setThreadsLoading(false))
     }
 
@@ -834,7 +834,7 @@ function CannabisContent(): React.ReactElement {
       setFaqLoading(true)
       getFAQ(1, 10)
         .then((data) => setFaqItems(data))
-        .catch(() => {})
+        .catch((err) => console.error('Failed to load FAQ:', err))
         .finally(() => setFaqLoading(false))
     }
   }, [activeTab, terpenes.length, resources.length, events.length, threads.length, faqItems.length, terpenesLoading, educationLoading, eventsLoading, threadsLoading, faqLoading])
@@ -999,7 +999,7 @@ function CannabisContent(): React.ReactElement {
                         aria-label="Search cannabis strains"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
                     <button

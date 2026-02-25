@@ -250,7 +250,7 @@ export default function DocumentsSection({
             aria-label="Search documents"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           />
         </div>
 
@@ -385,7 +385,7 @@ export default function DocumentsSection({
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setVersionHistory({ id: doc.id, title: doc.title })}
-                          className="p-2 hover:bg-purple-100 dark:hover:bg-purple-900/30 rounded-lg transition-colors"
+                          className="p-2 hover:bg-purple-100 dark:bg-purple-900/30 dark:hover:bg-purple-900/30 rounded-lg transition-colors"
                           aria-label={`View version history for ${doc.title}`}
                           title="Version History"
                         >
@@ -393,7 +393,7 @@ export default function DocumentsSection({
                         </button>
                         <button
                           onClick={() => handleDownloadDocument(doc)}
-                          className="p-2 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                          className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                           aria-label={`Download ${doc.title}`}
                         >
                           <Download className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
@@ -401,7 +401,7 @@ export default function DocumentsSection({
                         {isAdmin && doc.status === 'draft' && (
                           <button
                             onClick={() => setPublishConfirm({ id: doc.id, title: doc.title })}
-                            className="p-2 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"
                             aria-label={`Publish ${doc.title}`}
                           >
                             <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
@@ -410,7 +410,7 @@ export default function DocumentsSection({
                         {isAdmin && doc.status === 'published' && (
                           <button
                             onClick={() => setArchiveConfirm({ id: doc.id, title: doc.title })}
-                            className="p-2 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
                             aria-label={`Archive ${doc.title}`}
                           >
                             <Archive className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -419,7 +419,7 @@ export default function DocumentsSection({
                         {isAdmin && (
                           <button
                             onClick={() => setDeleteConfirm({ id: doc.id, title: doc.title })}
-                            className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                             aria-label={`Delete ${doc.title}`}
                           >
                             <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />

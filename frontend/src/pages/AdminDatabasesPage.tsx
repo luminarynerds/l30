@@ -140,7 +140,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200'
+                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200'
               }`}
             >
               <tab.icon className="h-4 w-4" />
@@ -206,7 +206,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
 
   if (!dashboard) {
     return (
-      <div className="text-center py-12 text-earth-500">
+      <div className="text-center py-12 text-earth-600 dark:text-earth-400">
         Unable to load dashboard data.
       </div>
     )
@@ -259,7 +259,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
                   <h4 className="font-medium text-earth-900 dark:text-white">
                     {alert.name}
                   </h4>
-                  <p className="text-sm text-earth-500 dark:text-earth-400">
+                  <p className="text-sm text-earth-600 dark:text-earth-400">
                     {alert.vendor_name && `${alert.vendor_name} • `}
                     Expires: {new Date(alert.subscription_end).toLocaleDateString()}
                   </p>
@@ -268,16 +268,16 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
                   <span
                     className={`inline-block px-2 py-1 text-xs font-medium rounded ${
                       alert.days_until_expiry <= 7
-                        ? 'bg-red-100 text-red-800'
+                        ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
                         : alert.days_until_expiry <= 30
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-blue-100 text-blue-800'
+                        ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
+                        : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
                     }`}
                   >
                     {alert.days_until_expiry} days left
                   </span>
                   {alert.annual_cost && (
-                    <p className="text-sm text-earth-500 mt-1">
+                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                       ${parseFloat(alert.annual_cost).toLocaleString()}/year
                     </p>
                   )}
@@ -313,7 +313,7 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
           <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-sm text-earth-500 dark:text-earth-400">{title}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-400">{title}</p>
           <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
         </div>
       </div>
@@ -353,7 +353,7 @@ function SubscriptionsTab({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-400" />
           <input
             type="text"
             placeholder="Search subscriptions..."
@@ -402,43 +402,43 @@ function SubscriptionsTab({
           <table className="w-full">
             <thead className="bg-earth-50 dark:bg-earth-700">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
                   Database
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
                   Category
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
                   Expiration
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
                   Cost
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wider">
+                <th className="px-4 py-3 text-right text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
               {subscriptions?.map((sub) => (
-                <tr key={sub.id} className="hover:bg-earth-50 dark:hover:bg-earth-700/50">
+                <tr key={sub.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
-                      <Database className="h-5 w-5 text-earth-400" />
+                      <Database className="h-5 w-5 text-earth-500 dark:text-earth-400" />
                       <div>
                         <p className="font-medium text-earth-900 dark:text-white">
                           {sub.name}
                         </p>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">
+                        <p className="text-sm text-earth-600 dark:text-earth-400">
                           {sub.vendor?.name || 'No vendor'}
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-sm text-earth-500 dark:text-earth-400">
+                  <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-400">
                     {getCategoryDisplayName(sub.category)}
                   </td>
                   <td className="px-4 py-4">
@@ -452,7 +452,7 @@ function SubscriptionsTab({
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2 text-sm">
-                      <Calendar className="h-4 w-4 text-earth-400" />
+                      <Calendar className="h-4 w-4 text-earth-500 dark:text-earth-400" />
                       <span className="text-earth-900 dark:text-white">
                         {new Date(sub.subscription_end).toLocaleDateString()}
                       </span>
@@ -474,13 +474,13 @@ function SubscriptionsTab({
                         href={sub.access_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 text-earth-400 hover:text-earth-600 dark:hover:text-earth-200"
+                        className="p-2 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-200"
                         title="Open database"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </a>
                       <button
-                        className="p-2 text-earth-400 hover:text-blue-600"
+                        className="p-2 text-earth-500 dark:text-earth-400 hover:text-blue-600"
                         title="Edit"
                       >
                         <Edit className="h-4 w-4" />
@@ -492,7 +492,7 @@ function SubscriptionsTab({
                               onDelete(sub.id)
                             }
                           }}
-                          className="p-2 text-earth-400 hover:text-red-600"
+                          className="p-2 text-earth-500 dark:text-earth-400 hover:text-red-600"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -506,7 +506,7 @@ function SubscriptionsTab({
           </table>
 
           {subscriptions?.length === 0 && (
-            <div className="text-center py-12 text-earth-500 dark:text-earth-400">
+            <div className="text-center py-12 text-earth-600 dark:text-earth-400">
               No subscriptions found.
             </div>
           )}
@@ -559,18 +559,18 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
                       {vendor.name}
                     </h3>
                     {vendor.short_name && (
-                      <p className="text-sm text-earth-500 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-400">
                         {vendor.short_name}
                       </p>
                     )}
                   </div>
                 </div>
-                <button className="p-1 text-earth-400 hover:text-earth-600">
+                <button className="p-1 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300">
                   <Edit className="h-4 w-4" />
                 </button>
               </div>
               {vendor.support_email && (
-                <p className="mt-3 text-sm text-earth-500 dark:text-earth-400">
+                <p className="mt-3 text-sm text-earth-600 dark:text-earth-400">
                   {vendor.support_email}
                 </p>
               )}
@@ -580,7 +580,7 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
       </div>
 
       {(!vendors || vendors.length === 0) && (
-        <div className="text-center py-12 text-earth-500 dark:text-earth-400">
+        <div className="text-center py-12 text-earth-600 dark:text-earth-400">
           No vendors configured.
         </div>
       )}
@@ -644,12 +644,12 @@ function ProxyConfigTab({
                   <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
                     {config.name}
                     {config.is_default && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+                      <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">
                         Default
                       </span>
                     )}
                   </h3>
-                  <p className="text-sm text-earth-500 dark:text-earth-400 capitalize">
+                  <p className="text-sm text-earth-600 dark:text-earth-400 capitalize">
                     {config.proxy_type.replace('_', ' ')}
                   </p>
                 </div>
@@ -660,7 +660,7 @@ function ProxyConfigTab({
                     config.is_active ? 'bg-green-500' : 'bg-earth-400'
                   }`}
                 />
-                <span className="text-xs text-earth-500">
+                <span className="text-xs text-earth-600 dark:text-earth-400">
                   {config.is_active ? 'Active' : 'Inactive'}
                 </span>
               </div>
@@ -674,10 +674,10 @@ function ProxyConfigTab({
 
             {isAdmin && (
               <div className="mt-4 flex gap-2">
-                <button className="text-sm text-blue-600 hover:text-blue-700">
+                <button className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300">
                   Edit
                 </button>
-                <button className="text-sm text-red-600 hover:text-red-700">
+                <button className="text-sm text-red-600 hover:text-red-700 dark:text-red-300">
                   Delete
                 </button>
               </div>
@@ -688,11 +688,11 @@ function ProxyConfigTab({
 
       {(!proxyConfigs || proxyConfigs.length === 0) && (
         <div className="text-center py-12">
-          <Settings className="h-12 w-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+          <Settings className="h-12 w-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-earth-900 dark:text-white">
             No Proxy Configuration
           </h3>
-          <p className="mt-2 text-earth-500 dark:text-earth-400">
+          <p className="mt-2 text-earth-600 dark:text-earth-400">
             Configure EZproxy or OpenAthens to enable remote database access.
           </p>
         </div>

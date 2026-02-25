@@ -59,7 +59,7 @@ const DestinationsGrid: React.FC<DestinationsGridProps> = React.memo(({
           <a
             key={dest.id}
             href={dest.href}
-            className="group bg-white p-6 rounded-xl shadow-sm border border-[#EAE4DB] hover:shadow-md hover:border-[#C67C48] transition flex flex-col items-center text-center gap-3"
+            className="group bg-white dark:bg-earth-800 p-6 rounded-xl shadow-sm border border-[#EAE4DB] hover:shadow-md hover:border-[#C67C48] transition flex flex-col items-center text-center gap-3"
           >
             <div className="shrink-0 p-3 bg-[#F9F6F0] rounded-full group-hover:bg-[#C67C48] group-hover:text-white transition text-[#2C241B]">
               {dest.icon}

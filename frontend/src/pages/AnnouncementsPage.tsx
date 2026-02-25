@@ -305,7 +305,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     {announcement.summary && (
                       <p className="mt-2 text-earth-600 dark:text-earth-400">{announcement.summary}</p>
                     )}
-                    <div className="mt-3 flex items-center gap-4 text-sm text-earth-500 dark:text-earth-400">
+                    <div className="mt-3 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-400">
                       <span>{new Date(announcement.created_at).toLocaleDateString()}</span>
                       {announcement.expires_at && (
                         <span>Expires: {new Date(announcement.expires_at).toLocaleDateString()}</span>
@@ -317,7 +317,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       {announcement.status === 'draft' && (
                         <button
                           onClick={() => publishMutation.mutate(announcement.id)}
-                          className="p-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg"
+                          className="p-2 text-green-600 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg"
                           title="Publish"
                         >
                           <Eye className="w-4 h-4" />
@@ -326,7 +326,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       {announcement.status === 'published' && (
                         <button
                           onClick={() => archiveMutation.mutate(announcement.id)}
-                          className="p-2 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 rounded-lg"
+                          className="p-2 text-yellow-600 hover:bg-yellow-50 dark:bg-yellow-900/20 dark:hover:bg-yellow-900/20 rounded-lg"
                           title="Archive"
                         >
                           <Archive className="w-4 h-4" />
@@ -334,14 +334,14 @@ export default function AnnouncementsPage(): React.ReactElement {
                       )}
                       <button
                         onClick={() => openEditModal(announcement)}
-                        className="p-2 text-earth-500 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg"
+                        className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setDeleteConfirm(announcement)}
-                        className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                        className="p-2 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -354,8 +354,8 @@ export default function AnnouncementsPage(): React.ReactElement {
 
             {announcementsData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <Megaphone className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-                <p className="text-earth-500 dark:text-earth-400">No announcements found.</p>
+                <Megaphone className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
+                <p className="text-earth-600 dark:text-earth-400">No announcements found.</p>
               </div>
             )}
           </div>
@@ -394,7 +394,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
                   {editingAnnouncement ? 'Edit Announcement' : 'New Announcement'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingAnnouncement(null) }} className="text-earth-500 hover:text-earth-700">
+                <button onClick={() => { setShowModal(false); setEditingAnnouncement(null) }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -510,7 +510,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     {selectedAnnouncement.priority}
                   </span>
                 </div>
-                <button onClick={() => setSelectedAnnouncement(null)} className="text-earth-500 hover:text-earth-700">
+                <button onClick={() => setSelectedAnnouncement(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -519,7 +519,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 <div className="prose dark:prose-invert max-w-none">
                   <p className="whitespace-pre-wrap text-earth-700 dark:text-earth-300">{selectedAnnouncement.content}</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-500 dark:text-earth-400">
+                <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
                   <p>Posted: {new Date(selectedAnnouncement.created_at).toLocaleString()}</p>
                   {selectedAnnouncement.expires_at && (
                     <p>Expires: {new Date(selectedAnnouncement.expires_at).toLocaleDateString()}</p>

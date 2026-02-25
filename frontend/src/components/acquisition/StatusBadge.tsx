@@ -31,66 +31,66 @@ interface StatusConfig {
 const STATUS_CONFIG: Record<POStatus, StatusConfig> = {
   draft: {
     label: 'Draft',
-    bgColor: 'bg-earth-100',
-    textColor: 'text-earth-700',
+    bgColor: 'bg-earth-100 dark:bg-earth-700',
+    textColor: 'text-earth-700 dark:text-earth-200',
     darkBgColor: 'dark:bg-earth-800',
     darkTextColor: 'dark:text-earth-300',
     icon: FileText
   },
   pending_approval: {
     label: 'Pending Approval',
-    bgColor: 'bg-amber-100',
-    textColor: 'text-amber-700',
+    bgColor: 'bg-amber-100 dark:bg-amber-900/30',
+    textColor: 'text-amber-700 dark:text-amber-300',
     darkBgColor: 'dark:bg-amber-900/30',
     darkTextColor: 'dark:text-amber-400',
     icon: Clock
   },
   approved: {
     label: 'Approved',
-    bgColor: 'bg-blue-100',
-    textColor: 'text-blue-700',
+    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
+    textColor: 'text-blue-700 dark:text-blue-300',
     darkBgColor: 'dark:bg-blue-900/30',
     darkTextColor: 'dark:text-blue-400',
     icon: CheckCircle
   },
   rejected: {
     label: 'Rejected',
-    bgColor: 'bg-red-100',
-    textColor: 'text-red-700',
+    bgColor: 'bg-red-100 dark:bg-red-900/30',
+    textColor: 'text-red-700 dark:text-red-300',
     darkBgColor: 'dark:bg-red-900/30',
     darkTextColor: 'dark:text-red-400',
     icon: XCircle
   },
   submitted: {
     label: 'Submitted',
-    bgColor: 'bg-purple-100',
-    textColor: 'text-purple-700',
+    bgColor: 'bg-purple-100 dark:bg-purple-900/30',
+    textColor: 'text-purple-700 dark:text-purple-300',
     darkBgColor: 'dark:bg-purple-900/30',
     darkTextColor: 'dark:text-purple-400',
     icon: Send
   },
   partially_received: {
     label: 'Partially Received',
-    bgColor: 'bg-cyan-100',
-    textColor: 'text-cyan-700',
+    bgColor: 'bg-cyan-100 dark:bg-cyan-900/30',
+    textColor: 'text-cyan-700 dark:text-cyan-300',
     darkBgColor: 'dark:bg-cyan-900/30',
     darkTextColor: 'dark:text-cyan-400',
     icon: PackageCheck
   },
   received: {
     label: 'Received',
-    bgColor: 'bg-green-100',
-    textColor: 'text-green-700',
+    bgColor: 'bg-green-100 dark:bg-green-900/30',
+    textColor: 'text-green-700 dark:text-green-300',
     darkBgColor: 'dark:bg-green-900/30',
     darkTextColor: 'dark:text-green-400',
     icon: Package
   },
   cancelled: {
     label: 'Cancelled',
-    bgColor: 'bg-slate-200',
-    textColor: 'text-slate-600',
-    darkBgColor: 'dark:bg-slate-700',
-    darkTextColor: 'dark:text-slate-300',
+    bgColor: 'bg-earth-200 dark:bg-earth-600',
+    textColor: 'text-earth-600 dark:text-earth-400',
+    darkBgColor: 'dark:bg-earth-700',
+    darkTextColor: 'dark:text-earth-300',
     icon: Ban
   }
 }

@@ -87,9 +87,9 @@ const roleOrder: Record<string, number> = {
 };
 
 const statusColors: Record<string, string> = {
-  active: "bg-green-100 text-green-800",
-  inactive: "bg-yellow-100 text-yellow-800",
-  dissolved: "bg-earth-100 text-earth-600",
+  active: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
+  inactive: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
+  dissolved: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400",
 };
 
 export default function BoardCommitteeDetail() {
@@ -582,7 +582,7 @@ function MeetingCard({
       <div className="flex justify-between items-start">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{meeting.title}</h3>
         {meeting.is_cancelled && (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">
             Cancelled
           </span>
         )}

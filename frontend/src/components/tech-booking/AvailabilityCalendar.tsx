@@ -113,14 +113,14 @@ export function AvailabilityCalendar({
                 <div
                   className={`text-center p-2 rounded-lg ${
                     isToday(date)
-                      ? 'bg-blue-100 border border-blue-500'
-                      : 'bg-earth-50 border border-earth-200'
+                      ? 'bg-blue-100 dark:bg-blue-900/20 border border-blue-500'
+                      : 'bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-earth-600">
+                  <div className="text-xs font-semibold text-earth-600 dark:text-earth-400">
                     {format(date, 'EEE')}
                   </div>
-                  <div className="text-sm font-bold text-earth-900">
+                  <div className="text-sm font-bold text-earth-900 dark:text-earth-50">
                     {format(date, 'd')}
                   </div>
                   {isToday(date) && (
@@ -142,8 +142,8 @@ export function AvailabilityCalendar({
                           ? selectedSlot?.date.toDateString() === date.toDateString() &&
                             selectedSlot?.time === slot.time
                             ? 'bg-green-500 text-white border border-green-600'
-                            : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 cursor-pointer'
-                          : 'bg-earth-100 text-earth-400 border border-earth-200 cursor-not-allowed'
+                            : 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/40 cursor-pointer'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 border border-earth-200 dark:border-earth-700 cursor-not-allowed'
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1">
@@ -164,24 +164,24 @@ export function AvailabilityCalendar({
           {/* Legend */}
           <div className="flex justify-center gap-4 text-xs mt-6 pt-4 border-t">
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-green-50 border border-green-200" />
+              <div className="w-4 h-4 rounded bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" />
               <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-earth-100 border border-earth-200" />
+              <div className="w-4 h-4 rounded bg-earth-100 dark:bg-earth-700 border border-earth-200 dark:border-earth-700" />
               <span>Fully Booked</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-blue-100 border border-blue-500" />
+              <div className="w-4 h-4 rounded bg-blue-100 dark:bg-blue-900/30 border border-blue-500" />
               <span>Today</span>
             </div>
           </div>
 
           {/* Selected Slot Display */}
           {selectedSlot && (
-            <div className="p-3 bg-green-50 rounded border border-green-200 text-sm">
-              <div className="font-semibold text-green-900">Selected Time:</div>
-              <div className="text-green-800">
+            <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800 text-sm">
+              <div className="font-semibold text-green-900 dark:text-green-100">Selected Time:</div>
+              <div className="text-green-800 dark:text-green-200">
                 {format(selectedSlot.date, 'EEEE, MMMM d, yyyy')} at {selectedSlot.time}
               </div>
             </div>

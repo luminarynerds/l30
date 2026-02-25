@@ -207,7 +207,7 @@ export default function IndieFeedPage(): React.ReactElement {
               <Filter className="w-4 h-4" />
               Filters
               {hasFilters && (
-                <span className="bg-white text-lsc-orange text-xs px-1.5 rounded-full">
+                <span className="bg-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 rounded-full">
                   {(genre ? 1 : 0) + (contentRating ? 1 : 0)}
                 </span>
               )}

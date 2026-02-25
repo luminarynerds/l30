@@ -80,10 +80,10 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                     <span
                       className={`px-3 py-1 text-xs rounded-full font-medium ${
                         hold.status === 'ready'
-                          ? 'bg-green-100 text-green-800'
+                          ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                           : hold.status === 'pending'
                           ? 'bg-amber/20 text-amber'
-                          : 'bg-earth-100 text-earth-600'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
                       }`}
                     >
                       {hold.status}

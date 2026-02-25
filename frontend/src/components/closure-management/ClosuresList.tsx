@@ -48,7 +48,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (isLoading) {
     return (
-      <div className="p-6 text-center text-earth-500">
+      <div className="p-6 text-center text-earth-600 dark:text-earth-400">
         <Clock className="w-8 h-8 mx-auto mb-2 animate-spin" />
         Loading closures...
       </div>
@@ -57,7 +57,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (closures.length === 0) {
     return (
-      <div className="p-6 text-center text-earth-500">
+      <div className="p-6 text-center text-earth-600 dark:text-earth-400">
         <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-600" />
         <p>No active or upcoming closures</p>
       </div>
@@ -84,15 +84,15 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
     <div className="space-y-6">
       {/* Active Closure */}
       {activeClosure && (
-        <div className="bg-red-50 border-2 border-red-200 rounded-lg p-6">
+        <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-lg p-6">
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
               <div>
-                <h3 className="text-lg font-bold text-red-900">
+                <h3 className="text-lg font-bold text-red-900 dark:text-red-200">
                   Active Closure Today
                 </h3>
-                <p className="text-red-700 font-medium mt-1">
+                <p className="text-red-700 dark:text-red-300 font-medium mt-1">
                   {activeClosure.reason}
                 </p>
               </div>
@@ -109,10 +109,10 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
           {/* Completion Progress */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-red-800">
+              <span className="text-sm font-medium text-red-800 dark:text-red-300">
                 Completion
               </span>
-              <span className="text-sm font-bold text-red-900">
+              <span className="text-sm font-bold text-red-900 dark:text-red-200">
                 {getCompletionPercentage(activeClosure)}%
               </span>
             </div>
@@ -134,7 +134,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
               ) : (
                 <Clock className="w-4 h-4 text-yellow-600" />
               )}
-              <span className="text-red-800">Patrons Notified</span>
+              <span className="text-red-800 dark:text-red-200">Patrons Notified</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               {activeClosure.staff_notified ? (
@@ -142,7 +142,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
               ) : (
                 <Clock className="w-4 h-4 text-yellow-600" />
               )}
-              <span className="text-red-800">Staff Notified</span>
+              <span className="text-red-800 dark:text-red-200">Staff Notified</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               {activeClosure.website_updated ? (
@@ -150,7 +150,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
               ) : (
                 <Clock className="w-4 h-4 text-yellow-600" />
               )}
-              <span className="text-red-800">Website Updated</span>
+              <span className="text-red-800 dark:text-red-200">Website Updated</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               {activeClosure.events_canceled ? (
@@ -158,7 +158,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
               ) : (
                 <Clock className="w-4 h-4 text-yellow-600" />
               )}
-              <span className="text-red-800">Events Canceled</span>
+              <span className="text-red-800 dark:text-red-200">Events Canceled</span>
             </div>
           </div>
         </div>
@@ -167,36 +167,36 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
       {/* Upcoming Closures */}
       {upcomingClosures.length > 0 && (
         <div>
-          <h3 className="text-lg font-bold text-earth-900 mb-4">
+          <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">
             Upcoming Closures
           </h3>
           <div className="space-y-3">
             {upcomingClosures.map((closure) => (
               <div
                 key={closure.id}
-                className="bg-white border border-earth-200 rounded-lg p-4 hover:shadow-md transition"
+                className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:shadow-md transition"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Calendar className="w-5 h-5 text-earth-400" />
-                      <h4 className="font-medium text-earth-900">
+                      <Calendar className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+                      <h4 className="font-medium text-earth-900 dark:text-earth-50">
                         {closure.reason}
                       </h4>
                     </div>
-                    <p className="text-sm text-earth-600">
+                    <p className="text-sm text-earth-600 dark:text-earth-400">
                       {new Date(closure.start_date).toLocaleDateString()} -{' '}
                       {new Date(closure.end_date).toLocaleDateString()}
                     </p>
                     {closure.description && (
-                      <p className="text-sm text-earth-600 mt-1">
+                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                         {closure.description}
                       </p>
                     )}
                   </div>
                   <button
                     onClick={() => setSelectedClosure(closure)}
-                    className="px-3 py-2 text-blue-600 hover:bg-blue-50 rounded font-medium flex items-center gap-2 transition"
+                    className="px-3 py-2 text-blue-600 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded font-medium flex items-center gap-2 transition"
                   >
                     <Eye className="w-4 h-4" />
                     Details

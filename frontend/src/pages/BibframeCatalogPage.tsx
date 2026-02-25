@@ -787,7 +787,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
               maxLength={500}
               placeholder="Search titles, subjects… Press / to focus"
               aria-label="Search BIBFRAME catalog"
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {query && (
               <button
@@ -822,7 +822,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <Filter className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Filters</span>
             {hasFilters && (
-              <span className="bg-white text-lsc-orange text-xs px-1.5 py-0.5 rounded-full font-bold">
+              <span className="bg-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 py-0.5 rounded-full font-bold">
                 {Object.values(filters).filter(Boolean).length}
               </span>
             )}

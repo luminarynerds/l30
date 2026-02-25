@@ -166,7 +166,7 @@ export function ResourceDistributionPanel({
 
           {/* Add Custom Resource Form */}
           {isAddingNew && (
-            <div className="p-3 bg-blue-50 rounded border border-blue-200 space-y-2">
+            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800 space-y-2">
               <div>
                 <Label htmlFor="title" className="text-xs">Title</Label>
                 <Input
@@ -230,7 +230,7 @@ export function ResourceDistributionPanel({
             {libraryResources.map((resource, index) => (
               <div
                 key={index}
-                className="p-3 bg-earth-50 rounded border border-earth-200 flex items-start gap-3"
+                className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700 flex items-start gap-3"
               >
                 <Checkbox
                   id={`resource-${index}`}
@@ -241,12 +241,12 @@ export function ResourceDistributionPanel({
                 <div className="flex-1 min-w-0">
                   <Label
                     htmlFor={`resource-${index}`}
-                    className="text-sm font-medium text-earth-900 cursor-pointer"
+                    className="text-sm font-medium text-earth-900 dark:text-earth-50 cursor-pointer"
                   >
                     {resource.title}
                   </Label>
                   {resource.description && (
-                    <p className="text-xs text-earth-600 mt-1">
+                    <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                       {resource.description}
                     </p>
                   )}
@@ -272,13 +272,13 @@ export function ResourceDistributionPanel({
 
         {/* Already Added Resources */}
         {booking.resources && booking.resources.length > 0 && (
-          <div className="space-y-2 p-3 bg-green-50 rounded border border-green-200">
-            <div className="text-sm font-semibold text-green-900">
+          <div className="space-y-2 p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
+            <div className="text-sm font-semibold text-green-900 dark:text-green-100">
               ✓ {booking.resources.length} Resource{booking.resources.length !== 1 ? 's' : ''} Ready
             </div>
             <div className="space-y-1">
               {booking.resources.map((resource) => (
-                <div key={resource.id} className="text-xs text-green-800 flex items-center gap-2">
+                <div key={resource.id} className="text-xs text-green-800 dark:text-green-200 flex items-center gap-2">
                   <CheckCircle className="w-3 h-3" />
                   {resource.title}
                 </div>
@@ -289,11 +289,11 @@ export function ResourceDistributionPanel({
 
         {/* Selection Summary */}
         {selectedResources.length > 0 && (
-          <div className="p-3 bg-blue-50 rounded border border-blue-200">
-            <div className="text-sm font-semibold text-blue-900 mb-2">
+          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
+            <div className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">
               {selectedResources.length} resource{selectedResources.length !== 1 ? 's' : ''} selected
             </div>
-            <div className="text-xs text-blue-800">
+            <div className="text-xs text-blue-800 dark:text-blue-200">
               These will be sent to {booking.contact_email || 'the patron'} via email
             </div>
           </div>
@@ -325,10 +325,10 @@ export function ResourceDistributionPanel({
 
           {previewResource?.resource_url && (
             <div className="space-y-3">
-              <div className="p-4 bg-earth-100 rounded flex items-center justify-center min-h-64">
+              <div className="p-4 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center min-h-64">
                 <div className="text-center">
-                  <BookOpen className="w-12 h-12 text-earth-400 mx-auto mb-2" />
-                  <p className="text-sm text-earth-600">
+                  <BookOpen className="w-12 h-12 text-earth-500 dark:text-earth-400 mx-auto mb-2" />
+                  <p className="text-sm text-earth-600 dark:text-earth-400">
                     Resource preview would display here
                   </p>
                   <Button

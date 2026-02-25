@@ -169,7 +169,7 @@ export function ContrastChecker({
       {/* Swap button */}
       <button
         onClick={handleSwapColors}
-        className="w-full py-2 text-sm text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+        className="w-full py-2 text-sm text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
         aria-label="Swap foreground and background colors"
       >
         ↔ Swap Colors
@@ -194,13 +194,13 @@ export function ContrastChecker({
           {/* Contrast ratio */}
           <div className="flex items-center justify-between p-4 bg-earth-50 dark:bg-earth-800 rounded-xl">
             <div>
-              <p className="text-sm text-earth-500 dark:text-earth-400">Contrast Ratio</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Contrast Ratio</p>
               <p className="text-3xl font-bold text-earth-900 dark:text-earth-100">
                 {result.ratioString}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-earth-500 dark:text-earth-400">WCAG Minimum</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">WCAG Minimum</p>
               <p className="text-sm text-earth-700 dark:text-earth-300">
                 4.5:1 (AA) / 7:1 (AAA)
               </p>
@@ -287,7 +287,7 @@ export function ContrastChecker({
                     setBackground(pair.background);
                     onColorsChange?.(pair.foreground, pair.background);
                   }}
-                  className="w-full flex items-center justify-between p-3 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors text-left"
+                  className="w-full flex items-center justify-between p-3 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors text-left"
                 >
                   <div className="flex items-center gap-3">
                     <div
@@ -303,7 +303,7 @@ export function ContrastChecker({
                     <span className="text-sm text-earth-700 dark:text-earth-300">{pair.name}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-earth-500">{pair.result.ratioString}</span>
+                    <span className="text-xs text-earth-600 dark:text-earth-400">{pair.result.ratioString}</span>
                     <level.icon className={`w-4 h-4 ${level.color}`} />
                   </div>
                 </button>

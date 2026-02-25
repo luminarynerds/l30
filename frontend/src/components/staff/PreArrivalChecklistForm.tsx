@@ -172,7 +172,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
       <CardContent className="space-y-6">
         {/* New Item Form */}
         {showNewForm && (
-          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-earth-50">
+          <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-lg bg-earth-50 dark:bg-earth-900">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="title" className="font-semibold">
@@ -276,7 +276,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
             items.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center gap-4 p-3 border rounded-lg hover:bg-earth-50 transition"
+                className="flex items-center gap-4 p-3 border rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
               >
                 <div className="flex-shrink-0">
                   {getStatusIcon(item.status)}
@@ -290,7 +290,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
                     </Badge>
                   </div>
                   {item.description && (
-                    <p className="text-sm text-earth-600 mt-1">{item.description}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{item.description}</p>
                   )}
                 </div>
 
@@ -309,12 +309,12 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
                   </Button>
                 )}
                 {item.status === 'completed' && (
-                  <Badge className="bg-green-100 text-green-800">Completed</Badge>
+                  <Badge className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">Completed</Badge>
                 )}
               </div>
             ))
           ) : (
-            <p className="text-earth-500 text-center py-8">No checklist items yet</p>
+            <p className="text-earth-600 dark:text-earth-400 text-center py-8">No checklist items yet</p>
           )}
         </div>
       </CardContent>

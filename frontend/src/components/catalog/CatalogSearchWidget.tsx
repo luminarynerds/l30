@@ -314,13 +314,13 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
     const getAvailabilityColor = (status: string): string => {
       switch (status) {
         case 'available':
-          return 'bg-green-100 text-green-800'
+          return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
         case 'limited':
-          return 'bg-amber-100 text-amber-800'
+          return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
         case 'unavailable':
-          return 'bg-red-100 text-red-800'
+          return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
         default:
-          return 'bg-earth-100 text-earth-800'
+          return 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-100'
       }
     }
 
@@ -368,7 +368,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
     return (
       <div className="w-full space-y-6">
         {/* Search Header */}
-        <div className="bg-white rounded-lg shadow-sm p-6 border border-lsc-border">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border">
           {/* Main Search Box */}
           <div className="flex flex-col gap-4">
             <div className="relative">
@@ -510,11 +510,11 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         {/* Error State */}
         {error && (
-          <div className="flex gap-3 p-4 bg-red-50 border border-red-200 rounded-lg" role="alert">
-            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+          <div className="flex gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg" role="alert">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-red-800">Search Error</p>
-              <p className="text-sm text-red-700 mt-1">{error}</p>
+              <p className="text-sm font-medium text-red-800 dark:text-red-300">Search Error</p>
+              <p className="text-sm text-red-700 dark:text-red-300 mt-1">{error}</p>
             </div>
           </div>
         )}

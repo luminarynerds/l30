@@ -409,14 +409,4 @@ def _get_status_display(status: ClaimDisputeStatus) -> str:
     return display_map.get(status, status.value)
 
 
-@router.get("/file")
-async def get_file(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /file information."""
-    raise HTTPException(
-        status_code=501,
-        detail="Not implemented: file a patron claims-returned request"
-    )
 
