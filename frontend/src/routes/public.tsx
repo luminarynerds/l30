@@ -96,6 +96,7 @@ const EmergencyOperationsRecoveryPage = lazy(() => import('../pages/EmergencyOpe
 const EmergencyOperationsInsurancePage = lazy(() => import('../pages/EmergencyOperationsInsurancePage'))
 const EmergencyOperationsAssessmentPage = lazy(() => import('../pages/EmergencyOperationsAssessmentPage'))
 const EmergencyOperationsCommunityHubPage = lazy(() => import('../pages/EmergencyOperationsCommunityHubPage'))
+const PurchaseRequestPage = lazy(() => import('../pages/PurchaseRequestPage'))
 const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage'))
 const VerifyEmailPage = lazy(() => import('../pages/VerifyEmailPage'))
@@ -145,6 +146,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="account/settings" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
       <Route path="account/settings/accessibility" element={withAuth(<Navigate to="/account?tab=accessibility" replace />)} />
       <Route path="account/notifications" element={withAuth(<Navigate to="/account?tab=notifications" replace />)} />
+      <Route path="suggest-purchase" element={withAuth(<PurchaseRequestPage />)} />
       <Route path="notifications" element={withAuth(<NotificationsPage />)} />
       <Route path="my-reading-insights" element={withAuth(<MyReadingInsightsPage />)} />
       <Route path="book-clubs" element={<BookClubsPage />} />

@@ -1,0 +1,717 @@
+import { useState, useEffect, useCallback } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import {
+  BookOpen, Check, X, Loader2, ChevronDown, BarChart3,
+  Package, AlertTriangle, Star, Filter, CheckSquare, Square, FileText
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  getReviewQueue, approveRequest, declineRequest, bulkApprove, bulkDecline,
+  linkToOrder, markReceived, getFulfillmentStats, getDeclineTemplates,
+  createDeclineTemplate, deleteDeclineTemplate,
+  PurchaseRequestStaff, PurchaseRequestStatus, FulfillmentStats, DeclineReasonTemplate
+} from '@/api/purchase-requests-api'
+
+const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
+  { value: '', label: 'All Statuses' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'under_review', label: 'Under Review' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'ordered', label: 'Ordered' },
+  { value: 'received', label: 'Received' },
+  { value: 'declined', label: 'Declined' },
+  { value: 'cancelled', label: 'Cancelled' },
+]
+
+function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
+  const styles: Record<string, string> = {
+    pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    under_review: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    ordered: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
+    received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
+    declined: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    cancelled: 'bg-gray-100 text-gray-600 dark:bg-gray-700/30 dark:text-gray-400',
+  }
+  const labels: Record<string, string> = {
+    pending: 'Pending',
+    under_review: 'Under Review',
+    approved: 'Approved',
+    ordered: 'Ordered',
+    received: 'Received',
+    declined: 'Declined',
+    cancelled: 'Cancelled',
+  }
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || styles.pending}`}>
+      {labels[status] || status}
+    </span>
+  )
+}
+
+export default function StaffPurchaseRequestsPage(): React.ReactElement {
+  const { token } = useAuth()
+  const [activeTab, setActiveTab] = useState<'queue' | 'stats' | 'templates'>('queue')
+  const [isLoading, setIsLoading] = useState(false)
+
+  // Queue state
+  const [requests, setRequests] = useState<PurchaseRequestStaff[]>([])
+  const [totalRequests, setTotalRequests] = useState(0)
+  const [page, setPage] = useState(1)
+  const [statusFilter, setStatusFilter] = useState<PurchaseRequestStatus | ''>('')
+  const [dupFilter, setDupFilter] = useState<boolean | undefined>(undefined)
+
+  // Selection for bulk ops
+  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [showBulkDecline, setShowBulkDecline] = useState(false)
+  const [bulkDeclineReason, setBulkDeclineReason] = useState('')
+
+  // Individual action modals
+  const [declineModal, setDeclineModal] = useState<{ id: number; title: string } | null>(null)
+  const [declineReason, setDeclineReason] = useState('')
+  const [orderLinkModal, setOrderLinkModal] = useState<{ id: number; title: string } | null>(null)
+  const [orderLinkId, setOrderLinkId] = useState('')
+
+  // Stats
+  const [stats, setStats] = useState<FulfillmentStats | null>(null)
+
+  // Templates
+  const [templates, setTemplates] = useState<DeclineReasonTemplate[]>([])
+  const [newTemplateLabel, setNewTemplateLabel] = useState('')
+  const [newTemplateMessage, setNewTemplateMessage] = useState('')
+
+  const loadQueue = useCallback(async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const data = await getReviewQueue(
+        token, page,
+        statusFilter || undefined,
+        dupFilter,
+      )
+      setRequests(data.items)
+      setTotalRequests(data.total)
+    } catch {
+      toast.error('Failed to load review queue')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token, page, statusFilter, dupFilter])
+
+  useEffect(() => {
+    if (activeTab === 'queue') loadQueue()
+  }, [activeTab, loadQueue])
+
+  useEffect(() => {
+    if (activeTab === 'stats' && token) {
+      getFulfillmentStats(token).then(setStats).catch(() => toast.error('Failed to load stats'))
+    }
+    if (activeTab === 'templates' && token) {
+      getDeclineTemplates(token).then(setTemplates).catch(() => toast.error('Failed to load templates'))
+    }
+  }, [activeTab, token])
+
+  // Bulk selection
+  const toggleSelect = (id: number) => {
+    const next = new Set(selected)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setSelected(next)
+  }
+
+  const toggleSelectAll = () => {
+    if (selected.size === requests.length) {
+      setSelected(new Set())
+    } else {
+      setSelected(new Set(requests.map(r => r.id)))
+    }
+  }
+
+  const actionableSelected = requests.filter(
+    r => selected.has(r.id) && (r.status === 'pending' || r.status === 'under_review')
+  )
+
+  // Actions
+  const handleApprove = async (id: number) => {
+    if (!token) return
+    try {
+      await approveRequest(id, token)
+      toast.success('Request approved')
+      loadQueue()
+    } catch {
+      toast.error('Failed to approve')
+    }
+  }
+
+  const handleDeclineSubmit = async () => {
+    if (!token || !declineModal || !declineReason.trim()) return
+    try {
+      await declineRequest(declineModal.id, token, declineReason)
+      toast.success('Request declined')
+      setDeclineModal(null)
+      setDeclineReason('')
+      loadQueue()
+    } catch {
+      toast.error('Failed to decline')
+    }
+  }
+
+  const handleBulkApprove = async () => {
+    if (!token || actionableSelected.length === 0) return
+    try {
+      const result = await bulkApprove(actionableSelected.map(r => r.id), token)
+      toast.success(`Approved ${result.succeeded} of ${result.total_requested} requests`)
+      setSelected(new Set())
+      loadQueue()
+    } catch {
+      toast.error('Bulk approve failed')
+    }
+  }
+
+  const handleBulkDeclineSubmit = async () => {
+    if (!token || actionableSelected.length === 0 || !bulkDeclineReason.trim()) return
+    try {
+      const result = await bulkDecline(actionableSelected.map(r => r.id), token, bulkDeclineReason)
+      toast.success(`Declined ${result.succeeded} of ${result.total_requested} requests`)
+      setSelected(new Set())
+      setShowBulkDecline(false)
+      setBulkDeclineReason('')
+      loadQueue()
+    } catch {
+      toast.error('Bulk decline failed')
+    }
+  }
+
+  const handleLinkOrder = async () => {
+    if (!token || !orderLinkModal || !orderLinkId) return
+    try {
+      await linkToOrder(orderLinkModal.id, parseInt(orderLinkId), token)
+      toast.success('Linked to purchase order - patron notified')
+      setOrderLinkModal(null)
+      setOrderLinkId('')
+      loadQueue()
+    } catch {
+      toast.error('Failed to link order')
+    }
+  }
+
+  const handleMarkReceived = async (id: number) => {
+    if (!token) return
+    try {
+      await markReceived(id, token)
+      toast.success('Marked as received - patron notified')
+      loadQueue()
+    } catch {
+      toast.error('Failed to mark received')
+    }
+  }
+
+  const handleCreateTemplate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!token || !newTemplateLabel.trim() || !newTemplateMessage.trim()) return
+    try {
+      await createDeclineTemplate(newTemplateLabel, newTemplateMessage, token)
+      toast.success('Template created')
+      setNewTemplateLabel('')
+      setNewTemplateMessage('')
+      const updated = await getDeclineTemplates(token)
+      setTemplates(updated)
+    } catch {
+      toast.error('Failed to create template')
+    }
+  }
+
+  const handleDeleteTemplate = async (id: number) => {
+    if (!token || !confirm('Delete this template?')) return
+    try {
+      await deleteDeclineTemplate(id, token)
+      setTemplates(templates.filter(t => t.id !== id))
+      toast.success('Template deleted')
+    } catch {
+      toast.error('Failed to delete')
+    }
+  }
+
+  const useTemplate = (message: string) => {
+    if (declineModal) {
+      setDeclineReason(message)
+    } else if (showBulkDecline) {
+      setBulkDeclineReason(message)
+    }
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+          <BookOpen className="w-7 h-7 text-brand-600" />
+          Purchase Request Review
+        </h1>
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          Review, approve, or decline patron purchase requests
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex border-b border-gray-200 dark:border-gray-700 mb-6 gap-1">
+        {[
+          { key: 'queue' as const, label: 'Review Queue', icon: <Filter className="w-4 h-4" /> },
+          { key: 'stats' as const, label: 'Fulfillment Stats', icon: <BarChart3 className="w-4 h-4" /> },
+          { key: 'templates' as const, label: 'Decline Templates', icon: <FileText className="w-4 h-4" /> },
+        ].map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === tab.key
+                ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
+            }`}
+          >
+            {tab.icon}
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ========== Queue Tab ========== */}
+      {activeTab === 'queue' && (
+        <>
+          {/* Filters */}
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <select
+              value={statusFilter}
+              onChange={e => { setStatusFilter(e.target.value as PurchaseRequestStatus | ''); setPage(1) }}
+              className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            >
+              {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+            <select
+              value={dupFilter === undefined ? '' : String(dupFilter)}
+              onChange={e => { setDupFilter(e.target.value === '' ? undefined : e.target.value === 'true'); setPage(1) }}
+              className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            >
+              <option value="">All Items</option>
+              <option value="true">Has Catalog Duplicate</option>
+              <option value="false">No Duplicate</option>
+            </select>
+            <span className="text-sm text-gray-500 dark:text-gray-400 ml-auto">
+              {totalRequests} request{totalRequests !== 1 ? 's' : ''}
+            </span>
+          </div>
+
+          {/* Bulk Actions */}
+          {selected.size > 0 && (
+            <div className="flex items-center gap-3 mb-4 p-3 bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 rounded-lg">
+              <span className="text-sm font-medium text-brand-800 dark:text-brand-300">
+                {actionableSelected.length} actionable selected
+              </span>
+              <button
+                onClick={handleBulkApprove}
+                disabled={actionableSelected.length === 0}
+                className="inline-flex items-center px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+              >
+                <Check className="w-4 h-4 mr-1" /> Approve All
+              </button>
+              <button
+                onClick={() => setShowBulkDecline(true)}
+                disabled={actionableSelected.length === 0}
+                className="inline-flex items-center px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              >
+                <X className="w-4 h-4 mr-1" /> Decline All
+              </button>
+              <button
+                onClick={() => setSelected(new Set())}
+                className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 ml-auto"
+              >
+                Clear selection
+              </button>
+            </div>
+          )}
+
+          {/* Request List */}
+          {isLoading ? (
+            <div className="text-center py-12 text-gray-500">
+              <Loader2 className="w-8 h-8 mx-auto animate-spin mb-2" />
+            </div>
+          ) : requests.length === 0 ? (
+            <div className="text-center py-12 text-gray-500">
+              <BookOpen className="w-12 h-12 mx-auto text-gray-400 mb-3" />
+              <p>No purchase requests found.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Select all */}
+              <div className="flex items-center gap-2 px-4 py-2">
+                <button onClick={toggleSelectAll} className="text-gray-400 hover:text-gray-600">
+                  {selected.size === requests.length
+                    ? <CheckSquare className="w-5 h-5 text-brand-600" />
+                    : <Square className="w-5 h-5" />
+                  }
+                </button>
+                <span className="text-xs text-gray-500">Select all</span>
+              </div>
+
+              {requests.map(req => (
+                <div
+                  key={req.id}
+                  className={`bg-white dark:bg-gray-800 rounded-lg border p-4 ${
+                    selected.has(req.id)
+                      ? 'border-brand-300 dark:border-brand-700 ring-1 ring-brand-200'
+                      : 'border-gray-200 dark:border-gray-700'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <button onClick={() => toggleSelect(req.id)} className="mt-1 text-gray-400 hover:text-gray-600">
+                      {selected.has(req.id)
+                        ? <CheckSquare className="w-5 h-5 text-brand-600" />
+                        : <Square className="w-5 h-5" />
+                      }
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-semibold text-gray-900 dark:text-white">{req.title}</h3>
+                        <StatusBadge status={req.status} />
+                        {req.duplicate_of_catalog_id && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                            <AlertTriangle className="w-3 h-3 mr-1" />
+                            Duplicate: {req.duplicate_title || `#${req.duplicate_of_catalog_id}`}
+                          </span>
+                        )}
+                        {req.review_source_checked && req.review_source_rating && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                            <Star className="w-3 h-3 mr-1" />
+                            {req.review_source_rating.toFixed(1)}
+                          </span>
+                        )}
+                      </div>
+                      {req.author && <p className="text-sm text-gray-600 dark:text-gray-400">by {req.author}</p>}
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-500 mt-1">
+                        {req.isbn && <span>ISBN: {req.isbn}</span>}
+                        <span>Type: {req.material_type}</span>
+                        <span>Patron: {req.patron_name || `#${req.patron_id}`}</span>
+                        <span>Submitted: {new Date(req.created_at).toLocaleDateString()}</span>
+                      </div>
+                      {req.patron_notes && (
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 italic">"{req.patron_notes}"</p>
+                      )}
+                      {req.staff_notes && (
+                        <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">Staff note: {req.staff_notes}</p>
+                      )}
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="flex flex-col gap-1.5 flex-shrink-0">
+                      {(req.status === 'pending' || req.status === 'under_review') && (
+                        <>
+                          <button
+                            onClick={() => handleApprove(req.id)}
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700"
+                          >
+                            <Check className="w-3.5 h-3.5 mr-1" /> Approve
+                          </button>
+                          <button
+                            onClick={() => { setDeclineModal({ id: req.id, title: req.title }); setDeclineReason('') }}
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-red-600 text-white rounded-lg hover:bg-red-700"
+                          >
+                            <X className="w-3.5 h-3.5 mr-1" /> Decline
+                          </button>
+                        </>
+                      )}
+                      {req.status === 'approved' && (
+                        <>
+                          <button
+                            onClick={() => { setOrderLinkModal({ id: req.id, title: req.title }); setOrderLinkId('') }}
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                          >
+                            <Package className="w-3.5 h-3.5 mr-1" /> Link Order
+                          </button>
+                          <button
+                            onClick={() => handleMarkReceived(req.id)}
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+                          >
+                            <Check className="w-3.5 h-3.5 mr-1" /> Received
+                          </button>
+                        </>
+                      )}
+                      {req.status === 'ordered' && (
+                        <button
+                          onClick={() => handleMarkReceived(req.id)}
+                          className="inline-flex items-center px-3 py-1.5 text-xs bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+                        >
+                          <Check className="w-3.5 h-3.5 mr-1" /> Received
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {/* Pagination */}
+              {totalRequests > 20 && (
+                <div className="flex justify-center gap-2 mt-4">
+                  <button
+                    onClick={() => setPage(Math.max(1, page - 1))}
+                    disabled={page === 1}
+                    className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-50"
+                  >
+                    Previous
+                  </button>
+                  <span className="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400">
+                    Page {page} of {Math.ceil(totalRequests / 20)}
+                  </span>
+                  <button
+                    onClick={() => setPage(page + 1)}
+                    disabled={page * 20 >= totalRequests}
+                    className="px-3 py-1.5 text-sm border rounded-lg disabled:opacity-50"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* ========== Stats Tab ========== */}
+      {activeTab === 'stats' && (
+        <div>
+          {!stats ? (
+            <div className="text-center py-12"><Loader2 className="w-8 h-8 mx-auto animate-spin" /></div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: 'Total Requests', value: stats.total_requests, color: 'text-gray-900' },
+                { label: 'Pending', value: stats.pending_count, color: 'text-yellow-600' },
+                { label: 'Under Review', value: stats.under_review_count, color: 'text-blue-600' },
+                { label: 'Approved', value: stats.approved_count, color: 'text-green-600' },
+                { label: 'Ordered', value: stats.ordered_count, color: 'text-indigo-600' },
+                { label: 'Received', value: stats.received_count, color: 'text-emerald-600' },
+                { label: 'Declined', value: stats.declined_count, color: 'text-red-600' },
+                { label: 'Cancelled', value: stats.cancelled_count, color: 'text-gray-500' },
+              ].map(stat => (
+                <div key={stat.label} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
+                  <p className={`text-2xl font-bold ${stat.color} dark:text-white mt-1`}>{stat.value}</p>
+                </div>
+              ))}
+              <div className="md:col-span-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                <p className="text-sm text-gray-500 dark:text-gray-400">Fulfillment Rate</p>
+                <p className="text-3xl font-bold text-brand-600 dark:text-brand-400 mt-1">{stats.fulfillment_rate}%</p>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
+                  <div className="bg-brand-600 h-2 rounded-full" style={{ width: `${Math.min(100, stats.fulfillment_rate)}%` }} />
+                </div>
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                <p className="text-sm text-gray-500 dark:text-gray-400">Avg Days to Review</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+                  {stats.avg_days_to_review !== null ? stats.avg_days_to_review : '--'}
+                </p>
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                <p className="text-sm text-gray-500 dark:text-gray-400">Avg Days to Fulfill</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+                  {stats.avg_days_to_fulfill !== null ? stats.avg_days_to_fulfill : '--'}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ========== Templates Tab ========== */}
+      {activeTab === 'templates' && (
+        <div className="space-y-6">
+          <form onSubmit={handleCreateTemplate} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5 space-y-4">
+            <h3 className="font-semibold text-gray-900 dark:text-white">New Decline Template</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <input
+                type="text"
+                required
+                maxLength={100}
+                value={newTemplateLabel}
+                onChange={e => setNewTemplateLabel(e.target.value)}
+                placeholder="Label (e.g., Budget constraints)"
+                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              />
+              <input
+                type="text"
+                required
+                maxLength={2000}
+                value={newTemplateMessage}
+                onChange={e => setNewTemplateMessage(e.target.value)}
+                placeholder="Message shown to patron..."
+                className="md:col-span-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              />
+            </div>
+            <button type="submit" className="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700">
+              Create Template
+            </button>
+          </form>
+
+          <div className="space-y-3">
+            {templates.length === 0 ? (
+              <p className="text-center py-8 text-gray-500">No decline templates yet. Create one above.</p>
+            ) : (
+              templates.map(t => (
+                <div key={t.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex items-start justify-between gap-4">
+                  <div>
+                    <p className="font-medium text-gray-900 dark:text-white">{t.label}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{t.message}</p>
+                    <p className="text-xs text-gray-400 mt-1">Used {t.usage_count} times</p>
+                  </div>
+                  <div className="flex gap-2 flex-shrink-0">
+                    {(declineModal || showBulkDecline) && (
+                      <button
+                        onClick={() => useTemplate(t.message)}
+                        className="px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                      >
+                        Use
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleDeleteTemplate(t.id)}
+                      className="px-3 py-1.5 text-xs text-red-600 border border-red-300 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ========== Decline Modal ========== */}
+      {declineModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Decline Request</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">"{declineModal.title}"</p>
+
+            {/* Quick templates */}
+            {templates.length > 0 && (
+              <div className="mb-3">
+                <p className="text-xs text-gray-500 mb-1">Quick templates:</p>
+                <div className="flex flex-wrap gap-1">
+                  {templates.slice(0, 5).map(t => (
+                    <button
+                      key={t.id}
+                      onClick={() => setDeclineReason(t.message)}
+                      className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <textarea
+              rows={3}
+              required
+              value={declineReason}
+              onChange={e => setDeclineReason(e.target.value)}
+              placeholder="Reason (shown to patron)..."
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
+            />
+            <div className="flex justify-end gap-3">
+              <button onClick={() => setDeclineModal(null)} className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800">
+                Cancel
+              </button>
+              <button
+                onClick={handleDeclineSubmit}
+                disabled={!declineReason.trim()}
+                className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              >
+                Decline
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========== Bulk Decline Modal ========== */}
+      {showBulkDecline && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              Bulk Decline ({actionableSelected.length} requests)
+            </h3>
+
+            {templates.length > 0 && (
+              <div className="mb-3">
+                <p className="text-xs text-gray-500 mb-1">Quick templates:</p>
+                <div className="flex flex-wrap gap-1">
+                  {templates.slice(0, 5).map(t => (
+                    <button
+                      key={t.id}
+                      onClick={() => setBulkDeclineReason(t.message)}
+                      className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <textarea
+              rows={3}
+              required
+              value={bulkDeclineReason}
+              onChange={e => setBulkDeclineReason(e.target.value)}
+              placeholder="Reason for all selected (shown to patrons)..."
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
+            />
+            <div className="flex justify-end gap-3">
+              <button onClick={() => { setShowBulkDecline(false); setBulkDeclineReason('') }} className="px-4 py-2 text-sm text-gray-600">
+                Cancel
+              </button>
+              <button
+                onClick={handleBulkDeclineSubmit}
+                disabled={!bulkDeclineReason.trim()}
+                className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              >
+                Decline All
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========== Link Order Modal ========== */}
+      {orderLinkModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Link to Purchase Order</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">"{orderLinkModal.title}"</p>
+            <input
+              type="number"
+              min={1}
+              required
+              value={orderLinkId}
+              onChange={e => setOrderLinkId(e.target.value)}
+              placeholder="Purchase Order ID"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
+            />
+            <div className="flex justify-end gap-3">
+              <button onClick={() => setOrderLinkModal(null)} className="px-4 py-2 text-sm text-gray-600">
+                Cancel
+              </button>
+              <button
+                onClick={handleLinkOrder}
+                disabled={!orderLinkId}
+                className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+              >
+                Link & Notify Patron
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
