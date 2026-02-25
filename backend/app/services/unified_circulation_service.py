@@ -32,7 +32,7 @@ from ..core.exceptions import (
     ForbiddenError,
     ResourceNotFoundError,
 )
-from ..core.cache import invalidate_catalog_cache
+from ..core.cache import invalidate_catalog_cache, get_redis, _acquire_lock, _release_lock
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.multi_branch import Branch
@@ -44,6 +44,9 @@ from app.core.datetime_utils import utc_now
 logger = logging.getLogger(__name__)
 
 HOLD_EXPIRY_DAYS = 7
+
+# Distributed lock timeout for item copy checkout (seconds)
+_CHECKOUT_LOCK_TIMEOUT = 10
 
 
 # =============================================================================
@@ -83,6 +86,7 @@ async def checkout_item(
     item_id: int,
     db: AsyncSession,
     is_staff_operation: bool = False,
+    item_copy_id: Optional[int] = None,
 ) -> Tuple[CheckoutResponse, CatalogItem]:
     """
     Universal checkout handler (RBAC variant).
@@ -92,6 +96,7 @@ async def checkout_item(
         item_id: Item to checkout
         db: Database session
         is_staff_operation: If True, skip fine checks (staff override)
+        item_copy_id: Optional ID of the specific item copy being checked out
 
     Returns:
         (CheckoutResponse, Item) tuple
@@ -100,205 +105,249 @@ async def checkout_item(
         Domain exceptions on validation failures
     """
 
-    # CRITICAL: Check patron status (deceased, blocked, suspended)
-    # These checks apply even for staff operations (no override for deceased/blocked)
-    from ..services.suspension_service import check_patron_suspension_status
+    # Acquire distributed lock on item copy to prevent concurrent checkouts
+    redis_client = None
+    lock_key = None
+    lock_token = None
 
-    can_circulate, reason, error_code = await check_patron_suspension_status(patron, db)
-    if not can_circulate:
-        # Staff can override suspended status but NOT deceased or blocked
-        if is_staff_operation and error_code == ErrorCode.PATRON_ACCOUNT_SUSPENDED:
-            logger.info(f"Staff override for suspended patron {patron.id} checkout")
-        else:
-            raise ForbiddenError(
-                code=error_code or ErrorCode.PATRON_BLOCKED,
-                message=reason or "Patron account cannot perform circulation operations."
-            )
+    if item_copy_id is not None:
+        redis_client = await get_redis()
+        if redis_client is not None:
+            lock_key = f"checkout:item_copy:{item_copy_id}"
+            lock_token = await _acquire_lock(redis_client, lock_key, _CHECKOUT_LOCK_TIMEOUT)
+            if lock_token is None:
+                raise ConflictError(
+                    code=ErrorCode.ITEM_CHECKED_OUT,
+                    message="This item copy is currently being checked out by another request",
+                )
 
-    # ROLE-BASED: Check card expiration (staff can override expired cards)
-    if not is_staff_operation:
-        card_valid, days_remaining = await check_card_expiration(patron, db)
-        if not card_valid:
-            days_expired = abs(days_remaining) if days_remaining is not None else 0
+    try:
+        # CRITICAL: Check patron status (deceased, blocked, suspended)
+        # These checks apply even for staff operations (no override for deceased/blocked)
+        from ..services.suspension_service import check_patron_suspension_status
 
-            # Get intelligent problem resolution
-            resolver = CheckoutProblemResolver(db)
-            problem = await resolver.resolve_problem(
-                ErrorCode.PATRON_CARD_EXPIRED,
-                patron,
-                context={"days_expired": days_expired},
-            )
-
-            raise ForbiddenError(
-                code=ErrorCode.PATRON_CARD_EXPIRED,
-                message=(
-                    f"Your library card has expired ({days_expired} days ago). "
-                    f"Please visit the circulation desk to renew your card."
-                ),
-                details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
-            )
-
-    # ROLE-BASED: Patron accountability check (staff can override)
-    if not is_staff_operation:
-        from ..services.fine_service import FINE_FREE_MODE, OVERDUE_CHECKOUT_PAUSE_DAYS
-
-        can_proceed, balance_or_count = await check_fine_block(patron, db)
-        if not can_proceed:
-            # Get intelligent problem resolution
-            resolver = CheckoutProblemResolver(db)
-            problem = await resolver.resolve_problem(
-                ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
-                patron,
-                context={
-                    "overdue_count": int(balance_or_count) if FINE_FREE_MODE else 0,
-                    "fine_balance": float(balance_or_count) if not FINE_FREE_MODE else 0,
-                },
-            )
-
-            if FINE_FREE_MODE and balance_or_count > 0:
-                # In fine-free mode, the "balance" is actually the count of long-overdue items
-                count = int(balance_or_count)
+        can_circulate, reason, error_code = await check_patron_suspension_status(patron, db)
+        if not can_circulate:
+            # Staff can override suspended status but NOT deceased or blocked
+            if is_staff_operation and error_code == ErrorCode.PATRON_ACCOUNT_SUSPENDED:
+                logger.info(f"Staff override for suspended patron {patron.id} checkout")
+            else:
                 raise ForbiddenError(
-                    code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                    code=error_code or ErrorCode.PATRON_BLOCKED,
+                    message=reason or "Patron account cannot perform circulation operations."
+                )
+
+        # ROLE-BASED: Check card expiration (staff can override expired cards)
+        if not is_staff_operation:
+            card_valid, days_remaining = await check_card_expiration(patron, db)
+            if not card_valid:
+                days_expired = abs(days_remaining) if days_remaining is not None else 0
+
+                # Get intelligent problem resolution
+                resolver = CheckoutProblemResolver(db)
+                problem = await resolver.resolve_problem(
+                    ErrorCode.PATRON_CARD_EXPIRED,
+                    patron,
+                    context={"days_expired": days_expired},
+                )
+
+                raise ForbiddenError(
+                    code=ErrorCode.PATRON_CARD_EXPIRED,
                     message=(
-                        f"You have {count} item(s) that have been overdue for more than "
-                        f"{OVERDUE_CHECKOUT_PAUSE_DAYS} days. Please return them to resume "
-                        f"checking out new items. We're happy to help if you need assistance!"
+                        f"Your library card has expired ({days_expired} days ago). "
+                        f"Please visit the circulation desk to renew your card."
                     ),
                     details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
                 )
-            else:
-                # Legacy mode or lost/damaged item costs
-                raise ForbiddenError(
-                    code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
-                    message=f"Outstanding balance (${balance_or_count:.2f}) for lost or damaged items. Please visit the circulation desk for assistance.",
-                    details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+
+        # ROLE-BASED: Patron accountability check (staff can override)
+        if not is_staff_operation:
+            from ..services.fine_service import FINE_FREE_MODE, OVERDUE_CHECKOUT_PAUSE_DAYS
+
+            can_proceed, balance_or_count = await check_fine_block(patron, db)
+            if not can_proceed:
+                # Get intelligent problem resolution
+                resolver = CheckoutProblemResolver(db)
+                problem = await resolver.resolve_problem(
+                    ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                    patron,
+                    context={
+                        "overdue_count": int(balance_or_count) if FINE_FREE_MODE else 0,
+                        "fine_balance": float(balance_or_count) if not FINE_FREE_MODE else 0,
+                    },
                 )
 
-    # COMMON: Check if patron is active (staff can see this)
-    if not patron.is_active:
-        raise ForbiddenError(code=ErrorCode.PATRON_BLOCKED, message="Patron account is blocked")
+                if FINE_FREE_MODE and balance_or_count > 0:
+                    # In fine-free mode, the "balance" is actually the count of long-overdue items
+                    count = int(balance_or_count)
+                    raise ForbiddenError(
+                        code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                        message=(
+                            f"You have {count} item(s) that have been overdue for more than "
+                            f"{OVERDUE_CHECKOUT_PAUSE_DAYS} days. Please return them to resume "
+                            f"checking out new items. We're happy to help if you need assistance!"
+                        ),
+                        details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+                    )
+                else:
+                    # Legacy mode or lost/damaged item costs
+                    raise ForbiddenError(
+                        code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                        message=f"Outstanding balance (${balance_or_count:.2f}) for lost or damaged items. Please visit the circulation desk for assistance.",
+                        details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+                    )
 
-    # COMMON: Check checkout limit with FOR UPDATE lock
-    max_checkouts = await get_checkout_limit(patron, db)
-    current_count_result = await db.execute(
-        select(func.count())
-        .select_from(Checkout)
-        .where(
-            Checkout.user_id == patron.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+        # COMMON: Check if patron is active (staff can see this)
+        if not patron.is_active:
+            raise ForbiddenError(code=ErrorCode.PATRON_BLOCKED, message="Patron account is blocked")
+
+        # COMMON: Check checkout limit with FOR UPDATE lock
+        max_checkouts = await get_checkout_limit(patron, db)
+        current_count_result = await db.execute(
+            select(func.count())
+            .select_from(Checkout)
+            .where(
+                Checkout.user_id == patron.id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
+            .with_for_update()
         )
-        .with_for_update()
-    )
-    current_count = current_count_result.scalar() or 0
-    if current_count >= max_checkouts:
-        # Get intelligent problem resolution
-        resolver = CheckoutProblemResolver(db)
-        problem = await resolver.resolve_problem(
-            ErrorCode.QUOTA_EXCEEDED,
-            patron,
-            context={"current_count": current_count, "max_checkouts": max_checkouts},
-        )
-
-        raise BusinessLogicError(
-            code=ErrorCode.QUOTA_EXCEEDED,
-            message=f"Checkout limit reached ({current_count}/{max_checkouts}). Return some items first.",
-            details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
-        )
-
-    # COMMON: Lock item and fetch
-    item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == item_id).with_for_update()
-    )
-    item = item_result.scalar_one_or_none()
-    if not item:
-        raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
-
-    # ROLE-BASED: Handle holds (staff can checkout on-hold items for ready patron)
-    if item.status == ItemStatus.on_hold:
-        if not is_staff_operation:
+        current_count = current_count_result.scalar() or 0
+        if current_count >= max_checkouts:
             # Get intelligent problem resolution
             resolver = CheckoutProblemResolver(db)
             problem = await resolver.resolve_problem(
-                ErrorCode.ITEM_ON_HOLD,
+                ErrorCode.QUOTA_EXCEEDED,
+                patron,
+                context={"current_count": current_count, "max_checkouts": max_checkouts},
+            )
+
+            raise BusinessLogicError(
+                code=ErrorCode.QUOTA_EXCEEDED,
+                message=f"Checkout limit reached ({current_count}/{max_checkouts}). Return some items first.",
+                details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+            )
+
+        # COMMON: Lock item and fetch
+        item_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id == item_id).with_for_update()
+        )
+        item = item_result.scalar_one_or_none()
+        if not item:
+            raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
+
+        # ROLE-BASED: Handle holds (staff can checkout on-hold items for ready patron)
+        if item.status == ItemStatus.on_hold:
+            if not is_staff_operation:
+                # Get intelligent problem resolution
+                resolver = CheckoutProblemResolver(db)
+                problem = await resolver.resolve_problem(
+                    ErrorCode.ITEM_ON_HOLD,
+                    patron,
+                    item,
+                )
+
+                raise ConflictError(
+                    code=ErrorCode.ITEM_ON_HOLD,
+                    message="Item is on hold for another patron",
+                    details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+                )
+            # Staff: Check if item is ready for THIS patron
+            hold_result = await db.execute(
+                select(Hold).where(
+                    Hold.item_id == item.id,
+                    Hold.user_id == patron.id,
+                    Hold.status == HoldStatus.ready,
+                )
+            )
+            if not hold_result.scalar_one_or_none():
+                # Get intelligent problem resolution
+                resolver = CheckoutProblemResolver(db)
+                problem = await resolver.resolve_problem(
+                    ErrorCode.ITEM_ON_HOLD,
+                    patron,
+                    item,
+                )
+
+                raise ConflictError(
+                    code=ErrorCode.ITEM_ON_HOLD,
+                    message="Item is on hold for another patron",
+                    details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+                )
+            # Mark hold fulfilled
+            hold = hold_result.scalar_one()
+            hold.status = HoldStatus.fulfilled
+
+        elif item.status != ItemStatus.available:
+            # Get intelligent problem resolution
+            resolver = CheckoutProblemResolver(db)
+            problem = await resolver.resolve_problem(
+                ErrorCode.ITEM_NOT_AVAILABLE,
                 patron,
                 item,
             )
 
             raise ConflictError(
-                code=ErrorCode.ITEM_ON_HOLD,
-                message="Item is on hold for another patron",
+                code=ErrorCode.ITEM_NOT_AVAILABLE,
+                message=f"Item not available (status: {item.status})",
                 details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
             )
-        # Staff: Check if item is ready for THIS patron
-        hold_result = await db.execute(
-            select(Hold).where(
-                Hold.item_id == item.id,
-                Hold.user_id == patron.id,
-                Hold.status == HoldStatus.ready,
+
+        # COMMON: Check for duplicate checkout
+        existing = await db.execute(
+            select(Checkout).where(
+                Checkout.user_id == patron.id,
+                Checkout.item_id == item.id,
+                Checkout.status == CheckoutStatus.active,
             )
         )
-        if not hold_result.scalar_one_or_none():
-            # Get intelligent problem resolution
-            resolver = CheckoutProblemResolver(db)
-            problem = await resolver.resolve_problem(
-                ErrorCode.ITEM_ON_HOLD,
-                patron,
-                item,
+        if existing.scalar_one_or_none():
+            raise ConflictError(code=ErrorCode.CHECKOUT_EXISTS, message="Already checked out")
+
+        # Check for existing active checkout by item_copy_id if provided
+        if item_copy_id is not None:
+            existing_copy = await db.execute(
+                select(Checkout)
+                .where(
+                    Checkout.item_copy_id == item_copy_id,
+                    Checkout.status == CheckoutStatus.active,
+                )
+                .with_for_update()
             )
+            if existing_copy.scalar_one_or_none():
+                raise ConflictError(
+                    code=ErrorCode.ITEM_CHECKED_OUT,
+                    message="This item copy is already checked out",
+                )
 
-            raise ConflictError(
-                code=ErrorCode.ITEM_ON_HOLD,
-                message="Item is on hold for another patron",
-                details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
-            )
-        # Mark hold fulfilled
-        hold = hold_result.scalar_one()
-        hold.status = HoldStatus.fulfilled
-
-    elif item.status != ItemStatus.available:
-        # Get intelligent problem resolution
-        resolver = CheckoutProblemResolver(db)
-        problem = await resolver.resolve_problem(
-            ErrorCode.ITEM_NOT_AVAILABLE,
-            patron,
-            item,
+        # COMMON: Create checkout
+        loan_period = await get_checkout_duration(patron, db)
+        due_date = utc_now() + timedelta(days=loan_period)
+        checkout = Checkout(
+            user_id=patron.id,
+            item_id=item.id,
+            item_copy_id=item_copy_id,
+            due_date=due_date,
+            status=CheckoutStatus.active,
         )
+        db.add(checkout)
+        item.status = ItemStatus.checked_out
 
-        raise ConflictError(
-            code=ErrorCode.ITEM_NOT_AVAILABLE,
-            message=f"Item not available (status: {item.status})",
-            details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
-        )
+        await db.commit()
+        await db.refresh(checkout)
+        await invalidate_catalog_cache()
 
-    # COMMON: Check for duplicate checkout
-    existing = await db.execute(
-        select(Checkout).where(
-            Checkout.user_id == patron.id,
-            Checkout.item_id == item.id,
-            Checkout.status == CheckoutStatus.active,
-        )
-    )
-    if existing.scalar_one_or_none():
-        raise ConflictError(code=ErrorCode.CHECKOUT_EXISTS, message="Already checked out")
-
-    # COMMON: Create checkout
-    loan_period = await get_checkout_duration(patron, db)
-    due_date = utc_now() + timedelta(days=loan_period)
-    checkout = Checkout(
-        user_id=patron.id,
-        item_id=item.id,
-        due_date=due_date,
-        status=CheckoutStatus.active,
-    )
-    db.add(checkout)
-    item.status = ItemStatus.checked_out
-
-    await db.commit()
-    await db.refresh(checkout)
-    await invalidate_catalog_cache()
-
-    return build_checkout_response(checkout, item), item
+        return build_checkout_response(checkout, item), item
+    finally:
+        # Always release the distributed lock after the transaction completes
+        if redis_client is not None and lock_key is not None and lock_token is not None:
+            try:
+                await _release_lock(redis_client, lock_key, lock_token)
+            except Exception:
+                logger.warning(
+                    "Failed to release checkout lock for item_copy_id=%s",
+                    item_copy_id,
+                )
 
 
 # =============================================================================
