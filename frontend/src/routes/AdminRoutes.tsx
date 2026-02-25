@@ -65,6 +65,7 @@ const StrategicAnalyticsPage = lazy(() => import('../pages/StrategicAnalyticsPag
 const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
+const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['ADMIN']}>{children}</RequireAuth>
@@ -142,6 +143,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="strategic/analytics" element={<AdminAuth><StrategicAnalyticsPage /></AdminAuth>} />
       <Route path="audiobooks" element={<AdminAuth><AdminAudiobooksPage /></AdminAuth>} />
       <Route path="releases" element={<StaffAuth><ReleasesManagementPage /></StaffAuth>} />
+      <Route path="attendance" element={<StaffAuth><AttendanceTrackingPage /></StaffAuth>} />
     </Routes>
   )
 }
