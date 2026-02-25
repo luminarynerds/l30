@@ -20,7 +20,7 @@ export function CatalogPageWithModal() {
   const [showModal, setShowModal] = useState(false)
 
   return (
-    <div className="min-h-screen bg-lsc-cream">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-800">
       {/* Header */}
       <header className="bg-white dark:bg-earth-800 shadow-sm border-b border-lsc-border">
         <div className="max-w-7xl mx-auto px-6 py-8">
@@ -207,7 +207,7 @@ export function ItemDetailModal({
                   loading="lazy"
                 />
               ) : (
-                <div className="w-full aspect-[3/4] bg-lsc-cream rounded-lg flex items-center justify-center text-lsc-dark/30">
+                <div className="w-full aspect-[3/4] bg-lsc-cream dark:bg-earth-800 rounded-lg flex items-center justify-center text-lsc-dark/30">
                   No cover image
                 </div>
               )}
@@ -242,7 +242,7 @@ export function ItemDetailModal({
               {/* Category Badge */}
               {item.category && (
                 <div>
-                  <span className="inline-block px-4 py-2 bg-lsc-cream text-lsc-dark rounded-full text-sm font-medium">
+                  <span className="inline-block px-4 py-2 bg-lsc-cream dark:bg-earth-800 text-lsc-dark rounded-full text-sm font-medium">
                     {item.category}
                   </span>
                 </div>
@@ -277,7 +277,7 @@ export function ItemDetailModal({
             {onViewFull && (
               <button
                 onClick={onViewFull}
-                className="flex-1 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-[#8B4A1F] transition-colors font-bold"
+                className="flex-1 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/80 transition-colors font-bold"
               >
                 View Full Details
               </button>
@@ -286,7 +286,7 @@ export function ItemDetailModal({
             {onAddToCart && (
               <button
                 onClick={onAddToCart}
-                className="flex-1 px-6 py-3 bg-lsc-cream text-lsc-dark border-2 border-lsc-orange rounded-lg hover:bg-lsc-orange hover:text-white transition-colors font-bold"
+                className="flex-1 px-6 py-3 bg-lsc-cream dark:bg-earth-800 text-lsc-dark border-2 border-lsc-orange rounded-lg hover:bg-lsc-orange hover:text-white transition-colors font-bold"
               >
                 Add to Cart
               </button>
@@ -294,7 +294,7 @@ export function ItemDetailModal({
 
             <button
               onClick={onClose}
-              className="px-6 py-3 bg-lsc-cream text-lsc-dark rounded-lg hover:bg-lsc-border transition-colors font-bold"
+              className="px-6 py-3 bg-lsc-cream dark:bg-earth-800 text-lsc-dark rounded-lg hover:bg-lsc-border transition-colors font-bold"
             >
               Close
             </button>
@@ -365,7 +365,7 @@ export function SearchWithRecommendations() {
                 <button
                   key={item.id}
                   onClick={() => handleSelectItem(item)}
-                  className="w-full text-left p-3 rounded-lg hover:bg-lsc-cream transition-colors border border-transparent hover:border-lsc-orange"
+                  className="w-full text-left p-3 rounded-lg hover:bg-lsc-cream dark:bg-earth-800 transition-colors border border-transparent hover:border-lsc-orange"
                 >
                   <p className="font-medium text-lsc-dark text-sm">{item.title}</p>
                   <p className="text-xs text-lsc-dark/60 mt-1">{item.author}</p>

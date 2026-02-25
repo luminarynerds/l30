@@ -31,6 +31,14 @@ class PTOType(str, Enum):
     PERSONAL = "personal"
     BEREAVEMENT = "bereavement"
     MEDICAL = "medical"
+    JURY_DUTY = "jury_duty"
+
+
+class PartialDayType(str, Enum):
+    """Type of partial day absence"""
+    FULL_DAY = "full_day"
+    MORNING_OFF = "morning_off"
+    LEAVE_EARLY = "leave_early"
 
 
 class PTORequest(Base):
@@ -42,13 +50,19 @@ class PTORequest(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    start_date = Column(Date, nullable=False)
-    end_date = Column(Date, nullable=False)
+    start_date = Column(Date, nullable=False, index=True)
+    end_date = Column(Date, nullable=False, index=True)
     pto_type = Column(SQLEnum(PTOType), default=PTOType.VACATION, nullable=False)
     status = Column(SQLEnum(PTORequestStatus), default=PTORequestStatus.DRAFT, nullable=False, index=True)
 
+    # Partial day support
+    partial_day_type = Column(SQLEnum(PartialDayType), default=PartialDayType.FULL_DAY, nullable=False)
+
     # Reason for PTO (optional but encouraged for planning)
     reason = Column(Text, nullable=True)
+
+    # Documentation (for medical, bereavement, jury duty)
+    documentation_url = Column(String(500), nullable=True)
 
     # Coverage planning
     coverage_notes = Column(Text, nullable=True, default="Coverage is manageable with team coordination")
@@ -67,6 +81,14 @@ class PTORequest(Base):
     gradual_return_enabled = Column(Boolean, default=True)
     return_inbox_date = Column(Date, nullable=True)
 
+    # Conflict tracking
+    has_conflicts = Column(Boolean, default=False, index=True)
+    conflict_checked_at = Column(DateTime, nullable=True)
+
+    # Recurring request support
+    is_recurring = Column(Boolean, default=False)
+    recurring_parent_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=True)
+
     # Track created/updated, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
@@ -81,7 +103,11 @@ class PTORequest(Base):
         if not self.start_date or not self.end_date:
             return 0
         delta = self.end_date - self.start_date
-        return delta.days + 1
+        # For partial days, count as 0.5
+        days = delta.days + 1
+        if self.partial_day_type != PartialDayType.FULL_DAY:
+            days -= 0.5
+        return days
 
 
 class PTOApproval(Base):
@@ -179,3 +205,113 @@ class PTOVacationCelebration(Base):
 
     # Relationships
     pto_request = relationship("PTORequest", backref="celebration")
+
+
+class PTORecurrence(Base):
+    """
+    Handles recurring PTO requests (e.g., every Wednesday for class).
+    Uses iCalendar RRULE format for recurrence patterns.
+    """
+    __tablename__ = "pto_recurrences"
+
+    id = Column(Integer, primary_key=True, index=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, unique=True)
+
+    # Recurrence pattern (iCalendar RRULE format)
+    recurrence_rule = Column(String(500), nullable=False)  # e.g., "FREQ=WEEKLY;BYDAY=WE"
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=True)  # None = indefinite
+
+    # Next occurrence for quick lookup
+    next_occurrence_date = Column(Date, nullable=True, index=True)
+
+    # Status
+    is_active = Column(Boolean, default=True, index=True)
+
+    # Track created/updated
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relationships
+    pto_request = relationship("PTORequest", backref="recurrence")
+
+
+class PTOCoverage(Base):
+    """
+    Tracks coverage assignments for PTO requests.
+    Ensures team members are aware of who's covering while someone is away.
+    """
+    __tablename__ = "pto_coverage"
+
+    id = Column(Integer, primary_key=True, index=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, index=True)
+    coverage_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+
+    # Coverage status
+    coverage_status = Column(String(50), default="assigned", nullable=False)  # assigned, accepted, declined
+
+    # Coverage notes
+    coverage_notes = Column(Text, nullable=True)
+
+    # Tracking dates
+    assigned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    responded_at = Column(DateTime, nullable=True)
+
+    # Relationships
+    pto_request = relationship("PTORequest", backref="coverage_assignments")
+    coverage_user = relationship("User", foreign_keys=[coverage_user_id])
+
+
+class PTOConflict(Base):
+    """
+    Logs detected conflicts in PTO requests (overlapping requests, coverage issues).
+    Helps identify potential scheduling problems.
+    """
+    __tablename__ = "pto_conflicts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, index=True)
+
+    # Conflict details
+    conflict_type = Column(String(100), nullable=False)  # overlapping_request, coverage_unavailable, partial_day_overlap
+    conflicting_request_ids = Column(String(500), nullable=True)  # CSV of IDs
+    conflict_description = Column(Text, nullable=False)
+
+    # Status
+    is_resolved = Column(Boolean, default=False, index=True)
+    resolution_notes = Column(Text, nullable=True)
+
+    # Tracking
+    detected_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    resolved_at = Column(DateTime, nullable=True)
+
+    # Relationships
+    pto_request = relationship("PTORequest", backref="conflicts")
+
+
+class PTOStatusHistory(Base):
+    """
+    Audit trail of all PTO request status changes.
+    Maintains complete history for compliance and analytics.
+    """
+    __tablename__ = "pto_status_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, index=True)
+
+    # Status transition
+    old_status = Column(String(50), nullable=True)
+    new_status = Column(String(50), nullable=False)
+
+    # Who made the change
+    changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    # Reason/notes
+    change_reason = Column(Text, nullable=True)
+
+    # Timestamp
+    changed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    # Relationships
+    pto_request = relationship("PTORequest", backref="status_history")
+    changed_by = relationship("User", foreign_keys=[changed_by_id])
