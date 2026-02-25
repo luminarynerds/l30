@@ -262,3 +262,29 @@ class ReQueueResult(BaseModel):
     new_position: int
     no_show_count: int
     message: str
+
+
+class PatronOnWayStatusItem(BaseModel):
+    """Status item for a hold the patron is on their way to pick up."""
+    hold_id: int
+    item_title: str | None = None
+    item_author: str | None = None
+    shelf_slot: str | None = None
+    expires_at: datetime | None = None
+    qr_pickup_code: str | None = None
+    is_ready: bool
+    estimated_wait_time_minutes: int
+
+
+class PatronOnWayStatusResponse(BaseModel):
+    """Response containing real-time shelf readiness for patron's on-way holds."""
+    on_way_holds: list[PatronOnWayStatusItem]
+    total_on_way_count: int
+    all_items_ready: bool
+
+
+class OnWayCancelResponse(BaseModel):
+    """Response after cancelling a patron's on-way signal."""
+    hold_id: int
+    patron_on_way: bool
+    message: str
