@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { buildQueryString } from '@/lib/api-helpers'
 import { getAccessToken } from '../../../utils/tokenStore'
 
 // ==================== Z39.50 Types ====================
@@ -69,18 +70,17 @@ export interface Z3950SearchParams {
  */
 export async function searchZ3950(params: Z3950SearchParams): Promise<Z3950SearchResponse> {
   const token = getAccessToken()
-  const searchParams = new URLSearchParams()
-
-  if (params.isbn) searchParams.set('isbn', params.isbn)
-  if (params.title) searchParams.set('title', params.title)
-  if (params.author) searchParams.set('author', params.author)
-  if (params.source) searchParams.set('source', params.source)
-  if (params.max_results) searchParams.set('max_results', params.max_results.toString())
-
-  const query = searchParams.toString() ? `?${searchParams}` : ''
+  const queryParams = {
+    isbn: params.isbn,
+    title: params.title,
+    author: params.author,
+    source: params.source,
+    max_results: params.max_results,
+  }
+  const queryString = buildQueryString(queryParams)
 
   try {
-    return await fetchApi<Z3950SearchResponse>(`/cataloging/z3950/search${query}`, {
+    return await fetchApi<Z3950SearchResponse>(`/cataloging/z3950/search${queryString}`, {
       method: 'POST',
       ...(token ? { token } : {}),
     })
@@ -127,12 +127,11 @@ export async function getZ3950Record(
   source: 'loc' | 'oclc' = 'loc'
 ): Promise<Z3950RecordResponse> {
   const token = getAccessToken()
-  const searchParams = new URLSearchParams()
-  searchParams.set('source', source)
+  const queryString = buildQueryString({ source })
 
   try {
     return await fetchApi<Z3950RecordResponse>(
-      `/cataloging/z3950/record/${encodeURIComponent(controlNumber)}?${searchParams}`,
+      `/cataloging/z3950/record/${encodeURIComponent(controlNumber)}${queryString}`,
       { ...(token ? { token } : {}) }
     )
   } catch (error: unknown) {

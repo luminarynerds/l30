@@ -11,12 +11,15 @@ from app.core.datetime_utils import utc_now
 logger = logging.getLogger(__name__)
 
 from ...core.pagination_config import PaginationDefaults
+from ...core.pagination import PaginationParams
+from ...core.service_error_handler import handle_service_errors
 from ...core.authorization import check_fine_block, get_user_role_settings
 from ...core.cache import invalidate_catalog_cache
 from ...core.database import get_db
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
+from ...core.error_responses import server_error
 from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus, FineType
@@ -316,9 +319,9 @@ async def return_item(
 
 
 @router.get("/checkouts/active", response_model=List[CheckoutResponse])
+@handle_service_errors("Failed to retrieve active checkouts")
 async def get_active_checkouts(
-    page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
@@ -328,8 +331,6 @@ async def get_active_checkouts(
     PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
     for patrons with large checkout histories.
     """
-    offset = (page - 1) * per_page
-
     result = await db.execute(
         select(Checkout, CatalogItem)
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
@@ -338,23 +339,15 @@ async def get_active_checkouts(
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
         .order_by(Checkout.due_date)
-        .offset(offset)
-        .limit(per_page)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
     rows = result.all()
 
     for checkout, _ in rows:
         await check_and_create_overdue_fine(checkout, db)
 
-    try:
-        await db.commit()
-    except Exception as e:
-        await db.rollback()
-        logger.error(f"Failed to commit overdue fine updates: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to process checkout overdue fines. Please try again."
-        )
+    await db.commit()
 
     return [
         CheckoutResponse(
@@ -374,9 +367,9 @@ async def get_active_checkouts(
 
 
 @router.get("/checkouts", response_model=List[CheckoutResponse])
+@handle_service_errors("Failed to retrieve checkouts")
 async def get_user_checkouts(
-    page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
@@ -385,8 +378,6 @@ async def get_user_checkouts(
     PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
     for patrons with large checkout histories.
     """
-    offset = (page - 1) * per_page
-
     result = await db.execute(
         select(Checkout, CatalogItem)
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
@@ -395,23 +386,15 @@ async def get_user_checkouts(
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
         .order_by(Checkout.due_date)
-        .offset(offset)
-        .limit(per_page)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
     rows = result.all()
 
     for checkout, _ in rows:
         await check_and_create_overdue_fine(checkout, db)
 
-    try:
-        await db.commit()
-    except Exception as e:
-        await db.rollback()
-        logger.error(f"Failed to commit overdue fine updates: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to process checkout overdue fines. Please try again."
-        )
+    await db.commit()
 
     return [
         CheckoutResponse(
@@ -470,10 +453,10 @@ async def get_checkout_history(
 
 
 @router.get("/fines", response_model=List[FineResponse])
+@handle_service_errors("Failed to retrieve fines")
 async def get_user_fines(
     include_paid: bool = True,
-    page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -492,19 +475,9 @@ async def get_user_fines(
     for checkout in active_checkouts.scalars().all():
         await check_and_create_overdue_fine(checkout, db)
 
-    try:
-        await db.commit()
-    except Exception as e:
-        await db.rollback()
-        logger.error(f"Failed to commit overdue fine updates: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to process checkout overdue fines. Please try again."
-        )
+    await db.commit()
 
     # Build query for fines
-    offset = (page - 1) * per_page
-
     query = (
         select(Fine, Checkout, CatalogItem)
         .outerjoin(Checkout, Fine.checkout_id == Checkout.id)
@@ -515,7 +488,7 @@ async def get_user_fines(
     if not include_paid:
         query = query.where(Fine.status == FineStatus.unpaid)
 
-    query = query.order_by(Fine.created_at.desc()).offset(offset).limit(per_page)
+    query = query.order_by(Fine.created_at.desc()).offset(pagination.offset).limit(pagination.limit)
 
     result = await db.execute(query)
     rows = result.all()
@@ -750,9 +723,9 @@ async def place_hold(
 
 
 @router.get("/holds", response_model=List[HoldResponse])
+@handle_service_errors("Failed to retrieve holds")
 async def get_user_holds(
-    page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
@@ -761,8 +734,6 @@ async def get_user_holds(
     PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
     for patrons with large hold histories.
     """
-    offset = (page - 1) * per_page
-
     result = await db.execute(
         select(Hold, CatalogItem)
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
@@ -771,8 +742,8 @@ async def get_user_holds(
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
         .order_by(Hold.created_at)
-        .offset(offset)
-        .limit(per_page)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
     rows = result.all()
 
@@ -793,8 +764,8 @@ async def get_user_holds(
                 Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
             )
             .order_by(Hold.created_at)
-            .offset(offset)
-            .limit(per_page)
+            .offset(pagination.offset)
+            .limit(pagination.limit)
         )
         rows = result.all()
 

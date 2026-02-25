@@ -11,6 +11,7 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { buildQueryString } from '@/lib/api-helpers'
 import { getAccessToken } from '../../../utils/tokenStore'
 
 // ============================================================================
@@ -337,17 +338,18 @@ export async function listNotices(params?: {
   offset?: number
 }): Promise<{ items: PrintNotice[]; total: number; limit: number; offset: number }> {
   const token = getAccessToken()
-  const searchParams = new URLSearchParams()
-  if (params?.patron_id) searchParams.set('patron_id', params.patron_id.toString())
-  if (params?.status) searchParams.set('status', params.status)
-  if (params?.notice_type) searchParams.set('notice_type', params.notice_type)
-  if (params?.batch_id) searchParams.set('batch_id', params.batch_id.toString())
-  if (params?.limit) searchParams.set('limit', params.limit.toString())
-  if (params?.offset) searchParams.set('offset', params.offset.toString())
-  const query = searchParams.toString() ? `?${searchParams}` : ''
+  const queryParams = {
+    patron_id: params?.patron_id,
+    status: params?.status,
+    notice_type: params?.notice_type,
+    batch_id: params?.batch_id,
+    limit: params?.limit,
+    offset: params?.offset,
+  }
+  const queryString = buildQueryString(queryParams)
   try {
     return await fetchApi<{ items: PrintNotice[]; total: number; limit: number; offset: number }>(
-      `/staff/print-notices/notices${query}`,
+      `/staff/print-notices/notices${queryString}`,
       { ...(token ? { token } : {}) }
     )
   } catch (error: unknown) {
@@ -406,14 +408,15 @@ export async function listBatches(params?: {
   offset?: number
 }): Promise<{ items: PrintNoticeBatch[]; total: number; limit: number; offset: number }> {
   const token = getAccessToken()
-  const searchParams = new URLSearchParams()
-  if (params?.status) searchParams.set('status', params.status)
-  if (params?.limit) searchParams.set('limit', params.limit.toString())
-  if (params?.offset) searchParams.set('offset', params.offset.toString())
-  const query = searchParams.toString() ? `?${searchParams}` : ''
+  const queryParams = {
+    status: params?.status,
+    limit: params?.limit,
+    offset: params?.offset,
+  }
+  const queryString = buildQueryString(queryParams)
   try {
     return await fetchApi<{ items: PrintNoticeBatch[]; total: number; limit: number; offset: number }>(
-      `/staff/print-notices/batches${query}`,
+      `/staff/print-notices/batches${queryString}`,
       { ...(token ? { token } : {}) }
     )
   } catch (error: unknown) {
@@ -462,10 +465,10 @@ export async function addAllPendingToBatch(
   noticeTypes?: PrintNoticeType[]
 ): Promise<{ message: string; added_count: number; batch?: PrintNoticeBatch }> {
   const token = getAccessToken()
-  const query = noticeTypes ? `?notice_types=${noticeTypes.join(',')}` : ''
+  const queryString = buildQueryString({ notice_types: noticeTypes })
   try {
     return await fetchApi<{ message: string; added_count: number; batch?: PrintNoticeBatch }>(
-      `/staff/print-notices/batches/${batchId}/add-pending${query}`,
+      `/staff/print-notices/batches/${batchId}/add-pending${queryString}`,
       {
         method: 'POST',
         ...(token ? { token } : {}),
@@ -651,12 +654,12 @@ export async function getCostSummary(params?: {
   end_date?: string
 }): Promise<CostSummary> {
   const token = getAccessToken()
-  const searchParams = new URLSearchParams()
-  if (params?.start_date) searchParams.set('start_date', params.start_date)
-  if (params?.end_date) searchParams.set('end_date', params.end_date)
-  const query = searchParams.toString() ? `?${searchParams}` : ''
+  const queryString = buildQueryString({
+    start_date: params?.start_date,
+    end_date: params?.end_date,
+  })
   try {
-    return await fetchApi<CostSummary>(`/staff/print-notices/cost-summary${query}`, {
+    return await fetchApi<CostSummary>(`/staff/print-notices/cost-summary${queryString}`, {
       ...(token ? { token } : {}),
     })
   } catch (error: unknown) {
@@ -677,14 +680,15 @@ export async function getNoticeHistory(params?: {
   offset?: number
 }): Promise<{ items: PrintNoticeHistory[]; total: number; limit: number; offset: number }> {
   const token = getAccessToken()
-  const searchParams = new URLSearchParams()
-  if (params?.patron_id) searchParams.set('patron_id', params.patron_id.toString())
-  if (params?.limit) searchParams.set('limit', params.limit.toString())
-  if (params?.offset) searchParams.set('offset', params.offset.toString())
-  const query = searchParams.toString() ? `?${searchParams}` : ''
+  const queryParams = {
+    patron_id: params?.patron_id,
+    limit: params?.limit,
+    offset: params?.offset,
+  }
+  const queryString = buildQueryString(queryParams)
   try {
     return await fetchApi<{ items: PrintNoticeHistory[]; total: number; limit: number; offset: number }>(
-      `/staff/print-notices/history${query}`,
+      `/staff/print-notices/history${queryString}`,
       { ...(token ? { token } : {}) }
     )
   } catch (error: unknown) {

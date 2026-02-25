@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { buildQueryString } from '@/lib/api-helpers'
 import { getAccessToken } from '../../../utils/tokenStore'
 
 // ==================== Catalog Types ====================
@@ -155,27 +156,26 @@ export interface CatalogSearchParams {
 export async function searchCatalog(
   params: CatalogSearchParams = {}
 ): Promise<CatalogSearchResult> {
-  const urlParams = new URLSearchParams()
-
-  if (params.query) urlParams.set('q', params.query)
-  if (params.item_type) urlParams.set('item_type', params.item_type)
-  if (params.status) urlParams.set('status', params.status)
-  if (params.year_min) urlParams.set('year_min', params.year_min)
-  if (params.year_max) urlParams.set('year_max', params.year_max)
-  if (params.location) urlParams.set('location', params.location)
-  if (params.character) urlParams.set('character', params.character)
-  if (params.publisher) urlParams.set('publisher', params.publisher)
-  if (params.is_new) urlParams.set('is_new', 'true')
-  if (params.is_large_print) urlParams.set('is_large_print', 'true')
-  if (params.page) urlParams.set('page', params.page.toString())
-  if (params.per_page) urlParams.set('per_page', params.per_page.toString())
-  if (params.sort_by) urlParams.set('sort_by', params.sort_by)
-  if (params.sort_direction) urlParams.set('sort_direction', params.sort_direction)
-  if (params.include_facets) urlParams.set('include_facets', 'true')
-
   try {
-    const queryString = urlParams.toString()
-    return await fetchApi<CatalogSearchResult>(`/catalog${queryString ? '?' + queryString : ''}`)
+    const queryParams = {
+      q: params.query,
+      item_type: params.item_type,
+      status: params.status,
+      year_min: params.year_min,
+      year_max: params.year_max,
+      location: params.location,
+      character: params.character,
+      publisher: params.publisher,
+      is_new: params.is_new ? 'true' : undefined,
+      is_large_print: params.is_large_print ? 'true' : undefined,
+      page: params.page,
+      per_page: params.per_page,
+      sort_by: params.sort_by,
+      sort_direction: params.sort_direction,
+      include_facets: params.include_facets ? 'true' : undefined,
+    }
+    const queryString = buildQueryString(queryParams)
+    return await fetchApi<CatalogSearchResult>(`/catalog${queryString}`)
   } catch {
     throw new Error('Failed to search catalog')
   }
@@ -187,9 +187,8 @@ export async function searchCatalog(
  */
 export async function fetchSuggestions(query: string): Promise<SuggestResponse> {
   try {
-    const params = new URLSearchParams()
-    params.set('q', query)
-    return await fetchApi<SuggestResponse>(`/catalog/suggest?${params.toString()}`)
+    const queryString = buildQueryString({ q: query })
+    return await fetchApi<SuggestResponse>(`/catalog/suggest${queryString}`)
   } catch {
     // Return empty suggestions on error to avoid disrupting the search experience
     return { suggestions: [] }
@@ -265,10 +264,11 @@ export async function populateCovers(
   options?: { limit?: number; overwrite?: boolean }
 ): Promise<CoverPopulateResponse> {
   try {
-    const params = new URLSearchParams()
-    if (options?.limit) params.set('limit', options.limit.toString())
-    if (options?.overwrite) params.set('overwrite', 'true')
-    const queryString = params.toString() ? `?${params.toString()}` : ''
+    const queryParams = {
+      limit: options?.limit,
+      overwrite: options?.overwrite ? 'true' : undefined,
+    }
+    const queryString = buildQueryString(queryParams)
 
     return await fetchApi<CoverPopulateResponse>(`/catalog/covers/populate${queryString}`, {
       method: 'POST',
@@ -498,12 +498,10 @@ export async function advancedSearch(
   perPage: number = 20
 ): Promise<AdvancedSearchResponse> {
   const token = getAccessToken()
-  const params = new URLSearchParams()
-  params.set('page', page.toString())
-  params.set('per_page', perPage.toString())
+  const queryString = buildQueryString({ page, per_page: perPage })
 
   try {
-    return await fetchApi<AdvancedSearchResponse>(`/catalog/advanced-search?${params}`, {
+    return await fetchApi<AdvancedSearchResponse>(`/catalog/advanced-search${queryString}`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: JSON.stringify(request),
