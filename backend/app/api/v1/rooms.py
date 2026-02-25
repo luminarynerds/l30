@@ -348,6 +348,150 @@ async def get_room_availability_week(
     return availability_list
 
 
+
+@router.get("/availability/multi", response_model=dict[str, list[RoomAvailabilityResponse]])
+@limiter.limit("30/minute")
+async def get_multi_room_availability(
+    request: Request,
+    room_ids: str = Query(..., description="Comma-separated list of room IDs"),
+    start_date: str = Query(..., description="Start date in YYYY-MM-DD format"),
+    end_date: str = Query(..., description="End date in YYYY-MM-DD format"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check availability across multiple rooms simultaneously.
+
+    Returns availability for all specified rooms across the date range.
+    Useful for group bookings or comparing room availability.
+    """
+    try:
+        start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+
+    if end <= start:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="end_date must be after start_date")
+
+    # Parse room IDs
+    try:
+        room_id_list = [int(rid.strip()) for rid in room_ids.split(",")]
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room IDs format")
+
+    # Validate limit on number of rooms
+    if len(room_id_list) > 20:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot check availability for more than 20 rooms at once"
+        )
+
+    # Validate date range (max 30 days for multi-room queries)
+    date_diff = (end - start).days
+    if date_diff > 30:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Date range cannot exceed 30 days for multi-room queries"
+        )
+
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+
+    # Validate dates
+    if start < today:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot check availability for past dates")
+
+    # Get all rooms
+    rooms_result = await db.execute(
+        select(Room)
+        .where(Room.id.in_(room_id_list))
+        .where(Room.is_active == True)
+    )
+    rooms = {r.id: r for r in rooms_result.scalars().all()}
+
+    # Check which requested room IDs were found
+    missing_rooms = set(room_id_list) - set(rooms.keys())
+    if missing_rooms:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Rooms not found: {', '.join(map(str, missing_rooms))}"
+        )
+
+    result_data = {}
+
+    # For each room, get availability for the date range
+    for room_id in room_id_list:
+        room = rooms[room_id]
+        availability_list = []
+        current_date = start
+
+        # Check advance booking limit
+        max_date = today + timedelta(days=room.advance_booking_days)
+        if start > max_date:
+            # Room not available for this date range
+            result_data[str(room_id)] = []
+            continue
+
+        while current_date < end:
+            # Skip dates beyond advance booking limit
+            max_date = today + timedelta(days=room.advance_booking_days)
+            if current_date > max_date:
+                break
+
+            # Get available slots
+            slots = await room_service.get_room_availability_slots(db, room, current_date)
+
+            # Get reservations for this date
+            day_start = current_date
+            day_end = current_date + timedelta(days=1)
+
+            reservations_result = await db.execute(
+                select(RoomReservation)
+                .where(RoomReservation.room_id == room_id)
+                .where(
+                    RoomReservation.status.in_([
+                        ReservationStatus.pending,
+                        ReservationStatus.confirmed,
+                        ReservationStatus.checked_in,
+                    ])
+                )
+                .where(RoomReservation.start_time >= day_start)
+                .where(RoomReservation.start_time < day_end)
+                .order_by(RoomReservation.start_time)
+            )
+            reservations = reservations_result.scalars().all()
+
+            availability_list.append(
+                RoomAvailabilityResponse(
+                    room_id=room.id,
+                    room_name=room.name,
+                    date=current_date.strftime("%Y-%m-%d"),
+                    available_slots=[
+                        RoomAvailabilitySlot(
+                            start_time=s["start_time"],
+                            end_time=s["end_time"],
+                            duration_minutes=s["duration_minutes"],
+                        )
+                        for s in slots
+                    ],
+                    reservations=[
+                        ReservationBriefResponse(
+                            id=r.id,
+                            start_time=r.start_time,
+                            end_time=r.end_time,
+                            status=r.status.value,
+                        )
+                        for r in reservations
+                    ],
+                )
+            )
+
+            current_date += timedelta(days=1)
+
+        result_data[str(room_id)] = availability_list
+
+    return result_data
+
+
 # ============================================================================
 # Reservation Booking (Authenticated)
 # ============================================================================
@@ -905,3 +1049,118 @@ async def remove_from_waitlist(
         f"Patron removed from waitlist",
         extra={"room_id": waitlist_entry.room_id, "patron_id": current_user.id}
     )
+
+@router.get("/{room_id}/availability/range", response_model=list[RoomAvailabilityResponse])
+@limiter.limit("30/minute")
+async def get_room_availability_range(
+    request: Request,
+    room_id: int,
+    start_date: str = Query(..., description="Start date in YYYY-MM-DD format"),
+    end_date: str = Query(..., description="End date in YYYY-MM-DD format"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get availability calendar for a room across a date range.
+
+    Returns available time slots for each day in the range, excluding already-booked slots.
+    """
+    try:
+        start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+
+    if end <= start:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="end_date must be after start_date")
+
+    # Validate date range is not too large (max 90 days)
+    date_diff = (end - start).days
+    if date_diff > 90:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Date range cannot exceed 90 days"
+        )
+
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+
+    # Get room
+    result = await db.execute(
+        select(Room).where(Room.id == room_id).where(Room.is_active == True)
+    )
+    room = result.scalar_one_or_none()
+    if not room:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+
+    # Validate dates are within advance booking limit
+    if start < today:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot check availability for past dates")
+
+    max_date = today + timedelta(days=room.advance_booking_days)
+    if start > max_date:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot check availability more than {room.advance_booking_days} days in advance"
+        )
+
+    availability_list = []
+    current_date = start
+
+    while current_date < end:
+        # Skip dates beyond advance booking limit
+        max_date = today + timedelta(days=room.advance_booking_days)
+        if current_date > max_date:
+            break
+
+        # Get available slots
+        slots = await room_service.get_room_availability_slots(db, room, current_date)
+
+        # Get reservations for this date (for display)
+        day_start = current_date
+        day_end = current_date + timedelta(days=1)
+
+        reservations_result = await db.execute(
+            select(RoomReservation)
+            .where(RoomReservation.room_id == room_id)
+            .where(
+                RoomReservation.status.in_([
+                    ReservationStatus.pending,
+                    ReservationStatus.confirmed,
+                    ReservationStatus.checked_in,
+                ])
+            )
+            .where(RoomReservation.start_time >= day_start)
+            .where(RoomReservation.start_time < day_end)
+            .order_by(RoomReservation.start_time)
+        )
+        reservations = reservations_result.scalars().all()
+
+        availability_list.append(
+            RoomAvailabilityResponse(
+                room_id=room.id,
+                room_name=room.name,
+                date=current_date.strftime("%Y-%m-%d"),
+                available_slots=[
+                    RoomAvailabilitySlot(
+                        start_time=s["start_time"],
+                        end_time=s["end_time"],
+                        duration_minutes=s["duration_minutes"],
+                    )
+                    for s in slots
+                ],
+                reservations=[
+                    ReservationBriefResponse(
+                        id=r.id,
+                        start_time=r.start_time,
+                        end_time=r.end_time,
+                        status=r.status.value,
+                    )
+                    for r in reservations
+                ],
+            )
+        )
+
+        current_date += timedelta(days=1)
+
+    return availability_list
+
+
