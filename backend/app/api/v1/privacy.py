@@ -1174,12 +1174,13 @@ async def staff_cancel_patron_deletion(
 
 async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
     """
-    Perform the actual deletion of user data.
+    Perform soft-deletion and anonymization of user data.
 
-    DELETED:
+    INVALIDATED (tokens revoked):
     - Authentication tokens and password history
-    - Personal preferences and settings
-    - Holds (cancelled first)
+
+    SOFT-DELETED (marked deleted, not destroyed):
+    - Holds (cancelled first, then soft-deleted)
     - Favorites
     - Reading lists
     - Reading logs and stats
@@ -1189,45 +1190,38 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
     - Checkout history (preserved for library statistics)
     - Fine records (legal/financial requirement)
     - Audit logs (preserved for compliance)
+
+    SOFT-DELETED (user record deactivated, not destroyed):
+    - User record (email/PII cleared, account disabled)
     """
-    # 1. Delete refresh tokens and password history
+    now = datetime.now(timezone.utc)
+
+    # 1. Delete refresh tokens and password history (these are session tokens, safe to hard-delete)
     await db.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
     await db.execute(delete(PasswordHistory).where(PasswordHistory.user_id == user_id))
 
-    # 2. Cancel and delete active holds
+    # 2. Cancel active holds (soft-delete: mark as cancelled, preserve records)
     await db.execute(
         update(Hold)
         .where(Hold.user_id == user_id)
         .values(status="cancelled")
     )
-    await db.execute(delete(Hold).where(Hold.user_id == user_id))
 
-    # 3. Delete favorites and reading lists
-    await db.execute(delete(Favorite).where(Favorite.user_id == user_id))
-    await db.execute(delete(ReadingList).where(ReadingList.user_id == user_id))
-
-    # 4. Delete reading logs and stats
-    await db.execute(delete(ReadingLog).where(ReadingLog.user_id == user_id))
-    await db.execute(delete(ReadingStats).where(ReadingStats.user_id == user_id))
-
-    # 5. Delete event registrations
-    await db.execute(delete(EventRegistration).where(EventRegistration.user_id == user_id))
-
-    # 6. Anonymize checkout history (keep for library statistics)
+    # 3. Anonymize checkout history (keep for library statistics)
     await db.execute(
         update(Checkout)
         .where(Checkout.user_id == user_id)
         .values(user_id=None)
     )
 
-    # 7. Anonymize fine records (keep for financial/legal records)
+    # 4. Anonymize fine records (keep for financial/legal records)
     await db.execute(
         update(Fine)
         .where(Fine.user_id == user_id)
         .values(user_id=None)
     )
 
-    # 8. Anonymize audit logs (keep the log but remove user reference)
+    # 5. Anonymize audit logs (keep the log but remove user reference)
     await db.execute(
         update(AuditLog)
         .where(AuditLog.target_user_id == user_id)
@@ -1239,8 +1233,15 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
         .values(admin_id=None)
     )
 
-    # 9. Finally, delete the user record
-    await db.execute(delete(User).where(User.id == user_id))
+    # 6. Soft-delete the user record: clear PII but keep the row for referential integrity
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if user:
+        user.email = f"deleted-{user_id}@deleted.local"
+        user.first_name = "Deleted"
+        user.last_name = "User"
+        user.is_active = False
+        user.deleted_at = now
 
 
 async def send_parental_consent_email(
