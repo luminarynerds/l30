@@ -437,6 +437,26 @@ from .attendance import (
     AgeRange,
     AttendanceSessionStatus,
     SurveyStatus,
+from .program_planning import (
+    ProgramTemplate,
+    TemplateBudgetItem,
+    TemplateSupplyItem,
+    TemplateMarketingMilestone,
+    ProgramPlan,
+    ProgramBudgetItem,
+    ProgramSupplyItem,
+    ProgramRoomBooking,
+    ProgramEquipmentBooking,
+    ProgramMarketingMilestone,
+    ProgramVolunteerAssignment,
+    ProgramEvaluation,
+    TemplateCategory,
+    BudgetItemCategory,
+    SupplyItemStatus,
+    BookingStatus,
+    MarketingMilestoneType,
+    VolunteerAssignmentStatus,
+    EvaluationRating,
 )
 
 __all__ = [
@@ -853,4 +873,12 @@ __all__ = [
     # Attendance Tracking
     'AttendanceSession', 'AttendanceCheckIn', 'AttendanceTrend',
     'CheckInMethod', 'AgeRange', 'AttendanceSessionStatus', 'SurveyStatus',
+    # Program Planning Tools
+    'ProgramTemplate', 'TemplateBudgetItem', 'TemplateSupplyItem',
+    'TemplateMarketingMilestone', 'ProgramPlan', 'ProgramBudgetItem',
+    'ProgramSupplyItem', 'ProgramRoomBooking', 'ProgramEquipmentBooking',
+    'ProgramMarketingMilestone', 'ProgramVolunteerAssignment',
+    'ProgramEvaluation', 'TemplateCategory', 'BudgetItemCategory',
+    'SupplyItemStatus', 'BookingStatus', 'MarketingMilestoneType',
+    'VolunteerAssignmentStatus', 'EvaluationRating',
 ]
