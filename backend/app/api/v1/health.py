@@ -220,6 +220,51 @@ def _check_disk() -> Dict[str, Any]:
         return {"status": "unknown", "error": str(e)}
 
 
+def _check_encryption() -> Dict[str, Any]:
+    """Verify PII encryption with a canary encrypt/decrypt round-trip."""
+    from ...core.encryption import (
+        decrypt_pii,
+        encrypt_pii,
+        get_decryption_health,
+        is_encryption_enabled,
+    )
+
+    health_metrics = get_decryption_health()
+
+    if not is_encryption_enabled():
+        return {
+            "status": "disabled",
+            "message": "PII encryption is not enabled",
+            **health_metrics,
+        }
+
+    canary = "LSC_CANARY_CHECK"
+    try:
+        encrypted = encrypt_pii(canary)
+        decrypted = decrypt_pii(encrypted)
+        if decrypted == canary:
+            return {
+                "status": "healthy",
+                **health_metrics,
+            }
+        else:
+            logger.error(
+                "Encryption canary mismatch: decrypted value does not match original"
+            )
+            return {
+                "status": "critical",
+                "error": "Canary decrypt mismatch — encryption may be misconfigured",
+                **health_metrics,
+            }
+    except Exception as e:
+        logger.error("Encryption canary check failed: %s", e)
+        return {
+            "status": "critical",
+            "error": f"Canary round-trip failed: {e}",
+            **health_metrics,
+        }
+
+
 def _overall_status(checks: Dict[str, Any]) -> str:
     """Derive overall status from individual check statuses."""
     statuses = [c.get("status", "unknown") for c in checks.values()]
@@ -280,6 +325,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     checks["scheduler"] = _check_scheduler()
     checks["websockets"] = _check_websockets()
     checks["disk"] = _check_disk()
+    checks["encryption"] = _check_encryption()
 
     overall = _overall_status(checks)
 
@@ -357,6 +403,7 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
     checks["scheduler"] = _check_scheduler()
     checks["websockets"] = _check_websockets()
     checks["disk"] = _check_disk()
+    checks["encryption"] = _check_encryption()
 
     overall = _overall_status(checks)
     uptime_seconds = round(time.monotonic() - _app_start_time, 1)
@@ -460,6 +507,9 @@ async def health_dashboard(
         }
     except Exception as e:
         checks["cache"] = {"status": "error", "error": str(e)}
+
+    # --- Encryption ---
+    checks["encryption"] = _check_encryption()
 
     overall = _overall_status(checks)
     uptime_seconds = round(time.monotonic() - _app_start_time, 1)
