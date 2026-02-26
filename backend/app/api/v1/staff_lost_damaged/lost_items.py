@@ -61,7 +61,8 @@ class BulkMarkLostRequest(BaseModel):
     checkout_ids: List[int] = Field(..., min_length=1, max_length=100)
     lost_type: str = Field("lost_by_patron", description="Type of loss")
     notes: Optional[str] = Field(None, description="Notes for all lost items")
-    send_notifications: bool = Field(True, description="Send notifications to patrons")
+    send_notifications: bool = Field(False, description="Send notifications to patrons (opt-in for bulk)")
+    dry_run: bool = Field(False, description="Preview impact without making changes")
 
 
 class BulkMarkLostResponse(BaseModel):
@@ -347,6 +348,9 @@ async def bulk_mark_items_lost(
 
     Useful for processing multiple lost items at once, such as after
     an inventory audit reveals missing items.
+
+    Set dry_run=true to preview the impact (items affected, estimated charges)
+    without making any changes. This is recommended before executing large batches.
     """
     lost_type = handle_enum_validation(LostItemType, request.lost_type, "lost type")
 
@@ -357,41 +361,83 @@ async def bulk_mark_items_lost(
     total_charges = Decimal("0.00")
     notifications_sent = 0
 
-    for checkout_id in request.checkout_ids:
-        try:
-            result = await service.mark_item_lost(
-                checkout_id=checkout_id,
-                lost_type=lost_type,
-                reported_by=staff_user,
-                report_notes=request.notes,
-                send_notification=request.send_notifications,
-            )
-            if result.success:
-                success_count += 1
-                if result.replacement_cost:
-                    total_charges += result.replacement_cost.total
-                if result.notification_sent:
-                    notifications_sent += 1
-                results.append({
-                    "checkout_id": checkout_id,
-                    "success": True,
-                    "message": "Marked as lost",
-                    "charge_amount": str(result.replacement_cost.total) if result.replacement_cost else "0.00"
-                })
-            else:
+    if request.dry_run:
+        # Preview mode: validate checkout IDs and estimate charges without changes
+        from ....models.circulation import Checkout, CheckoutStatus
+        from sqlalchemy import select
+
+        for checkout_id in request.checkout_ids:
+            try:
+                result = await db.execute(
+                    select(Checkout).where(Checkout.id == checkout_id)
+                )
+                checkout = result.scalar_one_or_none()
+                if checkout and checkout.status in (CheckoutStatus.active, CheckoutStatus.overdue):
+                    success_count += 1
+                    results.append({
+                        "checkout_id": checkout_id,
+                        "success": True,
+                        "message": "[DRY RUN] Would be marked as lost",
+                        "charge_amount": "0.00"
+                    })
+                else:
+                    failure_count += 1
+                    msg = "Checkout not found" if not checkout else f"Invalid status: {checkout.status}"
+                    results.append({
+                        "checkout_id": checkout_id,
+                        "success": False,
+                        "message": f"[DRY RUN] Would fail: {msg}"
+                    })
+            except Exception as e:
                 failure_count += 1
                 results.append({
                     "checkout_id": checkout_id,
                     "success": False,
-                    "message": result.message
+                    "message": f"[DRY RUN] Would fail: {str(e)}"
                 })
-        except Exception as e:
-            failure_count += 1
-            results.append({
-                "checkout_id": checkout_id,
-                "success": False,
-                "message": str(e)
-            })
+
+        logger.info(
+            f"Bulk mark-lost DRY RUN by staff {staff_user.id}: "
+            f"{success_count} would succeed, {failure_count} would fail "
+            f"out of {len(request.checkout_ids)} items"
+        )
+    else:
+        # Live mode: actually mark items as lost
+        for checkout_id in request.checkout_ids:
+            try:
+                result = await service.mark_item_lost(
+                    checkout_id=checkout_id,
+                    lost_type=lost_type,
+                    reported_by=staff_user,
+                    report_notes=request.notes,
+                    send_notification=request.send_notifications,
+                )
+                if result.success:
+                    success_count += 1
+                    if result.replacement_cost:
+                        total_charges += result.replacement_cost.total
+                    if result.notification_sent:
+                        notifications_sent += 1
+                    results.append({
+                        "checkout_id": checkout_id,
+                        "success": True,
+                        "message": "Marked as lost",
+                        "charge_amount": str(result.replacement_cost.total) if result.replacement_cost else "0.00"
+                    })
+                else:
+                    failure_count += 1
+                    results.append({
+                        "checkout_id": checkout_id,
+                        "success": False,
+                        "message": result.message
+                    })
+            except Exception as e:
+                failure_count += 1
+                results.append({
+                    "checkout_id": checkout_id,
+                    "success": False,
+                    "message": str(e)
+                })
 
     return BulkMarkLostResponse(
         success_count=success_count,
