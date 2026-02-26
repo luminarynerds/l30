@@ -9,7 +9,7 @@ This service handles:
 """
 
 from typing import List, Optional, Dict
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, desc
 from sqlalchemy.orm import selectinload
@@ -103,7 +103,7 @@ class LiteraryLearnerService:
             learner_id=learner_id,
             assessor_id=assessor_id,
             assessment_type=assessment_type,
-            assessment_date=datetime.utcnow(),
+            assessment_date=datetime.now(timezone.utc),
             score=score,
             percentage=percentage,
             level=level,
@@ -129,7 +129,7 @@ class LiteraryLearnerService:
             assessment.level_progression = "maintained"
 
         learner.current_level = level
-        learner.last_assessment_date = datetime.utcnow()
+        learner.last_assessment_date = datetime.now(timezone.utc)
         learner.last_assessment_score = score
 
         self.db.add(assessment)

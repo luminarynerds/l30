@@ -19,7 +19,7 @@ import json
 import logging
 import time
 import numpy as np
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 from sqlalchemy import select, func, and_, text, literal_column
@@ -214,7 +214,7 @@ class DiscoveryService:
                     existing.popularity_score = popularity_score
                     existing.circulation_count = circ_count
                     existing.gem_score = gem_score
-                    existing.last_calculated_at = datetime.utcnow()
+                    existing.last_calculated_at = datetime.now(timezone.utc)
                     existing.title = title
                     existing.author = author
                     existing.subjects = subjects
@@ -230,7 +230,7 @@ class DiscoveryService:
                         popularity_score=popularity_score,
                         circulation_count=circ_count,
                         gem_score=gem_score,
-                        last_calculated_at=datetime.utcnow(),
+                        last_calculated_at=datetime.now(timezone.utc),
                     )
                     self.db.add(new_gem)
 
@@ -564,7 +564,7 @@ class DiscoveryService:
         if author_emb:
             author_emb.embedding = centroid
             author_emb.is_generated = True
-            author_emb.generated_at = datetime.utcnow()
+            author_emb.generated_at = datetime.now(timezone.utc)
             author_emb.book_count = len(book_ids)
             author_emb.subjects = list(all_subjects) if all_subjects else None
             author_emb.source_collections = ["local"]
@@ -577,7 +577,7 @@ class DiscoveryService:
                 subjects=list(all_subjects) if all_subjects else None,
                 source_collections=["local"],
                 is_generated=True,
-                generated_at=datetime.utcnow(),
+                generated_at=datetime.now(timezone.utc),
             )
             self.db.add(author_emb)
 

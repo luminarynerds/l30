@@ -5,7 +5,7 @@ Handles leaderboard creation, ranking calculations, entry management,
 and historical tracking for reading programs.
 """
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy import and_, desc, func, select
@@ -250,7 +250,7 @@ class LeaderboardService:
                 entry.is_champion = is_champion
                 entry.entries_count = score_data["entries_count"]
                 entry.last_entry_at = score_data.get("last_entry_at")
-                entry.updated_at = datetime.utcnow()
+                entry.updated_at = datetime.now(timezone.utc)
             else:
                 entry = LeaderboardEntry(
                     leaderboard_id=leaderboard_id,
@@ -313,7 +313,7 @@ class LeaderboardService:
 
         if entry:
             entry.score = score
-            entry.updated_at = datetime.utcnow()
+            entry.updated_at = datetime.now(timezone.utc)
         else:
             # Create new entry
             entry = LeaderboardEntry(
@@ -380,7 +380,7 @@ class LeaderboardService:
                     rank=entry.rank,
                     score=entry.score,
                     snapshot_date=date.today(),
-                    snapshot_time=datetime.utcnow(),
+                    snapshot_time=datetime.now(timezone.utc),
                 )
                 self.session.add(history)
                 history_count += 1

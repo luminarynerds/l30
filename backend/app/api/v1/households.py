@@ -91,7 +91,7 @@ async def calculate_household_aggregates(
     """
     Calculate aggregated holds, checkouts, and fines for a household.
 
-    Returns: (holds, checkouts, fines) tuples
+    Returns: (holds, checkouts, fines) tuples - efficiently loaded with single queries
     """
     # Get all users in household
     household_users = await get_household_members(household_id, db)
@@ -100,12 +100,36 @@ async def calculate_household_aggregates(
     if not user_ids:
         return [], [], []
 
-    # TODO: Implement aggregation queries for holds, checkouts, fines
-    # when Hold, Checkout, Fine models are available
-    # For now, return empty lists
-    holds = []
-    checkouts = []
-    fines = []
+    # Import models here to avoid circular imports
+    from ...models.circulation import Hold, Checkout
+    from ...models.fine import Fine
+
+    # Query all holds for household users in one query (no N+1)
+    holds_result = await db.execute(
+        select(Hold)
+        .where(Hold.user_id.in_(user_ids))
+        .options(selectinload(Hold.user), selectinload(Hold.item))
+        .order_by(Hold.created_at.desc())
+    )
+    holds = holds_result.scalars().all()
+
+    # Query all checkouts for household users in one query (no N+1)
+    checkouts_result = await db.execute(
+        select(Checkout)
+        .where(Checkout.user_id.in_(user_ids))
+        .options(selectinload(Checkout.user), selectinload(Checkout.item))
+        .order_by(Checkout.checked_out_at.desc())
+    )
+    checkouts = checkouts_result.scalars().all()
+
+    # Query all fines for household users in one query (no N+1)
+    fines_result = await db.execute(
+        select(Fine)
+        .where(Fine.user_id.in_(user_ids))
+        .options(selectinload(Fine.user))
+        .order_by(Fine.created_at.desc())
+    )
+    fines = fines_result.scalars().all()
 
     return holds, checkouts, fines
 
@@ -307,21 +331,28 @@ async def get_household_overview(
     if current_user.household_id:
         # Get all household members
         members = await get_household_members(current_user.household_id, db)
+
+        # Efficiently load all parent-child relationships in one query (no N+1)
+        member_ids = [m.id for m in members]
+        parent_ids_result = await db.execute(
+            select(HouseholdLink.target_parent_id)
+            .where(
+                and_(
+                    HouseholdLink.target_parent_id.in_(member_ids),
+                    HouseholdLink.status == HouseholdLinkStatus.APPROVED
+                )
+            )
+            .distinct()
+        )
+        parent_ids_set = set(parent_ids_result.scalars().all())
+
         for member in members:
             # Determine relationship
             if member.id == current_user.id:
                 member_relationship = "self"
             else:
-                # Check if member is parent (has children)
-                child_check = await db.execute(
-                    select(func.count(HouseholdLink.id)).filter(
-                        and_(
-                            HouseholdLink.target_parent_id == member.id,
-                            HouseholdLink.status == HouseholdLinkStatus.APPROVED
-                        )
-                    )
-                )
-                if child_check.scalar() > 0:
+                # Check if member is a parent (efficient lookup from already-loaded data)
+                if member.id in parent_ids_set:
                     member_relationship = "parent"
                     relationship = "child"
                 else:

@@ -32,7 +32,12 @@
           if (theme === 'dark' || ((!theme || theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
           }
-        } catch (e) {}
+        } catch (e) {
+          // Log but don't fail - theme initialization errors shouldn't block app startup
+          if (window.console && window.console.error) {
+            window.console.error('Failed to initialize theme preference:', e);
+          }
+        }
       })();
     </script>
 

@@ -37,7 +37,7 @@ from app.models import (
     Checkout, Hold, AnnouncementBanner
 )
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library")
+DATABASE_URL = os.environ["DATABASE_URL"]  # Required - no hardcoded credentials
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000/api/v1")
 
 engine = create_async_engine(DATABASE_URL)

@@ -11,7 +11,7 @@ Business logic for:
 - External database integration
 """
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from rapidfuzz import fuzz
@@ -77,7 +77,7 @@ class GenealogyResearchService:
             project_id=project.id,
             user_id=owner_id,
             role=ProjectRole.OWNER,
-            accepted_at=datetime.utcnow(),
+            accepted_at=datetime.now(timezone.utc),
             is_active=True,
         )
         db.add(collaborator)
@@ -168,7 +168,7 @@ class GenealogyResearchService:
             role=role,
             invited_by=invited_by,
             is_active=True,
-            accepted_at=datetime.utcnow(),
+            accepted_at=datetime.now(timezone.utc),
         )
         db.add(collaborator)
         await db.commit()
@@ -497,7 +497,7 @@ class GenealogyResearchService:
         doc.ocr_text = ocr_text
         doc.ocr_confidence = ocr_confidence
         doc.ocr_language = ocr_language
-        doc.ocr_processed_at = datetime.utcnow()
+        doc.ocr_processed_at = datetime.now(timezone.utc)
         doc.status = "ocr_complete"
 
         await db.commit()
@@ -866,7 +866,7 @@ class GenealogyResearchService:
 
         link.status = status
         link.reviewed_by = reviewed_by
-        link.reviewed_at = datetime.utcnow()
+        link.reviewed_at = datetime.now(timezone.utc)
         link.reviewer_notes = notes
 
         # If confirmed and it links a person to a document, create the link

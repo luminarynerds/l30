@@ -10,7 +10,7 @@ Provides comprehensive structured logging for all panic alert operations includi
 
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Optional
 
@@ -82,7 +82,7 @@ class PanicAlertLogger:
                 "location": location,
                 "has_notes": has_notes,
                 "metadata": metadata or {},
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -108,7 +108,7 @@ class PanicAlertLogger:
                 "alert_number": f"PA-{alert_id:06d}",
                 "acknowledged_by_user_id": acknowledged_by_user_id,
                 "response_time_seconds": response_time_seconds,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -137,7 +137,7 @@ class PanicAlertLogger:
                 "resolution_time_seconds": resolution_time_seconds,
                 "has_notes": has_notes,
                 "false_alert": false_alert,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -166,7 +166,7 @@ class PanicAlertLogger:
                 "from_status": from_status,
                 "to_status": to_status,
                 "user_id": user_id,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -195,7 +195,7 @@ class PanicAlertLogger:
                 "recipient_email": recipient_email,
                 "recipient_user_id": recipient_user_id,
                 "notification_type": notification_type,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -224,7 +224,7 @@ class PanicAlertLogger:
                 "recipient_email": recipient_email,
                 "recipient_user_id": recipient_user_id,
                 "send_duration_seconds": send_duration_seconds,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -259,7 +259,7 @@ class PanicAlertLogger:
                 "error_message": error_message,
                 "error_type": error_type,
                 "retry_count": retry_count,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -288,7 +288,7 @@ class PanicAlertLogger:
                 "recipient_count": recipient_count,
                 "notification_channels": notification_channels,
                 "location": location,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -323,7 +323,7 @@ class PanicAlertLogger:
                 "alert_number": f"PA-{alert_id:06d}" if alert_id else None,
                 "status_code": status_code,
                 "traceback": traceback,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -352,7 +352,7 @@ class PanicAlertLogger:
                 "alert_id": alert_id,
                 "alert_number": f"PA-{alert_id:06d}" if alert_id else None,
                 "user_id": user_id,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -380,7 +380,7 @@ class PanicAlertLogger:
                 "error_message": error_message,
                 "user_id": user_id,
                 "input_data": input_data or {},
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         )
 
@@ -403,5 +403,5 @@ def log_with_context(
     """
     log_func = getattr(logger, level.lower(), logger.info)
     context["event_type"] = event_type.value
-    context["timestamp"] = datetime.utcnow().isoformat()
+    context["timestamp"] = datetime.now(timezone.utc).isoformat()
     log_func(message, extra=context)
