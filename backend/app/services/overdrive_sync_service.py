@@ -469,6 +469,147 @@ async def collect_daily_circulation_stats() -> dict[str, Any]:
         return {"collected": False, "error": str(e)}
 
 
+async def reconcile_patron_checkouts(user_id: int, db: AsyncSession) -> dict[str, int]:
+    """
+    Reconcile a patron's local checkout state with OverDrive.
+
+    Compares locally-stored active checkouts against the OverDrive API
+    and fixes any drift caused by missed webhooks.
+
+    Args:
+        user_id: User ID to reconcile
+        db: Database session
+
+    Returns:
+        Dict with counts of corrections made
+    """
+    result = {"expired_locally": 0, "new_checkouts": 0, "errors": 0}
+
+    if not settings.overdrive_enabled:
+        return result
+
+    token_result = await db.execute(
+        select(OverDrivePatronToken).where(
+            OverDrivePatronToken.user_id == user_id,
+            OverDrivePatronToken.expires_at > utc_now(),
+        )
+    )
+    token_record = token_result.scalar_one_or_none()
+    if not token_record:
+        return result
+
+    service = get_overdrive_service()
+
+    try:
+        od_checkouts = await service.get_patron_checkouts(token_record.access_token)
+        od_checkout_ids = {
+            c.get("reserveId") or c.get("id") for c in od_checkouts
+        }
+
+        # Find local active checkouts not in OverDrive → expired
+        local_result = await db.execute(
+            select(OverDriveCheckout).where(
+                OverDriveCheckout.user_id == user_id,
+                OverDriveCheckout.status == OverDriveCheckoutStatus.active,
+            )
+        )
+        local_checkouts = local_result.scalars().all()
+
+        for checkout in local_checkouts:
+            if checkout.overdrive_checkout_id not in od_checkout_ids:
+                checkout.status = OverDriveCheckoutStatus.expired
+                result["expired_locally"] += 1
+                logger.info(
+                    f"Reconciliation: expired stale checkout {checkout.id} "
+                    f"for user {user_id}"
+                )
+
+    except OverDriveError as e:
+        logger.error(f"OverDrive API error during checkout reconciliation for user {user_id}: {e}")
+        result["errors"] += 1
+
+    return result
+
+
+async def reconcile_patron_holds(user_id: int, db: AsyncSession) -> dict[str, int]:
+    """
+    Reconcile a patron's local hold state with OverDrive.
+
+    Compares locally-stored holds against the OverDrive API and fixes
+    any drift caused by missed webhooks (e.g., hold became ready but
+    webhook was lost).
+
+    Args:
+        user_id: User ID to reconcile
+        db: Database session
+
+    Returns:
+        Dict with counts of corrections made
+    """
+    result = {"status_updated": 0, "expired_locally": 0, "errors": 0}
+
+    if not settings.overdrive_enabled:
+        return result
+
+    token_result = await db.execute(
+        select(OverDrivePatronToken).where(
+            OverDrivePatronToken.user_id == user_id,
+            OverDrivePatronToken.expires_at > utc_now(),
+        )
+    )
+    token_record = token_result.scalar_one_or_none()
+    if not token_record:
+        return result
+
+    service = get_overdrive_service()
+
+    try:
+        od_holds = await service.get_patron_holds(token_record.access_token)
+        od_hold_map = {
+            (h.get("reserveId") or h.get("id")): h for h in od_holds
+        }
+        od_hold_ids = set(od_hold_map.keys())
+
+        # Check local holds
+        local_result = await db.execute(
+            select(OverDriveHold).where(
+                OverDriveHold.user_id == user_id,
+                OverDriveHold.status.in_([
+                    OverDriveHoldStatus.pending,
+                    OverDriveHoldStatus.ready,
+                    OverDriveHoldStatus.suspended,
+                ]),
+            )
+        )
+        local_holds = local_result.scalars().all()
+
+        for hold in local_holds:
+            od_data = od_hold_map.get(hold.overdrive_product_id)
+            if od_data is None:
+                # Hold no longer in OverDrive → mark expired
+                hold.status = OverDriveHoldStatus.expired
+                result["expired_locally"] += 1
+                logger.info(
+                    f"Reconciliation: expired missing hold {hold.id} "
+                    f"for user {user_id}"
+                )
+            elif od_data.get("isReady") and hold.status != OverDriveHoldStatus.ready:
+                # Hold became ready but we missed the webhook
+                hold.status = OverDriveHoldStatus.ready
+                hold.ready_at = utc_now()
+                result["status_updated"] += 1
+                logger.info(
+                    f"Reconciliation: hold {hold.id} now ready "
+                    f"for user {user_id} (missed webhook)"
+                )
+
+    except OverDriveError as e:
+        logger.error(f"OverDrive API error during hold reconciliation for user {user_id}: {e}")
+        result["errors"] += 1
+
+    return result
+
+
 async def cleanup_expired_patron_tokens() -> dict[str, int]:
     """
     Clean up expired patron tokens.

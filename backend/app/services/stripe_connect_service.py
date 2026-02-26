@@ -5,6 +5,7 @@ Handles Stripe Connect OAuth flow and royalty payouts.
 Authors manage their Stripe accounts entirely on Stripe - zero banking data on library servers.
 """
 
+import hashlib
 import logging
 import os
 import secrets
@@ -226,6 +227,13 @@ class StripeConnectService:
             return False, "Author's Stripe account is not ready to receive transfers", None
 
         try:
+            # Build idempotency key from transfer parameters to prevent
+            # duplicate charges on retry (e.g., network drop after Stripe
+            # processes but before LSC receives the response).
+            idempotency_key = hashlib.sha256(
+                f"transfer:{author_id}:{amount_cents}:{description}:{datetime.now(timezone.utc).strftime('%Y-%m-%d')}".encode()
+            ).hexdigest()
+
             # Create transfer from library account to author's Stripe account
             transfer = stripe.Transfer.create(
                 amount=amount_cents,
@@ -234,6 +242,7 @@ class StripeConnectService:
                 description=description,
                 # Use library account as the source (connected account)
                 stripe_account=STRIPE_ACCOUNT_ID,
+                idempotency_key=idempotency_key,
             )
 
             amount_dollars = amount_cents / 100.0
