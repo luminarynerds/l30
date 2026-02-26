@@ -15,7 +15,7 @@ import asyncio
 import logging
 import time
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Any
 
 import httpx
@@ -459,7 +459,7 @@ class SemanticSearchService:
                         if existing:
                             existing.embedding = embedding
                             existing.is_generated = True
-                            existing.generated_at = datetime.utcnow()
+                            existing.generated_at = datetime.now(timezone.utc)
                             existing.source_collection = source
                         else:
                             new_emb = TextEmbedding(
@@ -471,7 +471,7 @@ class SemanticSearchService:
                                 embedding_model=self.embedding_model,
                                 embedding_dimension=self.embedding_dimension,
                                 is_generated=True,
-                                generated_at=datetime.utcnow(),
+                                generated_at=datetime.now(timezone.utc),
                                 source_collection=source,
                             )
                             self.db.add(new_emb)

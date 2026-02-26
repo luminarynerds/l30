@@ -6,7 +6,7 @@ agenda, motions, action items, financial snapshot, compliance status,
 and previous meeting minutes.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 from app.schemas.meeting_prep import MeetingPrepPacket
@@ -26,7 +26,7 @@ class MeetingPrepService:
         return MeetingPrepPacket(
             meeting_id=meeting_id,
             meeting_title="Board Meeting",
-            meeting_date=datetime.utcnow(),
+            meeting_date=datetime.now(timezone.utc),
             location="Main Branch - Conference Room A",
             agenda_items=[],
             pending_motions=[],
@@ -34,7 +34,7 @@ class MeetingPrepService:
             financial_snapshot=None,
             compliance_items=[],
             previous_minutes=None,
-            generated_at=datetime.utcnow(),
+            generated_at=datetime.now(timezone.utc),
         )
 
     async def generate_brief(self, meeting_id: int, user_id: int):

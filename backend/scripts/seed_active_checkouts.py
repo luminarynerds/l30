@@ -16,7 +16,7 @@ from sqlalchemy.orm import sessionmaker
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@localhost:5434/lsc_library")
+DATABASE_URL = os.environ["DATABASE_URL"]  # Required - no hardcoded credentials
 engine = create_async_engine(DATABASE_URL)
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
@@ -109,10 +109,9 @@ async def seed_active_checkouts():
 
             print()
             print("Overdue Status:")
-            result = await session.execute(text(f"""
-                SELECT COUNT(*) FROM checkouts
-                WHERE due_date < '{now}'
-            """))
+            result = await session.execute(text(
+                "SELECT COUNT(*) FROM checkouts WHERE due_date < :now"
+            ), {"now": now})
             overdue_count = result.scalar()
             print(f"  • Overdue checkouts: {overdue_count}")
             print(f"  • Current checkouts: {total_checkouts - overdue_count}")

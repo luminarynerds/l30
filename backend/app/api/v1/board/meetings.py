@@ -116,9 +116,9 @@ async def search_meetings(
             from datetime import date
             dt_from = datetime.strptime(date_from, "%Y-%m-%d").replace(tzinfo=timezone.utc)
             filters.append(BoardMeeting.scheduled_date >= dt_from)
-        except ValueError:
-            logger.warning("Invalid date_from filter value: %s", date_from)
-            pass
+        except ValueError as e:
+            logger.warning("Invalid date_from filter value: %s - %s", date_from, e)
+            # Continue filtering without this constraint - client should fix format
 
     if date_to:
         try:
@@ -127,9 +127,9 @@ async def search_meetings(
             # Include the full day
             dt_to = dt_to.replace(hour=23, minute=59, second=59)
             filters.append(BoardMeeting.scheduled_date <= dt_to)
-        except ValueError:
-            logger.warning("Invalid date_to filter value: %s", date_to)
-            pass
+        except ValueError as e:
+            logger.warning("Invalid date_to filter value: %s - %s", date_to, e)
+            # Continue filtering without this constraint - client should fix format
 
     # Committee filter
     if committee_id is not None:

@@ -5,7 +5,7 @@ Handles prize management, redemption tracking, and eligibility verification.
 """
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
 
 from sqlalchemy import and_, func, select
@@ -50,7 +50,7 @@ class PrizeService:
         Returns:
             List of available ReadingPrize objects
         """
-        today = datetime.utcnow().date()
+        today = datetime.now(timezone.utc).date()
 
         query = select(ReadingPrize).where(
             and_(
@@ -243,7 +243,7 @@ class PrizeService:
             )
 
         redemption.status = RedemptionStatus.APPROVED
-        redemption.approved_at = datetime.utcnow()
+        redemption.approved_at = datetime.now(timezone.utc)
         redemption.approved_by_id = approved_by_id
         redemption.approval_notes = approval_notes
 
@@ -291,7 +291,7 @@ class PrizeService:
             )
 
         redemption.status = RedemptionStatus.DELIVERED
-        redemption.delivered_at = datetime.utcnow()
+        redemption.delivered_at = datetime.now(timezone.utc)
         redemption.delivery_method = delivery_info.get("delivery_method", redemption.delivery_method)
         redemption.delivery_address = delivery_info.get("delivery_address", redemption.delivery_address)
         redemption.tracking_info = delivery_info.get("tracking_info")
@@ -340,7 +340,7 @@ class PrizeService:
             redemption.prize.quantity_redeemed = max(0, redemption.prize.quantity_redeemed - 1)
 
         redemption.status = RedemptionStatus.CANCELLED
-        redemption.cancelled_at = datetime.utcnow()
+        redemption.cancelled_at = datetime.now(timezone.utc)
         redemption.cancelled_by_id = cancelled_by_id
         redemption.cancellation_reason = cancellation_reason
 
@@ -476,7 +476,7 @@ class PrizeService:
             return 0
 
         streak = 1
-        today = datetime.utcnow().date()
+        today = datetime.now(timezone.utc).date()
         last_date = dates[0]
 
         # Only count if last activity was today or yesterday
@@ -507,7 +507,7 @@ class PrizeService:
         Returns:
             Number of redemptions expired
         """
-        cutoff_date = datetime.utcnow() - timedelta(days=days_old)
+        cutoff_date = datetime.now(timezone.utc) - timedelta(days=days_old)
 
         query = select(PrizeRedemption).where(
             and_(

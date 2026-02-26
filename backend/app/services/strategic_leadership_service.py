@@ -1,6 +1,6 @@
 """Strategic Leadership Service - Business logic for all 5 phases."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -126,7 +126,7 @@ async def record_kpi_value(
     kpi_value = KPIValue(
         kpi_id=kpi_id,
         value=value,
-        recorded_date=datetime.utcnow(),
+        recorded_date=datetime.now(timezone.utc),
         recorded_by_id=user_id,
         notes=notes,
         is_estimated=is_estimated
@@ -137,7 +137,7 @@ async def record_kpi_value(
     result = await db.execute(select(StrategicKPI).where(StrategicKPI.id == kpi_id))
     kpi = result.scalar_one()
     kpi.current_value = value
-    kpi.last_updated = datetime.utcnow()
+    kpi.last_updated = datetime.now(timezone.utc)
 
     # Calculate trend
     if kpi.baseline_value:
@@ -184,7 +184,7 @@ async def _check_kpi_thresholds(
             kpi_id=kpi.id,
             severity=severity,
             message=f"KPI '{kpi.name}' is {threshold_violated}: {value} {kpi.unit_of_measure}",
-            triggered_at=datetime.utcnow(),
+            triggered_at=datetime.now(timezone.utc),
             threshold_violated=threshold_violated,
             actual_value=value,
             expected_value=expected_value,
@@ -407,7 +407,7 @@ async def create_risk(
     risk = StrategicRisk(
         plan_id=plan_id,
         owner_id=user_id,
-        identified_date=datetime.utcnow(),
+        identified_date=datetime.now(timezone.utc),
         risk_score=risk_score,
         risk_level=risk_level,
         **risk_data
@@ -459,7 +459,7 @@ async def conduct_risk_assessment(
     assessment = RiskAssessment(
         risk_id=risk_id,
         assessed_by_id=user_id,
-        assessment_date=datetime.utcnow(),
+        assessment_date=datetime.now(timezone.utc),
         risk_score=risk_score,
         **assessment_data
     )
