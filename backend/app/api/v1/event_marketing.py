@@ -26,7 +26,6 @@ from ...schemas.event_marketing import (
     DistributeRequest,
     EventEmailRequest,
     EventEmailResponse,
-    EventGraphic,
     EventMarketingCampaignCreate,
     EventMarketingCampaignResponse,
     EventMarketingCampaignUpdate,
