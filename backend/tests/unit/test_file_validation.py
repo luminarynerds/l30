@@ -24,7 +24,7 @@ JPEG_MAGIC = b"\xff\xd8\xff\xe0" + b"\x00" * 12
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8
 GIF87A_MAGIC = b"GIF87a" + b"\x00" * 10
 GIF89A_MAGIC = b"GIF89a" + b"\x00" * 10
-WEBP_MAGIC = b"RIFF" + b"\x00" * 12
+WEBP_MAGIC = b"RIFF" + b"\x00" * 4 + b"WEBP"  # Proper WebP: RIFF header + size + WEBP signature
 
 # Malicious / disallowed magic bytes
 EXE_MAGIC = b"MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00\xff\xff\x00\x00"
@@ -125,6 +125,16 @@ class TestValidateFileTypeRejected:
 
     def test_no_extension_rejected(self):
         result = validate_file_type(PDF_MAGIC, "noextension")
+        assert result is None
+
+    def test_wav_file_as_webp_rejected(self):
+        """A WAV file (RIFF+WAVE) with .webp extension must be rejected.
+
+        This validates the fix for the WebP validation bypass where only the
+        RIFF header was checked, allowing WAV files to pass as WebP images.
+        """
+        wav_magic = b"RIFF" + b"\x00" * 4 + b"WAVE"  # WAV file structure
+        result = validate_file_type(wav_magic, "audio.webp")
         assert result is None
 
 
