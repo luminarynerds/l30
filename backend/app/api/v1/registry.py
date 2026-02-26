@@ -453,6 +453,12 @@ def register_weeding_routers(app: FastAPI) -> None:
     """Register smart weeding recommendation routers."""
     weeding = _lazy_import('app.api.v1.weeding')
     app.include_router(weeding.router, prefix="/api/v1")
+def register_inventory_routers(app: FastAPI) -> None:
+    """Register inventory management routers (copies, audits, sections)."""
+    inventory = _lazy_import('app.api.v1.inventory')
+    app.include_router(inventory.router, prefix="/api/v1")
+
+
 def register_shelf_reading_routers(app: FastAPI) -> None:
     """Register shelf reading routers for shelf order verification."""
     shelf_reading = _lazy_import('app.api.v1.shelf_reading')
@@ -542,6 +548,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_weeding_routers(app)
     # Shelf reading - shelf order verification
     register_shelf_reading_routers(app)
+    # Inventory management - copies, audits, sections
+    register_inventory_routers(app)
     # Shift Swap Board - staff shift trading
     register_shift_swap_routers(app)
     # Privacy and data subject rights (GDPR, CCPA, consent, export, deletion)
