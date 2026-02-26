@@ -30,10 +30,11 @@ from app.models.equipment import (
     MaintenanceStatus,
     MaintenanceType,
     ReservationStatus,
+    get_agreement_template,
 )
 from app.models.fine import Fine, FineStatus, FineType
 from app.models.user import User
-from app.core.datetime_utils import utc_now
+from app.core.datetime_utils import ensure_utc, utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -205,8 +206,8 @@ async def get_or_create_agreement(
     existing = result.scalar_one_or_none()
 
     if existing and existing.status == AgreementStatus.SIGNED:
-        # Check if still valid
-        if existing.valid_until and utc_now() > existing.valid_until:
+        # Check if still valid (ensure_utc handles naive datetimes from SQLite)
+        if existing.valid_until and utc_now() > ensure_utc(existing.valid_until):
             existing.status = AgreementStatus.EXPIRED
             await db.commit()
         else:
@@ -220,9 +221,13 @@ async def get_or_create_agreement(
     if equipment_types:
         types_covered = ",".join([t.value for t in equipment_types])
 
+    # Use type-specific template when a single equipment type is specified
+    primary_type = equipment_types[0] if equipment_types and len(equipment_types) == 1 else None
+    agreement_text = get_agreement_template(primary_type)
+
     agreement = EquipmentAgreement(
         user_id=user_id,
-        agreement_text=DEFAULT_EQUIPMENT_AGREEMENT,
+        agreement_text=agreement_text,
         status=AgreementStatus.PENDING,
         equipment_types_covered=types_covered,
     )
@@ -293,8 +298,8 @@ async def check_patron_agreement(
     agreements = result.scalars().all()
 
     for agreement in agreements:
-        # Check validity
-        if agreement.valid_until and utc_now() > agreement.valid_until:
+        # Check validity (ensure_utc handles naive datetimes from SQLite)
+        if agreement.valid_until and utc_now() > ensure_utc(agreement.valid_until):
             agreement.status = AgreementStatus.EXPIRED
             continue
 
