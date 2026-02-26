@@ -57,6 +57,11 @@ from .acquisition import (
 )
 from .announcements import Announcement, AnnouncementPriority, AnnouncementBanner
 from .audit_log import AuditLog, AuditAction
+from .privacy_ledger import (
+    ConsentRecord, ConsentType, ConsentMethod, ConsentStatus,
+    DataSharingLog, DataSharingPurpose,
+    DataCorrectionLog, CorrectionStatus,
+)
 from .collection import Collection
 from .community import StaffBio
 from .room import Room, RoomAmenity
