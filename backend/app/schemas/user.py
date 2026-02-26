@@ -250,6 +250,15 @@ class ResendVerificationRequest(BaseModel):
     email: EmailStr
 
 
+# Magic link schemas
+class MagicLinkRequest(BaseModel):
+    email: EmailStr
+
+
+class MagicLinkVerifyRequest(BaseModel):
+    token: str
+
+
 # Session management schemas
 class SessionInfo(BaseModel):
     id: int

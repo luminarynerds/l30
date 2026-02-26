@@ -171,6 +171,36 @@ export async function resendVerification(email: string): Promise<MessageResponse
   }
 }
 
+export async function requestMagicLink(email: string): Promise<MessageResponse> {
+  try {
+    return await fetchApi<MessageResponse>('/auth/magic-link', {
+      method: 'POST',
+      body: { email },
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to send magic link')
+    }
+    throw error
+  }
+}
+
+export async function verifyMagicLink(token: string): Promise<TokenResponse> {
+  try {
+    return await fetchApi<TokenResponse>('/auth/magic-link/verify', {
+      method: 'POST',
+      body: { token },
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      if (error.status === 423) throw new Error('Account is temporarily locked. Please try again later.')
+      if (error.status === 401) throw new Error(error.detail || 'Invalid or expired magic link')
+      throw new Error(error.detail || 'Magic link verification failed')
+    }
+    throw error
+  }
+}
+
 export async function changePassword(token: string, currentPassword: string, newPassword: string): Promise<MessageResponse> {
   try {
     return await fetchApi<MessageResponse>('/auth/change-password', {
