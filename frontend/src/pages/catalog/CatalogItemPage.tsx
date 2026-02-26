@@ -288,10 +288,10 @@ export default function CatalogItemPage(): React.ReactElement {
         {/* Details + shelf section */}
         <div className="border-t border-lsc-border dark:border-earth-700 grid grid-cols-1 lg:grid-cols-[280px_1fr]">
           <aside className="bg-lsc-cream/40 dark:bg-lsc-dark/60 p-6 border-b lg:border-b-0 lg:border-r border-lsc-border dark:border-earth-700">
-            <h2 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Item Details</h2>
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Item Details</h2>
             <ItemDetailsTable item={item} compact />
             <div className="mt-8 flex items-center justify-between text-lsc-dark dark:text-lsc-cream">
-              <span className="text-3xl font-medium">{getStatusConfig(item.status).label}</span>
+              <span className="text-sm font-medium">{getStatusConfig(item.status).label}</span>
               <span className={clsx('h-7 w-12 rounded-full relative', item.status === 'available' ? 'bg-green-700/90' : 'bg-orange-500/80')}>
                 <span className="absolute right-1 top-1 h-5 w-5 rounded-full bg-white dark:bg-earth-800" />
               </span>
