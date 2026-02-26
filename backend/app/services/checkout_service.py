@@ -22,6 +22,7 @@ from ..core.authorization import (
 from .hold_service import process_expired_holds
 from .fine_service import check_and_create_overdue_fine
 from .collection_alert_service import check_last_copy_alert, check_low_inventory_alerts
+from . import operations_audit_service as ops_audit
 from ..core.exceptions import ResourceNotFoundError, BusinessLogicError, ConflictError
 from ..core.error_codes import ErrorCode
 from ..core.cache import get_redis, _acquire_lock, _release_lock
@@ -211,6 +212,11 @@ async def create_checkout(
 
         await db.flush()
 
+        # Audit: record the checkout for long-term forensic analysis
+        await ops_audit.log_checkout_created(
+            db, patron=user, item=item, checkout=checkout,
+        )
+
         # Check for collection alerts after checkout is created
         await check_last_copy_alert(db, item_id)
         await check_low_inventory_alerts(db, item_id, item.location)
@@ -285,6 +291,11 @@ async def return_checkout(
         next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
     else:
         item.status = ItemStatus.available
+
+    # Audit: record the return for long-term forensic analysis
+    await ops_audit.log_checkout_returned(
+        db, patron=user, item=item, checkout=checkout, was_overdue=was_overdue,
+    )
 
     # Create lifecycle event if checkout has item_copy_id
     if checkout.item_copy_id and create_lifecycle_event_func:
@@ -363,6 +374,12 @@ async def renew_checkout(
 
     if checkout.status == CheckoutStatus.overdue:
         checkout.status = CheckoutStatus.active
+
+    # Audit: record the renewal for long-term forensic analysis
+    await ops_audit.log_checkout_renewed(
+        db, patron=user, checkout=checkout,
+        previous_due_date=old_due_date, new_due_date=checkout.due_date,
+    )
 
     # Create lifecycle event if checkout has item_copy_id
     if checkout.item_copy_id and create_lifecycle_event_func:

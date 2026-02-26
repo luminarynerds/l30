@@ -29,6 +29,7 @@ from ..models.fine import Fine, FineStatus, FineType
 from ..models.permission import RoleSettings
 from ..models.user import User
 from app.core.datetime_utils import utc_now
+from . import operations_audit_service as ops_audit
 
 logger = logging.getLogger(__name__)
 
@@ -200,6 +201,11 @@ async def check_and_create_overdue_fine(
         description=f"Overdue by {overdue_days} day(s)",
     )
     db.add(fine)
+    await db.flush()
+
+    # Audit: record the fine assessment
+    await ops_audit.log_fine_assessed(db, patron=user, fine=fine, checkout=checkout)
+
     return fine
 
 
@@ -361,6 +367,18 @@ async def waive_fine(
         f"Waived fine {fine_id}",
         extra={"reason": reason, "waived_by": waived_by_id},
     )
+
+    # Audit: record the waiver with staff identity and amount for financial forensics
+    # This is critical for answering "which staff member waived $50K in fines?"
+    # We fetch the staff and patron users to capture denormalized identifiers
+    staff_result = await db.execute(select(User).where(User.id == waived_by_id))
+    staff_user = staff_result.scalar_one_or_none()
+    patron_result = await db.execute(select(User).where(User.id == fine.user_id))
+    patron_user = patron_result.scalar_one_or_none()
+    if staff_user and patron_user:
+        await ops_audit.log_fine_waived(
+            db, patron=patron_user, fine=fine, staff=staff_user, reason=reason,
+        )
 
     return fine
 
