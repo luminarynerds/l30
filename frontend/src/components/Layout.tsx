@@ -311,7 +311,7 @@ export default function Layout(): React.ReactElement {
               </nav>
 
               {/* Right side actions */}
-              <div className="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0">
+              <div className="hidden xl:flex items-center gap-1 xl:gap-2 shrink-0">
                 {/* Search */}
                 <HeaderSearch />
 
