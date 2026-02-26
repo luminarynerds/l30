@@ -136,7 +136,7 @@
 
     <p>Dear {{ patron_first_name }},</p>
 
-    <p>Your library account has outstanding fines. Please review the details below and arrange for payment at your earliest convenience.</p>
+    <p>We're writing to let you know about fines on your library account. There are several easy ways to take care of this, and our staff are always happy to help if you have questions.</p>
 
     <div class="balance-box">
         <div class="label">Total Amount Due</div>
@@ -182,8 +182,8 @@
 
     {% if account_blocked %}
     <div class="warning-box">
-        <h4>Account Status: Blocked</h4>
-        <p>Due to outstanding fines exceeding ${{ block_threshold }}, your borrowing privileges have been suspended. Please pay your balance to restore full access to library services.</p>
+        <h4>Account Status: Temporarily Limited</h4>
+        <p>Because your fines have exceeded ${{ block_threshold }}, borrowing is paused until the balance is reduced. You can pay in full or make a partial payment - any amount helps. Your holds, reading history, and account are all safe and waiting for you.</p>
     </div>
     {% endif %}
 

@@ -112,7 +112,7 @@
 
     <p>Dear {{ patron_first_name }},</p>
 
-    <p>The following item(s) from your library account are now overdue. Please return them as soon as possible to avoid additional fines.</p>
+    <p>This is a friendly reminder that the following item(s) from your library account are past their due date. You can return them at any branch or book drop, or renew them online if no one else is waiting. Late fees are capped at $5.00 per item, so they won't keep growing indefinitely.</p>
 
     {% if discreet_mode %}
     <p style="margin: 15px 0; padding: 10px; background-color: #FFF9E6; border: 1px solid #E89B44;">
@@ -171,9 +171,9 @@
     {% endif %}
 
     <div class="action-required">
-        <h4>Action Required</h4>
-        <p>Please return the overdue item(s) to any library branch or book drop. You may also renew eligible items online at {{ library_website }} or by calling us.</p>
-        <p>If you believe you have already returned these items, please contact us immediately.</p>
+        <h4>What You Can Do</h4>
+        <p>Return the item(s) at any branch or book drop - no questions asked. You can also renew eligible items online at {{ library_website }} or by calling us.</p>
+        <p>Think you've already returned these? No problem - just let us know and we'll look into it. Mistakes happen and we're happy to help sort it out.</p>
     </div>
 
     <div class="contact-info">

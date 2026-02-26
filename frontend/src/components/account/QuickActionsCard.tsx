@@ -218,7 +218,11 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
           <QuickAction
             icon={<CreditCard className="w-6 h-6" />}
             title="Pay Fines"
-            description={`You have $${outstandingFines.toFixed(2)} in fines. Pay now to keep using all library services.`}
+            description={
+              outstandingFines <= 10
+                ? `You have a small balance of $${outstandingFines.toFixed(2)}. You can pay anytime - fines under $10 won't affect your borrowing.`
+                : `You have $${outstandingFines.toFixed(2)} in fines. Pay online, by phone, or at any branch to restore full borrowing access.`
+            }
             actionLabel="Pay Now"
             onAction={onPayFines}
             variant="warning"

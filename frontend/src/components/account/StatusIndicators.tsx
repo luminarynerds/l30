@@ -206,7 +206,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       {isNearLimit && colorScheme === 'default' && (
         <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
           <AlertTriangle className="w-3 h-3" />
-          Approaching limit
+          Getting close to your limit - return or renew items to free up space
         </p>
       )}
     </div>
@@ -256,7 +256,7 @@ export const ItemStatus: React.FC<ItemStatusProps> = ({
       {position !== undefined && status === 'pending' && (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">
           <BookOpen className="w-3 h-3" />
-          Position {position} in queue
+          #{position} in queue - spot saved
         </span>
       )}
     </div>

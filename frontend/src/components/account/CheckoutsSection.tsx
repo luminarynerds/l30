@@ -71,6 +71,9 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
         <div className="text-center py-12">
           <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-2 max-w-sm mx-auto">
+            When you check out items, due dates appear here. Most items can be renewed up to 2 times if no one else is waiting.
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -106,9 +109,13 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                       }`}
                     >
                       <Clock className="w-4 h-4" />
-                      <span>Due: {formatDate(checkout.due_date)}</span>
+                      <span>
+                        {isOverdue(checkout.due_date)
+                          ? `Overdue - was due ${formatDate(checkout.due_date)}`
+                          : `Due: ${formatDate(checkout.due_date)}`}
+                      </span>
                       {isOverdue(checkout.due_date) && (
-                        <AlertCircle className="w-4 h-4 ml-1" />
+                        <span className="text-xs font-normal ml-1">(you can still renew)</span>
                       )}
                     </div>
                   </div>

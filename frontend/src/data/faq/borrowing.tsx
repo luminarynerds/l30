@@ -140,5 +140,53 @@ export const borrowingCategory: FAQCategory = {
         </div>
       ),
     },
+    {
+      question: 'Will I lose my place in the hold queue?',
+      quickAnswer: 'No! Your spot is saved automatically until the item is available.',
+      answer: (
+        <div className="space-y-3">
+          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+            <strong>Your spot is guaranteed.</strong> Once you place a hold, your position in the queue is saved automatically.
+          </p>
+          <p className="font-medium mt-3">Good to know:</p>
+          <ul className="list-disc list-inside space-y-1 ml-2">
+            <li>Your position only moves forward, never backward</li>
+            <li>You won't lose your place if you log out or close the app</li>
+            <li>We'll notify you by email and/or text when it's your turn</li>
+            <li>You have <strong>7 days</strong> to pick up once notified</li>
+            <li>If you miss the pickup window, you can simply place the hold again</li>
+          </ul>
+        </div>
+      ),
+    },
+    {
+      question: 'How do fines work and how much can they be?',
+      quickAnswer: 'Late fees are capped at $0.25/day per item (max $10). Fines under $10 don\'t affect borrowing.',
+      answer: (
+        <div className="space-y-3">
+          <p className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200">
+            <strong>Fines are capped</strong> so they won't keep growing. We want you to feel comfortable using the library!
+          </p>
+          <div className="grid grid-cols-2 gap-2 text-sm mt-3">
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <span className="font-medium">Daily late fee</span>
+              <span className="block text-lsc-orange font-bold">$0.25/day per item</span>
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <span className="font-medium">Maximum per item</span>
+              <span className="block text-lsc-orange font-bold">$10.00</span>
+            </div>
+          </div>
+          <p className="font-medium mt-3">Key facts:</p>
+          <ul className="list-disc list-inside space-y-1 ml-2">
+            <li>Fines under $10 won't affect your borrowing privileges</li>
+            <li>Pay online, by phone, or at any branch</li>
+            <li>We accept partial payments</li>
+            <li>Digital items return automatically - no late fees possible!</li>
+            <li>Payment plans available for larger balances</li>
+          </ul>
+        </div>
+      ),
+    },
   ],
 }
