@@ -33,7 +33,6 @@ import {
   Schedule,
 } from '@mui/icons-material';
 import { useState as useAsyncState } from 'react';
-import apiClient from '../api/apiClient';
 
 interface Campaign {
   id: number;
@@ -69,7 +68,7 @@ export const EventMarketingDashboard: React.FC = () => {
   const loadCampaigns = async () => {
     setLoading(true);
     try {
-      const response = await apiClient.get(`${EVENT_MARKETING_API}/campaigns`);
+      const response = await fetch(`${EVENT_MARKETING_API}/campaigns`);
       setCampaigns(response.data.data || []);
     } catch (error) {
       console.error('Failed to load campaigns:', error);
@@ -246,10 +245,11 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
   const loadDistributions = async () => {
     setLoading(true);
     try {
-      const response = await apiClient.get(
+      const response = await fetch(
         `${EVENT_MARKETING_API}/campaigns/${campaign.id}/distributions`
       );
-      setDistributions(response.data.distributions || []);
+      const data = await response.json();
+      setDistributions(data.distributions || []);
     } catch (error) {
       console.error('Failed to load distributions:', error);
     } finally {
@@ -259,9 +259,13 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
 
   const handleDistribute = async () => {
     try {
-      await apiClient.post(
+      await fetch(
         `${EVENT_MARKETING_API}/campaigns/${campaign.id}/distribute`,
-        { channels: campaign.channels }
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channels: campaign.channels })
+        }
       );
       loadDistributions();
       onRefresh();
@@ -272,9 +276,13 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
 
   const handleGenerateFlyer = async () => {
     try {
-      await apiClient.post(
+      await fetch(
         `${EVENT_MARKETING_API}/campaigns/${campaign.id}/flyers`,
-        { size: 'letter' }
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ size: 'letter' })
+        }
       );
       alert('Flyer generated successfully!');
     } catch (error) {
@@ -284,9 +292,12 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
 
   const handleGenerateGraphics = async () => {
     try {
-      await apiClient.post(
+      await fetch(
         `${EVENT_MARKETING_API}/campaigns/${campaign.id}/graphics/generate-all`,
-        {}
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        }
       );
       alert('All graphics generated successfully!');
     } catch (error) {
@@ -443,10 +454,11 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   const loadAnalytics = async () => {
     setLoading(true);
     try {
-      const response = await apiClient.get(
+      const response = await fetch(
         `${EVENT_MARKETING_API}/campaigns/${campaignId}/analytics`
       );
-      setAnalytics(response.data);
+      const data = await response.json();
+      setAnalytics(data);
     } catch (error) {
       console.error('Failed to load analytics:', error);
     } finally {
@@ -554,10 +566,11 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
   const loadFeedback = async () => {
     setLoading(true);
     try {
-      const response = await apiClient.get(
+      const response = await fetch(
         `${EVENT_MARKETING_API}/campaigns/${campaignId}/feedback/summary`
       );
-      setSummary(response.data);
+      const data = await response.json();
+      setSummary(data);
     } catch (error) {
       console.error('Failed to load feedback:', error);
     } finally {
