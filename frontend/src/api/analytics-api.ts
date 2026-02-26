@@ -647,16 +647,15 @@ export async function getAnalyticsPopularItems(
   startDate: string,
   endDate: string
 ): Promise<PopularItemData> {
-  try {
-    const params = new URLSearchParams({
-      start_date: startDate,
-      end_date: endDate,
-    })
-    const response = await fetchApi<PopularItemData>(
-      `/analytics/popular-items?${params}`,
-      { token }
-    )
-    return response
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+  })
+  const response = await fetchApi<PopularItemData>(
+    `/analytics/popular-items?${params}`,
+    { token }
+  )
+  return response
 }
 
 /**
@@ -667,25 +666,23 @@ export async function getAnalyticsFinesSummary(
   startDate: string,
   endDate: string
 ): Promise<FinesSummaryData> {
-  try {
-    const params = new URLSearchParams({
-      start_date: startDate,
-      end_date: endDate,
-    })
-    const response = await fetchApi<FinesSummaryData>(
-      `/analytics/fines/summary?${params}`,
-      { token }
-    )
-    return response
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+  })
+  const response = await fetchApi<FinesSummaryData>(
+    `/analytics/fines/summary?${params}`,
+    { token }
+  )
+  return response
 }
 
 /**
  * Get fine aging data
  */
 export async function getAnalyticsFineAging(token: string): Promise<FineAgingData> {
-  try {
-    const response = await fetchApi<FineAgingData>('/analytics/fines/aging', { token })
-    return response
+  const response = await fetchApi<FineAgingData>('/analytics/fines/aging', { token })
+  return response
 }
 
 /**
@@ -696,16 +693,15 @@ export async function getAnalyticsPaymentMethods(
   startDate: string,
   endDate: string
 ): Promise<PaymentMethodData> {
-  try {
-    const params = new URLSearchParams({
-      start_date: startDate,
-      end_date: endDate,
-    })
-    const response = await fetchApi<PaymentMethodData>(
-      `/analytics/fines/payment-methods?${params}`,
-      { token }
-    )
-    return response
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+  })
+  const response = await fetchApi<PaymentMethodData>(
+    `/analytics/fines/payment-methods?${params}`,
+    { token }
+  )
+  return response
 }
 
 /**
@@ -716,16 +712,15 @@ export async function getAnalyticsWaivedFines(
   startDate: string,
   endDate: string
 ): Promise<WaivedFineData> {
-  try {
-    const params = new URLSearchParams({
-      start_date: startDate,
-      end_date: endDate,
-    })
-    const response = await fetchApi<WaivedFineData>(
-      `/analytics/fines/waived?${params}`,
-      { token }
-    )
-    return response
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+  })
+  const response = await fetchApi<WaivedFineData>(
+    `/analytics/fines/waived?${params}`,
+    { token }
+  )
+  return response
 }
 
 /**
@@ -736,16 +731,15 @@ export async function getAnalyticsPatronStats(
   startDate: string,
   endDate: string
 ): Promise<PatronStatsData> {
-  try {
-    const params = new URLSearchParams({
-      start_date: startDate,
-      end_date: endDate,
-    })
-    const response = await fetchApi<PatronStatsData>(
-      `/analytics/patrons/stats?${params}`,
-      { token }
-    )
-    return response
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+  })
+  const response = await fetchApi<PatronStatsData>(
+    `/analytics/patrons/stats?${params}`,
+    { token }
+  )
+  return response
 }
 
 /**
@@ -756,16 +750,15 @@ export async function getAnalyticsCollectionUsage(
   startDate: string,
   endDate: string
 ): Promise<CollectionUsageData> {
-  try {
-    const params = new URLSearchParams({
-      start_date: startDate,
-      end_date: endDate,
-    })
-    const response = await fetchApi<CollectionUsageData>(
-      `/analytics/collection/usage?${params}`,
-      { token }
-    )
-    return response
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+  })
+  const response = await fetchApi<CollectionUsageData>(
+    `/analytics/collection/usage?${params}`,
+    { token }
+  )
+  return response
 }
 
 // ==================== Mock Data Generators (DEPRECATED - kept for backwards compatibility) ====================

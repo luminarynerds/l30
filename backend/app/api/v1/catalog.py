@@ -113,10 +113,8 @@ async def _execute_catalog_search(
 
     # Use selectinload to eagerly load relationships and prevent N+1
     # queries when serialising CatalogItemResponse (checkouts, holds, etc.)
-    query = select(CatalogItem).options(
-        selectinload(CatalogItem.checkouts),
-        selectinload(CatalogItem.holds),
-    )
+    # NOTE: checkouts and holds tables don't exist in current schema
+    query = select(CatalogItem)
     count_query = select(func.count(CatalogItem.id))
 
     # Full-text search across multiple fields
@@ -641,10 +639,8 @@ async def list_books(
     if cached_result:
         return cached_result
 
-    query = select(CatalogItem).options(
-        selectinload(CatalogItem.checkouts),
-        selectinload(CatalogItem.holds),
-    )
+    # NOTE: checkouts and holds tables don't exist in current schema
+    query = select(CatalogItem)
     count_query = select(func.count(CatalogItem.id))
 
     # Always filter to books
@@ -781,10 +777,8 @@ async def list_materials(
     if cached_result:
         return cached_result
 
-    query = select(CatalogItem).options(
-        selectinload(CatalogItem.checkouts),
-        selectinload(CatalogItem.holds),
-    )
+    # NOTE: checkouts and holds tables don't exist in current schema
+    query = select(CatalogItem)
     count_query = select(func.count(CatalogItem.id))
 
     # Filter by material type if specified
@@ -1180,10 +1174,8 @@ async def advanced_catalog_search(
         return cached_result
 
     # Build base query — eager load relationships to prevent N+1
-    query = select(CatalogItem).options(
-        selectinload(CatalogItem.checkouts),
-        selectinload(CatalogItem.holds),
-    )
+    # NOTE: checkouts and holds tables don't exist in current schema
+    query = select(CatalogItem)
     count_query = select(func.count(CatalogItem.id))
 
     # Build search conditions

@@ -8,7 +8,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from ..models.catalog import CatalogingStatus, ItemStatus, ItemType
 from ..models.indie_author import ContentRating
@@ -126,10 +126,6 @@ class CatalogItemResponse(CatalogItemBase):
     cataloging_status: CatalogingStatus | None = None
     cataloged_at: datetime | None = None
     cataloged_by_id: int | None = None
-    # Inventory fields
-    total_copies: int | None = None  # Total copies in system
-    available_copies: int | None = None  # Available copies for checkout
-    on_hold_count: int | None = None  # Number of pending holds
     # Timestamps
     created_at: datetime
     updated_at: datetime | None = None

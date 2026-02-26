@@ -48,29 +48,23 @@ def upgrade() -> None:
 
     # Create PostgreSQL enums
     consenttype_enum = sa.Enum(
-        *CONSENT_TYPE_VALUES, name='consenttype', create_type=False,
+        *CONSENT_TYPE_VALUES, name='consenttype', create_type=True,
     )
     consentmethod_enum = sa.Enum(
-        *CONSENT_METHOD_VALUES, name='consentmethod', create_type=False,
+        *CONSENT_METHOD_VALUES, name='consentmethod', create_type=True,
     )
     consentstatus_enum = sa.Enum(
-        *CONSENT_STATUS_VALUES, name='consentstatus', create_type=False,
+        *CONSENT_STATUS_VALUES, name='consentstatus', create_type=True,
     )
     datasharingpurpose_enum = sa.Enum(
-        *DATA_SHARING_PURPOSE_VALUES, name='datasharingpurpose', create_type=False,
+        *DATA_SHARING_PURPOSE_VALUES, name='datasharingpurpose', create_type=True,
     )
     correctionstatus_enum = sa.Enum(
-        *CORRECTION_STATUS_VALUES, name='correctionstatus', create_type=False,
+        *CORRECTION_STATUS_VALUES, name='correctionstatus', create_type=True,
     )
 
-    # Create enums first (PostgreSQL-specific)
-    bind = op.get_bind()
-    if bind.dialect.name == 'postgresql':
-        consenttype_enum.create(bind, checkfirst=True)
-        consentmethod_enum.create(bind, checkfirst=True)
-        consentstatus_enum.create(bind, checkfirst=True)
-        datasharingpurpose_enum.create(bind, checkfirst=True)
-        correctionstatus_enum.create(bind, checkfirst=True)
+    # Don't manually create enums - let SQLAlchemy handle it with create_type=True
+    # The table creation will attempt to create them and checkfirst will prevent duplicates
 
     # ===== consent_records =====
     op.create_table(
