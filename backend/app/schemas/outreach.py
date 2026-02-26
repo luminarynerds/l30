@@ -6,7 +6,7 @@ Includes schemas for partners, deposits, visits, institutional cards, and bulk c
 from datetime import date, datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ..models.outreach import (
     BulkCheckoutStatus, DepositStatus, DepositType, InstitutionalCardStatus,
@@ -674,9 +674,31 @@ class BulkCheckoutUpdate(BaseModel):
     notes: Optional[str] = None
 
 
+class BulkCheckoutItemAddEntry(BaseModel):
+    """Single item entry for bulk checkout with optional condition assessment."""
+    barcode: str = Field(..., min_length=1, max_length=50)
+    condition_out: Optional[str] = Field(None, max_length=50)
+
+
 class BulkCheckoutItemAdd(BaseModel):
     """Schema for adding items to a bulk checkout."""
-    barcodes: list[str] = Field(..., min_length=1)
+    barcodes: list[str] = Field(default=None, min_length=1)
+    items: Optional[list[BulkCheckoutItemAddEntry]] = None
+
+    @model_validator(mode="after")
+    def validate_has_entries(self) -> "BulkCheckoutItemAdd":
+        """Ensure at least one of barcodes or items is provided with data."""
+        if not self.barcodes and not self.items:
+            raise ValueError("Either barcodes or items must be provided")
+        return self
+
+    def get_entries(self) -> list["BulkCheckoutItemAddEntry"]:
+        """Return normalized list of item entries from either barcodes or items."""
+        if self.items:
+            return self.items
+        if self.barcodes:
+            return [BulkCheckoutItemAddEntry(barcode=b) for b in self.barcodes]
+        return []
 
 
 class BulkCheckoutItemReturn(BaseModel):
@@ -702,6 +724,7 @@ class BulkCheckoutItemResponse(BaseModel):
 
     condition_out: Optional[str] = None
     condition_in: Optional[str] = None
+    condition_changed: bool = False
     damage_notes: Optional[str] = None
 
     replacement_cost: Optional[float] = None
