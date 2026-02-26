@@ -154,6 +154,7 @@ class EndOfDayService:
         db: AsyncSession,
         task: EODTask,
         completed_by_id: int,
+        task_data: Optional[Dict[str, Any]] = None,
         retry_count: int = 0,
         max_retries: int = 3,
     ) -> None:
@@ -164,6 +165,7 @@ class EndOfDayService:
             db: Database session
             task: The task to execute
             completed_by_id: ID of user completing the task
+            task_data: Optional data provided by staff (e.g., drawer count, discrepancy notes)
             retry_count: Current retry attempt number
             max_retries: Maximum retry attempts before failure
         """
@@ -173,7 +175,7 @@ class EndOfDayService:
         try:
             if task.task_type == EODTaskType.CLOSE_REGISTERS:
                 task.task_data = await EndOfDayService._close_registers(
-                    db, task.session_id
+                    db, task.session_id, task_data=task_data
                 )
             elif task.task_type == EODTaskType.PROCESS_HOLDS:
                 task.task_data = await EndOfDayService._process_holds(
@@ -207,6 +209,9 @@ class EndOfDayService:
             task.status = EODTaskStatus.COMPLETED
             task.completed_by_id = completed_by_id
             task.completed_at = datetime.now(timezone.utc)
+            task.duration_seconds = int(
+                (task.completed_at - task.started_at).total_seconds()
+            )
         except Exception as e:
             error_msg = str(e)
             logger.error(
@@ -233,7 +238,7 @@ class EndOfDayService:
                     task.error_message = None
                     await db.flush()
                     await EndOfDayService.execute_task(
-                        db, task, completed_by_id, retry_count + 1, max_retries
+                        db, task, completed_by_id, task_data, retry_count + 1, max_retries
                     )
                     return
 
@@ -246,13 +251,25 @@ class EndOfDayService:
         await db.flush()
 
     @staticmethod
-    async def _close_registers(db: AsyncSession, session_id: int) -> Dict[str, Any]:
-        """Execute close registers task"""
-        # This is a manual task - staff closes physical registers
-        return {
+    async def _close_registers(
+        db: AsyncSession,
+        session_id: int,
+        task_data: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Execute close registers task.
+
+        Args:
+            db: Database session
+            session_id: ID of the EOD session
+            task_data: Optional staff-provided data (drawer_count, total_cash, discrepancy_notes)
+        """
+        result = {
             "message": "Registers closed by staff",
             "status": "manual_completion",
         }
+        if task_data:
+            result.update(task_data)
+        return result
 
     @staticmethod
     async def _process_holds(db: AsyncSession, session_id: int) -> Dict[str, Any]:
