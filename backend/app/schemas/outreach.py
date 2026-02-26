@@ -6,7 +6,7 @@ Includes schemas for partners, deposits, visits, institutional cards, and bulk c
 from datetime import date, datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ..models.outreach import (
     BulkCheckoutStatus, DepositStatus, DepositType, InstitutionalCardStatus,
@@ -685,10 +685,12 @@ class BulkCheckoutItemAdd(BaseModel):
     barcodes: list[str] = Field(default=None, min_length=1)
     items: Optional[list[BulkCheckoutItemAddEntry]] = None
 
-    @field_validator("barcodes", mode="before")
-    @classmethod
-    def validate_has_items(cls, v, info):
-        return v
+    @model_validator(mode="after")
+    def validate_has_entries(self) -> "BulkCheckoutItemAdd":
+        """Ensure at least one of barcodes or items is provided with data."""
+        if not self.barcodes and not self.items:
+            raise ValueError("Either barcodes or items must be provided")
+        return self
 
     def get_entries(self) -> list["BulkCheckoutItemAddEntry"]:
         """Return normalized list of item entries from either barcodes or items."""
