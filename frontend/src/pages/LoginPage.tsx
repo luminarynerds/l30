@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { forgotPassword } from '../api/api'
+import { requestMagicLink } from '../api/api'
 import { validateEmail, validateEmailLogin, validateCardLogin } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { useTranslation } from '../i18n/I18nContext'
@@ -64,7 +64,7 @@ export default function LoginPage(): React.ReactElement {
 
       setIsLoading(true)
       try {
-        await forgotPassword(formData.email)
+        await requestMagicLink(formData.email)
         setMagicLinkSent(true)
       } catch (_err) {
         const authError = normalizeAuthError(_err)

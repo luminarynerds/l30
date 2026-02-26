@@ -183,6 +183,10 @@ class User(Base):
     verification_token = Column(String(255), nullable=True)
     verification_token_expires = Column(DateTime(timezone=True), nullable=True)
 
+    # Magic link passwordless login
+    magic_link_token = Column(String(255), nullable=True, index=True)
+    magic_link_token_expires = Column(DateTime(timezone=True), nullable=True)
+
     # Privacy settings
     track_reading_history = Column(Boolean, default=False, nullable=False)
     # Receipt privacy: if True, printed receipts/notices omit item titles for sensitive privacy

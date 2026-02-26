@@ -10,20 +10,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
-from ...core.email import send_password_reset_email, send_verification_email
+from ...core.email import send_magic_link_email, send_password_reset_email, send_verification_email
 from ...core.rate_limit import limiter
 from ...core.security import (PASSWORD_HISTORY_COUNT, PasswordValidationError,
                               revoke_token, create_access_token,
-                              create_refresh_token, create_reset_token,
+                              create_magic_link_token, create_refresh_token,
+                              create_reset_token,
                               create_verification_token, decode_token,
+                              get_magic_link_token_expiry,
                               get_refresh_token_expiry, get_reset_token_expiry,
                               get_verification_token_expiry, hash_password,
-                              hash_reset_token, is_token_revoked,
-                              validate_password, verify_password,
+                              hash_magic_link_token, hash_reset_token,
+                              is_token_revoked,
+                              validate_password, verify_magic_link_token,
+                              verify_password,
                               verify_reset_token, verify_token)
 from ...models.user import PasswordHistory, RefreshToken, User, UserRole
 from ...schemas.user import (ChangePasswordRequest, ForgotPasswordRequest,
-                             LoginRequest, MessageResponse, RefreshTokenRequest,
+                             LoginRequest, MagicLinkRequest,
+                             MagicLinkVerifyRequest, MessageResponse,
+                             RefreshTokenRequest,
                              RefreshTokenResponse, ResendVerificationRequest,
                              ResetPasswordRequest, RevokeAllSessionsResponse,
                              SessionInfo, SessionList,
@@ -758,6 +764,188 @@ async def reset_password(
     )
 
     return MessageResponse(message="Password has been reset successfully")
+
+
+@router.post("/magic-link", response_model=MessageResponse)
+@limiter.limit("3/minute")
+async def request_magic_link(
+    request: Request,
+    magic_link_request: MagicLinkRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Request a magic link for passwordless login.
+
+    Sends a one-time login link to the user's email.
+    Only works for active, verified email accounts.
+    Always returns a generic success message to prevent email enumeration.
+    """
+    ip_address = request.client.host if request.client else None
+
+    result = await db.execute(
+        select(User).where(User.email == magic_link_request.email)
+    )
+    user = result.scalar_one_or_none()
+
+    if user and user.email_verified and user.is_active:
+        # Check if account is locked
+        if user.is_locked():
+            log_security_event(
+                "MAGIC_LINK_ACCOUNT_LOCKED",
+                user_id=user.id,
+                email=user.email,
+                ip_address=ip_address,
+                severity="WARNING",
+            )
+            # Still return generic message to prevent enumeration
+        else:
+            token = create_magic_link_token()
+            user.magic_link_token = hash_magic_link_token(token)
+            user.magic_link_token_expires = get_magic_link_token_expiry()
+            await db.commit()
+
+            log_security_event(
+                "MAGIC_LINK_REQUESTED",
+                user_id=user.id,
+                email=user.email,
+                ip_address=ip_address,
+                severity="INFO",
+            )
+
+            try:
+                await send_magic_link_email(user.email, token, user.first_name)
+            except Exception as e:
+                logger.warning(f"Failed to send magic link email to {user.email}: {e}")
+    else:
+        log_security_event(
+            "MAGIC_LINK_INVALID_EMAIL",
+            email=magic_link_request.email,
+            ip_address=ip_address,
+            severity="INFO",
+            details={"reason": "not_found_or_unverified"},
+        )
+
+    return MessageResponse(
+        message="If a verified account exists with that email, a sign-in link has been sent."
+    )
+
+
+@router.post("/magic-link/verify", response_model=TokenWithCookie)
+@limiter.limit("10/minute")
+async def verify_magic_link(
+    request: Request,
+    response: Response,
+    verify_request: MagicLinkVerifyRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Verify a magic link token and issue access/refresh tokens.
+
+    The magic link token is single-use and expires after 15 minutes.
+    On success, returns an access token in the body and sets a refresh
+    token as an httpOnly cookie (same as the login endpoint).
+    """
+    ip_address = request.client.host if request.client else None
+
+    # Hash incoming token to compare against stored hash
+    hashed_token = hash_magic_link_token(verify_request.token)
+    result = await db.execute(
+        select(User).where(User.magic_link_token == hashed_token)
+    )
+    user = result.scalar_one_or_none()
+
+    if not user:
+        log_security_event(
+            "MAGIC_LINK_INVALID_TOKEN",
+            ip_address=ip_address,
+            severity="WARNING",
+            details={"reason": "token_not_found"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired magic link",
+        )
+
+    # Check token expiry
+    if (
+        user.magic_link_token_expires
+        and datetime.now(timezone.utc) > user.magic_link_token_expires
+    ):
+        # Clear expired token
+        user.magic_link_token = None
+        user.magic_link_token_expires = None
+        await db.commit()
+
+        log_security_event(
+            "MAGIC_LINK_EXPIRED_TOKEN",
+            user_id=user.id,
+            email=user.email,
+            ip_address=ip_address,
+            severity="WARNING",
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Magic link has expired. Please request a new one.",
+        )
+
+    # Check account is still active and not locked
+    if not user.is_active:
+        user.magic_link_token = None
+        user.magic_link_token_expires = None
+        await db.commit()
+
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired magic link",
+        )
+
+    if user.is_locked():
+        user.magic_link_token = None
+        user.magic_link_token_expires = None
+        await db.commit()
+
+        raise HTTPException(
+            status_code=status.HTTP_423_LOCKED,
+            detail="Your account is locked due to multiple failed login attempts. Please try again later.",
+        )
+
+    # Invalidate the token (single-use)
+    user.magic_link_token = None
+    user.magic_link_token_expires = None
+
+    # Reset failed login attempts on successful magic link login
+    user.failed_login_attempts = 0
+    user.locked_until = None
+
+    # Update last login timestamp
+    user.last_login = datetime.now(timezone.utc)
+
+    # Create tokens (same flow as password login)
+    access_token = create_access_token(subject=user.id, email=user.email)
+    refresh_token_str = create_refresh_token()
+
+    # Store refresh token in database
+    refresh_token = RefreshToken(
+        user_id=user.id,
+        token=refresh_token_str,
+        device_info=request.headers.get("User-Agent", "")[:255],
+        ip_address=ip_address,
+        expires_at=get_refresh_token_expiry(),
+    )
+    db.add(refresh_token)
+    await db.commit()
+
+    log_security_event(
+        "MAGIC_LINK_LOGIN_SUCCESS",
+        user_id=user.id,
+        email=user.email,
+        ip_address=ip_address,
+        severity="INFO",
+        details={"user_agent": request.headers.get("User-Agent", "")[:100]},
+    )
+
+    # Set refresh token as httpOnly cookie
+    set_refresh_token_cookie(response, refresh_token_str)
+
+    return TokenWithCookie(access_token=access_token)
 
 
 @router.post("/verify-email", response_model=MessageResponse)

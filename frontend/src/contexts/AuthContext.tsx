@@ -8,6 +8,7 @@ import {
   getMe,
   updateMe,
   refreshAccessToken,
+  verifyMagicLink as apiVerifyMagicLink,
   RegisterData,
   UpdateProfileData
 } from '../api/api'
@@ -41,6 +42,7 @@ interface AuthContextType {
   sessionExpired: boolean
   sessionStartTime: Date | null
   login: (credential: string, secret: string) => Promise<void>
+  loginWithMagicLink: (token: string) => Promise<void>
   register: (data: RegisterData) => Promise<User>
   logout: () => Promise<void>
   updateProfile: (data: UpdateProfileData) => Promise<void>
@@ -419,6 +421,28 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     startRefreshTimer()
   }
 
+  const loginWithMagicLink = async (magicToken: string) => {
+    const response = await apiVerifyMagicLink(magicToken)
+
+    // Access token stored in memory only (refresh token is in httpOnly cookie)
+    setToken(response.access_token)
+    setAccessToken(response.access_token)
+
+    const userData = await getMe(response.access_token)
+    setUser(userData)
+
+    // Track session start time
+    const startTime = new Date()
+    setSessionStartTime(startTime)
+
+    logSessionEvent('session_start', userData.id, {
+      loginMethod: 'magic_link',
+      startedAt: startTime.toISOString(),
+    })
+
+    startRefreshTimer()
+  }
+
   const register = async (data: RegisterData): Promise<User> => {
     const newUser = await apiRegister(data)
     await login(data.email, data.password)
@@ -468,6 +492,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
         sessionExpired,
         sessionStartTime,
         login,
+        loginWithMagicLink,
         register,
         logout,
         updateProfile,
