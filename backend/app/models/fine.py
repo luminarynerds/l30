@@ -102,6 +102,13 @@ class PaymentPlanFrequency(str, Enum):
     monthly = "monthly"
 
 
+class CheckClearanceStatus(str, Enum):
+    """Status of check payment clearance."""
+    pending = "pending"      # Check submitted, waiting to clear
+    cleared = "cleared"      # Check cleared successfully
+    bounced = "bounced"      # Check bounced / NSF
+
+
 class FinePaymentHistory(Base, TimestampMixin):
     """Records all payments made toward fines."""
     __tablename__ = "fine_payment_history"
@@ -128,10 +135,23 @@ class FinePaymentHistory(Base, TimestampMixin):
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
 
+    # Check clearance tracking — only relevant when payment_method == check
+    check_clearance_status = Column(
+        SQLEnum(CheckClearanceStatus, name="checkclearancestatus", create_type=False),
+        nullable=True,
+        index=True,
+    )
+    check_cleared_at = Column(DateTime(timezone=True), nullable=True)
+    check_bounced_at = Column(DateTime(timezone=True), nullable=True)
+    check_bounced_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
     # Relationships
     fine = relationship("Fine", backref="payment_history")
     user = relationship("User", foreign_keys=[user_id])
     processed_by = relationship("User", foreign_keys=[processed_by_id])
+    check_bounced_by = relationship("User", foreign_keys=[check_bounced_by_id])
 
 
 class PaymentPlan(Base, TimestampMixin):
