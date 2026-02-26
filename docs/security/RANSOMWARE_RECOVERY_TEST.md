@@ -372,7 +372,7 @@ Most states require notification within 30–60 days. Key examples:
 
 | State | Notification Deadline | Authority | Threshold |
 |-------|----------------------|-----------|-----------|
-| CA | 72 hours (AG), "expedient" (individuals) | Cal. Civ. Code § 1798.82 | 500+ CA residents |
+| CA | 30 days (individuals), 15 days (AG if 500+ affected) | Cal. Civ. Code § 1798.82 (as amended by SB 446, eff. Jan 1, 2026) | 500+ CA residents |
 | NY | "Most expedient time" | NY Gen. Bus. Law § 899-aa | Any NY resident |
 | TX | 60 days | Tex. Bus. & Com. Code § 521.053 | 250+ TX residents |
 | FL | 30 days | Fla. Stat. § 501.171 | 500+ FL residents |
