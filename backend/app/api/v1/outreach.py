@@ -1064,24 +1064,28 @@ async def add_items_to_bulk_checkout(
     added_items = []
     errors = []
 
-    for barcode in items_data.barcodes:
+    entries = items_data.get_entries()
+
+    for entry in entries:
         # Find the item
         item_query = select(ItemCopy).options(
             selectinload(ItemCopy.catalog_item)
-        ).where(ItemCopy.barcode == barcode)
+        ).where(ItemCopy.barcode == entry.barcode)
         item_copy = (await db.execute(item_query)).scalar_one_or_none()
 
         if not item_copy:
-            errors.append(f"Item not found: {barcode}")
+            errors.append(f"Item not found: {entry.barcode}")
             continue
 
-        # Create bulk checkout item
+        # Create bulk checkout item with condition assessment
         item = BulkCheckoutItem(
             bulk_checkout_id=checkout_id,
             item_copy_id=item_copy.id,
-            barcode=barcode,
+            barcode=entry.barcode,
             title=item_copy.catalog_item.title if item_copy.catalog_item else None,
             call_number=item_copy.catalog_item.call_number if item_copy.catalog_item else None,
+            condition_out=entry.condition_out,
+            replacement_cost=float(item_copy.replacement_cost) if item_copy.replacement_cost else None,
             status="checked_out"
         )
         db.add(item)
@@ -1154,7 +1158,11 @@ async def return_bulk_checkout_item(
     logger.info(f"Returned item {return_data.barcode} from bulk checkout {checkout_id}",
                 extra={"checkout_id": checkout_id, "barcode": return_data.barcode})
 
-    return item
+    response = BulkCheckoutItemResponse.model_validate(item)
+    # Flag condition change when both condition_out and condition_in are recorded and differ
+    if item.condition_out and item.condition_in and item.condition_out != item.condition_in:
+        response.condition_changed = True
+    return response
 
 
 @router.post("/bulk-checkouts/{checkout_id}/return-all", response_model=BulkCheckoutResponse)
