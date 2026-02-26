@@ -86,6 +86,12 @@ class Checkout(Base):
             unique=True,
             postgresql_where=text("status = 'active'"),
         ),
+        Index(
+            "ix_active_item_copy_checkout",
+            "item_copy_id",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
         # Composite index for user's checkouts by status (GET /checkouts, patron queries)
         Index("ix_checkouts_user_status", "user_id", "status"),
         # Composite index for overdue detection queries (due_date + status)

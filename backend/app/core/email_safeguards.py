@@ -1,0 +1,303 @@
+"""Email safeguards to prevent notification storms.
+
+Provides:
+1. Daily send cap -- hard limit on outbound emails per day
+2. Per-patron deduplication -- prevents the same notification type
+   from being sent to the same patron within a configurable window
+3. Hourly rate alerting -- warns when send rate exceeds threshold
+"""
+import logging
+from datetime import datetime, timezone
+from typing import Optional
+
+from .config import get_settings
+
+logger = logging.getLogger(__name__)
+
+
+async def _get_redis_client():
+    """Get Redis client, returning None if unavailable.
+
+    All safeguard functions fail-open when Redis is down.
+    """
+    try:
+        from .cache import get_redis
+        return await get_redis()
+    except Exception as e:
+        logger.warning(
+            "Email safeguards: Redis unavailable, failing open",
+            extra={"error": str(e), "error_type": type(e).__name__},
+        )
+        return None
+
+
+def _today_key() -> str:
+    """Return today's date string in YYYY-MM-DD format (UTC)."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _current_hour_key() -> str:
+    """Return current hour string in YYYY-MM-DD-HH format (UTC)."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")
+
+
+def _dedup_window_key(dedup_window_hours: int) -> str:
+    """Return time-bucketed key matching the dedup window granularity.
+
+    For windows < 24 hours, buckets by hour division.
+    For windows >= 24 hours, uses daily granularity.
+
+    Args:
+        dedup_window_hours: The configured dedup window in hours
+
+    Returns:
+        A time key with granularity matching the window (e.g., "2026-02-25-06h" for 6-hour window)
+    """
+    now = datetime.now(timezone.utc)
+
+    # For 24+ hour windows, use daily granularity
+    if dedup_window_hours >= 24:
+        return now.strftime("%Y-%m-%d")
+
+    # For sub-day windows, use hour-bucketed granularity
+    # Calculate which bucket of the day we're in
+    window = max(1, dedup_window_hours)
+    hour_bucket = (now.hour // window) * window
+    return now.strftime("%Y-%m-%d") + f"-{hour_bucket:02d}h"
+
+
+async def check_daily_cap() -> bool:
+    """Check whether the daily email send cap has been reached.
+
+    Uses Redis to track daily email count with key
+    ``email:daily_count:{YYYY-MM-DD}``.
+
+    Returns:
+        True if under cap (OK to send), False if cap reached.
+        Returns True (fail-open) when Redis is unavailable.
+    """
+    try:
+        client = await _get_redis_client()
+        if client is None:
+            return True  # fail-open
+
+        settings = get_settings()
+        key = f"email:daily_count:{_today_key()}"
+        count = await client.get(key)
+        current_count = int(count) if count is not None else 0
+
+        if current_count >= settings.email_daily_send_cap:
+            logger.critical(
+                "EMAIL DAILY CAP REACHED: %d/%d emails sent today. "
+                "All further emails will be blocked until midnight UTC.",
+                current_count,
+                settings.email_daily_send_cap,
+                extra={
+                    "daily_count": current_count,
+                    "daily_cap": settings.email_daily_send_cap,
+                    "date": _today_key(),
+                },
+            )
+            return False
+
+        return True
+    except Exception as e:
+        logger.warning(
+            "Email safeguards: check_daily_cap failed, failing open",
+            extra={"error": str(e), "error_type": type(e).__name__},
+        )
+        return True  # fail-open
+
+
+async def increment_daily_count() -> int:
+    """Increment the daily email counter and return the new count.
+
+    If the count crosses ``email_alert_threshold`` within the current
+    hour, a WARNING is logged.
+
+    Returns:
+        The new daily count, or -1 if Redis is unavailable.
+    """
+    try:
+        client = await _get_redis_client()
+        if client is None:
+            return -1
+
+        settings = get_settings()
+        daily_key = f"email:daily_count:{_today_key()}"
+        hourly_key = f"email:hourly_count:{_current_hour_key()}"
+
+        # Increment daily counter with 48-hour TTL for auto-cleanup
+        new_daily_count = await client.incr(daily_key)
+        if new_daily_count == 1:
+            await client.expire(daily_key, 48 * 3600)  # 48 hours TTL
+
+        # Increment hourly counter with 2-hour TTL
+        new_hourly_count = await client.incr(hourly_key)
+        if new_hourly_count == 1:
+            await client.expire(hourly_key, 2 * 3600)  # 2 hours TTL
+
+        # Check hourly alert threshold
+        if new_hourly_count == settings.email_alert_threshold:
+            logger.warning(
+                "EMAIL RATE ALERT: %d emails sent in the current hour "
+                "(threshold: %d). Possible notification storm.",
+                new_hourly_count,
+                settings.email_alert_threshold,
+                extra={
+                    "hourly_count": new_hourly_count,
+                    "alert_threshold": settings.email_alert_threshold,
+                    "hour": _current_hour_key(),
+                    "daily_count": new_daily_count,
+                },
+            )
+
+        return new_daily_count
+    except Exception as e:
+        logger.warning(
+            "Email safeguards: increment_daily_count failed",
+            extra={"error": str(e), "error_type": type(e).__name__},
+        )
+        return -1
+
+
+async def check_dedup(patron_id: int, notification_type: str) -> bool:
+    """Check whether a duplicate notification was recently sent.
+
+    Uses Redis key with time-bucketed granularity matching the configured
+    dedup window: ``email:dedup:{patron_id}:{notification_type}:{time_key}``.
+
+    Args:
+        patron_id: The patron's database ID.
+        notification_type: Type of notification (e.g. "hold_ready", "overdue").
+
+    Returns:
+        True if this notification has NOT been sent recently (OK to send).
+        False if duplicate (skip sending).
+        Returns True (fail-open) when Redis is unavailable.
+    """
+    try:
+        client = await _get_redis_client()
+        if client is None:
+            return True  # fail-open
+
+        settings = get_settings()
+        time_key = _dedup_window_key(settings.email_dedup_window_hours)
+        key = f"email:dedup:{patron_id}:{notification_type}:{time_key}"
+        exists = await client.exists(key)
+        if exists:
+            logger.info(
+                "Email dedup: skipping duplicate %s notification for patron %d",
+                notification_type,
+                patron_id,
+                extra={
+                    "patron_id": patron_id,
+                    "notification_type": notification_type,
+                    "dedup_key": key,
+                },
+            )
+            return False
+
+        return True
+    except Exception as e:
+        logger.warning(
+            "Email safeguards: check_dedup failed, failing open",
+            extra={
+                "error": str(e),
+                "error_type": type(e).__name__,
+                "patron_id": patron_id,
+                "notification_type": notification_type,
+            },
+        )
+        return True  # fail-open
+
+
+async def mark_sent(patron_id: int, notification_type: str) -> None:
+    """Mark a notification as sent for deduplication purposes.
+
+    Sets the dedup key with time-bucketed granularity matching the configured
+    window, with a TTL of ``email_dedup_window_hours * 3600`` seconds.
+
+    Args:
+        patron_id: The patron's database ID.
+        notification_type: Type of notification (e.g. "hold_ready", "overdue").
+    """
+    try:
+        client = await _get_redis_client()
+        if client is None:
+            return
+
+        settings = get_settings()
+        time_key = _dedup_window_key(settings.email_dedup_window_hours)
+        key = f"email:dedup:{patron_id}:{notification_type}:{time_key}"
+        ttl_seconds = settings.email_dedup_window_hours * 3600
+        await client.setex(key, ttl_seconds, "1")
+    except Exception as e:
+        logger.warning(
+            "Email safeguards: mark_sent failed",
+            extra={
+                "error": str(e),
+                "error_type": type(e).__name__,
+                "patron_id": patron_id,
+                "notification_type": notification_type,
+            },
+        )
+
+
+async def get_email_stats() -> dict:
+    """Return current email sending statistics for monitoring.
+
+    Returns:
+        Dictionary with daily count, cap, hourly count, and status.
+        Returns a safe default dict when Redis is unavailable.
+    """
+    try:
+        client = await _get_redis_client()
+        if client is None:
+            return {
+                "daily_count": -1,
+                "daily_cap": get_settings().email_daily_send_cap,
+                "hourly_count": -1,
+                "status": "unknown",
+                "message": "Redis unavailable - safeguards failing open",
+            }
+
+        settings = get_settings()
+        daily_key = f"email:daily_count:{_today_key()}"
+        hourly_key = f"email:hourly_count:{_current_hour_key()}"
+
+        daily_count_raw = await client.get(daily_key)
+        hourly_count_raw = await client.get(hourly_key)
+        daily_count = int(daily_count_raw) if daily_count_raw is not None else 0
+        hourly_count = int(hourly_count_raw) if hourly_count_raw is not None else 0
+
+        cap = settings.email_daily_send_cap
+        usage_pct = (daily_count / cap * 100) if cap > 0 else 0
+
+        if usage_pct >= 100:
+            email_status = "critical"
+        elif usage_pct >= 80:
+            email_status = "warning"
+        else:
+            email_status = "ok"
+
+        return {
+            "daily_count": daily_count,
+            "daily_cap": cap,
+            "usage_percent": round(usage_pct, 1),
+            "hourly_count": hourly_count,
+            "alert_threshold": settings.email_alert_threshold,
+            "status": email_status,
+        }
+    except Exception as e:
+        logger.warning(
+            "Email safeguards: get_email_stats failed",
+            extra={"error": str(e), "error_type": type(e).__name__},
+        )
+        return {
+            "daily_count": -1,
+            "daily_cap": get_settings().email_daily_send_cap,
+            "hourly_count": -1,
+            "status": "unknown",
+            "message": f"Error retrieving stats: {str(e)}",
+        }

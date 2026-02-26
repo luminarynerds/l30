@@ -583,7 +583,15 @@ async def upload_job_file(
 
     await db.commit()
 
-    logger.info(f"File uploaded for job {job.job_number}: {safe_filename}")
+    logger.info(
+        "Upload audit: user_id=%s filename=%s size=%s format=%s job_id=%s timestamp=%s",
+        current_user.id,
+        safe_filename,
+        len(content),
+        file_ext,
+        job.id,
+        datetime.now(timezone.utc).isoformat(),
+    )
     return {
         "message": "File uploaded successfully",
         "file_name": safe_filename,

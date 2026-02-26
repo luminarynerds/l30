@@ -1,16 +1,21 @@
 """Strategic planning - File attachment operations endpoints."""
 
+import logging
+from datetime import datetime, timezone
 from typing import List
 
-from fastapi import APIRouter, Depends, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.file_validation import validate_file_type, validate_file_size
 from app.models.user import User
 from app.schemas.strategic import AttachmentResponse
 from app.services import strategic_service as svc
 from ..auth import get_current_user
 from .common import require_staff
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["strategic-attachments"])
 
@@ -25,6 +30,33 @@ async def upload_attachment(
     """Upload an attachment to a goal (staff/admin)."""
     require_staff(current_user)
     content = await file.read()
+
+    # Magic-byte validation: reject files whose content doesn't match an allowed type
+    content_start = content[:16]
+    detected_mime = validate_file_type(content_start, file.filename or "attachment")
+    if detected_mime is None:
+        raise HTTPException(
+            status_code=400,
+            detail="File type not allowed. Accepted types: PDF, EPUB, PNG, JPEG, GIF, WebP"
+        )
+
+    # Size validation
+    if not validate_file_size(len(content), 'document'):
+        raise HTTPException(
+            status_code=400,
+            detail="File too large for document category"
+        )
+
+    logger.info(
+        "Upload audit: user_id=%s filename=%s size=%s mime=%s goal_id=%s timestamp=%s",
+        current_user.id,
+        file.filename,
+        len(content),
+        detected_mime,
+        goal_id,
+        datetime.now(timezone.utc).isoformat(),
+    )
+
     attachment = await svc.upload_attachment(
         goal_id, file.filename, file.content_type, content, current_user.id, db
     )

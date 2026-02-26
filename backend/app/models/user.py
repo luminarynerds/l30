@@ -156,7 +156,9 @@ class User(Base):
     )
     parental_consent_given = Column(Boolean, default=False, nullable=False)
     parental_consent_date = Column(DateTime(timezone=True), nullable=True)
+    parental_consent_method = Column(String(50), nullable=True)  # "email_verification", "in_person", "phone"
     parental_consent_email = Column(String(255), nullable=True)
+    parent_guardian_name = Column(String(200), nullable=True)
     parental_consent_token = Column(String(255), nullable=True, index=True)
     parental_consent_token_expires = Column(DateTime(timezone=True), nullable=True)
 

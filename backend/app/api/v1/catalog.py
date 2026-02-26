@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 logger = logging.getLogger(__name__)
 
@@ -110,7 +111,12 @@ async def _execute_catalog_search(
     if cached_result:
         return cached_result
 
-    query = select(CatalogItem)
+    # Use selectinload to eagerly load relationships and prevent N+1
+    # queries when serialising CatalogItemResponse (checkouts, holds, etc.)
+    query = select(CatalogItem).options(
+        selectinload(CatalogItem.checkouts),
+        selectinload(CatalogItem.holds),
+    )
     count_query = select(func.count(CatalogItem.id))
 
     # Full-text search across multiple fields
@@ -477,10 +483,15 @@ async def bulk_update_catalog_items(
     failure_count = 0
     errors = []
 
+    # Batch-load all items in a single query to avoid N+1
+    result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id.in_(bulk_request.item_ids))
+    )
+    items_by_id = {item.id: item for item in result.scalars().all()}
+
     for item_id in bulk_request.item_ids:
         try:
-            result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
-            item = result.scalar_one_or_none()
+            item = items_by_id.get(item_id)
 
             if not item:
                 failure_count += 1
@@ -630,7 +641,10 @@ async def list_books(
     if cached_result:
         return cached_result
 
-    query = select(CatalogItem)
+    query = select(CatalogItem).options(
+        selectinload(CatalogItem.checkouts),
+        selectinload(CatalogItem.holds),
+    )
     count_query = select(func.count(CatalogItem.id))
 
     # Always filter to books
@@ -767,7 +781,10 @@ async def list_materials(
     if cached_result:
         return cached_result
 
-    query = select(CatalogItem)
+    query = select(CatalogItem).options(
+        selectinload(CatalogItem.checkouts),
+        selectinload(CatalogItem.holds),
+    )
     count_query = select(func.count(CatalogItem.id))
 
     # Filter by material type if specified
@@ -1162,8 +1179,11 @@ async def advanced_catalog_search(
     if cached_result:
         return cached_result
 
-    # Build base query
-    query = select(CatalogItem)
+    # Build base query — eager load relationships to prevent N+1
+    query = select(CatalogItem).options(
+        selectinload(CatalogItem.checkouts),
+        selectinload(CatalogItem.holds),
+    )
     count_query = select(func.count(CatalogItem.id))
 
     # Build search conditions

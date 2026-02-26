@@ -13,14 +13,17 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
+from ...core.coppa import COPPA_AGE_THRESHOLD, calculate_age, is_under_coppa_age
 from ...core.database import get_db
 from ...models.card_application import CardApplicationStatus, LibraryCardApplication
 from ...models.user import User
 from ...schemas.card_application import (
+    CardApplicationCoppaResponse,
     CardApplicationCreate,
     CardApplicationListResponse,
     CardApplicationResponse,
@@ -83,7 +86,14 @@ def _build_application_response(
 # Public Application Endpoints
 # ============================================================================
 
-@router.post("", response_model=CardApplicationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=CardApplicationResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        403: {"model": CardApplicationCoppaResponse, "description": "COPPA: parental consent required"},
+    },
+)
 async def submit_application(
     data: CardApplicationCreate,
     db: AsyncSession = Depends(get_db),
@@ -94,7 +104,31 @@ async def submit_application(
 
     This endpoint is public - anyone can apply for a card.
     If the user is authenticated, the application is linked to their account.
+
+    **COPPA compliance:** If the applicant's date of birth indicates they
+    are under 13, the application is rejected immediately and no PII is
+    stored.  The response directs the family to apply in person at a
+    library branch with a parent or guardian present.
     """
+    # ------------------------------------------------------------------
+    # COPPA age gate -- must run BEFORE any PII is persisted
+    # ------------------------------------------------------------------
+    if data.date_of_birth is not None and is_under_coppa_age(data.date_of_birth):
+        applicant_age = calculate_age(data.date_of_birth)
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content=CardApplicationCoppaResponse(
+                consent_required=True,
+                message=(
+                    "Applicants under 13 cannot register for a library card "
+                    "online. Please visit your local library branch with a "
+                    "parent or guardian to complete the application in person."
+                ),
+                applicant_age=applicant_age,
+                minimum_online_age=COPPA_AGE_THRESHOLD,
+            ).model_dump(),
+        )
+
     # Check if there's already a pending application with this email
     existing_result = await db.execute(
         select(LibraryCardApplication).where(

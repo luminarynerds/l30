@@ -15,6 +15,7 @@ from typing import Optional
 
 from sqlalchemy import String, and_, desc, func, literal_column, not_, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ..models.catalog import CatalogingStatus, CatalogItem, ItemStatus, ItemType
 from ..schemas.catalog import FacetValue, SearchFacets
@@ -81,7 +82,12 @@ class CatalogSearchService:
         Returns:
             List of matching CatalogItem objects
         """
-        query = select(CatalogItem)
+        # Eager load relationships to prevent N+1 queries when callers
+        # access checkouts/holds on the returned items.
+        query = select(CatalogItem).options(
+            selectinload(CatalogItem.checkouts),
+            selectinload(CatalogItem.holds),
+        )
 
         # Build search conditions
         search_conditions = []
@@ -283,9 +289,13 @@ class CatalogSearchService:
         count_result = await db.execute(count_query)
         total = count_result.scalar() or 0
 
-        # Items query with pagination
+        # Items query with pagination — eager load to prevent N+1
         items_query = (
             select(CatalogItem)
+            .options(
+                selectinload(CatalogItem.checkouts),
+                selectinload(CatalogItem.holds),
+            )
             .where(where_clause)
             .offset((page - 1) * per_page)
             .limit(per_page)

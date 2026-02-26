@@ -9,7 +9,8 @@ Endpoints for:
 - Searching and filtering found items
 """
 
-from datetime import datetime
+import logging
+from datetime import datetime, timezone
 from io import BytesIO
 from typing import Optional
 
@@ -18,6 +19,9 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, status, Uplo
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.file_validation import validate_file_type, validate_file_size
+
+logger = logging.getLogger(__name__)
 from app.models.user import User, UserRole
 from app.schemas.found_items import (
     AutoMatchFoundItemRequest,
@@ -356,21 +360,34 @@ async def upload_photo(
     """Upload a photo for a found item."""
     service = FoundItemService(db)
 
-    # Validate file
-    if not file.content_type or "image" not in file.content_type:
+    # Read file content
+    content = await file.read()
+
+    # Magic-byte validation: reject files whose content doesn't match an allowed image type
+    content_start = content[:16]
+    detected_mime = validate_file_type(content_start, file.filename or "photo.jpg")
+    if detected_mime is None or not detected_mime.startswith("image/"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="File must be an image",
+            detail="File must be an image. Accepted types: PNG, JPEG, GIF, WebP",
         )
 
-    # Read and validate file size
-    content = await file.read()
-    max_size = 10 * 1024 * 1024  # 10MB
-    if len(content) > max_size:
+    # Validate file size using centralized limits
+    if not validate_file_size(len(content), 'image'):
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail="File too large (max 10MB)",
         )
+
+    logger.info(
+        "Upload audit: user_id=%s filename=%s size=%s mime=%s found_item_id=%s timestamp=%s",
+        user.id,
+        file.filename,
+        len(content),
+        detected_mime,
+        found_item_id,
+        datetime.now(timezone.utc).isoformat(),
+    )
 
     # Upload to storage
     storage = get_storage_backend()
