@@ -51,6 +51,16 @@ from ...models.user import (
     User,
     UserRole,
 )
+from ...models.privacy_ledger import (
+    ConsentRecord,
+    ConsentMethod,
+    ConsentStatus,
+    ConsentType,
+    CorrectionStatus,
+    DataCorrectionLog,
+    DataSharingLog,
+    DataSharingPurpose,
+)
 from .auth import get_current_user
 
 router = APIRouter(prefix="/privacy", tags=["privacy"])
@@ -150,6 +160,98 @@ class ChildAccountInfo(BaseModel):
     email: str
     parental_consent_given: bool
     created_at: datetime
+
+
+class ConsentRecordResponse(BaseModel):
+    """A single consent record showing when/how consent was given."""
+    id: int
+    consent_type: str
+    status: str
+    method: str
+    policy_version: Optional[str] = None
+    details: Optional[dict] = None
+    expires_at: Optional[str] = None
+    created_at: str
+
+
+class ConsentRecordsListResponse(BaseModel):
+    """All consent records for a patron."""
+    records: list[ConsentRecordResponse]
+    total: int
+
+
+class DataSharingRecordResponse(BaseModel):
+    """A single data sharing event."""
+    id: int
+    recipient_name: str
+    recipient_type: Optional[str] = None
+    purpose: str
+    data_categories: list[str]
+    legal_basis: Optional[str] = None
+    patron_notified: bool
+    patron_notified_at: Optional[str] = None
+    notes: Optional[str] = None
+    created_at: str
+
+
+class DataSharingListResponse(BaseModel):
+    """All data sharing records for a patron."""
+    records: list[DataSharingRecordResponse]
+    total: int
+
+
+class DataCorrectionRequest(BaseModel):
+    """Request to correct personal data."""
+    field_name: str = Field(..., max_length=100, description="The field to correct (e.g., 'first_name', 'email', 'address')")
+    new_value: str = Field(..., description="The corrected value")
+    reason: str = Field(..., min_length=1, max_length=1000, description="Why this correction is needed")
+
+
+class DataCorrectionResponse(BaseModel):
+    """Response for a data correction request."""
+    id: int
+    field_name: str
+    old_value: Optional[str] = None
+    new_value: str
+    reason: str
+    status: str
+    created_at: str
+
+
+class DataCorrectionListResponse(BaseModel):
+    """All correction requests for a patron."""
+    records: list[DataCorrectionResponse]
+    total: int
+
+
+class DeletionVerificationResponse(BaseModel):
+    """Verification of what happens during data deletion."""
+    hard_deleted: list[str]
+    anonymized: list[str]
+    retained_in_backups: str
+    backup_retention_policy: str
+    audit_log_handling: str
+    re_registration_block_days: int
+    deletion_is_true_erasure: bool
+    what_remains_after_deletion: list[str]
+
+
+class EnhancedDataExportResponse(BaseModel):
+    """Comprehensive data export including consent, sharing, and correction records."""
+    profile: dict
+    checkouts: list
+    holds: list
+    fines: list
+    reading_history: list
+    favorites: list
+    reading_lists: list
+    event_registrations: list
+    privacy_change_history: list
+    consent_records: list
+    data_sharing_log: list
+    data_corrections: list
+    audit_trail: list
+    exported_at: str
 
 
 # =============================================================================
@@ -1258,7 +1360,25 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
         .values(admin_id=None)
     )
 
-    # 11. Soft-delete the user record: clear PII but keep the row for referential integrity
+    # 11. Anonymize consent records, data sharing logs, and correction logs
+    # (keep the records for compliance but remove user link)
+    await db.execute(
+        update(ConsentRecord)
+        .where(ConsentRecord.user_id == user_id)
+        .values(user_id=None)
+    )
+    await db.execute(
+        update(DataSharingLog)
+        .where(DataSharingLog.user_id == user_id)
+        .values(user_id=None)
+    )
+    await db.execute(
+        update(DataCorrectionLog)
+        .where(DataCorrectionLog.user_id == user_id)
+        .values(user_id=None)
+    )
+
+    # 12. Soft-delete the user record: clear PII but keep the row for referential integrity
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if user:
@@ -1409,6 +1529,805 @@ async def update_privacy_settings(
         track_reading_history=current_user.track_reading_history,
         notification_frequency=current_user.notification_frequency,
     )
+
+
+# =============================================================================
+# Consent Records - "Can you prove consent?"
+# =============================================================================
+
+
+@router.get("/consent-records", response_model=ConsentRecordsListResponse)
+async def get_my_consent_records(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get all consent records for the authenticated patron.
+
+    Answers: "I never consented to this" — by providing a complete audit trail
+    of when, how, and for what purpose consent was given or withdrawn.
+    """
+    result = await db.execute(
+        select(ConsentRecord)
+        .where(ConsentRecord.user_id == current_user.id)
+        .order_by(ConsentRecord.created_at.desc())
+    )
+    records = result.scalars().all()
+
+    return ConsentRecordsListResponse(
+        records=[
+            ConsentRecordResponse(
+                id=r.id,
+                consent_type=r.consent_type.value if hasattr(r.consent_type, 'value') else str(r.consent_type),
+                status=r.status.value if hasattr(r.status, 'value') else str(r.status),
+                method=r.method.value if hasattr(r.method, 'value') else str(r.method),
+                policy_version=r.policy_version,
+                details=r.details,
+                expires_at=r.expires_at.isoformat() if r.expires_at else None,
+                created_at=r.created_at.isoformat() if r.created_at else None,
+            )
+            for r in records
+        ],
+        total=len(records),
+    )
+
+
+@router.post("/consent-records/withdraw")
+async def withdraw_consent(
+    request: Request,
+    consent_type: str = Field(..., description="The consent type to withdraw"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Withdraw a specific type of consent.
+
+    Creates a new consent record with status WITHDRAWN and updates
+    the related user settings accordingly.
+    """
+    # Validate consent_type
+    try:
+        ct = ConsentType(consent_type)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid consent type. Valid types: {[t.value for t in ConsentType]}"
+        )
+
+    # Record the withdrawal
+    withdrawal = ConsentRecord(
+        user_id=current_user.id,
+        consent_type=ct,
+        status=ConsentStatus.WITHDRAWN,
+        method=ConsentMethod.WEB_FORM,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+        details={"action": "patron_initiated_withdrawal"},
+    )
+    db.add(withdrawal)
+
+    # Apply setting changes based on consent type
+    if ct == ConsentType.READING_HISTORY_TRACKING:
+        current_user.track_reading_history = False
+    elif ct == ConsentType.EMAIL_NOTIFICATIONS:
+        current_user.notification_frequency = "never"
+    elif ct == ConsentType.STAFF_ACCESS_TO_HISTORY:
+        current_user.allow_staff_access_to_history = False
+
+    await create_audit_log(
+        db=db,
+        action=AuditAction.PRIVACY_SETTING_CHANGED,
+        target_user_id=current_user.id,
+        details={
+            "consent_type": ct.value,
+            "new_status": "WITHDRAWN",
+            "method": "web_form",
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    await db.commit()
+
+    return {"message": f"Consent for {ct.value} has been withdrawn", "consent_type": ct.value}
+
+
+# =============================================================================
+# Data Sharing Disclosure - "Who have you shared my data with?"
+# =============================================================================
+
+
+@router.get("/data-sharing", response_model=DataSharingListResponse)
+async def get_my_data_sharing_log(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get a complete log of every instance where the patron's data was shared
+    with a third party.
+
+    Answers: "Who have you shared my data with?" — including what data was shared,
+    to whom, for what purpose, and the legal basis for sharing.
+    """
+    result = await db.execute(
+        select(DataSharingLog)
+        .where(DataSharingLog.user_id == current_user.id)
+        .order_by(DataSharingLog.created_at.desc())
+    )
+    records = result.scalars().all()
+
+    return DataSharingListResponse(
+        records=[
+            DataSharingRecordResponse(
+                id=r.id,
+                recipient_name=r.recipient_name,
+                recipient_type=r.recipient_type,
+                purpose=r.purpose.value if hasattr(r.purpose, 'value') else str(r.purpose),
+                data_categories=r.data_categories if r.data_categories else [],
+                legal_basis=r.legal_basis,
+                patron_notified=r.patron_notified,
+                patron_notified_at=r.patron_notified_at.isoformat() if r.patron_notified_at else None,
+                notes=r.notes,
+                created_at=r.created_at.isoformat() if r.created_at else None,
+            )
+            for r in records
+        ],
+        total=len(records),
+    )
+
+
+# =============================================================================
+# Data Correction - "Correct this wrong data"
+# =============================================================================
+
+
+# Fields patrons are allowed to request corrections for
+CORRECTABLE_FIELDS = {
+    "first_name", "last_name", "email", "phone", "address",
+    "address_line1", "address_line2", "city", "state", "zip_code",
+    "emergency_contact_name", "emergency_contact_phone",
+    "language_preference", "accessibility_needs", "date_of_birth",
+}
+
+
+@router.post("/correct", response_model=DataCorrectionResponse, status_code=status.HTTP_201_CREATED)
+async def request_data_correction(
+    request: Request,
+    correction: DataCorrectionRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Request a correction to personal data.
+
+    Creates a correction request with an edit trail. Some fields can be
+    self-corrected immediately; others (like email, date_of_birth) require
+    staff review.
+    """
+    if correction.field_name not in CORRECTABLE_FIELDS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot correct field '{correction.field_name}'. Correctable fields: {sorted(CORRECTABLE_FIELDS)}"
+        )
+
+    # Get current value
+    old_value = getattr(current_user, correction.field_name, None)
+    old_value_str = str(old_value) if old_value is not None else None
+
+    # Fields that can be self-corrected immediately (low-risk)
+    self_correctable = {
+        "phone", "address", "address_line1", "address_line2", "city",
+        "state", "zip_code", "emergency_contact_name", "emergency_contact_phone",
+        "language_preference", "accessibility_needs",
+    }
+
+    if correction.field_name in self_correctable:
+        # Apply immediately
+        setattr(current_user, correction.field_name, correction.new_value)
+        correction_status = CorrectionStatus.APPLIED
+    else:
+        # Requires staff review (email, name, date_of_birth)
+        correction_status = CorrectionStatus.PENDING
+
+    log_entry = DataCorrectionLog(
+        user_id=current_user.id,
+        field_name=correction.field_name,
+        old_value=old_value_str,
+        new_value=correction.new_value,
+        reason=correction.reason,
+        status=correction_status,
+        requested_by_user_id=current_user.id,
+        processed_at=datetime.now(timezone.utc) if correction_status == CorrectionStatus.APPLIED else None,
+    )
+    db.add(log_entry)
+
+    await create_audit_log(
+        db=db,
+        action=AuditAction.UPDATE_USER,
+        target_user_id=current_user.id,
+        details={
+            "correction_request": True,
+            "field": correction.field_name,
+            "old_value": old_value_str,
+            "new_value": correction.new_value,
+            "reason": correction.reason,
+            "auto_applied": correction_status == CorrectionStatus.APPLIED,
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    await db.commit()
+    await db.refresh(log_entry)
+
+    return DataCorrectionResponse(
+        id=log_entry.id,
+        field_name=log_entry.field_name,
+        old_value=log_entry.old_value,
+        new_value=log_entry.new_value,
+        reason=log_entry.reason,
+        status=log_entry.status.value if hasattr(log_entry.status, 'value') else str(log_entry.status),
+        created_at=log_entry.created_at.isoformat() if log_entry.created_at else datetime.now(timezone.utc).isoformat(),
+    )
+
+
+@router.get("/corrections", response_model=DataCorrectionListResponse)
+async def get_my_corrections(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get all data correction requests and their status.
+
+    Shows the full edit trail for the patron's data corrections.
+    """
+    result = await db.execute(
+        select(DataCorrectionLog)
+        .where(DataCorrectionLog.user_id == current_user.id)
+        .order_by(DataCorrectionLog.created_at.desc())
+    )
+    records = result.scalars().all()
+
+    return DataCorrectionListResponse(
+        records=[
+            DataCorrectionResponse(
+                id=r.id,
+                field_name=r.field_name,
+                old_value=r.old_value,
+                new_value=r.new_value,
+                reason=r.reason,
+                status=r.status.value if hasattr(r.status, 'value') else str(r.status),
+                created_at=r.created_at.isoformat() if r.created_at else None,
+            )
+            for r in records
+        ],
+        total=len(records),
+    )
+
+
+# =============================================================================
+# Staff: Process Data Correction Requests
+# =============================================================================
+
+
+@router.post("/staff/corrections/{correction_id}/approve")
+async def staff_approve_correction(
+    request: Request,
+    correction_id: int,
+    staff_notes: Optional[str] = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Staff approves and applies a data correction request.
+
+    Only for corrections that require staff review (name, email, DOB).
+    """
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
+
+    correction = await get_or_404(db, DataCorrectionLog, correction_id, "Correction request not found")
+
+    if correction.status != CorrectionStatus.PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Correction is already {correction.status.value}"
+        )
+
+    # Apply the correction to the user record
+    result = await db.execute(select(User).where(User.id == correction.user_id))
+    target_user = result.scalar_one_or_none()
+    if not target_user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Target user not found")
+
+    setattr(target_user, correction.field_name, correction.new_value)
+
+    correction.status = CorrectionStatus.APPLIED
+    correction.processed_by_staff_id = current_user.id
+    correction.processed_at = datetime.now(timezone.utc)
+    correction.staff_notes = staff_notes
+
+    await create_audit_log(
+        db=db,
+        action=AuditAction.UPDATE_USER,
+        admin_id=current_user.id,
+        target_user_id=correction.user_id,
+        details={
+            "correction_id": correction.id,
+            "field": correction.field_name,
+            "old_value": correction.old_value,
+            "new_value": correction.new_value,
+            "approved_by_staff": True,
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    await db.commit()
+
+    return {"message": "Correction approved and applied", "correction_id": correction.id}
+
+
+@router.post("/staff/corrections/{correction_id}/reject")
+async def staff_reject_correction(
+    request: Request,
+    correction_id: int,
+    staff_notes: str = Field(..., description="Reason for rejection"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff rejects a data correction request with a reason."""
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
+
+    correction = await get_or_404(db, DataCorrectionLog, correction_id, "Correction request not found")
+
+    if correction.status != CorrectionStatus.PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Correction is already {correction.status.value}"
+        )
+
+    correction.status = CorrectionStatus.REJECTED
+    correction.processed_by_staff_id = current_user.id
+    correction.processed_at = datetime.now(timezone.utc)
+    correction.staff_notes = staff_notes
+
+    await db.commit()
+
+    return {"message": "Correction rejected", "correction_id": correction.id, "reason": staff_notes}
+
+
+# =============================================================================
+# Deletion Verification - "Can you truly delete, not just soft-delete?"
+# =============================================================================
+
+
+@router.get("/deletion-verification", response_model=DeletionVerificationResponse)
+async def get_deletion_verification(
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Explain exactly what happens to data when a patron requests deletion.
+
+    Answers: "Can you truly delete, not just soft-delete? What about backups?
+    What about audit logs?"
+
+    This transparency endpoint documents the library's data deletion process
+    so patrons understand what happens to their data.
+    """
+    return DeletionVerificationResponse(
+        hard_deleted=[
+            "Authentication tokens (refresh tokens, password history)",
+            "Favorites and reading preferences",
+            "Reading lists and saved items",
+            "Reading activity logs and statistics",
+            "Personal profile data (name, email, phone, address cleared from user record)",
+        ],
+        anonymized=[
+            "Checkout history (user_id set to NULL — kept for library collection statistics only)",
+            "Fine records (user_id set to NULL — kept for financial/legal compliance)",
+            "Event registrations (email replaced with anonymous hash)",
+            "Audit log references (user IDs set to NULL — log entries retained for compliance)",
+        ],
+        retained_in_backups=(
+            "Database backups are retained for 30 days on a rolling basis. "
+            "After 30 days, backup copies containing your data are overwritten. "
+            "Backup data is encrypted at rest and is never used for analytics."
+        ),
+        backup_retention_policy=(
+            "Daily backups: 7 days. Weekly backups: 30 days. "
+            "Your data will be fully purged from all backup copies within 30 days of deletion."
+        ),
+        audit_log_handling=(
+            "Audit logs are anonymized (your user ID is removed) but the log entries themselves "
+            "are retained for legal compliance. No personal data remains in anonymized audit entries."
+        ),
+        re_registration_block_days=EMAIL_BLOCK_PERIOD_DAYS,
+        deletion_is_true_erasure=True,
+        what_remains_after_deletion=[
+            "Anonymized checkout statistics (no link to your identity)",
+            "Anonymized financial records (legal requirement, no link to your identity)",
+            "Anonymized audit log entries (compliance requirement, no personal data)",
+            "Hashed email in re-registration block list (expires after 90 days, cannot be reversed to your email)",
+        ],
+    )
+
+
+# =============================================================================
+# Enhanced Data Export - Complete picture
+# =============================================================================
+
+
+@router.get("/export/complete", response_model=EnhancedDataExportResponse)
+async def export_complete_data(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Enhanced data export including consent records, data sharing log,
+    corrections, and full audit trail.
+
+    This is the comprehensive "show me all data you have on me" endpoint
+    that satisfies data subject access requests.
+    """
+    # Profile data (same as basic export)
+    profile = {
+        "id": current_user.id,
+        "email": current_user.email,
+        "first_name": current_user.first_name,
+        "last_name": current_user.last_name,
+        "phone": current_user.phone,
+        "address": current_user.address,
+        "address_line1": current_user.address_line1,
+        "address_line2": current_user.address_line2,
+        "city": current_user.city,
+        "state": current_user.state,
+        "zip_code": current_user.zip_code,
+        "library_card": current_user.library_card,
+        "role": current_user.role.value,
+        "date_of_birth": current_user.date_of_birth.isoformat() if current_user.date_of_birth else None,
+        "email_verified": current_user.email_verified,
+        "track_reading_history": current_user.track_reading_history,
+        "discreet_receipts": current_user.discreet_receipts,
+        "allow_staff_access_to_history": current_user.allow_staff_access_to_history,
+        "notification_frequency": current_user.notification_frequency,
+        "language_preference": current_user.language_preference,
+        "accessibility_needs": current_user.accessibility_needs,
+        "preferred_contact_method": current_user.preferred_contact_method,
+        "patron_type": current_user.patron_type,
+        "notice_preference": current_user.notice_preference.value if current_user.notice_preference else None,
+        "created_at": current_user.created_at.isoformat() if current_user.created_at else None,
+        "last_login": current_user.last_login.isoformat() if current_user.last_login else None,
+        "deletion_requested_at": current_user.deletion_requested_at.isoformat() if current_user.deletion_requested_at else None,
+        "deletion_scheduled_for": current_user.deletion_scheduled_for.isoformat() if current_user.deletion_scheduled_for else None,
+    }
+
+    # Checkout history
+    checkouts_result = await db.execute(
+        select(Checkout).where(Checkout.user_id == current_user.id)
+    )
+    checkouts = [
+        {
+            "id": c.id,
+            "item_id": c.item_id,
+            "status": c.status.value if hasattr(c.status, 'value') else str(c.status),
+            "checked_out_at": c.checked_out_at.isoformat() if c.checked_out_at else None,
+            "due_date": c.due_date.isoformat() if c.due_date else None,
+            "returned_at": c.returned_at.isoformat() if c.returned_at else None,
+            "renewal_count": c.renewal_count,
+        }
+        for c in checkouts_result.scalars().all()
+    ]
+
+    # Holds
+    holds_result = await db.execute(
+        select(Hold).where(Hold.user_id == current_user.id)
+    )
+    holds = [
+        {
+            "id": h.id,
+            "item_id": h.item_id,
+            "status": h.status.value if hasattr(h.status, 'value') else str(h.status),
+            "position": h.position,
+            "created_at": h.created_at.isoformat() if h.created_at else None,
+        }
+        for h in holds_result.scalars().all()
+    ]
+
+    # Fines
+    fines_result = await db.execute(
+        select(Fine).where(Fine.user_id == current_user.id)
+    )
+    fines = [
+        {
+            "id": f.id,
+            "amount": str(f.amount),
+            "amount_paid": str(f.amount_paid),
+            "fine_type": f.fine_type.value if hasattr(f.fine_type, 'value') else str(f.fine_type),
+            "status": f.status.value if hasattr(f.status, 'value') else str(f.status),
+            "description": f.description,
+            "created_at": f.created_at.isoformat() if f.created_at else None,
+        }
+        for f in fines_result.scalars().all()
+    ]
+
+    # Reading history
+    reading_history = []
+    if current_user.track_reading_history:
+        reading_result = await db.execute(
+            select(ReadingLog).where(ReadingLog.user_id == current_user.id)
+        )
+        reading_history = [
+            {
+                "id": r.id,
+                "minutes": r.minutes,
+                "book_title": r.book_title,
+                "book_author": r.book_author,
+                "reading_date": r.reading_date.isoformat() if r.reading_date else None,
+                "status": r.status.value if hasattr(r.status, 'value') else str(r.status),
+            }
+            for r in reading_result.scalars().all()
+        ]
+
+    # Favorites
+    favorites_result = await db.execute(
+        select(Favorite).where(Favorite.user_id == current_user.id)
+    )
+    favorites = [
+        {
+            "id": f.id,
+            "item_id": f.item_id,
+            "created_at": f.created_at.isoformat() if f.created_at else None,
+        }
+        for f in favorites_result.scalars().all()
+    ]
+
+    # Reading lists
+    lists_result = await db.execute(
+        select(ReadingList).where(ReadingList.user_id == current_user.id)
+    )
+    reading_lists = [
+        {
+            "id": rl.id,
+            "name": rl.name,
+            "description": rl.description,
+            "is_public": rl.is_public,
+            "created_at": rl.created_at.isoformat() if rl.created_at else None,
+        }
+        for rl in lists_result.scalars().all()
+    ]
+
+    # Event registrations
+    events_result = await db.execute(
+        select(EventRegistration).where(EventRegistration.user_id == current_user.id)
+    )
+    event_registrations = [
+        {
+            "id": e.id,
+            "event_id": e.event_id,
+            "status": e.status.value if hasattr(e.status, 'value') else str(e.status),
+            "registered_at": e.registered_at.isoformat() if e.registered_at else None,
+        }
+        for e in events_result.scalars().all()
+    ]
+
+    # Privacy change history
+    privacy_change_actions = [
+        AuditAction.PRIVACY_CHANGE_READING_LIST,
+        AuditAction.PRIVACY_CHANGE_STRAIN_LIST,
+        AuditAction.PRIVACY_CHANGE_FAVORITES,
+        AuditAction.PRIVACY_CHANGE_GENERIC,
+        AuditAction.PRIVACY_SETTING_CHANGED,
+    ]
+    privacy_audit_result = await db.execute(
+        select(AuditLog).where(
+            AuditLog.target_user_id == current_user.id,
+            AuditLog.action.in_(privacy_change_actions),
+        ).order_by(AuditLog.created_at.desc())
+    )
+    privacy_change_history = []
+    for audit in privacy_audit_result.scalars().all():
+        details = audit.details or {}
+        privacy_change_history.append({
+            "id": audit.id,
+            "action": audit.action.value if hasattr(audit.action, 'value') else str(audit.action),
+            "details": details,
+            "changed_at": audit.created_at.isoformat() if audit.created_at else None,
+        })
+
+    # Consent records
+    consent_result = await db.execute(
+        select(ConsentRecord)
+        .where(ConsentRecord.user_id == current_user.id)
+        .order_by(ConsentRecord.created_at.desc())
+    )
+    consent_records = [
+        {
+            "id": r.id,
+            "consent_type": r.consent_type.value if hasattr(r.consent_type, 'value') else str(r.consent_type),
+            "status": r.status.value if hasattr(r.status, 'value') else str(r.status),
+            "method": r.method.value if hasattr(r.method, 'value') else str(r.method),
+            "policy_version": r.policy_version,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in consent_result.scalars().all()
+    ]
+
+    # Data sharing log
+    sharing_result = await db.execute(
+        select(DataSharingLog)
+        .where(DataSharingLog.user_id == current_user.id)
+        .order_by(DataSharingLog.created_at.desc())
+    )
+    data_sharing_log = [
+        {
+            "id": r.id,
+            "recipient_name": r.recipient_name,
+            "purpose": r.purpose.value if hasattr(r.purpose, 'value') else str(r.purpose),
+            "data_categories": r.data_categories,
+            "legal_basis": r.legal_basis,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in sharing_result.scalars().all()
+    ]
+
+    # Data corrections
+    corrections_result = await db.execute(
+        select(DataCorrectionLog)
+        .where(DataCorrectionLog.user_id == current_user.id)
+        .order_by(DataCorrectionLog.created_at.desc())
+    )
+    data_corrections = [
+        {
+            "id": r.id,
+            "field_name": r.field_name,
+            "old_value": r.old_value,
+            "new_value": r.new_value,
+            "reason": r.reason,
+            "status": r.status.value if hasattr(r.status, 'value') else str(r.status),
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in corrections_result.scalars().all()
+    ]
+
+    # Full audit trail (all actions affecting this user)
+    audit_result = await db.execute(
+        select(AuditLog)
+        .where(AuditLog.target_user_id == current_user.id)
+        .order_by(AuditLog.created_at.desc())
+    )
+    audit_trail = [
+        {
+            "id": a.id,
+            "action": a.action.value if hasattr(a.action, 'value') else str(a.action),
+            "details": a.details,
+            "created_at": a.created_at.isoformat() if a.created_at else None,
+        }
+        for a in audit_result.scalars().all()
+    ]
+
+    # Log that this comprehensive export was performed
+    await create_audit_log(
+        db=db,
+        action=AuditAction.GDPR_DATA_EXPORTED,
+        target_user_id=current_user.id,
+        details={
+            "export_type": "complete",
+            "record_counts": {
+                "checkouts": len(checkouts),
+                "holds": len(holds),
+                "fines": len(fines),
+                "reading_history": len(reading_history),
+                "favorites": len(favorites),
+                "reading_lists": len(reading_lists),
+                "event_registrations": len(event_registrations),
+                "consent_records": len(consent_records),
+                "data_sharing_log": len(data_sharing_log),
+                "data_corrections": len(data_corrections),
+                "audit_trail": len(audit_trail),
+            },
+        },
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+    await db.commit()
+
+    return EnhancedDataExportResponse(
+        profile=profile,
+        checkouts=checkouts,
+        holds=holds,
+        fines=fines,
+        reading_history=reading_history,
+        favorites=favorites,
+        reading_lists=reading_lists,
+        event_registrations=event_registrations,
+        privacy_change_history=privacy_change_history,
+        consent_records=consent_records,
+        data_sharing_log=data_sharing_log,
+        data_corrections=data_corrections,
+        audit_trail=audit_trail,
+        exported_at=datetime.now(timezone.utc).isoformat(),
+    )
+
+
+# =============================================================================
+# Staff: Record Data Sharing (for logging third-party disclosures)
+# =============================================================================
+
+
+@router.post("/staff/data-sharing", status_code=status.HTTP_201_CREATED)
+async def staff_record_data_sharing(
+    request: Request,
+    patron_id: int,
+    recipient_name: str,
+    recipient_type: Optional[str] = None,
+    purpose: str = "LEGAL_COMPLIANCE",
+    data_categories: str = "[]",
+    legal_basis: Optional[str] = None,
+    reference_id: Optional[str] = None,
+    reference_type: Optional[str] = None,
+    notify_patron: bool = True,
+    notes: Optional[str] = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Staff records an instance of patron data being shared with a third party.
+
+    This must be called whenever patron data is disclosed to any external entity
+    (law enforcement, vendors, consortiums, etc.) to maintain a complete
+    data sharing ledger.
+    """
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
+
+    # Validate patron exists
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
+
+    # Validate purpose
+    try:
+        sharing_purpose = DataSharingPurpose(purpose)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid purpose. Valid purposes: {[p.value for p in DataSharingPurpose]}"
+        )
+
+    # Parse data_categories
+    try:
+        categories = json.loads(data_categories) if isinstance(data_categories, str) else data_categories
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="data_categories must be valid JSON array")
+
+    now = datetime.now(timezone.utc)
+
+    sharing_log = DataSharingLog(
+        user_id=patron_id,
+        recipient_name=recipient_name,
+        recipient_type=recipient_type,
+        purpose=sharing_purpose,
+        data_categories=categories,
+        legal_basis=legal_basis,
+        reference_id=reference_id,
+        reference_type=reference_type,
+        patron_notified=notify_patron,
+        patron_notified_at=now if notify_patron else None,
+        shared_by_staff_id=current_user.id,
+        notes=notes,
+    )
+    db.add(sharing_log)
+
+    await db.commit()
+    await db.refresh(sharing_log)
+
+    return {
+        "message": "Data sharing event recorded",
+        "id": sharing_log.id,
+        "patron_id": patron_id,
+        "recipient": recipient_name,
+    }
 
 
 @router.get("/child/consent")

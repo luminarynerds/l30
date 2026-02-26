@@ -34,6 +34,7 @@ from ..models.law_enforcement_request import (
     RequestType,
     WorkflowStatus,
 )
+from ..models.privacy_ledger import DataSharingLog, DataSharingPurpose
 from ..models.reading import ReadingLog
 from ..models.user import User
 from ..schemas.law_enforcement_request import (
@@ -761,6 +762,23 @@ class LawEnforcementService:
             ip_address=ip_address,
             user_agent=user_agent,
         )
+
+        # Auto-log to DataSharingLog for privacy compliance ("who have you shared my data with?")
+        sharing_log = DataSharingLog(
+            user_id=patron.id,
+            recipient_name=le_request.requesting_agency,
+            recipient_type="law_enforcement",
+            purpose=DataSharingPurpose.LAW_ENFORCEMENT_REQUEST,
+            data_categories=exported_data.data_categories_included,
+            legal_basis=le_request.request_type.value,
+            reference_id=str(le_request.id),
+            reference_type="law_enforcement_request",
+            patron_notified=le_request.patron_notification_date is not None,
+            patron_notified_at=le_request.patron_notification_date,
+            shared_by_staff_id=exported_by.id,
+            notes=f"Data exported for law enforcement request {le_request.tracking_number}",
+        )
+        self.db.add(sharing_log)
 
         await self.db.commit()
 
