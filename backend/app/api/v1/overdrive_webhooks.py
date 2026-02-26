@@ -12,7 +12,9 @@ OverDrive webhooks documentation: https://developer.overdrive.com/apis/webhooks
 import hashlib
 import hmac
 import logging
+from collections import OrderedDict
 from datetime import datetime
+from threading import Lock
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
@@ -38,6 +40,64 @@ logger = logging.getLogger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/webhooks/overdrive", tags=["overdrive-webhooks"])
+
+
+# ---------------------------------------------------------------------------
+# Webhook deduplication cache
+# ---------------------------------------------------------------------------
+# In-memory LRU cache of recently processed webhook fingerprints.
+# Prevents duplicate notifications when OverDrive retries delivery.
+# For multi-process deployments, Redis-based dedup should be added.
+# ---------------------------------------------------------------------------
+_DEDUP_MAX_SIZE = 10_000
+_dedup_lock = Lock()
+_processed_webhooks: OrderedDict[str, datetime] = OrderedDict()
+
+# Heartbeat: timestamp of last successfully processed webhook
+last_webhook_at: datetime | None = None
+
+
+def _webhook_fingerprint(event_type: str, data: dict[str, Any]) -> str:
+    """Produce a deterministic fingerprint for dedup."""
+    reserve_id = data.get("reserve_id") or data.get("reserveId") or ""
+    patron_id = data.get("patron_id") or data.get("patronId") or ""
+    raw = f"{event_type}:{reserve_id}:{patron_id}"
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def is_webhook_processed(fingerprint: str) -> bool:
+    """Return True if this webhook was already processed recently."""
+    with _dedup_lock:
+        return fingerprint in _processed_webhooks
+
+
+def mark_webhook_processed(fingerprint: str) -> None:
+    """Record this webhook as processed."""
+    global last_webhook_at
+    with _dedup_lock:
+        _processed_webhooks[fingerprint] = utc_now()
+        # Evict oldest entries beyond max size
+        while len(_processed_webhooks) > _DEDUP_MAX_SIZE:
+            _processed_webhooks.popitem(last=False)
+    last_webhook_at = utc_now()
+
+
+def check_webhook_health(max_gap_minutes: int = 60) -> dict:
+    """Check whether webhooks are arriving within the expected interval."""
+    if last_webhook_at is None:
+        return {
+            "healthy": True,
+            "last_webhook_at": None,
+            "message": "No webhooks received yet since startup",
+        }
+    gap = (utc_now() - last_webhook_at).total_seconds() / 60
+    healthy = gap <= max_gap_minutes
+    return {
+        "healthy": healthy,
+        "last_webhook_at": last_webhook_at.isoformat(),
+        "gap_minutes": round(gap, 1),
+        "message": "OK" if healthy else f"No webhook received in {round(gap)} minutes",
+    }
 
 
 class WebhookPayload(BaseModel):
@@ -145,6 +205,7 @@ async def handle_webhook(
     - hold.expired: Hold has expired
 
     Webhook signature is verified using HMAC-SHA256.
+    Duplicate webhooks are detected and skipped.
     """
     if not settings.overdrive_enabled:
         raise HTTPException(
@@ -184,6 +245,15 @@ async def handle_webhook(
     except Exception as e:
         logger.debug("Failed to record webhook receipt metric: %s", e)
 
+    # --- Deduplication check ---
+    fingerprint = _webhook_fingerprint(payload.event_type, payload.data)
+    if is_webhook_processed(fingerprint):
+        logger.info(
+            f"Duplicate webhook skipped: {payload.event_type} "
+            f"(fingerprint={fingerprint[:12]}...)"
+        )
+        return {"ok": True, "message": f"Duplicate {payload.event_type} skipped"}
+
     # Handle different event types
     try:
         if payload.event_type == "hold.ready":
@@ -198,6 +268,9 @@ async def handle_webhook(
             logger.info(f"Unhandled webhook event type: {payload.event_type}")
 
         await db.commit()
+
+        # Mark as processed AFTER successful commit
+        mark_webhook_processed(fingerprint)
 
         try:
             increment("webhook_received_total", {"source": "overdrive", "event_type": payload.event_type, "status": "processed"})
@@ -470,9 +543,11 @@ async def handle_hold_expired(data: dict[str, Any], db: AsyncSession) -> None:
 
 @router.get("/health")
 async def webhook_health():
-    """Health check endpoint for webhook configuration."""
+    """Health check endpoint for webhook configuration and heartbeat."""
+    heartbeat = check_webhook_health()
     return {
         "ok": True,
         "overdrive_enabled": settings.overdrive_enabled,
         "webhook_configured": bool(getattr(settings, "overdrive_webhook_secret", "")),
+        "webhook_heartbeat": heartbeat,
     }

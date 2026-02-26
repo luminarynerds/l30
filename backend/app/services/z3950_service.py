@@ -419,6 +419,26 @@ class Z3950Service:
 
             root = ET.fromstring(xml_text)
 
+            # Check for SRU diagnostic errors (200 OK with error body)
+            diagnostics = root.findall(
+                f".//{{{_SRU_NS}}}diagnostic"
+            ) or root.findall(".//diagnostic")
+            if diagnostics:
+                diag_messages = []
+                for diag in diagnostics:
+                    msg_elem = diag.find(f"{{{_SRU_NS}}}message") or diag.find("message")
+                    uri_elem = diag.find(f"{{{_SRU_NS}}}uri") or diag.find("uri")
+                    msg = msg_elem.text if msg_elem is not None else "Unknown diagnostic"
+                    uri = uri_elem.text if uri_elem is not None else ""
+                    diag_messages.append(f"{msg} ({uri})" if uri else msg)
+                logger.warning(
+                    f"SRU returned diagnostic errors for {source_name}: "
+                    + "; ".join(diag_messages)
+                )
+                raise Z3950Error(
+                    f"SRU diagnostic error from {source_name}: {'; '.join(diag_messages)}"
+                )
+
             # Find MARCXML records in the SRU response
             marc_records = root.findall(
                 f".//{{{_SRU_NS}}}record"
@@ -501,6 +521,11 @@ class Z3950Service:
             fields = marc_record.get_fields(tag)
             return fields[0] if fields else None
 
+        def _get_subfield(field, code: str) -> str | None:
+            """Safely get a subfield value (pymarc 5.x raises KeyError for missing subfields)."""
+            values = field.get_subfields(code)
+            return values[0] if values else None
+
         try:
             # Control number (001)
             field_001 = _get_field("001")
@@ -510,42 +535,46 @@ class Z3950Service:
             # ISBN (020$a)
             field_020 = _get_field("020")
             if field_020:
-                isbn = field_020["a"]
+                isbn = _get_subfield(field_020, "a")
                 if isbn:
                     result["isbn"] = isbn.split()[0].replace("-", "")
 
             # LC Call Number (050$a)
             field_050 = _get_field("050")
             if field_050:
-                result["lc_call_number"] = field_050["a"]
+                result["lc_call_number"] = _get_subfield(field_050, "a")
 
             # Dewey Decimal (082$a)
             field_082 = _get_field("082")
             if field_082:
-                result["dewey_decimal"] = field_082["a"]
+                result["dewey_decimal"] = _get_subfield(field_082, "a")
 
             # Author (100$a)
             field_100 = _get_field("100")
             if field_100:
-                result["author"] = field_100["a"]
+                result["author"] = _get_subfield(field_100, "a")
 
             # Title (245$a and $b)
             field_245 = _get_field("245")
             if field_245:
                 title_parts = []
-                if field_245["a"]:
-                    title_parts.append(field_245["a"].rstrip(" /:"))
-                if field_245["b"]:
-                    title_parts.append(field_245["b"].rstrip(" /:"))
-                result["title"] = " ".join(title_parts)
+                title_a = _get_subfield(field_245, "a")
+                if title_a:
+                    title_parts.append(title_a.rstrip(" /:"))
+                title_b = _get_subfield(field_245, "b")
+                if title_b:
+                    title_parts.append(title_b.rstrip(" /:"))
+                result["title"] = " ".join(title_parts) if title_parts else None
 
             # Publisher and publication year (260 or 264)
             pub_field = _get_field("264") or _get_field("260")
             if pub_field:
-                if pub_field["b"]:
-                    result["publisher"] = pub_field["b"].rstrip(" ,")
-                if pub_field["c"]:
-                    year_str = pub_field["c"].strip("[].,")
+                pub_b = _get_subfield(pub_field, "b")
+                if pub_b:
+                    result["publisher"] = pub_b.rstrip(" ,")
+                pub_c = _get_subfield(pub_field, "c")
+                if pub_c:
+                    year_str = pub_c.strip("[].,")
                     year_match = re.search(r"\d{4}", year_str)
                     if year_match:
                         result["publication_year"] = int(year_match.group())
@@ -553,7 +582,7 @@ class Z3950Service:
             # Physical description (300$a - page count)
             field_300 = _get_field("300")
             if field_300:
-                extent = field_300["a"]
+                extent = _get_subfield(field_300, "a")
                 if extent:
                     page_match = re.search(r"(\d+)\s*p", extent.lower())
                     if page_match:
@@ -562,12 +591,13 @@ class Z3950Service:
             # Summary/Description (520$a)
             field_520 = _get_field("520")
             if field_520:
-                result["description"] = field_520["a"]
+                result["description"] = _get_subfield(field_520, "a")
 
             # Subject headings (650$a)
             for field in marc_record.get_fields("650"):
-                if field["a"]:
-                    result["subjects"].append(field["a"].rstrip("."))
+                subj = _get_subfield(field, "a")
+                if subj:
+                    result["subjects"].append(subj.rstrip("."))
 
         except Exception as e:
             logger.error(f"Error extracting MARC fields: {e}", exc_info=True)

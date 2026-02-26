@@ -233,6 +233,52 @@ class OverDriveTokenService:
         return result.scalar() or 0
 
 
+    async def revalidate_token(self, user_id: int) -> bool:
+        """
+        Revalidate a stored token against the OverDrive API.
+
+        Catches the case where a provider returns expires_in=3600 but
+        the token is actually already revoked or invalid. Makes a
+        lightweight API call to verify the token is still accepted.
+
+        Args:
+            user_id: The local user ID
+
+        Returns:
+            True if token is valid, False if invalid/missing
+        """
+        token = await self.get_token(user_id)
+        if not token:
+            return False
+
+        try:
+            import httpx
+            from ..core.config import get_settings
+            settings = get_settings()
+
+            # Lightweight check: request patron info with the token
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                response = await client.get(
+                    f"{settings.overdrive_api_base}/v1/patrons/me",
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+
+            if response.status_code == 401:
+                logger.warning(
+                    f"Token revalidation failed for user {user_id}: "
+                    "token rejected by OverDrive (401)"
+                )
+                await self.delete_token(user_id)
+                return False
+
+            return response.status_code == 200
+
+        except Exception as e:
+            logger.error(f"Token revalidation error for user {user_id}: {e}")
+            # On network error, keep the token (don't penalize the user)
+            return True
+
+
 def get_overdrive_token_service(db: AsyncSession) -> OverDriveTokenService:
     """Get OverDrive token service instance."""
     return OverDriveTokenService(db)
