@@ -628,20 +628,15 @@ export async function getAnalyticsCirculationTrends(
   startDate: string,
   endDate: string
 ): Promise<CirculationTrendData> {
-  try {
-    const params = new URLSearchParams({
-      start_date: startDate,
-      end_date: endDate,
-    })
-    const response = await fetchApi<CirculationTrendData>(
-      `/analytics/circulation/trends?${params}`,
-      { token }
-    )
-    return response
-  } catch {
-    // Return mock data for development/fallback
-    return generateMockCirculationData(startDate, endDate)
-  }
+  const params = new URLSearchParams({
+    start_date: startDate,
+    end_date: endDate,
+  })
+  const response = await fetchApi<CirculationTrendData>(
+    `/analytics/circulation/trends?${params}`,
+    { token }
+  )
+  return response
 }
 
 /**
@@ -662,9 +657,6 @@ export async function getAnalyticsPopularItems(
       { token }
     )
     return response
-  } catch {
-    return generateMockPopularItemsData()
-  }
 }
 
 /**
@@ -685,9 +677,6 @@ export async function getAnalyticsFinesSummary(
       { token }
     )
     return response
-  } catch {
-    return generateMockFinesSummaryData(startDate, endDate)
-  }
 }
 
 /**
@@ -697,9 +686,6 @@ export async function getAnalyticsFineAging(token: string): Promise<FineAgingDat
   try {
     const response = await fetchApi<FineAgingData>('/analytics/fines/aging', { token })
     return response
-  } catch {
-    return generateMockFineAgingData()
-  }
 }
 
 /**
@@ -720,9 +706,6 @@ export async function getAnalyticsPaymentMethods(
       { token }
     )
     return response
-  } catch {
-    return generateMockPaymentMethodsData()
-  }
 }
 
 /**
@@ -743,9 +726,6 @@ export async function getAnalyticsWaivedFines(
       { token }
     )
     return response
-  } catch {
-    return generateMockWaivedFinesData()
-  }
 }
 
 /**
@@ -766,9 +746,6 @@ export async function getAnalyticsPatronStats(
       { token }
     )
     return response
-  } catch {
-    return generateMockPatronStatsData(startDate, endDate)
-  }
 }
 
 /**
@@ -789,12 +766,11 @@ export async function getAnalyticsCollectionUsage(
       { token }
     )
     return response
-  } catch {
-    return generateMockCollectionUsageData()
-  }
 }
 
-// ==================== Mock Data Generators ====================
+// ==================== Mock Data Generators (DEPRECATED - kept for backwards compatibility) ====================
+// NOTE: Mock data generators are still present but are no longer used by API functions.
+// If you need mock data for development, use these directly in your tests or development environment.
 
 function generateMockCirculationData(startDate: string, endDate: string): CirculationTrendData {
   const start = new Date(startDate)

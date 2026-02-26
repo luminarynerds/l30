@@ -14,7 +14,7 @@ State Machine Design:
 - Upon completion, the wizard recommends forms, packets, and guides
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -208,7 +208,7 @@ async def get_wizard_progress(
             "time_elapsed_minutes": (
                 (session.completed_at - session.started_at).total_seconds() / 60
                 if session.completed_at else
-                (datetime.utcnow() - session.started_at).total_seconds() / 60
+                (datetime.now(timezone.utc) - session.started_at).total_seconds() / 60
             )
         },
         "can_resume": session.status in ["in_progress", "referred"],

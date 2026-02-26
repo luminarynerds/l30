@@ -110,7 +110,7 @@ async def seed_catalog_items(count: int = 100_000) -> None:
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
     from sqlalchemy.orm import sessionmaker
 
-    database_url = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library")
+    database_url = os.environ["DATABASE_URL"]  # Required - no hardcoded credentials
     engine = create_async_engine(database_url, pool_size=5)
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
@@ -204,7 +204,7 @@ async def run_benchmark(iterations: int = 100) -> dict[str, Any]:
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
     from sqlalchemy.orm import sessionmaker
 
-    database_url = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5434/lsc_library")
+    database_url = os.environ["DATABASE_URL"]  # Required - no hardcoded credentials
     engine = create_async_engine(database_url, pool_size=5)
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 

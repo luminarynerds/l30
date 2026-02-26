@@ -9,7 +9,7 @@ This service handles:
 """
 
 from typing import List, Optional, Dict, Tuple
-from datetime import datetime, date, time
+from datetime import datetime, date, time, timezone
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, desc
@@ -155,7 +155,7 @@ class TutorMatchingService:
         match = LiteracyTutorMatch(
             learner_id=learner_id,
             tutor_id=tutor_id,
-            match_date=datetime.utcnow(),
+            match_date=datetime.now(timezone.utc),
             status=MatchStatus.PROPOSED,
             reason=reason,
             compatibility_score=Decimal(str(compatibility_score)),

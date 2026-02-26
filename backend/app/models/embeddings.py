@@ -12,7 +12,7 @@ Supports:
 - Batch embedding generation tracking
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
 
@@ -329,7 +329,7 @@ class SemanticSearchCache(Base):
 
     def is_expired(self) -> bool:
         """Check if cache entry has expired."""
-        return datetime.utcnow() > self.expires_at
+        return datetime.now(timezone.utc) > self.expires_at
 
     def to_dict(self):
         return {

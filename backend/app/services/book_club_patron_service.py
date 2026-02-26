@@ -6,7 +6,7 @@ discussion threads, replies, and chat message management.
 """
 
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.schemas.book_club_patron import (
     BookClubListItem,
@@ -72,7 +72,7 @@ class BookClubPatronService:
             author_name="",
             title=title,
             content=content,
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(timezone.utc),
         )
 
     @staticmethod
@@ -96,7 +96,7 @@ class BookClubPatronService:
             user_id=user_id,
             author_name="",
             content=content,
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(timezone.utc),
         )
 
     @staticmethod

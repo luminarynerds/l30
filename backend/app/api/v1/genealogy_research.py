@@ -13,7 +13,7 @@ Comprehensive REST API for collaborative genealogy research:
 - External database references
 - Search across all entities
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -1280,7 +1280,7 @@ async def complete_guidance(
 
     suggestion.is_completed = True
     suggestion.completed_by = current_user.id
-    suggestion.completed_at = datetime.utcnow()
+    suggestion.completed_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(suggestion)
     return suggestion

@@ -88,9 +88,15 @@ def _track_payment(payment_type: str, amount: Decimal, staff_id: int) -> None:
         from ...core.metrics import increment
         increment("payment_total", {"type": payment_type, "status": "success"})
         increment("payment_amount_cents_total", {"type": payment_type}, int(amount * 100))
-    except Exception:
-        logger.debug("Failed to emit payment metrics for %s", payment_type)
-        pass
+    except Exception as e:
+        logger.warning(
+            "Failed to emit payment metrics for %s (amount: %s): %s",
+            payment_type,
+            amount,
+            e,
+            exc_info=False
+        )
+        # Don't raise - payment still recorded in DB, but metrics emission failed
     logger.info(
         f"Payment recorded: {payment_type}",
         extra={"payment_type": payment_type, "amount": str(amount), "staff_id": staff_id},

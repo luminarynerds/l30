@@ -4,7 +4,7 @@ Perfectionism Antidotes Service
 Manages perfectionism antidotes, coaching sessions, and growth mindset development.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
 
 from sqlalchemy import and_, func, desc
@@ -119,7 +119,7 @@ class PerfectionismAntidotesService:
 
         if action == "acknowledged":
             user_antidote.times_acknowledged += 1
-            user_antidote.last_reminder_at = datetime.utcnow()
+            user_antidote.last_reminder_at = datetime.now(timezone.utc)
             # Increase confidence slightly
             user_antidote.confidence_level = min(1.0, user_antidote.confidence_level + 0.05)
         elif action == "applied":
@@ -178,7 +178,7 @@ class PerfectionismAntidotesService:
             topic=topic,
             challenge_description=challenge,
             session_status=SessionStatus.SCHEDULED,
-            scheduled_at=datetime.utcnow()
+            scheduled_at=datetime.now(timezone.utc)
         )
         self.db.add(session)
         self.db.commit()
@@ -272,7 +272,7 @@ class PerfectionismAntidotesService:
             raise ValueError(f"Milestone {milestone_id} not found")
 
         milestone.is_celebrated = True
-        milestone.celebration_date = datetime.utcnow()
+        milestone.celebration_date = datetime.now(timezone.utc)
         self.db.commit()
         self.db.refresh(milestone)
 
@@ -288,7 +288,7 @@ class PerfectionismAntidotesService:
             user_id=user_id,
             antidote_id=antidote_id,
             reminder_text=reminder_text,
-            reminder_date=datetime.utcnow()
+            reminder_date=datetime.now(timezone.utc)
         )
         self.db.add(reminder)
         self.db.commit()
@@ -317,7 +317,7 @@ class PerfectionismAntidotesService:
             raise ValueError(f"Reminder {reminder_id} not found")
 
         reminder.was_acknowledged = True
-        reminder.acknowledged_at = datetime.utcnow()
+        reminder.acknowledged_at = datetime.now(timezone.utc)
         reminder.user_reflection = reflection
 
         self.db.commit()
