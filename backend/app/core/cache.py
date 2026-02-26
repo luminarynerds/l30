@@ -4,9 +4,12 @@ import json
 import hashlib
 import logging
 import ssl
+import threading
+import time
 import uuid
+from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Optional, Any, Dict, Callable, TypeVar
+from typing import Optional, Any, Dict, Callable, List, TypeVar
 from datetime import datetime
 
 import redis.asyncio as aioredis
@@ -18,6 +21,166 @@ T = TypeVar('T')
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+
+# =============================================================================
+# Cache Metrics — Thread-safe hit/miss/error/latency tracking
+# =============================================================================
+
+class CacheMetrics:
+    """Thread-safe cache metrics collector.
+
+    Tracks hit/miss/error counts per cache key prefix and average latency
+    for get and set operations.  All counters use a threading lock for
+    atomicity — this is cheap because the critical section is tiny
+    (integer increment).
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        # Counts keyed by prefix (e.g. "catalog:", "patron:")
+        self._hits: Dict[str, int] = defaultdict(int)
+        self._misses: Dict[str, int] = defaultdict(int)
+        self._errors: Dict[str, int] = defaultdict(int)
+        # Latency tracking (cumulative seconds and count)
+        self._get_latency_sum: float = 0.0
+        self._get_latency_count: int = 0
+        self._set_latency_sum: float = 0.0
+        self._set_latency_count: int = 0
+        # TTL distribution buckets keyed by prefix
+        # Each set operation records the TTL into one of four buckets
+        self._ttl_buckets: Dict[str, Dict[str, int]] = defaultdict(
+            lambda: {"<1min": 0, "1-5min": 0, "5-30min": 0, "30min+": 0}
+        )
+
+    # -- helpers to extract prefix from a cache key -------------------------
+
+    @staticmethod
+    def _extract_prefix(key: str) -> str:
+        """Return the first colon-delimited segment of *key* as the prefix.
+
+        Examples:
+            ``catalog:search:abc123`` -> ``catalog:``
+            ``patron:abc``            -> ``patron:``
+            ``nocolon``               -> ``other:``
+        """
+        idx = key.find(":")
+        if idx == -1:
+            return "other:"
+        return key[: idx + 1]
+
+    # -- recording methods --------------------------------------------------
+
+    def record_hit(self, key: str) -> None:
+        prefix = self._extract_prefix(key)
+        with self._lock:
+            self._hits[prefix] += 1
+
+    def record_miss(self, key: str) -> None:
+        prefix = self._extract_prefix(key)
+        with self._lock:
+            self._misses[prefix] += 1
+
+    def record_error(self, key: str) -> None:
+        prefix = self._extract_prefix(key)
+        with self._lock:
+            self._errors[prefix] += 1
+
+    def record_get_latency(self, seconds: float) -> None:
+        with self._lock:
+            self._get_latency_sum += seconds
+            self._get_latency_count += 1
+
+    def record_set_latency(self, seconds: float) -> None:
+        with self._lock:
+            self._set_latency_sum += seconds
+            self._set_latency_count += 1
+
+    def record_ttl(self, key: str, ttl_seconds: int) -> None:
+        prefix = self._extract_prefix(key)
+        if ttl_seconds < 60:
+            bucket = "<1min"
+        elif ttl_seconds < 300:
+            bucket = "1-5min"
+        elif ttl_seconds < 1800:
+            bucket = "5-30min"
+        else:
+            bucket = "30min+"
+        with self._lock:
+            self._ttl_buckets[prefix][bucket] += 1
+
+    # -- query methods ------------------------------------------------------
+
+    def snapshot(self) -> Dict[str, Any]:
+        """Return a point-in-time copy of all metrics."""
+        with self._lock:
+            all_prefixes = sorted(
+                set(self._hits.keys())
+                | set(self._misses.keys())
+                | set(self._errors.keys())
+            )
+            per_prefix = {}
+            for pfx in all_prefixes:
+                hits = self._hits.get(pfx, 0)
+                misses = self._misses.get(pfx, 0)
+                errors = self._errors.get(pfx, 0)
+                total = hits + misses
+                per_prefix[pfx] = {
+                    "hits": hits,
+                    "misses": misses,
+                    "errors": errors,
+                    "hit_rate": round(hits / total, 4) if total else 0.0,
+                }
+
+            avg_get = (
+                round(self._get_latency_sum / self._get_latency_count, 6)
+                if self._get_latency_count
+                else 0.0
+            )
+            avg_set = (
+                round(self._set_latency_sum / self._set_latency_count, 6)
+                if self._set_latency_count
+                else 0.0
+            )
+
+            ttl_dist = {k: dict(v) for k, v in self._ttl_buckets.items()}
+
+            return {
+                "per_prefix": per_prefix,
+                "latency": {
+                    "avg_get_seconds": avg_get,
+                    "avg_set_seconds": avg_set,
+                    "total_gets": self._get_latency_count,
+                    "total_sets": self._set_latency_count,
+                },
+                "ttl_distribution": ttl_dist,
+            }
+
+    def reset(self) -> None:
+        """Reset all counters — useful for testing."""
+        with self._lock:
+            self._hits.clear()
+            self._misses.clear()
+            self._errors.clear()
+            self._get_latency_sum = 0.0
+            self._get_latency_count = 0
+            self._set_latency_sum = 0.0
+            self._set_latency_count = 0
+            self._ttl_buckets.clear()
+
+
+# Singleton instance
+_cache_metrics = CacheMetrics()
+
+
+def get_cache_metrics() -> Dict[str, Any]:
+    """Return structured cache metrics data (thread-safe snapshot)."""
+    return _cache_metrics.snapshot()
+
+
+def get_cache_metrics_collector() -> CacheMetrics:
+    """Return the singleton CacheMetrics collector instance."""
+    return _cache_metrics
 
 redis_client: Optional[aioredis.Redis] = None
 
@@ -174,17 +337,26 @@ async def get_cached(key: str) -> Optional[Any]:
     Returns:
         Cached value if found, None otherwise
     """
+    t0 = time.monotonic()
     try:
         client = await get_redis()
         if client is None:
             logger.warning("Redis client is None, cache unavailable")
             _track_cache_fallback("redis_unavailable")
+            _cache_metrics.record_miss(key)
             return None
         value = await client.get(key)
+        elapsed = time.monotonic() - t0
+        _cache_metrics.record_get_latency(elapsed)
         if value:
+            _cache_metrics.record_hit(key)
             return json.loads(value)
+        _cache_metrics.record_miss(key)
         return None
     except (redis.exceptions.RedisError, json.JSONDecodeError, OSError) as e:
+        elapsed = time.monotonic() - t0
+        _cache_metrics.record_get_latency(elapsed)
+        _cache_metrics.record_error(key)
         logger.warning(
             f"Cache get error for key {key}: {str(e)}",
             extra={"error_type": type(e).__name__, "key": key},
@@ -201,6 +373,7 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
         value: Value to cache (must be JSON serializable)
         ttl_seconds: Time-to-live in seconds (default: 300 = 5 minutes)
     """
+    t0 = time.monotonic()
     try:
         client = await get_redis()
         if client is None:
@@ -209,7 +382,13 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
             return
         serialized = json.dumps(value, default=_json_serializer)
         await client.setex(key, ttl_seconds, serialized)
+        elapsed = time.monotonic() - t0
+        _cache_metrics.record_set_latency(elapsed)
+        _cache_metrics.record_ttl(key, ttl_seconds)
     except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
+        elapsed = time.monotonic() - t0
+        _cache_metrics.record_set_latency(elapsed)
+        _cache_metrics.record_error(key)
         logger.warning(
             f"Cache set error for key {key}: {str(e)}",
             extra={"error_type": type(e).__name__, "key": key},

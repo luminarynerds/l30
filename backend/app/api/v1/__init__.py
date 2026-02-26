@@ -59,6 +59,7 @@ from .staff import rooms as staff_rooms
 from . import (
     admin,
     admin_analytics,
+    cache_dashboard,
     ai_settings,
     ai_tools,
     announcements,
@@ -231,6 +232,7 @@ __all__ = [
     # Other modules
     "admin",
     "admin_analytics",
+    "cache_dashboard",
     "ai_settings",
     "ai_tools",
     "announcements",

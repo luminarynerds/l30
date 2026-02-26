@@ -2,6 +2,8 @@ import hashlib
 import logging
 import re
 import secrets
+import time
+from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any, Optional
 
@@ -80,6 +82,17 @@ COMMON_PASSWORDS = {
 # Redis client for token revocation list
 _redis_client: Optional["redis.Redis"] = None
 
+# In-memory cache for graceful Redis degradation (circuit breaker)
+# Maps token_hash -> timestamp_verified
+_TOKEN_VERIFY_CACHE: OrderedDict[str, float] = OrderedDict()
+_TOKEN_CACHE_MAX_SIZE = 10000
+_TOKEN_CACHE_TTL_SECONDS = 300  # 5 minutes — accept this security window during Redis outage
+_redis_available = True
+_redis_last_check = 0.0
+_REDIS_RETRY_INTERVAL = 10.0  # seconds between Redis reconnection attempts
+_redis_last_warning = 0.0
+_REDIS_WARNING_INTERVAL = 60.0  # seconds between Redis warning log messages
+
 
 def get_redis_client() -> Optional["redis.Redis"]:
     """Get or create Redis client for token revocation list.
@@ -112,37 +125,109 @@ def _token_revocation_key(token: str) -> str:
     return f"token_revocation:{token_hash}"
 
 
+def _get_token_hash(token: str) -> str:
+    """Extract the hash portion used for cache keys.
+
+    Returns the SHA-256 hex digest of the token, which matches the hash
+    used in _token_revocation_key().
+    """
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _cache_put(token_hash: str, timestamp: float) -> None:
+    """Add a verified token to the in-memory cache, evicting oldest if full."""
+    # Move to end if already present (LRU behavior)
+    if token_hash in _TOKEN_VERIFY_CACHE:
+        _TOKEN_VERIFY_CACHE.move_to_end(token_hash)
+    _TOKEN_VERIFY_CACHE[token_hash] = timestamp
+    # Evict oldest entries if cache exceeds max size
+    while len(_TOKEN_VERIFY_CACHE) > _TOKEN_CACHE_MAX_SIZE:
+        _TOKEN_VERIFY_CACHE.popitem(last=False)
+
+
+def _cache_check(token_hash: str) -> bool | None:
+    """Check if a token hash is in the in-memory cache and still valid.
+
+    Returns:
+        True if cached and still within TTL (token was recently verified as non-revoked).
+        None if not cached or cache entry has expired.
+    """
+    if token_hash not in _TOKEN_VERIFY_CACHE:
+        return None
+    cached_time = _TOKEN_VERIFY_CACHE[token_hash]
+    if time.monotonic() - cached_time > _TOKEN_CACHE_TTL_SECONDS:
+        # Expired entry — remove it
+        _TOKEN_VERIFY_CACHE.pop(token_hash, None)
+        return None
+    return True
+
+
 def is_token_revoked(token: str) -> bool:
     """Check if token is in the revocation list.
 
-    SECURITY: Fails CLOSED when Redis is unavailable — tokens are treated as
-    revoked when revocation status cannot be confirmed. This prevents logged-out
-    users from retaining access during Redis outages.
+    Uses a circuit breaker pattern with an in-memory LRU cache for graceful
+    Redis degradation. When Redis is available, tokens are checked against
+    the revocation list and non-revoked tokens are cached. When Redis is
+    unavailable, recently-verified tokens are allowed through using the cache,
+    while unknown tokens are still rejected (fail-secure).
+
+    SECURITY: Fails CLOSED for tokens that were never verified — only tokens
+    that were recently confirmed as non-revoked get a grace period during
+    Redis outages. This balances availability (no mass logout) with security
+    (unknown tokens are still rejected).
 
     Args:
         token: JWT token to check
 
     Returns:
         True if token is revoked OR revocation status cannot be determined
+        for unknown tokens
     """
-    try:
-        redis_client = get_redis_client()
-        if redis_client is None:
-            logger.error(
-                "Redis unavailable for token revocation check — treating token as revoked (fail-secure). "
-                "Users must re-authenticate once Redis recovers."
-            )
-            return True
+    global _redis_available, _redis_last_check, _redis_last_warning
 
-        revocation_key = _token_revocation_key(token)
-        is_revoked = redis_client.exists(revocation_key) > 0
-        return is_revoked
-    except Exception as e:
-        logger.error(
-            f"Error checking token revocation (Redis unavailable): {str(e)} — "
-            f"treating token as revoked (fail-secure)"
-        )
-        return True
+    token_hash = _get_token_hash(token)
+    now = time.monotonic()
+
+    # --- Normal path: try Redis first ---
+    if _redis_available or (now - _redis_last_check >= _REDIS_RETRY_INTERVAL):
+        try:
+            redis_client = get_redis_client()
+            if redis_client is None:
+                raise ConnectionError("Redis client unavailable")
+
+            revocation_key = _token_revocation_key(token)
+            is_revoked = redis_client.exists(revocation_key) > 0
+
+            # Redis is working — mark as available
+            if not _redis_available:
+                logger.info("Redis connection restored for token revocation checks")
+            _redis_available = True
+
+            # Cache non-revoked tokens for fallback during future outages
+            if not is_revoked:
+                _cache_put(token_hash, now)
+
+            return is_revoked
+
+        except Exception as e:
+            # Redis failed — enter degraded mode
+            _redis_last_check = now
+            if _redis_available or (now - _redis_last_warning >= _REDIS_WARNING_INTERVAL):
+                logger.warning(
+                    f"Redis unavailable for token revocation check: {str(e)} — "
+                    f"falling back to in-memory cache for recently verified tokens"
+                )
+                _redis_last_warning = now
+            _redis_available = False
+
+    # --- Degraded path: Redis is down, use in-memory cache ---
+    cache_result = _cache_check(token_hash)
+    if cache_result is True:
+        # Token was recently verified as non-revoked — allow it through
+        return False
+
+    # Unknown or expired token — fail-secure
+    return True
 
 
 def revoke_token(token: str, expiry_seconds: int) -> None:
@@ -161,6 +246,10 @@ def revoke_token(token: str, expiry_seconds: int) -> None:
         of users believing they are logged out when their tokens are not actually
         revoked.
     """
+    # Also remove from in-memory cache to ensure immediate logout
+    token_hash = _get_token_hash(token)
+    _TOKEN_VERIFY_CACHE.pop(token_hash, None)
+
     redis_client = get_redis_client()
     if redis_client is None:
         logger.error("Redis not available for token revocation - logout failed")
@@ -176,6 +265,23 @@ def revoke_token(token: str, expiry_seconds: int) -> None:
         # SECURITY: Raise exception to ensure logout fails visibly
         # Better to fail logout than silently allow continued access
         raise Exception(f"Token revocation failed: {str(e)}")
+
+
+def get_token_cache_status() -> dict:
+    """Return token verification cache status for monitoring.
+
+    Provides visibility into the circuit breaker state, which is useful
+    for operational monitoring and alerting when Redis is degraded.
+
+    Returns:
+        dict with keys: redis_available, cached_tokens, cache_max_size, cache_ttl_seconds
+    """
+    return {
+        "redis_available": _redis_available,
+        "cached_tokens": len(_TOKEN_VERIFY_CACHE),
+        "cache_max_size": _TOKEN_CACHE_MAX_SIZE,
+        "cache_ttl_seconds": _TOKEN_CACHE_TTL_SECONDS,
+    }
 
 
 class PasswordValidationError(Exception):
