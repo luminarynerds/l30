@@ -10,7 +10,7 @@ Manages equipment inventory (laptops, hotspots, projectors, etc.) with:
 """
 
 import enum
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
 
@@ -196,7 +196,9 @@ class Equipment(Base):
     total_checkouts = Column(Integer, default=0, nullable=False)
     is_high_demand = Column(Boolean, default=False, nullable=False)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True)
     retired_at = Column(DateTime(timezone=True), nullable=True)
 
     # Created by (SET NULL: preserve equipment audit trail if user deleted)
@@ -308,7 +310,9 @@ class EquipmentCheckout(Base):
     deposit_refund_amount = Column(Numeric(10, 2), nullable=True)  # May differ if damage deducted
     deposit_deduction_reason = Column(Text, nullable=True)  # Reason for partial/no refund
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True)
 
     # Relationships
     equipment = relationship("Equipment", back_populates="checkouts")
@@ -367,7 +371,9 @@ class EquipmentAgreement(Base):
     # Notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="equipment_agreements")
@@ -379,7 +385,7 @@ class EquipmentAgreement(Base):
         """Check if agreement is currently valid."""
         if self.status != AgreementStatus.SIGNED:
             return False
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         if self.valid_until and now > self.valid_until:
             return False
         return True
@@ -447,7 +453,9 @@ class EquipmentMaintenance(Base):
     followup_notes = Column(Text, nullable=True)
     followup_date = Column(Date, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True)
 
     # Relationships
     equipment = relationship("Equipment", back_populates="maintenance_records")
@@ -517,7 +525,9 @@ class EquipmentReservation(Base):
     # Notes
     notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True)
 
     # Relationships
     equipment = relationship("Equipment", back_populates="reservations")
@@ -562,7 +572,9 @@ class EquipmentConditionLog(Base):
     # Recorded by (SET NULL: preserve condition log history)
     recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True)
 
     # Relationships
     equipment = relationship("Equipment", back_populates="condition_logs")
@@ -654,7 +666,9 @@ class EquipmentAlert(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True)
 
     # Relationships
     equipment = relationship("Equipment")
@@ -689,3 +703,74 @@ By signing this agreement, I acknowledge and agree to the following terms:
 
 I have read and understand this agreement and agree to abide by its terms.
 """
+
+# Laptop-specific lending agreement template
+LAPTOP_LENDING_AGREEMENT = """
+LAPTOP LENDING AGREEMENT
+Little Schitt Creek Public Library
+
+By signing this agreement, I acknowledge and agree to the following terms and conditions
+for the borrowing of a library laptop computer:
+
+1. RESPONSIBILITY: I accept full responsibility for the laptop checked out to me, including
+   the power adapter, carrying case, and any other included accessories.
+
+2. CARE AND HANDLING: I agree to:
+   a. Handle the laptop with care and keep it in the provided carrying case during transport.
+   b. Keep food and beverages away from the laptop at all times.
+   c. Store the laptop in a safe, dry location and not expose it to extreme temperatures.
+   d. Not leave the laptop unattended in a vehicle or public place.
+
+3. SOFTWARE RESTRICTIONS: I agree to:
+   a. Not install, download, or modify any software on the laptop.
+   b. Not change any system settings, passwords, or configurations.
+   c. Not attempt to bypass any security settings or content filters.
+
+4. ACCEPTABLE USE: I agree to:
+   a. Use the laptop only for lawful purposes.
+   b. Not access, download, or distribute inappropriate, illegal, or copyrighted content.
+   c. Not use the laptop for any commercial or for-profit purposes.
+
+5. DATA AND PRIVACY: I understand that:
+   a. The library will perform a full system reset upon the laptop's return.
+   b. Any personal data, files, or accounts saved on the laptop will be permanently deleted.
+   c. I am responsible for backing up any personal work before returning the laptop.
+   d. The library is not responsible for any data loss.
+
+6. INTERNET USE: I understand that the laptop may provide internet access and I agree to
+   comply with the library's Internet Use Policy at all times.
+
+7. REPLACEMENT COST: I understand that I am financially responsible for the full replacement
+   cost of the laptop and accessories if lost, stolen, or damaged beyond normal wear and tear.
+
+8. TIMELY RETURN: I agree to return the laptop and all accessories by the due date.
+   Late returns will incur fines and may result in suspension of borrowing privileges.
+
+9. DAMAGE REPORTING: I agree to immediately report any damage, malfunction, or loss
+   to library staff. I will not attempt to repair the laptop myself.
+
+10. CHECKOUT PERIOD: The standard laptop checkout period is 7 days with a maximum of
+    1 renewal, subject to availability. I agree to return the laptop promptly if recalled.
+
+I have read and understand this Laptop Lending Agreement and agree to abide by all terms
+and conditions. I understand that failure to comply may result in fines, loss of borrowing
+privileges, and/or liability for repair or replacement costs.
+"""
+
+# Map of equipment-type-specific agreement templates
+EQUIPMENT_AGREEMENT_TEMPLATES: dict[str, str] = {
+    EquipmentType.LAPTOP.value: LAPTOP_LENDING_AGREEMENT,
+}
+
+
+def get_agreement_template(equipment_type: "EquipmentType | None" = None) -> str:
+    """Return the appropriate agreement template for an equipment type.
+
+    Falls back to the default template for types without a specific one.
+    """
+    if equipment_type is not None:
+        type_value = equipment_type.value if hasattr(equipment_type, "value") else equipment_type
+        template = EQUIPMENT_AGREEMENT_TEMPLATES.get(type_value)
+        if template:
+            return template
+    return DEFAULT_EQUIPMENT_AGREEMENT
