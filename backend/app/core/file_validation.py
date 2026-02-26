@@ -18,7 +18,8 @@ ALLOWED_SIGNATURES = {
     b'\xff\xd8\xff': 'image/jpeg',
     b'GIF87a': 'image/gif',
     b'GIF89a': 'image/gif',
-    b'RIFF': 'image/webp',  # WebP (need to also check for WEBP after RIFF)
+    # Note: WebP validation is special-cased in validate_file_type()
+    # since it requires checking both RIFF header AND WEBP signature at offset 8
 }
 
 # Maximum file sizes by category (in bytes)
@@ -51,7 +52,19 @@ def validate_file_type(content_start: bytes, filename: str) -> Optional[str]:
         logger.warning(f"Rejected file with disallowed extension: {ext}")
         return None
 
-    # Check magic bytes
+    # Special case: WebP requires both RIFF header AND WEBP signature at offset 8
+    # (RIFF is shared with WAV, AVI, and other formats)
+    if ext == '.webp':
+        if (len(content_start) >= 12 and
+            content_start[:4] == b'RIFF' and
+            content_start[8:12] == b'WEBP'):
+            return 'image/webp'
+        logger.warning(
+            f"Rejected file {filename}: RIFF file without WEBP signature at offset 8"
+        )
+        return None
+
+    # Check magic bytes for other types
     for signature, mime_type in ALLOWED_SIGNATURES.items():
         if content_start.startswith(signature):
             return mime_type
