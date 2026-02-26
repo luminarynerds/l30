@@ -185,16 +185,19 @@ class TestDedup:
             "app.core.email_safeguards._get_redis_client",
             return_value=mock_redis,
         ), patch(
-            "app.core.email_safeguards._today_key",
-            return_value="2026-02-25",
+            "app.core.email_safeguards.get_settings",
+        ) as mock_settings, patch(
+            "app.core.email_safeguards._dedup_window_key",
+            return_value="2026-02-26",
         ):
+            mock_settings.return_value.email_dedup_window_hours = 24
             from app.core.email_safeguards import check_dedup
 
             await check_dedup(patron_id=42, notification_type="hold_ready")
 
             # Verify the correct key was checked
             mock_redis.exists.assert_called_once_with(
-                "email:dedup:42:hold_ready:2026-02-25"
+                "email:dedup:42:hold_ready:2026-02-26"
             )
 
 
@@ -213,8 +216,8 @@ class TestMarkSent:
         ), patch(
             "app.core.email_safeguards.get_settings",
         ) as mock_settings, patch(
-            "app.core.email_safeguards._today_key",
-            return_value="2026-02-25",
+            "app.core.email_safeguards._dedup_window_key",
+            return_value="2026-02-26",
         ):
             mock_settings.return_value.email_dedup_window_hours = 24
             from app.core.email_safeguards import mark_sent
@@ -222,7 +225,7 @@ class TestMarkSent:
             await mark_sent(patron_id=42, notification_type="hold_ready")
 
             mock_redis.setex.assert_called_once_with(
-                "email:dedup:42:hold_ready:2026-02-25",
+                "email:dedup:42:hold_ready:2026-02-26",
                 24 * 3600,  # 24 hours in seconds
                 "1",
             )
