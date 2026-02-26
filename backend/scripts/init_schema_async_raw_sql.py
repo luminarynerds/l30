@@ -99,11 +99,13 @@ async def execute_sql_async(sql_statements):
 
         print(f"Connected to PostgreSQL ({host}/{db_name})")
 
-        # Check if tables already exist - skip recreation if schema is present
+        # Check if schema is fully initialized (all or nearly all tables exist)
+        # Only skip if we have a complete schema (>500 tables expected, allow for apscheduler tables)
         existing_count = await conn.fetchval(
             "SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE 'apscheduler%'"
         )
-        if existing_count > 10:
+        EXPECTED_TABLE_COUNT = 530  # Conservative estimate of all models (~536 tables)
+        if existing_count > EXPECTED_TABLE_COUNT * 0.95:  # 95% complete = ~503 tables
             print(f"✅ Schema already exists ({existing_count} tables). Skipping initialization.")
             await conn.close()
             return True
