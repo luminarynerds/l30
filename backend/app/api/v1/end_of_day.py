@@ -111,8 +111,8 @@ class CreateSessionRequest(BaseModel):
 
 
 class ExecuteTaskRequest(BaseModel):
-    """Request to execute a specific task"""
-    task_id: int = Field(..., description="ID of task to execute")
+    """Request to execute a specific task with optional staff-provided data"""
+    task_data: Optional[dict] = Field(None, description="Staff-provided data (e.g., drawer_count, discrepancy_notes)")
 
 
 class SecurityCheckRequest(BaseModel):
@@ -266,6 +266,7 @@ async def complete_session(
 @router.post("/tasks/{task_id}/execute", response_model=EODTaskResponse)
 async def execute_task(
     task_id: int,
+    request: Optional[ExecuteTaskRequest] = None,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -274,11 +275,15 @@ async def execute_task(
 
     Runs the task (e.g., generates holds pull list, sends notices, etc.)
     and updates its status. Most tasks complete automatically in seconds.
+
+    Optionally accepts task_data in the request body for manual tasks
+    like close_registers (e.g., drawer_count, discrepancy_notes).
     """
     task = await get_or_404(db, EODTask, task_id, "Task not found")
 
     try:
-        await EndOfDayService.execute_task(db, task, current_user.id)
+        staff_task_data = request.task_data if request else None
+        await EndOfDayService.execute_task(db, task, current_user.id, task_data=staff_task_data)
         await db.commit()
 
         logger.info(f"EOD task executed: {task.id} ({task.task_type}) by user {current_user.id}")
