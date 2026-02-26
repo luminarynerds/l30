@@ -41,6 +41,31 @@ def _current_hour_key() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")
 
 
+def _dedup_window_key(dedup_window_hours: int) -> str:
+    """Return time-bucketed key matching the dedup window granularity.
+
+    For windows < 24 hours, buckets by hour division.
+    For windows >= 24 hours, uses daily granularity.
+
+    Args:
+        dedup_window_hours: The configured dedup window in hours
+
+    Returns:
+        A time key with granularity matching the window (e.g., "2026-02-25-06h" for 6-hour window)
+    """
+    now = datetime.now(timezone.utc)
+
+    # For 24+ hour windows, use daily granularity
+    if dedup_window_hours >= 24:
+        return now.strftime("%Y-%m-%d")
+
+    # For sub-day windows, use hour-bucketed granularity
+    # Calculate which bucket of the day we're in
+    window = max(1, dedup_window_hours)
+    hour_bucket = (now.hour // window) * window
+    return now.strftime("%Y-%m-%d") + f"-{hour_bucket:02d}h"
+
+
 async def check_daily_cap() -> bool:
     """Check whether the daily email send cap has been reached.
 
@@ -139,7 +164,8 @@ async def increment_daily_count() -> int:
 async def check_dedup(patron_id: int, notification_type: str) -> bool:
     """Check whether a duplicate notification was recently sent.
 
-    Uses Redis key ``email:dedup:{patron_id}:{notification_type}:{YYYY-MM-DD}``.
+    Uses Redis key with time-bucketed granularity matching the configured
+    dedup window: ``email:dedup:{patron_id}:{notification_type}:{time_key}``.
 
     Args:
         patron_id: The patron's database ID.
@@ -155,7 +181,9 @@ async def check_dedup(patron_id: int, notification_type: str) -> bool:
         if client is None:
             return True  # fail-open
 
-        key = f"email:dedup:{patron_id}:{notification_type}:{_today_key()}"
+        settings = get_settings()
+        time_key = _dedup_window_key(settings.email_dedup_window_hours)
+        key = f"email:dedup:{patron_id}:{notification_type}:{time_key}"
         exists = await client.exists(key)
         if exists:
             logger.info(
@@ -187,8 +215,8 @@ async def check_dedup(patron_id: int, notification_type: str) -> bool:
 async def mark_sent(patron_id: int, notification_type: str) -> None:
     """Mark a notification as sent for deduplication purposes.
 
-    Sets the dedup key with a TTL of ``email_dedup_window_hours * 3600``
-    seconds.
+    Sets the dedup key with time-bucketed granularity matching the configured
+    window, with a TTL of ``email_dedup_window_hours * 3600`` seconds.
 
     Args:
         patron_id: The patron's database ID.
@@ -200,7 +228,8 @@ async def mark_sent(patron_id: int, notification_type: str) -> None:
             return
 
         settings = get_settings()
-        key = f"email:dedup:{patron_id}:{notification_type}:{_today_key()}"
+        time_key = _dedup_window_key(settings.email_dedup_window_hours)
+        key = f"email:dedup:{patron_id}:{notification_type}:{time_key}"
         ttl_seconds = settings.email_dedup_window_hours * 3600
         await client.setex(key, ttl_seconds, "1")
     except Exception as e:
