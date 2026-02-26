@@ -23,7 +23,9 @@ from ..core.financial_config import FinancialConfig
 from ..core.error_codes import ErrorCode
 from ..core.exceptions import ConflictError
 from ..models.circulation import Checkout, CheckoutStatus
-from ..models.fine import Fine, FineStatus, FineType
+from ..models.fine import (
+    CheckClearanceStatus, Fine, FinePaymentHistory, FineStatus, FineType, PaymentMethod,
+)
 from ..models.user import PatronStatus, User
 from app.core.datetime_utils import utc_now
 
@@ -490,11 +492,207 @@ async def check_and_lift_on_fine_payment(
     balance = result.scalar() or Decimal("0.00")
 
     if balance < threshold:
+        # Before lifting, check if any pending check payments exist for this user.
+        # If a check hasn't cleared yet, don't lift the suspension — the balance
+        # might bounce back up when the check is marked as bounced.
+        pending_checks = await has_pending_check_payments(user_id, db)
+        if pending_checks:
+            logger.info(
+                f"Suspension NOT auto-lifted for user {user_id}: "
+                f"pending check payment(s) awaiting clearance"
+            )
+            return None
+
         # Fines below threshold, lift suspension
         await lift_suspension(user, db, auto=True)
         return user
 
     return None
+
+
+async def has_pending_check_payments(user_id: int, db: AsyncSession) -> bool:
+    """
+    Check if a user has any check payments still pending clearance.
+
+    Args:
+        user_id: User to check
+        db: Database session
+
+    Returns:
+        True if there are uncleared check payments
+    """
+    stmt = select(func.count(FinePaymentHistory.id)).where(
+        FinePaymentHistory.user_id == user_id,
+        FinePaymentHistory.payment_method == PaymentMethod.check,
+        FinePaymentHistory.check_clearance_status == CheckClearanceStatus.pending,
+    )
+    result = await db.execute(stmt)
+    count = result.scalar() or 0
+    return count > 0
+
+
+async def handle_bounced_check(
+    payment_id: int,
+    db: AsyncSession,
+    staff_id: int,
+) -> FinePaymentHistory:
+    """
+    Handle a bounced check by reversing the payment and re-suspending the patron.
+
+    Args:
+        payment_id: ID of the FinePaymentHistory record for the bounced check
+        db: Database session
+        staff_id: Staff member recording the bounce
+
+    Returns:
+        Updated FinePaymentHistory record
+
+    Raises:
+        ConflictError: If payment is not a pending check or already processed
+    """
+    # Get the payment record
+    result = await db.execute(
+        select(FinePaymentHistory)
+        .where(FinePaymentHistory.id == payment_id)
+        .with_for_update()
+    )
+    payment = result.scalar_one_or_none()
+
+    if not payment:
+        raise ConflictError(
+            code=ErrorCode.INVALID_STATE,
+            message="Payment record not found"
+        )
+
+    if payment.payment_method != PaymentMethod.check:
+        raise ConflictError(
+            code=ErrorCode.INVALID_STATE,
+            message="Only check payments can be marked as bounced"
+        )
+
+    if payment.check_clearance_status == CheckClearanceStatus.bounced:
+        raise ConflictError(
+            code=ErrorCode.INVALID_STATE,
+            message="This check has already been marked as bounced"
+        )
+
+    if payment.check_clearance_status == CheckClearanceStatus.cleared:
+        raise ConflictError(
+            code=ErrorCode.INVALID_STATE,
+            message="Cannot bounce a check that has already cleared"
+        )
+
+    now = utc_now()
+
+    # Mark the check as bounced
+    payment.check_clearance_status = CheckClearanceStatus.bounced
+    payment.check_bounced_at = now
+    payment.check_bounced_by_id = staff_id
+    payment.notes = (payment.notes or "") + f"\n[{now.isoformat()}] CHECK BOUNCED - reversed by staff {staff_id}"
+
+    # Reverse the payment on the fine
+    fine_result = await db.execute(
+        select(Fine).where(Fine.id == payment.fine_id).with_for_update()
+    )
+    fine = fine_result.scalar_one_or_none()
+
+    if fine:
+        fine.amount_paid = max(Decimal("0.00"), fine.amount_paid - payment.amount)
+        if fine.amount_paid <= Decimal("0.00"):
+            fine.status = FineStatus.unpaid
+            fine.paid_at = None
+        else:
+            fine.status = FineStatus.partial
+
+        fine.notes = (fine.notes or "") + f"\n[{now.isoformat()}] Payment reversed: check bounced (receipt: {payment.receipt_number})"
+
+    # Re-suspend the patron if they were unsuspended
+    if payment.user_id:
+        user_result = await db.execute(
+            select(User).where(User.id == payment.user_id)
+        )
+        user = user_result.scalar_one_or_none()
+
+        if user and user.patron_status == PatronStatus.ACTIVE:
+            await suspend_patron(
+                patron=user,
+                db=db,
+                reason=f"Automatic suspension: Check payment bounced (receipt: {payment.receipt_number})",
+                suspended_by_id=staff_id,
+                suspended_until=None,
+            )
+
+    logger.warning(
+        f"Check bounced for payment {payment_id}",
+        extra={
+            "payment_id": payment_id,
+            "fine_id": payment.fine_id,
+            "user_id": payment.user_id,
+            "amount": str(payment.amount),
+            "staff_id": staff_id,
+        }
+    )
+
+    return payment
+
+
+async def handle_check_cleared(
+    payment_id: int,
+    db: AsyncSession,
+    staff_id: int,
+) -> FinePaymentHistory:
+    """
+    Mark a check payment as cleared.
+
+    After clearing, re-check if the patron's suspension should be lifted.
+
+    Args:
+        payment_id: ID of the FinePaymentHistory record
+        db: Database session
+        staff_id: Staff member confirming clearance
+
+    Returns:
+        Updated FinePaymentHistory record
+    """
+    result = await db.execute(
+        select(FinePaymentHistory)
+        .where(FinePaymentHistory.id == payment_id)
+        .with_for_update()
+    )
+    payment = result.scalar_one_or_none()
+
+    if not payment:
+        raise ConflictError(
+            code=ErrorCode.INVALID_STATE,
+            message="Payment record not found"
+        )
+
+    if payment.payment_method != PaymentMethod.check:
+        raise ConflictError(
+            code=ErrorCode.INVALID_STATE,
+            message="Only check payments can be marked as cleared"
+        )
+
+    if payment.check_clearance_status == CheckClearanceStatus.cleared:
+        raise ConflictError(
+            code=ErrorCode.INVALID_STATE,
+            message="This check has already been marked as cleared"
+        )
+
+    now = utc_now()
+    payment.check_clearance_status = CheckClearanceStatus.cleared
+    payment.check_cleared_at = now
+
+    logger.info(
+        f"Check cleared for payment {payment_id}",
+        extra={"payment_id": payment_id, "user_id": payment.user_id, "staff_id": staff_id}
+    )
+
+    # Now that the check has cleared, re-evaluate suspension
+    if payment.user_id:
+        await check_and_lift_on_fine_payment(payment.user_id, db)
+
+    return payment
 
 
 async def process_expired_suspensions(db: AsyncSession) -> int:

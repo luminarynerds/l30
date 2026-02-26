@@ -611,6 +611,19 @@ class ClaimsReturnedService:
 
         await self.db.commit()
 
+        # Check for claims-returned abuse escalation if claim was denied
+        if not approved and not item_found:
+            try:
+                from .fraud_detection_service import check_claims_returned_escalation
+                await check_claims_returned_escalation(
+                    patron_id=dispute.patron_id,
+                    db=self.db,
+                    staff_id=resolved_by.id,
+                )
+                await self.db.commit()
+            except Exception as esc_err:
+                logger.debug(f"Claims escalation check failed (non-critical): {esc_err}")
+
         return ClaimResolutionResult(
             success=True,
             dispute=dispute,
