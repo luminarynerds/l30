@@ -190,8 +190,16 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
       ) : !authenticated ? (
         <div className="text-center py-12 bg-cream dark:bg-earth-800 rounded-xl border-2 border-sage/20">
           <Smartphone className="w-12 h-12 text-sage/50 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-            Link your library card to access eBooks and audiobooks
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            Get started with digital borrowing
+          </h3>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 max-w-md mx-auto">
+            Connect your library card to borrow eBooks and audiobooks for free through the Libby app.
+            It works on phones, tablets, and computers.
+          </p>
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mb-4 max-w-md mx-auto">
+            All you need is your library card number. If you're not sure how, our staff can walk you through
+            it in person or over the phone - just ask!
           </p>
           <button
             onClick={onAuthRequired}
@@ -239,10 +247,11 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                 <div className="text-center py-12">
                   <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                    No digital checkouts
+                    No digital checkouts yet
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                    Search the catalog to borrow eBooks and audiobooks
+                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 max-w-sm mx-auto">
+                    Search the catalog for eBooks and audiobooks. Digital items are borrowed instantly -
+                    no trip to the library needed! They return automatically, so no late fees.
                   </p>
                 </div>
               ) : (
@@ -306,12 +315,12 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                               <Calendar className="w-4 h-4" />
                               <span>
                                 {isExpired(checkout.expires_at)
-                                  ? 'Expired'
-                                  : `Due: ${formatDate(checkout.expires_at)}`}
+                                  ? 'Returned automatically - no late fees'
+                                  : `Returns automatically: ${formatDate(checkout.expires_at)}`}
                               </span>
                               {isExpiringSoon(checkout.expires_at) &&
                                 !isExpired(checkout.expires_at) && (
-                                  <AlertCircle className="w-4 h-4 ml-1" />
+                                  <span className="text-xs font-normal ml-1">(finish reading soon)</span>
                                 )}
                             </div>
                           </div>
@@ -364,9 +373,11 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
               {holds.length === 0 ? (
                 <div className="text-center py-12">
                   <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                    Place holds on titles that are currently checked out
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No digital holds</p>
+                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 max-w-sm mx-auto">
+                    If a digital title is checked out by someone else, you can place a hold.
+                    Your spot is saved and we'll notify you when it's available - it will be
+                    delivered automatically to your device.
                   </p>
                 </div>
               ) : (

@@ -59,6 +59,15 @@ export default function EssentialsAccountPage() {
               <p className="text-xl sm:text-2xl font-bold text-earth-900 dark:text-white">
                 ${finesSummary.data?.total_fines || '0.00'}
               </p>
+              {Number(finesSummary.data?.total_fines || 0) > 0 ? (
+                <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                  Pay at any branch or online
+                </p>
+              ) : (
+                <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                  All clear!
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -120,8 +129,9 @@ export default function EssentialsAccountPage() {
                       {hold.item_title}
                     </p>
                     <p className="text-xs sm:text-sm text-earth-700 dark:text-earth-300">
-                      Position: {hold.queue_position}
-                      {hold.is_ready && ' ✓ Ready for pickup!'}
+                      {hold.is_ready
+                        ? 'Ready for pickup! Visit any branch with your library card.'
+                        : `Position ${hold.queue_position} in queue - your spot is saved, we'll notify you`}
                     </p>
                   </div>
                 ))}

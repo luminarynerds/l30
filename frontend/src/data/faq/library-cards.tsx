@@ -98,13 +98,38 @@ export const libraryCardsCategory: FAQCategory = {
     },
     {
       question: 'Can children get their own library card?',
-      quickAnswer: 'Yes, any age! Under 14 needs parent signature.',
+      quickAnswer: 'Yes, any age! Under 14 needs parent signature. Parents can see checkouts and holds.',
       answer: (
         <div className="space-y-3">
           <p><strong>Yes!</strong> Children of any age can have their own card.</p>
           <ul className="list-disc list-inside space-y-2 ml-2">
             <li><strong>Ages 0-13:</strong> Parent/guardian must sign the application</li>
             <li><strong>Ages 14-17:</strong> Can sign themselves, plus get extra digital resources</li>
+          </ul>
+          <p className="mt-3 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+            <strong>For parents:</strong> You can link your child's account to yours to view their
+            checkouts, holds, and fines from your account. Children's reading history is private and
+            never shared outside the family. Any fines on their account appear in your family overview.
+          </p>
+        </div>
+      ),
+    },
+    {
+      question: 'What happens when my card expires?',
+      quickAnswer: 'Renewing is free and easy. Your holds and account data are never lost.',
+      answer: (
+        <div className="space-y-3">
+          <p className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200">
+            <strong>Don't worry!</strong> Your account data, holds, and reading history are all preserved even if your card expires.
+          </p>
+          <p className="font-medium mt-3">Key facts:</p>
+          <ul className="list-disc list-inside space-y-1 ml-2">
+            <li>Cards are valid for <strong>one year</strong></li>
+            <li>We'll send you a reminder before it expires</li>
+            <li>Renewing is <strong>free</strong> for residents</li>
+            <li>Renew online, by phone, or at any branch</li>
+            <li>Your holds, lists, and reading history are <strong>never deleted</strong></li>
+            <li>If your card lapses, just renew when you can - everything picks up where you left off</li>
           </ul>
         </div>
       ),

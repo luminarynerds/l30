@@ -121,7 +121,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
-                    Note: Account switching will be available in a future update
+                    View all family accounts from the Family tab. Full switching coming soon!
                   </p>
                 </div>
               ))}

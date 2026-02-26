@@ -63,6 +63,9 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
         <div className="text-center py-12">
           <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-2 max-w-sm mx-auto">
+            When you place a hold, your spot is guaranteed. We'll notify you by email when it's your turn.
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -94,14 +97,22 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                   )}
                   {/* Queue Position - Prominent display for pending holds */}
                   {hold.status === 'pending' && hold.position && (
-                    <div className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber/10 border-2 border-amber/30">
-                      <Users className="w-5 h-5 text-amber" />
-                      <span className="text-lg font-bold text-amber">
-                        #{hold.position}
-                      </span>
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        in queue
-                      </span>
+                    <div className="mt-3">
+                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber/10 border-2 border-amber/30">
+                        <Users className="w-5 h-5 text-amber" />
+                        <span className="text-lg font-bold text-amber">
+                          #{hold.position}
+                        </span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          in queue
+                        </span>
+                      </div>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1.5 ml-1">
+                        Your place is saved automatically.
+                        {hold.position <= 3
+                          ? ' You\'re near the front - we\'ll notify you when it\'s ready!'
+                          : ' We\'ll email you as soon as it\'s your turn.'}
+                      </p>
                     </div>
                   )}
 
@@ -113,10 +124,15 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                     {hold.status === 'ready' && hold.expires_at && (
                       <div className="flex items-center gap-1 text-amber font-medium">
                         <AlertCircle className="w-4 h-4" />
-                        <span>Expires: {formatDate(hold.expires_at)}</span>
+                        <span>Pick up by {formatDate(hold.expires_at)}</span>
                       </div>
                     )}
                   </div>
+                  {hold.status === 'ready' && (
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-3">
+                      Available at the holds shelf - just bring your library card.
+                    </p>
+                  )}
                 </div>
                 {(hold.status === 'pending' || hold.status === 'ready') && (
                   <button

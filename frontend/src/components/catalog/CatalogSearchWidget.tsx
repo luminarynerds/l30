@@ -375,7 +375,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50" />
               <input
                 type="text"
-                placeholder="Search by keyword..."
+                placeholder="Search by title, author, or topic..."
                 value={filters.keyword}
                 onChange={(e) => handleFilterChange('keyword', e.target.value)}
                 className="w-full pl-12 pr-4 py-3 border-2 border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors font-sans"
@@ -679,9 +679,18 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {!loading && searchResults && searchResults.items.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
             <Search className="w-12 h-12 text-lsc-dark/30 mb-4" />
-            <p className="text-lg font-semibold text-lsc-dark mb-2">No Results Found</p>
-            <p className="text-sm text-lsc-dark/70 text-center max-w-sm mb-6">
-              Try adjusting your search criteria or clearing some filters to find what you're looking for.
+            <p className="text-lg font-semibold text-lsc-dark mb-2">No results yet - let's try again</p>
+            <p className="text-sm text-lsc-dark/70 text-center max-w-sm mb-2">
+              We didn't find a match, but here are some tips:
+            </p>
+            <ul className="text-sm text-lsc-dark/60 text-left max-w-sm mb-6 space-y-1">
+              <li>- Try fewer or different words (e.g., "garden" instead of "beginner's guide to gardening")</li>
+              <li>- Check your spelling</li>
+              <li>- Search by author's last name only</li>
+              <li>- Clear the filters and try a broader search</li>
+            </ul>
+            <p className="text-xs text-lsc-dark/50 text-center max-w-sm mb-4">
+              Can't find it? Ask a librarian - we love helping track down books! Visit any service desk or call us.
             </p>
             {hasActiveFilters && (
               <Button variant="primary"
@@ -697,10 +706,16 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {!loading && !searchResults && !error && (
           <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
             <Search className="w-12 h-12 text-lsc-dark/30 mb-4" />
-            <p className="text-lg font-semibold text-lsc-dark mb-2">Start Your Search</p>
-            <p className="text-sm text-lsc-dark/70 text-center max-w-sm">
-              Enter keywords, author name, or title to search our catalog.
+            <p className="text-lg font-semibold text-lsc-dark mb-2">Find something to enjoy</p>
+            <p className="text-sm text-lsc-dark/70 text-center max-w-sm mb-4">
+              Type anything to get started - a title, author name, topic, or even just a word
+              like "mystery" or "cooking." You don't need to know the exact title.
             </p>
+            <div className="flex flex-wrap gap-2 justify-center">
+              <span className="px-3 py-1 bg-lsc-orange/10 text-lsc-orange text-xs rounded-full">Try: "summer reads"</span>
+              <span className="px-3 py-1 bg-lsc-orange/10 text-lsc-orange text-xs rounded-full">Try: "gardening"</span>
+              <span className="px-3 py-1 bg-lsc-orange/10 text-lsc-orange text-xs rounded-full">Try: "kids dinosaurs"</span>
+            </div>
           </div>
         )}
       </div>

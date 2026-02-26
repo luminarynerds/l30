@@ -148,7 +148,7 @@
 
     <p>Dear {{ patron_first_name }},</p>
 
-    <p>Your library card is expiring soon. To continue enjoying all the benefits of your library membership, please renew your card before the expiration date.</p>
+    <p>Your library card is coming up for renewal! This is just a quick heads-up so you can keep using all your library services without interruption. Renewing is free and easy.</p>
 
     <div class="expiry-box">
         <div class="label">Your library card expires on</div>
@@ -206,7 +206,7 @@
     </div>
 
     <div class="benefits">
-        <h4>Don't Miss Out On Your Library Benefits!</h4>
+        <h4>Keep Enjoying Your Library Benefits!</h4>
         <ul>
             <li>Borrow books, DVDs, audiobooks, and more</li>
             <li>Access thousands of e-books and digital resources</li>
@@ -218,7 +218,7 @@
     </div>
 
     {% if has_outstanding_items %}
-    <p><em>Note: Please return any outstanding items or pay any fines before your card expires to ensure uninterrupted service.</em></p>
+    <p><em>Note: You have items checked out or active holds. Don't worry - even if your card expires before you renew, your holds and account data are preserved. Just renew when you can and everything will be right where you left it.</em></p>
     {% endif %}
 
     <div class="contact-info">
