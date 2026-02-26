@@ -675,3 +675,153 @@ async def test_visit_with_follow_up(test_db, sample_visit):
 
     assert sample_visit.follow_up_needed is True
     assert sample_visit.next_visit_date is not None
+
+
+# ============ Outreach Visit Lifecycle Tests ============
+
+
+@pytest.mark.asyncio
+async def test_outreach_visit_full_lifecycle(test_db, outreach_staff):
+    """Test full outreach visit lifecycle: schedule, complete, and cancel.
+
+    Covers:
+    1. Schedule a STORYTIME visit for next Tuesday with Schitt Creek Elementary
+    2. Verify OutreachVisit created with status SCHEDULED
+    3. Complete the visit with attendance, cards, books, and rating outcomes
+    4. Verify visit status changes to COMPLETED with all metrics stored
+    5. Cancel a different scheduled visit and verify status changes to CANCELLED
+    """
+    from app.models.outreach import OutreachPartner, OutreachVisit
+
+    # --- Setup: Create partner "Schitt Creek Elementary" ---
+    partner = OutreachPartner(
+        name="Schitt Creek Elementary",
+        partner_type="school",
+        status="active",
+        address_line1="456 Creek Rd",
+        city="Schitt Creek",
+        state="CA",
+        zip_code="90211",
+        primary_contact_name="Moira Rose",
+        primary_contact_email="mrose@schittcreek.edu",
+        school_level="elementary",
+        school_district="Schitt Creek USD",
+        student_count=300,
+        teacher_count=18,
+        created_by_id=outreach_staff.id,
+    )
+    test_db.add(partner)
+    await test_db.commit()
+    await test_db.refresh(partner)
+
+    # --- Step 1: Schedule a STORYTIME visit for next Tuesday ---
+    today = date.today()
+    days_until_tuesday = (1 - today.weekday()) % 7  # Monday=0, Tuesday=1
+    if days_until_tuesday == 0:
+        days_until_tuesday = 7  # If today is Tuesday, schedule for next Tuesday
+    next_tuesday = today + timedelta(days=days_until_tuesday)
+
+    visit = OutreachVisit(
+        partner_id=partner.id,
+        visit_type="storytime",
+        status="scheduled",
+        title="Storytime at Schitt Creek Elementary",
+        description="Interactive storytime session for kindergarteners",
+        scheduled_date=next_tuesday,
+        scheduled_start_time="09:30",
+        scheduled_end_time="10:30",
+        location_name="Schitt Creek Elementary",
+        location_room="Library",
+        expected_attendees=30,
+        age_group="children",
+        grade_levels=["K", "1"],
+        lead_staff_id=outreach_staff.id,
+        created_by_id=outreach_staff.id,
+    )
+    test_db.add(visit)
+    await test_db.commit()
+    await test_db.refresh(visit)
+
+    # --- Step 2: Verify OutreachVisit created with status SCHEDULED ---
+    assert visit.id is not None
+    assert visit.status == "scheduled"
+    assert visit.visit_type == "storytime"
+    assert visit.partner_id == partner.id
+    assert visit.scheduled_date == next_tuesday
+    assert visit.title == "Storytime at Schitt Creek Elementary"
+    assert visit.scheduled_start_time == "09:30"
+    assert visit.scheduled_end_time == "10:30"
+    assert visit.location_name == "Schitt Creek Elementary"
+    assert visit.expected_attendees == 30
+    assert visit.grade_levels == ["K", "1"]
+
+    # --- Step 3: Complete the visit with outcomes ---
+    visit.status = "completed"
+    visit.actual_attendees = 25
+    visit.new_cards_issued = 3
+    visit.books_checked_out = 45
+    visit.partner_rating = 5
+    visit.outcome_notes = "Wonderful session! Children were very engaged."
+    visit.partner_feedback = "Excellent program, kids loved it."
+    visit.staff_notes = "Brought extra picture books which were a big hit."
+    visit.actual_start_time = datetime(
+        next_tuesday.year, next_tuesday.month, next_tuesday.day,
+        9, 30, tzinfo=timezone.utc,
+    )
+    visit.actual_end_time = datetime(
+        next_tuesday.year, next_tuesday.month, next_tuesday.day,
+        10, 30, tzinfo=timezone.utc,
+    )
+    await test_db.commit()
+    await test_db.refresh(visit)
+
+    # --- Step 4: Verify visit status COMPLETED with all metrics ---
+    assert visit.status == "completed"
+    assert visit.actual_attendees == 25
+    assert visit.new_cards_issued == 3
+    assert visit.books_checked_out == 45
+    assert visit.partner_rating == 5
+    assert visit.outcome_notes == "Wonderful session! Children were very engaged."
+    assert visit.partner_feedback == "Excellent program, kids loved it."
+    assert visit.staff_notes == "Brought extra picture books which were a big hit."
+    assert visit.actual_start_time is not None
+    assert visit.actual_end_time is not None
+
+    # --- Step 5: Cancel a different scheduled visit ---
+    visit_to_cancel = OutreachVisit(
+        partner_id=partner.id,
+        visit_type="book_delivery",
+        status="scheduled",
+        title="Book Delivery to Schitt Creek Elementary",
+        scheduled_date=next_tuesday + timedelta(days=7),
+        scheduled_start_time="14:00",
+        scheduled_end_time="15:00",
+        lead_staff_id=outreach_staff.id,
+        created_by_id=outreach_staff.id,
+    )
+    test_db.add(visit_to_cancel)
+    await test_db.commit()
+    await test_db.refresh(visit_to_cancel)
+
+    # Verify it starts as scheduled
+    assert visit_to_cancel.status == "scheduled"
+    assert visit_to_cancel.id != visit.id
+
+    # Cancel it
+    visit_to_cancel.status = "cancelled"
+    visit_to_cancel.cancellation_reason = "Partner requested postponement due to school event"
+    visit_to_cancel.cancelled_by_id = outreach_staff.id
+    visit_to_cancel.cancelled_at = datetime.now(timezone.utc)
+    await test_db.commit()
+    await test_db.refresh(visit_to_cancel)
+
+    # Verify CANCELLED status
+    assert visit_to_cancel.status == "cancelled"
+    assert visit_to_cancel.cancellation_reason == "Partner requested postponement due to school event"
+    assert visit_to_cancel.cancelled_by_id == outreach_staff.id
+    assert visit_to_cancel.cancelled_at is not None
+
+    # Verify the original completed visit is unaffected
+    await test_db.refresh(visit)
+    assert visit.status == "completed"
+    assert visit.actual_attendees == 25
