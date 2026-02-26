@@ -115,8 +115,13 @@ async def send_email(
     unsubscribe_url: Optional[str] = None,
     list_unsubscribe_header: Optional[str] = None,
     categories: Optional[list[str]] = None,
+    patron_id: Optional[int] = None,
+    notification_type: Optional[str] = None,
 ) -> bool:
     """Send email via SendGrid API with optional PDF attachment and CAN-SPAM headers.
+
+    Includes notification storm safeguards (daily cap, per-patron dedup).
+    Safeguards fail-open if Redis is unavailable.
 
     Args:
         to_email: Recipient email address
@@ -127,11 +132,45 @@ async def send_email(
         unsubscribe_url: Optional one-click unsubscribe URL for List-Unsubscribe header
         list_unsubscribe_header: Optional full List-Unsubscribe header value
         categories: Optional SendGrid categories for analytics
+        patron_id: Optional patron ID for deduplication safeguards
+        notification_type: Optional notification type for deduplication safeguards
 
     Returns True if email was sent successfully, False otherwise.
     """
     # Derive template name from subject for tracking
     _template = (categories[0] if categories else subject[:50]).lower().replace(" ", "_")
+
+    # --- Email safeguard checks (fail-open if Redis unavailable) ---
+    try:
+        from .email_safeguards import check_daily_cap, check_dedup, increment_daily_count, mark_sent
+
+        # Check daily send cap
+        if not await check_daily_cap():
+            logger.warning(
+                "Email suppressed by daily cap",
+                extra={"to_email": to_email, "subject": subject},
+            )
+            return False
+
+        # Check per-patron deduplication if patron context is available
+        if patron_id is not None and notification_type is not None:
+            if not await check_dedup(patron_id, notification_type):
+                logger.info(
+                    "Email suppressed by deduplication",
+                    extra={
+                        "to_email": to_email,
+                        "subject": subject,
+                        "patron_id": patron_id,
+                        "notification_type": notification_type,
+                    },
+                )
+                return True  # Return True so callers don't retry a deduped send
+    except Exception:
+        # Safeguards must never block email sending
+        logger.warning(
+            "Email safeguard checks failed, proceeding with send",
+            extra={"to_email": to_email, "subject": subject},
+        )
 
     if not settings.sendgrid_api_key:
         if settings.environment == "production":
@@ -196,6 +235,17 @@ async def send_email(
 
             if sent_ok:
                 await _track_email(_template, to_email, success=True, subject=subject)
+                # --- Record successful send for safeguards ---
+                try:
+                    await increment_daily_count()
+                    if patron_id is not None and notification_type is not None:
+                        await mark_sent(patron_id, notification_type)
+                except Exception:
+                    # Safeguard tracking must never break email delivery
+                    logger.warning(
+                        "Email safeguard post-send tracking failed",
+                        extra={"to_email": to_email, "subject": subject},
+                    )
             else:
                 await _track_email(
                     _template, to_email, success=False, subject=subject,

@@ -373,6 +373,17 @@ class VirusScannerService:
         """
         client = self._get_clamd_client()
         if client is None:
+            if self.fail_on_error:
+                logger.error(
+                    "ClamAV is unreachable but virus scanning is enabled with "
+                    "fail_on_error=True. Rejecting upload for safety."
+                )
+                return VirusScanResult(
+                    status=ScanResult.ERROR,
+                    message="Virus scanning service is unavailable. Upload rejected for safety.",
+                    scanner_used="clamav",
+                    details={"error": "ClamAV daemon is not reachable"}
+                )
             logger.debug("ClamAV not available, skipping antivirus scan")
             return None
 

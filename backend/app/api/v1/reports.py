@@ -34,6 +34,7 @@ from ...schemas.analytics import (AnalyticsDashboardResponse, CirculationStats,
 #                                            FineAnalytics,
 #                                            PatronEngagementAnalytics,
 #                                            ReadingAnalytics)
+from ...middleware.pii_filter import pii_filtered
 from ...utils.report_export import make_export_response
 from .auth import get_current_user
 from .dependencies import check_staff_access
@@ -101,7 +102,9 @@ async def get_daily_stats(
 
 
 @router.get("/circulation/overdue")
+@pii_filtered
 async def get_overdue_items(
+    request: Request,
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     min_days_overdue: int | None = Query(None, ge=0, description="Minimum days overdue filter"),
@@ -114,7 +117,11 @@ async def get_overdue_items(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get list of overdue items with patron contact info, filter and sort options"""
+    """Get list of overdue items with patron contact info, filter and sort options.
+
+    PII fields in the response are automatically scoped by the requesting user's
+    role.  Volunteers and patron-level users will see redacted contact details.
+    """
     check_staff_access(current_user)
 
     now = datetime.now(timezone.utc)
@@ -237,7 +244,14 @@ async def get_overdue_items(
     data = {"items": items, "total": total, "page": page}
 
     if format:
-        export = make_export_response(data, format, title="Overdue Items Report", filename_prefix="overdue_items")
+        # Apply PII filtering before exporting to CSV/Excel/PDF so that
+        # downloaded files respect the same role-based scoping as JSON.
+        from ...core.pii_scope import filter_report_response as _filter
+        filtered_for_export, _ = _filter(data, current_user.role)
+        export = make_export_response(
+            filtered_for_export, format,
+            title="Overdue Items Report", filename_prefix="overdue_items",
+        )
         if export:
             return export
 
