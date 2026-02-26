@@ -311,14 +311,14 @@ export default function Layout(): React.ReactElement {
               </nav>
 
               {/* Right side actions */}
-              <div className="hidden lg:flex items-center gap-2 shrink-0">
+              <div className="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0">
                 {/* Search */}
                 <HeaderSearch />
 
                 {/* Dark mode quick toggle */}
                 <button
                   onClick={toggleTheme}
-                  className="flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="hidden xl:flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
                 >
                   {isDark ? (
@@ -332,7 +332,7 @@ export default function Layout(): React.ReactElement {
                 <button
                   onClick={toggleMode}
                   disabled={isLoading}
-                  className="px-4 py-2 text-sm font-medium text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="hidden xl:inline-flex px-4 py-2 text-sm font-medium text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   aria-label={isEssentialsMode ? t('header.switchToFullMode') || 'Switch to full mode' : t('header.switchToEssentialsMode') || 'Switch to essentials mode'}
                   aria-pressed={isEssentialsMode}
                 >
