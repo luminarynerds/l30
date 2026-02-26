@@ -465,6 +465,20 @@ from .interlibrary_loan import (
     ShippingMethod,
     ILLCostCategory,
 )
+from .system_status import (
+    SystemStatusLog, SystemHealthMetrics, SystemStatus, IssueComponent,
+    StaffNotificationType, PaperBackupType, StaffStatusNotification,
+    PaperBackupProcedure, OfflineModeSession, AutoSaveEntry,
+)
+from .lost_damaged import (
+    LostItemRecord, DamagedItemRecord, LostItemStatus, LostItemType,
+    DamagedItemStatus, DamageSeverity, ClaimDisputeStatus,
+    ClaimsReturnedDispute, MendingQueue, LostDamagedSettings,
+)
+from .release_tracker import (
+    TrackerAuthor, TrackerBook, UserFollow,
+    AgeRating, ReleaseStatus, ProfileType,
+)
 from .program_planning import (
     ProgramTemplate,
     TemplateBudgetItem,
@@ -905,6 +919,17 @@ __all__ = [
     'PartnerLibrary', 'ILLRequest', 'ILLTrackingUpdate', 'ILLCostRecord',
     'ILLRequestStatus', 'ILLRequestType', 'PartnerLibraryStatus',
     'ShippingMethod', 'ILLCostCategory',
+    # System Status Monitoring
+    'SystemStatusLog', 'SystemHealthMetrics', 'SystemStatus', 'IssueComponent',
+    'StaffNotificationType', 'PaperBackupType', 'StaffStatusNotification',
+    'PaperBackupProcedure', 'OfflineModeSession', 'AutoSaveEntry',
+    # Lost and Damaged Items
+    'LostItemRecord', 'DamagedItemRecord', 'LostItemStatus', 'LostItemType',
+    'DamagedItemStatus', 'DamageSeverity', 'ClaimDisputeStatus',
+    'ClaimsReturnedDispute', 'MendingQueue', 'LostDamagedSettings',
+    # Release Tracker
+    'TrackerAuthor', 'TrackerBook', 'UserFollow',
+    'AgeRating', 'ReleaseStatus', 'ProfileType',
     # Program Planning Tools
     'ProgramTemplate', 'TemplateBudgetItem', 'TemplateSupplyItem',
     'TemplateMarketingMilestone', 'ProgramPlan', 'ProgramBudgetItem',
