@@ -20,7 +20,7 @@ import secrets
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import and_, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -1582,7 +1582,7 @@ async def get_my_consent_records(
 @router.post("/consent-records/withdraw")
 async def withdraw_consent(
     request: Request,
-    consent_type: str = Field(..., description="The consent type to withdraw"),
+    consent_type: str = Body(..., description="The consent type to withdraw"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1879,7 +1879,7 @@ async def staff_approve_correction(
 async def staff_reject_correction(
     request: Request,
     correction_id: int,
-    staff_notes: str = Field(..., description="Reason for rejection"),
+    staff_notes: str = Body(..., description="Reason for rejection"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):

@@ -280,7 +280,7 @@ class EnhancedReversalStrategy:
                 warnings=["No suspension to reverse"],
             )
 
-        user.patron_status = PatronStatus.active
+        user.patron_status = PatronStatus.ACTIVE
         user.suspended_until = None
 
         audit_log = AuditLog(
