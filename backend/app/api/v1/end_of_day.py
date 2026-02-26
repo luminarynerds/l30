@@ -490,6 +490,18 @@ async def quick_close(
     and optionally skips lower-priority tasks. Should complete in under 5 minutes.
 
     """
+    # Validate branch_location against known branches to prevent closing phantom branches
+    from ...models.multi_branch import Branch
+    branch_result = await db.execute(
+        select(Branch).where(Branch.name == branch_location)
+    )
+    branch = branch_result.scalar_one_or_none()
+    if not branch:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown branch location: '{branch_location}'. Please select a valid branch.",
+        )
+
     try:
         # Create session
         session = await EndOfDayService.create_closing_session(

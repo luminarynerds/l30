@@ -225,8 +225,8 @@ class BulkBlockResponse(BaseModel):
 
 
 class BulkWaiveFinesRequest(BaseModel):
-    patron_ids: list[int]
-    reason: str = "Amnesty Day - Bulk Fine Waiver"
+    patron_ids: list[int] = Field(..., min_length=1, max_length=100)
+    reason: str = Field(..., min_length=3, max_length=500, description="Reason for waiving fines (required)")
 
 
 class BulkWaiveFinesResponse(BaseModel):
@@ -239,9 +239,9 @@ class BulkWaiveFinesResponse(BaseModel):
 
 
 class BulkNotificationRequest(BaseModel):
-    patron_ids: list[int]
-    subject: str
-    message: str
+    patron_ids: list[int] = Field(..., min_length=1, max_length=500)
+    subject: str = Field(..., min_length=1, max_length=200)
+    message: str = Field(..., min_length=1, max_length=5000)
     notification_type: str = "general"
 
 

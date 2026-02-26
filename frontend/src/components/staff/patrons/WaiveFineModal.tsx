@@ -1,9 +1,12 @@
 import React, { useState, useCallback } from 'react'
-import { X, Loader2, AlertCircle } from 'lucide-react'
+import { X, Loader2, AlertCircle, AlertTriangle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { waiveFine } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
+
+/** Waivers above this amount require typing the amount to confirm. */
+const HIGH_VALUE_WAIVER_THRESHOLD = 50.0
 
 interface WaiveFineModalProps {
   isOpen: boolean
@@ -24,11 +27,16 @@ export function WaiveFineModal({
 }: WaiveFineModalProps) {
   const [reason, setReason] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
+  const [confirmAmount, setConfirmAmount] = useState('')
+
+  const isHighValue = balance >= HIGH_VALUE_WAIVER_THRESHOLD
+  const amountConfirmed = !isHighValue || confirmAmount === balance.toFixed(2)
 
   // Reset form when modal opens
   React.useEffect(() => {
     if (isOpen) {
       setReason('')
+      setConfirmAmount('')
     }
   }, [isOpen])
 
@@ -43,6 +51,11 @@ export function WaiveFineModal({
 
       if (reason.trim().length < 3) {
         toast.error('Reason must be at least 3 characters')
+        return
+      }
+
+      if (isHighValue && !amountConfirmed) {
+        toast.error(`Please type "${balance.toFixed(2)}" to confirm this high-value waiver`)
         return
       }
 
@@ -65,7 +78,7 @@ export function WaiveFineModal({
         setIsProcessing(false)
       }
     },
-    [reason, balance, fineId, onWaiveSuccess, onClose]
+    [reason, balance, fineId, isHighValue, amountConfirmed, onWaiveSuccess, onClose]
   )
 
   if (!isOpen) return null
@@ -113,6 +126,22 @@ export function WaiveFineModal({
               </div>
             </div>
 
+            {/* High-value warning banner */}
+            {isHighValue && (
+              <div className="p-3 bg-amber-50 dark:bg-amber-950 border-2 border-amber-400 dark:border-amber-600 rounded-xl mb-4 flex gap-3">
+                <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-bold text-amber-900 dark:text-amber-100">
+                    High-value waiver: ${balance.toFixed(2)}
+                  </p>
+                  <p className="text-xs text-amber-800 dark:text-amber-200 mt-1">
+                    This waiver exceeds ${HIGH_VALUE_WAIVER_THRESHOLD.toFixed(2)}.
+                    You must type the exact amount below to confirm.
+                  </p>
+                </div>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Amount to Waive</p>
@@ -140,6 +169,36 @@ export function WaiveFineModal({
                 </p>
               </div>
 
+              {/* High-value amount confirmation field */}
+              {isHighValue && (
+                <div>
+                  <label htmlFor="confirm-amount" className="block text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">
+                    Type &ldquo;{balance.toFixed(2)}&rdquo; to confirm <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    id="confirm-amount"
+                    type="text"
+                    inputMode="decimal"
+                    value={confirmAmount}
+                    onChange={(e) => setConfirmAmount(e.target.value)}
+                    className={`w-full px-3 py-2 border-2 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-amber-500 focus:border-transparent font-mono text-lg ${
+                      confirmAmount && !amountConfirmed
+                        ? 'border-red-400 dark:border-red-600'
+                        : amountConfirmed
+                          ? 'border-green-400 dark:border-green-600'
+                          : 'border-amber-300 dark:border-amber-700'
+                    }`}
+                    placeholder={balance.toFixed(2)}
+                    autoComplete="off"
+                  />
+                  {confirmAmount && !amountConfirmed && (
+                    <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                      Amount does not match. Please type exactly: {balance.toFixed(2)}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="flex gap-3 pt-2">
                 <button
                   type="button"
@@ -151,7 +210,7 @@ export function WaiveFineModal({
                 </button>
                 <button
                   type="submit"
-                  disabled={isProcessing || !reason.trim()}
+                  disabled={isProcessing || !reason.trim() || !amountConfirmed}
                   className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-600/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
                 >
                   {isProcessing ? (
