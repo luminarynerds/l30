@@ -379,6 +379,37 @@ async def send_verification_email(
     return await send_email(to_email, "Verify Your Email Address", html)
 
 
+async def send_magic_link_email(
+    to_email: str, magic_link_token: str, first_name: str
+) -> bool:
+    """Send magic link login email for passwordless authentication."""
+    magic_link_url = f"{settings.frontend_url}/auth/magic-link?token={magic_link_token}"
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Sign In to Your Account</h2>
+        <p>Hi {first_name},</p>
+        <p>You requested a magic link to sign in to your {settings.app_name} account.
+           Click the button below to sign in — no password needed.</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{magic_link_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                Sign In
+            </a>
+        </p>
+        <p style="color: {COLORS['text_light']}; font-size: 14px;">
+            This link will expire in 15 minutes and can only be used once.
+            If you didn't request this, you can safely ignore this email.
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">{settings.app_name}</p>
+    </div>
+    """
+
+    return await send_email(to_email, "Your Sign-In Link", html)
+
+
 async def send_hold_ready_notification(
     to_email: str,
     first_name: str,

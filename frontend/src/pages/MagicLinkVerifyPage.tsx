@@ -1,0 +1,75 @@
+import { useState, useEffect } from 'react'
+import { Link, useSearchParams, useNavigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
+
+export default function MagicLinkVerifyPage(): React.ReactElement {
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const token = searchParams.get('token')
+  const { loginWithMagicLink } = useAuth()
+
+  const [isVerifying, setIsVerifying] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const doVerify = async () => {
+      if (!token) {
+        setError("This magic link isn't valid. Please request a new one.")
+        setIsVerifying(false)
+        return
+      }
+
+      try {
+        await loginWithMagicLink(token)
+        // Redirect to account page on success
+        navigate('/account', { replace: true })
+      } catch (_err) {
+        setError(_err instanceof Error ? _err.message : 'Magic link verification failed')
+        setIsVerifying(false)
+      }
+    }
+
+    doVerify()
+  }, [token, loginWithMagicLink, navigate])
+
+  if (isVerifying) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-earth-50 dark:bg-earth-900 px-4">
+        <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
+          <div className="w-16 h-16 border-4 border-earth-200 dark:border-earth-700 border-t-amber-600 rounded-full motion-safe:animate-spin mx-auto mb-4"></div>
+          <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100 mb-2">Signing you in...</h2>
+          <p className="text-earth-600 dark:text-earth-400">
+            Please wait while we verify your magic link.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-earth-50 dark:bg-earth-900 px-4">
+      <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
+        <div className="w-16 h-16 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </div>
+        <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100 mb-2">Magic Link Failed</h2>
+        <p className="text-earth-600 dark:text-earth-400 mb-6">
+          {error || "This magic link may have expired or already been used."}
+        </p>
+        <div className="space-y-3">
+          <Link
+            to="/login"
+            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+          >
+            Return to Login
+          </Link>
+          <p className="text-sm text-earth-600 dark:text-earth-400">
+            You can request a new magic link from the login page.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}

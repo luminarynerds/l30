@@ -597,3 +597,31 @@ def get_reset_token_expiry() -> datetime:
 def get_verification_token_expiry() -> datetime:
     """Get the expiry datetime for an email verification token (24 hours)."""
     return datetime.now(timezone.utc) + timedelta(hours=24)
+
+
+def create_magic_link_token() -> str:
+    """Generate a secure random magic link token for passwordless login."""
+    return secrets.token_urlsafe(32)
+
+
+def hash_magic_link_token(token: str) -> str:
+    """Hash a magic link token using SHA-256.
+
+    Uses the same approach as reset tokens — SHA-256 is appropriate because
+    magic link tokens are already cryptographically random (high entropy).
+    """
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def verify_magic_link_token(plain_token: str, hashed_token: str) -> bool:
+    """Verify a plain magic link token against a hashed token.
+
+    Uses constant-time comparison to prevent timing side channels.
+    """
+    computed_hash = hash_magic_link_token(plain_token)
+    return secrets.compare_digest(computed_hash, hashed_token)
+
+
+def get_magic_link_token_expiry() -> datetime:
+    """Get the expiry datetime for a magic link token (15 minutes)."""
+    return datetime.now(timezone.utc) + timedelta(minutes=15)
