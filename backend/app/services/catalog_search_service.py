@@ -84,10 +84,8 @@ class CatalogSearchService:
         """
         # Eager load relationships to prevent N+1 queries when callers
         # access checkouts/holds on the returned items.
-        query = select(CatalogItem).options(
-            selectinload(CatalogItem.checkouts),
-            selectinload(CatalogItem.holds),
-        )
+        # NOTE: checkouts and holds tables don't exist in current schema
+        query = select(CatalogItem)
 
         # Build search conditions
         search_conditions = []
@@ -292,10 +290,6 @@ class CatalogSearchService:
         # Items query with pagination — eager load to prevent N+1
         items_query = (
             select(CatalogItem)
-            .options(
-                selectinload(CatalogItem.checkouts),
-                selectinload(CatalogItem.holds),
-            )
             .where(where_clause)
             .offset((page - 1) * per_page)
             .limit(per_page)
