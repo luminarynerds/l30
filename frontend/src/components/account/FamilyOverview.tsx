@@ -115,6 +115,18 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
         </div>
       </div>
 
+      {/* Family account reassurance for parents */}
+      {isParent && (
+        <div className="p-4 bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-lg">
+          <p className="text-sm text-green-800 dark:text-green-200">
+            <span className="font-medium">Your children's accounts are safe and private.</span>{' '}
+            As a parent, you can view their checkouts, holds, and fines all from here.
+            Children's reading history is protected and never shared outside your family.
+            Kids can browse and place holds freely - you'll see everything in one place.
+          </p>
+        </div>
+      )}
+
       {/* Linked Accounts */}
       {hasLinkedAccounts && (
         <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
@@ -215,9 +227,13 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
             <p className="text-3xl font-bold text-earth-900 dark:text-earth-50 mt-2">
               ${householdData.total_fines_amount.toFixed(2)}
             </p>
-            {householdData.total_fines_amount > 0 && (
-              <p className="text-xs text-red-600 mt-2">
-                Outstanding family fines
+            {householdData.total_fines_amount > 0 ? (
+              <p className="text-xs text-amber-700 dark:text-amber-400 mt-2">
+                Combined family balance - pay at any branch or online
+              </p>
+            ) : (
+              <p className="text-xs text-green-600 dark:text-green-400 mt-2">
+                No fines across the family!
               </p>
             )}
           </div>

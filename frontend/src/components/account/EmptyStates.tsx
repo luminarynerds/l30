@@ -178,11 +178,11 @@ export const EmptyNotifications: React.FC = () => (
 export const EmptySearchResults: React.FC<{ query?: string }> = ({ query }) => (
   <EmptyState
     icon={<Search className="w-8 h-8" />}
-    title="No results found"
+    title="No results yet"
     description={
       query
-        ? `We couldn't find anything matching "${query}". Try different keywords or browse by category.`
-        : "Try searching for a title, author, or subject."
+        ? `We didn't find anything for "${query}" - try different words, check the spelling, or browse by category. You can also ask a librarian for help finding what you need!`
+        : "Type a title, author, or topic to search. You don't need to know the exact title - even a few words will work."
     }
     actionLabel="Clear Search"
     variant="calm"

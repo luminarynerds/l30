@@ -20,6 +20,8 @@ import {
   Calendar,
   Sparkles,
   BarChart3,
+  HelpCircle,
+  IdCard,
 } from 'lucide-react'
 import { Checkout, Hold, FinesSummary } from '../../api/api'
 import {
@@ -173,7 +175,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   {overdueCheckouts.length === 1 ? 'item' : 'items'}
                 </h3>
                 <p className="text-sm text-red-700 dark:text-red-300">
-                  Please return or renew these items to avoid additional fines.
+                  No worries - you can renew most items online right now, or return them at any branch.
+                  Late fees are capped, so they won't keep growing indefinitely.
                 </p>
               </>
             ) : (
@@ -226,10 +229,27 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           icon={<CreditCard className="w-6 h-6" />}
           label="Fines"
           value={outstandingFines > 0 ? `$${outstandingFines.toFixed(2)}` : '$0.00'}
-          subtext={outstandingFines > 0 ? 'Outstanding balance' : 'All clear!'}
+          subtext={
+            outstandingFines > 10
+              ? 'Pay online, by phone, or at any branch'
+              : outstandingFines > 0
+              ? 'Small balance - pay anytime, no rush'
+              : 'No fines - you\'re all set!'
+          }
           status={fineStatus}
         />
       </div>
+
+      {/* Fines reassurance for patrons with outstanding balances */}
+      {outstandingFines > 0 && (
+        <div className="p-4 bg-amber-50/50 dark:bg-amber-900/10 border border-amber-200/50 dark:border-amber-800/50 rounded-xl">
+          <p className="text-sm text-amber-800 dark:text-amber-200">
+            <span className="font-medium">About your fines:</span> Daily late fees are capped at $0.25/day per item
+            (max $5.00 per item). You can pay online, at any branch, or by phone.
+            Fines under $10.00 won't affect your borrowing privileges.
+          </p>
+        </div>
+      )}
 
       {/* Usage Progress Bars */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-cream dark:bg-earth-800 rounded-xl">
@@ -446,7 +466,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                       ) : (
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
-                          Position {hold.position} in queue
+                          Position {hold.position} in queue - your spot is saved
                         </span>
                       )}
                     </div>
@@ -478,8 +498,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
                 Browse our catalog to find books, movies, music, and more. You can
-                check out items or place holds on items that are currently
-                unavailable.
+                search by title, author, or subject - or just browse by category.
+                If something catches your eye but isn't available, place a hold and
+                we'll save it for you.
               </p>
               <a
                 href="/catalog"
@@ -492,6 +513,41 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </div>
         </div>
       )}
+
+      {/* Library card info - reassurance about expiration */}
+      <div className="p-4 bg-blue-50/50 dark:bg-blue-900/10 border border-blue-200/50 dark:border-blue-800/50 rounded-xl">
+        <div className="flex items-start gap-3">
+          <IdCard className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+          <div>
+            <h4 className="text-sm font-medium text-blue-900 dark:text-blue-200">
+              About your library card
+            </h4>
+            <p className="text-sm text-blue-800 dark:text-blue-300 mt-1">
+              Library cards are valid for one year and can be renewed for free at any branch or online.
+              We'll send you a reminder before it expires. Even if your card lapses, your holds,
+              reading history, and account data are never lost - just renew to pick up where you left off.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Questions welcome - reduce fear of asking */}
+      <div className="p-4 bg-sage/5 dark:bg-sage/5 border border-sage/20 dark:border-sage/10 rounded-xl">
+        <div className="flex items-start gap-3">
+          <HelpCircle className="w-5 h-5 text-sage flex-shrink-0 mt-0.5" />
+          <div>
+            <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              Questions? We're here to help
+            </h4>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              There are no silly questions at the library. Whether you need help finding a book,
+              understanding your account, or using our digital resources, our staff love helping.
+              Visit any service desk, call us, or{' '}
+              <a href="/faq" className="text-lsc-orange hover:underline">check our FAQ</a>.
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
