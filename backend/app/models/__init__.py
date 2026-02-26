@@ -57,6 +57,10 @@ from .acquisition import (
 )
 from .announcements import Announcement, AnnouncementPriority, AnnouncementBanner
 from .audit_log import AuditLog, AuditAction
+from .operations_audit_log import (
+    OperationsAuditLog, OperationCategory, OperationType,
+    PolicyChangeLog,
+)
 from .privacy_ledger import (
     ConsentRecord, ConsentType, ConsentMethod, ConsentStatus,
     DataSharingLog, DataSharingPurpose,
@@ -635,6 +639,9 @@ __all__ = [
     # Audit Log
     'AuditLog',
     'AuditAction',
+    # Operations Audit
+    'OperationsAuditLog', 'OperationCategory', 'OperationType',
+    'PolicyChangeLog',
     # Collections
     'Collection',
     # Community
