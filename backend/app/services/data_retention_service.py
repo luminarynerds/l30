@@ -29,6 +29,7 @@ from ..models.favorite import Favorite
 from ..models.fine import Fine
 from ..models.reading import ReadingLog, ReadingStats
 from ..models.reading_list import ReadingList
+from ..models.privacy_ledger import ConsentRecord, DataCorrectionLog, DataSharingLog
 from ..models.user import DeletedEmail, PasswordHistory, RefreshToken, User
 
 logger = logging.getLogger(__name__)
@@ -392,6 +393,23 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
         update(AuditLog)
         .where(AuditLog.admin_id == user_id)
         .values(admin_id=None)
+    )
+
+    # Anonymize privacy ledger records (keep for compliance, remove user link)
+    await db.execute(
+        update(ConsentRecord)
+        .where(ConsentRecord.user_id == user_id)
+        .values(user_id=None)
+    )
+    await db.execute(
+        update(DataSharingLog)
+        .where(DataSharingLog.user_id == user_id)
+        .values(user_id=None)
+    )
+    await db.execute(
+        update(DataCorrectionLog)
+        .where(DataCorrectionLog.user_id == user_id)
+        .values(user_id=None)
     )
 
     # Delete the user

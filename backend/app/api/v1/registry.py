@@ -425,6 +425,12 @@ def register_shift_swap_routers(app: FastAPI) -> None:
     app.include_router(shift_swap.router, prefix="/api/v1")
 
 
+def register_privacy_routers(app: FastAPI) -> None:
+    """Register privacy and data subject rights routers (GDPR, CCPA, consent, export, deletion)."""
+    privacy = _lazy_import('app.api.v1.privacy')
+    app.include_router(privacy.router, prefix="/api/v1")
+
+
 def register_marketing_hub_routers(app: FastAPI) -> None:
     """Register Marketing Hub routers for AI-powered content generation."""
     marketing_hub = _lazy_import('app.api.v1.marketing_hub')
@@ -538,6 +544,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_shelf_reading_routers(app)
     # Shift Swap Board - staff shift trading
     register_shift_swap_routers(app)
+    # Privacy and data subject rights (GDPR, CCPA, consent, export, deletion)
+    register_privacy_routers(app)
     # Public positivity submissions (patron-facing, no auth)
     public_positivity = _lazy_import('app.api.v1.public_positivity')
     app.include_router(public_positivity.router, prefix="/api/v1")
