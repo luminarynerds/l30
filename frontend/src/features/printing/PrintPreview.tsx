@@ -1,0 +1,30 @@
+import React from 'react'
+import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
+
+interface PrintPreviewProps {
+  jobName: string
+  pageCount: number
+  previewUrl?: string | null
+}
+
+export function PrintPreview({ jobName, pageCount, previewUrl }: PrintPreviewProps) {
+  return (
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>Preview: {jobName}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {previewUrl ? (
+          <div className="border rounded-lg overflow-hidden">
+            <img src={previewUrl} alt={`Preview of ${jobName}`} className="w-full" />
+          </div>
+        ) : (
+          <div className="bg-gray-100 rounded-lg p-8 text-center text-gray-500">
+            <div className="text-lg mb-2">{jobName}</div>
+            <div className="text-sm">{pageCount} page{pageCount !== 1 ? 's' : ''}</div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
