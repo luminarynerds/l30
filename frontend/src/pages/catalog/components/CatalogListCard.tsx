@@ -1,0 +1,180 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  BookOpen,
+  Headphones,
+  Film,
+  Disc,
+  Newspaper,
+  Gamepad2,
+  Smartphone,
+  Package,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
+import { type CatalogItem } from '@/api/api'
+import { clsx } from '@/utils/helpers'
+import {
+  statusColor,
+  statusLabel,
+  FORMAT_LABELS,
+  ITEM_TYPE_COLORS,
+  DOT_COLORS,
+} from '@/pages/catalog/utils/catalogHelpers'
+
+// Re-export for backwards compat (other files may import from here)
+export { statusColor, statusLabel, FORMAT_LABELS }
+
+// Format icons (JSX — must live in a .tsx file, not the .ts helpers)
+export const FORMAT_ICONS: Record<string, React.ReactNode> = {
+  book: <BookOpen className="w-4 h-4" aria-hidden="true" />,
+  audiobook: <Headphones className="w-4 h-4" aria-hidden="true" />,
+  ebook: <Smartphone className="w-4 h-4" aria-hidden="true" />,
+  dvd: <Film className="w-4 h-4" aria-hidden="true" />,
+  bluray: <Film className="w-4 h-4" aria-hidden="true" />,
+  cd: <Disc className="w-4 h-4" aria-hidden="true" />,
+  vinyl: <Disc className="w-4 h-4" aria-hidden="true" />,
+  magazine: <Newspaper className="w-4 h-4" aria-hidden="true" />,
+  game: <Gamepad2 className="w-4 h-4" aria-hidden="true" />,
+  equipment: <Package className="w-4 h-4" aria-hidden="true" />,
+  kit: <Package className="w-4 h-4" aria-hidden="true" />,
+  other: <Package className="w-4 h-4" aria-hidden="true" />,
+}
+
+// ---------------------------------------------------------------------------
+// Component
+// ---------------------------------------------------------------------------
+
+interface CatalogListCardProps {
+  item: CatalogItem
+  simplifiedView: boolean
+  quietMode: boolean
+  showImages: boolean
+  isSpeaking: boolean
+  onSpeak: (text: string) => void
+  onStopSpeak: () => void
+}
+
+export default function CatalogListCard({
+  item,
+  simplifiedView,
+  quietMode,
+  showImages,
+  isSpeaking,
+  onSpeak,
+  onStopSpeak,
+}: CatalogListCardProps): React.ReactElement {
+  const [imageError, setImageError] = useState(false)
+
+  const formatLabel = FORMAT_LABELS[item.item_type] || item.item_type
+  const hasCover = item.cover_url && !imageError
+  const statusText = statusLabel(item.status)
+  const dotColor = statusColor(item.status)
+  const dotColorClass = DOT_COLORS[dotColor]
+
+  const speakableText = [
+    item.title,
+    item.author ? `, by ${item.author}` : '',
+    `. ${formatLabel}`,
+    item.is_large_print ? ', Large Print edition' : '',
+    `. ${item.status === 'available' ? 'Available now' : `Currently ${item.status.replace(/_/g, ' ')}`}`,
+    item.description ? `. ${item.description}` : '',
+  ].join('')
+
+  return (
+    <Link
+      to={`/catalog/${item.id}`}
+      className="block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${statusText}`}
+    >
+      <div className="flex gap-[18px] items-start">
+        {/* Cover image - 80x120, hidden in simplified view or when images disabled */}
+        {!simplifiedView && showImages && (
+          <div className="w-20 min-w-[80px] h-[120px] rounded-lg flex-shrink-0 overflow-hidden shadow-sm">
+            {hasCover ? (
+              <img
+                src={item.cover_url!}
+                alt={`Cover of ${item.title}`}
+                className="w-full h-full object-cover"
+                loading="lazy"
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <div
+                className={clsx(
+                  'w-full h-full flex items-center justify-center',
+                  ITEM_TYPE_COLORS[item.item_type] || ITEM_TYPE_COLORS.other,
+                )}
+              >
+                <BookOpen aria-hidden="true" className="w-8 h-8 text-white/70" />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Body */}
+        <div className="flex-1 min-w-0">
+          <h3 className="font-serif text-[17px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+            {item.title}
+          </h3>
+          <p className="text-[13px] font-bold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+            {item.author || '\u2014'}
+          </p>
+
+          {/* Description - hidden in quiet mode */}
+          {!quietMode && item.description && (
+            <p className="text-[13px] text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2 mb-3">
+              {item.description}
+            </p>
+          )}
+
+          {/* Traffic-light format + status row */}
+          <div className="flex flex-wrap gap-x-4 gap-y-[6px] pt-[10px] border-t border-lsc-border dark:border-earth-700">
+            <div className="flex items-center gap-[6px] text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-semibold">
+              {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
+              <span>
+                {formatLabel}
+                {item.is_large_print ? ' (LP)' : ''}
+              </span>
+              <span
+                className={clsx(
+                  'w-[9px] h-[9px] rounded-full flex-shrink-0',
+                  dotColorClass,
+                )}
+                aria-label={statusText}
+              />
+              {!quietMode && (
+                <span className="text-[11px] text-lsc-dark/50 dark:text-lsc-cream/50 font-normal">
+                  {statusText}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Read-aloud icon button - hidden in quiet mode and simplified view */}
+        {!quietMode && !simplifiedView && (
+          <button
+            className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors flex-shrink-0 self-start mt-[2px]"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              if (isSpeaking) {
+                onStopSpeak()
+              } else {
+                onSpeak(speakableText)
+              }
+            }}
+            aria-label={isSpeaking ? 'Stop reading aloud' : 'Read item description aloud'}
+          >
+            {isSpeaking ? (
+              <VolumeX className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Volume2 className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+        )}
+      </div>
+    </Link>
+  )
+}

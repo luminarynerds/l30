@@ -1,13 +1,5 @@
 import { Link } from 'react-router-dom'
 import {
-  BookOpen,
-  Disc,
-  Headphones,
-  Film,
-  Gamepad2,
-  Newspaper,
-  Package,
-  Smartphone,
   Calendar,
   MapPin,
   Clock,
@@ -18,155 +10,26 @@ import {
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
 
-// Format icons mapping
-const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
-  book: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Book' },
-  ebook: { icon: <Smartphone className="w-16 h-16" aria-hidden="true" />, label: 'E-Book' },
-  audiobook: { icon: <Headphones className="w-16 h-16" aria-hidden="true" />, label: 'Audiobook' },
-  dvd: { icon: <Film className="w-16 h-16" aria-hidden="true" />, label: 'DVD' },
-  bluray: { icon: <Film className="w-16 h-16" aria-hidden="true" />, label: 'Blu-ray' },
-  cd: { icon: <Disc className="w-16 h-16" aria-hidden="true" />, label: 'CD' },
-  vinyl: { icon: <Disc className="w-16 h-16" aria-hidden="true" />, label: 'Vinyl' },
-  magazine: { icon: <Newspaper className="w-16 h-16" aria-hidden="true" />, label: 'Magazine' },
-  game: { icon: <Gamepad2 className="w-16 h-16" aria-hidden="true" />, label: 'Video Game' },
-  equipment: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Equipment' },
-  kit: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Kit' },
-  other: { icon: <Package className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
-}
+// Re-export utilities from canonical location for backward compatibility
+export {
+  FORMAT_ICONS,
+  SENSORY_WARNINGS,
+  getItemIcon,
+  formatItemType,
+  getStatusConfig,
+  getReadingTimeEstimate,
+  getComplexityRating,
+} from '../utils/catalogItemUtils'
 
-// Sensory warnings for different media types
-const SENSORY_WARNINGS: Record<string, string[]> = {
-  dvd: ['Visual warning: May contain flashing lights or rapid scene changes that could affect photosensitive viewers', 'Audio warning: May contain loud or sudden sounds - consider adjusting volume before starting'],
-  bluray: ['Visual warning: May contain flashing lights or rapid scene changes that could affect photosensitive viewers', 'Audio warning: May contain loud or sudden sounds - consider adjusting volume before starting'],
-  game: ['Visual warning: May contain flashing lights or rapid visual changes', 'Pacing warning: May require quick reactions or include timed challenges'],
-  cd: ['Audio content: Headphones recommended for best listening experience'],
-  vinyl: ['Audio content: Requires a record player to enjoy', 'Handling note: Handle records by edges only to preserve audio quality'],
-  audiobook: ['Audio content: Listening time varies by title - check the runtime in details below'],
-}
-
-function getItemIcon(itemType: string): React.ReactNode {
-  const format = FORMAT_ICONS[itemType] ?? FORMAT_ICONS.other
-  return <span className="text-lsc-orange">{format?.icon}</span>
-}
-
-function formatItemType(itemType: string): string {
-  return FORMAT_ICONS[itemType]?.label || itemType
-}
-
-function getStatusConfig(status: string): { label: string; className: string; description: string } {
-  switch (status) {
-    case 'available':
-      return {
-        label: 'Available',
-        className: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
-        description: 'This item is available for checkout right now. You can borrow it today.',
-      }
-    case 'checked_out':
-      return {
-        label: 'Checked Out',
-        className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange-light',
-        description: 'Another patron is currently borrowing this item. You can place a hold, and we will email you when it is returned (usually within 3 weeks).',
-      }
-    case 'on_hold':
-      return {
-        label: 'On Hold',
-        className: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
-        description: 'This item is reserved for another patron who is waiting to pick it up. You can still place a hold to be next in line.',
-      }
-    case 'in_transit':
-      return {
-        label: 'In Transit',
-        className: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200',
-        description: 'This item is traveling between library locations. It should arrive within 3-5 business days. You can place a hold to reserve it.',
-      }
-    case 'lost':
-      return {
-        label: 'Lost',
-        className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
-        description: 'This copy was not returned and is marked as lost. We may order a replacement. Ask staff if you need this title, and they can help find alternatives.',
-      }
-    case 'damaged':
-      return {
-        label: 'Damaged',
-        className: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200',
-        description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (555) 123-4567.',
-      }
-    case 'on_order':
-      return {
-        label: 'On Order',
-        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
-        description: 'This item has been ordered but not yet received. Check back soon or place a hold to be notified when it arrives.',
-      }
-    case 'in_processing':
-      return {
-        label: 'In Processing',
-        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
-        description: 'This item is being cataloged and prepared for the shelf. It will be available soon. You can place a hold to reserve it.',
-      }
-    case 'missing':
-      return {
-        label: 'Missing',
-        className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
-        description: 'This item cannot be located on the shelf. Staff are searching for it. Ask at the desk for help finding alternatives.',
-      }
-    case 'withdrawn':
-      return {
-        label: 'Withdrawn',
-        className: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200',
-        description: 'This item has been removed from the collection and is no longer available. Ask staff to suggest similar titles.',
-      }
-    case 'reference':
-      return {
-        label: 'Reference',
-        className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
-        description: 'This is a reference item and cannot be checked out. It is available for in-library use only. Ask staff for assistance.',
-      }
-    case 'restricted':
-      return {
-        label: 'Restricted',
-        className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
-        description: 'This item requires special access. Please ask staff at the reference desk for assistance.',
-      }
-    default:
-      return {
-        label: status,
-        className: 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-border',
-        description: 'Status information is being updated. Please ask staff for current availability.',
-      }
-  }
-}
-
-export function getReadingTimeEstimate(pageCount: number | null, itemType: string): string | null {
-  if (!pageCount) return null
-
-  const wordsPerPage = 250
-  const wordsPerMinute = itemType === 'magazine' ? 250 : 200
-  const totalMinutes = Math.ceil((pageCount * wordsPerPage) / wordsPerMinute)
-
-  if (totalMinutes < 60) {
-    return `About ${totalMinutes} minutes to read`
-  } else {
-    const hours = Math.floor(totalMinutes / 60)
-    const mins = totalMinutes % 60
-    return mins > 0 ? `About ${hours} hours ${mins} minutes to read` : `About ${hours} hours to read`
-  }
-}
-
-export function getComplexityRating(pageCount: number | null, itemType: string): { label: string; level: 'easy' | 'medium' | 'complex'; description: string } | null {
-  if (!pageCount) return null
-
-  if (itemType === 'magazine') {
-    return { label: 'Quick Read', level: 'easy', description: 'Can be read in one sitting (30-60 minutes)' }
-  }
-
-  if (pageCount < 150) {
-    return { label: `Short (${pageCount} pages)`, level: 'easy', description: `Under 150 pages. Most readers finish in 4-6 hours total.` }
-  } else if (pageCount < 400) {
-    return { label: `Medium (${pageCount} pages)`, level: 'medium', description: `150-400 pages. Typically takes 1-2 weeks of regular reading.` }
-  } else {
-    return { label: `Long (${pageCount} pages)`, level: 'complex', description: `Over 400 pages. Plan for 2-4 weeks of reading time.` }
-  }
-}
+import {
+  FORMAT_ICONS,
+  SENSORY_WARNINGS,
+  getItemIcon,
+  formatItemType,
+  getStatusConfig,
+  getReadingTimeEstimate,
+  getComplexityRating,
+} from '../utils/catalogItemUtils'
 
 interface ItemOverviewProps {
   item: CatalogItem
@@ -360,5 +223,3 @@ export function ItemOverview({
     </div>
   )
 }
-
-export { getStatusConfig, formatItemType, getItemIcon }
