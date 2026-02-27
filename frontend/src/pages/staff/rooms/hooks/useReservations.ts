@@ -1,67 +1,66 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useCallback } from "react"
 import toast from "react-hot-toast"
 import {
   getPendingReservations, getAllReservations, getReservationDetails,
   approveReservation, cancelReservation, checkInReservation,
+  type StaffReservationDetail,
 } from "../../../../api/staff-rooms-api"
 
 interface UseReservationsOptions {
   token: string | null
-  reservationStatus: string
-  reservationDateFrom: string
-  reservationDateTo: string
   enabled: boolean
+  filters: {
+    status: string
+    dateFrom: string
+    dateTo: string
+  }
 }
 
-/**
- * Hook for managing room reservations - fetching and updating reservation statuses
- */
-export function useReservations({
-  token,
-  reservationStatus,
-  reservationDateFrom,
-  reservationDateTo,
-  enabled,
-}: UseReservationsOptions) {
+export function useReservations({ token, enabled, filters }: UseReservationsOptions) {
   const queryClient = useQueryClient()
+  const { status, dateFrom, dateTo } = filters
 
-  // Fetch pending reservations
-  const { data: pendingData, isLoading: pendingLoading } = useQuery({
+  const { data: pendingData, isLoading: isLoadingPending, refetch: refetchPending } = useQuery({
     queryKey: ["staff-pending-reservations"],
     queryFn: async () => {
-      if (!token) return { items: [], total: 0 }
+      if (!token) return { items: [], total: 0, page: 1, per_page: 50 }
       return await getPendingReservations(token)
     },
     enabled: !!token && enabled,
   })
 
-  // Fetch all reservations with filters
   const {
-    data: reservationsData,
-    isLoading: reservationsLoading,
-    refetch: refetchReservations,
+    data: allData,
+    isLoading: isLoadingAll,
+    refetch: refetchAllQuery,
   } = useQuery({
-    queryKey: ["staff-reservations", reservationStatus, reservationDateFrom, reservationDateTo],
+    queryKey: ["staff-reservations", status, dateFrom, dateTo],
     queryFn: async () => {
-      if (!token) return { items: [], total: 0 }
+      if (!token) return { items: [], total: 0, page: 1, per_page: 50 }
       return await getAllReservations(token, {
-        ...(reservationStatus ? { status_filter: reservationStatus } : {}),
-        ...(reservationDateFrom ? { start_date: reservationDateFrom } : {}),
-        ...(reservationDateTo ? { end_date: reservationDateTo } : {}),
+        ...(status ? { status_filter: status } : {}),
+        ...(dateFrom ? { start_date: dateFrom } : {}),
+        ...(dateTo ? { end_date: dateTo } : {}),
       })
     },
     enabled: !!token && enabled,
   })
 
-  // Get reservation details
-  const getReservationDetailQuery = (reservationId: number | null) =>
-    useQuery({
-      queryKey: ["staff-reservation-detail", reservationId],
-      queryFn: () => getReservationDetails(token!, reservationId!),
-      enabled: !!token && !!reservationId,
-    })
+  const fetchDetails = useCallback(async (reservationId: number): Promise<StaffReservationDetail | null> => {
+    if (!token) return null
+    try {
+      return await getReservationDetails(token, reservationId)
+    } catch {
+      return null
+    }
+  }, [token])
 
-  // Approve/Reject mutation
+  const refetchAll = useCallback(() => {
+    refetchAllQuery()
+    refetchPending()
+  }, [refetchAllQuery, refetchPending])
+
   const approveMutation = useMutation({
     mutationFn: ({ reservationId, approved }: { reservationId: number; approved: boolean }) =>
       approveReservation(token!, reservationId, {
@@ -76,10 +75,9 @@ export function useReservations({
     onError: (error: Error) => toast.error(error.message),
   })
 
-  // Cancel mutation
   const cancelMutation = useMutation({
-    mutationFn: (reservationId: number) =>
-      cancelReservation(token!, reservationId, "Cancelled by staff"),
+    mutationFn: ({ reservationId, reason }: { reservationId: number; reason: string }) =>
+      cancelReservation(token!, reservationId, reason),
     onSuccess: () => {
       toast.success("Reservation cancelled")
       queryClient.invalidateQueries({ queryKey: ["staff-reservations"] })
@@ -88,7 +86,6 @@ export function useReservations({
     onError: (error: Error) => toast.error(error.message),
   })
 
-  // Check-in mutation
   const checkInMutation = useMutation({
     mutationFn: (reservationId: number) => checkInReservation(token!, reservationId),
     onSuccess: () => {
@@ -99,12 +96,12 @@ export function useReservations({
   })
 
   return {
-    pendingData,
-    pendingLoading,
-    reservationsData,
-    reservationsLoading,
-    refetchReservations,
-    getReservationDetailQuery,
+    allReservations: allData?.items,
+    pendingReservations: pendingData?.items,
+    isLoadingAll,
+    isLoadingPending,
+    refetchAll,
+    fetchDetails,
     approveMutation,
     cancelMutation,
     checkInMutation,
