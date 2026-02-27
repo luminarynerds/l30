@@ -82,13 +82,14 @@ services:
   redis:
     image: redis:7-alpine
     container_name: lsc-redis
-    command: redis-server --appendonly yes --maxmemory 4gb --maxmemory-policy allkeys-lru
+    env_file: .env.prod
+    command: redis-server --appendonly yes --maxmemory 4gb --maxmemory-policy allkeys-lru --requirepass ${REDIS_PASSWORD}
     volumes:
       - lsc_redis_data_prod:/data
     ports:
       - "127.0.0.1:6379:6379"  # Only accessible from localhost
     healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "--no-auth-warning", "--raw", "incr", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -127,9 +128,7 @@ services:
     environment:
       # Direct connection to PostgreSQL (no PgBouncer)
       - DATABASE_URL=postgresql+asyncpg://${DB_USER:-lsc}:${DB_PASSWORD}@database:5432/${DB_NAME:-lsc_library}
-      - REDIS_URL=${REDIS_URL}
-      # Note: Redis auth disabled - no password configured on Redis server
-      # REDIS_PASSWORD not set in docker-compose to avoid auth errors
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
       - SECRET_KEY=${SECRET_KEY}
       - JWT_SECRET=${JWT_SECRET}
       - DEBUG=false

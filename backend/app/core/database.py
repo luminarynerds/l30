@@ -1,5 +1,4 @@
 import logging
-import os
 
 from sqlalchemy import exc as sa_exc
 from sqlalchemy.ext.asyncio import (AsyncSession, async_sessionmaker,
@@ -39,14 +38,10 @@ elif "sqlite" in settings.database_url.lower():
     # SQLite-specific settings
     engine_kwargs["connect_args"] = {"check_same_thread": False}
 
-# Skip engine creation during migrations
-if os.getenv('ALEMBIC_MIGRATION', 'false') == 'true':
-    engine = None
-else:
-    engine = create_async_engine(
-        settings.database_url,
-        **engine_kwargs,
-    )
+engine = create_async_engine(
+    settings.database_url,
+    **engine_kwargs,
+)
 
 AsyncSessionLocal = async_sessionmaker(
     engine,
