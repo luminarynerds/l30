@@ -2,9 +2,18 @@
 Staff Dashboard API endpoints.
 
 Provides aggregate metrics for the staff dashboard:
-- /staff/dashboard/stats  - key operational stats
+- /staff/dashboard/stats    - key operational stats (flat)
+- /staff/dashboard/metrics  - complete dashboard metrics (nested, for frontend)
 - /staff/dashboard/activity - recent activity feed
 - /staff/dashboard/outreach - outreach program metrics
+- /staff/dashboard/circulation - circulation snapshot
+- /staff/dashboard/overdue  - paginated overdue items
+- /staff/dashboard/popular-items - popular items ranking
+- /staff/dashboard/theme-velocity - theme circulation velocity
+- /staff/dashboard/holds-queue - hold queue status
+- /staff/dashboard/alerts   - system operational alerts
+- /staff/dashboard/collection-health - collection health score
+- /staff/dashboard/quick-actions - staff quick actions
 """
 import logging
 from datetime import date, datetime, timedelta, timezone
@@ -19,6 +28,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....models.user import User
 from ....api.v1.dependencies import require_staff
+from ....services.dashboard_service import DashboardMetricsService
+from ....schemas.dashboard import (
+    DashboardMetricsResponse,
+    CirculationSnapshot,
+    OverdueItemsResponse,
+    PopularItemsResponse,
+    ThemeVelocityResponse,
+    HoldQueueStatus as HoldQueueStatusSchema,
+    SystemAlertsResponse,
+    CollectionHealthResponse,
+    QuickActionRequest,
+    QuickActionResponse,
+)
 
 router = APIRouter(prefix="/staff/dashboard", tags=["staff-dashboard"])
 logger = logging.getLogger(__name__)
@@ -122,8 +144,103 @@ class ActivePatronsData(BaseModel):
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
+@router.get("/metrics", response_model=DashboardMetricsResponse)
+async def get_complete_metrics(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> DashboardMetricsResponse:
+    """Get complete dashboard metrics in nested format for the frontend."""
+    service = DashboardMetricsService(db)
+    return await service.get_complete_metrics()
+
+
+@router.get("/circulation", response_model=CirculationSnapshot)
+async def get_circulation_snapshot(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> CirculationSnapshot:
+    """Get current circulation snapshot."""
+    service = DashboardMetricsService(db)
+    return await service.get_circulation_snapshot()
+
+
+@router.get("/overdue", response_model=OverdueItemsResponse)
+async def get_overdue_items(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> OverdueItemsResponse:
+    """Get paginated overdue items with details."""
+    service = DashboardMetricsService(db)
+    return await service.get_overdue_items(skip=skip, limit=limit)
+
+
+@router.get("/popular-items", response_model=PopularItemsResponse)
+async def get_popular_items(
+    days: int = Query(90, ge=1, le=365),
+    limit: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> PopularItemsResponse:
+    """Get most popular items by checkout count."""
+    service = DashboardMetricsService(db)
+    return await service.get_popular_items(days=days, limit=limit)
+
+
+@router.get("/theme-velocity", response_model=ThemeVelocityResponse)
+async def get_theme_velocity(
+    days: int = Query(90, ge=1, le=365),
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> ThemeVelocityResponse:
+    """Get circulation velocity by theme/subject."""
+    service = DashboardMetricsService(db)
+    return await service.get_theme_velocity(days=days)
+
+
+@router.get("/holds-queue", response_model=HoldQueueStatusSchema)
+async def get_holds_queue_status(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> HoldQueueStatusSchema:
+    """Get hold queue analytics."""
+    service = DashboardMetricsService(db)
+    return await service.get_holds_queue_status()
+
+
+@router.get("/alerts", response_model=SystemAlertsResponse)
+async def get_system_alerts(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> SystemAlertsResponse:
+    """Get system operational alerts."""
+    service = DashboardMetricsService(db)
+    return await service.get_system_alerts()
+
+
+@router.get("/collection-health", response_model=CollectionHealthResponse)
+async def get_collection_health(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_staff),
+) -> CollectionHealthResponse:
+    """Get collection health score and breakdown."""
+    service = DashboardMetricsService(db)
+    return await service.calculate_collection_health()
+
+
+@router.post("/quick-actions", response_model=QuickActionResponse)
+async def execute_quick_action(
+    action: QuickActionRequest,
+    db: AsyncSession = Depends(get_db),
+    staff_user: User = Depends(require_staff),
+) -> QuickActionResponse:
+    """Execute quick dashboard actions (mark returned, send notice, waive fine)."""
+    service = DashboardMetricsService(db)
+    return await service.execute_quick_action(action, staff_user.id)
+
+
 @router.get("/stats", response_model=DashboardStats)
-@router.get("/metrics", response_model=DashboardStats)
 async def get_dashboard_stats(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_staff),
@@ -254,12 +371,15 @@ async def get_dashboard_activity(
             text("""
         SELECT
             'checkout' AS activity_type,
-            ci.title AS item_title,
+            COALESCE(ci.title, ci2.title, 'Unknown Item') AS item_title,
             u.first_name || ' ' || u.last_name AS patron_name,
             c.checked_out_at AS timestamp
         FROM checkouts c
         JOIN users u ON c.user_id = u.id
-        JOIN catalog_items ci ON c.item_id = ci.id
+        LEFT JOIN catalog_items ci ON c.item_id = ci.id
+        LEFT JOIN item_copies ic ON c.item_copy_id = ic.id
+        LEFT JOIN catalog_items ci2 ON ic.catalog_item_id = ci2.id
+        WHERE COALESCE(ci.id, ci2.id) IS NOT NULL
         ORDER BY c.checked_out_at DESC
         LIMIT :limit
             """),
@@ -402,16 +522,21 @@ async def get_trending_items(
             ci.title,
             ci.author,
             ci.item_type,
-            (SELECT COUNT(*) FROM checkouts WHERE item_id = ci.id
-                AND DATE(checked_out_at) = :today) AS checkouts_today,
-            (SELECT COUNT(*) FROM checkouts WHERE item_id = ci.id
-                AND DATE(checked_out_at) >= :week_ago) AS checkouts_week,
+            (SELECT COUNT(*) FROM checkouts c2
+                LEFT JOIN item_copies ic2 ON c2.item_copy_id = ic2.id
+                WHERE COALESCE(c2.item_id, ic2.catalog_item_id) = ci.id
+                AND DATE(c2.checked_out_at) = :today) AS checkouts_today,
+            (SELECT COUNT(*) FROM checkouts c3
+                LEFT JOIN item_copies ic3 ON c3.item_copy_id = ic3.id
+                WHERE COALESCE(c3.item_id, ic3.catalog_item_id) = ci.id
+                AND DATE(c3.checked_out_at) >= :week_ago) AS checkouts_week,
             (SELECT COUNT(*) FROM holds WHERE item_id = ci.id
                 AND status = 'pending') AS hold_count
         FROM catalog_items ci
         WHERE EXISTS (
             SELECT 1 FROM checkouts c
-            WHERE c.item_id = ci.id
+            LEFT JOIN item_copies ic ON c.item_copy_id = ic.id
+            WHERE COALESCE(c.item_id, ic.catalog_item_id) = ci.id
             AND DATE(c.checked_out_at) >= :week_ago
         )
         ORDER BY checkouts_week DESC, hold_count DESC
