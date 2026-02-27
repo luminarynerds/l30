@@ -70,10 +70,6 @@ def _init_replica_engine():
     else:
         logger.info("No REPLICA_DATABASE_URL set - using primary for all queries")
 
-    # Skip engine creation during migrations
-    if os.getenv('ALEMBIC_MIGRATION', 'false') == 'true':
-        return
-
     # Only create a separate engine if the replica URL differs from primary
     if not is_separate_replica:
         # In single-server mode, reuse the primary engine

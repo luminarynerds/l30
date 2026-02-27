@@ -12,8 +12,6 @@ COPY pyproject.toml .
 COPY app/ ./app/
 COPY scripts/ ./scripts/
 COPY *.py ./
-COPY alembic.ini .
-COPY alembic/ ./alembic/
 COPY entrypoint.sh .
 
 # Install Python dependencies

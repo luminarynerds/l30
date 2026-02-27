@@ -81,7 +81,7 @@ jobs:
           python -c "
           import asyncio
           from tests.database_setup import initialize_test_database
-          asyncio.run(initialize_test_database('$TEST_DATABASE_URL', use_alembic=True))
+          asyncio.run(initialize_test_database('$TEST_DATABASE_URL', use_alembic=False))
           "
 
       - name: Run mutation testing - ${{ matrix.target.name }}
