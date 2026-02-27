@@ -469,6 +469,12 @@ def register_inventory_routers(app: FastAPI) -> None:
     app.include_router(inventory.router, prefix="/api/v1")
 
 
+def register_patron_segmentation_routers(app: FastAPI) -> None:
+    """Register patron segmentation routers (tags, groups, bulk operations)."""
+    patron_segmentation = _lazy_import('app.api.v1.patron_segmentation')
+    app.include_router(patron_segmentation.router, prefix="/api/v1")
+
+
 def register_shelf_reading_routers(app: FastAPI) -> None:
     """Register shelf reading routers for shelf order verification."""
     shelf_reading = _lazy_import('app.api.v1.shelf_reading')
@@ -556,6 +562,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_program_planning_routers(app)
     # Smart weeding recommendations
     register_weeding_routers(app)
+    # Patron segmentation - tags, groups, bulk operations
+    register_patron_segmentation_routers(app)
     # Shelf reading - shelf order verification
     register_shelf_reading_routers(app)
     # Inventory management - copies, audits, sections
