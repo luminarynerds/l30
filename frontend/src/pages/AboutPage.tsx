@@ -174,7 +174,7 @@ const locations: Location[] = [
     hours: 'Mon-Fri 10-6, Sat 10-4',
   },
   {
-    name: 'Jeff Chicken Community Annex',
+    name: 'Jamie Chick Community Annex',
     address: '789 Community Center Drive',
     city: 'Little Schitt Creek, SN 12345',
     phone: '(555) 123-9012',
