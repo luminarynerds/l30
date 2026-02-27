@@ -1,9 +1,8 @@
 """
 Database initialization utilities for tests.
 
-Provides functions to initialize test database with schema,
-using Alembic migrations if available, otherwise falling back
-to SQLAlchemy table creation.
+Provides functions to initialize test database with schema
+via SQLAlchemy table creation from models.
 """
 
 import asyncio
@@ -22,44 +21,10 @@ DATABASE_URL = os.getenv(
 BACKEND_PATH = Path(__file__).parent.parent
 
 
-async def run_alembic_migrations(database_url: str = DATABASE_URL):
-    """
-    Run Alembic migrations on the test database.
-
-    Falls back to raw table creation if Alembic is not configured.
-    For SQLite, skips migrations entirely as they can have compatibility issues.
-    """
-    # Skip Alembic for SQLite - use raw table creation instead
-    if database_url.startswith("sqlite"):
-        print("SQLite detected - skipping Alembic migrations")
-        print("   Using raw table creation instead...")
-        return False
-
-    try:
-        from alembic.config import Config
-        from alembic.command import upgrade
-
-        # Configure Alembic
-        alembic_cfg = Config(str(BACKEND_PATH / "alembic.ini"))
-        alembic_cfg.set_main_option("sqlalchemy.url", database_url)
-        alembic_cfg.set_main_option("script_location", str(BACKEND_PATH / "alembic"))
-
-        # Run migrations to head (latest version)
-        upgrade(alembic_cfg, "head")
-        print("✅ Alembic migrations completed")
-        return True
-
-    except (ImportError, FileNotFoundError, Exception) as e:
-        print(f"Alembic migrations skipped: {e}")
-        print("   Falling back to raw table creation...")
-        return False
-
-
 async def create_tables_from_models(database_url: str = DATABASE_URL):
     """
     Create tables directly from SQLAlchemy models.
 
-    Used as fallback when Alembic is not available.
     For SQLite, creates tables using synchronous engine to bypass async type compilation issues.
     """
     import app.models  # noqa: F401
@@ -205,27 +170,19 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
 
 async def initialize_test_database(
     database_url: str = DATABASE_URL,
-    use_alembic: bool = True
+    use_alembic: bool = False,
 ) -> bool:
     """
     Initialize test database schema.
 
     Args:
         database_url: Database connection URL
-        use_alembic: Try to use Alembic migrations first
+        use_alembic: Deprecated, ignored. Kept for call-site compatibility.
 
     Returns:
         True if successful, False otherwise
     """
     print(f"Initializing test database: {database_url.split('@')[-1] if '@' in database_url else database_url.split('/')[-1]}")
-
-    # Try Alembic migrations first if enabled
-    if use_alembic:
-        success = await run_alembic_migrations(database_url)
-        if success:
-            return True
-
-    # Fall back to raw table creation
     return await create_tables_from_models(database_url)
 
 

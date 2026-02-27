@@ -125,6 +125,11 @@ from .emergency_operations import (
     DamageAssessmentStatus,
     DisasterAssessmentPhase,
 )
+from .end_of_day import (
+    EODSession, EODSessionStatus, EODTask, EODTaskStatus,
+    EODTemplate, EODSecurityCheck, EODStatistics,
+    EODTaskType, SecurityCheckType,
+)
 from .gamification import (
     Achievement,
     UserAchievement,
