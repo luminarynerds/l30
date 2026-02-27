@@ -2,7 +2,7 @@
  * Favorites Tab
  * Displays user's favorite catalog items with removal functionality
  */
-import React from 'react'
+import React, { useState } from 'react'
 import {
   RefreshCw,
   Loader2,
@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { Favorite } from '../../api/api'
+import ConfirmDialog from '../ConfirmDialog'
 
 interface FavoritesSectionProps {
   favorites: Favorite[]
@@ -38,6 +39,9 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
   onRefresh,
   onRemove,
 }) => {
+  const [confirmRemoveId, setConfirmRemoveId] = useState<number | null>(null)
+  const favToRemove = favorites.find((f) => f.catalog_item_id === confirmRemoveId)
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -91,7 +95,7 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
                   </div>
                 </div>
                 <button
-                  onClick={() => onRemove(favorite.catalog_item_id)}
+                  onClick={() => setConfirmRemoveId(favorite.catalog_item_id)}
                   disabled={removingId === favorite.catalog_item_id}
                   className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
@@ -109,6 +113,26 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={confirmRemoveId !== null}
+        title="Remove from favorites?"
+        message={
+          favToRemove
+            ? `Remove "${favToRemove.catalog_item.title}" from your favorites?`
+            : 'Remove this item from your favorites?'
+        }
+        confirmText="Yes, remove"
+        cancelText="Keep"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (confirmRemoveId !== null) {
+            onRemove(confirmRemoveId)
+          }
+          setConfirmRemoveId(null)
+        }}
+        onCancel={() => setConfirmRemoveId(null)}
+      />
     </div>
   )
 }
