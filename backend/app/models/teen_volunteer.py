@@ -16,6 +16,7 @@ Provides models for:
 """
 from enum import Enum
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
     UniqueConstraint, text
@@ -106,7 +107,7 @@ class SchoolVerificationLetterStatus(str, Enum):
 # Teen Volunteer Profile
 # ============================================================================
 
-class TeenVolunteer(Base):
+class TeenVolunteer(TimestampMixin, Base):
     """Main profile for teen volunteers."""
     __tablename__ = "teen_volunteers"
 
@@ -603,7 +604,7 @@ class MentorshipPairing(Base):
 # College Application Support
 # ============================================================================
 
-class CollegeApplicationSupport(Base):
+class CollegeApplicationSupport(TimestampMixin, Base):
     """College application support and documentation."""
     __tablename__ = "college_application_support"
 

@@ -24,6 +24,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 
+from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
@@ -225,7 +226,7 @@ class LinkHealthConfig(Base):
     # Timestamps, server_default=func.now())
 
 
-class LinkHealthAlert(Base):
+class LinkHealthAlert(TimestampMixin, Base):
     """
     Tracks alerts generated for broken or degraded links.
     """

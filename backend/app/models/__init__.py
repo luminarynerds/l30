@@ -539,6 +539,135 @@ from .program_planning import (
     VolunteerAssignmentStatus,
     EvaluationRating,
 )
+# --- Previously unregistered models (registered for schema sync) ---
+from .partner_collaboration import (
+    SharedEvent, ResourceSharingRequest, CoSponsoredProgram, ProgramSession,
+    PartnerContactDirectory, PartnershipMeeting, PartnershipAgreement,
+    AgreementAmendment, JointGrantOpportunity, PartnerImpactReport,
+    ImpactMetric, PartnerRecognition, ThankYouMessage,
+    SharedEventType, SharedEventStatus, ResourceRequestType, ResourceRequestStatus,
+    CoSponsoredProgramStatus, MeetingType, MOUStatus, GrantOpportunityStatus,
+    ImpactMetricType, RecognitionType as CollabRecognitionType,
+)
+from .compliance_tracking import (
+    ADACompliance, CIPACompliance, COPPACompliance,
+    PCICompliance, StateLibraryRequirement, InsurancePolicy, LiabilityIncident,
+    SafetyInspection, StaffCertification, PolicyReview,
+    AuditReadinessChecklist, ComplianceDeadlineAlert,
+    ComplianceStatus as TrackingComplianceStatus, ADAStatus, CIPAStatus, COPPAStatus,
+    PCIStatus, StateComplianceStatus, InsuranceType, SafetyInspectionType,
+    CertificationType, PolicyReviewStatus, AuditItemStatus,
+)
+from .teen_volunteer import (
+    TeenVolunteer, ParentGuardianConsent, TeenVolunteerHourLog, TeenVolunteerTask,
+    SchoolVerificationLetter, MentorshipPairing, CollegeApplicationSupport,
+    TeenAdvisoryBoardMember, TeenAchievement, SummerReadingHelperAssignment,
+    TeenVolunteerStatus, ConsentStatus as TeenConsentStatus, TaskDifficulty,
+    TaskType, MentorshipStatus, AchievementType, SchoolVerificationLetterStatus,
+)
+from .state_compliance import (
+    StateComplianceConfig, StateConfidentialityException, StateReportTemplate,
+    LocalComplianceConfig, RegulationMonitor, RegulationAlert,
+    VPATReport, VPATCriterion, ComplianceDashboardConfig,
+    ConfidentialityStrength, RegulationMonitoringSource, RegulationChangeStatus,
+    VPATConformanceLevel, ComplianceDashboardWidget,
+)
+from .professional_judgment import (
+    PolicyOverride, StaffCommittee, StaffCommitteeMember, StaffProject,
+    PolicyFeedback, StaffExpertise, ExpertiseRecognition,
+    ProfessionalDevelopmentPlan, ProfessionalDevelopmentActivity,
+    OverrideCategory, OverrideStatus, ExceptionOutcome, CommitteeStatus,
+    CommitteeMemberRole, MembershipStatus, ProjectStatus, PolicyFeedbackType,
+    PolicyFeedbackStatus, ExpertiseLevel, DevelopmentCategory,
+    DevelopmentActivityType, RecognitionType,
+)
+from .comic_cataloging import (
+    ComicSeries, ComicIssue, VariantCover, ComicIssueCreator,
+    StoryArc, ComicPublisherImprint, ComicContentAdvisory,
+    ReadingOrderEvent, ReadingOrderEventIssue,
+    ComicFormat, ComicContentWarning, VariantCoverType,
+)
+from .emergency_routing import (
+    BuildingStatusLog, EmergencyIncident, EmergencyContact,
+    OnCallSchedule, EmergencyNotification, IncidentFollowUp,
+    SystemSecurityCheck,
+    BuildingStatus, IncidentType, IncidentSeverity, ResponseType, ContactType,
+    FollowUpStatus as IncidentFollowUpStatus,
+)
+from .threat_response import (
+    ThreatAlert, StaffCheckIn, EvacuationRoute, RallyPoint,
+    EvacuationEvent, ReunificationEvent, MediaResponseProtocol,
+    AllClearAnnouncement, ThreatResponsePlan,
+    ThreatLevel, ThreatType,
+)
+from .publisher_data import (
+    Publisher, MangaMagazine, MangaSerialization, PublisherSeries, MangaMetadata,
+    PublisherType, PublisherRegion, OutOfPrintStatus, ContentRatingSystem,
+)
+from .security_integration import (
+    SecuritySystem, CameraSystem, CameraRecording, DoorLock, DoorLockEvent,
+    AlarmSystemIntegration, EmergencyLight, PASystem, HVACControl,
+    VisitorManagement, SecuritySystemLog, SecurityIntegrationLog,
+    SystemType, IntegrationStatus,
+)
+from .cipa_compliance import (
+    InternetPolicyAcceptance, FilterBypassRequest, ComputerSession, CIPAComplianceReport,
+    PolicyType, BypassReason, BypassStatus, ComputerSessionStatus,
+)
+from .embeddings import (
+    TextEmbedding, AuthorEmbedding, HiddenGemScore, EmbeddingMetadata, SemanticSearchCache,
+    EntityType, SearchType, EmbeddingStatus,
+)
+from .print_notice import (
+    PrintNotice, PrintNoticeBatch, PrintNoticeCostConfig, PrintNoticeHistory,
+    PrintNoticeType, PrintNoticeStatus, PrintNoticeBatchStatus,
+)
+from .patron_boundaries import (
+    PatronBoundary, OutOfScopeRequest, BoundaryTemplate, BoundaryPolicy,
+    UnreasonableDemandLog, BoundaryEscalation,
+    BoundaryType, BoundaryStatus, AppealStatus, EscalationLevel,
+)
+from .link_health import (
+    LinkHealthCheck, LinkHealthSummary, LinkHealthConfig, LinkHealthAlert,
+    LinkStatus, LinkSource,
+)
+from .monitoring import (
+    PrivacyAlert, ModerationAlert, AlertThreshold, SystemHealth,
+    AlertSeverity as MonitoringAlertSeverity, PrivacyChangeType,
+)
+from .signage_advanced import (
+    SignageWeatherTrigger, SignageWeatherData, SignageOccupancySensor,
+    SignageOccupancyTrigger, SignageContentOptimization,
+    WeatherCondition, OccupancyLevel,
+)
+from .gutenberg import (
+    GutenbergBook, GutenbergDownload, GutenbergFavorite, GutenbergSyncStatus,
+    GutenbergFormat, GutenbergBookshelf,
+)
+from .patron_activity import PatronActivity, PatronActivityType
+from .patron_onboarding import (
+    PatronOnboardingProgress, OnboardingAnalyticsEvent, ReadingGoal,
+)
+from .generated_content import ContentType, GeneratedContent
+from .collection_alert import (
+    CollectionAlert, AlertType,
+    AlertSeverity as CollectionAlertSeverity,
+    AlertStatus as CollectionAlertStatus,
+)
+from .cohort import (
+    Cohort, CohortMember, CohortTraining,
+    CohortMemberRole, CohortMemberStatus,
+)
+from .end_of_shift import (
+    ShiftChecklistSession, ChecklistItem, DailyWin, ChecklistTemplate,
+    ChecklistCategory, ChecklistItemStatus,
+)
+from .joy_capture import (
+    BrightSpot, PatronThankYou, JoyJarEntry,
+    JoyVisibility, MoodType, JoyMomentType,
+)
+from .organization_features import OrganizationFeatures
+from .recent_search import RecentSearch
 
 __all__ = [
     # Base

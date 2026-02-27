@@ -11,6 +11,7 @@ from typing import Optional
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, Index, func
 from sqlalchemy.orm import relationship
 
+from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
@@ -56,7 +57,7 @@ class EscalationLevel(str, Enum):
     LEGAL = "legal"
 
 
-class PatronBoundary(Base):
+class PatronBoundary(TimestampMixin, Base):
     """
     Core boundary enforcement with status tracking and appeal process
 

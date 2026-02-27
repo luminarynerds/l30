@@ -114,7 +114,7 @@ class ThreatAlert(Base):
 
     # Created by
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-    created_by = relationship("User", foreign_keys=[created_by_id], back_populates="threat_alerts_created")
+    created_by = relationship("User", foreign_keys=[created_by_id])
 
     # Timestamps
     created_at = Column(
@@ -156,7 +156,7 @@ class StaffCheckIn(Base):
     threat_alert = relationship("ThreatAlert", back_populates="staff_checkins")
 
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
-    user = relationship("User", foreign_keys=[user_id], back_populates="threat_checkins")
+    user = relationship("User", foreign_keys=[user_id])
 
     # Status
     is_safe = Column(Boolean, nullable=False, default=False, index=True)
