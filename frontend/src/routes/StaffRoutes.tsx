@@ -98,7 +98,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reading-review" element={<Auth><ReadingLogsReviewPage /></Auth>} />
       <Route path="patrons" element={<Auth><StaffPatronsPage /></Auth>} />
       <Route path="card-applications" element={<Auth><StaffCardApplicationsPage /></Auth>} />
-      <Route path="training" element={<RequireFeature feature="training_modules_enabled"><Auth><StaffTrainingDashboard /></Auth></RequireFeature>} />
+      <Route path="training" element={<Auth><StaffTrainingDashboard /></Auth>} />
       <Route path="strategic" element={<Auth><StaffStrategicPage /></Auth>} />
       <Route path="rfid" element={<Auth><StaffRFIDPage /></Auth>} />
       <Route path="rfid/simulator" element={<RequireAuth requiredRoles={['ADMIN']}><RFIDSimulatorPage /></RequireAuth>} />
