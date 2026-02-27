@@ -187,7 +187,7 @@ class LiteracyTutorQualification(Base, TimestampMixin):
     notes = Column(Text, nullable=True)
 
     # ==================== RELATIONSHIPS ====================
-    tutor = relationship("LiteracyTutorProfile", back_populates="qualifications")
+    tutor = relationship("TutorProfile", back_populates="qualifications")
 
     __table_args__ = (
         Index("idx_literacy_qual_tutor_type", tutor_id, qualification_type),
@@ -228,7 +228,7 @@ class LiteracyTutorTrainingRecord(Base, TimestampMixin):
     notes = Column(Text, nullable=True)
 
     # ==================== RELATIONSHIPS ====================
-    tutor = relationship("LiteracyTutorProfile", back_populates="training_records")
+    tutor = relationship("TutorProfile", back_populates="training_records")
     trainer = relationship("User", backref="literacy_training_conducted")
 
     __table_args__ = (
@@ -260,7 +260,7 @@ class LiteracyTutorAvailability(Base):
     notes = Column(Text, nullable=True)
 
     # ==================== RELATIONSHIPS ====================
-    tutor = relationship("LiteracyTutorProfile", back_populates="availability")
+    tutor = relationship("TutorProfile", back_populates="availability")
 
     __table_args__ = (
         Index("idx_literacy_availability_tutor_day", tutor_id, day_of_week),

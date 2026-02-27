@@ -176,11 +176,7 @@ class LiteracyLearner(Base, TimestampMixin):
         back_populates="learner",
         cascade="all, delete-orphan"
     )
-    referrals = relationship(
-        "LiteracyLearnerReferral",
-        back_populates="learner",
-        cascade="all, delete-orphan"
-    )
+    # referrals relationship removed — LiteracyLearnerReferral class does not exist
     outcomes = relationship(
         "LiteracyOutcome",
         back_populates="learner",
