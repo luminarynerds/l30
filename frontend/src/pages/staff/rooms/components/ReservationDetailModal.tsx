@@ -1,40 +1,34 @@
-import { useQuery } from "@tanstack/react-query"
 import { Loader2, DoorOpen, Clock, Users, FileText, Check, X, LogIn, XCircle } from "lucide-react"
-import { getReservationDetails } from "../../../../api/staff-rooms-api"
+import type { StaffReservationDetail } from "../../../../api/staff-rooms-api"
 import { getStatusColor, formatStatus, formatDateTime } from "../constants"
 
 interface ReservationDetailModalProps {
-  reservationId: number | null
-  token: string
+  reservation: StaffReservationDetail | null
+  isLoading: boolean
   locale: string
   onClose: () => void
-  onAction: () => void
-  onApprove: (approved: boolean) => void
+  onApprove: () => void
+  onReject: () => void
   onCancel: () => void
   onCheckIn: () => void
-  approvePending: boolean
-  cancelPending: boolean
-  checkInPending: boolean
+  isApproving: boolean
+  isCancelling: boolean
+  isCheckingIn: boolean
 }
 
 export function ReservationDetailModal({
-  reservationId,
-  token,
+  reservation,
+  isLoading,
   locale,
   onClose,
-  onAction,
   onApprove,
+  onReject,
   onCancel,
   onCheckIn,
-  approvePending,
-  cancelPending,
-  checkInPending,
+  isApproving,
+  isCancelling,
+  isCheckingIn,
 }: ReservationDetailModalProps) {
-  const { data: reservation, isLoading } = useQuery({
-    queryKey: ["staff-reservation-detail", reservationId],
-    queryFn: () => getReservationDetails(token, reservationId!),
-    enabled: !!token && !!reservationId,
-  })
 
   if (isLoading) {
     return (
@@ -137,16 +131,16 @@ export function ReservationDetailModal({
             {reservation.status === "pending" && (
               <>
                 <button
-                  onClick={() => onApprove(true)}
-                  disabled={approvePending}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm"
+                  onClick={onApprove}
+                  disabled={isApproving}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
-                  <Check className="w-4 h-4" /> Approve
+                  {isApproving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Approve
                 </button>
                 <button
-                  onClick={() => onApprove(false)}
-                  disabled={approvePending}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm"
+                  onClick={onReject}
+                  disabled={isApproving}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   <X className="w-4 h-4" /> Reject
                 </button>
@@ -157,26 +151,27 @@ export function ReservationDetailModal({
               <>
                 <button
                   onClick={onCheckIn}
-                  disabled={checkInPending}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+                  disabled={isCheckingIn}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
-                  <LogIn className="w-4 h-4" /> Check In
+                  {isCheckingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />} Check In
                 </button>
                 <button
                   onClick={onCancel}
-                  disabled={cancelPending}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm"
+                  disabled={isCancelling}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   <XCircle className="w-4 h-4" /> Cancel
                 </button>
               </>
             )}
 
-            {!["cancelled", "completed", "no_show", "rejected"].includes(reservation.status) && (
+            {!["cancelled", "completed", "no_show", "rejected"].includes(reservation.status) &&
+             reservation.status !== "pending" && reservation.status !== "confirmed" && (
               <button
                 onClick={onCancel}
-                disabled={cancelPending}
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg text-sm"
+                disabled={isCancelling}
+                className="flex items-center gap-1.5 px-3 py-1.5 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-sm disabled:opacity-50"
               >
                 <XCircle className="w-4 h-4" /> Cancel Reservation
               </button>
