@@ -48,23 +48,23 @@ class MediaFormat(str, Enum):
 class ContentRating(str, Enum):
     """Content rating for movies, games, music"""
     # MPAA film ratings
-    g = "G"
-    pg = "PG"
-    pg13 = "PG-13"
-    r = "R"
-    nc17 = "NC-17"
+    g = "g"
+    pg = "pg"
+    pg13 = "pg13"
+    r = "r"
+    nc17 = "nc17"
     # ESRB game ratings
-    e = "E"
-    e10 = "E10+"
-    t = "T"
-    m = "M"
-    ao = "AO"
+    e = "e"
+    e10 = "e10"
+    t = "t"
+    m = "m"
+    ao = "ao"
     # Music
-    explicit = "Explicit"
-    clean = "Clean"
+    explicit = "explicit"
+    clean = "clean"
     # General
-    unrated = "Unrated"
-    not_rated = "Not Rated"
+    unrated = "unrated"
+    not_rated = "not_rated"
 
 
 class ItemStatus(str, Enum):
