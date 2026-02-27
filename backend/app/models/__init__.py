@@ -501,11 +501,11 @@ from .knowledge_base import (
 )
 from .makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceWorkshop,
-    MakerspaceWorkshopRegistration, MakerspaceCertificationType,
-    MakerspaceCertification, MakerspaceJob, MakerspaceMaintenance,
+    WorkshopRegistration, MakerspaceCertificationType,
+    MakerspaceCertification, MakerspaceJob, MakerspaceEquipmentMaintenance,
     MakerspacePayment, MakerspaceWaitlist,
-    MakerspaceConsumable, MakerspaceConsumableUsage,
-    MakerspaceSafetyIncident,
+    ConsumableItem, ConsumableUsage,
+    SafetyIncident,
 )
 from .program_planning import (
     ProgramTemplate,
