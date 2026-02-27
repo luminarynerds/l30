@@ -93,7 +93,7 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
         <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
           <p className="text-sm text-blue-700 dark:text-blue-300 mb-1">Busiest Time</p>
           <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-            {String(stats.busiest_hour).padStart(2, '0')}:00 - {String(stats.busiest_hour).padStart(2, '0')}:59
+            {(() => { const d = new Date(); d.setUTCHours(stats.busiest_hour, 0, 0, 0); const h = d.getHours(); return `${String(h).padStart(2, '0')}:00 - ${String(h).padStart(2, '0')}:59`; })()}
           </p>
           <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
             {stats.busiest_hour_activity} transactions during peak hour
