@@ -429,6 +429,12 @@ def register_shift_swap_routers(app: FastAPI) -> None:
     app.include_router(shift_swap.router, prefix="/api/v1")
 
 
+def register_undo_routers(app: FastAPI) -> None:
+    """Register undo operations, regret recovery timelines, and version history routers."""
+    undo_operations = _lazy_import('app.api.v1.undo_operations')
+    app.include_router(undo_operations.router)
+
+
 def register_privacy_routers(app: FastAPI) -> None:
     """Register privacy and data subject rights routers (GDPR, CCPA, consent, export, deletion)."""
     privacy = _lazy_import('app.api.v1.privacy')
@@ -558,6 +564,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_shift_swap_routers(app)
     # Privacy and data subject rights (GDPR, CCPA, consent, export, deletion)
     register_privacy_routers(app)
+    # Undo operations, regret recovery timelines, and version history
+    register_undo_routers(app)
     # Public positivity submissions (patron-facing, no auth)
     public_positivity = _lazy_import('app.api.v1.public_positivity')
     app.include_router(public_positivity.router, prefix="/api/v1")
