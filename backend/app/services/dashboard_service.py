@@ -147,10 +147,10 @@ class DashboardMetricsService:
                     c.id as checkout_id,
                     c.due_date,
                     c.checked_out_at,
-                    ci.title,
-                    ci.author,
-                    ci.isbn,
-                    ci.item_type,
+                    COALESCE(ci.title, ci2.title, 'Unknown Item') as title,
+                    COALESCE(ci.author, ci2.author) as author,
+                    COALESCE(ci.isbn, ci2.isbn) as isbn,
+                    COALESCE(ci.item_type, ci2.item_type, 'unknown') as item_type,
                     u.id as user_id,
                     u.first_name || ' ' || u.last_name as patron_name,
                     u.email as patron_email,
@@ -159,7 +159,9 @@ class DashboardMetricsService:
                     COALESCE(f.status, 'none') as fine_status,
                     EXTRACT(DAY FROM (NOW() - c.due_date)) as days_overdue
                 FROM checkouts c
-                JOIN catalog_items ci ON c.item_id = ci.id
+                LEFT JOIN catalog_items ci ON c.item_id = ci.id
+                LEFT JOIN item_copies ic ON c.item_copy_id = ic.id
+                LEFT JOIN catalog_items ci2 ON ic.catalog_item_id = ci2.id
                 JOIN users u ON c.user_id = u.id
                 LEFT JOIN fines f ON c.id = f.checkout_id AND f.status IN ('outstanding', 'partial')
                 WHERE c.status = 'overdue'
@@ -283,13 +285,16 @@ class DashboardMetricsService:
                     ci.item_type,
                     ci.isbn,
                     ci.subjects,
-                    COUNT(c.id) as checkout_count,
+                    COUNT(DISTINCT c.id) as checkout_count,
                     COUNT(DISTINCT h.id) as hold_count
                 FROM catalog_items ci
-                LEFT JOIN checkouts c ON ci.id = c.item_id AND c.checked_out_at > :start_date
+                LEFT JOIN checkouts c ON (ci.id = c.item_id OR ci.id IN (
+                    SELECT ic.catalog_item_id FROM item_copies ic
+                    WHERE ic.id = c.item_copy_id
+                )) AND c.checked_out_at > :start_date
                 LEFT JOIN holds h ON ci.id = h.item_id AND h.hold_date > :start_date
                 GROUP BY ci.id, ci.title, ci.author, ci.item_type, ci.isbn, ci.subjects
-                HAVING COUNT(c.id) > 0
+                HAVING COUNT(DISTINCT c.id) > 0
                 ORDER BY checkout_count DESC, hold_count DESC
                 LIMIT :limit
                 """
@@ -338,7 +343,10 @@ class DashboardMetricsService:
                     COUNT(DISTINCT ci.id) as unique_items,
                     COUNT(DISTINCT CASE WHEN c.status = 'active' THEN c.id END) as currently_checked_out
                 FROM catalog_items ci
-                LEFT JOIN checkouts c ON ci.id = c.item_id AND c.checked_out_at > :start_date
+                LEFT JOIN checkouts c ON (ci.id = c.item_id OR ci.id IN (
+                    SELECT ic.catalog_item_id FROM item_copies ic
+                    WHERE ic.id = c.item_copy_id
+                )) AND c.checked_out_at > :start_date
                 WHERE ci.subjects IS NOT NULL AND ci.subjects != ''
                 GROUP BY theme
                 ORDER BY checkout_count DESC
@@ -404,7 +412,10 @@ class DashboardMetricsService:
             self.db.execute(text("SELECT COUNT(*) FROM catalog_items")),
             self.db.execute(
                 text(
-                    "SELECT COUNT(DISTINCT item_id) FROM checkouts WHERE checked_out_at > :start"
+                    """SELECT COUNT(DISTINCT COALESCE(c.item_id, ic.catalog_item_id))
+                    FROM checkouts c
+                    LEFT JOIN item_copies ic ON c.item_copy_id = ic.id
+                    WHERE c.checked_out_at > :start"""
                 ),
                 {"start": ninety_days_ago},
             ),

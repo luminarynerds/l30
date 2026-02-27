@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models import (
@@ -165,21 +165,55 @@ class UsageStatisticsService:
         start_dt: datetime,
         end_dt: datetime,
     ) -> Dict[str, int]:
-        """Get checkout counts grouped by item type."""
+        """Get checkout counts grouped by item type.
+
+        Handles both item_id (direct) and item_copy_id (via item_copies)
+        to resolve the catalog item, ensuring checkouts are not silently
+        dropped when item_id is NULL after catalog item deletion.
+        """
         result = await self.db.execute(
             select(
                 CatalogItem.item_type,
                 func.count(Checkout.id),
             )
-            .join(CatalogItem, Checkout.item_id == CatalogItem.id)
+            .select_from(Checkout)
+            .outerjoin(CatalogItem, Checkout.item_id == CatalogItem.id)
+            .outerjoin(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
             .where(
                 Checkout.checked_out_at >= start_dt,
                 Checkout.checked_out_at <= end_dt,
+                # Ensure we can resolve to a catalog item via either path
+                or_(CatalogItem.id.isnot(None), ItemCopy.catalog_item_id.isnot(None)),
             )
             .group_by(CatalogItem.item_type)
         )
 
-        return {str(item_type): count for item_type, count in result.all()}
+        # For checkouts where item_id is NULL but item_copy_id is set,
+        # we need a second query to get the type via item_copies
+        direct_results = {str(item_type): count for item_type, count in result.all() if item_type is not None}
+
+        # Get counts for checkouts only reachable via item_copy_id
+        fallback_result = await self.db.execute(
+            select(
+                CatalogItem.item_type,
+                func.count(Checkout.id),
+            )
+            .select_from(Checkout)
+            .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
+            .join(CatalogItem, ItemCopy.catalog_item_id == CatalogItem.id)
+            .where(
+                Checkout.checked_out_at >= start_dt,
+                Checkout.checked_out_at <= end_dt,
+                Checkout.item_id.is_(None),
+            )
+            .group_by(CatalogItem.item_type)
+        )
+
+        for item_type, count in fallback_result.all():
+            key = str(item_type)
+            direct_results[key] = direct_results.get(key, 0) + count
+
+        return direct_results
 
     async def get_circulation_summary(
         self,
