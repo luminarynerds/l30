@@ -360,7 +360,7 @@ export default function Layout(): React.ReactElement {
                   isActive={() => isActive('/account') || isActive('/staff')}
                   align="right"
                   customContent={
-                    <div className="py-2 w-[240px] max-w-[calc(100vw-2rem)]">
+                    <div className="py-2 w-full max-w-[240px]">
                       {isAuthenticated ? (
                         <>
                           {/* User info */}
