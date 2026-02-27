@@ -111,6 +111,19 @@ def _make_booking(
 def _mock_db() -> AsyncMock:
     db = AsyncMock()
     db.add = MagicMock()
+
+    # Simulate what db.refresh does after a commit: set an id and created_at
+    # so that model_validate can succeed on newly created ORM objects.
+    _id_counter = [0]
+
+    async def _fake_refresh(obj):
+        if getattr(obj, "id", None) is None:
+            _id_counter[0] += 1
+            obj.id = _id_counter[0]
+        if getattr(obj, "created_at", None) is None:
+            obj.created_at = datetime.now(timezone.utc)
+
+    db.refresh.side_effect = _fake_refresh
     return db
 
 
