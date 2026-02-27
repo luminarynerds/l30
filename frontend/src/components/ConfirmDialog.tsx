@@ -28,7 +28,12 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps): React.ReactElement | null {
   const [loading, setLoading] = useState(false)
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
+  const cancelButtonRef = useRef<HTMLButtonElement>(null)
   const previousActiveElement = useRef<HTMLElement | null>(null)
+
+  // For danger/warning variants, default focus to the safe (cancel) button
+  // so accidental taps or Enter presses don't trigger the destructive action
+  const isDangerousVariant = confirmVariant === 'danger' || confirmVariant === 'warning'
 
   // Access accessibility settings for reduce motion
   const { settings } = useUnifiedAccessibility()
@@ -40,9 +45,14 @@ export default function ConfirmDialog({
 
     if (isOpen) {
       previousActiveElement.current = document.activeElement as HTMLElement
-      // Focus the confirm button when dialog opens
+      // For destructive actions, focus the safe (cancel) button to prevent
+      // accidental confirmation from random taps or Enter presses
       focusTimer = setTimeout(() => {
-        confirmButtonRef.current?.focus()
+        if (isDangerousVariant) {
+          cancelButtonRef.current?.focus()
+        } else {
+          confirmButtonRef.current?.focus()
+        }
       }, 0)
     }
 
@@ -116,7 +126,10 @@ export default function ConfirmDialog({
     <FocusTrap
       active={isOpen}
       focusTrapOptions={{
-        initialFocus: () => confirmButtonRef.current,
+        initialFocus: () =>
+          isDangerousVariant
+            ? cancelButtonRef.current || confirmButtonRef.current
+            : confirmButtonRef.current,
         allowOutsideClick: false,
         escapeDeactivates: false, // We handle Escape manually
         fallbackFocus: () => confirmButtonRef.current || document.body,
@@ -172,6 +185,7 @@ export default function ConfirmDialog({
             {/* Buttons */}
             <div className="flex flex-col-reverse sm:flex-row gap-3 p-4 sm:p-6 border-t border-earth-200 dark:border-earth-700">
               <button
+                ref={cancelButtonRef}
                 onClick={() => !isLoading && onCancel()}
                 disabled={isLoading}
                 className="flex-1 px-4 py-2.5 sm:py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
