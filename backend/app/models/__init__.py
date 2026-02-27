@@ -130,6 +130,12 @@ from .end_of_day import (
     EODTemplate, EODSecurityCheck, EODStatistics,
     EODTaskType, SecurityCheckType,
 )
+from .tech_booking import (
+    TechAssistanceStaff, TechAssistanceBooking, TechSessionNote,
+    TechFollowUpBooking, TechResourceHandout, TechSkillImpact,
+    TechVolunteerTutor,
+    TechTopic, SkillLevel, BookingStatus, FollowUpStatus,
+)
 from .gamification import (
     Achievement,
     UserAchievement,
