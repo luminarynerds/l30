@@ -7,6 +7,7 @@ Provides endpoints for:
 - Recovering soft-deleted entities
 - Viewing version history
 - Audit trail without blame
+- Regret recovery timelines for destructive actions
 """
 
 import logging
@@ -27,6 +28,13 @@ from ...services.circulation_reversal_service import undo_checkout, reverse_retu
 from ...services.enhanced_reversal_service import EnhancedReversalService
 from ...services.version_history_service import VersionHistoryService
 from ...services.audit_reversal_service import AuditReversalService
+from ...services.regret_recovery_service import (
+    get_recovery_timeline,
+    get_all_registered_actions,
+    get_actions_by_severity,
+    detect_action_key,
+    ActionSeverity,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -548,4 +556,103 @@ async def check_can_undo(
         "can_undo": True,
         "reason": "Action type uses dedicated undo endpoint",
         "requires_confirmation": _requires_confirmation(normalized_type),
+    }
+
+
+# =============================================================================
+# Regret Recovery Timeline Endpoints
+#
+# "What if they immediately regret it?"
+# Maps every destructive action to its recovery options at each time horizon.
+# =============================================================================
+
+
+@router.get("/regret-timeline/{action_key}")
+async def get_regret_timeline(
+    action_key: str = Path(
+        ...,
+        description="Action identifier (e.g. 'delete_catalog_item', 'deactivate_user')",
+    ),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get the regret recovery timeline for a specific destructive action.
+
+    Returns recovery options at each time horizon:
+    - Can they undo within 5 minutes?
+    - Can they undo within 1 hour?
+    - Can they undo with help within 1 day?
+    - Can they undo with IT help within 1 week?
+    - Is it truly gone forever after that?
+
+    This endpoint is called by the frontend BEFORE showing a confirmation
+    dialog, so the user sees exactly what their recovery options are.
+    """
+    timeline = get_recovery_timeline(action_key)
+    return timeline.to_dict()
+
+
+@router.get("/regret-timeline")
+async def get_all_regret_timelines(
+    severity: Optional[str] = Query(
+        None,
+        description="Filter by severity: low, medium, high, critical",
+    ),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get all registered destructive actions and their recovery timelines.
+
+    Optionally filter by severity level. Useful for admin dashboards
+    that want to show all recoverable vs. non-recoverable actions.
+    """
+    if severity:
+        try:
+            severity_enum = ActionSeverity(severity.lower())
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid severity: {severity}. Must be one of: low, medium, high, critical",
+            )
+        actions = get_actions_by_severity(severity_enum)
+        return {
+            "severity": severity,
+            "total": len(actions),
+            "actions": [a.to_dict() for a in actions],
+        }
+
+    all_actions = get_all_registered_actions()
+    return {
+        "total": len(all_actions),
+        "actions": {key: t.to_dict() for key, t in all_actions.items()},
+    }
+
+
+@router.get("/confirm-before")
+async def get_confirmation_requirements(
+    method: str = Query(..., description="HTTP method (DELETE, POST, etc.)"),
+    path: str = Query(..., description="API path (e.g. /api/v1/catalog/123)"),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Pre-flight check: should this action show a confirmation dialog?
+
+    The frontend calls this before executing any destructive action to get:
+    - Whether confirmation is needed
+    - Whether typed confirmation ("DELETE") is needed
+    - The full regret recovery timeline
+    - Reassurance messaging
+
+    This allows the frontend to show the right confirmation UI without
+    hardcoding action severity in the client.
+    """
+    action_key = detect_action_key(method, path)
+    timeline = get_recovery_timeline(action_key)
+
+    return {
+        "action_key": action_key,
+        "requires_confirmation": timeline.requires_confirmation,
+        "requires_typed_confirmation": timeline.requires_typed_confirmation,
+        "severity": timeline.severity.value,
+        "timeline": timeline.to_dict(),
     }
