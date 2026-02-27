@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models import (
@@ -183,7 +183,7 @@ class UsageStatisticsService:
                 Checkout.checked_out_at >= start_dt,
                 Checkout.checked_out_at <= end_dt,
                 # Ensure we can resolve to a catalog item via either path
-                func.coalesce(CatalogItem.item_type, ItemCopy.catalog_item_id).isnot(None),
+                or_(CatalogItem.id.isnot(None), ItemCopy.catalog_item_id.isnot(None)),
             )
             .group_by(CatalogItem.item_type)
         )
