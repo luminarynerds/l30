@@ -62,7 +62,7 @@ export function UndoConfirmationDialog({
             <p className="text-sm text-earth-700 dark:text-earth-200">
               <span className="font-medium">Action:</span> {actionDescription}
             </p>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
               Type: <span className="font-mono">{actionType}</span>
             </p>
           </div>
@@ -86,7 +86,7 @@ export function UndoConfirmationDialog({
                 <Clock size={16} className="inline mr-1" />
                 Time remaining
               </p>
-              <span className="text-sm font-mono text-earth-600 dark:text-earth-400">
+              <span className="text-sm font-mono text-earth-600 dark:text-earth-300">
                 {Math.ceil(timeRemaining)} {timeRemaining === 1 ? 'second' : 'seconds'}
               </span>
             </div>

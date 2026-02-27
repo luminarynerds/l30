@@ -98,7 +98,7 @@ export default function PreferencesPage(): React.ReactElement {
         {/* Genre selection */}
         <section>
           <h2 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
-            Genres <span className="text-sm font-normal text-lsc-dark/50 dark:text-lsc-cream/50">({selectedGenres.length} selected, 3 min)</span>
+            Genres <span className="text-sm font-normal text-lsc-dark/50 dark:text-lsc-cream/70">({selectedGenres.length} selected, 3 min)</span>
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {GENRES.map((genre) => {
@@ -122,7 +122,7 @@ export default function PreferencesPage(): React.ReactElement {
                   <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
                     selected ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20' : 'bg-lsc-cream dark:bg-lsc-brown'
                   }`}>
-                    <genre.icon className={`w-4 h-4 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/50 dark:text-lsc-cream/50'}`} aria-hidden="true" />
+                    <genre.icon className={`w-4 h-4 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/50 dark:text-lsc-cream/70'}`} aria-hidden="true" />
                   </div>
                   <span className={`text-sm font-medium ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                     {genre.label}
@@ -152,7 +152,7 @@ export default function PreferencesPage(): React.ReactElement {
                   }`}
                   aria-pressed={selected}
                 >
-                  <fmt.icon className={`w-6 h-6 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/50 dark:text-lsc-cream/50'}`} aria-hidden="true" />
+                  <fmt.icon className={`w-6 h-6 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/50 dark:text-lsc-cream/70'}`} aria-hidden="true" />
                   <span className={`text-sm font-medium ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                     {fmt.label}
                   </span>
@@ -184,7 +184,7 @@ export default function PreferencesPage(): React.ReactElement {
                   <span className={`text-base font-semibold ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                     {goal.label}
                   </span>
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{goal.desc}</span>
+                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{goal.desc}</span>
                 </button>
               )
             })}
@@ -195,7 +195,7 @@ export default function PreferencesPage(): React.ReactElement {
         <div className="flex items-center justify-between pt-4">
           <button
             onClick={() => navigate('/onboarding/welcome')}
-            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back
@@ -203,7 +203,7 @@ export default function PreferencesPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <button
               onClick={handleSkip}
-              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors underline"
+              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors underline"
             >
               Skip to homepage
             </button>

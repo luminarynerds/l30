@@ -233,7 +233,7 @@ function CheckoutTile({ count, prefersReduced }: { count: number; prefersReduced
         <div className={clsx('text-5xl sm:text-6xl font-bold tabular-nums', numberColor, !prefersReduced && 'community-pulse-glow')} aria-live="polite">
           {displayValue.toLocaleString()}
         </div>
-        <p className="mt-2 text-sm text-earth-600 dark:text-earth-400">
+        <p className="mt-2 text-sm text-earth-600 dark:text-earth-300">
           {t('home.communityPulse.checkedOutToday') ?? 'items checked out today'}
         </p>
       </div>
@@ -253,8 +253,8 @@ function EventTile({ event }: { event?: UpcomingEvent | null | undefined }) {
           {event && countdown ? (
             <>
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{event.title}</p>
-              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{countdown}</p>
-              {event.location && <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{event.location}</p>}
+              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{countdown}</p>
+              {event.location && <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{event.location}</p>}
               <Link to="/events" className="inline-block mt-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded">
                 {t('home.communityPulse.viewEvents') ?? 'View all events'} &rarr;
               </Link>
@@ -280,12 +280,12 @@ function PopularTile({ item }: { item: PopularItem }) {
       <div className="flex items-start gap-3">
         <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-400 mb-1">
+          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-300 mb-1">
             {t('home.communityPulse.popularThisWeek') ?? 'Popular this week'}
           </p>
           <Link to={`/catalog/${item.id}`} className="block group">
             <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{item.author}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{item.author}</p>
           </Link>
           <span className="inline-block mt-2 text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-earth-600 dark:text-earth-300 px-2 py-0.5 rounded-full">
             {item.holds} {t('home.communityPulse.holds') ?? 'holds'}
@@ -305,14 +305,14 @@ function ReadingChallengeTile({ challenge }: { challenge: ReadingChallenge }) {
       <div className="flex items-start gap-3">
         <Trophy className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-400 mb-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-300 mb-2">
             {t('home.communityPulse.readingChallenge') ?? 'Reading Challenge'}
           </p>
           <div className="w-full h-3 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={challenge.current} aria-valuemin={0} aria-valuemax={challenge.goal}>
             <div className="h-full rounded-full bg-gradient-to-r from-sage-600 to-forest-500 motion-safe:transition-all motion-safe:duration-700" style={{ width: `${pct}%` }} />
           </div>
           <div className="flex items-center justify-between mt-1.5">
-            <span className="text-xs text-earth-600 dark:text-earth-400">{challenge.current.toLocaleString()} / {challenge.goal.toLocaleString()} {t('home.communityPulse.books') ?? 'books'}</span>
+            <span className="text-xs text-earth-600 dark:text-earth-300">{challenge.current.toLocaleString()} / {challenge.goal.toLocaleString()} {t('home.communityPulse.books') ?? 'books'}</span>
             <span className="text-xs font-semibold text-sage-600 dark:text-sage-400">{pct}%</span>
           </div>
         </div>
@@ -331,7 +331,7 @@ function StatusTile({ prefersReduced }: { prefersReduced: boolean }) {
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 mt-0.5 flex flex-col items-center gap-2">
           <Wifi className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-          <Clock className="w-4 h-4 text-earth-500 dark:text-earth-400" aria-hidden="true" />
+          <Clock className="w-4 h-4 text-earth-500 dark:text-earth-300" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
           {open ? (
@@ -345,7 +345,7 @@ function StatusTile({ prefersReduced }: { prefersReduced: boolean }) {
               {t('home.hours.closed') ?? 'Closed'}
             </span>
           )}
-          <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">{t('home.communityPulse.todayHours') ?? "Today's hours"}</p>
+          <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">{t('home.communityPulse.todayHours') ?? "Today's hours"}</p>
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{hours}</p>
         </div>
       </div>
@@ -360,15 +360,15 @@ function BrowsersTile({ count, prefersReduced }: { count: number; prefersReduced
       <div className="flex items-start gap-3">
         <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-400 mb-1">
+          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-300 mb-1">
             {t('home.communityPulse.activeBrowsers') ?? 'Active Browsers'}
           </p>
           <div className="flex items-center gap-2">
             <span className={clsx('w-2 h-2 rounded-full bg-green-500', !prefersReduced && 'motion-safe:animate-pulse')} aria-hidden="true" />
             <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">~{count}</span>
-            <span className="text-sm text-earth-600 dark:text-earth-400">{t('home.communityPulse.peopleBrowsing') ?? 'people browsing'}</span>
+            <span className="text-sm text-earth-600 dark:text-earth-300">{t('home.communityPulse.peopleBrowsing') ?? 'people browsing'}</span>
           </div>
-          <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{t('home.communityPulse.approximateCount') ?? 'approximate count'}</p>
+          <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">{t('home.communityPulse.approximateCount') ?? 'approximate count'}</p>
         </div>
       </div>
     </div>

@@ -147,7 +147,7 @@ export const PTOManagementPage: React.FC = () => {
             <Calendar className="w-8 h-8 text-indigo-600" />
             PTO & Time Off
           </h1>
-          <p className="text-earth-600 dark:text-earth-400 mt-1">
+          <p className="text-earth-600 dark:text-earth-300 mt-1">
             Request time off in under a minute. Rest is essential, not weakness.
           </p>
         </div>
@@ -208,14 +208,14 @@ export const PTOManagementPage: React.FC = () => {
                 {teamCoverage.slice(0, 5).map((person, idx) => (
                   <li key={idx} className="text-earth-700 dark:text-earth-300">
                     <span className="font-medium">{person.user_name}</span>
-                    <span className="text-earth-600 dark:text-earth-400 text-xs ml-1">
+                    <span className="text-earth-600 dark:text-earth-300 text-xs ml-1">
                       {person.start_date} to {person.end_date}
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-earth-600 dark:text-earth-400">No team members out upcoming</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">No team members out upcoming</p>
             )}
           </div>
         </div>
@@ -245,7 +245,7 @@ export const PTOManagementPage: React.FC = () => {
                         <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
                           {req.start_date} to {req.end_date}
                         </p>
-                        <p className="text-xs text-earth-600 dark:text-earth-400">{req.pto_type}</p>
+                        <p className="text-xs text-earth-600 dark:text-earth-300">{req.pto_type}</p>
                       </div>
                       <button
                         onClick={() => handleCancelRequest(req.id)}
@@ -272,7 +272,7 @@ export const PTOManagementPage: React.FC = () => {
                         <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
                           {req.start_date} to {req.end_date}
                         </p>
-                        <p className="text-xs text-earth-600 dark:text-earth-400">{req.pto_type}</p>
+                        <p className="text-xs text-earth-600 dark:text-earth-300">{req.pto_type}</p>
                       </div>
                       <span className="text-xs font-medium text-green-600 dark:text-green-400">Approved ✓</span>
                     </div>
@@ -293,7 +293,7 @@ export const PTOManagementPage: React.FC = () => {
                       <p className="text-sm font-medium text-earth-900 dark:text-earth-50">
                         {req.start_date} to {req.end_date}
                       </p>
-                      <p className="text-xs text-earth-600 dark:text-earth-400">{req.pto_type}</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300">{req.pto_type}</p>
                     </div>
                   ))}
                 </div>
@@ -303,7 +303,7 @@ export const PTOManagementPage: React.FC = () => {
             {/* Empty State */}
             {requests.length === 0 && (
               <div className="p-6 bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg text-center">
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   No PTO requests yet. Ready to request time off?
                 </p>
               </div>

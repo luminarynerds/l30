@@ -22,7 +22,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
           'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[32px] rounded-md text-[12px] font-bold transition-all',
           viewMode === 'list'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-            : 'text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream'
+            : 'text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
         )}
         role="tab"
         aria-selected={viewMode === 'list'}
@@ -37,7 +37,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
           'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[32px] rounded-md text-[12px] font-bold transition-all',
           viewMode === 'grid'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-            : 'text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream'
+            : 'text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
         )}
         role="tab"
         aria-selected={viewMode === 'grid'}

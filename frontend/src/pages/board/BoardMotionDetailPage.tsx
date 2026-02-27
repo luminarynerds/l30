@@ -432,12 +432,12 @@ export default function BoardMotionDetailPage() {
                 Motion Tabled
               </h2>
               {motion.tabled_until && (
-                <p className="text-earth-600 dark:text-earth-400 mb-2">
+                <p className="text-earth-600 dark:text-earth-300 mb-2">
                   <strong>Tabled Until:</strong> {formatDate(motion.tabled_until)}
                 </p>
               )}
               {motion.tabled_reason && (
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   <strong>Reason:</strong> {motion.tabled_reason}
                 </p>
               )}
@@ -470,7 +470,7 @@ export default function BoardMotionDetailPage() {
                 Motion Withdrawn
               </h2>
               {motion.withdrawn_reason && (
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   <strong>Reason:</strong> {motion.withdrawn_reason}
                 </p>
               )}
@@ -492,7 +492,7 @@ export default function BoardMotionDetailPage() {
                   <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {motion.moved_by_name || `Member #${motion.moved_by_id}`}
                   </div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Moved the motion</div>
+                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Moved the motion</div>
                 </div>
               </div>
               {motion.seconded_by_id && (
@@ -504,7 +504,7 @@ export default function BoardMotionDetailPage() {
                     <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                       {motion.seconded_by_name || `Member #${motion.seconded_by_id}`}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Seconded the motion</div>
+                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Seconded the motion</div>
                   </div>
                 </div>
               )}
@@ -527,7 +527,7 @@ export default function BoardMotionDetailPage() {
                           ? step.active
                             ? "bg-lsc-orange text-white"
                             : "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
-                          : "bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-400"
+                          : "bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-300"
                       }`}
                     >
                       {step.icon}
@@ -543,7 +543,7 @@ export default function BoardMotionDetailPage() {
                   <div className="flex-1 pb-4">
                     <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{step.label}</div>
                     {step.timestamp && (
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         {formatDateTime(step.timestamp)}
                       </div>
                     )}

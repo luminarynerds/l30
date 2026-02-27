@@ -70,14 +70,14 @@ export function DashboardLayoutSettings() {
           <button
             type="button"
             onClick={() => setDraft([...LAYOUT_PRESETS.focused])}
-            className="px-3 py-2 text-sm rounded border border-earth-300 dark:border-earth-600 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+            className="px-3 py-2 text-sm rounded border border-earth-300 dark:border-earth-500 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
           >
             Apply Focused preset
           </button>
           <button
             type="button"
             onClick={() => setDraft([...LAYOUT_PRESETS.analytics])}
-            className="px-3 py-2 text-sm rounded border border-earth-300 dark:border-earth-600 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+            className="px-3 py-2 text-sm rounded border border-earth-300 dark:border-earth-500 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
           >
             Apply Analytics preset
           </button>
@@ -91,7 +91,7 @@ export function DashboardLayoutSettings() {
         </div>
 
         {draft.length === 0 ? (
-          <p className="text-earth-600 dark:text-earth-400 py-8 text-center">
+          <p className="text-earth-600 dark:text-earth-300 py-8 text-center">
             No widgets configured yet. Visit your dashboard to add widgets.
           </p>
         ) : (
@@ -99,10 +99,10 @@ export function DashboardLayoutSettings() {
             {draft.map((widget: any, index: number) => (
               <div
                 key={widget.id}
-                className="flex items-center justify-between bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-lg p-4 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors group"
+                className="flex items-center justify-between bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-lg p-4 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors group"
               >
                 <div className="flex items-center gap-4 flex-1">
-                  <div className="text-earth-500 dark:text-earth-400">
+                  <div className="text-earth-500 dark:text-earth-300">
                     <svg
                       className="w-5 h-5 cursor-grab group-active:cursor-grabbing"
                       fill="currentColor"
@@ -115,7 +115,7 @@ export function DashboardLayoutSettings() {
                     <h4 className="font-medium text-earth-900 dark:text-white">
                       {widget.type || widget.name || 'Widget'}
                     </h4>
-                    <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                       ID: {widget.id}
                     </p>
                   </div>
@@ -123,7 +123,7 @@ export function DashboardLayoutSettings() {
                     {index > 0 && (
                       <button
                         onClick={() => handleReorderWidget(index, index - 1)}
-                        className="p-2 text-earth-600 hover:text-earth-900 dark:text-earth-400 dark:hover:text-white rounded hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 transition-colors"
+                        className="p-2 text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-white rounded hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 transition-colors"
                         title="Move up"
                       >
                         <svg
@@ -142,7 +142,7 @@ export function DashboardLayoutSettings() {
                     {index < draft.length - 1 && (
                       <button
                         onClick={() => handleReorderWidget(index, index + 1)}
-                        className="p-2 text-earth-600 hover:text-earth-900 dark:text-earth-400 dark:hover:text-white rounded hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 transition-colors"
+                        className="p-2 text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-white rounded hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 transition-colors"
                         title="Move down"
                       >
                         <svg

@@ -116,7 +116,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
             <GitBranch className="w-5 h-5 text-amber-500" />
             Family Tree
           </h2>
-          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
             {nodes.length} {nodes.length === 1 ? 'person' : 'people'} &bull; {relationships.length} relationships
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           {selectedNodeId && (
             <button
               onClick={() => setShowAddRelationship(true)}
-              className="flex items-center gap-2 px-3 py-2 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-sm"
+              className="flex items-center gap-2 px-3 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 text-sm"
             >
               <Link2 className="w-4 h-4" />
               Add Relationship
@@ -144,7 +144,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
         <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <GitBranch className="w-16 h-16 mx-auto text-earth-300 mb-4" />
           <h3 className="text-lg font-semibold text-earth-700 dark:text-earth-300 mb-2">Start Your Family Tree</h3>
-          <p className="text-earth-600 dark:text-earth-400 mb-6 max-w-sm mx-auto">
+          <p className="text-earth-600 dark:text-earth-300 mb-6 max-w-sm mx-auto">
             Add your first family member to begin building the tree. You can connect people with parent, child, spouse, and sibling relationships.
           </p>
           <button
@@ -160,7 +160,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           <div className="lg:col-span-2">
             <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
               <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
-                <p className="text-xs text-earth-600 dark:text-earth-400">Click a person to view details. Select a person to add relationships.</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300">Click a person to view details. Select a person to add relationships.</p>
               </div>
               <div className="p-4">
                 <TreeVisualization
@@ -242,7 +242,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
             ) : (
               <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
                 <User className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-                <p className="text-earth-600 dark:text-earth-400 text-sm">Click a person in the tree to view their details</p>
+                <p className="text-earth-600 dark:text-earth-300 text-sm">Click a person in the tree to view their details</p>
               </div>
             )}
           </div>
@@ -327,7 +327,7 @@ function TreeVisualization({
       <div className="space-y-8 min-w-[600px] py-4">
         {generations.map((gen, genIdx) => (
           <div key={genIdx}>
-            <div className="text-xs text-earth-500 dark:text-earth-400 mb-2 font-medium">
+            <div className="text-xs text-earth-500 dark:text-earth-300 mb-2 font-medium">
               {genIdx === 0 ? 'Earliest Generation' : genIdx === generations.length - 1 ? 'Latest Generation' : `Generation ${genIdx + 1}`}
             </div>
             <div className="flex gap-4 flex-wrap">
@@ -351,7 +351,7 @@ function TreeVisualization({
                     <p className="font-semibold text-xs text-earth-900 dark:text-white leading-tight">
                       {person.given_names} {person.surname || ''}
                     </p>
-                    <p className="text-[10px] text-earth-600 dark:text-earth-400 mt-0.5">
+                    <p className="text-[10px] text-earth-600 dark:text-earth-300 mt-0.5">
                       {person.birth_date || '?'} – {person.is_living ? 'Living' : (person.death_date || '?')}
                     </p>
                     <div className="flex gap-1 mt-1.5 flex-wrap">
@@ -384,7 +384,7 @@ function TreeVisualization({
         ))}
       </div>
       {/* Legend */}
-      <div className="flex gap-4 text-[10px] text-earth-500 dark:text-earth-400 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
+      <div className="flex gap-4 text-[10px] text-earth-500 dark:text-earth-300 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-blue-400" /> Male</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-pink-400" /> Female</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Unknown</span>
@@ -439,7 +439,7 @@ function RelationshipBadge({ type }: { type: string }) {
     partner: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
   }
   return (
-    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${colors[type] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'}`}>
+    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${colors[type] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'}`}>
       {type}
     </span>
   )
@@ -493,7 +493,7 @@ function PersonDetailPanel({
             {person.given_names} {person.surname || ''}
           </h3>
           {person.maiden_name && (
-            <p className="text-xs text-earth-600 dark:text-earth-400">née {person.maiden_name}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">née {person.maiden_name}</p>
           )}
         </div>
         <div className="flex gap-1 flex-shrink-0">
@@ -503,7 +503,7 @@ function PersonDetailPanel({
           <button onClick={onDelete} className="p-1.5 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded" title="Delete">
             <Trash2 className="w-4 h-4" />
           </button>
-          <button onClick={onClose} className="p-1.5 text-earth-500 dark:text-earth-400 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" title="Close">
+          <button onClick={onClose} className="p-1.5 text-earth-500 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" title="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -534,14 +534,14 @@ function PersonDetailPanel({
 
         {person.biography && (
           <div className="mt-2">
-            <p className="text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Biography</p>
+            <p className="text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Biography</p>
             <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">{person.biography}</p>
           </div>
         )}
 
         {/* Confidence */}
         <div>
-          <p className="text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Data Confidence</p>
+          <p className="text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Data Confidence</p>
           <div className="flex items-center gap-2">
             <div className="flex-1 h-1.5 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
@@ -549,7 +549,7 @@ function PersonDetailPanel({
                 style={{ width: `${(person.confidence_level / 5) * 100}%` }}
               />
             </div>
-            <span className="text-xs text-earth-600 dark:text-earth-400">{person.confidence_level}/5</span>
+            <span className="text-xs text-earth-600 dark:text-earth-300">{person.confidence_level}/5</span>
           </div>
         </div>
       </div>
@@ -570,9 +570,9 @@ function PersonDetailPanel({
         {showTimeline && (
           <div className="px-4 pb-4">
             {timelineLoading ? (
-              <Loader className="w-4 h-4 animate-spin text-earth-500 dark:text-earth-400 mx-auto my-4" />
+              <Loader className="w-4 h-4 animate-spin text-earth-500 dark:text-earth-300 mx-auto my-4" />
             ) : timeline.length === 0 ? (
-              <p className="text-xs text-earth-500 dark:text-earth-400 italic text-center py-2">No events yet</p>
+              <p className="text-xs text-earth-500 dark:text-earth-300 italic text-center py-2">No events yet</p>
             ) : (
               <div className="space-y-2 mb-3">
                 {timeline.map(event => (
@@ -580,7 +580,7 @@ function PersonDetailPanel({
                     <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${eventColors[event.event_type] || eventColors.other}`} />
                     <div>
                       <p className="text-xs font-medium text-earth-800 dark:text-earth-200">{event.title}</p>
-                      <p className="text-[10px] text-earth-500 dark:text-earth-400">
+                      <p className="text-[10px] text-earth-500 dark:text-earth-300">
                         {event.event_date || 'Unknown date'}
                         {event.location ? ` · ${event.location}` : ''}
                       </p>
@@ -606,7 +606,7 @@ function PersonDetailPanel({
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-medium text-earth-500 dark:text-earth-400 uppercase tracking-wide">{label}</p>
+      <p className="text-[10px] font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wide">{label}</p>
       <p className="text-sm text-earth-800 dark:text-earth-200 capitalize">{value}</p>
     </div>
   )
@@ -656,13 +656,13 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
 
   const field = (label: string, key: keyof typeof formData, type = 'text', placeholder = '') => (
     <div>
-      <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">{label}</label>
+      <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">{label}</label>
       <input
         type={type}
         value={formData[key] as string}
         onChange={e => setFormData(p => ({ ...p, [key]: e.target.value }))}
         placeholder={placeholder}
-        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
+        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
       />
     </div>
   )
@@ -678,11 +678,11 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
           </div>
           {field('Maiden Name', 'maiden_name', 'text', 'Birth surname if changed')}
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Gender</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Gender</label>
             <select
               value={formData.gender}
               onChange={e => setFormData(p => ({ ...p, gender: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm"
             >
               <option value="">Unknown</option>
               <option value="male">Male</option>
@@ -706,17 +706,17 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
           )}
           {field('Occupation', 'occupation', 'text', 'Primary occupation or profession')}
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Biography</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Biography</label>
             <textarea
               value={formData.biography}
               onChange={e => setFormData(p => ({ ...p, biography: e.target.value }))}
               rows={3}
               placeholder="Brief biography or notable facts..."
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">
               Data Confidence (1–5)
             </label>
             <input
@@ -724,13 +724,13 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
               onChange={e => setFormData(p => ({ ...p, confidence_level: Number(e.target.value) }))}
               className="w-full accent-amber-500"
             />
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+            <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
               {['', 'Very uncertain', 'Somewhat uncertain', 'Moderate confidence', 'High confidence', 'Verified/Proven'][formData.confidence_level]}
             </p>
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-400 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
           <button
             onClick={handleSubmit}
             disabled={!formData.given_names.trim() || saving}
@@ -790,20 +790,20 @@ function EditPersonModal({ projectId, person, onClose, onSaved }: {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Given Names *</label>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Given Names *</label>
               <input type="text" value={formData.given_names} onChange={e => setFormData(p => ({ ...p, given_names: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Surname</label>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Surname</label>
               <input type="text" value={formData.surname} onChange={e => setFormData(p => ({ ...p, surname: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Gender</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Gender</label>
             <select value={formData.gender} onChange={e => setFormData(p => ({ ...p, gender: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
               <option value="">Unknown</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
@@ -816,43 +816,43 @@ function EditPersonModal({ projectId, person, onClose, onSaved }: {
           </label>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Birth Date</label>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Birth Date</label>
               <input type="text" value={formData.birth_date} onChange={e => setFormData(p => ({ ...p, birth_date: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Birth Place</label>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Birth Place</label>
               <input type="text" value={formData.birth_place} onChange={e => setFormData(p => ({ ...p, birth_place: e.target.value }))}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           {!formData.is_living && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Death Date</label>
+                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Death Date</label>
                 <input type="text" value={formData.death_date} onChange={e => setFormData(p => ({ ...p, death_date: e.target.value }))}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Death Place</label>
+                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Death Place</label>
                 <input type="text" value={formData.death_place} onChange={e => setFormData(p => ({ ...p, death_place: e.target.value }))}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
               </div>
             </div>
           )}
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Occupation</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Occupation</label>
             <input type="text" value={formData.occupation} onChange={e => setFormData(p => ({ ...p, occupation: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Biography</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Biography</label>
             <textarea value={formData.biography} onChange={e => setFormData(p => ({ ...p, biography: e.target.value }))}
-              rows={3} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+              rows={3} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-400 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.given_names.trim() || saving}
             className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
             {saving ? 'Saving...' : 'Save Changes'}
@@ -914,14 +914,14 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
         <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Add Relationship</h2>
-        <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+        <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
           Relating to: <span className="font-medium text-earth-900 dark:text-white">
             {anchor ? `${anchor.given_names} ${anchor.surname || ''}`.trim() : `Person #${anchorPersonId}`}
           </span>
         </p>
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Relationship Type</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Relationship Type</label>
             <div className="space-y-2">
               {relationshipOptions.map(opt => (
                 <label key={opt.value} className="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition-colors"
@@ -930,7 +930,7 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
                     onChange={() => setRelationshipType(opt.value)} className="mt-0.5 accent-amber-500" />
                   <div>
                     <p className="text-sm font-medium text-earth-900 dark:text-white">{opt.label}</p>
-                    <p className="text-xs text-earth-600 dark:text-earth-400">{opt.desc}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-300">{opt.desc}</p>
                   </div>
                 </label>
               ))}
@@ -938,9 +938,9 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Select Person</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Select Person</label>
             <select value={targetPersonId} onChange={e => setTargetPersonId(e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
               <option value="">Choose a person...</option>
               {otherPersons.map(p => (
                 <option key={p.id} value={p.id}>
@@ -953,22 +953,22 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
           {relationshipType === 'spouse' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Marriage Date</label>
+                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Marriage Date</label>
                 <input type="text" value={marriageDate} onChange={e => setMarriageDate(e.target.value)}
                   placeholder="e.g., 12 Jun 1878"
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Marriage Place</label>
+                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Marriage Place</label>
                 <input type="text" value={marriagePlace} onChange={e => setMarriagePlace(e.target.value)}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
               </div>
             </div>
           )}
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-400 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!targetPersonId || saving}
             className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
             {saving ? 'Creating...' : 'Create Relationship'}
@@ -1027,41 +1027,41 @@ function AddTimelineEventModal({ projectId, personId, onClose, onCreated }: {
         <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Add Timeline Event</h2>
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Event Type</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Event Type</label>
             <select value={formData.event_type} onChange={e => setFormData(p => ({ ...p, event_type: e.target.value }))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
               {eventTypes.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Title *</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Title *</label>
             <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
               placeholder="e.g., Born in County Kerry, Ireland"
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Date</label>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Date</label>
               <input type="text" value={formData.event_date} onChange={e => setFormData(p => ({ ...p, event_date: e.target.value }))}
                 placeholder="e.g., 15 Mar 1845"
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Location</label>
+              <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Location</label>
               <input type="text" value={formData.location} onChange={e => setFormData(p => ({ ...p, location: e.target.value }))}
                 placeholder="City, County, Country"
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">Description</label>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Description</label>
             <textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
               rows={2} placeholder="Additional details..."
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-5">
-          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-400 hover:text-earth-800">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
           <button onClick={handleSubmit} disabled={!formData.title.trim() || saving}
             className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
             {saving ? 'Adding...' : 'Add Event'}

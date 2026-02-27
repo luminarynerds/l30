@@ -114,7 +114,7 @@ const EmergencyRouting: React.FC = () => {
   if (dashboardLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="text-earth-600 dark:text-earth-400">Loading emergency dashboard...</div>
+        <div className="text-earth-600 dark:text-earth-300">Loading emergency dashboard...</div>
       </div>
     );
   }
@@ -124,7 +124,7 @@ const EmergencyRouting: React.FC = () => {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">Emergency Routing</h1>
-        <p className="text-earth-600 dark:text-earth-400">After-hours incident management and response coordination</p>
+        <p className="text-earth-600 dark:text-earth-300">After-hours incident management and response coordination</p>
       </div>
 
       {/* Building Status Card */}
@@ -157,7 +157,7 @@ const EmergencyRouting: React.FC = () => {
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-earth-600 dark:text-earth-400 text-sm font-medium">Active Incidents</p>
+              <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">Active Incidents</p>
               <p className="text-3xl font-bold text-orange-600">
                 {dashboard?.active_incidents_count || 0}
               </p>
@@ -169,7 +169,7 @@ const EmergencyRouting: React.FC = () => {
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-earth-600 dark:text-earth-400 text-sm font-medium">Pending Follow-ups</p>
+              <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">Pending Follow-ups</p>
               <p className="text-3xl font-bold text-yellow-600">
                 {dashboard?.pending_followups_count || 0}
               </p>
@@ -181,7 +181,7 @@ const EmergencyRouting: React.FC = () => {
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-earth-600 dark:text-earth-400 text-sm font-medium">On-Call Manager</p>
+              <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">On-Call Manager</p>
               <p className="text-lg font-bold text-earth-900 dark:text-earth-50">
                 {dashboard?.current_oncall_manager?.manager_name || 'None'}
               </p>
@@ -193,7 +193,7 @@ const EmergencyRouting: React.FC = () => {
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-earth-600 dark:text-earth-400 text-sm font-medium">System Status</p>
+              <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">System Status</p>
               <p className="text-lg font-bold text-green-600">
                 {dashboard?.system_security_status?.all_doors_locked ? '✓ Secured' : '⚠ Check'}
               </p>
@@ -244,10 +244,10 @@ const EmergencyRouting: React.FC = () => {
                       <h4 className="font-semibold text-earth-900 dark:text-earth-50">
                         {incident.incident_type.replace(/_/g, ' ').toUpperCase()}
                       </h4>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         {incident.location_description}
                       </p>
-                      <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                         {new Date(incident.created_at).toLocaleString()}
                       </p>
                     </div>
@@ -269,7 +269,7 @@ const EmergencyRouting: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p className="text-earth-600 dark:text-earth-400 text-center py-8">No incidents recorded</p>
+          <p className="text-earth-600 dark:text-earth-300 text-center py-8">No incidents recorded</p>
         )}
       </div>
 
@@ -363,7 +363,7 @@ const IncidentReportForm: React.FC<{ onSubmit: () => void }> = ({ onSubmit }) =>
           <select
             value={formData.incident_type}
             onChange={(e) => setFormData({ ...formData, incident_type: e.target.value })}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg"
           >
             <option value="intrusion">Intrusion</option>
             <option value="alarm">Alarm Triggered</option>
@@ -384,7 +384,7 @@ const IncidentReportForm: React.FC<{ onSubmit: () => void }> = ({ onSubmit }) =>
           <select
             value={formData.severity}
             onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg"
           >
             <option value="low">Low - Monitor Situation</option>
             <option value="medium">Medium - Notify Manager</option>
@@ -403,7 +403,7 @@ const IncidentReportForm: React.FC<{ onSubmit: () => void }> = ({ onSubmit }) =>
           value={formData.location_description}
           onChange={(e) => setFormData({ ...formData, location_description: e.target.value })}
           placeholder="e.g., Front entrance, Main reading room"
-          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg"
+          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg"
           required
         />
       </div>
@@ -416,7 +416,7 @@ const IncidentReportForm: React.FC<{ onSubmit: () => void }> = ({ onSubmit }) =>
           value={formData.description}
           onChange={(e) => setFormData({ ...formData, description: e.target.value })}
           placeholder="Detailed description of the incident..."
-          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg h-24"
+          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg h-24"
           required
         />
       </div>
@@ -430,7 +430,7 @@ const IncidentReportForm: React.FC<{ onSubmit: () => void }> = ({ onSubmit }) =>
             type="text"
             value={formData.reporter_name}
             onChange={(e) => setFormData({ ...formData, reporter_name: e.target.value })}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg"
           />
         </div>
 
@@ -443,7 +443,7 @@ const IncidentReportForm: React.FC<{ onSubmit: () => void }> = ({ onSubmit }) =>
             value={formData.reporter_contact}
             onChange={(e) => setFormData({ ...formData, reporter_contact: e.target.value })}
             placeholder="Phone or email"
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg"
           />
         </div>
       </div>

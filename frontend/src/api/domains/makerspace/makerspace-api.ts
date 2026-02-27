@@ -708,14 +708,14 @@ export function getStatusColor(status: ResourceStatus | ReservationStatus | JobS
     maintenance: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
     out_of_order: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
     reserved: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-    retired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400',
+    retired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
     confirmed: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
     checked_in: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     completed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-    cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400',
+    cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     no_show: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400',
+    expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     submitted: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
     pending_review: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
     rejected: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
@@ -727,7 +727,7 @@ export function getStatusColor(status: ResourceStatus | ReservationStatus | JobS
     ready_pickup: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     picked_up: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
   }
-  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400'
+  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300'
 }
 
 export function formatResourceType(type: ResourceType): string {
@@ -901,18 +901,18 @@ export function getWorkshopLevelColor(level: WorkshopLevel): string {
     advanced: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
     all_levels: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
   }
-  return colors[level] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400'
+  return colors[level] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300'
 }
 
 export function getWaitlistStatusColor(status: WaitlistStatus): string {
   const colors: Record<WaitlistStatus, string> = {
     waiting: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
     notified: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-    expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400',
-    cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400',
+    expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
+    cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     fulfilled: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
   }
-  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400'
+  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300'
 }
 
 export function getRegistrationStatusColor(status: RegistrationStatus): string {
@@ -922,9 +922,9 @@ export function getRegistrationStatusColor(status: RegistrationStatus): string {
     confirmed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     attended: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     no_show: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400',
+    cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
   }
-  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400'
+  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300'
 }
 
 // ==================== Staff Certification Functions ====================
@@ -1018,11 +1018,11 @@ export function getCertificationStatusColor(status: CertificationStatus): string
   const colors: Record<CertificationStatus, string> = {
     active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-    expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400',
+    expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     suspended: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
     revoked: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
   }
-  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-400'
+  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300'
 }
 
 // ==================== Staff Resource Types ====================

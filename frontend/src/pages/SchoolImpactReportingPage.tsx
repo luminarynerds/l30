@@ -162,7 +162,7 @@ export default function SchoolImpactReportingPage() {
 
             {loading ? (
               <div className="text-center py-12">
-                <p className="text-earth-600 dark:text-earth-400">Loading comparison data...</p>
+                <p className="text-earth-600 dark:text-earth-300">Loading comparison data...</p>
               </div>
             ) : comparisonData ? (
               <div>
@@ -192,7 +192,7 @@ export default function SchoolImpactReportingPage() {
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
             School Impact Reporting
           </h1>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Track and analyze the impact of reading programs across schools
           </p>
         </div>
@@ -207,7 +207,7 @@ export default function SchoolImpactReportingPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -225,7 +225,7 @@ export default function SchoolImpactReportingPage() {
               <select
                 value={exportFormat}
                 onChange={(e) => setExportFormat(e.target.value as 'pdf' | 'csv')}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="pdf">PDF</option>
                 <option value="csv">CSV</option>
@@ -256,14 +256,14 @@ export default function SchoolImpactReportingPage() {
         {/* Impact Report */}
         {loading ? (
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
-            <p className="text-earth-600 dark:text-earth-400">Loading report...</p>
+            <p className="text-earth-600 dark:text-earth-300">Loading report...</p>
           </div>
         ) : impactData ? (
           <div className="space-y-8">
             {/* Key Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
                   Total Reading Minutes
                 </h3>
                 <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
@@ -272,7 +272,7 @@ export default function SchoolImpactReportingPage() {
               </div>
 
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
                   Books Read
                 </h3>
                 <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
@@ -281,7 +281,7 @@ export default function SchoolImpactReportingPage() {
               </div>
 
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
                   Active Students
                 </h3>
                 <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
@@ -290,7 +290,7 @@ export default function SchoolImpactReportingPage() {
               </div>
 
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+                <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
                   Badges Earned
                 </h3>
                 <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
@@ -309,7 +309,7 @@ export default function SchoolImpactReportingPage() {
                   <span className="text-earth-700 dark:text-earth-300">
                     {impactData.readingGoals.achievedMinutes} / {impactData.readingGoals.goalMinutes} minutes
                   </span>
-                  <span className="text-earth-600 dark:text-earth-400 font-semibold">
+                  <span className="text-earth-600 dark:text-earth-300 font-semibold">
                     {impactData.readingGoals.goalAchievementPercentage.toFixed(1)}%
                   </span>
                 </div>

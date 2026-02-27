@@ -48,23 +48,23 @@ function formatCurrency(value: string): string {
 // Cost range display component
 function CostRange({ factor }: { factor: CostFactor }) {
   return (
-    <div className="bg-white dark:bg-earth-700 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
+    <div className="bg-white dark:bg-earth-700 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
       <div className="flex items-center justify-between mb-2">
         <h5 className="font-medium text-lsc-dark dark:text-lsc-cream">{factor.name}</h5>
-        <span className="text-xs text-earth-600 dark:text-earth-400">{factor.unit}</span>
+        <span className="text-xs text-earth-600 dark:text-earth-300">{factor.unit}</span>
       </div>
       <div className="flex items-baseline gap-1 mb-2">
         <span className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">
           {formatCurrency(factor.low_estimate)}
         </span>
-        <span className="text-earth-600 dark:text-earth-400">-</span>
+        <span className="text-earth-600 dark:text-earth-300">-</span>
         <span className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">
           {formatCurrency(factor.high_estimate)}
         </span>
       </div>
-      <p className="text-sm text-earth-600 dark:text-earth-400">{factor.description}</p>
+      <p className="text-sm text-earth-600 dark:text-earth-300">{factor.description}</p>
       {factor.notes && (
-        <p className="text-xs text-earth-600 dark:text-earth-400 mt-2 italic">{factor.notes}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-300 mt-2 italic">{factor.notes}</p>
       )}
     </div>
   )
@@ -75,7 +75,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-600 overflow-hidden">
+    <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-500 overflow-hidden">
       {/* Header */}
       <button
         onClick={() => setExpanded(!expanded)}
@@ -86,13 +86,13 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
             <h4 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
               {format.format_name}
             </h4>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
               {format.description}
             </p>
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
-              <div className="text-xs text-earth-600 dark:text-earth-400">Est. total cost range</div>
+              <div className="text-xs text-earth-600 dark:text-earth-300">Est. total cost range</div>
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {formatCurrency(
                   (
@@ -110,9 +110,9 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
               </div>
             </div>
             {expanded ? (
-              <ChevronUp className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+              <ChevronUp className="w-5 h-5 text-earth-500 dark:text-earth-300" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+              <ChevronDown className="w-5 h-5 text-earth-500 dark:text-earth-300" />
             )}
           </div>
         </div>
@@ -120,7 +120,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
 
       {/* Expanded content */}
       {expanded && (
-        <div className="border-t border-lsc-border dark:border-earth-600 p-5 space-y-6">
+        <div className="border-t border-lsc-border dark:border-earth-500 p-5 space-y-6">
           {/* Cost breakdown */}
           <div>
             <h5 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
@@ -138,7 +138,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
           {/* Key metrics */}
           <div className="grid sm:grid-cols-3 gap-4">
             {format.typical_lifespan_years && (
-              <div className="flex items-start gap-3 p-3 bg-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-600">
+              <div className="flex items-start gap-3 p-3 bg-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-500">
                 <Clock className="w-5 h-5 text-sage-600 dark:text-sage-400 mt-0.5" />
                 <div>
                   <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -150,7 +150,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
                 </div>
               </div>
             )}
-            <div className="flex items-start gap-3 p-3 bg-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-600">
+            <div className="flex items-start gap-3 p-3 bg-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-500">
               <Users className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
               <div>
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -162,7 +162,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
               </div>
             </div>
             {format.licensing_model && (
-              <div className="flex items-start gap-3 p-3 bg-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-600">
+              <div className="flex items-start gap-3 p-3 bg-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-500">
                 <FileText className="w-5 h-5 text-purple-600 dark:text-purple-400 mt-0.5" />
                 <div>
                   <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -203,7 +203,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
                   {format.advantages.map((adv, idx) => (
                     <li
                       key={idx}
-                      className="text-sm text-earth-600 dark:text-earth-400 flex items-start gap-2"
+                      className="text-sm text-earth-600 dark:text-earth-300 flex items-start gap-2"
                     >
                       <span className="text-green-500 mt-1">+</span>
                       {adv}
@@ -222,7 +222,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
                   {format.limitations.map((lim, idx) => (
                     <li
                       key={idx}
-                      className="text-sm text-earth-600 dark:text-earth-400 flex items-start gap-2"
+                      className="text-sm text-earth-600 dark:text-earth-300 flex items-start gap-2"
                     >
                       <span className="text-amber-500 mt-1">-</span>
                       {lim}
@@ -241,23 +241,23 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
 // Summary card component
 function SummaryCard({ summary }: { summary: CostComparisonSummary }) {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-600">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-500">
       <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">{summary.format_name}</h4>
       <div className="space-y-2">
         <div className="flex justify-between text-sm">
-          <span className="text-earth-600 dark:text-earth-400">Cost per circulation</span>
+          <span className="text-earth-600 dark:text-earth-300">Cost per circulation</span>
           <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">
             {formatCurrency(summary.avg_total_cost_per_circulation)}
           </span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-earth-600 dark:text-earth-400">Typical circulations</span>
+          <span className="text-earth-600 dark:text-earth-300">Typical circulations</span>
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">
             {summary.typical_circulations_per_copy}
           </span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-earth-600 dark:text-earth-400">Cost per user slot</span>
+          <span className="text-earth-600 dark:text-earth-300">Cost per user slot</span>
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">
             {formatCurrency(summary.cost_per_simultaneous_user)}
           </span>
@@ -299,7 +299,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
       <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark">
         <div className="text-center">
           <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange mx-auto mb-4"></div>
-          <p className="text-earth-600 dark:text-earth-400">Loading cost data...</p>
+          <p className="text-earth-600 dark:text-earth-300">Loading cost data...</p>
         </div>
       </div>
     )
@@ -330,7 +330,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
               Material Cost Transparency
             </h1>
           </div>
-          <p className="text-lg text-earth-600 dark:text-earth-400 max-w-3xl">
+          <p className="text-lg text-earth-600 dark:text-earth-300 max-w-3xl">
             Understanding the true cost of library materials. This tool provides factual,
             unbiased cost breakdowns to help you understand the economics behind different
             formats.
@@ -374,7 +374,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
                 Quick Comparison
               </h2>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
               Average cost-per-use estimates based on typical library usage patterns.
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -398,7 +398,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                     isActive
                       ? 'bg-lsc-orange text-white'
-                      : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 hover:bg-sage-50 dark:hover:bg-earth-700 border border-lsc-border dark:border-earth-600'
+                      : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-sage-50 dark:hover:bg-earth-700 border border-lsc-border dark:border-earth-500'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -416,7 +416,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {activeTab.category_name}
               </h2>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">
+              <p className="text-earth-600 dark:text-earth-300 mt-1">
                 {activeTab.category_description}
               </p>
             </div>
@@ -435,13 +435,13 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               Why Transparency Matters
             </h3>
-            <p className="text-sm text-earth-600 dark:text-earth-400">
+            <p className="text-sm text-earth-600 dark:text-earth-300">
               Libraries make complex decisions about which formats to purchase based on many
               factors: cost, patron demand, accessibility, longevity, and licensing terms. By
               sharing this information openly, we hope to help you understand these trade-offs
               and participate in conversations about how your library spends its budget.
             </p>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mt-3">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mt-3">
               Have questions about our collection decisions?{' '}
               <a href="/contact" className="text-lsc-orange hover:underline">
                 Contact us

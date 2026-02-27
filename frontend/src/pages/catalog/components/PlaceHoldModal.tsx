@@ -106,7 +106,7 @@ export function PlaceHoldModal({
             <select
               id="hold-format"
               defaultValue={formatItemType(item.item_type)}
-              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value={formatItemType(item.item_type)}>{formatItemType(item.item_type)}</option>
             </select>
@@ -118,7 +118,7 @@ export function PlaceHoldModal({
             <select
               id="pickup-location"
               defaultValue={item.location || 'Main Library'}
-              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
               <option value={item.location || 'Main Library'}>{item.location || 'Main Library'}</option>
             </select>

@@ -57,7 +57,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
     <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6">
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Pre-Vacation Task Triage</h2>
-        <p className="text-earth-600 dark:text-earth-400">
+        <p className="text-earth-600 dark:text-earth-300">
           You have <span className="font-semibold">{daysBefore}</span> days to prepare.
           Get organized and delegate strategically.
         </p>

@@ -202,11 +202,11 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                     <div className="text-2xl font-bold text-lsc-orange w-8">{index + 1}</div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{book.title}</p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{book.total_borrows} borrows</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{book.total_borrows} borrows</p>
                     </div>
                     <div className="text-right">
                       <p className="text-2xl font-bold text-lsc-orange">${book.total_earnings.toFixed(2)}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         ${(book.total_earnings / Math.max(book.total_borrows, 1)).toFixed(2)}/borrow
                       </p>
                     </div>
@@ -214,7 +214,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                 ))}
             </div>
           ) : (
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 py-8 text-center">No books published yet.</p>
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 py-8 text-center">No books published yet.</p>
           )}
         </div>
       </div>

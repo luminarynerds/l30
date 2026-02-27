@@ -232,7 +232,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
         </div>
 
         {/* Footer Info */}
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
           <p>
             Note: Changes to feature flags are applied immediately across the system.
             Staff members may need to refresh their sessions to see changes reflected in

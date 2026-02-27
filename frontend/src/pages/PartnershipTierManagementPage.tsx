@@ -29,7 +29,7 @@ interface UpgradeRequest {
 
 const TIER_COLORS: { [key: string]: string } = {
   BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700',
-  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-600',
+  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500',
   GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700',
   PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700',
 }
@@ -176,7 +176,7 @@ export default function PartnershipTierManagementPage() {
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
             Partnership Tier Management
           </h1>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Manage school partnership tiers and benefits
           </p>
         </div>
@@ -255,11 +255,11 @@ export default function PartnershipTierManagementPage() {
         {view === 'schools' && (
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {loading ? (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-400">Loading schools...</div>
+              <div className="p-8 text-center text-earth-600 dark:text-earth-300">Loading schools...</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         School Name
@@ -290,10 +290,10 @@ export default function PartnershipTierManagementPage() {
                             {school.currentTier}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
                           {new Date(school.joinedAt).toLocaleDateString()}
                         </td>
-                        <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">
+                        <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">
                           {school.benefits.length} benefits
                         </td>
                         <td className="px-6 py-4 text-right">
@@ -320,13 +320,13 @@ export default function PartnershipTierManagementPage() {
         {view === 'requests' && (
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {upgradeRequests.length === 0 ? (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
+              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                 No upgrade requests at this time
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         School
@@ -357,7 +357,7 @@ export default function PartnershipTierManagementPage() {
                             {request.requestedTier}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
                           {new Date(request.requestDate).toLocaleDateString()}
                         </td>
                         <td className="px-6 py-4">
@@ -408,7 +408,7 @@ export default function PartnershipTierManagementPage() {
                 Upgrade Tier for {selectedSchool.schoolName}
               </h2>
 
-              <p className="text-earth-600 dark:text-earth-400 mb-6">
+              <p className="text-earth-600 dark:text-earth-300 mb-6">
                 Current tier: <span className="font-semibold">{selectedSchool.currentTier}</span>
               </p>
 
@@ -419,7 +419,7 @@ export default function PartnershipTierManagementPage() {
                 <select
                   value={selectedNewTier}
                   onChange={(e) => setSelectedNewTier(e.target.value)}
-                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                 >
                   <option value="">-- Choose a tier --</option>
                   {tiers.map((tier) => (

@@ -543,13 +543,13 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                     onKeyDown={handleBarcodeKeyDown}
                     placeholder="Scan patron card..."
                     disabled={isProcessing}
-                    className="w-full px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
+                    className="w-full px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                     autoFocus
                   />
                 </div>
                 <button
                   onClick={() => setPatronLookupMode('search')}
-                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-earth-600 dark:text-earth-400 hover:text-accent-orange transition-colors"
+                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-earth-600 dark:text-earth-300 hover:text-accent-orange transition-colors"
                 >
                   <Search size={16} />
                   No card? Search by name
@@ -568,7 +568,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                       onChange={(e) => setNameQuery(e.target.value)}
                       placeholder="Enter patron name or email..."
                       disabled={isSearchingByName}
-                      className="flex-1 px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
+                      className="flex-1 px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                       autoFocus
                     />
                     <button
@@ -584,7 +584,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 {/* Name search results */}
                 {nameResults.length > 0 && (
                   <div className="mb-6 space-y-2">
-                    <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
                       {nameResults.length} patron{nameResults.length !== 1 ? 's' : ''} found — select one:
                     </p>
                     {nameResults.map((patron: any) => (
@@ -592,24 +592,24 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                         key={patron.id}
                         onClick={() => handleSelectPatron(patron)}
                         disabled={isProcessing}
-                        className="w-full text-left p-4 bg-earth-50 dark:bg-earth-700 border-2 border-earth-200 dark:border-earth-600 rounded-lg hover:border-accent-orange transition-colors disabled:opacity-50"
+                        className="w-full text-left p-4 bg-earth-50 dark:bg-earth-700 border-2 border-earth-200 dark:border-earth-500 rounded-lg hover:border-accent-orange transition-colors disabled:opacity-50"
                       >
                         <p className="font-bold text-earth-800 dark:text-earth-100">{patron.name}</p>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">{patron.email}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">{patron.email}</p>
                       </button>
                     ))}
                   </div>
                 )}
 
                 {nameResults.length === 0 && nameQuery && !isSearchingByName && (
-                  <p className="mb-6 text-center text-earth-600 dark:text-earth-400 text-sm">
+                  <p className="mb-6 text-center text-earth-600 dark:text-earth-300 text-sm">
                     No patrons found. Try a different name or email.
                   </p>
                 )}
 
                 <button
                   onClick={() => { setPatronLookupMode('scan'); setNameQuery(''); setNameResults([]); }}
-                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-earth-600 dark:text-earth-400 hover:text-accent-orange transition-colors"
+                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-earth-600 dark:text-earth-300 hover:text-accent-orange transition-colors"
                 >
                   Back to card scan
                 </button>
@@ -643,7 +643,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
             )}
 
             {patronLookupMode === 'scan' && (
-              <div className="bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-lg p-4 text-center">
+              <div className="bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-lg p-4 text-center">
                 <p className="text-earth-700 dark:text-earth-200">
                   Position scanner or barcode reader to receive scan
                 </p>
@@ -705,29 +705,29 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                   onKeyDown={handleBarcodeKeyDown}
                   placeholder="Scan item barcode..."
                   disabled={isProcessing}
-                  className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
+                  className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-earth-200 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                   autoFocus
                 />
 
                 {/* Items list */}
                 <div className="mt-8">
                   {checkedOutItems.length === 0 ? (
-                    <p className="text-center text-earth-600 dark:text-earth-400 py-8">No items scanned yet</p>
+                    <p className="text-center text-earth-600 dark:text-earth-300 py-8">No items scanned yet</p>
                   ) : (
                     <div className="space-y-2">
                       {checkedOutItems.map((item, idx) => (
                         <div
                           key={item.id}
-                          className="bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-lg p-4 flex justify-between items-start"
+                          className="bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-lg p-4 flex justify-between items-start"
                         >
                           <div>
                             <p className="font-bold text-earth-800 dark:text-earth-100">
                               {idx + 1}. {item.title}
                             </p>
-                            <p className="text-sm text-earth-600 dark:text-earth-400">{item.author}</p>
+                            <p className="text-sm text-earth-600 dark:text-earth-300">{item.author}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-xs text-earth-600 dark:text-earth-400">Due:</p>
+                            <p className="text-xs text-earth-600 dark:text-earth-300">Due:</p>
                             <p className="font-bold text-accent-orange">
                               {format(new Date(item.dueDate), 'MMM dd')}
                             </p>
@@ -769,7 +769,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
             {/* Sidebar stats */}
             <div className="space-y-4">
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6">
-                <p className="text-earth-600 dark:text-earth-400 text-sm mb-2">ITEMS CHECKED OUT</p>
+                <p className="text-earth-600 dark:text-earth-300 text-sm mb-2">ITEMS CHECKED OUT</p>
                 <p className="text-5xl font-bold text-accent-orange">
                   {checkedOutItems.length}
                 </p>
@@ -777,11 +777,11 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
               {earliestDueDate && (
                 <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6">
-                  <p className="text-earth-600 dark:text-earth-400 text-sm mb-2">EARLIEST DUE DATE</p>
+                  <p className="text-earth-600 dark:text-earth-300 text-sm mb-2">EARLIEST DUE DATE</p>
                   <p className="text-2xl font-bold text-accent-orange">
                     {format(earliestDueDate, 'MMM dd')}
                   </p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     {Math.ceil((earliestDueDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days away
                   </p>
                 </div>
@@ -789,14 +789,14 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
               {totalFines > 0 && (
                 <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-6">
-                  <p className="text-earth-600 dark:text-earth-400 text-sm mb-2">OUTSTANDING FINES</p>
+                  <p className="text-earth-600 dark:text-earth-300 text-sm mb-2">OUTSTANDING FINES</p>
                   <p className="text-3xl font-bold text-amber-600 dark:text-amber-400">
                     ${totalFines.toFixed(2)}
                   </p>
                 </div>
               )}
 
-              <div className="bg-earth-100 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-lg p-4 text-center">
+              <div className="bg-earth-100 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-lg p-4 text-center">
                 <Volume2 className="mx-auto mb-2 text-earth-600 dark:text-earth-300" size={24} />
                 <p className="text-sm text-earth-700 dark:text-earth-200">Audio feedback enabled</p>
               </div>
@@ -830,9 +830,9 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               <h2 className="font-bold text-lg text-earth-800 dark:text-earth-100 mb-4">Checked Out Items:</h2>
               <div className="space-y-2">
                 {checkedOutItems.map((item, idx) => (
-                  <div key={item.id} className="border-b border-earth-200 dark:border-earth-600 pb-3 last:border-b-0">
+                  <div key={item.id} className="border-b border-earth-200 dark:border-earth-500 pb-3 last:border-b-0">
                     <p className="font-semibold text-earth-800 dark:text-earth-100">{idx + 1}. {item.title}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{item.author}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{item.author}</p>
                     <p className="text-sm font-bold text-accent-orange">
                       Due: {format(new Date(item.dueDate), 'EEEE, MMMM d, yyyy')}
                     </p>

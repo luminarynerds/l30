@@ -285,7 +285,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {bookDropsHook.bookDrops.filter((d) => d.status === "active").length}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Active locations</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Active locations</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
               <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -295,7 +295,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {processingHook.activeSessions.length}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Currently processing</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Currently processing</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
               <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -305,7 +305,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {pendingExceptionsCount}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Pending resolution</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Pending resolution</p>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
               <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -315,7 +315,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {processingHook.currentSession?.total_items ?? "-"}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Current session</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Current session</p>
             </div>
           </div>
 

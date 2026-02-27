@@ -45,7 +45,7 @@ export default function GenerateReportModal({
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200"
+            className="text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-earth-200"
           >
             <X className="w-5 h-5" />
           </button>
@@ -63,7 +63,7 @@ export default function GenerateReportModal({
               value={fiscalYear}
               onChange={(e) => setFiscalYear(parseInt(e.target.value))}
               disabled={isLoading}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             >
               {fiscalYears.map((year) => (
                 <option key={year} value={year}>
@@ -71,7 +71,7 @@ export default function GenerateReportModal({
                 </option>
               ))}
             </select>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
               Standard fiscal year runs July - June
             </p>
           </div>
@@ -86,7 +86,7 @@ export default function GenerateReportModal({
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
               disabled={isLoading}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             >
               {states.map((state) => (
                 <option key={state.code} value={state.code}>
@@ -111,7 +111,7 @@ export default function GenerateReportModal({
               onChange={(e) => setLibraryName(e.target.value)}
               disabled={isLoading}
               placeholder="Enter library name"
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             />
           </div>
 
@@ -130,7 +130,7 @@ export default function GenerateReportModal({
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition disabled:opacity-50"
+              className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition disabled:opacity-50"
             >
               Cancel
             </button>

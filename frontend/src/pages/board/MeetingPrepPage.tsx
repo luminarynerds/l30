@@ -42,9 +42,9 @@ function CollapsibleSection({ title, icon: Icon, count, badge, badgeColor, child
           </span>
         )}
         {isOpen ? (
-          <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+          <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
         ) : (
-          <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+          <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
         )}
       </button>
       {isOpen && (

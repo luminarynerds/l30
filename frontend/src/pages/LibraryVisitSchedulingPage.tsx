@@ -162,7 +162,7 @@ export default function LibraryVisitSchedulingPage() {
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
             Library Visit Scheduling
           </h1>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Schedule and track school visits to the library
           </p>
         </div>
@@ -177,7 +177,7 @@ export default function LibraryVisitSchedulingPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -217,12 +217,12 @@ export default function LibraryVisitSchedulingPage() {
         {view === 'scheduled' && (
           <div className="space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+              <div className="text-center py-12 text-earth-600 dark:text-earth-300">
                 Loading visits...
               </div>
             ) : visits.length === 0 ? (
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   No scheduled visits yet. Request a visit to get started!
                 </p>
               </div>
@@ -235,7 +235,7 @@ export default function LibraryVisitSchedulingPage() {
                         <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-1">
                           {visit.schoolName}
                         </h3>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">
+                        <p className="text-sm text-earth-600 dark:text-earth-300">
                           {visit.gradeLevel} Class
                         </p>
                       </div>
@@ -254,25 +254,25 @@ export default function LibraryVisitSchedulingPage() {
 
                     <div className="space-y-2 mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-400">Date:</span>
+                        <span className="text-earth-600 dark:text-earth-300">Date:</span>
                         <span className="font-semibold text-earth-900 dark:text-earth-50">
                           {new Date(visit.visitDate).toLocaleDateString()}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-400">Time:</span>
+                        <span className="text-earth-600 dark:text-earth-300">Time:</span>
                         <span className="font-semibold text-earth-900 dark:text-earth-50">
                           {visit.startTime} - {visit.endTime}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-400">Students:</span>
+                        <span className="text-earth-600 dark:text-earth-300">Students:</span>
                         <span className="font-semibold text-earth-900 dark:text-earth-50">
                           {visit.numberOfStudents}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-earth-600 dark:text-earth-400">Teacher:</span>
+                        <span className="text-earth-600 dark:text-earth-300">Teacher:</span>
                         <span className="font-semibold text-earth-900 dark:text-earth-50">
                           {visit.classroomTeacher}
                         </span>
@@ -281,7 +281,7 @@ export default function LibraryVisitSchedulingPage() {
 
                     {visit.activities.length > 0 && (
                       <div className="mb-4">
-                        <p className="text-sm text-earth-600 dark:text-earth-400 font-semibold mb-2">
+                        <p className="text-sm text-earth-600 dark:text-earth-300 font-semibold mb-2">
                           Planned Activities:
                         </p>
                         <div className="flex flex-wrap gap-2">
@@ -298,7 +298,7 @@ export default function LibraryVisitSchedulingPage() {
                     )}
 
                     {visit.notes && (
-                      <p className="text-sm text-earth-600 dark:text-earth-400 italic">
+                      <p className="text-sm text-earth-600 dark:text-earth-300 italic">
                         Notes: {visit.notes}
                       </p>
                     )}
@@ -313,13 +313,13 @@ export default function LibraryVisitSchedulingPage() {
         {view === 'requests' && (
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {requests.length === 0 ? (
-              <div className="p-12 text-center text-earth-600 dark:text-earth-400">
+              <div className="p-12 text-center text-earth-600 dark:text-earth-300">
                 No visit requests submitted yet. Submit a request to schedule a visit!
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         Date Requested
@@ -344,14 +344,14 @@ export default function LibraryVisitSchedulingPage() {
                   <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                     {requests.map((request) => (
                       <tr key={request.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition">
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
                           {new Date(request.requestDate).toLocaleDateString()}
                         </td>
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{request.teacherName}</td>
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50 text-sm">
                           {request.gradeLevel} / {request.numberOfStudents} students
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
                           {request.purpose}
                         </td>
                         <td className="px-6 py-4">
@@ -404,7 +404,7 @@ export default function LibraryVisitSchedulingPage() {
                     type="date"
                     value={requestedDate}
                     onChange={(e) => setRequestedDate(e.target.value)}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                   />
                 </div>
 
@@ -417,7 +417,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={teacherName}
                     onChange={(e) => setTeacherName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
                   />
                 </div>
 
@@ -430,7 +430,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={gradeLevel}
                     onChange={(e) => setGradeLevel(e.target.value)}
                     placeholder="e.g., 3rd Grade"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
                   />
                 </div>
 
@@ -444,7 +444,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={numberOfStudents}
                     onChange={(e) => setNumberOfStudents(e.target.value)}
                     placeholder="Number of students"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
                   />
                 </div>
 
@@ -457,7 +457,7 @@ export default function LibraryVisitSchedulingPage() {
                     onChange={(e) => setPurpose(e.target.value)}
                     placeholder="What would you like to focus on during the visit?"
                     rows={3}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
                   />
                 </div>
               </div>

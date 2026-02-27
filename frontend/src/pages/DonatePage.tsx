@@ -321,14 +321,14 @@ export default function DonatePage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
               href="tel:5551234567"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
             >
               <Phone aria-hidden="true" className="w-4 h-4" />
               (555) 123-4567
             </a>
             <a
               href="mailto:giving@littleschitt.com"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
             >
               <Mail aria-hidden="true" className="w-4 h-4" />
               giving@littleschitt.com

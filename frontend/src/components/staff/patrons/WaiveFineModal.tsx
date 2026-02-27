@@ -164,7 +164,7 @@ export function WaiveFineModal({
                   required
                   aria-required="true"
                 />
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                   Minimum 3 characters. This will be recorded in the audit log.
                 </p>
               </div>

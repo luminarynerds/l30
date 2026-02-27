@@ -304,7 +304,7 @@ const LibraryStatsOverview: React.FC = () => {
 
       {/* Last Updated */}
       {lastUpdated && (
-        <div className="text-center text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="text-center text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
           Updated {lastUpdated.toLocaleTimeString()}
         </div>
       )}

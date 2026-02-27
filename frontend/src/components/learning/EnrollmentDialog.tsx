@@ -55,20 +55,20 @@ export const EnrollmentDialog: React.FC<EnrollmentDialogProps> = ({
           <div>
             <h3 className="font-semibold text-lg">{courseTitle}</h3>
             {courseDescription && (
-              <p className="text-sm text-earth-600 dark:text-earth-400 mt-2">{courseDescription}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">{courseDescription}</p>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-4 text-sm">
             {courseDifficulty && (
               <div>
-                <p className="text-earth-600 dark:text-earth-400">Difficulty</p>
+                <p className="text-earth-600 dark:text-earth-300">Difficulty</p>
                 <p className="font-medium capitalize">{courseDifficulty}</p>
               </div>
             )}
             {estimatedMinutes && (
               <div>
-                <p className="text-earth-600 dark:text-earth-400">Duration</p>
+                <p className="text-earth-600 dark:text-earth-300">Duration</p>
                 <p className="font-medium">{estimatedMinutes} minutes</p>
               </div>
             )}

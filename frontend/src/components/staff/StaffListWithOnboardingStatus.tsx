@@ -74,7 +74,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
       case 'extended':
         return 'text-orange-600';
       default:
-        return 'text-earth-600 dark:text-earth-400';
+        return 'text-earth-600 dark:text-earth-300';
     }
   };
 
@@ -110,13 +110,13 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                 <TableCell>
                   <div>
                     <p className="font-medium">{staff.name}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{staff.email}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{staff.email}</p>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div>
                     <p className="text-sm font-medium">{staff.position}</p>
-                    <p className="text-xs text-earth-600 dark:text-earth-400">{staff.department}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-300">{staff.department}</p>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -137,7 +137,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       </span>
                     </div>
                   ) : (
-                    <span className="text-xs text-earth-600 dark:text-earth-400">-</span>
+                    <span className="text-xs text-earth-600 dark:text-earth-300">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -148,7 +148,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending policies" />
                     )
                   ) : (
-                    <span className="text-xs text-earth-500 dark:text-earth-400">-</span>
+                    <span className="text-xs text-earth-500 dark:text-earth-300">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -159,7 +159,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending system access" />
                     )
                   ) : (
-                    <span className="text-xs text-earth-500 dark:text-earth-400">-</span>
+                    <span className="text-xs text-earth-500 dark:text-earth-300">-</span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -193,7 +193,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
 
       {staffMembers.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-earth-600 dark:text-earth-400">No staff members found</p>
+          <p className="text-earth-600 dark:text-earth-300">No staff members found</p>
         </div>
       )}
     </div>

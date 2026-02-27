@@ -138,7 +138,7 @@ export function FormField({
 
       {/* Helper text */}
       {helperText && !error && (
-        <p id={`${id}-helper`} className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+        <p id={`${id}-helper`} className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {helperText}
         </p>
       )}

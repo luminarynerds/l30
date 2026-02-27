@@ -156,7 +156,7 @@ export function AnalyticsDashboard({
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-400">
+            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
               Total Sessions
             </CardTitle>
           </CardHeader>
@@ -164,13 +164,13 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-earth-900 dark:text-earth-50">
               {stats.totalSessions}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Last {timeRange}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Last {timeRange}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-400">
+            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
               Avg Confidence Gain
             </CardTitle>
           </CardHeader>
@@ -178,13 +178,13 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-blue-600">
               +{stats.avgConfidenceGain}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Levels</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Levels</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-400">
+            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
               Goals Achieved
             </CardTitle>
           </CardHeader>
@@ -192,7 +192,7 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-green-600">
               {stats.goalsAchieved}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
               {stats.completedSessions > 0
                 ? (
                     ((stats.goalsAchieved / stats.completedSessions) * 100).toFixed(
@@ -206,7 +206,7 @@ export function AnalyticsDashboard({
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-400">
+            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
               Satisfaction
             </CardTitle>
           </CardHeader>
@@ -214,13 +214,13 @@ export function AnalyticsDashboard({
             <div className="text-3xl font-bold text-yellow-600">
               {stats.avgSatisfaction}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">/ 5 Stars</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">/ 5 Stars</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-400">
+            <CardTitle className="text-sm font-medium text-earth-600 dark:text-earth-300">
               Top Topic
             </CardTitle>
           </CardHeader>
@@ -228,7 +228,7 @@ export function AnalyticsDashboard({
             <div className="text-sm font-bold text-purple-600 truncate">
               {stats.topicsData[0]?.name || '-'}
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
               {stats.topicsData[0]?.value || 0} sessions
             </p>
           </CardContent>
@@ -329,7 +329,7 @@ export function AnalyticsDashboard({
                         <span className="text-yellow-600 font-semibold">
                           {staff.avgRating}
                         </span>
-                        <span className="text-earth-500 dark:text-earth-400"> / 5</span>
+                        <span className="text-earth-500 dark:text-earth-300"> / 5</span>
                       </td>
                     </tr>
                   ))}

@@ -25,7 +25,8 @@
  *   earth-950  Deepest dark surfaces
  *
  * Prefixes: bg-, text-, border-, divide-, ring-, placeholder-
- * Dark mode: dark:bg-earth-800, dark:text-earth-200, etc.
+ * Dark mode: dark:bg-earth-800, dark:text-earth-300, dark:border-earth-500, etc.
+ * Dark text: use dark:text-earth-300 for body/muted text (~10:1 on dark bg)
  *
  * BANNED: gray-* (all shades). Use earth-* instead.
  *

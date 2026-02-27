@@ -68,7 +68,7 @@ export function ComputerReservationPage() {
           <Monitor className="w-8 h-8" />
           Reserve a Public Computer
         </h1>
-        <p className="text-earth-600 dark:text-earth-400">
+        <p className="text-earth-600 dark:text-earth-300">
           Book a computer for 1 hour (extendable if available). Fair access for everyone.
         </p>
       </div>
@@ -77,7 +77,7 @@ export function ComputerReservationPage() {
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-4 mb-6">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+            <Filter className="w-5 h-5 text-earth-600 dark:text-earth-300" />
             <span className="font-medium text-earth-700 dark:text-earth-200">Filter by type:</span>
           </div>
 
@@ -143,9 +143,9 @@ export function ComputerReservationPage() {
       {computersLoading && (
         <div className="text-center py-12">
           <div className="inline-block animate-spin">
-            <div className="w-8 h-8 border-4 border-earth-300 dark:border-earth-600 border-t-blue-600 rounded-full" />
+            <div className="w-8 h-8 border-4 border-earth-300 dark:border-earth-500 border-t-blue-600 rounded-full" />
           </div>
-          <p className="text-earth-600 dark:text-earth-400 mt-2">Loading computers...</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-2">Loading computers...</p>
         </div>
       )}
 
@@ -174,7 +174,7 @@ export function ComputerReservationPage() {
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-8 text-center">
           <Monitor className="w-12 h-12 text-blue-500 mx-auto mb-4 opacity-50" />
           <p className="text-earth-700 dark:text-earth-200 font-medium">No computers available</p>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Check back later or try a different computer type.
           </p>
         </div>

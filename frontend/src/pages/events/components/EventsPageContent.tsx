@@ -520,7 +520,7 @@ function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = 
           className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
             isBookmarked
               ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-              : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
+              : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
           }`}
           aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
           aria-pressed={isBookmarked}
@@ -926,7 +926,7 @@ function HappeningNowSection({
                     {new Date(event.start_time).getDate()}
                   </div>
                 </div>
-                <div className="border-l border-lsc-border dark:border-earth-600 pl-2">
+                <div className="border-l border-lsc-border dark:border-earth-500 pl-2">
                   <h3 className="font-medium text-xs text-lsc-dark dark:text-lsc-cream line-clamp-1 max-w-[150px]">
                     {event.title}
                   </h3>
@@ -965,7 +965,7 @@ function SeriesEventGroup({
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border-2 border-dashed border-lsc-orange/30 dark:border-lsc-orange/40 overflow-hidden">
       {/* Series Header */}
-      <div className="bg-gradient-to-r from-lsc-orange/5 to-amber-50/50 dark:from-lsc-orange/10 dark:to-earth-700/50 px-5 py-3 border-b border-lsc-border dark:border-earth-600">
+      <div className="bg-gradient-to-r from-lsc-orange/5 to-amber-50/50 dark:from-lsc-orange/10 dark:to-earth-700/50 px-5 py-3 border-b border-lsc-border dark:border-earth-500">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Repeat className="w-5 h-5 text-lsc-orange" aria-hidden="true" />

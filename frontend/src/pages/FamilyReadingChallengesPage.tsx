@@ -167,7 +167,7 @@ export default function FamilyReadingChallengesPage() {
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
             Family Reading Challenges
           </h1>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Engage families in fun reading challenges
           </p>
         </div>
@@ -182,7 +182,7 @@ export default function FamilyReadingChallengesPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -227,12 +227,12 @@ export default function FamilyReadingChallengesPage() {
         {view === 'challenges' && (
           <div className="space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+              <div className="text-center py-12 text-earth-600 dark:text-earth-300">
                 Loading challenges...
               </div>
             ) : challenges.length === 0 ? (
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-400">No challenges available.</p>
+                <p className="text-earth-600 dark:text-earth-300">No challenges available.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -248,7 +248,7 @@ export default function FamilyReadingChallengesPage() {
                           <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
                             {challenge.title}
                           </h3>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">
+                          <p className="text-sm text-earth-600 dark:text-earth-300">
                             {challenge.description}
                           </p>
                         </div>
@@ -265,26 +265,26 @@ export default function FamilyReadingChallengesPage() {
 
                       <div className="space-y-2 mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
                         <div className="flex justify-between text-sm">
-                          <span className="text-earth-600 dark:text-earth-400">Age Group:</span>
+                          <span className="text-earth-600 dark:text-earth-300">Age Group:</span>
                           <span className="font-semibold text-earth-900 dark:text-earth-50">
                             {challenge.targetAgeGroup}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <span className="text-earth-600 dark:text-earth-400">Goal:</span>
+                          <span className="text-earth-600 dark:text-earth-300">Goal:</span>
                           <span className="font-semibold text-earth-900 dark:text-earth-50">
                             {challenge.goalMinutes} min / {challenge.goalBooks} books
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <span className="text-earth-600 dark:text-earth-400">Participants:</span>
+                          <span className="text-earth-600 dark:text-earth-300">Participants:</span>
                           <span className="font-semibold text-earth-900 dark:text-earth-50">
                             {challenge.participantCount}
                           </span>
                         </div>
                         {challenge.prizes && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-earth-600 dark:text-earth-400">Prizes:</span>
+                            <span className="text-earth-600 dark:text-earth-300">Prizes:</span>
                             <span className="font-semibold text-earth-900 dark:text-earth-50">
                               ✓
                             </span>
@@ -315,7 +315,7 @@ export default function FamilyReadingChallengesPage() {
           <div className="space-y-6">
             {registrations.length === 0 ? (
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   No challenges joined yet. Join a challenge to track your progress!
                 </p>
               </div>
@@ -326,7 +326,7 @@ export default function FamilyReadingChallengesPage() {
                     <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">
                       {reg.challengeTitle}
                     </h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">
+                    <p className="text-sm text-earth-600 dark:text-earth-300">
                       Family: {reg.familyName} | Student Age: {reg.studentAge}
                     </p>
                   </div>
@@ -339,7 +339,7 @@ export default function FamilyReadingChallengesPage() {
                       </h4>
                       <div className="mb-3">
                         <div className="flex justify-between text-sm mb-2">
-                          <span className="text-earth-600 dark:text-earth-400">
+                          <span className="text-earth-600 dark:text-earth-300">
                             {reg.minutesRead} / {reg.goalMinutes} minutes
                           </span>
                           <span className="font-semibold text-earth-900 dark:text-earth-50">
@@ -364,7 +364,7 @@ export default function FamilyReadingChallengesPage() {
                       </h4>
                       <div className="mb-3">
                         <div className="flex justify-between text-sm mb-2">
-                          <span className="text-earth-600 dark:text-earth-400">
+                          <span className="text-earth-600 dark:text-earth-300">
                             {reg.booksRead} / {reg.goalBooks} books
                           </span>
                           <span className="font-semibold text-earth-900 dark:text-earth-50">
@@ -423,7 +423,7 @@ export default function FamilyReadingChallengesPage() {
                 Join Challenge
               </h2>
 
-              <p className="text-earth-700 dark:text-earth-400 mb-6">
+              <p className="text-earth-700 dark:text-earth-300 mb-6">
                 <span className="font-semibold">{selectedChallenge.title}</span>
               </p>
 
@@ -437,7 +437,7 @@ export default function FamilyReadingChallengesPage() {
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
                     placeholder="Enter family name"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
                   />
                 </div>
 
@@ -452,7 +452,7 @@ export default function FamilyReadingChallengesPage() {
                     value={studentAge}
                     onChange={(e) => setStudentAge(e.target.value)}
                     placeholder="Age"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
                   />
                 </div>
               </div>

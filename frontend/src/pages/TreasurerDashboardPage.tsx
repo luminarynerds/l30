@@ -63,7 +63,7 @@ const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: Rea
   },
   CANCELLED: {
     bg: 'bg-earth-100 dark:bg-earth-900/30',
-    text: 'text-earth-700 dark:text-earth-400',
+    text: 'text-earth-700 dark:text-earth-300',
     icon: <CheckCircle className="w-4 h-4" />,
   },
 }
@@ -346,7 +346,7 @@ export default function TreasurerDashboardPage() {
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               ${stats.totalAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">{stats.total} invoices</p>
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">{stats.total} invoices</p>
           </div>
 
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
@@ -357,7 +357,7 @@ export default function TreasurerDashboardPage() {
             <p className="text-2xl font-bold text-green-600 dark:text-green-400">
               ${stats.paidAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">{stats.paid} paid invoices</p>
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">{stats.paid} paid invoices</p>
           </div>
 
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
@@ -368,7 +368,7 @@ export default function TreasurerDashboardPage() {
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
               ${stats.outstandingAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
               {stats.invoiced + stats.overdue} pending
             </p>
           </div>
@@ -379,7 +379,7 @@ export default function TreasurerDashboardPage() {
               <AlertCircle className="w-5 h-5 text-red-600" />
             </div>
             <p className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.overdue}</p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">Requires action</p>
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">Requires action</p>
           </div>
         </div>
 
@@ -388,14 +388,14 @@ export default function TreasurerDashboardPage() {
           <div className="flex flex-col gap-4">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 placeholder="Search invoices, members..."
                 aria-label="Search invoices, members"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full pl-12 pr-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
 
@@ -408,7 +408,7 @@ export default function TreasurerDashboardPage() {
                 <select
                   value={filters.status}
                   onChange={(e) => setFilters({ ...filters, status: e.target.value as StatusFilter })}
-                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 >
                   <option value="all">All Statuses</option>
                   <option value="PENDING">Pending</option>
@@ -427,7 +427,7 @@ export default function TreasurerDashboardPage() {
                   type="date"
                   value={filters.dateFrom}
                   onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
-                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -439,7 +439,7 @@ export default function TreasurerDashboardPage() {
                   type="date"
                   value={filters.dateTo}
                   onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
-                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
 
@@ -453,7 +453,7 @@ export default function TreasurerDashboardPage() {
                       consortiumId: null,
                     })
                   }
-                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors font-medium"
+                  className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors font-medium"
                 >
                   Reset Filters
                 </button>
@@ -685,7 +685,7 @@ export default function TreasurerDashboardPage() {
                     placeholder="e.g., Check #12345, Wire transfer ID, etc."
                     value={paymentModal.paymentReference}
                     onChange={(e) => setPaymentModal((prev) => ({ ...prev, paymentReference: e.target.value }))}
-                    className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
 
@@ -693,7 +693,7 @@ export default function TreasurerDashboardPage() {
                   <button
                     onClick={() => setPaymentModal({ isOpen: false, billingId: null, paymentReference: '', isProcessing: false })}
                     disabled={paymentModal.isProcessing}
-                    className="flex-1 px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors font-medium disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors font-medium disabled:opacity-50"
                   >
                     Cancel
                   </button>

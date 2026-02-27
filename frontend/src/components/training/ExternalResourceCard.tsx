@@ -109,7 +109,7 @@ export default function ExternalResourceCard({
 
         {/* Provider & Organization */}
         <div className="mb-2">
-          <p className="text-sm text-earth-600 dark:text-earth-400">
+          <p className="text-sm text-earth-600 dark:text-earth-300">
             {source_organization ? `by ${source_organization}` : `from ${provider}`}
           </p>
         </div>

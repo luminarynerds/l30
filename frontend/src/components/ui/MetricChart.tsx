@@ -53,11 +53,11 @@ export function MetricChart({
           <XAxis
             dataKey={xAxisKey}
             tick={{ fontSize: 12 }}
-            className="text-earth-600 dark:text-earth-400"
+            className="text-earth-600 dark:text-earth-300"
           />
           <YAxis
             tick={{ fontSize: 12 }}
-            className="text-earth-600 dark:text-earth-400"
+            className="text-earth-600 dark:text-earth-300"
           />
           <Tooltip
             contentStyle={{

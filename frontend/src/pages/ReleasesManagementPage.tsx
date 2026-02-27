@@ -318,7 +318,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
         )
       case 'adult':
         return (
-          <span className="px-2 py-1 text-xs rounded-full bg-earth-100 text-earth-700 dark:bg-earth-700/30 dark:text-earth-400">
+          <span className="px-2 py-1 text-xs rounded-full bg-earth-100 text-earth-700 dark:bg-earth-700/30 dark:text-earth-300">
             Adult
           </span>
         )
@@ -563,7 +563,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                     {releases.length === 0 ? (
                       <tr>
                         <td colSpan={8} className="px-4 py-12 text-center">
-                          <BookOpen className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-3" />
+                          <BookOpen className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-3" />
                           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No releases found</p>
                         </td>
                       </tr>
@@ -602,7 +602,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                                   {release.book.title}
                                 </p>
                                 {release.book.isbn_13 && (
-                                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                                     {release.book.isbn_13}
                                   </p>
                                 )}
@@ -622,7 +622,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                           <td className="px-4 py-3">{getAgeRatingBadge(release.book.age_rating)}</td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <Users className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                              <Users className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
                               <span
                                 className={`font-medium ${
                                   release.demand_score >= 5
@@ -704,7 +704,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {authors.length === 0 ? (
                 <div className="col-span-full bg-lsc-white dark:bg-earth-800 rounded-xl p-12 text-center border border-lsc-border dark:border-earth-700">
-                  <User className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-3" />
+                  <User className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-3" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No authors found</p>
                 </div>
               ) : (
@@ -722,14 +722,14 @@ export default function ReleasesManagementPage(): React.ReactElement {
                         />
                       ) : (
                         <div className="w-16 h-16 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                          <User className="w-8 h-8 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                          <User className="w-8 h-8 text-lsc-dark/40 dark:text-lsc-cream/70" />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
                           {author.name}
                         </h3>
-                        <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                           <span className="flex items-center gap-1">
                             <Users className="w-3 h-3" />
                             {author.follower_count} followers
@@ -858,7 +858,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         Configure how patrons receive notifications about new releases from authors they follow.
                       </p>
-                      <p className="mt-4 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <p className="mt-4 text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
                         Coming soon...
                       </p>
                     </div>

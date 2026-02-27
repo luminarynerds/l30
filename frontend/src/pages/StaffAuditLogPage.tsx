@@ -199,7 +199,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                     Staff Member (Email)
                   </label>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                     <input
                       type="text"
                       value={staffEmail}
@@ -335,11 +335,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
                           className="grid grid-cols-5 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors border-b border-lsc-border dark:border-earth-700"
                         >
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
-                            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                             {formatDate(log.created_at)}
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
-                            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                             <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
                               {log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}
                             </span>
@@ -396,13 +396,13 @@ export default function StaffAuditLogPage(): React.ReactElement {
                       >
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
-                            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                             {formatDate(log.created_at)}
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                             <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                               {log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}
                             </span>
@@ -493,7 +493,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               <div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Staff Member</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                     {selectedLog.admin_email || "Unknown"}
                   </span>
@@ -527,7 +527,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               <div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">IP Address</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <Globe className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <Globe className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                     {selectedLog.ip_address || "Not recorded"}
                   </span>

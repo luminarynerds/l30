@@ -107,7 +107,7 @@ export default function AdminMaterialCostsPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-amber-600 text-amber-600'
-                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200'
+                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200'
               }`}
             >
               <tab.icon className="h-4 w-4" />
@@ -160,7 +160,7 @@ function DashboardTab(): React.ReactElement {
 
   if (!dashboard) {
     return (
-      <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+      <div className="text-center py-12 text-earth-600 dark:text-earth-300">
         Unable to load dashboard data.
       </div>
     )
@@ -205,7 +205,7 @@ function DashboardTab(): React.ReactElement {
         <div className="space-y-4">
           {dashboard.formats_by_category.map((cat) => (
             <div key={cat.category_name} className="flex items-center gap-4">
-              <div className="w-32 text-sm text-earth-600 dark:text-earth-400">
+              <div className="w-32 text-sm text-earth-600 dark:text-earth-300">
                 {cat.category_name}
               </div>
               <div className="flex-1">
@@ -223,7 +223,7 @@ function DashboardTab(): React.ReactElement {
                   </span>
                 </div>
               </div>
-              <span className="text-sm text-earth-600 dark:text-earth-400 w-16">
+              <span className="text-sm text-earth-600 dark:text-earth-300 w-16">
                 {cat.format_count} formats
               </span>
             </div>
@@ -258,7 +258,7 @@ function DashboardTab(): React.ReactElement {
       </div>
 
       {/* Last Updated */}
-      <div className="text-sm text-earth-600 dark:text-earth-400">
+      <div className="text-sm text-earth-600 dark:text-earth-300">
         Last updated: {new Date(dashboard.last_updated).toLocaleDateString()}
       </div>
     </div>
@@ -288,7 +288,7 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
           <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-sm text-earth-600 dark:text-earth-400">{title}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{title}</p>
           <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
         </div>
       </div>
@@ -373,20 +373,20 @@ function CostEntriesTab({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-300" />
           <input
             type="text"
             placeholder="Search cost entries..."
             aria-label="Search cost entries"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+            className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value ? parseInt(e.target.value) : '')}
-          className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+          className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
         >
           <option value="">All Categories</option>
           {categories?.map((cat) => (
@@ -395,12 +395,12 @@ function CostEntriesTab({
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
+        <label className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-300">
           <input
             type="checkbox"
             checked={showInactive}
             onChange={(e) => setShowInactive(e.target.checked)}
-            className="rounded border-earth-300 dark:border-earth-600"
+            className="rounded border-earth-300 dark:border-earth-500"
           />
           Show Inactive
         </label>
@@ -450,18 +450,18 @@ function CostEntriesTab({
                   <tr key={cost.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
-                        <DollarSign className="h-5 w-5 text-earth-500 dark:text-earth-400" />
+                        <DollarSign className="h-5 w-5 text-earth-500 dark:text-earth-300" />
                         <div>
                           <p className="font-medium text-earth-900 dark:text-white">
                             {cost.format_name}
                           </p>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">
+                          <p className="text-sm text-earth-600 dark:text-earth-300">
                             {cost.format_type}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-400">
+                    <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-300">
                       {cost.category_name}
                     </td>
                     <td className="px-4 py-4 text-sm text-earth-900 dark:text-white">
@@ -478,7 +478,7 @@ function CostEntriesTab({
                         className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded ${
                           cost.is_active
                             ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                            : 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-400'
+                            : 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300'
                         }`}
                       >
                         {cost.is_active ? (
@@ -496,7 +496,7 @@ function CostEntriesTab({
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setEditingEntry(cost)}
-                          className="p-2 text-earth-500 dark:text-earth-400 hover:text-blue-600"
+                          className="p-2 text-earth-500 dark:text-earth-300 hover:text-blue-600"
                           title="Edit"
                         >
                           <Edit className="h-4 w-4" />
@@ -508,7 +508,7 @@ function CostEntriesTab({
                                 deleteMutation.mutate(cost.id)
                               }
                             }}
-                            className="p-2 text-earth-500 dark:text-earth-400 hover:text-red-600"
+                            className="p-2 text-earth-500 dark:text-earth-300 hover:text-red-600"
                             title="Delete"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -523,7 +523,7 @@ function CostEntriesTab({
           </table>
 
           {filteredCosts?.length === 0 && (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
               No cost entries found.
             </div>
           )}
@@ -625,7 +625,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
           <h2 className="text-xl font-bold text-earth-900 dark:text-white">
             {entry ? 'Edit Cost Entry' : 'Create Cost Entry'}
           </h2>
-          <button onClick={onClose} className="text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300">
+          <button onClick={onClose} className="text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
             <X className="h-6 w-6" />
           </button>
         </div>
@@ -641,7 +641,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                 type="text"
                 value={formData.format_type}
                 onChange={(e) => setFormData({ ...formData, format_type: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 placeholder="e.g., print_book"
                 required
               />
@@ -654,7 +654,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                 type="text"
                 value={formData.format_name}
                 onChange={(e) => setFormData({ ...formData, format_name: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 placeholder="e.g., Print Book (Hardcover)"
                 required
               />
@@ -666,7 +666,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
               <select
                 value={formData.category_id}
                 onChange={(e) => setFormData({ ...formData, category_id: parseInt(e.target.value) })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 required
               >
                 {categories.map((cat) => (
@@ -684,7 +684,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                 type="text"
                 value={formData.simultaneous_users}
                 onChange={(e) => setFormData({ ...formData, simultaneous_users: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 placeholder="e.g., 1 or unlimited"
               />
             </div>
@@ -742,7 +742,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                     typical_lifespan_years: e.target.value ? parseInt(e.target.value) : null,
                   })
                 }
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 placeholder="Leave blank for digital"
               />
             </div>
@@ -754,7 +754,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                 type="text"
                 value={formData.licensing_model || ''}
                 onChange={(e) => setFormData({ ...formData, licensing_model: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 placeholder="e.g., One Copy/One User"
               />
             </div>
@@ -767,7 +767,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
             <textarea
               value={formData.environmental_notes || ''}
               onChange={(e) => setFormData({ ...formData, environmental_notes: e.target.value })}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               rows={2}
               placeholder="Environmental considerations for this format..."
             />
@@ -816,24 +816,24 @@ function CostRangeInput({
     <div className="flex items-center gap-4">
       <label className="w-40 text-sm font-medium text-earth-700 dark:text-earth-300">{label}</label>
       <div className="flex items-center gap-2 flex-1">
-        <span className="text-earth-600 dark:text-earth-400">$</span>
+        <span className="text-earth-600 dark:text-earth-300">$</span>
         <input
           type="number"
           step="0.01"
           min="0"
           value={lowValue}
           onChange={(e) => onLowChange(e.target.value)}
-          className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+          className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
         />
-        <span className="text-earth-600 dark:text-earth-400">to</span>
-        <span className="text-earth-600 dark:text-earth-400">$</span>
+        <span className="text-earth-600 dark:text-earth-300">to</span>
+        <span className="text-earth-600 dark:text-earth-300">$</span>
         <input
           type="number"
           step="0.01"
           min="0"
           value={highValue}
           onChange={(e) => onHighChange(e.target.value)}
-          className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+          className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
         />
       </div>
     </div>
@@ -908,7 +908,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
     <div className="space-y-4">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <p className="text-earth-600 dark:text-earth-400">
+        <p className="text-earth-600 dark:text-earth-300">
           Manage material cost categories displayed on the public transparency page.
         </p>
         <button
@@ -930,14 +930,14 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
               placeholder="Category Name"
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
             <input
               type="text"
               placeholder="Description"
               value={newCategoryDescription}
               onChange={(e) => setNewCategoryDescription(e.target.value)}
-              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
             <div className="flex gap-2">
               <button
@@ -954,7 +954,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
               </button>
               <button
                 onClick={() => setShowCreateForm(false)}
-                className="px-4 py-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
+                className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
               >
                 Cancel
               </button>
@@ -978,7 +978,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                   onChange={(e) =>
                     setEditingCategory({ ...editingCategory, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
                 <input
                   type="text"
@@ -986,7 +986,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                   onChange={(e) =>
                     setEditingCategory({ ...editingCategory, description: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
                 <div className="flex gap-2">
                   <button
@@ -1005,7 +1005,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                   </button>
                   <button
                     onClick={() => setEditingCategory(null)}
-                    className="px-3 py-1 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 text-sm rounded"
+                    className="px-3 py-1 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 text-sm rounded"
                   >
                     Cancel
                   </button>
@@ -1022,7 +1022,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                       <h3 className="font-medium text-earth-900 dark:text-white">
                         {category.name}
                       </h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         {category.format_count} formats
                       </p>
                     </div>
@@ -1030,7 +1030,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                   <div className="flex gap-1">
                     <button
                       onClick={() => setEditingCategory(category)}
-                      className="p-1 text-earth-500 dark:text-earth-400 hover:text-blue-600"
+                      className="p-1 text-earth-500 dark:text-earth-300 hover:text-blue-600"
                     >
                       <Edit className="h-4 w-4" />
                     </button>
@@ -1041,14 +1041,14 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                             deleteMutation.mutate(category.id)
                           }
                         }}
-                        className="p-1 text-earth-500 dark:text-earth-400 hover:text-red-600"
+                        className="p-1 text-earth-500 dark:text-earth-300 hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
                   </div>
                 </div>
-                <p className="mt-2 text-sm text-earth-600 dark:text-earth-400">
+                <p className="mt-2 text-sm text-earth-600 dark:text-earth-300">
                   {category.description}
                 </p>
               </>
@@ -1058,7 +1058,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
       </div>
 
       {(!categories || categories.length === 0) && (
-        <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+        <div className="text-center py-12 text-earth-600 dark:text-earth-300">
           No categories configured.
         </div>
       )}
@@ -1106,7 +1106,7 @@ function ReportsTab(): React.ReactElement {
           <Download className="h-5 w-5 text-amber-600" />
           Export Data
         </h3>
-        <p className="text-earth-600 dark:text-earth-400 mb-4">
+        <p className="text-earth-600 dark:text-earth-300 mb-4">
           Download material cost data in various formats for external analysis or backup.
         </p>
         <div className="flex flex-wrap gap-3">
@@ -1155,7 +1155,7 @@ function ReportsTab(): React.ReactElement {
                 Cost Comparison Report
               </h4>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400">
+            <p className="text-sm text-earth-600 dark:text-earth-300">
               Compare costs across all formats with value ratings and cost-per-use estimates.
             </p>
           </button>
@@ -1172,7 +1172,7 @@ function ReportsTab(): React.ReactElement {
               <TrendingUp className="h-5 w-5 text-amber-600" />
               <h4 className="font-medium text-earth-900 dark:text-white">Cost Trends</h4>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400">
+            <p className="text-sm text-earth-600 dark:text-earth-300">
               Track cost changes over time by category and format type.
             </p>
           </button>
@@ -1187,7 +1187,7 @@ function ReportsTab(): React.ReactElement {
               Cost Comparison Report
             </h3>
             {comparisonReport && (
-              <p className="text-sm text-earth-600 dark:text-earth-400">
+              <p className="text-sm text-earth-600 dark:text-earth-300">
                 Generated: {new Date(comparisonReport.generated_at).toLocaleString()}
               </p>
             )}
@@ -1225,11 +1225,11 @@ function ReportsTab(): React.ReactElement {
                       <p className="font-medium text-earth-900 dark:text-white">
                         {item.format_name}
                       </p>
-                      <p className="text-xs text-earth-600 dark:text-earth-400">
+                      <p className="text-xs text-earth-600 dark:text-earth-300">
                         {item.format_type}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
+                    <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-300">
                       {item.category}
                     </td>
                     <td className="px-4 py-3 text-sm text-earth-900 dark:text-white">
@@ -1252,7 +1252,7 @@ function ReportsTab(): React.ReactElement {
               </tbody>
             </table>
           ) : (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-400">No data available</div>
+            <div className="text-center py-12 text-earth-600 dark:text-earth-300">No data available</div>
           )}
         </div>
       )}
@@ -1277,13 +1277,13 @@ function ReportsTab(): React.ReactElement {
                 >
                   <div>
                     <p className="font-medium text-earth-900 dark:text-white">{trend.category}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{trend.period}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{trend.period}</p>
                   </div>
                   <div className="text-right">
                     <p className="font-medium text-amber-600 dark:text-amber-400">
                       Avg: ${parseFloat(trend.avg_acquisition_cost).toFixed(2)}
                     </p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">
+                    <p className="text-sm text-earth-600 dark:text-earth-300">
                       {trend.format_count} formats
                     </p>
                   </div>
@@ -1291,7 +1291,7 @@ function ReportsTab(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
               No trend data available. Cost data history will appear here once tracked over time.
             </div>
           )}

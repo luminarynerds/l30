@@ -432,7 +432,7 @@ export default function AccountPage(): React.ReactElement {
 
             {/* Keyboard navigation hint */}
             <div className="mb-6 p-3 bg-sage/5 dark:bg-earth-800 rounded-lg border border-sage/20 dark:border-earth-700">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                 Keyboard tip: Use arrow keys to navigate tabs, Tab key to move focus
               </p>
             </div>
@@ -581,7 +581,7 @@ export default function AccountPage(): React.ReactElement {
                       </div>
 
                       {/* Checkout Actions */}
-                      <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-600">
+                      <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-500">
                         {scannedItem.status === 'available' ? (
                           <div className="flex items-center justify-between">
                             <p className="text-green-700 dark:text-green-300 font-medium">
@@ -831,7 +831,7 @@ export default function AccountPage(): React.ReactElement {
                                 <span className={`px-3 py-1 text-xs rounded-full font-medium ${
                                   hold.status === 'ready' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
                                   hold.status === 'pending' ? 'bg-amber/20 text-amber' :
-                                  'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                                  'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                                 }`}>
                                   {hold.status}
                                 </span>

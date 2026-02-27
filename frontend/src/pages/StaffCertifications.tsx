@@ -143,7 +143,7 @@ export default function StaffCertifications(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Staff Certifications
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 Monitor staff credentials with renewal tracking
               </p>
             </div>
@@ -159,7 +159,7 @@ export default function StaffCertifications(): React.ReactElement {
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
             <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 uppercase font-semibold">Total</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">Total</p>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{certifications.length}</p>
             </div>
             <div className="bg-green-100 dark:bg-green-900/30 rounded-lg p-3">
@@ -299,7 +299,7 @@ export default function StaffCertifications(): React.ReactElement {
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {cert.staff_name}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             ID: {cert.staff_id}
                           </p>
                         </td>
@@ -307,7 +307,7 @@ export default function StaffCertifications(): React.ReactElement {
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {cert.certification_name}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">
                             {CERTIFICATION_TYPES.find((t) => t.value === cert.certification_type)?.label}
                           </p>
                         </td>

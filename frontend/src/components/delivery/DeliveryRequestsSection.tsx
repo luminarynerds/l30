@@ -30,7 +30,7 @@ const STATUS_ICONS = {
   declined: <XCircle className="w-5 h-5 text-rose" />,
   in_delivery: <Truck className="w-5 h-5 text-blue" />,
   completed: <CheckCircle className="w-5 h-5 text-green" />,
-  cancelled: <XCircle className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />,
+  cancelled: <XCircle className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />,
 }
 
 const STATUS_LABELS = {
@@ -120,7 +120,7 @@ export const DeliveryRequestsSection: React.FC<
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           No delivery requests yet
         </p>
-        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
           Request items from the catalog to have them delivered to your home
         </p>
       </div>
@@ -132,7 +132,7 @@ export const DeliveryRequestsSection: React.FC<
       {requests.map((request) => (
         <div
           key={request.id}
-          className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
+          className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800"
         >
           <div className="flex items-start justify-between">
             <div className="flex-1">
@@ -143,7 +143,7 @@ export const DeliveryRequestsSection: React.FC<
                     {request.item_title || 'Unknown Item'}
                   </h3>
                   {request.item_author && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                       by {request.item_author}
                     </p>
                   )}

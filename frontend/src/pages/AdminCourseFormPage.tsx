@@ -792,7 +792,7 @@ export default function AdminCourseFormPage() {
                             ${
                               isSelected
                                 ? 'bg-lsc-orange border-lsc-orange'
-                                : 'border-lsc-border dark:border-earth-600'
+                                : 'border-lsc-border dark:border-earth-500'
                             }
                           `}
                           aria-hidden="true"
@@ -882,7 +882,7 @@ export default function AdminCourseFormPage() {
                   <div
                     key={module.id || `new-${mIndex}`}
                     className="
-                      border border-lsc-border dark:border-earth-600
+                      border border-lsc-border dark:border-earth-500
                       rounded-xl overflow-hidden
                     "
                     role="listitem"
@@ -1041,7 +1041,7 @@ export default function AdminCourseFormPage() {
                                     flex items-center justify-between
                                     p-3 rounded-lg
                                     bg-lsc-cream/30 dark:bg-earth-700/30
-                                    border border-lsc-border/50 dark:border-earth-600/50
+                                    border border-lsc-border/50 dark:border-earth-500/50
                                   "
                                 >
                                   <div className="flex items-center gap-3">
@@ -1102,7 +1102,7 @@ export default function AdminCourseFormPage() {
                           className="
                             w-full flex items-center justify-center gap-2
                             p-3 rounded-lg border-2 border-dashed
-                            border-lsc-border dark:border-earth-600
+                            border-lsc-border dark:border-earth-500
                             text-lsc-dark/70 dark:text-lsc-cream/70
                             hover:border-lsc-orange hover:text-lsc-orange
                             motion-safe:transition-colors
@@ -1156,7 +1156,7 @@ export default function AdminCourseFormPage() {
             disabled={saving}
             className="
               px-6 py-4 rounded-xl font-semibold
-              border border-lsc-border dark:border-earth-600
+              border border-lsc-border dark:border-earth-500
               text-lsc-dark dark:text-lsc-cream
               hover:bg-lsc-cream dark:hover:bg-earth-700
               motion-safe:transition-colors
@@ -1324,7 +1324,7 @@ export default function AdminCourseFormPage() {
                   onClick={closeLessonForm}
                   className="
                     px-4 py-3 rounded-lg font-medium
-                    border border-lsc-border dark:border-earth-600
+                    border border-lsc-border dark:border-earth-500
                     text-lsc-dark dark:text-lsc-cream
                     hover:bg-lsc-cream dark:hover:bg-earth-700
                     motion-safe:transition-colors

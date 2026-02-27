@@ -87,7 +87,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="e.g., Emergency, Equipment failure, Weather"
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
                   disabled={isLoading}
                 />
               </div>
@@ -101,7 +101,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   onChange={(e) => setDocumentation(e.target.value)}
                   placeholder="Detailed explanation of the closure..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
                   disabled={isLoading}
                 />
               </div>
@@ -113,7 +113,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={sendNotifications}
                     onChange={(e) => setSendNotifications(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-600"
+                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">
                     Send notifications to patrons and staff
@@ -126,7 +126,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={cancelEvents}
                     onChange={(e) => setCancelEvents(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-600"
+                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">
                     Cancel today's events
@@ -139,7 +139,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                     checked={updateServices}
                     onChange={(e) => setUpdateServices(e.target.checked)}
                     disabled={isLoading}
-                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-600"
+                    className="w-4 h-4 rounded border-earth-300 dark:border-earth-500"
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">
                     Update external services (website, maps, etc.)

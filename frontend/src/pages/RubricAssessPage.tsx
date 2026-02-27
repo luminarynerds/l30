@@ -61,7 +61,7 @@ export default function RubricAssessPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <Loader2 className="h-12 w-12 motion-safe:animate-spin text-blue-500 mx-auto mb-4" />
-          <p className="text-earth-600 dark:text-earth-400">Loading...</p>
+          <p className="text-earth-600 dark:text-earth-300">Loading...</p>
         </div>
       </div>
     );
@@ -98,7 +98,7 @@ export default function RubricAssessPage() {
             <div className="text-5xl font-bold text-blue-600 dark:text-blue-400 mb-2">
               {existingAssessment.percentage}%
             </div>
-            <div className="text-earth-600 dark:text-earth-400">
+            <div className="text-earth-600 dark:text-earth-300">
               {existingAssessment.total_score} / {existingAssessment.max_possible_score} points
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function RubricAssessPage() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to={`/rubrics/${rubric.id}`}
-              className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
+              className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
             >
               View Rubric
             </Link>
@@ -144,7 +144,7 @@ export default function RubricAssessPage() {
       {/* Back Link */}
       <Link
         to={`/rubrics/${rubric.id}`}
-        className="inline-flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-white mb-6"
+        className="inline-flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-white mb-6"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to {rubric.title}

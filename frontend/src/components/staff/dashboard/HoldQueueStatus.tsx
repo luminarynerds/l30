@@ -13,7 +13,7 @@ const HoldQueueStatus: React.FC = () => {
   if (isLoading) {
     return (
       <div className="p-6 text-center">
-        <div className="animate-pulse text-earth-600 dark:text-earth-400">
+        <div className="animate-pulse text-earth-600 dark:text-earth-300">
           Loading hold queue data...
         </div>
       </div>
@@ -22,7 +22,7 @@ const HoldQueueStatus: React.FC = () => {
 
   if (!holds) {
     return (
-      <div className="p-6 text-center text-earth-600 dark:text-earth-400">
+      <div className="p-6 text-center text-earth-600 dark:text-earth-300">
         Failed to load hold queue data
       </div>
     );
@@ -57,7 +57,7 @@ const HoldQueueStatus: React.FC = () => {
     green: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
     amber: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
     red: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
-    slate: 'text-earth-600 dark:text-earth-400 bg-earth-50 dark:bg-earth-700/50',
+    slate: 'text-earth-600 dark:text-earth-300 bg-earth-50 dark:bg-earth-700/50',
   } as const;
 
   return (
@@ -101,17 +101,17 @@ const HoldQueueStatus: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-4">
           <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-            <p className="text-xs font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wide">
+            <p className="text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wide">
               Average Wait
             </p>
             <p className="text-2xl font-bold text-earth-900 dark:text-white mt-2">
               {holds.average_wait_days.toFixed(1)}
             </p>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">days</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">days</p>
           </div>
 
           <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-            <p className="text-xs font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wide">
+            <p className="text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wide">
               Longest Wait
             </p>
             <p className={`text-2xl font-bold mt-2 ${
@@ -121,7 +121,7 @@ const HoldQueueStatus: React.FC = () => {
             }`}>
               {holds.longest_wait_days}
             </p>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">days</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">days</p>
           </div>
         </div>
       </div>
@@ -161,7 +161,7 @@ const HoldQueueStatus: React.FC = () => {
           />
         </div>
 
-        <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+        <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
           {holds.total_pending} holds pending across {holds.total_pending > 0 ? 'multiple' : 'no'} items
         </p>
       </div>

@@ -55,7 +55,7 @@ export function AuditTrailViewer({
       case 'RESTORE':
         return <CheckCircle aria-hidden="true" size={16} className="text-purple-600" />;
       default:
-        return <Activity aria-hidden="true" size={16} className="text-earth-600 dark:text-earth-400" />;
+        return <Activity aria-hidden="true" size={16} className="text-earth-600 dark:text-earth-300" />;
     }
   };
 
@@ -121,7 +121,7 @@ export function AuditTrailViewer({
     return (
       <div className="flex items-center justify-center py-12">
         <div className="motion-safe:animate-spin mr-2">⚙️</div>
-        <span className="text-earth-600 dark:text-earth-400">Loading activity...</span>
+        <span className="text-earth-600 dark:text-earth-300">Loading activity...</span>
       </div>
     );
   }
@@ -131,7 +131,7 @@ export function AuditTrailViewer({
       {/* Header */}
       <div>
         <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">{title}</h2>
-        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{subtitle}</p>
+        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{subtitle}</p>
       </div>
 
       {/* Info Banner */}
@@ -183,7 +183,7 @@ export function AuditTrailViewer({
 
       {/* Timeline */}
       {filteredEntries.length === 0 ? (
-        <div className="text-center py-8 text-earth-600 dark:text-earth-400">
+        <div className="text-center py-8 text-earth-600 dark:text-earth-300">
           <Clock aria-hidden="true" size={32} className="mx-auto mb-2 opacity-50" />
           <p>No activity to display</p>
         </div>
@@ -216,11 +216,11 @@ export function AuditTrailViewer({
                     <span className="text-xs font-medium px-2 py-0.5 bg-white dark:bg-earth-800 rounded text-earth-700 dark:text-earth-200">
                       #{entry.entity_id}
                     </span>
-                    <span className="text-xs text-earth-600 dark:text-earth-400">
+                    <span className="text-xs text-earth-600 dark:text-earth-300">
                       {getChangeLabel(entry.change_type)}
                     </span>
                   </div>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 flex items-center gap-1">
                     <Clock aria-hidden="true" size={12} />
                     {formatDate(entry.created_at)}
                   </p>

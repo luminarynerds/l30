@@ -53,7 +53,7 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
         <Mail className="w-6 h-6 text-indigo-600" />
         <div>
           <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Gradual Inbox Return</h2>
-          <p className="text-sm text-earth-600 dark:text-earth-400">Ease back in without being buried</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">Ease back in without being buried</p>
         </div>
       </div>
 
@@ -79,7 +79,7 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
           >
             <p className="text-2xl mb-1">{phase.emoji}</p>
             <p className="text-xs font-semibold text-earth-900 dark:text-earth-50">Day {phase.phase}</p>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{phase.date}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{phase.date}</p>
             <p className="text-xs font-medium text-indigo-600 mt-2">{phase.percentage}%</p>
           </button>
         ))}

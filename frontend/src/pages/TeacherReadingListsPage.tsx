@@ -174,7 +174,7 @@ export default function TeacherReadingListsPage() {
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
             Shared Reading Lists
           </h1>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Discover curated reading lists for your classroom
           </p>
         </div>
@@ -189,7 +189,7 @@ export default function TeacherReadingListsPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -207,7 +207,7 @@ export default function TeacherReadingListsPage() {
               <select
                 value={filterGrade}
                 onChange={(e) => setFilterGrade(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Grades --</option>
                 {grades.map((grade) => (
@@ -225,7 +225,7 @@ export default function TeacherReadingListsPage() {
               <select
                 value={filterTopic}
                 onChange={(e) => setFilterTopic(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Topics --</option>
                 {topics.map((topic) => (
@@ -246,7 +246,7 @@ export default function TeacherReadingListsPage() {
                 aria-label="Search lists"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
               />
             </div>
           </div>
@@ -284,12 +284,12 @@ export default function TeacherReadingListsPage() {
         {view === 'browse' && (
           <div className="space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+              <div className="text-center py-12 text-earth-600 dark:text-earth-300">
                 Loading reading lists...
               </div>
             ) : filteredLists.length === 0 ? (
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   No reading lists found matching your criteria.
                 </p>
               </div>
@@ -304,7 +304,7 @@ export default function TeacherReadingListsPage() {
                       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
                         {list.title}
                       </h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
+                      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
                         {list.description}
                       </p>
                     </div>
@@ -364,13 +364,13 @@ export default function TeacherReadingListsPage() {
         {view === 'requests' && (
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {listRequests.length === 0 ? (
-              <div className="p-12 text-center text-earth-600 dark:text-earth-400">
+              <div className="p-12 text-center text-earth-600 dark:text-earth-300">
                 No reading list requests yet. Browse and request lists to get started!
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         Reading List
@@ -395,7 +395,7 @@ export default function TeacherReadingListsPage() {
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50 font-medium">
                           {request.listTitle}
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
                           {new Date(request.requestDate).toLocaleDateString()}
                         </td>
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">
@@ -433,25 +433,25 @@ export default function TeacherReadingListsPage() {
                 {selectedList.title}
               </h2>
 
-              <p className="text-earth-700 dark:text-earth-400 mb-6">{selectedList.description}</p>
+              <p className="text-earth-700 dark:text-earth-300 mb-6">{selectedList.description}</p>
 
               <div className="grid grid-cols-2 gap-4 mb-6 p-4 bg-earth-50 dark:bg-earth-700 rounded-lg">
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Grade Level</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Grade Level</p>
                   <p className="font-semibold text-earth-900 dark:text-earth-50">
                     {selectedList.gradeLevel}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Topic</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Topic</p>
                   <p className="font-semibold text-earth-900 dark:text-earth-50">{selectedList.topic}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Number of Books</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Number of Books</p>
                   <p className="font-semibold text-earth-900 dark:text-earth-50">{selectedList.itemCount}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Alignment</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Alignment</p>
                   <p className="font-semibold text-earth-900 dark:text-earth-50">
                     {selectedList.curriculumAlignment}
                   </p>
@@ -471,11 +471,11 @@ export default function TeacherReadingListsPage() {
                       <p className="font-semibold text-earth-900 dark:text-earth-50">
                         {item.title} by {item.author}
                       </p>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         Level: {item.readingLevel} • {item.pageCount} pages
                       </p>
                       {item.librarianNotes && (
-                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                           📝 {item.librarianNotes}
                         </p>
                       )}
@@ -513,7 +513,7 @@ export default function TeacherReadingListsPage() {
                 Request Reading List
               </h2>
 
-              <p className="text-earth-700 dark:text-earth-400 mb-4">
+              <p className="text-earth-700 dark:text-earth-300 mb-4">
                 <span className="font-semibold">{selectedList.title}</span>
               </p>
 
@@ -527,7 +527,7 @@ export default function TeacherReadingListsPage() {
                   max="50"
                   value={requestCopies}
                   onChange={(e) => setRequestCopies(parseInt(e.target.value) || 1)}
-                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                  className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
                 />
               </div>
 

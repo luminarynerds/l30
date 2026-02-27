@@ -109,7 +109,7 @@ export default function ExternalResourcesSection({
             <h2 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
               Curated External Resources
             </h2>
-            <p className="text-earth-600 dark:text-earth-400">
+            <p className="text-earth-600 dark:text-earth-300">
               Learn from industry-leading providers like data.org
             </p>
           </div>
@@ -153,7 +153,7 @@ export default function ExternalResourcesSection({
           <h2 className="text-2xl font-bold text-earth-900 dark:text-white mb-2">
             Curated External Resources
           </h2>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Learn from industry-leading providers like data.org
           </p>
         </div>
@@ -177,7 +177,7 @@ export default function ExternalResourcesSection({
                 <h3 className="font-semibold text-earth-900 dark:text-white">Filter Resources</h3>
                 <button
                   onClick={() => setShowFilterPanel(false)}
-                  className="text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                  className="text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -263,7 +263,7 @@ export default function ExternalResourcesSection({
       </div>
 
       {/* Results Count */}
-      <div className="mt-6 text-sm text-earth-600 dark:text-earth-400">
+      <div className="mt-6 text-sm text-earth-600 dark:text-earth-300">
         Showing {resources.length} resource{resources.length !== 1 ? 's' : ''}
       </div>
     </div>

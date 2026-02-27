@@ -29,7 +29,7 @@ function FilterChip({ label, isSelected, onClick }: FilterChipProps): React.Reac
       className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 ${
         isSelected
           ? 'bg-lsc-orange text-white shadow-sm'
-          : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-600'
+          : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-500'
       }`}
       aria-pressed={isSelected}
     >
@@ -67,7 +67,7 @@ function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveF
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -243,7 +243,7 @@ export default function EventFilters({
 
       {/* Search Input */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
         <input
           type="text"
           placeholder="Search events..."
@@ -255,7 +255,7 @@ export default function EventFilters({
         {filters.search && (
           <button
             onClick={() => clearFilter('search')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
             aria-label="Clear search"
           >
             <X className="w-4 h-4" />
@@ -336,7 +336,7 @@ export default function EventFilters({
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
               showPastEvents
                 ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-600'
+                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-500'
             }`}
             role="switch"
             aria-checked={showPastEvents}

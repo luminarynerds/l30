@@ -41,7 +41,7 @@ export function LostItemsTab({
         <select
           value={lostStatusFilter}
           onChange={(e) => setLostStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">All Statuses</option>
           <option value="reported">Reported</option>
@@ -53,7 +53,7 @@ export function LostItemsTab({
         <select
           value={lostTypeFilter}
           onChange={(e) => setLostTypeFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">All Types</option>
           <option value="lost_by_patron">Lost by Patron</option>
@@ -127,7 +127,7 @@ export function LostItemsTab({
                             </button>
                             <button
                               onClick={() => { setSelectedLostItem(item); setShowWriteOffModal(true) }}
-                              className="p-1.5 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-900/30 rounded-lg transition-colors"
+                              className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-900/30 rounded-lg transition-colors"
                               title="Write Off"
                             >
                               <Archive className="w-4 h-4" />

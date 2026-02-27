@@ -90,12 +90,12 @@ const BorrowCard: FC<BorrowCardProps> = ({
               {borrow.audiobook_title}
             </h3>
             {borrow.narrator_name && (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 Narrated by {borrow.narrator_name}
               </p>
             )}
             {borrow.author_pen_name && (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                 by {borrow.author_pen_name}
               </p>
             )}
@@ -257,7 +257,7 @@ const ReturnModal: FC<ReturnModalProps> = ({
             maxLength={500}
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-24"
           />
-          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
             {review.length} / 500
           </div>
         </div>
@@ -341,7 +341,7 @@ export function IndieAudiobookBorrowsPage() {
       <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mx-auto mb-4" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Loading your audiobooks...</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading your audiobooks...</p>
         </div>
       </div>
     )
@@ -373,7 +373,7 @@ export function IndieAudiobookBorrowsPage() {
           <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             My Audiobooks
           </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
             {borrows && borrows.length > 0
               ? `You have ${borrows.length} active audiobook${borrows.length !== 1 ? 's' : ''}`
               : 'No active audiobooks'}

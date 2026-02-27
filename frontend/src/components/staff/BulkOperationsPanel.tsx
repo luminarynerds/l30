@@ -307,7 +307,7 @@ export default function BulkOperationsPanel<T = unknown>({
             className={`w-5 h-5 ${
               isAllSelected || isSomeSelected
                 ? 'text-lsc-orange dark:text-lsc-orange-light'
-                : 'text-lsc-dark/40 dark:text-lsc-cream/40'
+                : 'text-lsc-dark/40 dark:text-lsc-cream/70'
             }`}
             aria-hidden="true"
           />

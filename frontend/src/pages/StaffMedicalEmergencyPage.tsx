@@ -192,7 +192,7 @@ function getSeverityColor(severity: string) {
     case 'serious':
       return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700';
     default:
-      return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 border-earth-300 dark:border-earth-600';
+      return 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 border-earth-300 dark:border-earth-500';
   }
 }
 
@@ -849,7 +849,7 @@ export default function StaffMedicalEmergencyPage() {
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">Medical Emergency Response System</h1>
-            <p className="text-earth-600 dark:text-earth-400">
+            <p className="text-earth-600 dark:text-earth-300">
               Coordinated medical emergency response with staff training, equipment locations, and patron medical info
             </p>
           </div>
@@ -880,7 +880,7 @@ export default function StaffMedicalEmergencyPage() {
                 <div>
                   <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-1">Active Medical Emergencies</h2>
                   {activeEmergencies && (
-                    <p className="text-earth-600 dark:text-earth-400">
+                    <p className="text-earth-600 dark:text-earth-300">
                       {activeEmergencies.total_active} active
                       {activeEmergencies.life_threatening_count > 0 &&
                         ` (${activeEmergencies.life_threatening_count} life-threatening)`}
@@ -903,7 +903,7 @@ export default function StaffMedicalEmergencyPage() {
               ) : (
                 <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
                   <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-                  <p className="text-earth-600 dark:text-earth-400 font-semibold">No active medical emergencies</p>
+                  <p className="text-earth-600 dark:text-earth-300 font-semibold">No active medical emergencies</p>
                 </div>
               )}
             </div>
@@ -938,13 +938,13 @@ export default function StaffMedicalEmergencyPage() {
                               ))}
                             </div>
                           </div>
-                          <span className="text-xs text-earth-600 dark:text-earth-400">{staff.phone}</span>
+                          <span className="text-xs text-earth-600 dark:text-earth-300">{staff.phone}</span>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-600 dark:text-earth-400">No staff with medical training currently</p>
+                  <p className="text-earth-600 dark:text-earth-300">No staff with medical training currently</p>
                 )}
               </div>
 
@@ -965,7 +965,7 @@ export default function StaffMedicalEmergencyPage() {
                       <div key={aed.id} className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800">
                         <div>
                           <p className="font-semibold text-earth-900 dark:text-earth-50">{aed.location_description}</p>
-                          {aed.room_number && <p className="text-sm text-earth-600 dark:text-earth-400">Room: {aed.room_number}</p>}
+                          {aed.room_number && <p className="text-sm text-earth-600 dark:text-earth-300">Room: {aed.room_number}</p>}
                           {aed.access_instructions && (
                             <p className="text-sm text-earth-700 dark:text-earth-200 mt-1">
                               <strong>Access:</strong> {aed.access_instructions}
@@ -984,7 +984,7 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-600 dark:text-earth-400">No AED locations registered</p>
+                  <p className="text-earth-600 dark:text-earth-300">No AED locations registered</p>
                 )}
               </div>
 
@@ -1005,8 +1005,8 @@ export default function StaffMedicalEmergencyPage() {
                       <div key={kit.id} className="p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
                         <div>
                           <p className="font-semibold text-earth-900 dark:text-earth-50">{kit.location_description}</p>
-                          {kit.room_number && <p className="text-sm text-earth-600 dark:text-earth-400">Room: {kit.room_number}</p>}
-                          <p className="text-sm text-earth-600 dark:text-earth-400">Type: {kit.kit_type}</p>
+                          {kit.room_number && <p className="text-sm text-earth-600 dark:text-earth-300">Room: {kit.room_number}</p>}
+                          <p className="text-sm text-earth-600 dark:text-earth-300">Type: {kit.kit_type}</p>
                           {kit.access_instructions && (
                             <p className="text-sm text-earth-700 dark:text-earth-200 mt-1">
                               <strong>Access:</strong> {kit.access_instructions}
@@ -1020,7 +1020,7 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-600 dark:text-earth-400">No first aid kit locations registered</p>
+                  <p className="text-earth-600 dark:text-earth-300">No first aid kit locations registered</p>
                 )}
               </div>
             </div>

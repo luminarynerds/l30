@@ -105,7 +105,7 @@ export function KeyboardShortcutsSettings() {
               {COMMON_SHORTCUTS.map((shortcut) => (
                 <div
                   key={shortcut.keys}
-                  className="flex items-center justify-between bg-earth-50 dark:bg-earth-700/30 rounded-lg p-4 border border-earth-200 dark:border-earth-600"
+                  className="flex items-center justify-between bg-earth-50 dark:bg-earth-700/30 rounded-lg p-4 border border-earth-200 dark:border-earth-500"
                 >
                   <span className="text-earth-700 dark:text-earth-300 text-sm">
                     {shortcut.action}
@@ -131,7 +131,7 @@ export function KeyboardShortcutsSettings() {
                 {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
                   <div
                     key={action.id}
-                    className="flex items-center justify-between rounded-lg border border-earth-200 dark:border-earth-600 bg-earth-50 dark:bg-earth-700/30 p-3"
+                    className="flex items-center justify-between rounded-lg border border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/30 p-3"
                   >
                     <span className="text-sm text-earth-700 dark:text-earth-300">
                       {action.label}
@@ -152,7 +152,7 @@ export function KeyboardShortcutsSettings() {
                   setRecordingKey(e.target.value || null);
                   setCapturedKeys([]);
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Select an action</option>
                 {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
@@ -177,7 +177,7 @@ export function KeyboardShortcutsSettings() {
                 disabled={!recordingKey || capturedKeys.length === 0}
                 className={`w-full px-4 py-3 rounded-lg font-medium transition-colors ${
                   !recordingKey || capturedKeys.length === 0
-                    ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-400 cursor-not-allowed'
+                    ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                     : 'bg-blue-600 hover:bg-blue-700 text-white'
                 }`}
               >

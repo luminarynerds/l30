@@ -182,7 +182,7 @@ export const ThreatResponseCenter: React.FC = () => {
         <div className="max-w-4xl mx-auto">
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8">
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-4">Active Threat Response System</h1>
-            <p className="text-earth-600 dark:text-earth-400 mb-6">
+            <p className="text-earth-600 dark:text-earth-300 mb-6">
               System monitoring for active threats. No active threats detected.
             </p>
 
@@ -202,7 +202,7 @@ export const ThreatResponseCenter: React.FC = () => {
                     <select
                       value={threatType}
                       onChange={(e) => setThreatType(e.target.value)}
-                      className="mt-1 block w-full rounded-lg border-earth-300 dark:border-earth-600 shadow-sm p-2 border dark:bg-earth-700 dark:text-earth-100"
+                      className="mt-1 block w-full rounded-lg border-earth-300 dark:border-earth-500 shadow-sm p-2 border dark:bg-earth-700 dark:text-earth-100"
                     >
                       <option value="active_shooter">Active Shooter</option>
                       <option value="armed_intruder">Armed Intruder</option>
@@ -217,7 +217,7 @@ export const ThreatResponseCenter: React.FC = () => {
                     <select
                       value={threatLevel}
                       onChange={(e) => setThreatLevel(e.target.value)}
-                      className="mt-1 block w-full rounded-lg border-earth-300 dark:border-earth-600 shadow-sm p-2 border dark:bg-earth-700 dark:text-earth-100"
+                      className="mt-1 block w-full rounded-lg border-earth-300 dark:border-earth-500 shadow-sm p-2 border dark:bg-earth-700 dark:text-earth-100"
                     >
                       <option value="shelter_in_place">Shelter in Place (Lockdown)</option>
                       <option value="evacuation">Evacuation Required</option>
@@ -289,15 +289,15 @@ export const ThreatResponseCenter: React.FC = () => {
             </h2>
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
-                <p className="text-earth-600 dark:text-earth-400">Total Checked In</p>
+                <p className="text-earth-600 dark:text-earth-300">Total Checked In</p>
                 <p className="text-4xl font-bold text-blue-600">{threatStatus.staff_checked_in}</p>
               </div>
               <div className="text-center">
-                <p className="text-earth-600 dark:text-earth-400">Safe</p>
+                <p className="text-earth-600 dark:text-earth-300">Safe</p>
                 <p className="text-4xl font-bold text-green-600">{threatStatus.staff_safe}</p>
               </div>
               <div className="text-center">
-                <p className="text-earth-600 dark:text-earth-400">Needs Help</p>
+                <p className="text-earth-600 dark:text-earth-300">Needs Help</p>
                 <p className="text-4xl font-bold text-red-600">{threatStatus.staff_needs_help}</p>
               </div>
             </div>
@@ -308,7 +308,7 @@ export const ThreatResponseCenter: React.FC = () => {
         {!isCheckedIn && (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6 border-2 border-green-600">
             <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">Staff Check-In</h2>
-            <p className="text-earth-600 dark:text-earth-400 mb-4">
+            <p className="text-earth-600 dark:text-earth-300 mb-4">
               Click the button below to confirm your safety status.
             </p>
             <div className="flex gap-4">
@@ -342,13 +342,13 @@ export const ThreatResponseCenter: React.FC = () => {
             <MapPin className="w-6 h-6" />
             Evacuation Routes & Rally Points
           </h2>
-          <p className="text-earth-600 dark:text-earth-400 mb-4">
+          <p className="text-earth-600 dark:text-earth-300 mb-4">
             If evacuation is ordered, proceed to the designated rally point via the primary evacuation route.
           </p>
           <div className="bg-earth-100 dark:bg-earth-700 rounded p-4">
-            <p className="text-earth-600 dark:text-earth-400">Primary Route: Main Exit → North Parking Lot</p>
-            <p className="text-earth-600 dark:text-earth-400">Secondary Route: Emergency Exit → South Parking Lot</p>
-            <p className="text-earth-600 dark:text-earth-400 mt-4">Rally Points: Assembly Location - Main Parking Lot</p>
+            <p className="text-earth-600 dark:text-earth-300">Primary Route: Main Exit → North Parking Lot</p>
+            <p className="text-earth-600 dark:text-earth-300">Secondary Route: Emergency Exit → South Parking Lot</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-4">Rally Points: Assembly Location - Main Parking Lot</p>
           </div>
         </div>
 
@@ -363,7 +363,7 @@ export const ThreatResponseCenter: React.FC = () => {
         {/* All-Clear Button (Director Only) */}
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6 border-2 border-blue-600">
           <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">All-Clear Announcement</h2>
-          <p className="text-earth-600 dark:text-earth-400 mb-4">
+          <p className="text-earth-600 dark:text-earth-300 mb-4">
             Once law enforcement confirms the threat has been resolved, issue all-clear announcement.
           </p>
           <button

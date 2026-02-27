@@ -234,7 +234,7 @@ export default function AboutPage(): React.ReactElement {
       {/* How It All Started */}
       <section className="py-12 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Sparkles className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -263,7 +263,7 @@ export default function AboutPage(): React.ReactElement {
       {/* What We're About */}
       <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <Heart className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -272,7 +272,7 @@ export default function AboutPage(): React.ReactElement {
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
                   What We're About
                 </h2>
-                <p className="text-earth-600 dark:text-earth-400 mb-6">
+                <p className="text-earth-600 dark:text-earth-300 mb-6">
                   We believe libraries are more than just books (though we really love books). Our guiding principles:
                 </p>
                 <ul className="space-y-4">
@@ -297,7 +297,7 @@ export default function AboutPage(): React.ReactElement {
           <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
             Our Locations
           </h2>
-          <p className="text-earth-600 dark:text-earth-400 text-center mb-10 max-w-2xl mx-auto">
+          <p className="text-earth-600 dark:text-earth-300 text-center mb-10 max-w-2xl mx-auto">
             Three branches (plus one bus!) serve our growing community. Come visit us!
           </p>
 
@@ -305,7 +305,7 @@ export default function AboutPage(): React.ReactElement {
             {locations.map((location) => (
               <div
                 key={location.name}
-                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-600 hover:shadow-md transition-shadow group cursor-pointer"
+                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 hover:shadow-md transition-shadow group cursor-pointer"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
@@ -314,15 +314,15 @@ export default function AboutPage(): React.ReactElement {
                     </div>
                     <div>
                       <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">{location.name}</h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         {location.address}, {location.city}
                       </p>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         {location.hours}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-400 group-hover:text-lsc-orange transition-colors" />
+                  <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
                 </div>
               </div>
             ))}
@@ -336,7 +336,7 @@ export default function AboutPage(): React.ReactElement {
           <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
             A Brief (Colorful) History
           </h2>
-          <p className="text-earth-600 dark:text-earth-400 text-center mb-12">
+          <p className="text-earth-600 dark:text-earth-300 text-center mb-12">
             The highlights, the hijinks, and the LSC milestones. It's all here, friends.
           </p>
 
@@ -375,13 +375,13 @@ export default function AboutPage(): React.ReactElement {
             <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
               Building the Library of the Future
             </h2>
-            <p className="text-earth-600 dark:text-earth-400 max-w-2xl">
+            <p className="text-earth-600 dark:text-earth-300 max-w-2xl">
               How we created an AI-powered library that puts community values first
             </p>
           </div>
 
           {/* The Challenge */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600 mb-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
             <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-lsc-orange" />
               The Problem We Faced (2024)
@@ -399,15 +399,15 @@ export default function AboutPage(): React.ReactElement {
                 <div className="space-y-3 text-sm">
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">67%</span>
-                    <span className="text-earth-600 dark:text-earth-400">of catalog searches ended without a checkout</span>
+                    <span className="text-earth-600 dark:text-earth-300">of catalog searches ended without a checkout</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">12 min</span>
-                    <span className="text-earth-600 dark:text-earth-400">average time to resolve a "simple" question</span>
+                    <span className="text-earth-600 dark:text-earth-300">average time to resolve a "simple" question</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">23%</span>
-                    <span className="text-earth-600 dark:text-earth-400">of cardholders had ever used digital resources</span>
+                    <span className="text-earth-600 dark:text-earth-300">of cardholders had ever used digital resources</span>
                   </div>
                 </div>
               </div>
@@ -415,7 +415,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           {/* Our Approach */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600 mb-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
             <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-lsc-orange" />
               What We Built: AI on Our Terms
@@ -425,32 +425,32 @@ export default function AboutPage(): React.ReactElement {
             </p>
 
             <div className="grid md:grid-cols-3 gap-4 mb-6">
-              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Heart className="w-4 h-4 text-lsc-orange" />
                   Community-Shaped
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Listening sessions with seniors, parents, staff, and teens informed every decision—from how our AI assistant talks to what biases we test for.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Listening sessions with seniors, parents, staff, and teens informed every decision—from how our AI assistant talks to what biases we test for.</p>
               </div>
-              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-lsc-orange" />
                   Privacy First
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Sessions are wiped when you close the tab. No logging of searches. No profiles built from reading history. Your data never leaves the library network.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Sessions are wiped when you close the tab. No logging of searches. No profiles built from reading history. Your data never leaves the library network.</p>
               </div>
-              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
+              <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-lsc-orange" />
                   Completely Transparent
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Every feature includes plain-language explanations. We publish our AI Evaluation Scorecard so others can hold us accountable.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Every feature includes plain-language explanations. We publish our AI Evaluation Scorecard so others can hold us accountable.</p>
               </div>
             </div>
           </div>
 
           {/* The Results */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600 mb-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
             <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Trophy className="w-5 h-5 text-lsc-orange" />
               What Happened Next
@@ -458,15 +458,15 @@ export default function AboutPage(): React.ReactElement {
             <div className="grid md:grid-cols-3 gap-4 mb-6 text-center">
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">+34%</div>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Increase in circulation</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Increase in circulation</p>
               </div>
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">+89%</div>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Digital resource usage</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Digital resource usage</p>
               </div>
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">3 min</div>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Average question resolution (down from 12)</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Average question resolution (down from 12)</p>
               </div>
             </div>
 
@@ -493,7 +493,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           {/* Staff Impact */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
             <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Users className="w-5 h-5 text-lsc-orange" />
               AI Didn't Replace Our Staff—It Let Them Be Librarians Again
@@ -532,7 +532,7 @@ export default function AboutPage(): React.ReactElement {
           <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
             Meet the Staff
           </h2>
-          <p className="text-earth-600 dark:text-earth-400 text-center mb-10 max-w-2xl mx-auto">
+          <p className="text-earth-600 dark:text-earth-300 text-center mb-10 max-w-2xl mx-auto">
             A ragtag band of book lovers, technology enthusiasts, and community champions. We're here to help.
           </p>
 
@@ -540,7 +540,7 @@ export default function AboutPage(): React.ReactElement {
             {staffMembers.map((member) => (
               <div
                 key={member.name}
-                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-600"
+                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-500"
               >
                 <div className={`w-16 h-16 ${member.color} rounded-full flex items-center justify-center mx-auto mb-4`}>
                   <span className="text-xl font-bold text-white">{member.initials}</span>
@@ -548,11 +548,11 @@ export default function AboutPage(): React.ReactElement {
                 <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">
                   {member.name}
                   {member.nickname && (
-                    <span className="text-earth-600 dark:text-earth-400 font-normal"> "{member.nickname}"</span>
+                    <span className="text-earth-600 dark:text-earth-300 font-normal"> "{member.nickname}"</span>
                   )}
                 </h3>
                 <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">{member.role}</p>
-                <p className="text-sm text-earth-600 dark:text-earth-400">{member.bio}</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{member.bio}</p>
               </div>
             ))}
           </div>
@@ -562,7 +562,7 @@ export default function AboutPage(): React.ReactElement {
       {/* A Note on the Stacks */}
       <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-600">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
                 <BookMarked className="w-6 h-6 text-sage-600 dark:text-sage-400" />
@@ -600,7 +600,7 @@ export default function AboutPage(): React.ReactElement {
                 <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
                   {stat.value}
                 </div>
-                <div className="text-sm text-earth-600 dark:text-earth-400">{stat.label}</div>
+                <div className="text-sm text-earth-600 dark:text-earth-300">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -619,7 +619,7 @@ export default function AboutPage(): React.ReactElement {
             </h2>
           </div>
 
-          <p className="text-earth-600 dark:text-earth-400 mb-8">
+          <p className="text-earth-600 dark:text-earth-300 mb-8">
             Every year brings new adventures (and new challenges). Here's what we're working on-and what we've already conquered.
           </p>
 
@@ -627,7 +627,7 @@ export default function AboutPage(): React.ReactElement {
             {challenges.map((challenge) => (
               <div
                 key={challenge.title}
-                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-600"
+                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500"
               >
                 <div className="flex items-start gap-4">
                   <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
@@ -635,7 +635,7 @@ export default function AboutPage(): React.ReactElement {
                   </div>
                   <div>
                     <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">{challenge.title}</h3>
-                    <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
+                    <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed">
                       {challenge.description}
                     </p>
                   </div>
@@ -652,7 +652,7 @@ export default function AboutPage(): React.ReactElement {
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Come Say Hi
           </h2>
-          <p className="text-earth-600 dark:text-earth-400 mb-8">
+          <p className="text-earth-600 dark:text-earth-300 mb-8">
             We'd love to meet you! Stop by any of our locations, give us a call, or send us a message. We're always happy to answer questions, recommend books, or just chat about what you're reading.
           </p>
 
@@ -666,13 +666,13 @@ export default function AboutPage(): React.ReactElement {
             </a>
             <a
               href="/events"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-600 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors"
             >
               See What's Happening
             </a>
           </div>
 
-          <div className="flex items-center justify-center gap-6 text-sm text-earth-600 dark:text-earth-400">
+          <div className="flex items-center justify-center gap-6 text-sm text-earth-600 dark:text-earth-300">
             <a href="mailto:howdy@littleschitt.com" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Mail className="w-4 h-4" />
               howdy@littleschitt.com

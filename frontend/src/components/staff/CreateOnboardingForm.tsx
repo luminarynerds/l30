@@ -114,7 +114,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
                 onChange={(e) => handleChange('user_id', e.target.value)}
                 required
               />
-              <p className="text-xs text-earth-600 dark:text-earth-400">The unique ID of the staff member</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">The unique ID of the staff member</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="position" className="font-semibold">
@@ -181,7 +181,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
                 onChange={(e) => handleChange('expected_completion_date', e.target.value)}
                 required
               />
-              <p className="text-xs text-earth-600 dark:text-earth-400">Typically 30-90 days after start date</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">Typically 30-90 days after start date</p>
             </div>
           </div>
 
@@ -205,7 +205,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
                 value={formData.probation_end_date}
                 onChange={(e) => handleChange('probation_end_date', e.target.value)}
               />
-              <p className="text-xs text-earth-600 dark:text-earth-400">Default: 90 days from start date</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">Default: 90 days from start date</p>
             </div>
           </div>
 
