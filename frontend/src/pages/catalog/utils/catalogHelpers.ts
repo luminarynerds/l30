@@ -1,0 +1,91 @@
+/**
+ * Shared catalog display helpers
+ *
+ * Centralizes status colors, labels, format metadata, and item-type
+ * color mappings so every card variant (grid, list, compact) stays
+ * consistent without circular imports.
+ */
+
+// ---------------------------------------------------------------------------
+// Status helpers
+// ---------------------------------------------------------------------------
+
+export function statusColor(status: string): 'green' | 'yellow' | 'red' {
+  switch (status) {
+    case 'available':
+      return 'green'
+    case 'in_transit':
+    case 'on_order':
+    case 'in_processing':
+      return 'yellow'
+    default:
+      return 'red'
+  }
+}
+
+export function statusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    available: 'Available',
+    checked_out: 'Checked Out',
+    on_hold: 'On Hold',
+    in_transit: 'In Transit',
+    on_order: 'On Order',
+    in_processing: 'In Processing',
+    missing: 'Missing',
+    lost: 'Lost',
+    damaged: 'Damaged',
+    withdrawn: 'Withdrawn',
+    reference: 'Reference Only',
+    restricted: 'Restricted',
+  }
+  return labels[status] || status.replace(/_/g, ' ')
+}
+
+/** Badge copy mapped from the three-state status color. */
+export const STATUS_BADGE_LABELS: Record<string, string> = {
+  green: 'Available',
+  yellow: 'Other Branch',
+  red: 'Waitlist',
+}
+
+// ---------------------------------------------------------------------------
+// Format / item-type metadata
+// ---------------------------------------------------------------------------
+
+export const FORMAT_LABELS: Record<string, string> = {
+  book: 'Book',
+  audiobook: 'Audiobook',
+  ebook: 'E-Book',
+  dvd: 'DVD',
+  bluray: 'Blu-ray',
+  cd: 'CD',
+  vinyl: 'Vinyl',
+  magazine: 'Magazine',
+  game: 'Game',
+  equipment: 'Equipment',
+  kit: 'Kit',
+  other: 'Other',
+}
+
+/** Tailwind background classes for fallback cover placeholders. */
+export const ITEM_TYPE_COLORS: Record<string, string> = {
+  book: 'bg-blue-700',
+  audiobook: 'bg-purple-700',
+  ebook: 'bg-earth-800',
+  dvd: 'bg-lsc-orange',
+  bluray: 'bg-blue-900',
+  cd: 'bg-purple-800',
+  vinyl: 'bg-earth-900',
+  magazine: 'bg-earth-500',
+  game: 'bg-green-700',
+  equipment: 'bg-emerald-700',
+  kit: 'bg-amber-800',
+  other: 'bg-earth-600',
+}
+
+/** Status dot colors (light + dark mode). */
+export const DOT_COLORS = {
+  green: 'bg-green-600 dark:bg-green-400',
+  yellow: 'bg-amber-500 dark:bg-amber-400',
+  red: 'bg-red-600 dark:bg-red-400',
+} as const

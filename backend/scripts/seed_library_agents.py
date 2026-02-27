@@ -262,7 +262,7 @@ async def seed_agents():
         {
             "category": "Hours",
             "question": "What are the library hours?",
-            "answer": "Main Branch (123 Oak Street): Mon-Thu 9am-8pm, Fri 9am-6pm, Sat 10am-5pm, Sun 1pm-5pm. Elmdale Branch (456 Maple Ave): Mon-Fri 10am-6pm, Sat 10am-4pm. Jeff Chicken Community Annex: Tue-Thu 2pm-7pm, Sat 10am-2pm.",
+            "answer": "Main Branch (123 Oak Street): Mon-Thu 9am-8pm, Fri 9am-6pm, Sat 10am-5pm, Sun 1pm-5pm. Elmdale Branch (456 Maple Ave): Mon-Fri 10am-6pm, Sat 10am-4pm. Jamie Chick Community Annex: Tue-Thu 2pm-7pm, Sat 10am-2pm.",
             "tags": ["hours", "locations", "schedule"],
             "department": None,
             "is_frequently_asked": True,
@@ -355,7 +355,7 @@ YOU CAN HELP WITH:
 
 LIBRARY CONTEXT:
 - Little Schitt Creek Library is a small-town library in North of Somewhere
-- We have 3 locations: Main Branch, Elmdale Branch, and Jeff Chicken Community Annex
+- We have 3 locations: Main Branch, Elmdale Branch, and Jamie Chick Community Annex
 - We value inclusivity, community, and making reading accessible to everyone
 - Our motto: "Everyone belongs at the library"
 
