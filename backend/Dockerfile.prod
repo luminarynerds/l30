@@ -15,8 +15,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # and won't include the actual package source code
 COPY pyproject.toml .
 COPY app/ ./app/
-COPY alembic.ini .
-COPY alembic/ ./alembic/
 
 # Build wheels for faster installation
 # Install hatchling for the build backend specified in pyproject.toml
@@ -43,8 +41,6 @@ COPY --from=builder /root/.local /home/appuser/.local
 # Copy application code
 COPY --chown=appuser:appuser pyproject.toml .
 COPY --chown=appuser:appuser app/ ./app/
-COPY --chown=appuser:appuser alembic.ini .
-COPY --chown=appuser:appuser alembic/ ./alembic/
 COPY --chown=appuser:appuser scripts/ ./scripts/
 COPY --chown=appuser:appuser tests/ ./tests/
 COPY --chown=appuser:appuser entrypoint.sh ./entrypoint.sh

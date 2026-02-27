@@ -145,16 +145,6 @@ jobs:
             docker tag ${{ env.REGISTRY }}/${{ github.repository }}/nginx:${{ inputs.docker_tag }} lsc-nginx:latest
           EOF
 
-      - name: Run database migrations
-        run: |
-          ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} << 'EOF'
-            cd ${{ env.DEPLOY_PATH }}/backend
-
-            # Run migrations using the new backend image
-            docker-compose -f ../docker-compose.prod.yml run --rm backend \
-              alembic upgrade head
-          EOF
-
       - name: Deploy services with zero-downtime
         run: |
           ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} << 'EOF'

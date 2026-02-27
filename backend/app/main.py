@@ -191,11 +191,10 @@ if settings.enable_endpoint_tracking:
 app.add_middleware(QueryCounterMiddleware, threshold=10, debug=settings.debug)
 
 # Install the SQLAlchemy engine hook so each SQL statement increments the
-# per-request counter.  The engine may be None during Alembic migrations.
+# per-request counter.
 from .core.database import engine as _db_engine
-if _db_engine is not None:
-    install_query_counter_hook(_db_engine)
-    logger.info("SQL query counter middleware installed")
+install_query_counter_hook(_db_engine)
+logger.info("SQL query counter middleware installed")
 
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)

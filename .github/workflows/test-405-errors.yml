@@ -94,7 +94,11 @@ jobs:
           TEST_DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
           DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
         run: |
-          alembic upgrade head || true
+          python -c "
+          import asyncio
+          from tests.database_setup import initialize_test_database
+          asyncio.run(initialize_test_database(use_alembic=False))
+          "
 
       - name: Run 405 error prevention tests
         working-directory: backend
