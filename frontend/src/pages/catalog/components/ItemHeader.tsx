@@ -1,0 +1,227 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Calendar, MapPin, AlertTriangle } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
+import type { CatalogItem } from '@/api/api'
+import {
+  FORMAT_ICONS,
+  SENSORY_WARNINGS,
+  getItemIcon,
+  formatItemType,
+  getStatusConfig,
+} from '../utils/catalogItemUtils'
+
+interface ItemHeaderProps {
+  item: CatalogItem
+  simplifiedView: boolean
+  showImages: boolean | undefined
+}
+
+export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps): React.ReactElement {
+  const [descExpanded, setDescExpanded] = useState(false)
+  const statusConfig = getStatusConfig(item.status)
+  const subjects = item.subjects?.split(',').map((s) => s.trim()).filter(Boolean) || []
+  const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
+
+  const SHORT_DESC_LEN = 200
+  const hasLongDesc = (item.description?.length ?? 0) > SHORT_DESC_LEN
+  const shortDesc = hasLongDesc
+    ? item.description!.slice(0, SHORT_DESC_LEN).replace(/\s+\S*$/, '') + '...'
+    : item.description
+
+  return (
+    <div className="flex flex-col md:flex-row gap-6 md:gap-8">
+      {/* Cover */}
+      {showImages !== false && (
+        <div className="flex-shrink-0 mx-auto md:mx-0">
+          <div className="w-[200px] md:w-56 h-[300px] md:h-80 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md overflow-hidden">
+            {item.cover_url ? (
+              <img
+                src={item.cover_url}
+                alt={`${item.title} cover`}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <>
+                {getItemIcon(item.item_type)}
+                <span className="sr-only">Cover image not available</span>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Content */}
+      <div className="flex-1 min-w-0">
+        {/* Title */}
+        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          {item.title}
+        </h1>
+
+        {/* Author */}
+        {item.author && (
+          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            by{' '}
+            <Link
+              to={`/catalog?q=${encodeURIComponent(item.author)}`}
+              className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            >
+              {item.author}
+            </Link>
+          </p>
+        )}
+
+        {/* Series badge */}
+        {item.series_name && (
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+            <Link
+              to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-lsc-cream dark:bg-lsc-dark rounded-full text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+            >
+              {item.series_name}
+              {item.series_number && <span>#{item.series_number}</span>}
+            </Link>
+          </p>
+        )}
+
+        {/* Badges row */}
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded-full font-medium flex items-center gap-1">
+            {FORMAT_ICONS[item.item_type] ? (
+              <span className="scale-[0.3] -my-2 -mx-1">
+                {FORMAT_ICONS[item.item_type]?.icon}
+              </span>
+            ) : null}
+            {formatItemType(item.item_type)}
+          </span>
+          <span className={clsx('text-sm px-3 py-1 rounded-full font-medium', statusConfig.className)}>
+            {statusConfig.label}
+          </span>
+          {item.is_large_print && (
+            <span className="text-sm px-3 py-1 bg-blue-50 text-blue-700 dark:bg-blue-900 dark:text-blue-200 rounded-full font-medium">
+              Large Print
+            </span>
+          )}
+        </div>
+
+        {/* Quick info */}
+        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-3">
+          {item.publication_year && (
+            <span className="flex items-center gap-1">
+              <Calendar aria-hidden="true" className="w-4 h-4" />
+              {item.publication_year}
+            </span>
+          )}
+          {item.location && (
+            <span className="flex items-center gap-1">
+              <MapPin aria-hidden="true" className="w-4 h-4" />
+              {item.location}
+            </span>
+          )}
+        </div>
+
+        {/* Description with read more */}
+        {item.description && (
+          <div className="mt-4">
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+              {descExpanded ? item.description : shortDesc}
+            </p>
+            {hasLongDesc && (
+              <button
+                onClick={() => setDescExpanded(!descExpanded)}
+                className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline mt-1 font-medium"
+              >
+                {descExpanded ? 'Show less' : 'Read more'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Sensory warnings */}
+        {sensoryWarnings && !simplifiedView && (
+          <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="font-medium text-amber-800 dark:text-amber-200 text-sm mb-1">Sensory Information</p>
+                <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                  {sensoryWarnings.map((warning, idx) => (
+                    <li key={idx}>• {warning}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Progressive disclosure details */}
+        <details className="mt-4 group">
+          <summary className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream select-none list-none flex items-center gap-1">
+            <span className="text-xs transition-transform group-open:rotate-90" aria-hidden="true">&#9654;</span>
+            More details
+          </summary>
+          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            {item.isbn && (
+              <div>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">ISBN</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.isbn}</dd>
+              </div>
+            )}
+            {item.publisher && (
+              <div>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Publisher</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.publisher}</dd>
+              </div>
+            )}
+            {item.page_count && (
+              <div>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Pages</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.page_count}</dd>
+              </div>
+            )}
+            {item.publication_year && (
+              <div>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Year</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.publication_year}</dd>
+              </div>
+            )}
+            {item.call_number && (
+              <div>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Call Number</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.call_number}</dd>
+              </div>
+            )}
+            {item.location && (
+              <div>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Location</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream">{item.location}</dd>
+              </div>
+            )}
+            {item.barcode && (
+              <div>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Barcode</dt>
+                <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.barcode}</dd>
+              </div>
+            )}
+          </dl>
+        </details>
+
+        {/* Subject tags */}
+        {subjects.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-4">
+            {subjects.map((subject, index) => (
+              <Link
+                key={index}
+                to={`/catalog?q=${encodeURIComponent(subject)}`}
+                className="text-xs px-2.5 py-1 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-dark transition-colors border border-lsc-border/40 dark:border-earth-700/40"
+              >
+                {subject}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

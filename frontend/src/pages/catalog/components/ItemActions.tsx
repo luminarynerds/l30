@@ -1,4 +1,3 @@
-import { useRef, useCallback, useEffect } from 'react'
 import {
   Heart,
   Loader2,
@@ -7,7 +6,6 @@ import {
   Plus,
   Volume2,
   VolumeX,
-  Clock,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
@@ -34,7 +32,6 @@ interface ItemActionsProps {
   newListName: string
   setNewListName: (name: string) => void
   creatingList: boolean
-  onPlaceHold: () => void
   user: any
   token: string | null
   reduceMotion: boolean
@@ -59,27 +56,17 @@ export function ItemActions({
   showListDropdown,
   setShowListDropdown,
   showCreateListForm,
-  setShowCreateListForm,
   newListName,
   setNewListName,
   creatingList,
-  onPlaceHold,
   user,
   token,
-  reduceMotion,
   onListMenuKeyDown,
   dropdownRef,
   addToListButtonRef,
 }: ItemActionsProps): React.ReactElement {
   return (
-    <div className="flex flex-wrap gap-3 mb-6">
-      <Button variant="primary"
-        onClick={onPlaceHold}
-      >
-        <Clock aria-hidden="true" className="w-5 h-5" />
-        Place Hold
-      </Button>
-
+    <div className="flex flex-wrap gap-3">
       {/* Share Button */}
       <ShareButton
         resourceType="book"
@@ -94,7 +81,7 @@ export function ItemActions({
       />
 
       {/* Text-to-Speech Button */}
-      <Button variant="primary"
+      <Button variant="secondary"
         onClick={onSpeak}
         aria-label={isSpeaking ? 'Stop reading aloud' : 'Read page content aloud'}
       >
