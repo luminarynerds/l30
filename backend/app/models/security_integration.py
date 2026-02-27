@@ -389,5 +389,5 @@ class SecurityIntegrationLog(Base):
     retry_count = Column(Integer, default=0, nullable=False)
 
     # Relationships
-    panic_alert = relationship("PanicAlert", back_populates="security_integrations")
+    panic_alert = relationship("PanicAlert")
     security_system = relationship("SecuritySystem", back_populates="integration_logs")

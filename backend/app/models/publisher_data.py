@@ -135,7 +135,7 @@ class Publisher(Base):
 
     # Content rating info (publisher-specific)
     default_rating_system = Column(
-        SQLEnum(ContentRatingSystem, name="contentratingSystem", create_type=False),
+        SQLEnum(ContentRatingSystem, name="contentratingsystem", create_type=False),
         nullable=True,
     )
     content_ratings_info = Column(Text, nullable=True)  # Description of rating scale

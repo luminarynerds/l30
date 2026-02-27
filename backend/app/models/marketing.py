@@ -162,7 +162,7 @@ class NewsletterSubscription(Base):
     # Tracking, server_default=func.now())
 
     # Relationships
-    user = relationship("User", back_populates="newsletter_subscription")
+    user = relationship("User")
     interests = relationship(
         "SubscriberInterest",
         back_populates="subscription",
