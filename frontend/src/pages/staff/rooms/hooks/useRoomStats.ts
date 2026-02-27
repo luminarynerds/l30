@@ -1,40 +1,41 @@
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import {
-  getStaffEquipment,
   getRoomUtilizationReport,
   getPopularTimesReport,
   getNoShowReport,
+  type StaffRoom,
+  type StaffReservation,
 } from "../../../../api/staff-rooms-api"
 
 interface UseRoomStatsOptions {
   token: string | null
+  enabled: boolean
+  rooms: StaffRoom[] | undefined
+  allReservations: StaffReservation[] | undefined
+  pendingReservations: StaffReservation[] | undefined
   reportStartDate: string
   reportEndDate: string
-  enabled: boolean
 }
 
-/**
- * Hook for room statistics and reporting data
- */
 export function useRoomStats({
   token,
+  enabled,
+  rooms,
+  allReservations,
+  pendingReservations,
   reportStartDate,
   reportEndDate,
-  enabled,
 }: UseRoomStatsOptions) {
-  // Fetch equipment
-  const { data: equipmentData, isLoading: equipmentLoading, refetch: refetchEquipment } = useQuery({
-    queryKey: ["staff-equipment"],
-    queryFn: async () => {
-      if (!token) return []
-      return await getStaffEquipment(token, false)
-    },
-    enabled: !!token,
-  })
+  const quickStats = useMemo(() => {
+    const totalRooms = rooms?.length ?? 0
+    const activeRooms = rooms?.filter(r => r.is_active).length ?? 0
+    const totalReservations = allReservations?.length ?? 0
+    const pendingCount = pendingReservations?.length ?? 0
+    return { totalRooms, activeRooms, totalReservations, pendingCount }
+  }, [rooms, allReservations, pendingReservations])
 
-  // Fetch utilization report
-  const { data: utilizationReport, isLoading: utilizationLoading } = useQuery({
+  const { data: utilizationReport, isLoading: isLoadingUtilization } = useQuery({
     queryKey: ["room-utilization", reportStartDate, reportEndDate],
     queryFn: async () => {
       if (!token) return []
@@ -43,8 +44,7 @@ export function useRoomStats({
     enabled: !!token && enabled,
   })
 
-  // Fetch popular times report
-  const { data: popularTimesReport } = useQuery({
+  const { data: popularTimesReport, isLoading: isLoadingPopularTimes } = useQuery({
     queryKey: ["room-popular-times", reportStartDate, reportEndDate],
     queryFn: async () => {
       if (!token) return null
@@ -53,8 +53,7 @@ export function useRoomStats({
     enabled: !!token && enabled,
   })
 
-  // Fetch no-show report
-  const { data: noShowReport } = useQuery({
+  const { data: noShowReport, isLoading: isLoadingNoShow } = useQuery({
     queryKey: ["room-no-shows", reportStartDate, reportEndDate],
     queryFn: async () => {
       if (!token) return null
@@ -64,12 +63,12 @@ export function useRoomStats({
   })
 
   return {
-    equipmentData,
-    equipmentLoading,
-    refetchEquipment,
+    quickStats,
     utilizationReport,
-    utilizationLoading,
+    isLoadingUtilization,
     popularTimesReport,
+    isLoadingPopularTimes,
     noShowReport,
+    isLoadingNoShow,
   }
 }
