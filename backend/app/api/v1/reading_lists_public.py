@@ -343,7 +343,7 @@ async def get_public_list_preview(
                     "title": list_item.catalog_item.title,
                     "author": list_item.catalog_item.author,
                     "isbn": list_item.catalog_item.isbn,
-                    "cover_image": list_item.catalog_item.cover_image_url,
+                    "cover_image": list_item.catalog_item.cover_url,
                     "added_at": list_item.added_at.isoformat() if list_item.added_at else None,
                 })
 
