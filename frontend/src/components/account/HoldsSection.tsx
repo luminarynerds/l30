@@ -2,7 +2,7 @@
  * Holds Tab
  * Displays user's holds on library items with cancel functionality
  */
-import React from 'react'
+import React, { useState } from 'react'
 import {
   RefreshCw,
   Loader2,
@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Hold } from '../../api/api'
+import ConfirmDialog from '../ConfirmDialog'
 
 interface HoldsSectionProps {
   holds: Hold[]
@@ -39,6 +40,9 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
   onRefresh,
   onCancel,
 }) => {
+  const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null)
+  const holdToCancel = holds.find((h) => h.id === confirmCancelId)
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -136,7 +140,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                 </div>
                 {(hold.status === 'pending' || hold.status === 'ready') && (
                   <button
-                    onClick={() => onCancel(hold.id)}
+                    onClick={() => setConfirmCancelId(hold.id)}
                     disabled={cancellingId === hold.id}
                     className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                   >
@@ -152,6 +156,28 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={confirmCancelId !== null}
+        title="Cancel this hold?"
+        message={
+          holdToCancel
+            ? `This will cancel your hold on "${holdToCancel.item_title}"${
+                holdToCancel.position ? ` (position #${holdToCancel.position} in queue)` : ''
+              }. You would need to place a new hold to get back in line.`
+            : 'This will cancel your hold. You would need to place a new hold to get back in line.'
+        }
+        confirmText="Yes, cancel hold"
+        cancelText="Keep hold"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (confirmCancelId !== null) {
+            onCancel(confirmCancelId)
+          }
+          setConfirmCancelId(null)
+        }}
+        onCancel={() => setConfirmCancelId(null)}
+      />
     </div>
   )
 }
