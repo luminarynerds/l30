@@ -20,6 +20,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+from .mixins import TimestampMixin
 
 
 class Rubric(Base, TimestampMixin):

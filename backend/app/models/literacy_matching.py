@@ -109,7 +109,7 @@ class LiteracyTutorMatch(Base, TimestampMixin):
 
     # ==================== RELATIONSHIPS ====================
     learner = relationship("LiteracyLearner", back_populates="matches", foreign_keys=[learner_id])
-    tutor = relationship("LiteracyTutorProfile", back_populates="matches", foreign_keys=[tutor_id])
+    tutor = relationship("TutorProfile", back_populates="matches", foreign_keys=[tutor_id])
     sessions = relationship(
         "LiteracySessionSchedule",
         back_populates="match",
@@ -214,7 +214,7 @@ class LiteracySessionLog(Base, TimestampMixin):
     # ==================== RELATIONSHIPS ====================
     match = relationship("LiteracyTutorMatch", backref="session_logs")
     learner = relationship("LiteracyLearner", back_populates="sessions", foreign_keys=[learner_id])
-    tutor = relationship("LiteracyTutorProfile", back_populates="session_logs", foreign_keys=[tutor_id])
+    tutor = relationship("TutorProfile", back_populates="session_logs", foreign_keys=[tutor_id])
     notes = relationship(
         "LiteracySessionNotes",
         back_populates="session",
