@@ -15,6 +15,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
+from app.models.mixins import TimestampMixin
 from sqlalchemy import (
     Boolean, Column, DateTime, Float, Index, Integer, String, Text,
     UniqueConstraint,
@@ -153,7 +154,7 @@ class RecognitionType(str, Enum):
 # Policy Override Tracking
 # ============================================================================
 
-class PolicyOverride(Base):
+class PolicyOverride(TimestampMixin, Base):
     """
     Tracks policy overrides with reason-based accountability.
 

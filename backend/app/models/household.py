@@ -79,10 +79,12 @@ class HouseholdLink(Base):
     requester = relationship(
         "User",
         foreign_keys=[requester_id],
+        back_populates="household_link_requests",
         lazy="select"
     )
     target_parent = relationship(
         "User",
         foreign_keys=[target_parent_id],
+        back_populates="household_link_targets",
         lazy="select"
     )

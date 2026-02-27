@@ -14,6 +14,7 @@ from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
+from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
@@ -35,7 +36,7 @@ class PatronActivityType(str, Enum):
     renewal = "renewal"
 
 
-class PatronActivity(Base):
+class PatronActivity(TimestampMixin, Base):
     """
     Model for tracking patron activities.
 

@@ -385,7 +385,7 @@ class PrintQuota(Base):
     allow_overage = Column(Boolean, default=False, nullable=False)  # Charge overage fees?, server_default=func.now())
 
     # Relationships
-    user = relationship("User")
+    user = relationship("User", back_populates="print_quota")
 
     @property
     def pages_remaining(self) -> int:
@@ -443,7 +443,7 @@ class PrintRefund(Base):
 
     # Relationships
     print_job = relationship("PrintJob")
-    user = relationship("User", foreign_keys=[user_id])
+    user = relationship("User", foreign_keys=[user_id], back_populates="print_refunds")
     approved_by = relationship("User", foreign_keys=[approved_by_id])
     completed_by = relationship("User", foreign_keys=[completed_by_id])
 
@@ -487,7 +487,7 @@ class ScanToEmail(Base):
     error_message = Column(Text, nullable=True)
 
     # Relationships
-    user = relationship("User")
+    user = relationship("User", back_populates="scan_to_emails")
 
 
 class PrinterAlert(Base):
