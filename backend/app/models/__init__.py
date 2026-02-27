@@ -40,7 +40,17 @@ from .weeding import WeedingCandidate, WeedingRule
 from .lifecycle import ItemLifecycleEvent
 from .program import Program, ProgramRegistration, ProgramType, ProgramAudience, ProgramStatus, RegistrationStatus
 from .multi_branch import Branch, BranchType, BranchStatus
-from .outreach import OutreachPartner, BulkCheckout, PartnershipTier
+from .outreach import (
+    OutreachPartner, OutreachPartnerContact, OutreachDeposit, DepositApplication,
+    OutreachVisit, InstitutionalCard, InstitutionalCheckout,
+    BulkCheckout, BulkCheckoutItem, OutreachStatistics,
+    OutreachNotificationTemplate, OutreachNotificationLog,
+    PartnershipTier,
+)
+from .bibframe import (
+    BibframeWork, BibframeInstance, BibframeItem,
+    BibframeContributor, BibframeSubject, AuthorityLink,
+)
 from .social_sharing import ShareEvent, ShareableResourceType, SharePlatform, ShareStatistics, SocialSharingConfig
 from .indie_reading_list import IndieReadingList, IndieReadingListItem
 from .genealogy_research import (
@@ -482,6 +492,20 @@ from .lost_damaged import (
 from .release_tracker import (
     TrackerAuthor, TrackerBook, UserFollow,
     AgeRating, ReleaseStatus, ProfileType,
+)
+from .support_ticket import SupportTicket, SupportTicketStatus, SupportTicketContactMethod
+from .knowledge_base import (
+    KnowledgeEntry, KnowledgeContentFlag, FAQChatbotConversation,
+    FAQPattern, FAQAnalytics, StaffQA, PatronChatbotContext,
+    ArticleBookmark, ArticleVersion,
+)
+from .makerspace import (
+    MakerspaceResource, MakerspaceReservation, MakerspaceWorkshop,
+    MakerspaceWorkshopRegistration, MakerspaceCertificationType,
+    MakerspaceCertification, MakerspaceJob, MakerspaceMaintenance,
+    MakerspacePayment, MakerspaceWaitlist,
+    MakerspaceConsumable, MakerspaceConsumableUsage,
+    MakerspaceSafetyIncident,
 )
 from .program_planning import (
     ProgramTemplate,
