@@ -245,118 +245,145 @@ async def get_dashboard_stats(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_staff),
 ) -> DashboardStats:
-    """Get aggregate operational statistics for the staff dashboard."""
+    """Get aggregate operational statistics for the staff dashboard.
+
+    Split into independent queries so that a failure in auxiliary tables
+    (lost/damaged, outreach) does not zero out core circulation stats.
+    """
     now = datetime.now(timezone.utc)
     today = now.date()
     thirty_days_ago = now - timedelta(days=30)
     month_start = today.replace(day=1)
 
+    # --- Core circulation, holds, patrons, fines (essential tables) ---
     try:
-        results = await db.execute(
+        core_results = await db.execute(
             text("""
         SELECT
-            -- Circulation
             (SELECT COUNT(*) FROM checkouts WHERE status = 'active') AS active_checkouts,
             (SELECT COUNT(*) FROM checkouts WHERE status IN ('active', 'overdue')
                 AND due_date < CURRENT_DATE) AS overdue_count,
             (SELECT COUNT(*) FROM checkouts WHERE DATE(checked_out_at) = :today) AS checkouts_today,
             (SELECT COUNT(*) FROM checkouts WHERE status = 'returned'
                 AND DATE(returned_at) = :today) AS returns_today,
-            -- Holds
             (SELECT COUNT(*) FROM holds WHERE status = 'pending') AS pending_holds,
             (SELECT COUNT(*) FROM holds WHERE status = 'ready') AS ready_holds,
-            -- Patrons
             (SELECT COUNT(*) FROM users WHERE role = 'PATRON') AS total_patrons,
             (SELECT COUNT(DISTINCT user_id) FROM checkouts
                 WHERE checked_out_at >= :thirty_days_ago) AS active_patrons_30d,
-            -- Fines
             (SELECT COALESCE(SUM(amount), 0) FROM fines
                 WHERE status IN ('unpaid', 'partial')) AS outstanding_fines_total,
             (SELECT COUNT(DISTINCT user_id) FROM fines
-                WHERE status IN ('unpaid', 'partial')) AS patrons_with_fines,
-            -- Lost items
+                WHERE status IN ('unpaid', 'partial')) AS patrons_with_fines
+        """),
+            {"today": today, "thirty_days_ago": thirty_days_ago},
+        )
+        core = core_results.fetchone()
+    except SQLAlchemyError:
+        logger.exception("Failed to load core dashboard stats")
+        core = None
+
+    active_checkouts = (core[0] or 0) if core else 0
+    overdue_count = (core[1] or 0) if core else 0
+    checkouts_today = (core[2] or 0) if core else 0
+    returns_today = (core[3] or 0) if core else 0
+    pending_holds = (core[4] or 0) if core else 0
+    ready_holds = (core[5] or 0) if core else 0
+    total_patrons = (core[6] or 0) if core else 0
+    active_patrons_30d = (core[7] or 0) if core else 0
+    outstanding_fines_total = float(core[8] or 0) if core else 0.0
+    patrons_with_fines = (core[9] or 0) if core else 0
+
+    # --- Lost & damaged (auxiliary tables, may not exist) ---
+    lost_items_total = 0
+    lost_items_this_month = 0
+    damaged_items_pending = 0
+    items_in_mending = 0
+    claims_returned_pending = 0
+    lost_item_charges_outstanding = 0.0
+    try:
+        ld_results = await db.execute(
+            text("""
+        SELECT
             (SELECT COUNT(*) FROM lost_item_records
-                WHERE status NOT IN ('found', 'written_off')) AS lost_items_total,
+                WHERE status NOT IN ('found', 'written_off')),
             (SELECT COUNT(*) FROM lost_item_records
-                WHERE created_at >= :month_start) AS lost_items_this_month,
-            -- Damaged items
+                WHERE created_at >= :month_start),
             (SELECT COUNT(*) FROM damaged_item_records
-                WHERE status IN ('reported', 'assessment_pending', 'repairable')) AS damaged_items_pending,
+                WHERE status IN ('reported', 'assessment_pending', 'repairable')),
             (SELECT COUNT(*) FROM damaged_item_records
-                WHERE status = 'in_mending') AS items_in_mending,
-            -- Claims
+                WHERE status = 'in_mending'),
             (SELECT COUNT(*) FROM claims_returned_disputes
-                WHERE status IN ('pending', 'under_review', 'search_in_progress')) AS claims_returned_pending,
-            -- Lost item charges
+                WHERE status IN ('pending', 'under_review', 'search_in_progress')),
             (SELECT COALESCE(SUM(f.amount), 0) FROM fines f
                 WHERE f.fine_type = 'lost_item'
-                AND f.status IN ('unpaid', 'partial')) AS lost_item_charges_outstanding,
-            -- Outreach
+                AND f.status IN ('unpaid', 'partial'))
+        """),
+            {"month_start": month_start},
+        )
+        ld = ld_results.fetchone()
+        if ld:
+            lost_items_total = ld[0] or 0
+            lost_items_this_month = ld[1] or 0
+            damaged_items_pending = ld[2] or 0
+            items_in_mending = ld[3] or 0
+            claims_returned_pending = ld[4] or 0
+            lost_item_charges_outstanding = float(ld[5] or 0)
+    except SQLAlchemyError:
+        logger.warning("Lost/damaged tables not available, defaulting to zero")
+
+    # --- Outreach (auxiliary tables, may not exist) ---
+    active_outreach_partners = 0
+    upcoming_visits = 0
+    overdue_bulk_checkouts = 0
+    deposits_held_total = 0.0
+    try:
+        or_results = await db.execute(
+            text("""
+        SELECT
             (SELECT COUNT(*) FROM outreach_partners
-                WHERE status = 'active') AS active_outreach_partners,
+                WHERE status = 'active'),
             (SELECT COUNT(*) FROM outreach_visits
                 WHERE status IN ('scheduled', 'confirmed')
-                AND scheduled_date >= :today) AS upcoming_visits,
+                AND scheduled_date >= :today),
             (SELECT COUNT(*) FROM bulk_checkouts
-                WHERE status = 'overdue') AS overdue_bulk_checkouts,
+                WHERE status = 'overdue'),
             (SELECT COALESCE(SUM(amount), 0) FROM outreach_deposits
-                WHERE status IN ('held', 'partially_applied')) AS deposits_held_total
+                WHERE status IN ('held', 'partially_applied'))
         """),
-            {
-                "today": today,
-                "thirty_days_ago": thirty_days_ago,
-                "month_start": month_start,
-            },
+            {"today": today},
         )
-
-        row = results.fetchone()
-
-        return DashboardStats(
-            active_checkouts=row[0] or 0,
-            overdue_count=row[1] or 0,
-            checkouts_today=row[2] or 0,
-            returns_today=row[3] or 0,
-            pending_holds=row[4] or 0,
-            ready_holds=row[5] or 0,
-            total_patrons=row[6] or 0,
-            active_patrons_30d=row[7] or 0,
-            outstanding_fines_total=float(row[8] or 0),
-            patrons_with_fines=row[9] or 0,
-            lost_items_total=row[10] or 0,
-            lost_items_this_month=row[11] or 0,
-            damaged_items_pending=row[12] or 0,
-            items_in_mending=row[13] or 0,
-            claims_returned_pending=row[14] or 0,
-            lost_item_charges_outstanding=float(row[15] or 0),
-            active_outreach_partners=row[16] or 0,
-            upcoming_visits=row[17] or 0,
-            overdue_bulk_checkouts=row[18] or 0,
-            deposits_held_total=float(row[19] or 0),
-        )
+        or_row = or_results.fetchone()
+        if or_row:
+            active_outreach_partners = or_row[0] or 0
+            upcoming_visits = or_row[1] or 0
+            overdue_bulk_checkouts = or_row[2] or 0
+            deposits_held_total = float(or_row[3] or 0)
     except SQLAlchemyError:
-        logger.exception("Failed to load dashboard stats")
-        return DashboardStats(
-            active_checkouts=0,
-            overdue_count=0,
-            checkouts_today=0,
-            returns_today=0,
-            pending_holds=0,
-            ready_holds=0,
-            total_patrons=0,
-            active_patrons_30d=0,
-            outstanding_fines_total=0.0,
-            patrons_with_fines=0,
-            lost_items_total=0,
-            lost_items_this_month=0,
-            damaged_items_pending=0,
-            items_in_mending=0,
-            claims_returned_pending=0,
-            lost_item_charges_outstanding=0.0,
-            active_outreach_partners=0,
-            upcoming_visits=0,
-            overdue_bulk_checkouts=0,
-            deposits_held_total=0.0,
-        )
+        logger.warning("Outreach tables not available, defaulting to zero")
+
+    return DashboardStats(
+        active_checkouts=active_checkouts,
+        overdue_count=overdue_count,
+        checkouts_today=checkouts_today,
+        returns_today=returns_today,
+        pending_holds=pending_holds,
+        ready_holds=ready_holds,
+        total_patrons=total_patrons,
+        active_patrons_30d=active_patrons_30d,
+        outstanding_fines_total=outstanding_fines_total,
+        patrons_with_fines=patrons_with_fines,
+        lost_items_total=lost_items_total,
+        lost_items_this_month=lost_items_this_month,
+        damaged_items_pending=damaged_items_pending,
+        items_in_mending=items_in_mending,
+        claims_returned_pending=claims_returned_pending,
+        lost_item_charges_outstanding=lost_item_charges_outstanding,
+        active_outreach_partners=active_outreach_partners,
+        upcoming_visits=upcoming_visits,
+        overdue_bulk_checkouts=overdue_bulk_checkouts,
+        deposits_held_total=deposits_held_total,
+    )
 
 
 @router.get("/activity", response_model=ActivityFeed)

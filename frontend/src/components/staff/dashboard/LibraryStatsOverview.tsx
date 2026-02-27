@@ -83,8 +83,12 @@ const LibraryStatsOverview: React.FC = () => {
   };
 
   const getHourFormat = (hour: number): string => {
-    const ampm = hour >= 12 ? 'PM' : 'AM';
-    const displayHour = hour % 12 || 12;
+    // Convert UTC hour from backend to local time
+    const utcDate = new Date();
+    utcDate.setUTCHours(hour, 0, 0, 0);
+    const localHour = utcDate.getHours();
+    const ampm = localHour >= 12 ? 'PM' : 'AM';
+    const displayHour = localHour % 12 || 12;
     return `${displayHour}:00 ${ampm}`;
   };
 
