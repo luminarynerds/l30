@@ -139,7 +139,8 @@ class Computer(Base):
 
     # Relationships
     reservations = relationship("ComputerReservation", back_populates="computer", lazy="dynamic", cascade="all, delete-orphan")
-    sessions = relationship("ComputerSession", back_populates="computer", lazy="dynamic", cascade="all, delete-orphan")
+    # sessions relationship removed — ComputerSession canonical definition is in cipa_compliance.py
+    # and uses workstation_id (string) instead of computer_id FK
     waitlist = relationship("ComputerWaitlist", back_populates="computer", lazy="dynamic", cascade="all, delete-orphan")
     usage_stats = relationship("ComputerUsageStats", back_populates="computer", lazy="dynamic", cascade="all, delete-orphan")
 
@@ -226,7 +227,8 @@ class ComputerReservation(Base):
     computer = relationship("Computer", back_populates="reservations")
     patron = relationship("User", foreign_keys=[patron_id], backref="computer_reservations")
     canceller = relationship("User", foreign_keys=[cancelled_by])
-    session = relationship("ComputerSession", back_populates="reservation", uselist=False)
+    # session relationship removed — ComputerSession canonical definition is in cipa_compliance.py
+    # and doesn't have a reservation_id FK
 
     __table_args__ = (
         Index("ix_reservations_computer_time", "computer_id", "reserved_start_time", "reserved_end_time"),
@@ -236,67 +238,9 @@ class ComputerReservation(Base):
     )
 
 
-class ComputerSession(Base):
-    """Active or completed computer session (use session)."""
-    __tablename__ = "computer_sessions"
-
-    id = Column(Integer, primary_key=True, index=True)
-
-    # Reservation and computer references
-    reservation_id = Column(
-        Integer,
-        ForeignKey("computer_reservations.id", ondelete="CASCADE"),
-        nullable=False,
-        unique=True
-    )
-    computer_id = Column(
-        Integer,
-        ForeignKey("computers.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
-    )
-    patron_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
-
-    # Session timing
-    session_start_time = Column(DateTime(timezone=True), nullable=False)
-    session_end_time = Column(DateTime(timezone=True), nullable=False)
-    actual_end_time = Column(DateTime(timezone=True), nullable=True)
-
-    # Session tracking
-    is_active = Column(Boolean, default=True)
-    was_extended = Column(Boolean, default=False)
-    extension_count = Column(Integer, default=0)
-
-    # Warnings sent
-    warning_sent_at = Column(DateTime(timezone=True), nullable=True)  # 5-minute warning
-    auto_logout_at = Column(DateTime(timezone=True), nullable=True)  # Scheduled logout time
-
-    # Logoff tracking
-    user_initiated_logout = Column(Boolean, default=False)
-    auto_logout_executed = Column(Boolean, default=False)
-    logoff_reason = Column(String(100), nullable=True)  # "time_expired", "user_logout", "admin_logout"
-
-    # Usage tracking
-    print_jobs_count = Column(Integer, default=0)
-
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
-
-    # Relationships
-    computer = relationship("Computer", back_populates="sessions")
-    reservation = relationship("ComputerReservation", back_populates="session")
-    patron = relationship("User", foreign_keys=[patron_id], backref="computer_sessions")
-
-    __table_args__ = (
-        Index("ix_sessions_computer_active", "computer_id", "is_active"),
-        Index("ix_sessions_patron_active", "patron_id", "is_active"),
-        Index("ix_sessions_end_time", "session_end_time"),
-    )
+# ComputerSession is defined in cipa_compliance.py (canonical table owner).
+# Import here so relationship("ComputerSession") resolves within this module.
+from .cipa_compliance import ComputerSession  # noqa: F401
 
 
 class ComputerWaitlist(Base):

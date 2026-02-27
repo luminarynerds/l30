@@ -669,6 +669,263 @@ from .joy_capture import (
 from .organization_features import OrganizationFeatures
 from .recent_search import RecentSearch
 
+# --- Batch registration: 44 previously unregistered model files ---
+
+# Group A — No cross-file dependencies
+from .ai_agents import (
+    LibraryAgent, AgentConversation, AgentKnowledgeBase, AgentAnalytics,
+    AgentDepartment, AgentPersonality,
+)
+from .ai_tools import AITool
+from .annual_report import (
+    AnnualReport, AnnualReportValidationRule, AnnualReportHistory,
+    ReportStatus as AnnualReportStatus,
+)
+from .board_audit_log import BoardAuditLog, BoardAuditAction
+from .card_application import LibraryCardApplication, CardApplicationStatus
+from .computer import (
+    Computer, ComputerReservation,
+    # ComputerSession skipped — same table as cipa_compliance.ComputerSession
+    ComputerWaitlist, GuestPass, SessionExtensionRequest,
+    ComputerUsageStats, ComputerSystemLog,
+    ComputerType, ComputerStatus,
+    ReservationStatus as ComputerReservationStatus,
+    WaitlistStatus, ExtensionStatus,
+)
+from .content_flag import ContentFlag, FlagAnalysisResult, FlagType, FlagStatus
+from .emergency_alert import (
+    MedicalEmergencyAlert, StaffMedicalTraining, PatronMedicalInfo,
+    AEDLocation, FirstAidKitLocation,
+    EmergencyAlertType, EmergencyAlertSeverity, EmergencyAlertStatus,
+)
+from .event_marketing import (
+    EventMarketingCampaign, EventDistribution, SocialMediaConfig,
+    EventFlyer, EventGraphic, EventRegistrationSource, EventFeedback,
+    DistributionChannel, DistributionStatus, CalendarProvider,
+    FlyerSize, GraphicFormat, ArchiveStatus,
+)
+from .fair_scheduling import (
+    ScheduleGeneration, ScheduleExplanation, LearnedPreference,
+    StaffFatigueRecord, CalloutCoverageRequest, PayrollRecord,
+    PayrollExportBatch, StaffSchedulingProfile,
+    ScheduleGenerationStatus, ScheduleExplanationType, FatigueLevel,
+    CalloutStatus, CalloutUrgency, PayrollExportStatus, EmploymentType,
+)
+from .focus_time import (
+    FocusTimeBlock, FocusTimeApproval, FocusTimeOverride,
+    FocusTimeTracking, FocusTimeSettings,
+    FocusTimeStatus, FocusWorkType,
+    ApprovalStatus as FocusApprovalStatus,
+    OverrideReason,
+)
+from .found_items import (
+    FoundItem, FoundItemPhoto, FoundItemStorageLocation,
+    FoundItemMatch, FoundItemClaimVerification,
+    FoundItemStatus, MatchConfidenceLevel, ClaimVerificationStatus, DisposalMethod,
+)
+from .genealogy import (
+    GenealogyInquiry, GenealogyTrainingCourse,
+    CourseEnrollment as GenealogyEnrollment,
+    CommunityArchiveSubmission,
+    ResearchTopics, CourseLevel,
+)
+from .import_job import (
+    ImportJob, ImportRecord,
+    ImportJobType, ImportJobStatus, ImportFileFormat,
+    DuplicateAction, ImportRecordStatus,
+)
+from .indie_features import (
+    IndieAuthorFollow, IndieBorrowHistory,
+    IndieAuthorEnhancements, IndieEbookEnhancements,
+)
+from .law_enforcement_request import (
+    LawEnforcementRequest, LawEnforcementAuditLog,
+    LawEnforcementChecklist, LawEnforcementResponseTemplate,
+    RequestType as LERequestType, LegalReviewStatus,
+    WorkflowStatus as LEWorkflowStatus,
+    ChecklistItemType as LEChecklistItemType,
+    AuditActionType as LEAuditActionType,
+)
+from .marketing import (
+    NewsletterSubscription, InterestCategory, SubscriberInterest,
+    NewArrivalAlert, EmailUnsubscribeToken,
+    MarketingCampaign, CampaignRecipient,
+    NewsletterFrequency, SubscriptionStatus, UnsubscribeReason,
+    MarketingConsentSource, MailchimpSyncStatus,
+)
+from .onboarding import (
+    StaffOnboarding, PreArrivalChecklistItem, OrientationSchedule,
+    TrainingModule as OnboardingTrainingModule,
+    TrainingModuleAssignment, Policy, PolicyAcknowledgment,
+    SystemAccess, SystemAccessProvisioning, CheckInMeeting,
+    IntroductionAnnouncement, OnboardingFeedback,
+    OnboardingStatus,
+    ChecklistItemStatus as OnboardingChecklistItemStatus,
+    TrainingModuleStatus, SystemAccessStatus, CheckInPeriod,
+    ProbationStatus, FeedbackType as OnboardingFeedbackType,
+)
+from .patron_merge_audit import PatronMergeAudit
+from .patron_segmentation import (
+    Tag, PatronTag, PatronGroup, PatronGroupMember, TagColor,
+)
+from .pto import (
+    PTORequest, PTOApproval, PTOBalance, PTOReminder,
+    PTOVacationCelebration, PTORecurrence, PTOCoverage,
+    PTOConflict, PTOStatusHistory,
+    PTORequestStatus, PTOType, PartialDayType,
+)
+from .public_records_request import (
+    PublicRecordsRequest, PublicRecordsAuditLog, PublicRecordsRedaction,
+    PublicRecordsRequestType, PublicRecordsRequestStatus,
+    ExemptionType, JurisdictionType, PublicRecordsAuditAction,
+)
+from .rfid import (
+    RFIDReader, RFIDTag, RFIDSession, RFIDScan,
+    SecurityAlert as RFIDSecurityAlert,
+    RFIDReaderType, RFIDReaderStatus, RFIDProtocol,
+    RFIDSessionType, SecurityAlertType as RFIDSecurityAlertType,
+)
+from .rubric import Rubric, RubricCriterion, RubricAssessment
+from .series_management import (
+    SeriesReadingOrder, PatronReadingHistory, SeriesCompletion,
+    SeriesWaitlist, SeriesRecommendation, SeriesNotificationRule,
+    SeriesPopularity,
+    SeriesType, NotificationTrigger,
+    WaitlistStatus as SeriesWaitlistStatus,
+    RecommendationReason,
+)
+from .shelf_reading import (
+    ShelfReadingSession, ShelfReadingScan, ShelfReadingSchedule,
+    ShelfReadingStatus, ScanResult, ScheduleFrequency,
+)
+from .sms import (
+    SMSQueue, SMSDeliveryLog, SMSCostRecord, SMSTemplate,
+    SMSOptOut, DoNotDisturbHours, PhoneVerification,
+    SMSDeliveryStatus, SMSNotificationType,
+)
+from .staff_picks import StaffPicksList, StaffPicksItem
+from .staff_safety import (
+    StaffPanicAlert, StaffIncidentReport, AnonymousIncidentPattern,
+    RetaliationPreventionPolicy, StaffProtectionMeasure,
+    StaffSupportResource, DataRetentionPolicy,
+    PanicAlertStatus as StaffPanicAlertStatus,
+    IncidentType as SafetyIncidentType,
+    IncidentSeverity as SafetyIncidentSeverity,
+    IncidentStatus as SafetyIncidentStatus,
+    AnonymityLevel,
+)
+from .staff_schedule_fairness import (
+    StaffShift, ShiftPreference, FairnessPolicy,
+    PolicyException, ShiftConstraintViolation, ScheduleBalanceMetrics,
+    ShiftType as FairnessShiftType,
+    ShiftStatus as FairnessShiftStatus,
+    PreferenceType, FairnessPolicyType, ViolationType,
+)
+from .streaming import (
+    StreamingServiceConfig, StreamingBudget, PatronStreamingLimit,
+    StreamingCatalogItem, StreamingCheckout, StreamingUsageStats,
+    DefaultPatronStreamingLimit,
+    StreamingService, StreamingContentType,
+    StreamingCheckoutStatus,
+)
+from .task_batching import (
+    TaskBatchSuggestion, BatchProcessingSession,
+    TaskBatchType, BatchSuggestReason, TaskPriorityLevel,
+)
+from .unified_compliance_audit import (
+    UnifiedComplianceRequirement, ImmutableAuditEntry,
+    ComplianceViolation, RetentionPolicyRule, ComplianceIncident,
+    StaffAccessLog, ComplianceReport,
+    RegulationType, RequirementStatus as ComplianceRequirementStatus,
+    VerificationMethod, ViolationSeverity, ViolationStatus,
+    RetentionAction,
+    IncidentSeverity as ComplianceIncidentSeverity,
+    IncidentStatus as ComplianceIncidentStatus,
+    IncidentCategory,
+    AccessType, DataCategory,
+    ReportType as ComplianceReportType,
+    ReportStatus as ComplianceReportStatus,
+)
+from .usage_statistics import (
+    CirculationStatistics, CollectionStatistics, PatronStatistics,
+    ProgramStatistics, ComputerUsageStatistics,
+    ReferenceQuestion, ReferenceStatistics,
+    VisitCount, VisitStatistics,
+    PeerComparisonLibrary, PeerComparisonData,
+    StatisticalReport, UsageStatisticsSettings,
+    PeriodType, ContactMethod, CountSource,
+    QuestionType as ReferenceQuestionType,
+    ReportType as UsageReportType,
+    ReportStatus as UsageReportStatus,
+)
+from .version_history import (
+    VersionHistory,
+    EntityType as VersionEntityType,
+    ChangeType as VersionChangeType,
+)
+from .work_relationships import (
+    WorkRelationship, CrossFormatDiscovery, FormatSuggestion,
+    RelationshipType as WorkRelationshipType,
+    RelationshipDirection,
+)
+from .workflows import (
+    Workflow, WorkflowStep, WorkflowExecution,
+    TriggerType, StepType, ActionType,
+    ExecutionStatus, StepResultStatus,
+)
+
+# Group B — Literacy module cluster (internal cross-deps)
+from .literacy_tutor import (
+    TutorProfile, LiteracyTutorQualification,
+    LiteracyTutorTrainingRecord, LiteracyTutorAvailability,
+    TutorStatus, QualificationType, TrainingTopic,
+)
+from .literacy_learner import (
+    LiteracyLearner, LiteracyAssessmentRecord, LiteracyGoal,
+    LiteracyMilestone, LiteracyCelebration, LiteracyProgress,
+    LiteracyLearnerStatus,
+    AssessmentType as LiteracyAssessmentType,
+    LearnerAssessmentLevel,
+    GoalType as LiteracyGoalType,
+    GoalStatus as LiteracyGoalStatus,
+)
+from .literacy_matching import (
+    LiteracyTutorMatch, LiteracySessionSchedule,
+    LiteracySessionLog, LiteracySessionNotes,
+    MatchStatus as LiteracyMatchStatus,
+    MatchReason,
+    SessionStatus as LiteracySessionStatus,
+    AttendanceStatus as LiteracyAttendanceStatus,
+)
+from .literacy_outcomes import (
+    LiteracyOutcome, LiteracyImpactMetrics,
+    LiteracyCohort, LiteracyLearnerCohort,
+    OutcomeType, OutcomeCategory, ReportingPeriod,
+)
+from .literacy_resources import (
+    LiteracyResource, LiteracyResourceRecommendation,
+    LiteracyCollection, LiteracyCollectionItem,
+    ResourceType as LiteracyResourceType,
+    ResourceFormat, AssessmentLevel, ResourceTheme,
+)
+from .literacy_confidentiality import (
+    LiteracyAuditLog, LiteracyConsentRecord,
+    LiteracyConfidentialityMask, LiteracyDataAccessPolicy,
+    LiteracyAccessRequest,
+    AuditAction as LiteracyAuditAction,
+    ConsentType as LiteracyConsentType,
+    ConsentStatus as LiteracyConsentStatus,
+)
+
+# Group C — Cross-file dependencies (sip2 already registered above)
+from .book_drop import (
+    BookDrop, SIP2Device, CheckInSession, CheckInResult,
+    CheckInStatistic, CheckInException,
+    BookDropStatus, BackdateMode, CheckInSessionStatus,
+    CheckInResultStatus, ExceptionType,
+    SIP2DeviceStatus, SortDestination,
+)
+
 __all__ = [
     # Base
     'Base',
