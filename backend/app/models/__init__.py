@@ -324,10 +324,10 @@ from .learning import (
     Course, Module, Lesson, LessonResource, LessonVariant, QuizQuestion,
     Enrollment, LessonProgress, UserPreferences, Certificate, QuizAttempt,
     Skill, UserSkill, RoleRequiredSkill, SkillAssessmentQuestion,
-    ExternalResource, ExternalResourceEnrollment,
+    ExternalResource, ExternalResourceEnrollment, CourseFeedback,
     # Enums
     AccessLevel, LessonType, ProgressStatus, FocusMode, Difficulty, ResourceType,
-    SkillCategory
+    SkillCategory, FeedbackType, FeedbackStatus
 )
 from .learning_path import (
     LearningPath, PathCourse, PathEnrollment,
