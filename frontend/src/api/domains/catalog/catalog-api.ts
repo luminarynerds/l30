@@ -66,6 +66,13 @@ export interface CatalogItem {
   created_at: string
   is_large_print: boolean
 
+  // Catalog metadata
+  series_name: string | null
+  series_number: string | null
+  call_number: string | null
+  dewey_decimal: string | null
+  total_checkouts: number
+
   // Multimedia fields - DVD/Blu-ray/Video
   director: string | null
   actors: string | null
