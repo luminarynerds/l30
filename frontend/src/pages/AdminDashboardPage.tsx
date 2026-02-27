@@ -496,7 +496,7 @@ export default function AdminDashboardPage() {
                     <div>
                       <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{health.name}</p>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{health.message}</p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
                         Last checked: {new Date(health.lastChecked).toLocaleString()}
                       </p>
                     </div>

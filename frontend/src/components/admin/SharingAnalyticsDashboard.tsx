@@ -163,7 +163,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
         {/* Top Platform */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-          <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/70">
             Top Platform
           </p>
           <p className="text-2xl font-bold mt-2 text-lsc-dark dark:text-lsc-cream">
@@ -369,7 +369,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                         {getPlatformDisplayName(sharer.favorite_platform)}
                       </span>
                     ) : (
-                      <span className="text-lsc-dark/50 dark:text-lsc-cream/50">—</span>
+                      <span className="text-lsc-dark/50 dark:text-lsc-cream/70">—</span>
                     )}
                   </td>
                   <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
@@ -383,7 +383,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
       </div>
 
       {/* Metadata Footer */}
-      <div className="bg-lsc-cream/50 dark:bg-earth-700/50 border border-lsc-border dark:border-earth-700 rounded-lg py-3 px-4 text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="bg-lsc-cream/50 dark:bg-earth-700/50 border border-lsc-border dark:border-earth-700 rounded-lg py-3 px-4 text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
         <span>Last updated: {new Date(data.metadata.generated_at).toLocaleString()} (UTC)</span>
         {data.metadata.cached && <span className="ml-3 opacity-75">• Cached data</span>}
       </div>
@@ -438,7 +438,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/70">
             {title}
           </p>
           <p className="text-2xl font-bold mt-2 text-lsc-dark dark:text-lsc-cream">

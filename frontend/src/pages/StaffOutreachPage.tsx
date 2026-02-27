@@ -535,7 +535,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                       <p className="text-sm text-yellow-800 dark:text-yellow-300">Low</p>
                     </div>
                     <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/50 rounded-lg">
-                      <p className="text-2xl font-bold text-earth-600 dark:text-earth-400">
+                      <p className="text-2xl font-bold text-earth-600 dark:text-earth-300">
                         {engagementAudit.engagement_breakdown.none}
                       </p>
                       <p className="text-sm text-earth-700 dark:text-earth-300">None</p>
@@ -1018,7 +1018,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                               {template.notification_type.replace("_", " ")} via {template.channel}
                             </p>
                             {template.subject && (
-                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                                 Subject: {template.subject}
                               </p>
                             )}
@@ -1178,7 +1178,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     <select
                       value={newPartnerStatus}
                       onChange={(e) => setNewPartnerStatus(e.target.value as PartnerStatus)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     >
                       <option value="active">Active</option>
                       <option value="inactive">Inactive</option>
@@ -1198,7 +1198,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                       onChange={(e) => setCancellationReason(e.target.value)}
                       placeholder="Cancellation reason..."
                       rows={3}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     />
                   </>
                 )}
@@ -1218,7 +1218,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                         max={90}
                         value={extensionDays}
                         onChange={(e) => setExtensionDays(Number(e.target.value))}
-                        className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </>
@@ -1234,7 +1234,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                       onChange={(e) => setForfeitReason(e.target.value)}
                       placeholder="Reason for forfeiture..."
                       rows={3}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     />
                   </>
                 )}
@@ -1286,7 +1286,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     type="text"
                     value={templateForm.name}
                     onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -1295,7 +1295,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     <select
                       value={templateForm.notification_type}
                       onChange={(e) => setTemplateForm({ ...templateForm, notification_type: e.target.value as NotificationType })}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     >
                       <option value="visit_reminder">Visit Reminder</option>
                       <option value="due_date_reminder">Due Date Reminder</option>
@@ -1311,7 +1311,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     <select
                       value={templateForm.channel}
                       onChange={(e) => setTemplateForm({ ...templateForm, channel: e.target.value as NotificationChannel })}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     >
                       <option value="email">Email</option>
                       <option value="sms">SMS</option>
@@ -1325,7 +1325,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     type="text"
                     value={templateForm.subject}
                     onChange={(e) => setTemplateForm({ ...templateForm, subject: e.target.value })}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -1334,7 +1334,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     value={templateForm.body}
                     onChange={(e) => setTemplateForm({ ...templateForm, body: e.target.value })}
                     rows={5}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     placeholder="Use {{variable_name}} for dynamic content..."
                   />
                 </div>
@@ -1453,7 +1453,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     type="date"
                     value={reportStartDate}
                     onChange={(e) => setReportStartDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -1462,7 +1462,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     type="date"
                     value={reportEndDate}
                     onChange={(e) => setReportEndDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>

@@ -233,13 +233,13 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                 type="checkbox"
                 checked={resetMetrics}
                 onChange={(e) => setResetMetrics(e.target.checked)}
-                className="w-4 h-4 rounded border-earth-300 dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-earth-300 dark:border-earth-500 text-lsc-orange focus:ring-lsc-orange"
               />
               <div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                   Reset metrics when clearing
                 </span>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                   Also reset hit/miss counters to start fresh statistics
                 </p>
               </div>
@@ -293,7 +293,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                       <p className={`text-2xl font-bold ${getHitRateColor(totalStats.hitRate)}`}>
                         {totalStats.hitRate.toFixed(1)}%
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         Across all services
                       </p>
                     </div>
@@ -306,7 +306,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                       <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                         {totalStats.hits.toLocaleString()}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         Served from cache
                       </p>
                     </div>
@@ -319,7 +319,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                       <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                         {totalStats.misses.toLocaleString()}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         Fetched from database
                       </p>
                     </div>
@@ -332,7 +332,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {totalStats.total.toLocaleString()}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         Since last restart
                       </p>
                     </div>
@@ -356,7 +356,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                               <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                                 {service.name}
                               </p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                 {service.description}
                               </p>
                             </div>
@@ -364,7 +364,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                               <p className={`text-lg font-bold ${getHitRateColor(service.data?.hit_rate_percent || 0)}`}>
                                 {(service.data?.hit_rate_percent || 0).toFixed(1)}%
                               </p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                 {(service.data?.total_requests || 0).toLocaleString()} requests
                               </p>
                             </div>
@@ -377,7 +377,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                               />
                             </div>
                           </div>
-                          <div className="flex items-center justify-between mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex items-center justify-between mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             <span className="text-green-600 dark:text-green-400">
                               {(service.data?.cache_hits || 0).toLocaleString()} hits
                             </span>
@@ -446,7 +446,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                       <div className="text-center py-8">
                         <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No cache data yet</p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                           Metrics will appear after catalog requests are made
                         </p>
                       </div>
@@ -461,7 +461,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                                 <p className="font-mono text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                                   {prefix}
                                 </p>
-                                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                   {data.total.toLocaleString()} total requests
                                 </p>
                               </div>
@@ -537,12 +537,12 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                         </div>
                       ) : (
                         <div className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-900/20 rounded-lg">
-                          <Database className="w-5 h-5 text-earth-600 dark:text-earth-400 mt-0.5" />
+                          <Database className="w-5 h-5 text-earth-600 dark:text-earth-300 mt-0.5" />
                           <div>
                             <p className="font-medium text-earth-800 dark:text-earth-300">
                               No data yet
                             </p>
-                            <p className="text-sm text-earth-700 dark:text-earth-400">
+                            <p className="text-sm text-earth-700 dark:text-earth-300">
                               Cache metrics will appear after catalog requests are made.
                             </p>
                           </div>
@@ -570,7 +570,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {service.name}
                           </h3>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             {service.description}
                           </p>
                         </div>
@@ -597,7 +597,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                             <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                               {(service.data?.total_requests || 0).toLocaleString()}
                             </p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Total</p>
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Total</p>
                           </div>
                           <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-lg">
                             <p className="text-lg font-bold text-green-600 dark:text-green-400">
@@ -615,7 +615,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
 
                         {service.data?.ttl_seconds && (
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-lsc-dark/60 dark:text-lsc-cream/60">Cache TTL</span>
+                            <span className="text-lsc-dark/60 dark:text-lsc-cream/70">Cache TTL</span>
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                               {Math.floor(service.data.ttl_seconds / 60)} minutes
                             </span>

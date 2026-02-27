@@ -251,7 +251,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
 
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
             <input
               type="text"
               value={searchQuery}
@@ -285,19 +285,19 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <Globe className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                          <Globe className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
                           <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                             {tag.page_name}
                           </span>
                           <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                             tag.is_active
                               ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                              : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
+                              : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
                           }`}>
                             {tag.is_active ? "Active" : "Inactive"}
                           </span>
                         </div>
-                        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">
+                        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mb-2">
                           {tag.page_path}
                         </p>
                         {tag.title && (

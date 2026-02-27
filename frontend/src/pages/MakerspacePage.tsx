@@ -347,7 +347,7 @@ export default function MakerspacePage(): React.ReactElement {
         )
       case 'offline':
         return (
-          <span className="px-2 py-0.5 rounded text-xs font-medium bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-400">
+          <span className="px-2 py-0.5 rounded text-xs font-medium bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300">
             Offline
           </span>
         )
@@ -364,11 +364,11 @@ export default function MakerspacePage(): React.ReactElement {
       in_progress: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400', label: 'Printing' },
       completed: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', label: 'Completed' },
       ready_pickup: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-400', label: 'Ready for Pickup' },
-      picked_up: { bg: 'bg-earth-100 dark:bg-earth-900/30', text: 'text-earth-700 dark:text-earth-400', label: 'Picked Up' },
+      picked_up: { bg: 'bg-earth-100 dark:bg-earth-900/30', text: 'text-earth-700 dark:text-earth-300', label: 'Picked Up' },
       cancelled: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Cancelled' },
       failed: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', label: 'Failed' },
     }
-    const config = statusMap[status]! ?? statusMap.pending_review ?? { bg: 'bg-earth-100 dark:bg-earth-900/30', text: 'text-earth-700 dark:text-earth-400', label: 'Unknown' }
+    const config = statusMap[status]! ?? statusMap.pending_review ?? { bg: 'bg-earth-100 dark:bg-earth-900/30', text: 'text-earth-700 dark:text-earth-300', label: 'Unknown' }
     return (
       <span className={`px-2 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         {config.label}

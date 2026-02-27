@@ -112,13 +112,13 @@ export default function BoardMemberCard({
           )}
 
           <p className="flex items-start gap-1.5">
-            <Clock className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+            <Clock className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
             <span>{termLabel}</span>
           </p>
 
           {public_email && (
             <p className="flex items-start gap-1.5">
-              <Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+              <Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
               <a
                 href={`mailto:${public_email}`}
                 className="text-lsc-orange hover:underline break-all"
@@ -129,7 +129,7 @@ export default function BoardMemberCard({
           )}
 
           {office_hours && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
               <span className="font-medium">Office hours:</span> {office_hours}
             </p>
           )}

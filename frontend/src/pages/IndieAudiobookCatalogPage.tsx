@@ -101,7 +101,7 @@ export function IndieAudiobookCatalogPage() {
           <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Indie Audiobooks
           </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
             Discover audiobooks from independent authors
           </p>
         </div>
@@ -111,7 +111,7 @@ export function IndieAudiobookCatalogPage() {
           {/* Search Input */}
           <div className="flex gap-2">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 placeholder="Search audiobooks, authors, narrators..."
@@ -232,7 +232,7 @@ export function IndieAudiobookCatalogPage() {
         {isLoading && (
           <div className="flex flex-col items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Loading audiobooks...</p>
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading audiobooks...</p>
           </div>
         )}
 
@@ -254,7 +254,7 @@ export function IndieAudiobookCatalogPage() {
           <>
             {/* Result Count */}
             <div className="mb-4">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                 Showing {data.items.length} of {data.total} audiobooks
               </p>
             </div>
@@ -283,7 +283,7 @@ export function IndieAudiobookCatalogPage() {
               </div>
             ) : (
               <div className="text-center py-12">
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
                   No audiobooks found. Try adjusting your search or filters.
                 </p>
               </div>

@@ -124,7 +124,7 @@ export default function ReportDetailsModal({
           <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">
             FY{report.fiscal_year} {report.state_code} Report
           </h2>
-          <button onClick={onClose} className="text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200">
+          <button onClick={onClose} className="text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-earth-200">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -138,7 +138,7 @@ export default function ReportDetailsModal({
               className={`px-4 py-3 font-medium text-sm transition ${
                 activeTab === tab
                   ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100'
+                  : 'text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -153,19 +153,19 @@ export default function ReportDetailsModal({
               {/* Basic Info */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Library Name</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Library Name</p>
                   <p className="font-medium text-earth-900 dark:text-earth-50">{report.library_name}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Library ID</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Library ID</p>
                   <p className="font-medium text-earth-900 dark:text-earth-50">{report.library_id || 'N/A'}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Fiscal Year</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Fiscal Year</p>
                   <p className="font-medium text-earth-900 dark:text-earth-50">FY{report.fiscal_year}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">State</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">State</p>
                   <p className="font-medium text-earth-900 dark:text-earth-50">{report.state_code}</p>
                 </div>
               </div>
@@ -413,7 +413,7 @@ export default function ReportDetailsModal({
         <div className="border-t p-4 flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
+            className="px-4 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
           >
             Close
           </button>
@@ -433,7 +433,7 @@ function MetricCard({
 }): React.ReactElement {
   return (
     <div className="bg-earth-50 dark:bg-earth-900 rounded p-3">
-      <p className="text-xs text-earth-600 dark:text-earth-400">{label}</p>
+      <p className="text-xs text-earth-600 dark:text-earth-300">{label}</p>
       <p className="text-lg font-semibold text-earth-900 dark:text-earth-50 mt-1">{value}</p>
     </div>
   )
@@ -461,7 +461,7 @@ function YoYCard({
       <p className={`text-xl font-bold mt-1 ${isPositive ? 'text-green-900 dark:text-green-200' : 'text-red-900'}`}>
         {value}
       </p>
-      <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+      <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
         Current: {formatNumber(current)} | Prior: {formatNumber(prior)}
       </p>
     </div>

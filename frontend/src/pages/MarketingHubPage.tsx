@@ -181,7 +181,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
             Favorites
           </button>
         </div>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
           {data?.total ?? 0} saved items
         </p>
       </div>
@@ -215,7 +215,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
                       {item.title}
                     </span>
                   )}
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                     {new Date(item.created_at).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
@@ -234,7 +234,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
                       className={`w-4 h-4 ${
                         item.is_favorite
                           ? 'text-yellow-500 fill-current'
-                          : 'text-lsc-dark/40 dark:text-lsc-cream/40'
+                          : 'text-lsc-dark/40 dark:text-lsc-cream/70'
                       }`}
                     />
                   </button>
@@ -255,7 +255,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
                 </div>
               </div>
               <div className="p-4">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
                   Prompt: {item.user_prompt.length > 120 ? item.user_prompt.slice(0, 120) + '...' : item.user_prompt}
                 </p>
                 <div className="whitespace-pre-wrap text-lsc-dark dark:text-lsc-cream leading-relaxed text-sm">

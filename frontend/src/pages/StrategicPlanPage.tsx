@@ -299,8 +299,8 @@ export default function StrategicPlanPage() {
             <p className="text-sm text-red-600 dark:text-red-400">Delayed</p>
           </div>
           <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-earth-700 dark:text-earth-400">{progress.not_started}</p>
-            <p className="text-sm text-earth-600 dark:text-earth-400">Not Started</p>
+            <p className="text-2xl font-bold text-earth-700 dark:text-earth-300">{progress.not_started}</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">Not Started</p>
           </div>
         </div>
       </div>

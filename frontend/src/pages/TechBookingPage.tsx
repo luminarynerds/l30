@@ -140,7 +140,7 @@ export function TechBookingPage() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">Technology Help</h1>
-          <p className="text-xl text-earth-600 dark:text-earth-400">
+          <p className="text-xl text-earth-600 dark:text-earth-300">
             Build confidence with one-on-one technology assistance
           </p>
         </div>
@@ -355,7 +355,7 @@ export function TechBookingPage() {
                         {createBookingMutation.isPending ? 'Booking...' : 'Book Your Session'}
                       </Button>
 
-                      <p className="text-sm text-earth-600 dark:text-earth-400 text-center">
+                      <p className="text-sm text-earth-600 dark:text-earth-300 text-center">
                         You'll receive a confirmation email with session details and a link to check in.
                       </p>
                     </>
@@ -439,8 +439,8 @@ function MyTechBookings() {
         <CardContent className="py-8">
           <div className="text-center">
             <Users className="w-12 h-12 text-earth-300 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-400 mb-1">No bookings yet</h3>
-            <p className="text-earth-600 dark:text-earth-400">Book a tech help session to get started!</p>
+            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-300 mb-1">No bookings yet</h3>
+            <p className="text-earth-600 dark:text-earth-300">Book a tech help session to get started!</p>
           </div>
         </CardContent>
       </Card>
@@ -457,7 +457,7 @@ function MyTechBookings() {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">
                   {booking.topic.replace(/_/g, ' ').toUpperCase()}
                 </h3>
-                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   {format(new Date(booking.start_time), 'EEE, MMM d, yyyy @ h:mm a')}
                 </p>
               </div>
@@ -479,11 +479,11 @@ function MyTechBookings() {
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="text-earth-600 dark:text-earth-400">Skill Level:</span>
+                <span className="text-earth-600 dark:text-earth-300">Skill Level:</span>
                 <span className="ml-2 font-medium">{booking.skill_level}</span>
               </div>
               <div>
-                <span className="text-earth-600 dark:text-earth-400">Duration:</span>
+                <span className="text-earth-600 dark:text-earth-300">Duration:</span>
                 <span className="ml-2 font-medium">
                   {Math.round(
                     (new Date(booking.end_time).getTime() -
@@ -597,8 +597,8 @@ function BookingHistory() {
         <CardContent className="py-8">
           <div className="text-center">
             <History className="w-12 h-12 text-earth-300 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-400 mb-1">No session history yet</h3>
-            <p className="text-earth-600 dark:text-earth-400">Your completed sessions will appear here with notes and resources.</p>
+            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-300 mb-1">No session history yet</h3>
+            <p className="text-earth-600 dark:text-earth-300">Your completed sessions will appear here with notes and resources.</p>
           </div>
         </CardContent>
       </Card>
@@ -648,7 +648,7 @@ function BookingHistory() {
                 <h3 className="font-semibold text-earth-900 dark:text-earth-50">
                   {booking.topic.replace(/_/g, ' ').toUpperCase()}
                 </h3>
-                <p className="text-sm text-earth-600 dark:text-earth-400">
+                <p className="text-sm text-earth-600 dark:text-earth-300">
                   {format(new Date(booking.start_time), 'EEE, MMM d, yyyy @ h:mm a')}
                 </p>
               </div>
@@ -669,7 +669,7 @@ function BookingHistory() {
                   Session Notes
                 </div>
                 {booking.session_notes.map((note) => (
-                  <div key={note.id} className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                  <div key={note.id} className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                     <p>{note.content}</p>
                     {note.recommendations && (
                       <p className="mt-1 text-blue-700 dark:text-blue-300">
@@ -763,8 +763,8 @@ function ProgressView() {
         <CardContent className="py-8">
           <div className="text-center">
             <TrendingUp className="w-12 h-12 text-earth-300 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-400 mb-1">No progress data yet</h3>
-            <p className="text-earth-600 dark:text-earth-400">Complete a tech help session to start tracking your progress!</p>
+            <h3 className="text-lg font-semibold text-earth-600 dark:text-earth-300 mb-1">No progress data yet</h3>
+            <p className="text-earth-600 dark:text-earth-300">Complete a tech help session to start tracking your progress!</p>
           </div>
         </CardContent>
       </Card>

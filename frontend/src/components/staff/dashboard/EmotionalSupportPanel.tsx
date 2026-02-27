@@ -170,7 +170,7 @@ const EmotionalSupportPanel: React.FC = () => {
           <HeartHandshake className="h-5 w-5 text-rose-500" />
           Emotional Support & Recovery
         </h2>
-        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
           Acknowledge the emotional toll, support recovery, and normalize asking for backup.
         </p>
       </div>
@@ -200,7 +200,7 @@ const EmotionalSupportPanel: React.FC = () => {
             </label>
 
             <div>
-              <p className="text-xs uppercase tracking-wide text-earth-600 dark:text-earth-400 mb-2">
+              <p className="text-xs uppercase tracking-wide text-earth-600 dark:text-earth-300 mb-2">
                 Quick stress tag for patron encounter
               </p>
               <div className="flex flex-wrap gap-2">
@@ -213,7 +213,7 @@ const EmotionalSupportPanel: React.FC = () => {
                       className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                         stressTags.includes(tag)
                           ? 'bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700'
-                          : 'bg-earth-100 text-earth-700 border-earth-200 dark:bg-earth-700 dark:text-earth-200 dark:border-earth-600'
+                          : 'bg-earth-100 text-earth-700 border-earth-200 dark:bg-earth-700 dark:text-earth-200 dark:border-earth-500'
                       }`}
                     >
                       <Tag className="inline h-3 w-3 mr-1" />
@@ -251,7 +251,7 @@ const EmotionalSupportPanel: React.FC = () => {
               />
               <span>
                 Set “Having a hard day” status
-                <span className="block text-xs text-earth-600 dark:text-earth-400 mt-1">
+                <span className="block text-xs text-earth-600 dark:text-earth-300 mt-1">
                   Teammates see your status and can step in with extra kindness.
                 </span>
               </span>
@@ -267,11 +267,11 @@ const EmotionalSupportPanel: React.FC = () => {
               <input
                 value={mentorFocus}
                 onChange={(event) => setMentorFocus(event.target.value)}
-                className="mt-2 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+                className="mt-2 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
                 placeholder="Example: de-escalation, confidence at service desk"
               />
             </label>
-            <p className="text-xs text-earth-600 dark:text-earth-400 flex items-center gap-1.5">
+            <p className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5" />
               {mentorFocus
                 ? `Matching request queued for ${mentorFocus}.`
@@ -283,10 +283,10 @@ const EmotionalSupportPanel: React.FC = () => {
               <input
                 value={peerMessage}
                 onChange={(event) => setPeerMessage(event.target.value)}
-                className="mt-2 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+                className="mt-2 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
               />
             </label>
-            <p className="text-xs text-earth-600 dark:text-earth-400">
+            <p className="text-xs text-earth-600 dark:text-earth-300">
               Suggested message preview: “{peerMessage || 'Sarah had a rough one'}”
             </p>
             <button
@@ -309,7 +309,7 @@ const EmotionalSupportPanel: React.FC = () => {
               <input
                 value={celebrationNote}
                 onChange={(event) => setCelebrationNote(event.target.value)}
-                className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-950"
+                className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-950"
                 placeholder="Share a win: helped a patron, supported a teammate, solved a challenge"
               />
               <button
@@ -332,7 +332,7 @@ const EmotionalSupportPanel: React.FC = () => {
               </p>
               <ul className="space-y-2">
                 {peerSupportChannels.map((channel) => (
-                  <li key={channel.title} className="text-xs text-earth-600 dark:text-earth-400">
+                  <li key={channel.title} className="text-xs text-earth-600 dark:text-earth-300">
                     <p className="font-semibold text-earth-800 dark:text-earth-200">{channel.title}</p>
                     <p>{channel.description}</p>
                   </li>
@@ -350,7 +350,7 @@ const EmotionalSupportPanel: React.FC = () => {
             <div className="flex items-center gap-2 text-earth-900 dark:text-white font-semibold">
               <Trophy className="h-4 w-4 text-amber-500" /> Recognition & Appreciation
             </div>
-            <p className="text-xs text-earth-600 dark:text-earth-400">
+            <p className="text-xs text-earth-600 dark:text-earth-300">
               Feeling valued reduces stress. Make appreciation visible, consistent, and easy to share.
             </p>
 
@@ -360,7 +360,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <input
                   value={giverName}
                   onChange={(event) => setGiverName(event.target.value)}
-                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
                 />
               </label>
               <label className="text-sm text-earth-700 dark:text-earth-300">
@@ -368,7 +368,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <input
                   value={recipientName}
                   onChange={(event) => setRecipientName(event.target.value)}
-                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
                 />
               </label>
             </div>
@@ -379,7 +379,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <select
                   value={recognitionChannel}
                   onChange={(event) => setRecognitionChannel(event.target.value as RecognitionChannel)}
-                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
                 >
                   <option value="peer kudos">Peer-to-peer kudos</option>
                   <option value="manager appreciation">Manager appreciation</option>
@@ -395,7 +395,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <select
                   value={praiseVisibility}
                   onChange={(event) => setPraiseVisibility(event.target.value as PraiseVisibility)}
-                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
                 >
                   <option value="public">Public praise</option>
                   <option value="private">Private praise</option>
@@ -407,7 +407,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <select
                   value={rewardOption}
                   onChange={(event) => setRewardOption(event.target.value as RewardOption)}
-                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+                  className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
                 >
                   <option value="coffee card">Coffee card</option>
                   <option value="extra break pass">Extra break pass</option>
@@ -424,7 +424,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 value={recognitionMessage}
                 onChange={(event) => setRecognitionMessage(event.target.value)}
                 placeholder="Call out what was done well and why it mattered."
-                className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+                className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
               />
             </label>
 
@@ -453,7 +453,7 @@ const EmotionalSupportPanel: React.FC = () => {
 
             {recognitionLog.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs uppercase tracking-wide text-earth-600 dark:text-earth-400">Recent recognition activity</p>
+                <p className="text-xs uppercase tracking-wide text-earth-600 dark:text-earth-300">Recent recognition activity</p>
                 <ul className="space-y-2">
                   {recognitionLog.slice(0, 4).map((entry) => (
                     <li
@@ -478,7 +478,7 @@ const EmotionalSupportPanel: React.FC = () => {
               {deEscalationScripts.map((script) => (
                 <li key={script.title} className="text-sm text-earth-700 dark:text-earth-300">
                   <p className="font-medium">{script.title}</p>
-                  <p className="text-earth-600 dark:text-earth-400">“{script.line}”</p>
+                  <p className="text-earth-600 dark:text-earth-300">“{script.line}”</p>
                 </li>
               ))}
             </ul>
@@ -499,7 +499,7 @@ const EmotionalSupportPanel: React.FC = () => {
               rows={3}
               value={reflection}
               onChange={(event) => setReflection(event.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+              className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
               placeholder="Capture a short reflection for yourself or your supervisor."
             />
             <button
@@ -519,7 +519,7 @@ const EmotionalSupportPanel: React.FC = () => {
               rows={3}
               value={ventEntry}
               onChange={(event) => setVentEntry(event.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900"
+              className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
               placeholder="Share what happened. This entry is anonymous to peers."
             />
             <button
@@ -552,7 +552,7 @@ const EmotionalSupportPanel: React.FC = () => {
               <p className="text-sm font-medium text-earth-800 dark:text-earth-200">
                 Cumulative emotional labor score: {emotionalLaborScore}
               </p>
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                 Based on flagged interactions, stress tags, and support submissions.
               </p>
               {emotionalLaborScore >= 6 && (

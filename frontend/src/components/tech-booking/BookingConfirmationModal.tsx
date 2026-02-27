@@ -74,33 +74,33 @@ Skill Level: ${booking.skill_level}
 
             <div className="space-y-2 text-sm">
               <div className="flex items-start gap-2">
-                <span className="font-medium text-earth-600 dark:text-earth-400 min-w-24">Topic:</span>
+                <span className="font-medium text-earth-600 dark:text-earth-300 min-w-24">Topic:</span>
                 <span className="text-earth-900 dark:text-earth-50">{booking.topic.replace(/_/g, ' ').toUpperCase()}</span>
               </div>
 
               <div className="flex items-start gap-2">
-                <Calendar className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5" />
+                <Calendar className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5" />
                 <div className="text-earth-900 dark:text-earth-50">
                   {format(startTime, 'EEEE, MMMM d, yyyy')}
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <Clock className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5" />
+                <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5" />
                 <div className="text-earth-900 dark:text-earth-50">
                   {format(startTime, 'h:mm a')} - {format(endTime, 'h:mm a')} ({duration} min)
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <User className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5" />
+                <User className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5" />
                 <div className="text-earth-900 dark:text-earth-50">
                   Skill Level: <span className="font-medium">{booking.skill_level.charAt(0).toUpperCase() + booking.skill_level.slice(1)}</span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <span className="font-medium text-earth-600 dark:text-earth-400 min-w-24">Status:</span>
+                <span className="font-medium text-earth-600 dark:text-earth-300 min-w-24">Status:</span>
                 <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-xs font-medium rounded-full">
                   {booking.status.replace(/_/g, ' ').toUpperCase()}
                 </span>
@@ -111,7 +111,7 @@ Skill Level: ${booking.skill_level}
           {/* Confirmation Code */}
           <div className="space-y-2">
             <Label className="text-sm font-semibold">Confirmation ID</Label>
-            <div className="flex items-center gap-2 p-3 bg-earth-100 dark:bg-earth-700 rounded border border-earth-300 dark:border-earth-600">
+            <div className="flex items-center gap-2 p-3 bg-earth-100 dark:bg-earth-700 rounded border border-earth-300 dark:border-earth-500">
               <code className="flex-1 font-mono text-sm">{booking.id}</code>
               <Button
                 size="sm"
@@ -153,10 +153,10 @@ Skill Level: ${booking.skill_level}
           {/* Contact Info */}
           {booking.contact_email && (
             <div className="flex items-start gap-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700 text-sm">
-              <Mail className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5 flex-shrink-0" />
+              <Mail className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5 flex-shrink-0" />
               <div>
                 <div className="font-medium text-earth-900 dark:text-earth-50">Confirmation sent to:</div>
-                <div className="text-earth-600 dark:text-earth-400">{booking.contact_email}</div>
+                <div className="text-earth-600 dark:text-earth-300">{booking.contact_email}</div>
               </div>
             </div>
           )}

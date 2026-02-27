@@ -73,7 +73,7 @@ export default function PrintJobQueue({
   if (isLoading && jobs.length === 0) {
     return (
       <div
-        className={`flex items-center justify-center py-12 text-earth-600 dark:text-earth-400 ${className}`}
+        className={`flex items-center justify-center py-12 text-earth-600 dark:text-earth-300 ${className}`}
       >
         <p>Loading queue...</p>
       </div>
@@ -83,7 +83,7 @@ export default function PrintJobQueue({
   if (jobs.length === 0) {
     return (
       <div
-        className={`flex flex-col items-center justify-center py-12 text-earth-600 dark:text-earth-400 ${className}`}
+        className={`flex flex-col items-center justify-center py-12 text-earth-600 dark:text-earth-300 ${className}`}
       >
         <p className="text-lg font-semibold">No print jobs</p>
         <p className="text-sm">The queue is empty</p>
@@ -195,13 +195,13 @@ function JobCard({ job, isSelected, onSelect }: JobCardProps) {
           <p className="font-semibold text-earth-800 dark:text-earth-100 truncate">
             {job.job_name}
           </p>
-          <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+          <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
             Code: <span className="font-mono font-bold">{job.release_code}</span>
           </p>
         </div>
         <PrintJobStatusBadge status={job.status} size="sm" />
       </div>
-      <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-400">
+      <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
         <span>
           {job.pages} {job.pages === 1 ? 'page' : 'pages'} × {job.copies}{' '}
           {job.copies === 1 ? 'copy' : 'copies'}

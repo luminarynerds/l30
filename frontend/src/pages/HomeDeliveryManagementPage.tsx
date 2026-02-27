@@ -355,7 +355,7 @@ export default function HomeDeliveryManagementPage() {
               <Home className="w-8 h-8 text-amber-600" />
               <div>
                 <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Home Delivery Service</h1>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Manage patron applications, volunteers, and deliveries</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Manage patron applications, volunteers, and deliveries</p>
               </div>
             </div>
           </div>
@@ -395,7 +395,7 @@ export default function HomeDeliveryManagementPage() {
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Active Patrons</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Active Patrons</p>
                     <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{summary.active_enrolled_patrons}</p>
                   </div>
                   <Users className="w-10 h-10 text-amber-500" />
@@ -405,7 +405,7 @@ export default function HomeDeliveryManagementPage() {
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Pending Applications</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Pending Applications</p>
                     <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{summary.pending_applications}</p>
                   </div>
                   <ClipboardList className="w-10 h-10 text-yellow-500" />
@@ -415,7 +415,7 @@ export default function HomeDeliveryManagementPage() {
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Active Volunteers</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Active Volunteers</p>
                     <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{summary.active_volunteers}</p>
                   </div>
                   <Heart className="w-10 h-10 text-red-500" />
@@ -425,7 +425,7 @@ export default function HomeDeliveryManagementPage() {
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Deliveries This Month</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Deliveries This Month</p>
                     <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{summary.total_deliveries_this_month}</p>
                   </div>
                   <Truck className="w-10 h-10 text-green-500" />
@@ -439,7 +439,7 @@ export default function HomeDeliveryManagementPage() {
                 <div className="flex items-center gap-3">
                   <Package className="w-8 h-8 text-blue-500" />
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Items Delivered This Month</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Items Delivered This Month</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{summary.total_items_delivered_this_month}</p>
                   </div>
                 </div>
@@ -449,7 +449,7 @@ export default function HomeDeliveryManagementPage() {
                 <div className="flex items-center gap-3">
                   <Star className="w-8 h-8 text-yellow-500" />
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Average Rating</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Average Rating</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                       {summary.average_delivery_rating?.toFixed(1) || 'N/A'}
                     </p>
@@ -461,7 +461,7 @@ export default function HomeDeliveryManagementPage() {
                 <div className="flex items-center gap-3">
                   <Clock className="w-8 h-8 text-purple-500" />
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Volunteer Hours This Month</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Volunteer Hours This Month</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{summary.total_volunteer_hours_this_month.toFixed(1)}</p>
                   </div>
                 </div>
@@ -508,10 +508,10 @@ export default function HomeDeliveryManagementPage() {
                     <Truck className="w-5 h-5 text-amber-600" />
                     <div>
                       <p className="font-medium text-earth-900 dark:text-earth-50">Delivery Management</p>
-                      <p className="text-xs text-earth-600 dark:text-earth-400">Day schedule, routes, tracking</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300">Day schedule, routes, tracking</p>
                     </div>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-400" />
+                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-300" />
                 </Link>
                 <Link
                   to="/staff/home-delivery/volunteers"
@@ -521,10 +521,10 @@ export default function HomeDeliveryManagementPage() {
                     <Heart className="w-5 h-5 text-amber-600" />
                     <div>
                       <p className="font-medium text-earth-900 dark:text-earth-50">Volunteer Coordination</p>
-                      <p className="text-xs text-earth-600 dark:text-earth-400">Roster, schedules, hours</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300">Roster, schedules, hours</p>
                     </div>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-400" />
+                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-300" />
                 </Link>
                 <Link
                   to="/staff/home-delivery/reports"
@@ -534,10 +534,10 @@ export default function HomeDeliveryManagementPage() {
                     <BarChart3 className="w-5 h-5 text-amber-600" />
                     <div>
                       <p className="font-medium text-earth-900 dark:text-earth-50">Reports & Analytics</p>
-                      <p className="text-xs text-earth-600 dark:text-earth-400">Stats, satisfaction, exports</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300">Stats, satisfaction, exports</p>
                     </div>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-400" />
+                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-300" />
                 </Link>
               </div>
             </div>
@@ -550,7 +550,7 @@ export default function HomeDeliveryManagementPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-300" />
                   <input
                     type="text"
                     placeholder="Search patrons..."
@@ -579,11 +579,11 @@ export default function HomeDeliveryManagementPage() {
               <table className="min-w-full divide-y divide-earth-200 dark:divide-earth-700">
                 <thead className="bg-earth-50 dark:bg-earth-900">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Patron</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Submitted</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Frequency</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Patron</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Submitted</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Frequency</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -592,7 +592,7 @@ export default function HomeDeliveryManagementPage() {
                       <td className="px-6 py-4">
                         <div>
                           <p className="font-medium text-earth-900 dark:text-earth-50">{app.patron_name}</p>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">{app.patron_library_card}</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-300">{app.patron_library_card}</p>
                         </div>
                       </td>
                       <td className="px-6 py-4">
@@ -600,10 +600,10 @@ export default function HomeDeliveryManagementPage() {
                           {app.status.replace('_', ' ')}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">
+                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">
                         {new Date(app.submitted_at).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400 capitalize">
+                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300 capitalize">
                         {app.preferred_frequency.replace('_', ' ')}
                       </td>
                       <td className="px-6 py-4">
@@ -623,7 +623,7 @@ export default function HomeDeliveryManagementPage() {
                   ))}
                   {filteredApplications.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-6 py-8 text-center text-earth-600 dark:text-earth-400">
+                      <td colSpan={5} className="px-6 py-8 text-center text-earth-600 dark:text-earth-300">
                         No applications found
                       </td>
                     </tr>
@@ -639,7 +639,7 @@ export default function HomeDeliveryManagementPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-4">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-300" />
                 <input
                   type="text"
                   placeholder="Search patrons..."
@@ -657,7 +657,7 @@ export default function HomeDeliveryManagementPage() {
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <h3 className="font-semibold text-earth-900 dark:text-earth-50">{enrollment.patron_name}</h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">{enrollment.patron_library_card}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-300">{enrollment.patron_library_card}</p>
                     </div>
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(enrollment.status)}`}>
                       {enrollment.status}
@@ -665,28 +665,28 @@ export default function HomeDeliveryManagementPage() {
                   </div>
 
                   <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400">
+                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300">
                       <Calendar className="w-4 h-4" />
                       <span className="capitalize">{enrollment.delivery_frequency.replace('_', ' ')} delivery</span>
                     </div>
-                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400">
+                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300">
                       <Phone className="w-4 h-4" />
                       <span>{enrollment.contact_phone}</span>
                     </div>
                     {enrollment.assigned_volunteer_name && (
-                      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400">
+                      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300">
                         <UserCheck className="w-4 h-4" />
                         <span>{enrollment.assigned_volunteer_name}</span>
                       </div>
                     )}
-                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400">
+                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300">
                       <Truck className="w-4 h-4" />
                       <span>{enrollment.total_deliveries} total deliveries</span>
                     </div>
                   </div>
 
                   <div className="mt-4 pt-4 border-t flex justify-between items-center">
-                    <span className="text-xs text-earth-600 dark:text-earth-400">
+                    <span className="text-xs text-earth-600 dark:text-earth-300">
                       Next: {enrollment.next_scheduled_delivery || 'Not scheduled'}
                     </span>
                     <button
@@ -712,12 +712,12 @@ export default function HomeDeliveryManagementPage() {
               <table className="min-w-full divide-y divide-earth-200 dark:divide-earth-700">
                 <thead className="bg-earth-50 dark:bg-earth-900">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Volunteer</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Recognition</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Deliveries</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Hours</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Volunteer</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Recognition</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Deliveries</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Hours</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -726,7 +726,7 @@ export default function HomeDeliveryManagementPage() {
                       <td className="px-6 py-4">
                         <div>
                           <p className="font-medium text-earth-900 dark:text-earth-50">{volunteer.user_name}</p>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">{volunteer.user_email}</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-300">{volunteer.user_email}</p>
                         </div>
                       </td>
                       <td className="px-6 py-4">
@@ -737,8 +737,8 @@ export default function HomeDeliveryManagementPage() {
                       <td className="px-6 py-4">
                         <span className="capitalize text-sm">{volunteer.recognition_level}</span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">{volunteer.total_deliveries}</td>
-                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">{volunteer.total_volunteer_hours.toFixed(1)}</td>
+                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">{volunteer.total_deliveries}</td>
+                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">{volunteer.total_volunteer_hours.toFixed(1)}</td>
                       <td className="px-6 py-4">
                         {volunteer.status === 'pending_approval' && (
                           <button
@@ -763,7 +763,7 @@ export default function HomeDeliveryManagementPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-300" />
                   <input
                     type="text"
                     placeholder="Search patrons..."
@@ -799,12 +799,12 @@ export default function HomeDeliveryManagementPage() {
               <table className="min-w-full divide-y divide-earth-200 dark:divide-earth-700">
                 <thead className="bg-earth-50 dark:bg-earth-900">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Patron</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Scheduled</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Items</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Route</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Patron</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Scheduled</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Items</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Route</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -813,7 +813,7 @@ export default function HomeDeliveryManagementPage() {
                       <td className="px-6 py-4">
                         <div>
                           <p className="font-medium text-earth-900 dark:text-earth-50">{delivery.patron_name}</p>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">{delivery.patron_library_card}</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-300">{delivery.patron_library_card}</p>
                         </div>
                       </td>
                       <td className="px-6 py-4">
@@ -821,11 +821,11 @@ export default function HomeDeliveryManagementPage() {
                           {delivery.status.replace(/_/g, ' ')}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">
+                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">
                         {new Date(delivery.scheduled_date).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">{delivery.items_count}</td>
-                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-400">{delivery.route_name || '-'}</td>
+                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">{delivery.items_count}</td>
+                      <td className="px-6 py-4 text-sm text-earth-600 dark:text-earth-300">{delivery.route_name || '-'}</td>
                       <td className="px-6 py-4">
                         <div className="flex gap-2">
                           {delivery.status === 'scheduled' && (
@@ -866,7 +866,7 @@ export default function HomeDeliveryManagementPage() {
                   ))}
                   {filteredDeliveries.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-6 py-8 text-center text-earth-600 dark:text-earth-400">
+                      <td colSpan={6} className="px-6 py-8 text-center text-earth-600 dark:text-earth-300">
                         No deliveries found
                       </td>
                     </tr>
@@ -896,7 +896,7 @@ export default function HomeDeliveryManagementPage() {
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <h3 className="font-semibold text-earth-900 dark:text-earth-50">{route.name}</h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">{new Date(route.date).toLocaleDateString()}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-300">{new Date(route.date).toLocaleDateString()}</p>
                     </div>
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(route.status)}`}>
                       {route.status.replace('_', ' ')}
@@ -905,23 +905,23 @@ export default function HomeDeliveryManagementPage() {
 
                   <div className="space-y-2 text-sm">
                     {route.volunteer_name && (
-                      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400">
+                      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300">
                         <UserCheck className="w-4 h-4" />
                         <span>{route.volunteer_name}</span>
                       </div>
                     )}
-                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400">
+                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300">
                       <Truck className="w-4 h-4" />
                       <span>
                         {route.completed_stops}/{route.total_stops} stops completed
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400">
+                    <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300">
                       <Package className="w-4 h-4" />
                       <span>{route.total_items} total items</span>
                     </div>
                     {route.estimated_duration_minutes && (
-                      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400">
+                      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300">
                         <Clock className="w-4 h-4" />
                         <span>{route.estimated_duration_minutes} min estimated</span>
                       </div>
@@ -938,7 +938,7 @@ export default function HomeDeliveryManagementPage() {
           <div className="space-y-4">
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
               <h3 className="text-lg font-semibold mb-2">Patron Reading Preferences &amp; Contact Info</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+              <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
                 Select an enrolled patron to view and manage their reading preferences and delivery contact information.
               </p>
               <div className="flex items-center gap-4">
@@ -991,7 +991,7 @@ export default function HomeDeliveryManagementPage() {
                   </div>
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs text-earth-600 dark:text-earth-400 mb-1">Phone Number</label>
+                      <label className="block text-xs text-earth-600 dark:text-earth-300 mb-1">Phone Number</label>
                       {editingContactInfo ? (
                         <input
                           type="tel"
@@ -1004,7 +1004,7 @@ export default function HomeDeliveryManagementPage() {
                       )}
                     </div>
                     <div>
-                      <label className="block text-xs text-earth-600 dark:text-earth-400 mb-1">Delivery Instructions</label>
+                      <label className="block text-xs text-earth-600 dark:text-earth-300 mb-1">Delivery Instructions</label>
                       {editingContactInfo ? (
                         <textarea
                           value={editInstructions}
@@ -1018,14 +1018,14 @@ export default function HomeDeliveryManagementPage() {
                       )}
                     </div>
                     <div>
-                      <label className="block text-xs text-earth-600 dark:text-earth-400 mb-1">Delivery Frequency</label>
+                      <label className="block text-xs text-earth-600 dark:text-earth-300 mb-1">Delivery Frequency</label>
                       <p className="text-earth-900 dark:text-earth-50 capitalize">{selectedEnrollmentForPrefs.delivery_frequency.replace('_', ' ')}</p>
                     </div>
                     {selectedEnrollmentForPrefs.alternate_contact_name && (
                       <div>
-                        <label className="block text-xs text-earth-600 dark:text-earth-400 mb-1">Emergency / Alternate Contact</label>
+                        <label className="block text-xs text-earth-600 dark:text-earth-300 mb-1">Emergency / Alternate Contact</label>
                         <p className="text-earth-900 dark:text-earth-50">{selectedEnrollmentForPrefs.alternate_contact_name}</p>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">{selectedEnrollmentForPrefs.alternate_contact_phone}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">{selectedEnrollmentForPrefs.alternate_contact_phone}</p>
                       </div>
                     )}
                   </div>
@@ -1042,7 +1042,7 @@ export default function HomeDeliveryManagementPage() {
                     <div className="space-y-3 text-sm">
                       {readingPrefs.preferred_genres.length > 0 && (
                         <div>
-                          <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Preferred Genres</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Preferred Genres</p>
                           <div className="flex flex-wrap gap-1">
                             {readingPrefs.preferred_genres.map((g) => (
                               <span key={g} className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 rounded text-xs">{g}</span>
@@ -1052,7 +1052,7 @@ export default function HomeDeliveryManagementPage() {
                       )}
                       {readingPrefs.excluded_genres.length > 0 && (
                         <div>
-                          <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Excluded Genres</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Excluded Genres</p>
                           <div className="flex flex-wrap gap-1">
                             {readingPrefs.excluded_genres.map((g) => (
                               <span key={g} className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 rounded text-xs">{g}</span>
@@ -1062,17 +1062,17 @@ export default function HomeDeliveryManagementPage() {
                       )}
                       {readingPrefs.favorite_authors.length > 0 && (
                         <div>
-                          <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Favorite Authors</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Favorite Authors</p>
                           <p className="text-earth-700 dark:text-earth-200">{readingPrefs.favorite_authors.join(', ')}</p>
                         </div>
                       )}
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Format Preferences</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Format Preferences</p>
                           <p className="text-earth-700 dark:text-earth-200">{readingPrefs.format_preferences.join(', ') || '—'}</p>
                         </div>
                         <div>
-                          <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Content Rating</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Content Rating</p>
                           <p className="text-earth-700 dark:text-earth-200 capitalize">{readingPrefs.content_rating}</p>
                         </div>
                       </div>
@@ -1089,11 +1089,11 @@ export default function HomeDeliveryManagementPage() {
                       </div>
                       {readingPrefs.current_series.length > 0 && (
                         <div>
-                          <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Current Series</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Current Series</p>
                           {readingPrefs.current_series.map((s, i) => (
                             <div key={i} className="text-xs text-earth-700 dark:text-earth-200">
                               <span className="font-medium">{s.series_name}</span>
-                              {s.last_read_book && <span className="text-earth-600 dark:text-earth-400"> — last read: {s.last_read_book}</span>}
+                              {s.last_read_book && <span className="text-earth-600 dark:text-earth-300"> — last read: {s.last_read_book}</span>}
                               {s.next_book && <span className="text-green-700 dark:text-green-300"> → next: {s.next_book}</span>}
                             </div>
                           ))}
@@ -1101,13 +1101,13 @@ export default function HomeDeliveryManagementPage() {
                       )}
                       {readingPrefs.notes && (
                         <div>
-                          <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Notes</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Notes</p>
                           <p className="text-earth-700 dark:text-earth-200 italic">{readingPrefs.notes}</p>
                         </div>
                       )}
                     </div>
                   ) : (
-                    <p className="text-sm text-earth-600 dark:text-earth-400">No reading preferences set for this patron.</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">No reading preferences set for this patron.</p>
                   )}
                 </div>
               </div>
@@ -1119,7 +1119,7 @@ export default function HomeDeliveryManagementPage() {
         {activeTab === 'reports' && (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
             <h3 className="text-lg font-semibold mb-4">Home Delivery Service Reports</h3>
-            <p className="text-earth-600 dark:text-earth-400 mb-4">
+            <p className="text-earth-600 dark:text-earth-300 mb-4">
               View detailed analytics, satisfaction metrics, and data exports on the dedicated reports page.
             </p>
             <Link
@@ -1143,17 +1143,17 @@ export default function HomeDeliveryManagementPage() {
 
               <div className="space-y-4">
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Patron</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Patron</p>
                   <p className="font-medium">{selectedApplication.patron_name}</p>
                 </div>
 
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Reason for Service</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Reason for Service</p>
                   <p className="text-earth-700 dark:text-earth-200">{selectedApplication.reason}</p>
                 </div>
 
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Delivery Address</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Delivery Address</p>
                   <p className="text-earth-700 dark:text-earth-200">{selectedApplication.delivery_address}</p>
                 </div>
 

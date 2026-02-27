@@ -39,7 +39,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.
   },
   closed: {
     label: 'Closed',
-    color: 'bg-earth-100 text-earth-600 border-earth-200 dark:bg-earth-700 dark:text-earth-400 dark:border-earth-600',
+    color: 'bg-earth-100 text-earth-600 border-earth-200 dark:bg-earth-700 dark:text-earth-300 dark:border-earth-500',
     icon: <FileText className="w-3.5 h-3.5" />,
     description: 'This inquiry has been resolved and closed.',
   },
@@ -80,7 +80,7 @@ function InquiryProgressBar({ status }: { status: string }) {
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                   : isCurrent
                     ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light'
-                    : 'bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-400'
+                    : 'bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-300'
               )}
             >
               {isPast ? (
@@ -94,7 +94,7 @@ function InquiryProgressBar({ status }: { status: string }) {
               <ArrowRight
                 className={clsx(
                   'w-4 h-4 mx-1 flex-shrink-0',
-                  isPast ? 'text-green-400' : 'text-earth-300 dark:text-earth-400'
+                  isPast ? 'text-green-400' : 'text-earth-300 dark:text-earth-300'
                 )}
               />
             )}
@@ -133,7 +133,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-1">
             {inquiry.description}
           </p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 flex items-center gap-1">
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
             <Clock className="w-3 h-3" />
             Submitted {new Date(inquiry.created_at).toLocaleDateString()}
           </p>
@@ -147,7 +147,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
         <div className="border-t border-lsc-border dark:border-earth-700 p-5 space-y-4">
           {/* Progress bar */}
           <div>
-            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider mb-2">
+            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-2">
               Status Progress
             </p>
             <InquiryProgressBar status={inquiry.status} />
@@ -158,7 +158,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
 
           {/* Description */}
           <div>
-            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider mb-1">
+            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
               Your Question
             </p>
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
@@ -168,7 +168,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
 
           {inquiry.current_challenges && (
             <div>
-              <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider mb-1">
+              <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
                 Challenges Mentioned
               </p>
               <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
@@ -411,7 +411,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               className={clsx(inputClass, 'resize-none')}
               placeholder="Tell Patricia about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them."
             />
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
               The more detail you provide, the better Patricia can help you.
             </p>
           </div>
@@ -457,7 +457,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           <Send className="w-4 h-4" />
           {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
         </button>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
           Response within 2 business days
         </p>
       </div>
@@ -579,7 +579,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                   'flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-colors -mb-px',
                   activeTab === tab.id
                     ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 )}
               >
                 {tab.icon}
@@ -651,7 +651,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                             Course #{enrollment.course_id}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             Enrolled {new Date(enrollment.enrolled_at).toLocaleDateString()}
                           </p>
                         </div>
@@ -703,9 +703,9 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           </div>
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Genealogy Training Courses</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Learn research skills with free courses</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Learn research skills with free courses</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 ml-auto group-hover:text-lsc-orange transition-colors" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
         </a>
         <a
           href="/genealogy/archives"
@@ -716,9 +716,9 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           </div>
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Community Archives</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Browse historical records contributed by the community</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Browse historical records contributed by the community</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 ml-auto group-hover:text-lsc-orange transition-colors" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
         </a>
       </div>
     </div>

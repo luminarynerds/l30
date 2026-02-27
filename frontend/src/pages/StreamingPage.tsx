@@ -72,9 +72,9 @@ export default function StreamingPage() {
     return (
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
-          <Play className="w-16 h-16 mx-auto mb-4 text-earth-500 dark:text-earth-400" />
+          <Play className="w-16 h-16 mx-auto mb-4 text-earth-500 dark:text-earth-300" />
           <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-2">Sign in to access streaming</h2>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Log in to your library account to browse and check out streaming content.
           </p>
         </div>
@@ -280,7 +280,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
               Search
             </button>
           </div>
-          <p id={searchHelpTextId} className="text-sm text-earth-600 dark:text-earth-400">
+          <p id={searchHelpTextId} className="text-sm text-earth-600 dark:text-earth-300">
             Enter a title, creator, or keyword. Use filters to narrow results before searching.
           </p>
           {hasActiveFilters && (
@@ -301,13 +301,13 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
       {/* Results */}
       {searched && (
         <div id={searchResultsId} aria-live="polite" aria-atomic="true">
-          <p className="text-earth-600 dark:text-earth-400 mb-4" role="status">
+          <p className="text-earth-600 dark:text-earth-300 mb-4" role="status">
             {results.length} result{results.length !== 1 ? 's' : ''} found
           </p>
           {results.length === 0 ? (
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
               <Search className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-              <p className="text-earth-600 dark:text-earth-400">No results found. Try a different search.</p>
+              <p className="text-earth-600 dark:text-earth-300">No results found. Try a different search.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
@@ -351,9 +351,9 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                   <div className="p-3">
                     <h3 className="font-medium text-earth-900 dark:text-earth-50 line-clamp-2 text-sm">{item.title}</h3>
                     {item.author && (
-                      <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 truncate">{item.author}</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 truncate">{item.author}</p>
                     )}
-                    <div className="flex items-center gap-2 mt-2 text-xs text-earth-600 dark:text-earth-400">
+                    <div className="flex items-center gap-2 mt-2 text-xs text-earth-600 dark:text-earth-300">
                       <span>{formatContentType(item.content_type)}</span>
                       {item.duration_minutes && (
                         <>
@@ -384,7 +384,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 <h2 id="streaming-item-title" className="text-xl font-bold text-earth-900 dark:text-earth-50">{selectedItem.title}</h2>
                 <button
                   onClick={() => setSelectedItem(null)}
-                  className="text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300"
+                  className="text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
                   aria-label="Close item details"
                 >
                   <X className="w-6 h-6" />
@@ -407,7 +407,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 </div>
                 <div className="flex-1">
                   {selectedItem.author && (
-                    <p className="text-earth-600 dark:text-earth-400 mb-2">By {selectedItem.author}</p>
+                    <p className="text-earth-600 dark:text-earth-300 mb-2">By {selectedItem.author}</p>
                   )}
                   <div className="flex flex-wrap gap-2 mb-4">
                     <span className="text-sm px-3 py-1 bg-earth-100 dark:bg-earth-700 rounded-full">
@@ -430,11 +430,11 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                     )}
                   </div>
                   {selectedItem.description && (
-                    <p className="text-earth-600 dark:text-earth-400 text-sm mb-4 line-clamp-4">
+                    <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-4">
                       {selectedItem.description}
                     </p>
                   )}
-                  <div className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+                  <div className="text-sm text-earth-600 dark:text-earth-300 mb-4">
                     Available on{' '}
                     <span className="font-medium">
                       {selectedItem.service_name
@@ -513,8 +513,8 @@ function CheckoutsTab({
         {checkouts.length === 0 ? (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <Play className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-            <p className="text-earth-600 dark:text-earth-400">You have no active checkouts right now.</p>
-            <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+            <p className="text-earth-600 dark:text-earth-300">You have no active checkouts right now.</p>
+            <p className="text-sm text-earth-500 dark:text-earth-300 mt-1">
               Search for content to start watching or listening
             </p>
           </div>
@@ -538,7 +538,7 @@ function CheckoutsTab({
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-earth-900 dark:text-earth-50">{checkout.item_title}</h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">
+                    <p className="text-sm text-earth-600 dark:text-earth-300">
                       {checkout.service_name ? formatServiceName(checkout.service_name as unknown) : ''} •{' '}
                       {checkout.item_content_type
                         ? formatContentType(checkout.item_content_type)
@@ -551,7 +551,7 @@ function CheckoutsTab({
                           {getCheckoutTimeRemaining(checkout)}
                         </span>
                       ) : (
-                        <span className="text-sm text-earth-600 dark:text-earth-400 flex items-center gap-1">
+                        <span className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
                           <Clock className="w-4 h-4" />
                           {getCheckoutTimeRemaining(checkout)}
                         </span>
@@ -615,7 +615,7 @@ function CheckoutsTab({
                     </div>
                     <div>
                       <p className="font-medium text-earth-900 dark:text-earth-50">{checkout.item_title}</p>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         {new Date(checkout.checked_out_at).toLocaleDateString()}
                       </p>
                     </div>
@@ -623,7 +623,7 @@ function CheckoutsTab({
                   <span
                     className={`text-sm px-3 py-1 rounded-full ${
                       checkout.status === 'returned'
-                        ? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                        ? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                         : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'
                     }`}
                   >
@@ -645,7 +645,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
         <div className="p-6 border-b">
           <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Monthly Checkout Limits</h2>
-          <p className="text-earth-600 dark:text-earth-400 mt-1">
+          <p className="text-earth-600 dark:text-earth-300 mt-1">
             Your streaming checkout limits reset on the 1st of each month
           </p>
         </div>
@@ -667,7 +667,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                   </div>
                   <div>
                     <h3 className="font-semibold text-earth-900 dark:text-earth-50">{service.service_name}</h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">
+                    <p className="text-sm text-earth-600 dark:text-earth-300">
                       Resets {new Date(service.limit_reset_date).toLocaleDateString()}
                     </p>
                   </div>
@@ -675,12 +675,12 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 <div className="text-right">
                   <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                     {service.remaining_checkouts}
-                    <span className="text-lg text-earth-500 dark:text-earth-400 font-normal">
+                    <span className="text-lg text-earth-500 dark:text-earth-300 font-normal">
                       {' '}
                       / {service.monthly_limit}
                     </span>
                   </p>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">checkouts remaining this month</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">checkouts remaining this month</p>
                 </div>
               </div>
 
@@ -703,7 +703,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 />
               </div>
 
-              <p className="text-sm text-earth-600 dark:text-earth-400 mt-3">
+              <p className="text-sm text-earth-600 dark:text-earth-300 mt-3">
                 You have used {service.current_month_checkouts} of your {service.monthly_limit}{' '}
                 monthly checkouts
               </p>
@@ -759,5 +759,5 @@ function ContentTypeIcon({
   const Icon = icons[type] || Play
   const sizeClass = size === 'large' ? 'w-12 h-12' : 'w-6 h-6'
 
-  return <Icon className={`${sizeClass} text-earth-500 dark:text-earth-400`} />
+  return <Icon className={`${sizeClass} text-earth-500 dark:text-earth-300`} />
 }

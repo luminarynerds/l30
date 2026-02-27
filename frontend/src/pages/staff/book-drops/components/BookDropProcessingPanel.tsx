@@ -67,7 +67,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
               {session.total_items}
             </p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Items Processed</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Items Processed</p>
           </div>
           <button
             onClick={onEndSession}

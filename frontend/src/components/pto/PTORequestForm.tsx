@@ -139,7 +139,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
           name="pto_type"
           value={formData.pto_type}
           onChange={handleChange}
-          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
         >
           <option value="vacation">Vacation (return refreshed)</option>
           <option value="sick">Sick Leave</option>
@@ -159,7 +159,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
             name="start_date"
             value={formData.start_date}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             required
           />
         </div>
@@ -170,7 +170,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
             name="end_date"
             value={formData.end_date}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             required
           />
         </div>
@@ -252,7 +252,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
           onChange={handleChange}
           placeholder="e.g., Family vacation, medical appointment, personal time to recharge"
           rows={2}
-          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
         />
       </div>
 
@@ -277,7 +277,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
               name="recurrence_rule"
               value={formData.recurrence_rule || ''}
               onChange={handleChange}
-              className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-600 rounded focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">Select Pattern...</option>
               <option value="FREQ=WEEKLY;BYDAY=MO">Every Monday</option>
@@ -301,7 +301,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
             type="file"
             accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
             onChange={handleDocumentationChange}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm"
           />
           {documentationFile && (
             <p className="text-xs text-green-600 dark:text-green-400 mt-1">✓ File ready: {documentationFile.name}</p>
@@ -315,7 +315,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
           <Lightbulb className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="font-medium text-earth-900 dark:text-earth-50">Plan Ahead for Success</h3>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Help your team manage coverage and ensure a smooth transition.</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Help your team manage coverage and ensure a smooth transition.</p>
           </div>
         </div>
 
@@ -328,7 +328,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
             onChange={handleChange}
             placeholder="e.g., Sarah will handle client calls, John covers urgent emails. Coverage is manageable!"
             rows={2}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
           />
         </div>
 
@@ -341,7 +341,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
             onChange={handleChange}
             placeholder="Key tasks to delegate: Project X review, Team meeting prep, Report compilation"
             rows={2}
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
           />
         </div>
 
@@ -352,11 +352,11 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
             name="auto_delegate"
             checked={formData.auto_delegate}
             onChange={handleChange}
-            className="w-4 h-4 mt-1 text-indigo-600 border-earth-300 dark:border-earth-600 rounded focus:ring-indigo-500"
+            className="w-4 h-4 mt-1 text-indigo-600 border-earth-300 dark:border-earth-500 rounded focus:ring-indigo-500"
           />
           <div>
             <p className="text-sm font-medium text-earth-700 dark:text-earth-200">Auto-delegate critical tasks</p>
-            <p className="text-xs text-earth-600 dark:text-earth-400">Let the system suggest task assignments while you're away</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">Let the system suggest task assignments while you're away</p>
           </div>
         </label>
 
@@ -367,11 +367,11 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
             name="gradual_return_enabled"
             checked={formData.gradual_return_enabled}
             onChange={handleChange}
-            className="w-4 h-4 mt-1 text-indigo-600 border-earth-300 dark:border-earth-600 rounded focus:ring-indigo-500"
+            className="w-4 h-4 mt-1 text-indigo-600 border-earth-300 dark:border-earth-500 rounded focus:ring-indigo-500"
           />
           <div>
             <p className="text-sm font-medium text-earth-700 dark:text-earth-200">Gradual inbox return</p>
-            <p className="text-xs text-earth-600 dark:text-earth-400">Return refreshed, not buried-messages trickle in over 3 days</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">Return refreshed, not buried-messages trickle in over 3 days</p>
           </div>
         </label>
       </div>
@@ -401,7 +401,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200 font-medium rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50"
+          className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200 font-medium rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50"
         >
           Cancel
         </button>

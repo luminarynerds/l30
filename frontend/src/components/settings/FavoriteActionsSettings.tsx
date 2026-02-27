@@ -97,7 +97,7 @@ export function FavoriteActionsSettings() {
                 className={`p-4 rounded-lg border-2 transition-all text-left ${
                   favorited
                     ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
-                    : 'border-earth-200 dark:border-earth-600 bg-earth-50 dark:bg-earth-700/50 hover:border-earth-300 dark:hover:border-earth-500'
+                    : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/50 hover:border-earth-300 dark:hover:border-earth-500'
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -105,7 +105,7 @@ export function FavoriteActionsSettings() {
                     <h4 className="font-medium text-earth-900 dark:text-white">
                       {action.label}
                     </h4>
-                    <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                       {action.id}
                     </p>
                   </div>
@@ -113,7 +113,7 @@ export function FavoriteActionsSettings() {
                     className={`text-xl ${
                       favorited
                         ? 'text-blue-600 dark:text-blue-400'
-                        : 'text-earth-300 dark:text-earth-400'
+                        : 'text-earth-300 dark:text-earth-300'
                     }`}
                   >
                     ★
@@ -141,7 +141,7 @@ export function FavoriteActionsSettings() {
                       type="button"
                       onClick={() => moveFavorite(idx, -1)}
                       disabled={idx === 0}
-                      className="px-2 py-1 rounded text-xs border border-earth-300 dark:border-earth-600 disabled:opacity-50"
+                      className="px-2 py-1 rounded text-xs border border-earth-300 dark:border-earth-500 disabled:opacity-50"
                     >
                       ↑
                     </button>
@@ -149,7 +149,7 @@ export function FavoriteActionsSettings() {
                       type="button"
                       onClick={() => moveFavorite(idx, 1)}
                       disabled={idx === draft.length - 1}
-                      className="px-2 py-1 rounded text-xs border border-earth-300 dark:border-earth-600 disabled:opacity-50"
+                      className="px-2 py-1 rounded text-xs border border-earth-300 dark:border-earth-500 disabled:opacity-50"
                     >
                       ↓
                     </button>

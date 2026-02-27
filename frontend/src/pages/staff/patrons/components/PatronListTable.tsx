@@ -156,7 +156,7 @@ export function PatronListTable({
         {/* Sort Bar */}
         {onSortChange && (
           <div className="mt-3 flex items-center gap-1 flex-wrap">
-            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mr-1">Sort:</span>
+            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mr-1">Sort:</span>
             {SORT_OPTIONS.map(({ field, label }) => (
               <button
                 key={field}
@@ -164,7 +164,7 @@ export function PatronListTable({
                 className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg transition-colors ${
                   sortBy === field
                     ? "bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light font-medium"
-                    : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    : "text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
                 aria-label={`Sort by ${label}${sortBy === field ? `, currently ${sortDirection === "asc" ? "ascending" : "descending"}` : ""}`}
               >
@@ -248,7 +248,7 @@ export function PatronListTable({
                           aria-hidden="true"
                         />
                       ) : (
-                        <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                        <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
                       )}
                     </button>
                   )}
@@ -338,7 +338,7 @@ export function PatronListTable({
                       aria-hidden="true"
                     />
                   ) : (
-                    <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                    <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
                   )}
                 </button>
               )}

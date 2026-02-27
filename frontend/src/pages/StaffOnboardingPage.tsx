@@ -146,7 +146,7 @@ export default function StaffOnboardingPage() {
         <div className="flex justify-between items-center mb-4">
           <div>
             <h1 className="text-3xl font-bold">Staff Onboarding</h1>
-            <p className="text-earth-600 dark:text-earth-400 mt-2">
+            <p className="text-earth-600 dark:text-earth-300 mt-2">
               Manage and track the onboarding process for new staff members
             </p>
           </div>
@@ -164,10 +164,10 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-earth-600 dark:text-earth-400">Total</p>
+                  <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Total</p>
                   <p className="text-2xl font-bold mt-1">{summary.total_onboarding_count}</p>
                 </div>
-                <Users className="w-8 h-8 text-earth-500 dark:text-earth-400 opacity-50" />
+                <Users className="w-8 h-8 text-earth-500 dark:text-earth-300 opacity-50" />
               </div>
             </CardContent>
           </Card>
@@ -176,7 +176,7 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-earth-600 dark:text-earth-400">In Progress</p>
+                  <p className="text-sm font-medium text-earth-600 dark:text-earth-300">In Progress</p>
                   <p className="text-2xl font-bold mt-1 text-blue-600">
                     {summary.in_progress_count}
                   </p>
@@ -190,7 +190,7 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-earth-600 dark:text-earth-400">Completed</p>
+                  <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Completed</p>
                   <p className="text-2xl font-bold mt-1 text-green-600">
                     {summary.completed_count}
                   </p>
@@ -204,7 +204,7 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-earth-600 dark:text-earth-400">Pending</p>
+                  <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Pending</p>
                   <p className="text-2xl font-bold mt-1 text-orange-600">
                     {summary.pending_count}
                   </p>
@@ -218,7 +218,7 @@ export default function StaffOnboardingPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-earth-600 dark:text-earth-400">Overdue</p>
+                  <p className="text-sm font-medium text-earth-600 dark:text-earth-300">Overdue</p>
                   <p className="text-2xl font-bold mt-1 text-red-600">{summary.overdue_count}</p>
                 </div>
                 <TrendingUp className="w-8 h-8 text-red-400 opacity-50" />
@@ -234,26 +234,26 @@ export default function StaffOnboardingPage() {
             <BookOpenCheck className="w-5 h-5 text-blue-600" />
             Role Clarity Toolkit
           </CardTitle>
-          <p className="text-sm text-earth-600 dark:text-earth-400">Know what you are supposed to do and who to call next.</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">Know what you are supposed to do and who to call next.</p>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
             <Card className="border-dashed">
               <CardContent className="pt-6">
-                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><UserCog className="w-4 h-4 text-earth-600 dark:text-earth-400" />Decision authority</p>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Each role card shows what that role can decide without waiting for approval.</p>
+                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><UserCog className="w-4 h-4 text-earth-600 dark:text-earth-300" />Decision authority</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Each role card shows what that role can decide without waiting for approval.</p>
               </CardContent>
             </Card>
             <Card className="border-dashed">
               <CardContent className="pt-6">
-                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-earth-600 dark:text-earth-400" />Escalation path</p>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Follow the listed chain when issues become risky, unclear, or time-sensitive.</p>
+                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-earth-600 dark:text-earth-300" />Escalation path</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Follow the listed chain when issues become risky, unclear, or time-sensitive.</p>
               </CardContent>
             </Card>
             <Card className="border-dashed">
               <CardContent className="pt-6">
-                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><UsersRound className="w-4 h-4 text-earth-600 dark:text-earth-400" />Cross-training visibility</p>
-                <p className="text-sm text-earth-600 dark:text-earth-400">See who can cover each gap so service stays stable when someone is out.</p>
+                <p className="text-sm font-semibold mb-2 flex items-center gap-2"><UsersRound className="w-4 h-4 text-earth-600 dark:text-earth-300" />Cross-training visibility</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">See who can cover each gap so service stays stable when someone is out.</p>
               </CardContent>
             </Card>
           </div>
@@ -270,7 +270,7 @@ export default function StaffOnboardingPage() {
                   <p className="text-sm"><strong>This is not your responsibility:</strong> {duty.notOwns}</p>
                   <p className="text-sm"><strong>Escalation:</strong> {duty.escalation}</p>
                   <p className="text-sm"><strong>Decision authority:</strong> {duty.authority}</p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400">Reference: {duty.policyRef}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">Reference: {duty.policyRef}</p>
                 </CardContent>
               </Card>
             ))}
@@ -285,7 +285,7 @@ export default function StaffOnboardingPage() {
                     <Badge variant="outline">{index + 1}</Badge>
                     <span className="flex-1">{step}</span>
                     {index < whenInDoubtSteps.length - 1 && (
-                      <ArrowRight className="w-4 h-4 text-earth-500 dark:text-earth-400 mt-0.5" />
+                      <ArrowRight className="w-4 h-4 text-earth-500 dark:text-earth-300 mt-0.5" />
                     )}
                   </li>
                 ))}
@@ -320,7 +320,7 @@ export default function StaffOnboardingPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-3">Goal: cover each other&apos;s gaps without dropping service quality.</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-3">Goal: cover each other&apos;s gaps without dropping service quality.</p>
             </CardContent>
           </Card>
         </CardContent>
@@ -398,7 +398,7 @@ export default function StaffOnboardingPage() {
           <Card className="border-dashed">
             <CardContent className="pt-12 text-center pb-12">
               <Users className="w-12 h-12 text-earth-300 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-400 mb-4">No onboarding records found</p>
+              <p className="text-earth-600 dark:text-earth-300 mb-4">No onboarding records found</p>
               <Button onClick={handleCreateNew} variant="outline" className="gap-2">
                 <Plus className="w-4 h-4" />
                 Create First Onboarding

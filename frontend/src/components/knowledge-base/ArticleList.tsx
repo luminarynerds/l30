@@ -87,7 +87,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
             <select
               value={selectedCategory}
               onChange={e => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
             >
               <option value="">All Categories</option>
               {categories.map(cat => (
@@ -104,7 +104,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
             <select
               value={selectedType}
               onChange={e => setSelectedType(e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
             >
               <option value="">All Types</option>
               {contentTypes.map(type => (
@@ -122,7 +122,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
         {isLoading && (
           <div className="text-center py-12">
             <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <p className="mt-4 text-earth-600 dark:text-earth-400">Loading articles...</p>
+            <p className="mt-4 text-earth-600 dark:text-earth-300">Loading articles...</p>
           </div>
         )}
 
@@ -134,7 +134,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
 
         {articles && articles.length === 0 && (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-            <p className="text-earth-600 dark:text-earth-400">No articles found. Try adjusting your filters.</p>
+            <p className="text-earth-600 dark:text-earth-300">No articles found. Try adjusting your filters.</p>
           </div>
         )}
 
@@ -159,7 +159,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
                     {article.title}
                   </h3>
                   {article.description && (
-                    <p className="text-earth-600 dark:text-earth-400 text-sm line-clamp-2">
+                    <p className="text-earth-600 dark:text-earth-300 text-sm line-clamp-2">
                       {article.description}
                     </p>
                   )}
@@ -167,7 +167,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
               </div>
 
               {/* Stats */}
-              <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
+              <div className="flex items-center gap-6 mt-4 pt-4 border-t border-earth-100 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
                 <div className="flex items-center gap-1">
                   <Eye className="w-4 h-4" />
                   {article.view_count} views

@@ -109,7 +109,7 @@ export function AudiobookCard({
             {title}
           </h3>
           {narrator_name && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
               Narrated by {narrator_name}
             </p>
           )}
@@ -143,19 +143,19 @@ export function AudiobookCard({
                   {average_rating.toFixed(1)}
                 </span>
                 {rating_count > 0 && (
-                  <span className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <span className="text-lsc-dark/50 dark:text-lsc-cream/70">
                     ({rating_count})
                   </span>
                 )}
               </>
             ) : (
-              <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No ratings</span>
+              <span className="text-lsc-dark/50 dark:text-lsc-cream/70">No ratings</span>
             )}
           </div>
         </div>
 
         {/* Availability Info */}
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1">
+        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
           <span>
             {available_copies} of {total_copies} available
           </span>

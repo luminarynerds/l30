@@ -284,7 +284,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                       {lesson.completed ? (
                         <CheckCircle aria-hidden="true" className="w-6 h-6 text-green-600 dark:text-green-400" />
                       ) : lesson.locked ? (
-                        <Lock aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                        <Lock aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70" />
                       ) : (
                         <Play aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
                       )}
@@ -299,7 +299,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                         lesson.completed
                           ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300'
                           : lesson.locked
-                            ? 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed'
+                            ? 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 cursor-not-allowed'
                             : 'bg-lsc-orange text-white hover:bg-lsc-orange'
                       }`}
                     >

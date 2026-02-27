@@ -177,7 +177,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       case "weak":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
-        return "text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700"
+        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -190,7 +190,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       case "medium":
         return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
       default:
-        return "text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700"
+        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -338,7 +338,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                           <span className={`px-2 py-1 text-xs font-medium rounded-full ${getConfidentialityColor(state.confidentiality_strength)}`}>
                             {state.confidentiality_strength}
                           </span>
-                          <ChevronRight className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                          <ChevronRight className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
                         </div>
                       </button>
                     ))}
@@ -488,7 +488,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             {alert.description}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                             Created: {new Date(alert.created_at).toLocaleString()}
                           </p>
                         </div>

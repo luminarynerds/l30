@@ -68,7 +68,7 @@ export function RoomDetail({
                 value={formData.name}
                 onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Study Room A"
               />
             </div>
@@ -80,7 +80,7 @@ export function RoomDetail({
               <select
                 value={formData.room_type}
                 onChange={e => setFormData(prev => ({ ...prev, room_type: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               >
                 {ROOM_TYPES.map(type => (
                   <option key={type.value} value={type.value}>{type.label}</option>
@@ -99,7 +99,7 @@ export function RoomDetail({
                 min={1}
                 max={500}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
 
@@ -111,7 +111,7 @@ export function RoomDetail({
                 type="text"
                 value={formData.location}
                 onChange={e => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Main Floor, West Wing"
               />
             </div>
@@ -124,7 +124,7 @@ export function RoomDetail({
                 type="text"
                 value={formData.building}
                 onChange={e => setFormData(prev => ({ ...prev, building: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Main Library"
               />
             </div>
@@ -137,7 +137,7 @@ export function RoomDetail({
                 type="text"
                 value={formData.floor}
                 onChange={e => setFormData(prev => ({ ...prev, floor: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., 2nd Floor"
               />
             </div>
@@ -152,7 +152,7 @@ export function RoomDetail({
               value={formData.description}
               onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={3}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="Describe the room and its features..."
             />
           </div>
@@ -199,7 +199,7 @@ export function RoomDetail({
                   onChange={e => setFormData(prev => ({ ...prev, max_booking_hours: parseInt(e.target.value) || 2 }))}
                   min={1}
                   max={24}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
 
@@ -213,7 +213,7 @@ export function RoomDetail({
                   onChange={e => setFormData(prev => ({ ...prev, advance_booking_days: parseInt(e.target.value) || 14 }))}
                   min={1}
                   max={365}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
 
@@ -227,7 +227,7 @@ export function RoomDetail({
                   onChange={e => setFormData(prev => ({ ...prev, min_notice_hours: parseInt(e.target.value) || 1 }))}
                   min={0}
                   max={168}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
             </div>

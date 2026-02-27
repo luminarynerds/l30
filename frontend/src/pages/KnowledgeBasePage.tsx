@@ -98,7 +98,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
     const colors: Record<string, string> = {
       faq: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
       guide: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-      policy: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+      policy: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       'how-to': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       'read-alike': 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
     }
@@ -116,21 +116,21 @@ export default function KnowledgeBasePage(): React.ReactElement {
             <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange" />
             Knowledge Base
           </h1>
-          <p className="text-earth-600 dark:text-earth-400 mt-2">Find answers, guides, and recommendations</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-2">Find answers, guides, and recommendations</p>
         </div>
 
         {/* Search */}
         {activeTab === 'all' && (
           <div className="max-w-2xl mx-auto mb-8">
             <div className="relative">
-              <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-400" />
+              <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-300" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
                 placeholder="Search knowledge base..."
                 aria-label="Search knowledge base"
-                className="w-full pl-12 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+                className="w-full pl-12 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               />
             </div>
           </div>
@@ -149,7 +149,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 activeTab === tab.id
                   ? 'bg-lsc-orange text-white'
-                  : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700'
+                  : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -166,7 +166,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               <select
                 value={categoryFilter}
                 onChange={(e) => { setCategoryFilter(e.target.value); setPage(1) }}
-                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
                 <option value="">All Categories</option>
                 {CATEGORIES.map((cat) => (
@@ -176,7 +176,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               <select
                 value={typeFilter}
                 onChange={(e) => { setTypeFilter(e.target.value); setPage(1) }}
-                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
                 <option value="">All Types</option>
                 {ENTRY_TYPES.map((type) => (
@@ -202,13 +202,13 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(entry.entry_type)}`}>
                         {entry.entry_type}
                       </span>
-                      <span className="text-xs text-earth-600 dark:text-earth-400">{entry.category}</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-300">{entry.category}</span>
                     </div>
                     <h3 className="font-semibold text-earth-900 dark:text-earth-100 mb-2 line-clamp-2">{entry.title}</h3>
                     {entry.summary && (
-                      <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2">{entry.summary}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2">{entry.summary}</p>
                     )}
-                    <div className="mt-3 flex items-center justify-between text-xs text-earth-600 dark:text-earth-400">
+                    <div className="mt-3 flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
                       <div className="flex items-center gap-1">
                         <ThumbsUp aria-hidden="true" className="w-3 h-3" />
                         {entry.helpful_count} found helpful
@@ -222,8 +222,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {entriesData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <FileText aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-400">No articles found.</p>
+                <FileText aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
+                <p className="text-earth-600 dark:text-earth-300">No articles found.</p>
               </div>
             )}
 
@@ -233,17 +233,17 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 <button
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
-                  className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 disabled:opacity-50"
+                  className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 disabled:opacity-50"
                 >
                   Previous
                 </button>
-                <span className="px-3 py-1 text-earth-600 dark:text-earth-400">
+                <span className="px-3 py-1 text-earth-600 dark:text-earth-300">
                   Page {page} of {Math.ceil(entriesData.total / 12)}
                 </span>
                 <button
                   onClick={() => setPage(page + 1)}
                   disabled={page * 12 >= entriesData.total}
-                  className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 disabled:opacity-50"
+                  className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 disabled:opacity-50"
                 >
                   Next
                 </button>
@@ -259,7 +259,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
                 <option value="">All Categories</option>
                 {CATEGORIES.map((cat) => (
@@ -284,14 +284,14 @@ export default function KnowledgeBasePage(): React.ReactElement {
                         <HelpCircle className="w-5 h-5 text-lsc-orange flex-shrink-0" />
                         <span className="font-medium text-earth-900 dark:text-earth-100">{faq.title}</span>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-400 transition-transform group-open:rotate-90" />
+                      <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 transition-transform group-open:rotate-90" />
                     </summary>
                     <div className="px-4 pb-4 pl-12">
-                      <p className="text-earth-600 dark:text-earth-400 whitespace-pre-wrap">{faq.content}</p>
+                      <p className="text-earth-600 dark:text-earth-300 whitespace-pre-wrap">{faq.content}</p>
                       <button
                         onClick={() => helpfulMutation.mutate(faq.id)}
                         disabled={helpfulMutation.isPending}
-                        className="mt-3 flex items-center gap-1 text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-orange"
+                        className="mt-3 flex items-center gap-1 text-sm text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
                       >
                         <ThumbsUp className="w-4 h-4" />
                         Helpful ({faq.helpful_count})
@@ -304,8 +304,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {faqsData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <HelpCircle className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-400">No FAQs found.</p>
+                <HelpCircle className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
+                <p className="text-earth-600 dark:text-earth-300">No FAQs found.</p>
               </div>
             )}
           </>
@@ -316,7 +316,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
           <>
             <div className="max-w-xl mx-auto mb-8 bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
               <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">Find Similar Books</h3>
-              <p className="text-earth-600 dark:text-earth-400 mb-4">
+              <p className="text-earth-600 dark:text-earth-300 mb-4">
                 Loved a book? Enter its title or author to find similar reads.
               </p>
               <div className="space-y-3">
@@ -325,14 +325,14 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   value={readAlikeSearch.title}
                   onChange={(e) => setReadAlikeSearch({ ...readAlikeSearch, title: e.target.value })}
                   placeholder="Book title..."
-                  className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                 />
                 <input
                   type="text"
                   value={readAlikeSearch.author}
                   onChange={(e) => setReadAlikeSearch({ ...readAlikeSearch, author: e.target.value })}
                   placeholder="Author name..."
-                  className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                 />
               </div>
             </div>
@@ -353,12 +353,12 @@ export default function KnowledgeBasePage(): React.ReactElement {
                         <BookOpen className="w-6 h-6 text-lsc-orange" />
                       </div>
                       <div>
-                        <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">
+                        <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">
                           If you liked "{rec.source_title}" by {rec.source_author}
                         </p>
                         <h4 className="font-semibold text-earth-900 dark:text-earth-100">{rec.recommended_title}</h4>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">by {rec.recommended_author}</p>
-                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-2">{rec.reason}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">by {rec.recommended_author}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">{rec.reason}</p>
                         {rec.catalog_item_id && (
                           <Link
                             to={`/catalog/${rec.catalog_item_id}`}
@@ -373,7 +373,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 ))}
               </div>
             ) : (readAlikeSearch.title || readAlikeSearch.author) && !loadingReadAlikes ? (
-              <div className="text-center py-8 text-earth-600 dark:text-earth-400">
+              <div className="text-center py-8 text-earth-600 dark:text-earth-300">
                 No recommendations found. Try a different search.
               </div>
             ) : null}
@@ -389,7 +389,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(selectedEntry.entry_type)}`}>
                     {selectedEntry.entry_type}
                   </span>
-                  <span className="text-sm text-earth-600 dark:text-earth-400">{selectedEntry.category}</span>
+                  <span className="text-sm text-earth-600 dark:text-earth-300">{selectedEntry.category}</span>
                 </div>
                 <button onClick={() => setSelectedEntry(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200" aria-label="Close dialog">
                   <X aria-hidden="true" className="w-5 h-5" />
@@ -404,9 +404,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 </div>
                 {selectedEntry.tags && selectedEntry.tags.length > 0 && (
                   <div className="mt-6 flex items-center gap-2 flex-wrap">
-                    <Tag aria-hidden="true" className="w-4 h-4 text-earth-500 dark:text-earth-400" />
+                    <Tag aria-hidden="true" className="w-4 h-4 text-earth-500 dark:text-earth-300" />
                     {selectedEntry.tags.map((tag) => (
-                      <span key={tag} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-sm text-earth-600 dark:text-earth-400">
+                      <span key={tag} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-sm text-earth-600 dark:text-earth-300">
                         {tag}
                       </span>
                     ))}
@@ -421,7 +421,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     <ThumbsUp aria-hidden="true" className="w-4 h-4" />
                     Helpful ({entryDetail?.helpful_count ?? selectedEntry.helpful_count})
                   </button>
-                  <span className="text-sm text-earth-600 dark:text-earth-400">
+                  <span className="text-sm text-earth-600 dark:text-earth-300">
                     {selectedEntry.view_count} views
                   </span>
                 </div>

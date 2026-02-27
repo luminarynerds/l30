@@ -51,15 +51,15 @@ const STATUS_COLORS: Record<string, string> = {
   delivered: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   delivery_failed: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   picked_up: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400',
-  cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-400',
-  draft: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-400',
+  cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
+  draft: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   planned: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
   in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
   completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
 };
 
 function getStatusColor(status: string): string {
-  return STATUS_COLORS[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-400';
+  return STATUS_COLORS[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300';
 }
 
 function formatDate(d: string): string {
@@ -422,7 +422,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             </div>
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 truncate">{delivery.delivery_address}</p>
                             {(delivery.scheduled_time_start || delivery.scheduled_time_end) && (
-                              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+                              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
                                 <Clock className="w-3 h-3" />
                                 <span>
                                   {delivery.scheduled_time_start && delivery.scheduled_time_end
@@ -438,12 +438,12 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             )}
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">
-                            <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                               <Package className="w-3 h-3" />
                               <span>{delivery.items_count}</span>
                             </div>
                             {delivery.route_name && (
-                              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                 <MapPin className="w-3 h-3" />
                                 <span>{delivery.route_name}</span>
                               </div>
@@ -575,7 +575,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             <td className="px-4 py-3">
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{delivery.patron_name}</p>
-                                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{delivery.patron_library_card}</p>
+                                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{delivery.patron_library_card}</p>
                               </div>
                             </td>
                             <td className="px-4 py-3">
@@ -728,13 +728,13 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                           </div>
                         </div>
                         {route.estimated_duration_minutes && (
-                          <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70">
                             <Clock className="w-4 h-4" />
                             <span>~{route.estimated_duration_minutes} min</span>
                           </div>
                         )}
                         {route.planned_start_time && (
-                          <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70">
                             <Clock className="w-4 h-4" />
                             <span>
                               {route.planned_start_time}
@@ -820,7 +820,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Schedule Delivery</h2>
-                <button onClick={() => setShowCreateDeliveryModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowCreateDeliveryModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -833,7 +833,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                   <select
                     value={newDeliveryEnrollmentId ?? ''}
                     onChange={(e) => setNewDeliveryEnrollmentId(Number(e.target.value) || null)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   >
                     <option value="">Select patron...</option>
                     {enrollmentsData?.enrollments?.filter((e) => e.status === 'active').map((e) => (
@@ -850,7 +850,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     type="date"
                     value={newDeliveryDate}
                     onChange={(e) => setNewDeliveryDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
 
@@ -861,7 +861,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                       type="time"
                       value={newDeliveryTimeStart}
                       onChange={(e) => setNewDeliveryTimeStart(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
@@ -870,7 +870,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                       type="time"
                       value={newDeliveryTimeEnd}
                       onChange={(e) => setNewDeliveryTimeEnd(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                 </div>
@@ -880,7 +880,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                   <select
                     value={newDeliveryRouteId ?? ''}
                     onChange={(e) => setNewDeliveryRouteId(Number(e.target.value) || null)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   >
                     <option value="">No route</option>
                     {routesData?.routes?.filter((r) => ['draft', 'planned'].includes(r.status)).map((r) => (
@@ -896,7 +896,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     onChange={(e) => setNewDeliveryNotes(e.target.value)}
                     rows={2}
                     placeholder="Internal notes for staff..."
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
                   />
                 </div>
               </div>
@@ -935,7 +935,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Create Delivery Route</h2>
-                <button onClick={() => setShowCreateRouteModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowCreateRouteModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -950,7 +950,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     value={newRouteName}
                     onChange={(e) => setNewRouteName(e.target.value)}
                     placeholder="e.g., North District Route"
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
 
@@ -962,7 +962,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     type="date"
                     value={newRouteDate}
                     onChange={(e) => setNewRouteDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
 
@@ -971,7 +971,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                   <select
                     value={newRouteVolunteerId ?? ''}
                     onChange={(e) => setNewRouteVolunteerId(Number(e.target.value) || null)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   >
                     <option value="">Unassigned</option>
                     {volunteersData?.volunteers?.filter((v) => v.status === 'active').map((v) => (
@@ -987,7 +987,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                       type="time"
                       value={newRoutePlannedStart}
                       onChange={(e) => setNewRoutePlannedStart(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
@@ -996,7 +996,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                       type="time"
                       value={newRoutePlannedEnd}
                       onChange={(e) => setNewRoutePlannedEnd(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                 </div>
@@ -1008,7 +1008,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     onChange={(e) => setNewRouteNotes(e.target.value)}
                     rows={2}
                     placeholder="Route notes or special instructions..."
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
                   />
                 </div>
               </div>
@@ -1047,7 +1047,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Delivery Details</h2>
-                <button onClick={() => setShowDeliveryDetailModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowDeliveryDetailModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1072,12 +1072,12 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     </div>
                   )}
                   <div className="flex items-center gap-2 ml-0">
-                    <Calendar className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                    <Calendar className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
                     <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{formatDate(selectedDelivery.scheduled_date)}</span>
                   </div>
                   {selectedDelivery.scheduled_time_start && (
                     <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                      <Clock className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
                       <span className="text-lsc-dark/80 dark:text-lsc-cream/80">
                         {selectedDelivery.scheduled_time_start}
                         {selectedDelivery.scheduled_time_end && ` – ${selectedDelivery.scheduled_time_end}`}
@@ -1085,7 +1085,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <Package className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                    <Package className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
                     <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{selectedDelivery.items_count} items</span>
                   </div>
                 </div>

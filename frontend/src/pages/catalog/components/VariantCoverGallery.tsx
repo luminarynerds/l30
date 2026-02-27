@@ -146,7 +146,7 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
               <div className="grid gap-4">
                 {selectedVariant.artist && (
                   <div>
-                    <h3 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide mb-1">
+                    <h3 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">
                       Artist
                     </h3>
                     <p className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -157,7 +157,7 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
 
                 {selectedVariant.printRun && (
                   <div>
-                    <h3 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide mb-1">
+                    <h3 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">
                       Print Run
                     </h3>
                     <p className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -168,7 +168,7 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
 
                 {selectedVariant.retailerExclusive && (
                   <div>
-                    <h3 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide mb-1">
+                    <h3 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">
                       Retailer Exclusive
                     </h3>
                     <p className="inline-flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm font-medium">
@@ -178,7 +178,7 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
                 )}
 
                 <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                     From: <span className="font-medium text-lsc-dark dark:text-lsc-cream">{seriesTitle}</span>
                   </p>
                 </div>

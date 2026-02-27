@@ -141,8 +141,8 @@ function StatCard({
   return (
     <div className={`${bg} rounded-xl p-4 text-center`}>
       <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
-      <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{label}</p>
-      {subValue && <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{subValue}</p>}
+      <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{label}</p>
+      {subValue && <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">{subValue}</p>}
     </div>
   )
 }
@@ -207,7 +207,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
   const statusBadge = () => {
     if (!progress || progress.status === 'not_started') {
       return (
-        <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 text-xs rounded-full">
+        <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs rounded-full">
           Not started
         </span>
       )
@@ -250,9 +250,9 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
               </span>
             )}
           </div>
-          <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{entityType.description}</p>
+          <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{entityType.description}</p>
         </div>
-        <div className="flex-shrink-0 ml-3">{isLoading ? <Loader2 className="w-4 h-4 animate-spin text-earth-500 dark:text-earth-400" /> : statusBadge()}</div>
+        <div className="flex-shrink-0 ml-3">{isLoading ? <Loader2 className="w-4 h-4 animate-spin text-earth-500 dark:text-earth-300" /> : statusBadge()}</div>
       </div>
 
       {progress?.progress && (
@@ -261,7 +261,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
             percent={progress.progress.progress_percent}
             color={progress.status === 'failed' ? 'bg-red-500' : 'bg-indigo-500'}
           />
-          <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-400 tabular-nums">
+          <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-300 tabular-nums">
             <span>
               {progress.progress.embedded_count.toLocaleString()} / {progress.progress.total_count.toLocaleString()} embedded
             </span>
@@ -273,7 +273,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
             </p>
           )}
           {progress.progress.completed_at && (
-            <p className="text-xs text-earth-500 dark:text-earth-400">
+            <p className="text-xs text-earth-500 dark:text-earth-300">
               Completed: {new Date(progress.progress.completed_at).toLocaleString()}
             </p>
           )}
@@ -281,7 +281,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
       )}
 
       {!progress?.progress && !isLoading && (
-        <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+        <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
           No embedding data yet. Run generation to get started.
         </p>
       )}
@@ -454,19 +454,19 @@ export default function AdminSemanticSearchPage() {
 
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                  <p className="text-xs text-earth-600 dark:text-earth-400">Status</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">Status</p>
                   <p className="font-semibold text-sm text-earth-900 dark:text-earth-100 capitalize mt-0.5">
                     {health.status}
                   </p>
                 </div>
                 <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                  <p className="text-xs text-earth-600 dark:text-earth-400">Embeddings Available</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">Embeddings Available</p>
                   <p className="font-semibold text-sm text-earth-900 dark:text-earth-100 tabular-nums mt-0.5">
                     {health.embeddings_available.toLocaleString()}
                   </p>
                 </div>
                 <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                  <p className="text-xs text-earth-600 dark:text-earth-400">Minimum Required</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">Minimum Required</p>
                   <p className="font-semibold text-sm text-earth-900 dark:text-earth-100 tabular-nums mt-0.5">
                     {health.minimum_embeddings_required}
                   </p>
@@ -475,7 +475,7 @@ export default function AdminSemanticSearchPage() {
 
               {/* Feature flags */}
               <div>
-                <h4 className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wide mb-2">
+                <h4 className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wide mb-2">
                   Feature Readiness
                 </h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -485,7 +485,7 @@ export default function AdminSemanticSearchPage() {
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs ${
                         ready
                           ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
-                          : 'bg-earth-50 dark:bg-earth-700/50 text-earth-500 dark:text-earth-400'
+                          : 'bg-earth-50 dark:bg-earth-700/50 text-earth-500 dark:text-earth-300'
                       }`}
                     >
                       {ready ? (
@@ -541,7 +541,7 @@ export default function AdminSemanticSearchPage() {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-medium text-earth-600 dark:text-earth-300">Coverage</span>
-                  <span className="text-xs text-earth-600 dark:text-earth-400 tabular-nums">
+                  <span className="text-xs text-earth-600 dark:text-earth-300 tabular-nums">
                     {stats.embedding_coverage_percent}%
                   </span>
                 </div>
@@ -555,19 +555,19 @@ export default function AdminSemanticSearchPage() {
 
               <div className="grid md:grid-cols-3 gap-3">
                 <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                  <p className="text-xs text-earth-600 dark:text-earth-400">Author Embeddings</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">Author Embeddings</p>
                   <p className="font-semibold text-earth-900 dark:text-earth-100 tabular-nums">
                     {stats.author_embeddings_count.toLocaleString()}
                   </p>
                 </div>
                 <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                  <p className="text-xs text-earth-600 dark:text-earth-400">Embedding Model</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">Embedding Model</p>
                   <p className="font-semibold text-earth-900 dark:text-earth-100 font-mono text-sm">
                     {stats.embedding_model}
                   </p>
                 </div>
                 <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl">
-                  <p className="text-xs text-earth-600 dark:text-earth-400">Last Generated</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">Last Generated</p>
                   <p className="font-semibold text-earth-900 dark:text-earth-100 text-sm">
                     {stats.last_embedding_generated_at
                       ? new Date(stats.last_embedding_generated_at).toLocaleString()
@@ -577,7 +577,7 @@ export default function AdminSemanticSearchPage() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-earth-600 dark:text-earth-400">No embedding statistics available yet.</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">No embedding statistics available yet.</p>
           )}
         </AccordionSection>
 
@@ -625,8 +625,8 @@ export default function AdminSemanticSearchPage() {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{et.description}</p>
-                      <p className="text-xs font-mono text-earth-500 dark:text-earth-400 mt-1">{et.id}</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{et.description}</p>
+                      <p className="text-xs font-mono text-earth-500 dark:text-earth-300 mt-1">{et.id}</p>
                     </div>
                   </label>
                 ))}
@@ -647,7 +647,7 @@ export default function AdminSemanticSearchPage() {
                   max={500}
                   className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 />
-                <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Embeddings processed per API call (10–500)</p>
+                <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">Embeddings processed per API call (10–500)</p>
               </div>
 
               <div>
@@ -663,7 +663,7 @@ export default function AdminSemanticSearchPage() {
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">Skip already-embedded items</span>
                 </label>
-                <p className="text-xs text-earth-500 dark:text-earth-400 mt-1 ml-6">
+                <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 ml-6">
                   Recommended — only generates embeddings for new items
                 </p>
               </div>
@@ -699,7 +699,7 @@ export default function AdminSemanticSearchPage() {
           onToggle={() => toggleSection('progress')}
         >
           <div className="space-y-3">
-            <p className="text-sm text-earth-600 dark:text-earth-400">
+            <p className="text-sm text-earth-600 dark:text-earth-300">
               Real-time progress for each embedding entity type. Auto-refreshes every 30 seconds (every 3 seconds when running).
             </p>
             {ENTITY_TYPES.map((et) => (
@@ -725,11 +725,11 @@ export default function AdminSemanticSearchPage() {
                   <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
                     Recalculate Hidden Gem Scores
                   </h4>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
                     Updates gem scores based on semantic similarity to popular books and current checkout counts.
                     Run weekly or after new items are cataloged.
                   </p>
-                  <p className="text-xs font-mono text-earth-500 dark:text-earth-400 mt-1">
+                  <p className="text-xs font-mono text-earth-500 dark:text-earth-300 mt-1">
                     gem_score = avg_similarity / (1 + log(circulation + 1))
                   </p>
                 </div>
@@ -773,7 +773,7 @@ export default function AdminSemanticSearchPage() {
                   <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
                     Rebuild Author Embeddings
                   </h4>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
                     Rebuilds author vector embeddings from individual book embeddings using centroid aggregation.
                     Run after bulk embedding generation completes.
                   </p>
@@ -819,9 +819,9 @@ export default function AdminSemanticSearchPage() {
         </AccordionSection>
 
         {/* Footer: link to search UI */}
-        <div className="pt-4 border-t border-earth-100 dark:border-earth-800 flex items-center justify-between text-xs text-earth-500 dark:text-earth-400">
+        <div className="pt-4 border-t border-earth-100 dark:border-earth-800 flex items-center justify-between text-xs text-earth-500 dark:text-earth-300">
           <span>Powered by pgvector HNSW index · text-embedding-3-small · 1536 dimensions</span>
-          <Link to="/catalog/search" className="inline-flex items-center gap-1 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300">
+          <Link to="/catalog/search" className="inline-flex items-center gap-1 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
             <ArrowRight className="w-3 h-3" />
             Test in Search UI
           </Link>

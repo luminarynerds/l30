@@ -310,7 +310,7 @@ export default function SparqlQueryBuilder({
           />
 
           {/* Keyboard hint */}
-          <div className="absolute bottom-2 right-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="absolute bottom-2 right-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
             Press Ctrl+Enter to execute
           </div>
         </div>

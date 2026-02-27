@@ -33,7 +33,7 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   active: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
   inactive: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
-  dissolved: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400",
+  dissolved: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300",
 };
 
 export default function BoardCommittees() {
@@ -229,7 +229,7 @@ function CommitteeCard({
         </p>
       )}
 
-      <div className="space-y-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="space-y-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
         {committee.meeting_schedule && (
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4" />

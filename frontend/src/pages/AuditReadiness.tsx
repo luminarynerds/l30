@@ -110,7 +110,7 @@ export default function AuditReadiness(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Audit Readiness
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 Track audit checklists and compliance requirements
               </p>
             </div>
@@ -159,7 +159,7 @@ export default function AuditReadiness(): React.ReactElement {
                   <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                     {auditChecklist.audit_name}
                   </h2>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                     Created: {new Date(auditChecklist.created_at).toLocaleDateString()}
                   </p>
                 </div>
@@ -191,7 +191,7 @@ export default function AuditReadiness(): React.ReactElement {
                     style={{ width: `${auditChecklist.completion_percentage}%` }}
                   />
                 </div>
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
                   {auditChecklist.completed_items} of {auditChecklist.total_items} items completed
                 </div>
               </div>
@@ -213,9 +213,9 @@ export default function AuditReadiness(): React.ReactElement {
                   >
                     <div className="mt-1">
                       {expandedItems.has(item.id) ? (
-                        <ChevronUp className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                        <ChevronUp className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
                       ) : (
-                        <ChevronDown className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                        <ChevronDown className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
                       )}
                     </div>
 
@@ -225,7 +225,7 @@ export default function AuditReadiness(): React.ReactElement {
                           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                             {item.item_number}. {item.description}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                             {item.category}
                           </p>
                         </div>
@@ -307,7 +307,7 @@ export default function AuditReadiness(): React.ReactElement {
             <p className="text-lsc-dark dark:text-lsc-cream font-medium">
               No {typeLabel.toLowerCase()} audit checklist
             </p>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm mt-1">
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm mt-1">
               Create a new audit checklist to get started
             </p>
             <button

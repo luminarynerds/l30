@@ -273,7 +273,7 @@ export default function PurchaseOrderTimeline({
                       transition-all duration-200
                       ${stepStatus === 'completed' ? 'bg-green-500 shadow-green-200 shadow-md' : ''}
                       ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-orange` : ''}
-                      ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-earth-300 dark:border-earth-600' : ''}
+                      ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-earth-300 dark:border-earth-500' : ''}
                       ${stepStatus === 'rejected' ? 'bg-red-500 shadow-red-200 shadow-md' : ''}
                       ${stepStatus === 'cancelled' ? 'bg-earth-400' : ''}
                     `}
@@ -307,9 +307,9 @@ export default function PurchaseOrderTimeline({
                         block text-xs font-medium
                         ${stepStatus === 'current' ? `${config.textColor} ${config.darkTextColor}` : ''}
                         ${stepStatus === 'completed' ? 'text-green-700 dark:text-green-400' : ''}
-                        ${stepStatus === 'upcoming' ? 'text-earth-600 dark:text-earth-400' : ''}
+                        ${stepStatus === 'upcoming' ? 'text-earth-600 dark:text-earth-300' : ''}
                         ${stepStatus === 'rejected' ? 'text-red-700 dark:text-red-400' : ''}
-                        ${stepStatus === 'cancelled' ? 'text-earth-600 dark:text-earth-400' : ''}
+                        ${stepStatus === 'cancelled' ? 'text-earth-600 dark:text-earth-300' : ''}
                       `}
                     >
                       {step.label}

@@ -202,7 +202,7 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-lsc-brown/20">
-            <span className="text-lsc-dark/60 dark:text-lsc-cream/60 text-center px-2">
+            <span className="text-lsc-dark/60 dark:text-lsc-cream/70 text-center px-2">
               No cover
             </span>
           </div>
@@ -215,7 +215,7 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
         </h3>
 
         {book.genre && (
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
             {book.genre}
           </p>
         )}
@@ -240,7 +240,7 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
         )}
 
         {/* Borrow Count */}
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
           {book.total_borrows} borrows
         </div>
 

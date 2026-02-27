@@ -49,11 +49,11 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
 
         <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-4 mb-6">
           <div className="mb-4">
-            <p className="text-sm text-earth-600 dark:text-earth-400">Job Name</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">Job Name</p>
             <p className="font-semibold text-earth-900 dark:text-earth-50">{pendingJob.job_name}</p>
           </div>
           <div className="mb-4">
-            <p className="text-sm text-earth-600 dark:text-earth-400">Total Pages</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">Total Pages</p>
             <p className="font-semibold text-earth-900 dark:text-earth-50">{pendingJob.pages * pendingJob.copies}</p>
           </div>
           <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
@@ -114,7 +114,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
         <div className="flex gap-4">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
+            className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
             disabled={loading}
           >
             Cancel

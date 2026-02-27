@@ -33,7 +33,7 @@ export function ClaimsReturnedTab({
         <select
           value={claimStatusFilter}
           onChange={(e) => setClaimStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="">All Statuses</option>
           <option value="filed">Filed</option>

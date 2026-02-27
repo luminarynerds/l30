@@ -913,7 +913,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                     type="text"
                     value={newBatchName}
                     onChange={(e) => setNewBatchName(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     placeholder="e.g., January 2026 Overdue Notices"
                   />
                 </div>
@@ -925,7 +925,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                     onChange={(e) => setNewBatchAutoCloseHours(e.target.value ? parseInt(e.target.value) : undefined)}
                     min={1}
                     max={168}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     placeholder="e.g., 24"
                   />
                 </div>
@@ -1123,7 +1123,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                   <select
                     value={returnReason}
                     onChange={(e) => setReturnReason(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">Select reason...</option>
                     <option value="No such address">No such address</option>
@@ -1200,7 +1200,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                       step="0.01"
                       value={costConfigForm.cost_per_page}
                       onChange={(e) => setCostConfigForm({ ...costConfigForm, cost_per_page: e.target.value })}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div>
@@ -1210,7 +1210,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                       step="0.01"
                       value={costConfigForm.first_class_letter}
                       onChange={(e) => setCostConfigForm({ ...costConfigForm, first_class_letter: e.target.value })}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                 </div>
@@ -1222,7 +1222,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                       step="0.01"
                       value={costConfigForm.first_class_large_envelope}
                       onChange={(e) => setCostConfigForm({ ...costConfigForm, first_class_large_envelope: e.target.value })}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                   <div>
@@ -1232,7 +1232,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                       step="0.01"
                       value={costConfigForm.presort_standard}
                       onChange={(e) => setCostConfigForm({ ...costConfigForm, presort_standard: e.target.value })}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
                 </div>
@@ -1242,7 +1242,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                     type="number"
                     value={costConfigForm.large_envelope_page_threshold}
                     onChange={(e) => setCostConfigForm({ ...costConfigForm, large_envelope_page_threshold: e.target.value })}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -1251,7 +1251,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                     value={costConfigForm.notes}
                     onChange={(e) => setCostConfigForm({ ...costConfigForm, notes: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream resize-none"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream resize-none"
                     placeholder="e.g., Rate increase effective January 2026"
                   />
                 </div>

@@ -163,7 +163,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Offline Mode Management</h1>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">Enable operations during system outages</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">Enable operations during system outages</p>
             </div>
           </div>
         </div>
@@ -247,7 +247,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <div>
                   <div className="flex justify-between mb-2">
                     <span className="font-semibold">{syncData.pending_percentage.toFixed(1)}% Complete</span>
-                    <span className="text-sm text-earth-600 dark:text-earth-400">
+                    <span className="text-sm text-earth-600 dark:text-earth-300">
                       {syncData.synced} of {syncData.total_items}
                     </span>
                   </div>
@@ -273,7 +273,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                     <div className="text-sm text-red-800 dark:text-red-300">Failed</div>
                   </div>
                   <div className="bg-earth-50 dark:bg-earth-900 p-3 rounded border border-earth-200 dark:border-earth-700">
-                    <div className="text-2xl font-bold text-earth-600 dark:text-earth-400">{syncData.total_items}</div>
+                    <div className="text-2xl font-bold text-earth-600 dark:text-earth-300">{syncData.total_items}</div>
                     <div className="text-sm text-earth-800 dark:text-earth-100">Total Items</div>
                   </div>
                 </div>
@@ -408,7 +408,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   value={activateForm.reason}
                   onChange={(e) => setActivateForm({ ...activateForm, reason: e.target.value })}
                   placeholder="e.g., Power outage, Internet connectivity issue, System maintenance"
-                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-blue-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -446,7 +446,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <select
                   value={activateForm.recovery_priority}
                   onChange={(e) => setActivateForm({ ...activateForm, recovery_priority: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-blue-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 outline-none"
                 >
                   <option value="critical">Critical</option>
                   <option value="high">High</option>
@@ -461,7 +461,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   type="datetime-local"
                   value={activateForm.estimated_restoration}
                   onChange={(e) => setActivateForm({ ...activateForm, estimated_restoration: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-blue-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 outline-none"
                 />
               </div>
 
@@ -469,7 +469,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <button
                   onClick={() => setShowActivateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -516,7 +516,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
               <button
                 onClick={() => setShowDeactivateModal(false)}
                 disabled={isSaving}
-                className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
+                className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
               >
                 Cancel
               </button>

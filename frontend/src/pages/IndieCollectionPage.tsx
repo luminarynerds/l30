@@ -257,7 +257,7 @@ export default function IndieCollectionPage(): React.ReactElement {
                         {collection.book_count} books
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                   </Link>
                 ))}
             </div>

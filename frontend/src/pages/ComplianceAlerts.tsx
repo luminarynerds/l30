@@ -123,7 +123,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                 <Bell className="w-8 h-8 text-lsc-orange" />
                 Compliance Alerts
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 View and manage all deadline alerts and notifications
               </p>
             </div>
@@ -144,7 +144,7 @@ export default function ComplianceAlerts(): React.ReactElement {
           {/* Alert Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
             <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 uppercase font-semibold">Total</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">Total</p>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {alerts.length - archivedAlerts.size}
               </p>
@@ -236,7 +236,7 @@ export default function ComplianceAlerts(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-12 text-center">
             <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-4 opacity-50" />
             <p className="text-lsc-dark dark:text-lsc-cream font-medium">All caught up!</p>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm mt-1">
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm mt-1">
               No active compliance alerts at this time
             </p>
           </div>
@@ -308,7 +308,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                     <div className="flex items-center justify-between pt-4 border-t border-lsc-border dark:border-earth-700">
                       <div className="flex items-center gap-6">
                         <div>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 uppercase font-semibold">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">
                             Due Date
                           </p>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mt-1">
@@ -317,7 +317,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 uppercase font-semibold">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">
                             Time Remaining
                           </p>
                           <p className={clsx(
@@ -338,7 +338,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                           </p>
                         </div>
                       </div>
-                      <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase">
+                      <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase">
                         {typeInfo?.label}
                       </span>
                     </div>

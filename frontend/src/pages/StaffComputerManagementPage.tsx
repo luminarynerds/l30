@@ -47,7 +47,7 @@ export function StaffComputerManagementPage() {
         <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">
           Computer Management
         </h1>
-        <p className="text-earth-600 dark:text-earth-400">Manage computers, issue guest passes, and view usage statistics.</p>
+        <p className="text-earth-600 dark:text-earth-300">Manage computers, issue guest passes, and view usage statistics.</p>
       </div>
 
       {/* Tabs */}
@@ -95,7 +95,7 @@ export function StaffComputerManagementPage() {
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm">Total Reservations</p>
+                  <p className="text-earth-600 dark:text-earth-300 text-sm">Total Reservations</p>
                   <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                     {statsData?.total_reservations || 0}
                   </p>
@@ -107,7 +107,7 @@ export function StaffComputerManagementPage() {
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm">Completed Sessions</p>
+                  <p className="text-earth-600 dark:text-earth-300 text-sm">Completed Sessions</p>
                   <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                     {statsData?.total_completed_sessions || 0}
                   </p>
@@ -119,7 +119,7 @@ export function StaffComputerManagementPage() {
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm">Guest Sessions</p>
+                  <p className="text-earth-600 dark:text-earth-300 text-sm">Guest Sessions</p>
                   <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                     {statsData?.guest_sessions || 0}
                   </p>
@@ -131,7 +131,7 @@ export function StaffComputerManagementPage() {
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm">No-Shows</p>
+                  <p className="text-earth-600 dark:text-earth-300 text-sm">No-Shows</p>
                   <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                     {statsData?.no_show_count || 0}
                   </p>
@@ -147,15 +147,15 @@ export function StaffComputerManagementPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-blue-300 dark:border-blue-700 rounded-lg p-4 text-left transition-colors">
                 <p className="font-medium text-earth-900 dark:text-earth-50">View Active Sessions</p>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Monitor computers in use right now</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Monitor computers in use right now</p>
               </button>
               <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-blue-300 dark:border-blue-700 rounded-lg p-4 text-left transition-colors">
                 <p className="font-medium text-earth-900 dark:text-earth-50">Manage Waitlist</p>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Notify patrons when computers become available</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Notify patrons when computers become available</p>
               </button>
               <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-blue-300 dark:border-blue-700 rounded-lg p-4 text-left transition-colors">
                 <p className="font-medium text-earth-900 dark:text-earth-50">Computer Maintenance</p>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Mark computers for maintenance</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Mark computers for maintenance</p>
               </button>
             </div>
           </div>
@@ -168,7 +168,7 @@ export function StaffComputerManagementPage() {
           <GuestPassForm onSubmit={handleCreateGuestPass} />
           <div className="mt-8 bg-white dark:bg-earth-800 rounded-lg shadow-md p-6">
             <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Recent Guest Passes</h3>
-            <p className="text-earth-600 dark:text-earth-400 text-sm">
+            <p className="text-earth-600 dark:text-earth-300 text-sm">
               Guest passes allow non-cardholders to reserve computers. Each pass is valid for 7 days.
             </p>
           </div>

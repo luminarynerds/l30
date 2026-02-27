@@ -146,7 +146,7 @@ export default function SafetyInspections(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Safety Inspections
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 Track fire safety, building code, and emergency inspections
               </p>
             </div>
@@ -162,7 +162,7 @@ export default function SafetyInspections(): React.ReactElement {
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
             <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 uppercase font-semibold">Total</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">Total</p>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{inspections.length}</p>
             </div>
             <div className="bg-green-100 dark:bg-green-900/30 rounded-lg p-3">
@@ -261,7 +261,7 @@ export default function SafetyInspections(): React.ReactElement {
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                             {typeLabel?.label}
                           </h3>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                             Inspector: {inspection.inspector_name}
                             {inspection.inspector_company && ` - ${inspection.inspector_company}`}
                           </p>
@@ -290,7 +290,7 @@ export default function SafetyInspections(): React.ReactElement {
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-sm">
                     <div>
-                      <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase font-semibold">
+                      <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-xs uppercase font-semibold">
                         Inspection Date
                       </p>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-1">
@@ -298,7 +298,7 @@ export default function SafetyInspections(): React.ReactElement {
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase font-semibold">
+                      <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-xs uppercase font-semibold">
                         Next Due
                       </p>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-1">
@@ -317,7 +317,7 @@ export default function SafetyInspections(): React.ReactElement {
                     </div>
                     {inspection.observations_count > 0 && (
                       <div>
-                        <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase font-semibold">
+                        <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-xs uppercase font-semibold">
                           Observations
                         </p>
                         <p className="font-medium text-yellow-600 dark:text-yellow-400 mt-1">
@@ -327,7 +327,7 @@ export default function SafetyInspections(): React.ReactElement {
                     )}
                     {inspection.compliance_score !== undefined && (
                       <div>
-                        <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-xs uppercase font-semibold">
+                        <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-xs uppercase font-semibold">
                           Score
                         </p>
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-1">

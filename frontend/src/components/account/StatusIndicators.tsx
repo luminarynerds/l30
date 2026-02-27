@@ -64,7 +64,7 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
     icon: <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />,
     bgClass: 'bg-sage/20 dark:bg-earth-700',
     textClass: 'text-lsc-dark/70 dark:text-lsc-cream/70',
-    borderClass: 'border-sage/30 dark:border-earth-600',
+    borderClass: 'border-sage/30 dark:border-earth-500',
   },
 }
 

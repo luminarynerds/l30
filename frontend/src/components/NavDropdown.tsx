@@ -199,7 +199,7 @@ export default function NavDropdown({
           <div className="min-w-0">
             <span className="block font-medium leading-tight">{item.label}</span>
             {item.description && (
-              <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 leading-snug">
+              <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5 leading-snug">
                 {item.description}
               </span>
             )}
@@ -222,7 +222,7 @@ export default function NavDropdown({
       return (
         <div key={section.heading} className="py-2">
           <div className="px-4 pb-1">
-            <span className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">
               {section.heading}
             </span>
           </div>

@@ -106,7 +106,7 @@ function BibframeTooltip({ term, definition }: { term: string; definition: strin
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light focus:outline-none focus:ring-1 focus:ring-lsc-orange rounded"
+        className="text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light focus:outline-none focus:ring-1 focus:ring-lsc-orange rounded"
         aria-label={`What is a ${term}?`}
         aria-expanded={open}
       >
@@ -214,7 +214,7 @@ function InstancePanel({ instance, index }: InstancePanelProps): React.ReactElem
               </span>
             )}
           </div>
-          <div className="flex items-center gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 flex-wrap">
+          <div className="flex items-center gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 flex-wrap">
             {instance.publisher && (
               <span>{instance.publisher}</span>
             )}
@@ -244,8 +244,8 @@ function InstancePanel({ instance, index }: InstancePanelProps): React.ReactElem
             </span>
           )}
           {expanded
-            ? <ChevronUp className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
-            : <ChevronDown className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+            ? <ChevronUp className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
+            : <ChevronDown className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
           }
         </div>
       </button>
@@ -254,14 +254,14 @@ function InstancePanel({ instance, index }: InstancePanelProps): React.ReactElem
       {expanded && (
         <div className="bg-lsc-white dark:bg-earth-800">
           {instance.items.length === 0 ? (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 px-4 py-3 italic">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 px-4 py-3 italic">
               No physical copies recorded for this edition.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm" aria-label={`Copies of ${instance.title ?? 'this edition'}`}>
                 <thead>
-                  <tr className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide border-b border-lsc-border dark:border-earth-700">
+                  <tr className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide border-b border-lsc-border dark:border-earth-700">
                     <th className="py-2 px-3 text-left">Barcode</th>
                     <th className="py-2 px-3 text-left">Call Number</th>
                     <th className="py-2 px-3 text-left">Branch</th>
@@ -381,7 +381,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                   <div className="flex items-start gap-2">
                     <Tag className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">Genre / Form</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Genre / Form</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.genre_form}</dd>
                     </div>
                   </div>
@@ -390,7 +390,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                   <div className="flex items-start gap-2">
                     <Globe className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">Language</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Language</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.language}</dd>
                     </div>
                   </div>
@@ -399,7 +399,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                   <div className="flex items-start gap-2">
                     <Clock className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">Origin Date</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Origin Date</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.origin_date}</dd>
                     </div>
                   </div>
@@ -408,7 +408,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                   <div className="flex items-start gap-2">
                     <Hash className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">Dewey Classification</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Dewey Classification</dt>
                       <dd className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{work.dewey_classification}</dd>
                     </div>
                   </div>
@@ -417,7 +417,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                   <div className="flex items-start gap-2">
                     <Hash className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">LC Classification</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">LC Classification</dt>
                       <dd className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{work.lc_classification}</dd>
                     </div>
                   </div>
@@ -426,7 +426,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                   <div className="flex items-start gap-2 sm:col-span-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">Series</dt>
+                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Series</dt>
                       <dd className="text-sm text-lsc-dark dark:text-lsc-cream">
                         {work.series_title}
                         {work.series_number && ` (vol. ${work.series_number})`}
@@ -447,14 +447,14 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                     definition="An Instance is a specific published edition or format of a Work — for example, the 2019 paperback edition or the audiobook version. One Work can have many Instances."
                   />
                 </span>
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                   {work.instances.length} edition{work.instances.length !== 1 ? 's' : ''}
                 </span>
               </div>
               <h3 id="instances-heading" className="sr-only">Editions and Formats</h3>
 
               {work.instances.length === 0 ? (
-                <div className="rounded-lg border border-lsc-border dark:border-earth-700 px-5 py-6 text-center text-lsc-dark/60 dark:text-lsc-cream/60 text-sm">
+                <div className="rounded-lg border border-lsc-border dark:border-earth-700 px-5 py-6 text-center text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
                   No editions recorded for this work yet.
                 </div>
               ) : (
@@ -467,7 +467,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
             </section>
 
             {/* Caching indicator */}
-            <div className="flex items-center gap-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 border-t border-lsc-border dark:border-earth-700 pt-4">
+            <div className="flex items-center gap-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 border-t border-lsc-border dark:border-earth-700 pt-4">
               <Database className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               <span>
                 Metadata sourced from BIBFRAME catalog. Results are cached for up to 1 hour to ensure fast loading.
@@ -526,7 +526,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
                   'text-xs px-2 py-0.5 rounded-full font-medium',
                   work.item_count > 0
                     ? 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                    : 'bg-lsc-cream text-lsc-dark/60 dark:bg-earth-700 dark:text-lsc-cream/60'
+                    : 'bg-lsc-cream text-lsc-dark/60 dark:bg-earth-700 dark:text-lsc-cream/70'
                 )}
                 title={`${work.item_count} physical/digital cop${work.item_count === 1 ? 'y' : 'ies'}`}
               >
@@ -537,7 +537,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
         </div>
 
         {/* Work metadata row */}
-        <div className="mt-3 flex items-center gap-3 flex-wrap text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="mt-3 flex items-center gap-3 flex-wrap text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
           {work.genre_form && (
             <span className="inline-flex items-center gap-1">
               <Tag className="w-3 h-3" aria-hidden="true" />
@@ -746,7 +746,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
           </div>
 
           {/* Cache indicator */}
-          <div className="flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 bg-lsc-cream dark:bg-earth-800 rounded-lg px-3 py-2 flex-shrink-0">
+          <div className="flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-earth-800 rounded-lg px-3 py-2 flex-shrink-0">
             <Database className="w-3.5 h-3.5" aria-hidden="true" />
             Results cached up to 1 hr
           </div>
@@ -758,12 +758,12 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <Layers className="w-3 h-3" aria-hidden="true" />
             Work — abstract content
           </span>
-          <span className="text-lsc-dark/40 dark:text-lsc-cream/40 text-sm" aria-hidden="true">→</span>
+          <span className="text-lsc-dark/40 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-semibold">
             <Package className="w-3 h-3" aria-hidden="true" />
             Instance — edition / format
           </span>
-          <span className="text-lsc-dark/40 dark:text-lsc-cream/40 text-sm" aria-hidden="true">→</span>
+          <span className="text-lsc-dark/40 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-600 text-white text-xs font-semibold">
             <BookOpen className="w-3 h-3" aria-hidden="true" />
             Item — physical / digital copy
@@ -776,7 +776,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70"
               aria-hidden="true"
             />
             <input
@@ -793,7 +793,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -958,7 +958,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   aria-label="Year from"
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
-                <span className="text-lsc-dark/50 dark:text-lsc-cream/50 text-xs flex-shrink-0">—</span>
+                <span className="text-lsc-dark/50 dark:text-lsc-cream/70 text-xs flex-shrink-0">—</span>
                 <input
                   type="number"
                   value={filters.year_max}
@@ -985,7 +985,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
           </div>
 
           {/* Info note for staff */}
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 flex items-center gap-1.5 pt-1">
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 flex items-center gap-1.5 pt-1">
             <Info className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             Author and subject filters search within BIBFRAME Work metadata fields. For precise authority-controlled searches, use the Linked Data or SPARQL tools.
           </p>
@@ -1009,7 +1009,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         </p>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="bf-sort" className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1">
+          <label htmlFor="bf-sort" className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
             <ArrowUpDown className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Sort by</span>
           </label>
@@ -1048,7 +1048,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <p className="text-lsc-dark/80 dark:text-lsc-cream/80 font-medium">
               Unable to load BIBFRAME catalog
             </p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
               The catalog service may be temporarily unavailable. Please try again shortly.
             </p>
             <button
@@ -1068,7 +1068,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg font-medium">
               No Works found
             </p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 max-w-sm mx-auto">
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 max-w-sm mx-auto">
               {hasSearch || hasFilters
                 ? 'Try adjusting your search terms or clearing some filters.'
                 : 'The BIBFRAME catalog is empty. Records can be imported from MARC or cataloged directly.'}

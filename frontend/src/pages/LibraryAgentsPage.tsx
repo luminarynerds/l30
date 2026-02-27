@@ -139,7 +139,7 @@ function AgentCard({
                 </span>
               ))}
               {agent.specialties.length > 3 && (
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/50 self-center">
+                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70 self-center">
                   +{agent.specialties.length - 3} more
                 </span>
               )}
@@ -149,7 +149,7 @@ function AgentCard({
         <ChevronRight
           className={clsx(
             'w-5 h-5 flex-shrink-0 mt-1 transition-colors',
-            isSelected ? 'text-lsc-orange' : 'text-lsc-dark/30 dark:text-lsc-cream/40'
+            isSelected ? 'text-lsc-orange' : 'text-lsc-dark/30 dark:text-lsc-cream/70'
           )}
           aria-hidden="true"
         />
@@ -297,14 +297,14 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                 {msg.content}
               </div>
               <div className="flex items-center gap-2 px-1">
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
                   {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 {msg.role === 'agent' && msg.conversationId && !msg.feedbackGiven && (
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => void handleFeedback(idx, true)}
-                      className="text-lsc-dark/30 dark:text-lsc-cream/40 hover:text-green-600 transition-colors p-0.5"
+                      className="text-lsc-dark/30 dark:text-lsc-cream/70 hover:text-green-600 transition-colors p-0.5"
                       aria-label="Mark response as helpful"
                       title="Helpful"
                     >
@@ -312,7 +312,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                     </button>
                     <button
                       onClick={() => void handleFeedback(idx, false)}
-                      className="text-lsc-dark/30 dark:text-lsc-cream/40 hover:text-red-600 transition-colors p-0.5"
+                      className="text-lsc-dark/30 dark:text-lsc-cream/70 hover:text-red-600 transition-colors p-0.5"
                       aria-label="Mark response as not helpful"
                       title="Not helpful"
                     >
@@ -323,7 +323,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                 {msg.feedbackGiven && (
                   <span className={clsx(
                     'text-xs font-medium',
-                    msg.feedbackGiven === 'helpful' ? 'text-green-600' : 'text-lsc-dark/50 dark:text-lsc-cream/50'
+                    msg.feedbackGiven === 'helpful' ? 'text-green-600' : 'text-lsc-dark/50 dark:text-lsc-cream/70'
                   )}>
                     {msg.feedbackGiven === 'helpful' ? 'Thanks!' : 'Noted'}
                   </span>
@@ -502,7 +502,7 @@ function KnowledgeBasePanel() {
                   {entry.tags.slice(0, 2).map(tag => (
                     <span
                       key={tag}
-                      className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/60"
+                      className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70"
                     >
                       {tag}
                     </span>
@@ -647,7 +647,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                   <div className="relative">
                     <button
                       onClick={() => setShowMobileChat(false)}
-                      className="absolute right-3 top-3 z-10 p-1.5 rounded-full bg-lsc-cream/80 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-600"
+                      className="absolute right-3 top-3 z-10 p-1.5 rounded-full bg-lsc-cream/80 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-600"
                       aria-label="Close chat"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
@@ -691,7 +691,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
             </>
           ) : !isLoadingAgents && (
             <div className="h-[400px] border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-xl flex items-center justify-center">
-              <div className="text-center text-lsc-dark/50 dark:text-lsc-cream/50">
+              <div className="text-center text-lsc-dark/50 dark:text-lsc-cream/70">
                 <Bot className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
                 <p className="font-medium">Select an agent to start chatting</p>
               </div>

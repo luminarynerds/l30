@@ -119,7 +119,7 @@ export default function RecommendedEventsSection({
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No upcoming events match your preferences right now.
           </p>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
             Check back later or adjust your preferences to see more events.
           </p>
           <button

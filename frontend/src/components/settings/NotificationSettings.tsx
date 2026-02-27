@@ -56,7 +56,7 @@ export function NotificationSettings() {
         />
 
         {draft.email_digests_enabled && (
-          <div className="mt-6 ml-8 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-600">
+          <div className="mt-6 ml-8 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-500">
             <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
               Digest frequency
             </label>
@@ -71,7 +71,7 @@ export function NotificationSettings() {
                     | 'monthly',
                 })
               }
-              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
@@ -91,7 +91,7 @@ export function NotificationSettings() {
             return (
               <div
                 key={type.id}
-                className="rounded-lg border border-earth-200 dark:border-earth-600 p-3"
+                className="rounded-lg border border-earth-200 dark:border-earth-500 p-3"
               >
                 <SettingsToggle
                   label={type.label}
@@ -136,7 +136,7 @@ export function NotificationSettings() {
                     ...(value && { quiet_hours_start: value }),
                   });
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
@@ -153,7 +153,7 @@ export function NotificationSettings() {
                     ...(value && { quiet_hours_end: value }),
                   });
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>

@@ -120,7 +120,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
                 {fine.description && (
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{fine.description}</p>
                 )}
-                <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                   <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {new Date(fine.created_at).toLocaleDateString()}
@@ -131,15 +131,15 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
 
             <div className="grid grid-cols-3 gap-2 mb-3 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg text-sm">
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Original</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Original</p>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${fine.amount.toFixed(2)}</p>
               </div>
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Paid</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Paid</p>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${fine.amount_paid.toFixed(2)}</p>
               </div>
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Balance</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Balance</p>
                 <p className={`font-semibold ${balance > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-green-600 dark:text-green-400'}`}>
                   ${balance.toFixed(2)}
                 </p>
@@ -170,7 +170,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
             {/* Payment history for this fine */}
             {fine.amount_paid > 0 && (
               <div className="mt-3 pt-3 border-t border-lsc-border/50 dark:border-earth-700/50">
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">Partial payments recorded</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">Partial payments recorded</p>
               </div>
             )}
           </div>

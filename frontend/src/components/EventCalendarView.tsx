@@ -329,7 +329,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
     return (
       <button
         onClick={onClick}
-        className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-earth-300 dark:border-earth-600 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+        className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-earth-300 dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
         aria-label={`View event: ${event.title} at ${time}`}
       >
         <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
@@ -346,7 +346,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
   return (
     <button
       onClick={onClick}
-      className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange/80 border border-lsc-border dark:border-earth-600 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+      className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange/80 border border-lsc-border dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
       aria-label={`View event: ${event.title} at ${time}`}
     >
       <div className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
@@ -494,7 +494,7 @@ const MonthView = React.memo(function MonthView({
       {/* Mobile: list view grouped by date */}
       <div className="block sm:hidden">
         {mobileDays.length === 0 ? (
-          <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60 text-sm">
+          <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
             No events this month
           </div>
         ) : (
@@ -530,7 +530,7 @@ const MonthView = React.memo(function MonthView({
                     <span>
                       {date.toLocaleDateString(locale, { weekday: 'long', month: 'short', day: 'numeric' })}
                     </span>
-                    <span className="ml-auto text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <span className="ml-auto text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                       {dayEvents.length} event{dayEvents.length !== 1 ? 's' : ''}
                     </span>
                   </button>
@@ -669,7 +669,7 @@ const WeekView = React.memo(function WeekView({
                 <span>{day.toLocaleDateString(locale, { weekday: 'long', month: 'short', day: 'numeric' })}</span>
               </div>
               {dayEvents.length === 0 ? (
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-3">
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-3">
                   No events
                 </div>
               ) : (
@@ -755,7 +755,7 @@ const WeekView = React.memo(function WeekView({
                 aria-label={`${day.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}, ${dayEvents.length} events`}
               >
                 {dayEvents.length === 0 ? (
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-4">
+                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-4">
                     No events
                   </div>
                 ) : (

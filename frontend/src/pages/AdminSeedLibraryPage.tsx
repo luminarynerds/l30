@@ -594,7 +594,7 @@ function StrainsTab({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
           <input
             type="text"
             placeholder="Search strains..."
@@ -705,7 +705,7 @@ function StrainsTab({
                         </span>
                       </div>
                     ) : (
-                      <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
                         No reviews
                       </span>
                     )}
@@ -1045,7 +1045,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
                     )}
                   </div>
                   <div className="flex items-center gap-2 mt-2">
-                    <Users className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                    <Users className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {event.registration_count} registered
                       {event.max_attendees && ` / ${event.max_attendees} max`}

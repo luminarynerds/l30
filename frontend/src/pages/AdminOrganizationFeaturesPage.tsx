@@ -96,7 +96,7 @@ export default function AdminOrganizationFeaturesPage() {
           <div key={key} className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 last:border-0">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">{label}</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-400">{description}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">{description}</p>
             </div>
             <button
               onClick={() => handleToggle(key)}
@@ -124,7 +124,7 @@ export default function AdminOrganizationFeaturesPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Daily Goal (minutes)
             </label>
             <input
@@ -135,12 +135,12 @@ export default function AdminOrganizationFeaturesPage() {
               onChange={(e) =>
                 handleNumberChange('default_daily_goal_minutes', parseInt(e.target.value))
               }
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Max Holds per Patron
             </label>
             <input
@@ -151,12 +151,12 @@ export default function AdminOrganizationFeaturesPage() {
               onChange={(e) =>
                 handleNumberChange('max_holds_per_patron', parseInt(e.target.value))
               }
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Max Checkouts per Patron
             </label>
             <input
@@ -167,7 +167,7 @@ export default function AdminOrganizationFeaturesPage() {
               onChange={(e) =>
                 handleNumberChange('max_checkouts_per_patron', parseInt(e.target.value))
               }
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
         </div>
@@ -176,14 +176,14 @@ export default function AdminOrganizationFeaturesPage() {
       {/* Reason & Save */}
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
         <div>
-          <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
             Reason for Changes (optional)
           </label>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Describe why you're making these changes..."
-            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+            className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             rows={3}
           />
         </div>

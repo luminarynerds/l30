@@ -319,7 +319,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   {flag.review_content?.comment || "No comment provided."}
                 </div>
                 {flag.review_content?.patron_email && (
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                     Patron: {flag.review_content.patron_email}
                   </div>
                 )}
@@ -453,7 +453,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     <p className={`text-sm font-medium ${resolution === "resolved" ? "text-green-700 dark:text-green-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
                       Resolved
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                       Flag was correct
                     </p>
                   </button>
@@ -470,7 +470,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-blue-700 dark:text-blue-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
                       False Positive
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                       Incorrect flag
                     </p>
                   </button>
@@ -487,7 +487,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     <p className={`text-sm font-medium ${resolution === "false_negative" ? "text-red-700 dark:text-red-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
                       False Negative
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                       Missed issue
                     </p>
                   </button>
@@ -548,7 +548,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
           )}
 
           {/* Timestamps */}
-          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
             <p>Created: {new Date(flag.created_at).toLocaleString()}</p>
             <p>Updated: {new Date(flag.updated_at).toLocaleString()}</p>
           </div>
@@ -745,7 +745,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {stats.total_flags}
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                   Last 30 days
                 </p>
               </div>
@@ -762,7 +762,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 }`}>
                   {stats.avg_confidence}%
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                   AI accuracy
                 </p>
               </div>
@@ -775,7 +775,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                   {stats.false_positives}
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                   {stats.false_positive_rate}% rate
                 </p>
               </div>
@@ -788,7 +788,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                   {stats.high_confidence_flags}
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                   Score above 70%
                 </p>
               </div>
@@ -990,7 +990,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             {new Date(flag.created_at).toLocaleDateString()}
                           </span>
                           <button

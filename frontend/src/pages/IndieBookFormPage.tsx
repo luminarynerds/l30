@@ -146,7 +146,7 @@ function AutoSaveIndicator({
   }
 
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+    <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
       <Cloud className="w-3.5 h-3.5" />
       <span>Auto-save enabled</span>
     </div>
@@ -206,7 +206,7 @@ function DraftRestorationDialog({
         <div className="flex gap-3">
           <button
             onClick={onDiscard}
-            className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+            className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
           >
             Discard
           </button>
@@ -287,7 +287,7 @@ function ConflictResolutionDialog({
         <div className="flex gap-3">
           <button
             onClick={onUseServer}
-            className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+            className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
           >
             Use Server
           </button>
@@ -908,7 +908,7 @@ export default function IndieBookFormPage(): React.ReactElement {
             onChange={(e) => setTitle(e.target.value)}
             disabled={!canEdit}
             maxLength={500}
-            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
             placeholder="Your book's title"
           />
           <p className={clsx(
@@ -931,7 +931,7 @@ export default function IndieBookFormPage(): React.ReactElement {
             disabled={!canEdit}
             rows={4}
             maxLength={10000}
-            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
             placeholder="Tell potential readers what your book is about..."
           />
           <div className="flex justify-between mt-1">
@@ -957,7 +957,7 @@ export default function IndieBookFormPage(): React.ReactElement {
             value={genre}
             onChange={(e) => setGenre(e.target.value)}
             disabled={!canEdit}
-            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
           >
             <option value="">Select a genre</option>
             {GENRES.map(g => (
@@ -998,7 +998,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                 onChange={(e) => setSubjectInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSubject())}
                 placeholder="Add a tag"
-                className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
               <button
                 type="button"
@@ -1024,7 +1024,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                   'flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors',
                   contentRating === rating.value
                     ? 'border-lsc-orange bg-lsc-orange/5'
-                    : 'border-lsc-border dark:border-earth-600 hover:border-lsc-orange/50',
+                    : 'border-lsc-border dark:border-earth-500 hover:border-lsc-orange/50',
                   !canEdit && 'cursor-not-allowed opacity-50'
                 )}
               >
@@ -1086,7 +1086,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
               disabled={!canEdit}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
             >
               <option value="en">English</option>
               <option value="es">Spanish</option>
@@ -1108,7 +1108,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               disabled={!canEdit}
               min={1900}
               max={new Date().getFullYear()}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               placeholder={String(new Date().getFullYear())}
             />
           </div>
@@ -1123,7 +1123,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               value={isbn}
               onChange={(e) => setIsbn(e.target.value)}
               disabled={!canEdit}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               placeholder="Example: 978-0-123456-78-9"
             />
           </div>
@@ -1138,7 +1138,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               value={coverUrl}
               onChange={(e) => setCoverUrl(e.target.value)}
               disabled={!canEdit}
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               placeholder="https://..."
             />
           </div>
@@ -1185,7 +1185,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               </div>
             </div>
           ) : (
-            <div className="text-center py-8 border-2 border-dashed border-lsc-border dark:border-earth-600 rounded-lg">
+            <div className="text-center py-8 border-2 border-dashed border-lsc-border dark:border-earth-500 rounded-lg">
               <Upload className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
               <p className="text-lsc-dark dark:text-lsc-cream mb-2">
                 No file uploaded yet
@@ -1253,7 +1253,7 @@ export default function IndieBookFormPage(): React.ReactElement {
           </button>
 
           {showLendingSettings && (
-            <div className="space-y-4 pt-4 border-t border-lsc-border dark:border-earth-600">
+            <div className="space-y-4 pt-4 border-t border-lsc-border dark:border-earth-500">
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
@@ -1279,7 +1279,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                     onChange={(e) => setTotalCopies(Number(e.target.value))}
                     min={1}
                     max={100}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     More copies = less waiting for readers
@@ -1297,7 +1297,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                     onChange={(e) => setBorrowDays(Number(e.target.value))}
                     min={1}
                     max={60}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>

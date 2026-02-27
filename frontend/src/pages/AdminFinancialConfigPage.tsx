@@ -391,19 +391,19 @@ export default function AdminFinancialConfigPage() {
                 </span>
               )}
             </label>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mb-3">{fieldConfig.description}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mb-3">{fieldConfig.description}</p>
 
             {/* Before/After Comparison */}
             {isChanged && (
               <div className="mb-3 p-2 bg-earth-100 dark:bg-earth-700/50 rounded text-xs space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-earth-600 dark:text-earth-400">Before:</span>
+                  <span className="text-earth-600 dark:text-earth-300">Before:</span>
                   <span className="font-semibold text-red-600 dark:text-red-400">
                     {fieldConfig.type === 'currency' ? formatCurrency(beforeValue) : beforeValue}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600 dark:text-earth-400">After:</span>
+                  <span className="text-earth-600 dark:text-earth-300">After:</span>
                   <span className="font-semibold text-green-600 dark:text-green-400">
                     {fieldConfig.type === 'currency' ? formatCurrency(value) : value}
                   </span>
@@ -414,7 +414,7 @@ export default function AdminFinancialConfigPage() {
             {/* Input Field */}
             <div className="flex items-center gap-2">
               {fieldConfig.type === 'currency' && (
-                <span className="text-earth-600 dark:text-earth-400">$</span>
+                <span className="text-earth-600 dark:text-earth-300">$</span>
               )}
               <input
                 type="number"
@@ -423,16 +423,16 @@ export default function AdminFinancialConfigPage() {
                 step={fieldConfig.step}
                 value={value}
                 onChange={(e) => handleFieldChange(fieldConfig.key, e.target.value)}
-                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
+                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
               />
               {fieldConfig.type === 'number' && fieldConfig.section === 'fines' && (
-                <span className="text-xs text-earth-600 dark:text-earth-400">days</span>
+                <span className="text-xs text-earth-600 dark:text-earth-300">days</span>
               )}
               {fieldConfig.type === 'number' && fieldConfig.section === 'lost' && (
-                <span className="text-xs text-earth-600 dark:text-earth-400">days</span>
+                <span className="text-xs text-earth-600 dark:text-earth-300">days</span>
               )}
               {fieldConfig.type === 'number' && fieldConfig.section === 'claims' && (
-                <span className="text-xs text-earth-600 dark:text-earth-400">claims</span>
+                <span className="text-xs text-earth-600 dark:text-earth-300">claims</span>
               )}
             </div>
           </div>
@@ -495,7 +495,7 @@ export default function AdminFinancialConfigPage() {
                     <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
                       {section.label}
                     </h2>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{section.description}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{section.description}</p>
                   </div>
                 </div>
 
@@ -516,7 +516,7 @@ export default function AdminFinancialConfigPage() {
           >
             <Calendar className="w-5 h-5" />
             Audit Trail ({auditHistory.length})
-            <span className="text-sm text-earth-600 dark:text-earth-400">
+            <span className="text-sm text-earth-600 dark:text-earth-300">
               {showAudit ? '▼' : '▶'}
             </span>
           </button>
@@ -529,18 +529,18 @@ export default function AdminFinancialConfigPage() {
                     <span className="font-semibold text-earth-900 dark:text-white">
                       {new Date(entry.timestamp).toLocaleString()}
                     </span>
-                    <span className="text-xs text-earth-600 dark:text-earth-400">
+                    <span className="text-xs text-earth-600 dark:text-earth-300">
                       By: {entry.updated_by}
                     </span>
                   </div>
                   <div className="space-y-1 text-earth-700 dark:text-earth-300">
                     {entry.changes.map((change, cidx) => (
                       <div key={cidx} className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-earth-600 dark:text-earth-400">
+                        <span className="font-mono text-xs text-earth-600 dark:text-earth-300">
                           {change.field}:
                         </span>
                         <span className="text-red-600 dark:text-red-400">{change.before}</span>
-                        <span className="text-earth-600 dark:text-earth-400">→</span>
+                        <span className="text-earth-600 dark:text-earth-300">→</span>
                         <span className="text-green-600 dark:text-green-400">{change.after}</span>
                       </div>
                     ))}
@@ -548,7 +548,7 @@ export default function AdminFinancialConfigPage() {
                 </div>
               ))}
               {auditHistory.length > 20 && (
-                <p className="text-xs text-earth-600 dark:text-earth-400 pt-2">
+                <p className="text-xs text-earth-600 dark:text-earth-300 pt-2">
                   Showing latest 20 entries. Total entries: {auditHistory.length}
                 </p>
               )}
@@ -566,7 +566,7 @@ export default function AdminFinancialConfigPage() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describe why you're making these changes..."
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
               rows={3}
             />
           </div>

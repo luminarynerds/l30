@@ -79,7 +79,7 @@ function StatCard({ icon, label, value, subtext, trend }: {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
             {subtext && (
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{subtext}</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">{subtext}</p>
             )}
           </div>
         </div>
@@ -124,7 +124,7 @@ export default function AdminAudiobooksPage() {
         <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Audiobook Management
         </h1>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
           Monitor performance, manage content, and review statistics
         </p>
       </div>
@@ -294,23 +294,23 @@ export default function AdminAudiobooksPage() {
             <div className="flex items-center justify-between py-2 border-b border-lsc-border dark:border-earth-700">
               <div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">Audiobook Approved</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">The Midnight Library</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">The Midnight Library</p>
               </div>
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">2 hours ago</span>
+              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">2 hours ago</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-lsc-border dark:border-earth-700">
               <div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">New Submission</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">The Seven Husbands</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">The Seven Husbands</p>
               </div>
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">4 hours ago</span>
+              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">4 hours ago</span>
             </div>
             <div className="flex items-center justify-between py-2">
               <div>
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">Revision Requested</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">The Silent Patient</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">The Silent Patient</p>
               </div>
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">1 day ago</span>
+              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">1 day ago</span>
             </div>
           </div>
         </CardContent>

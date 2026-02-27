@@ -186,7 +186,7 @@ export default function InventoryManagementPage(): React.ReactElement {
       in_transit: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
       in_repair: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       lost: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-      withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+      withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
     return colors[status] || colors.available
   }
@@ -198,7 +198,7 @@ export default function InventoryManagementPage(): React.ReactElement {
       fair: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
       poor: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       damaged: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-      withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+      withdrawn: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
     return colors[condition] || colors.good
   }
@@ -210,7 +210,7 @@ export default function InventoryManagementPage(): React.ReactElement {
         <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
           <div>
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Inventory Management</h1>
-            <p className="text-earth-600 dark:text-earth-400 mt-1">Manage item copies, conduct audits, and track conditions</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">Manage item copies, conduct audits, and track conditions</p>
           </div>
           <a
             href="/staff/inventory/scan"
@@ -234,7 +234,7 @@ export default function InventoryManagementPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 activeTab === tab.id
                   ? 'bg-lsc-orange text-white'
-                  : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700'
+                  : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -250,7 +250,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             <div className="p-4 border-b border-earth-200 dark:border-earth-700">
               <button
                 onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100"
+                className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100"
               >
                 <Filter className="w-4 h-4" />
                 Filters
@@ -263,12 +263,12 @@ export default function InventoryManagementPage(): React.ReactElement {
                     placeholder="Location"
                     value={filters.location}
                     onChange={(e) => setFilters({ ...filters, location: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                   <select
                     value={filters.condition}
                     onChange={(e) => setFilters({ ...filters, condition: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
                     <option value="">All Conditions</option>
                     {CONDITIONS.map((c) => (
@@ -278,7 +278,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   <select
                     value={filters.status}
                     onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
                     <option value="">All Statuses</option>
                     {STATUSES.map((s) => (
@@ -299,12 +299,12 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
-                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Barcode</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Title</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Location</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Condition</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Status</th>
-                      <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Actions</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Barcode</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Title</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Location</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Condition</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Status</th>
+                      <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -312,7 +312,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                       <tr key={copy.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
                         <td className="py-3 px-4 text-sm font-mono text-earth-900 dark:text-earth-100">{copy.barcode}</td>
                         <td className="py-3 px-4 text-sm text-earth-900 dark:text-earth-100">{copy.catalog_item?.title ?? '-'}</td>
-                        <td className="py-3 px-4 text-sm text-earth-600 dark:text-earth-400">{copy.location}</td>
+                        <td className="py-3 px-4 text-sm text-earth-600 dark:text-earth-300">{copy.location}</td>
                         <td className="py-3 px-4">
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionBadge(copy.condition)}`}>
                             {copy.condition}
@@ -327,14 +327,14 @@ export default function InventoryManagementPage(): React.ReactElement {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => { setSelectedCopy(copy); setShowHistoryModal(true) }}
-                              className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                              className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
                               title="View History"
                             >
                               <History className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => { setSelectedCopy(copy); setNewCondition(copy.condition); setShowConditionModal(true) }}
-                              className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                              className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
                               title="Update Condition"
                             >
                               <Edit className="w-4 h-4" />
@@ -360,21 +360,21 @@ export default function InventoryManagementPage(): React.ReactElement {
             {/* Pagination */}
             {copiesData && copiesData.total > 20 && (
               <div className="flex items-center justify-between p-4 border-t border-earth-200 dark:border-earth-700">
-                <p className="text-sm text-earth-600 dark:text-earth-400">
+                <p className="text-sm text-earth-600 dark:text-earth-300">
                   Showing {((page - 1) * 20) + 1} - {Math.min(page * 20, copiesData.total)} of {copiesData.total}
                 </p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setPage(page - 1)}
                     disabled={page === 1}
-                    className="px-3 py-1 rounded bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 disabled:opacity-50"
+                    className="px-3 py-1 rounded bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 disabled:opacity-50"
                   >
                     Previous
                   </button>
                   <button
                     onClick={() => setPage(page + 1)}
                     disabled={page * 20 >= copiesData.total}
-                    className="px-3 py-1 rounded bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 disabled:opacity-50"
+                    className="px-3 py-1 rounded bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 disabled:opacity-50"
                   >
                     Next
                   </button>
@@ -393,12 +393,12 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="text-xl font-bold text-earth-900 dark:text-earth-100">{selectedAudit.name}</h2>
-                    <p className="text-earth-600 dark:text-earth-400">{selectedAudit.location || 'All locations'}</p>
+                    <p className="text-earth-600 dark:text-earth-300">{selectedAudit.location || 'All locations'}</p>
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setSelectedAudit(null)}
-                      className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                      className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                     >
                       Back
                     </button>
@@ -417,7 +417,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                 {/* Audit Stats */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                   <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Expected</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Expected</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{auditDetail?.total_expected ?? 0}</p>
                   </div>
                   <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
@@ -444,7 +444,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                         onChange={(e) => setAuditBarcode(e.target.value)}
                         placeholder="Scan or enter barcode"
                         autoFocus
-                        className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                       <button
                         type="submit"
@@ -486,14 +486,14 @@ export default function InventoryManagementPage(): React.ReactElement {
                         <div className="flex items-center justify-between">
                           <div>
                             <h3 className="font-medium text-earth-900 dark:text-earth-100">{audit.name}</h3>
-                            <p className="text-sm text-earth-600 dark:text-earth-400">
+                            <p className="text-sm text-earth-600 dark:text-earth-300">
                               {audit.location || 'All locations'} &bull; Started {new Date(audit.started_at).toLocaleDateString()}
                             </p>
                           </div>
                           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
                             audit.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
                             audit.status === 'in_progress' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' :
-                            'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400'
+                            'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                           }`}>
                             {audit.status.replace('_', ' ')}
                           </span>
@@ -501,7 +501,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                       </div>
                     ))}
                     {auditsData?.items.length === 0 && (
-                      <div className="p-8 text-center text-earth-600 dark:text-earth-400">
+                      <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                         No audits found. Start a new audit to track inventory.
                       </div>
                     )}
@@ -518,14 +518,14 @@ export default function InventoryManagementPage(): React.ReactElement {
             <form onSubmit={handleLookup} className="max-w-xl mx-auto">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-400" />
+                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-300" />
                   <input
                     type="text"
                     value={barcode}
                     onChange={(e) => setBarcode(e.target.value)}
                     placeholder="Scan or enter barcode"
                     autoFocus
-                    className="w-full pl-10 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-lg"
+                    className="w-full pl-10 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-lg"
                   />
                 </div>
                 <button
@@ -553,28 +553,28 @@ export default function InventoryManagementPage(): React.ReactElement {
                     <h3 className="text-xl font-bold text-earth-900 dark:text-earth-100">
                       {lookupResult.catalog_item?.title ?? 'Unknown Item'}
                     </h3>
-                    <p className="text-earth-600 dark:text-earth-400">{lookupResult.catalog_item?.author ?? '-'}</p>
+                    <p className="text-earth-600 dark:text-earth-300">{lookupResult.catalog_item?.author ?? '-'}</p>
                     <div className="mt-4 grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Barcode</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Barcode</p>
                         <p className="font-mono text-earth-900 dark:text-earth-100">{lookupResult.barcode}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Call Number</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Call Number</p>
                         <p className="text-earth-900 dark:text-earth-100">{lookupResult.call_number}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Location</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Location</p>
                         <p className="text-earth-900 dark:text-earth-100">{lookupResult.location}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Status</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Status</p>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(lookupResult.status)}`}>
                           {lookupResult.status.replace('_', ' ')}
                         </span>
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Condition</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Condition</p>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionBadge(lookupResult.condition)}`}>
                           {lookupResult.condition}
                         </span>
@@ -583,7 +583,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     <div className="mt-4 flex gap-2">
                       <button
                         onClick={() => { setSelectedCopy(lookupResult); setShowHistoryModal(true) }}
-                        className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+                        className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                       >
                         View History
                       </button>
@@ -613,20 +613,20 @@ export default function InventoryManagementPage(): React.ReactElement {
               </div>
               <div className="p-4 overflow-y-auto max-h-96">
                 {conditionHistory?.length === 0 ? (
-                  <p className="text-center text-earth-600 dark:text-earth-400">No condition changes recorded.</p>
+                  <p className="text-center text-earth-600 dark:text-earth-300">No condition changes recorded.</p>
                 ) : (
                   <div className="space-y-4">
                     {conditionHistory?.map((entry) => (
                       <div key={entry.id} className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-                        <History className="w-5 h-5 text-earth-500 dark:text-earth-400 mt-0.5" />
+                        <History className="w-5 h-5 text-earth-500 dark:text-earth-300 mt-0.5" />
                         <div>
                           <p className="text-sm text-earth-900 dark:text-earth-100">
                             <span className={`px-2 py-0.5 rounded text-xs ${getConditionBadge(entry.old_condition)}`}>{entry.old_condition}</span>
                             {' → '}
                             <span className={`px-2 py-0.5 rounded text-xs ${getConditionBadge(entry.new_condition)}`}>{entry.new_condition}</span>
                           </p>
-                          {entry.notes && <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{entry.notes}</p>}
-                          <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                          {entry.notes && <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{entry.notes}</p>}
+                          <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                             {new Date(entry.changed_at).toLocaleString()} by {entry.changed_by_name ?? 'Unknown'}
                           </p>
                         </div>
@@ -652,7 +652,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   <select
                     value={newCondition}
                     onChange={(e) => setNewCondition(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
                     {CONDITIONS.map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -665,14 +665,14 @@ export default function InventoryManagementPage(): React.ReactElement {
                     value={conditionNotes}
                     onChange={(e) => setConditionNotes(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
               </div>
               <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => setShowConditionModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>
@@ -703,7 +703,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     value={newAuditName}
                     onChange={(e) => setNewAuditName(e.target.value)}
                     placeholder="e.g., January 2025 Fiction Audit"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -713,14 +713,14 @@ export default function InventoryManagementPage(): React.ReactElement {
                     value={newAuditLocation}
                     onChange={(e) => setNewAuditLocation(e.target.value)}
                     placeholder="Leave blank for all locations"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
               </div>
               <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => setShowNewAuditModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>

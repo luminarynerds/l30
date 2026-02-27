@@ -146,7 +146,7 @@ export default function CampaignForm({
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             Target Interests
           </label>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
             Select which interest categories to target. Leave empty to send to all subscribers.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -177,7 +177,7 @@ export default function CampaignForm({
             onChange={(e) => setFormData((prev) => ({ ...prev, scheduled_at: e.target.value }))}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
             Leave empty to save as draft
           </p>
         </div>

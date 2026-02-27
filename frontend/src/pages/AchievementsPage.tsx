@@ -206,7 +206,7 @@ export default function AchievementsPage() {
                           </div>
                           <button
                             onClick={() => handleShare(achievement)}
-                            className="p-2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange"
+                            className="p-2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange"
                             title="Share achievement"
                           >
                             <Share2 className="w-4 h-4" />
@@ -251,7 +251,7 @@ export default function AchievementsPage() {
                           className={clsx(
                             'relative rounded-xl p-4 border-2 transition-all',
                             earned
-                              ? 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-600 shadow-sm'
+                              ? 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-500 shadow-sm'
                               : 'bg-lsc-cream dark:bg-earth-800/50 border-lsc-border dark:border-earth-700 opacity-60'
                           )}
                         >
@@ -290,7 +290,7 @@ export default function AchievementsPage() {
                                 {earned && (
                                   <button
                                     onClick={(e) => { e.stopPropagation(); handleShare(achievement); }}
-                                    className="ml-auto p-1 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange"
+                                    className="ml-auto p-1 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange"
                                     title="Share"
                                   >
                                     <Share2 className="w-3 h-3" />

@@ -410,13 +410,13 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   }) => (
     <div className="py-3 border-b border-lsc-border dark:border-earth-700 last:border-0">
       <div className="flex items-start gap-3">
-        {Icon && <div className="text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">{Icon}</div>}
+        {Icon && <div className="text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">{Icon}</div>}
         <div className="flex-1">
           <p className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
             {label}
           </p>
           <p className="text-lsc-dark dark:text-lsc-cream mt-1">
-            {value || <span className="text-lsc-dark/40 dark:text-lsc-cream/40">Not set</span>}
+            {value || <span className="text-lsc-dark/40 dark:text-lsc-cream/70">Not set</span>}
           </p>
         </div>
       </div>
@@ -1089,7 +1089,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                           />
                           <div className="flex-1">
                             <div className="flex items-center gap-2">
-                              <p className={`font-medium ${item.completed ? "line-through text-lsc-dark/50 dark:text-lsc-cream/50" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                              <p className={`font-medium ${item.completed ? "line-through text-lsc-dark/50 dark:text-lsc-cream/70" : "text-lsc-dark dark:text-lsc-cream"}`}>
                                 {item.name}
                               </p>
                               {item.required && (
@@ -1104,7 +1104,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                               </p>
                             )}
                             {item.completed && item.completed_date && (
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
                                 Completed {formatDate(item.completed_date)}
                                 {item.completed_by && ` by ${item.completed_by}`}
                               </p>
@@ -1162,12 +1162,12 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                                     {entry.actor} ({entry.actor_role})
                                   </p>
                                   {entry.change_summary && (
-                                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
                                       {entry.change_summary}
                                     </p>
                                   )}
                                 </div>
-                                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 whitespace-nowrap">
+                                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 whitespace-nowrap">
                                   {new Date(entry.timestamp).toLocaleString("en-US", {
                                     year: "numeric",
                                     month: "short",

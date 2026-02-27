@@ -331,7 +331,7 @@ export function EndOfShiftChecklist() {
                           {item.status === 'completed' ? (
                             <CheckCircle2 className="w-6 h-6 text-green-600" />
                           ) : (
-                            <Circle className="w-6 h-6 text-earth-500 dark:text-earth-400 hover:text-earth-600 dark:hover:text-earth-300" />
+                            <Circle className="w-6 h-6 text-earth-500 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300" />
                           )}
                         </button>
                       </div>

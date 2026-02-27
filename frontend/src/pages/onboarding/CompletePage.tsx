@@ -172,7 +172,7 @@ export default function CompletePage(): React.ReactElement {
             <div className="mt-3 w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full">
               <div className="h-2 bg-lsc-orange rounded-full w-0" />
             </div>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
               0 of {status.reading_goal === 'casual' ? '2' : status.reading_goal === 'regular' ? '4' : '5'} this month
             </p>
           </div>

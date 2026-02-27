@@ -65,8 +65,8 @@ const STATUS_COLORS: Record<ILLRequestStatus, string> = {
   checked_out: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   returned: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
   return_in_transit: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-  completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-400',
-  cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-400',
+  completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
+  cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   lost: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
 }
 
@@ -130,7 +130,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
           <X className="w-5 h-5" />
         </button>
       </div>
-      <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+      <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
         We don't have it? We'll get it for you! Fill in the details below and we'll search partner libraries.
       </p>
 
@@ -141,7 +141,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             placeholder="Book title"
           />
         </div>
@@ -152,7 +152,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
               type="text"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
-              className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               placeholder="Author name"
             />
           </div>
@@ -162,7 +162,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
               type="text"
               value={isbn}
               onChange={(e) => setIsbn(e.target.value)}
-              className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               placeholder="ISBN (optional)"
             />
           </div>
@@ -173,7 +173,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
             type="date"
             value={neededBy}
             onChange={(e) => setNeededBy(e.target.value)}
-            className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
         <div>
@@ -182,14 +182,14 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
-            className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             placeholder="Any additional details..."
           />
         </div>
 
         {/* Live partner search results */}
         {title.length >= 3 && (
-          <div className="border border-earth-200 dark:border-earth-600 rounded-lg p-4">
+          <div className="border border-earth-200 dark:border-earth-500 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <Search className="w-4 h-4 text-brand-500" />
               <span className="text-sm font-medium text-earth-700 dark:text-earth-300">
@@ -205,7 +205,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
                       <CheckCircle className="w-4 h-4 text-green-500" />
                       <span className="text-earth-900 dark:text-earth-100">{r.partner_library_name}</span>
                     </div>
-                    <span className="text-earth-500 dark:text-earth-400">
+                    <span className="text-earth-500 dark:text-earth-300">
                       ~{r.estimated_delivery_days} days {r.lending_fee > 0 ? `($${r.lending_fee})` : '(free)'}
                     </span>
                   </li>
@@ -213,7 +213,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
               </ul>
             ) : (
               !isSearching && (
-                <p className="text-sm text-earth-500 dark:text-earth-400">
+                <p className="text-sm text-earth-500 dark:text-earth-300">
                   No results yet. Keep typing to search partner catalogs.
                 </p>
               )
@@ -269,13 +269,13 @@ function PatronRequestCard({
             {request.title}
           </h4>
           {request.author && (
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">{request.author}</p>
+            <p className="text-xs text-earth-500 dark:text-earth-300 mt-0.5">{request.author}</p>
           )}
         </div>
         <StatusBadge status={request.status} />
       </div>
 
-      <div className="mt-3 flex items-center gap-4 text-xs text-earth-500 dark:text-earth-400">
+      <div className="mt-3 flex items-center gap-4 text-xs text-earth-500 dark:text-earth-300">
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" />
           Requested {formatDate(request.created_at)}
@@ -336,14 +336,14 @@ function FillRateCard({ report }: { report: ILLFillRateReport }) {
       <div className="text-3xl font-bold text-brand-600 dark:text-brand-400">
         {report.fill_rate_percent}%
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-earth-600 dark:text-earth-400">
+      <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-earth-600 dark:text-earth-300">
         <div>Total: {report.total_requests}</div>
         <div>Filled: {report.filled_requests}</div>
         <div>Unfilled: {report.unfilled_requests}</div>
         <div>Cancelled: {report.cancelled_requests}</div>
       </div>
       {report.average_turnaround_days && (
-        <p className="mt-2 text-xs text-earth-500 dark:text-earth-400">
+        <p className="mt-2 text-xs text-earth-500 dark:text-earth-300">
           Avg turnaround: {report.average_turnaround_days} days
         </p>
       )}
@@ -360,34 +360,34 @@ function ReciprocalCard({ dashboard }: { dashboard: ReciprocallLendingDashboard 
       </div>
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div>
-          <div className="text-xs text-earth-500 dark:text-earth-400">Partners</div>
+          <div className="text-xs text-earth-500 dark:text-earth-300">Partners</div>
           <div className="font-semibold text-earth-900 dark:text-earth-100">
             {dashboard.active_partners}/{dashboard.total_partners}
           </div>
         </div>
         <div>
-          <div className="text-xs text-earth-500 dark:text-earth-400">Net Cost</div>
+          <div className="text-xs text-earth-500 dark:text-earth-300">Net Cost</div>
           <div className="font-semibold text-earth-900 dark:text-earth-100">${dashboard.net_cost}</div>
         </div>
         <div>
-          <div className="text-xs text-earth-500 dark:text-earth-400">Borrowed</div>
+          <div className="text-xs text-earth-500 dark:text-earth-300">Borrowed</div>
           <div className="font-semibold text-earth-900 dark:text-earth-100">{dashboard.total_items_borrowed}</div>
         </div>
         <div>
-          <div className="text-xs text-earth-500 dark:text-earth-400">Lent</div>
+          <div className="text-xs text-earth-500 dark:text-earth-300">Lent</div>
           <div className="font-semibold text-earth-900 dark:text-earth-100">{dashboard.total_items_lent}</div>
         </div>
       </div>
       {dashboard.partner_stats.length > 0 && (
         <div className="mt-3 space-y-2">
-          <h4 className="text-xs font-medium text-earth-600 dark:text-earth-400">By Partner</h4>
+          <h4 className="text-xs font-medium text-earth-600 dark:text-earth-300">By Partner</h4>
           {dashboard.partner_stats.map((ps) => (
             <div
               key={ps.partner_library_id}
               className="flex items-center justify-between text-xs border-t border-earth-100 dark:border-earth-700 pt-1"
             >
               <span className="text-earth-700 dark:text-earth-300 truncate">{ps.partner_library_name}</span>
-              <span className="text-earth-500 dark:text-earth-400 whitespace-nowrap ml-2">
+              <span className="text-earth-500 dark:text-earth-300 whitespace-nowrap ml-2">
                 B:{ps.items_borrowed} L:{ps.items_lent} ({ps.fill_rate_percent}%)
               </span>
             </div>
@@ -472,19 +472,19 @@ function StaffRequestRow({
           {request.title}
         </div>
         {request.author && (
-          <div className="text-xs text-earth-500 dark:text-earth-400">{request.author}</div>
+          <div className="text-xs text-earth-500 dark:text-earth-300">{request.author}</div>
         )}
       </td>
       <td className="px-4 py-3">
         <StatusBadge status={request.status} />
       </td>
-      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
+      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-300">
         {request.partner_library_name || '--'}
       </td>
-      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
+      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-300">
         {formatDate(request.due_date)}
       </td>
-      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
+      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-300">
         ${request.actual_cost || '0.00'}
       </td>
       <td className="px-4 py-3">
@@ -639,7 +639,7 @@ export default function InterlibraryLoanPage() {
         <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100 mb-2">
           Interlibrary Loan
         </h1>
-        <p className="text-earth-600 dark:text-earth-400">
+        <p className="text-earth-600 dark:text-earth-300">
           Please sign in to request items from other libraries.
         </p>
       </div>
@@ -665,7 +665,7 @@ export default function InterlibraryLoanPage() {
           <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
             Interlibrary Loan
           </h1>
-          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
             Borrow materials from partner libraries
           </p>
         </div>
@@ -691,7 +691,7 @@ export default function InterlibraryLoanPage() {
               className={`flex items-center gap-2 pb-3 px-1 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-brand-500 text-brand-600 dark:text-brand-400'
-                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-300'
+                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-300'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -717,7 +717,7 @@ export default function InterlibraryLoanPage() {
           ) : (
             <div className="text-center py-12">
               <BookOpen className="w-10 h-10 text-earth-300 dark:text-earth-600 mx-auto mb-3" />
-              <p className="text-earth-500 dark:text-earth-400">
+              <p className="text-earth-500 dark:text-earth-300">
                 No interlibrary loan requests yet.
               </p>
               <button
@@ -738,7 +738,7 @@ export default function InterlibraryLoanPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="">Active requests</option>
               <option value="pending">Pending</option>
@@ -765,12 +765,12 @@ export default function InterlibraryLoanPage() {
               <table className="w-full text-left">
                 <thead className="bg-earth-50 dark:bg-earth-750">
                   <tr>
-                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Title</th>
-                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Status</th>
-                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Partner</th>
-                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Due</th>
-                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Cost</th>
-                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Actions</th>
+                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-300 uppercase">Title</th>
+                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-300 uppercase">Status</th>
+                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-300 uppercase">Partner</th>
+                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-300 uppercase">Due</th>
+                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-300 uppercase">Cost</th>
+                    <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-300 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -781,7 +781,7 @@ export default function InterlibraryLoanPage() {
               </table>
             </div>
           ) : (
-            <p className="text-center py-12 text-earth-500 dark:text-earth-400">
+            <p className="text-center py-12 text-earth-500 dark:text-earth-300">
               No ILL requests found.
             </p>
           )}
@@ -800,24 +800,24 @@ export default function InterlibraryLoanPage() {
                   <div className="flex items-start justify-between">
                     <div>
                       <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">{p.name}</h4>
-                      <p className="text-xs text-earth-500 dark:text-earth-400">{p.code}</p>
+                      <p className="text-xs text-earth-500 dark:text-earth-300">{p.code}</p>
                     </div>
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                         p.status === 'active'
                           ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                          : 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-400'
+                          : 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'
                       }`}
                     >
                       {p.status}
                     </span>
                   </div>
                   {(p.city || p.state) && (
-                    <p className="mt-2 text-xs text-earth-500 dark:text-earth-400">
+                    <p className="mt-2 text-xs text-earth-500 dark:text-earth-300">
                       {[p.city, p.state].filter(Boolean).join(', ')}
                     </p>
                   )}
-                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-earth-600 dark:text-earth-400">
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-earth-600 dark:text-earth-300">
                     <div>Lending fee: ${p.lending_fee}</div>
                     <div>Loan: {p.max_loan_days} days</div>
                     <div>Renewals: {p.max_renewals}</div>
@@ -830,7 +830,7 @@ export default function InterlibraryLoanPage() {
                     </div>
                   </div>
                   {p.contact_name && (
-                    <p className="mt-2 text-xs text-earth-500 dark:text-earth-400">
+                    <p className="mt-2 text-xs text-earth-500 dark:text-earth-300">
                       Contact: {p.contact_name} {p.contact_email ? `(${p.contact_email})` : ''}
                     </p>
                   )}
@@ -838,7 +838,7 @@ export default function InterlibraryLoanPage() {
               ))}
             </div>
           ) : (
-            <p className="text-center py-12 text-earth-500 dark:text-earth-400">
+            <p className="text-center py-12 text-earth-500 dark:text-earth-300">
               No partner libraries configured yet.
             </p>
           )}

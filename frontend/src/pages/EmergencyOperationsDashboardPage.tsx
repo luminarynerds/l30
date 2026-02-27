@@ -124,7 +124,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         <ChevronRight className="w-5 h-5 opacity-50" />
       </div>
       <div className="text-3xl font-bold mb-1">{value}</div>
-      <div className="text-sm text-earth-600 dark:text-earth-400">{title}</div>
+      <div className="text-sm text-earth-600 dark:text-earth-300">{title}</div>
     </button>
   )
 
@@ -136,7 +136,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">Emergency Operations</h1>
-          <p className="text-earth-600 dark:text-earth-400">Crisis management and continuity planning dashboard</p>
+          <p className="text-earth-600 dark:text-earth-300">Crisis management and continuity planning dashboard</p>
         </div>
 
         {/* Offline Status Alert */}

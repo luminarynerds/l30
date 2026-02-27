@@ -73,7 +73,7 @@ export default function StreamingReportsPage() {
   if (!user || !['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-earth-600 dark:text-earth-400">You don't have permission to view this page.</p>
+        <p className="text-earth-600 dark:text-earth-300">You don't have permission to view this page.</p>
       </div>
     )
   }
@@ -86,13 +86,13 @@ export default function StreamingReportsPage() {
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Collection Development Report</h1>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">
+              <p className="text-earth-600 dark:text-earth-300 mt-1">
                 Analyze streaming usage to inform collection decisions
               </p>
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
-                <label className="text-sm text-earth-600 dark:text-earth-400">From:</label>
+                <label className="text-sm text-earth-600 dark:text-earth-300">From:</label>
                 <input
                   type="date"
                   value={startDate}
@@ -101,7 +101,7 @@ export default function StreamingReportsPage() {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <label className="text-sm text-earth-600 dark:text-earth-400">To:</label>
+                <label className="text-sm text-earth-600 dark:text-earth-300">To:</label>
                 <input
                   type="date"
                   value={endDate}
@@ -185,10 +185,10 @@ export default function StreamingReportsPage() {
                       className="flex items-center justify-between py-2 border-b last:border-0"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-sm text-earth-600 dark:text-earth-400 w-6">#{index + 1}</span>
+                        <span className="text-sm text-earth-600 dark:text-earth-300 w-6">#{index + 1}</span>
                         <div>
                           <p className="font-medium text-earth-900 dark:text-earth-50 text-sm">{title.title}</p>
-                          <p className="text-xs text-earth-600 dark:text-earth-400">
+                          <p className="text-xs text-earth-600 dark:text-earth-300">
                             {title.service && formatServiceName(title.service as unknown)} •{' '}
                             {title.content_type && formatContentType(title.content_type as unknown)}
                           </p>
@@ -220,7 +220,7 @@ export default function StreamingReportsPage() {
                           <span className="font-medium text-earth-900 dark:text-earth-50">
                             {formatServiceName(service as unknown)}
                           </span>
-                          <span className="text-earth-600 dark:text-earth-400">${cost.toLocaleString()}</span>
+                          <span className="text-earth-600 dark:text-earth-300">${cost.toLocaleString()}</span>
                         </div>
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
@@ -230,7 +230,7 @@ export default function StreamingReportsPage() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-earth-600 dark:text-earth-400">
+                        <div className="flex justify-between text-xs text-earth-600 dark:text-earth-300">
                           <span>{percentage.toFixed(1)}% of total</span>
                           <span>${costPerCheckout.toFixed(2)} per checkout</span>
                         </div>
@@ -255,7 +255,7 @@ export default function StreamingReportsPage() {
                       <div key={index} className="space-y-1">
                         <div className="flex justify-between text-sm">
                           <span className="font-medium text-earth-900 dark:text-earth-50">{genre.genre}</span>
-                          <span className="text-earth-600 dark:text-earth-400">{genre.checkouts}</span>
+                          <span className="text-earth-600 dark:text-earth-300">{genre.checkouts}</span>
                         </div>
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
@@ -291,7 +291,7 @@ export default function StreamingReportsPage() {
                           <span className="font-medium text-earth-900 dark:text-earth-50">
                             {formatContentType(type.content_type as unknown)}
                           </span>
-                          <span className="text-earth-600 dark:text-earth-400">{type.checkouts} checkouts</span>
+                          <span className="text-earth-600 dark:text-earth-300">{type.checkouts} checkouts</span>
                         </div>
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
@@ -299,7 +299,7 @@ export default function StreamingReportsPage() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-earth-600 dark:text-earth-400">
+                        <div className="flex justify-between text-xs text-earth-600 dark:text-earth-300">
                           <span>{percentage.toFixed(1)}%</span>
                           <span>${cost.toFixed(2)} total</span>
                         </div>
@@ -323,11 +323,11 @@ export default function StreamingReportsPage() {
                     className="bg-earth-50 dark:bg-earth-900 rounded-lg p-4 flex items-center justify-between"
                   >
                     <div>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         {formatServiceName(service as unknown)}
                       </p>
                       <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{patrons}</p>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">unique patrons</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-300">unique patrons</p>
                     </div>
                     <div
                       className={`w-16 h-16 rounded-full flex items-center justify-center ${
@@ -405,7 +405,7 @@ export default function StreamingReportsPage() {
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <FileText className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-            <p className="text-earth-600 dark:text-earth-400">No data available for the selected period.</p>
+            <p className="text-earth-600 dark:text-earth-300">No data available for the selected period.</p>
           </div>
         )}
       </div>
@@ -438,7 +438,7 @@ function SummaryCard({
           <Icon className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-sm text-earth-600 dark:text-earth-400">{label}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{label}</p>
           <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{value}</p>
         </div>
       </div>
