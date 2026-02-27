@@ -45,6 +45,7 @@ const ReadToReducePage = lazy(() => import('../pages/ReadToReducePage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
 const PublicReadingListsPage = lazy(() => import('../pages/PublicReadingListsPage'))
+const PublicReadingListDetailPage = lazy(() => import('../pages/PublicReadingListDetailPage'))
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))
 const GutenbergPage = lazy(() => import('../pages/GutenbergPage'))
 const RubricsPage = lazy(() => import('../pages/RubricsPage'))
@@ -221,6 +222,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="certificates" element={<CertificateVerificationPage />} />
       <Route path="certificates/verify" element={<CertificateVerificationPage />} />
       <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
+      <Route path="public-reading-lists/:id" element={<PublicReadingListDetailPage />} />
       <Route path="tech-support" element={<Navigate to="/tech" replace />} />
       <Route path="self-service-tech" element={<Navigate to="/tech" replace />} />
       <Route path="guides/wireless-printing" element={<WirelessPrintingGuide />} />

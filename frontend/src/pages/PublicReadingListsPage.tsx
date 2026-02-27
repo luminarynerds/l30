@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Search,
@@ -116,9 +116,10 @@ function formatDate(dateString: string): string {
 // ListCard Component
 function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: boolean }) {
   return (
-    <div
+    <Link
+      to={`/public-reading-lists/${list.id}`}
       className={clsx(
-        'rounded-lg border-2 p-4 transition-all hover:shadow-lg hover:border-lsc-orange',
+        'block rounded-lg border-2 p-4 transition-all hover:shadow-lg hover:border-lsc-orange cursor-pointer',
         isDark
           ? 'bg-earth-800 border-earth-600 hover:bg-earth-700'
           : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 hover:bg-lsc-cream'
@@ -218,7 +219,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
           </div>
         </div>
       )}
-    </div>
+    </Link>
   )
 }
 
