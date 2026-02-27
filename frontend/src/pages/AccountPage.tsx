@@ -44,6 +44,7 @@ import {
 import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
 import { useDestructiveAction } from '../hooks/useDestructiveAction'
 import { DestructiveActionDialog } from '../components/dialogs/DestructiveActionDialog'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { formatDate, isOverdue } from '../utils/helpers'
 
 type AuthMode = 'login' | 'register'
@@ -97,6 +98,12 @@ export default function AccountPage(): React.ReactElement {
   const [removingFavId, setRemovingFavId] = useState<number | null>(null)
   const [renewalSuccessData, setRenewalSuccessData] = useState<RenewalSuccessData | null>(null)
   const [showRenewalModal, setShowRenewalModal] = useState(false)
+
+  // Confirmation dialog state for inline destructive actions
+  const [confirmCancelHoldId, setConfirmCancelHoldId] = useState<number | null>(null)
+  const [confirmRemoveFavId, setConfirmRemoveFavId] = useState<number | null>(null)
+  const [confirmRevokeSessionId, setConfirmRevokeSessionId] = useState<number | null>(null)
+  const [confirmRevokeAllSessions, setConfirmRevokeAllSessions] = useState(false)
 
   const { isEssentialsMode } = useEssentialsMode()
 
@@ -852,7 +859,7 @@ export default function AccountPage(): React.ReactElement {
                             </div>
                             {(hold.status === 'pending' || hold.status === 'ready') && (
                               <button
-                                onClick={() => handleCancelHold(hold.id)}
+                                onClick={() => setConfirmCancelHoldId(hold.id)}
                                 disabled={cancellingId === hold.id}
                                 className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                               >
@@ -918,7 +925,7 @@ export default function AccountPage(): React.ReactElement {
                               </div>
                             </div>
                             <button
-                              onClick={() => handleRemoveFavorite(favorite.catalog_item_id)}
+                              onClick={() => setConfirmRemoveFavId(favorite.catalog_item_id)}
                               disabled={removingFavId === favorite.catalog_item_id}
                               className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
@@ -1343,7 +1350,7 @@ export default function AccountPage(): React.ReactElement {
                               </span>
                             </div>
                             <button
-                              onClick={sessions.revokeAllOthers}
+                              onClick={() => setConfirmRevokeAllSessions(true)}
                               disabled={sessions.revokingAll}
                               className="flex items-center gap-2 px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
                             >
@@ -1399,7 +1406,7 @@ export default function AccountPage(): React.ReactElement {
                                 </div>
                                 {!session.is_current && (
                                   <button
-                                    onClick={() => sessions.revoke(session.id)}
+                                    onClick={() => setConfirmRevokeSessionId(session.id)}
                                     disabled={sessions.revokingId === session.id}
                                     className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
                                   >
@@ -1439,6 +1446,86 @@ export default function AccountPage(): React.ReactElement {
             onCancel={handleCancel}
           />
         )}
+
+        {/* Confirmation dialogs for inline destructive actions */}
+        <ConfirmDialog
+          isOpen={confirmCancelHoldId !== null}
+          title="Cancel this hold?"
+          message={(() => {
+            const hold = holds.holds.find((h: { id: number }) => h.id === confirmCancelHoldId)
+            return hold
+              ? `This will cancel your hold on "${hold.item_title}"${
+                  hold.position ? ` (position #${hold.position} in queue)` : ''
+                }. You would need to place a new hold to get back in line.`
+              : 'This will cancel your hold. You would need to place a new hold to get back in line.'
+          })()}
+          confirmText="Yes, cancel hold"
+          cancelText="Keep hold"
+          confirmVariant="danger"
+          onConfirm={() => {
+            if (confirmCancelHoldId !== null) {
+              handleCancelHold(confirmCancelHoldId)
+            }
+            setConfirmCancelHoldId(null)
+          }}
+          onCancel={() => setConfirmCancelHoldId(null)}
+        />
+
+        <ConfirmDialog
+          isOpen={confirmRemoveFavId !== null}
+          title="Remove from favorites?"
+          message={(() => {
+            const fav = favorites.favorites.find((f: { catalog_item_id: number }) => f.catalog_item_id === confirmRemoveFavId)
+            return fav
+              ? `Remove "${fav.catalog_item.title}" from your favorites?`
+              : 'Remove this item from your favorites?'
+          })()}
+          confirmText="Yes, remove"
+          cancelText="Keep"
+          confirmVariant="danger"
+          onConfirm={() => {
+            if (confirmRemoveFavId !== null) {
+              handleRemoveFavorite(confirmRemoveFavId)
+            }
+            setConfirmRemoveFavId(null)
+          }}
+          onCancel={() => setConfirmRemoveFavId(null)}
+        />
+
+        <ConfirmDialog
+          isOpen={confirmRevokeSessionId !== null}
+          title="Revoke this session?"
+          message={(() => {
+            const session = sessions.sessions.find((s: { id: number }) => s.id === confirmRevokeSessionId)
+            return session
+              ? `Sign out the session on "${session.device_info || 'Unknown Device'}"? That device will need to sign in again.`
+              : 'Sign out this session? That device will need to sign in again.'
+          })()}
+          confirmText="Yes, revoke"
+          cancelText="Go back"
+          confirmVariant="danger"
+          onConfirm={() => {
+            if (confirmRevokeSessionId !== null) {
+              sessions.revoke(confirmRevokeSessionId)
+            }
+            setConfirmRevokeSessionId(null)
+          }}
+          onCancel={() => setConfirmRevokeSessionId(null)}
+        />
+
+        <ConfirmDialog
+          isOpen={confirmRevokeAllSessions}
+          title="Sign out all other sessions?"
+          message={`This will sign out ${sessions.sessions.filter((s: { is_current: boolean }) => !s.is_current).length} other session${sessions.sessions.filter((s: { is_current: boolean }) => !s.is_current).length !== 1 ? 's' : ''}. Those devices will need to sign in again.`}
+          confirmText="Yes, sign out all"
+          cancelText="Go back"
+          confirmVariant="danger"
+          onConfirm={() => {
+            sessions.revokeAllOthers()
+            setConfirmRevokeAllSessions(false)
+          }}
+          onCancel={() => setConfirmRevokeAllSessions(false)}
+        />
       </div>
     </div>
   )

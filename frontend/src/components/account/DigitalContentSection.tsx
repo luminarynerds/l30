@@ -31,6 +31,7 @@ import {
   OverDriveIntegrationStatus,
   formatOverDriveFormat,
 } from '../../api/overdrive-api'
+import ConfirmDialog from '../ConfirmDialog'
 
 interface DigitalContentSectionProps {
   token: string
@@ -72,6 +73,10 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [activeTab, setActiveTab] = useState<'checkouts' | 'holds'>('checkouts')
   const [error, setError] = useState<string | null>(null)
+  const [confirmReturnId, setConfirmReturnId] = useState<number | null>(null)
+  const [confirmCancelHoldId, setConfirmCancelHoldId] = useState<number | null>(null)
+  const checkoutToReturn = checkouts.find((c) => c.id === confirmReturnId)
+  const holdToCancel = holds.find((h) => h.id === confirmCancelHoldId)
 
   useEffect(() => {
     loadData()
@@ -346,7 +351,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                               Open in Libby
                             </a>
                             <button
-                              onClick={() => handleReturn(checkout.id)}
+                              onClick={() => setConfirmReturnId(checkout.id)}
                               disabled={returningId === checkout.id}
                               className="flex items-center gap-1 px-3 py-1.5 text-red-600 text-sm hover:bg-red-50 dark:bg-red-900/20 rounded-xl transition-colors disabled:opacity-50"
                             >
@@ -476,7 +481,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                             )}
                             {(hold.status === 'pending' || hold.status === 'suspended') && (
                               <button
-                                onClick={() => handleCancelHold(hold.id)}
+                                onClick={() => setConfirmCancelHoldId(hold.id)}
                                 disabled={cancellingId === hold.id}
                                 className="flex items-center gap-1 px-3 py-1.5 text-red-600 text-sm hover:bg-red-50 dark:bg-red-900/20 rounded-xl transition-colors disabled:opacity-50"
                               >
@@ -499,6 +504,48 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
           )}
         </>
       )}
+
+      <ConfirmDialog
+        isOpen={confirmReturnId !== null}
+        title="Return this title early?"
+        message={
+          checkoutToReturn
+            ? `Return "${checkoutToReturn.title}" now? You will lose access immediately and would need to check it out again (if available).`
+            : 'Return this title now? You will lose access immediately.'
+        }
+        confirmText="Yes, return now"
+        cancelText="Keep reading"
+        confirmVariant="warning"
+        onConfirm={() => {
+          if (confirmReturnId !== null) {
+            handleReturn(confirmReturnId)
+          }
+          setConfirmReturnId(null)
+        }}
+        onCancel={() => setConfirmReturnId(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={confirmCancelHoldId !== null}
+        title="Cancel this digital hold?"
+        message={
+          holdToCancel
+            ? `Cancel your hold on "${holdToCancel.title}"${
+                holdToCancel.position ? ` (position ${holdToCancel.position} in queue)` : ''
+              }? You would need to place a new hold to get back in line.`
+            : 'Cancel this hold? You would need to place a new hold to get back in line.'
+        }
+        confirmText="Yes, cancel hold"
+        cancelText="Keep hold"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (confirmCancelHoldId !== null) {
+            handleCancelHold(confirmCancelHoldId)
+          }
+          setConfirmCancelHoldId(null)
+        }}
+        onCancel={() => setConfirmCancelHoldId(null)}
+      />
     </div>
   )
 }

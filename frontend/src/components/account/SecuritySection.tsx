@@ -17,6 +17,7 @@ import {
   LogOut,
 } from 'lucide-react'
 import { Session } from '../../api/api'
+import ConfirmDialog from '../ConfirmDialog'
 
 interface SecuritySectionProps {
   sessions: Session[]
@@ -78,6 +79,9 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
     newPassword: '',
     confirmPassword: '',
   })
+  const [confirmRevokeSessionId, setConfirmRevokeSessionId] = useState<number | null>(null)
+  const [confirmRevokeAll, setConfirmRevokeAll] = useState(false)
+  const sessionToRevoke = sessions.find((s) => s.id === confirmRevokeSessionId)
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -309,7 +313,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   </span>
                 </div>
                 <button
-                  onClick={onRevokeAllOtherSessions}
+                  onClick={() => setConfirmRevokeAll(true)}
                   disabled={isRevokingAllSessions}
                   className="flex items-center gap-2 px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
                 >
@@ -367,7 +371,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                     </div>
                     {!session.is_current && (
                       <button
-                        onClick={() => onRevokeSession(session.id)}
+                        onClick={() => setConfirmRevokeSessionId(session.id)}
                         disabled={revokingSessionId === session.id}
                         className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
                       >
@@ -385,6 +389,44 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmRevokeSessionId !== null}
+        title="Revoke this session?"
+        message={
+          sessionToRevoke
+            ? `Sign out the session on "${sessionToRevoke.device_info || 'Unknown Device'}"${
+                sessionToRevoke.ip_address ? ` (IP: ${sessionToRevoke.ip_address})` : ''
+              }? That device will need to sign in again.`
+            : 'Sign out this session? That device will need to sign in again.'
+        }
+        confirmText="Yes, revoke"
+        cancelText="Go back"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (confirmRevokeSessionId !== null) {
+            onRevokeSession(confirmRevokeSessionId)
+          }
+          setConfirmRevokeSessionId(null)
+        }}
+        onCancel={() => setConfirmRevokeSessionId(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={confirmRevokeAll}
+        title="Sign out all other sessions?"
+        message={`This will sign out ${sessions.filter(s => !s.is_current).length} other session${sessions.filter(s => !s.is_current).length !== 1 ? 's' : ''}. Those devices will need to sign in again.`}
+        confirmText="Yes, sign out all"
+        cancelText="Go back"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (onRevokeAllOtherSessions) {
+            onRevokeAllOtherSessions()
+          }
+          setConfirmRevokeAll(false)
+        }}
+        onCancel={() => setConfirmRevokeAll(false)}
+      />
     </div>
   )
 }
