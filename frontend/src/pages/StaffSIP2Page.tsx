@@ -444,7 +444,7 @@ export default function StaffSIP2Page(): React.ReactElement {
               {/* Filters */}
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex-1 min-w-[200px] max-w-md relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                   <input
                     type="text"
                     placeholder="Search terminals..."
@@ -513,7 +513,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                               ) : statusInfo.status === "offline" ? (
                                 <WifiOff className="w-5 h-5 text-red-600 dark:text-red-400" />
                               ) : (
-                                <PowerOff className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+                                <PowerOff className="w-5 h-5 text-earth-600 dark:text-earth-300" />
                               )}
                             </div>
                             <div>
@@ -526,7 +526,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                                     ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                                     : statusInfo.status === "offline"
                                     ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
-                                    : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
+                                    : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
                                 }`}>
                                   {statusInfo.label}
                                 </span>
@@ -547,7 +547,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                               className={`p-2 rounded-lg transition-colors ${
                                 terminal.is_active
                                   ? "text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20"
-                                  : "text-earth-500 dark:text-earth-400 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
+                                  : "text-earth-500 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700"
                               }`}
                               title={terminal.is_active ? "Deactivate" : "Activate"}
                             >

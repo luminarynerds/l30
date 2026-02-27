@@ -202,7 +202,7 @@ export function FollowUpQuickBook({
 
         {/* Alternative: Patron Decides Later */}
         <div className="text-center">
-          <p className="text-xs text-earth-600 dark:text-earth-400">
+          <p className="text-xs text-earth-600 dark:text-earth-300">
             Patron can also rebook anytime from their booking history
           </p>
         </div>

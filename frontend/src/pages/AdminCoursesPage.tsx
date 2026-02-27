@@ -71,7 +71,7 @@ function AccessLevelBadge({ level }: { level: string }) {
   }[level] || {
     icon: Users,
     label: level,
-    classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+    classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
   };
 
   const Icon = config.icon;
@@ -94,7 +94,7 @@ function DifficultyBadge({ difficulty }: { difficulty?: string }) {
     beginner: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     intermediate: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
     advanced: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-  }[difficulty] || 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400';
+  }[difficulty] || 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300';
 
   return (
     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize ${config}`}>

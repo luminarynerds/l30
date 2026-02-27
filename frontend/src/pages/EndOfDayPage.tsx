@@ -73,11 +73,11 @@ const ConfirmationDialog = ({
           )}
           <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50">{title}</h2>
         </div>
-        <p className="text-earth-600 dark:text-earth-400 mb-6">{message}</p>
+        <p className="text-earth-600 dark:text-earth-300 mb-6">{message}</p>
         <div className="flex gap-3 justify-end">
           <button
             onClick={onCancel}
-            className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-200 font-semibold hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
+            className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200 font-semibold hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition"
           >
             {cancelText}
           </button>
@@ -419,7 +419,7 @@ export default function EndOfDayPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
             <Clock size={64} className="mx-auto mb-6 text-indigo-600" />
             <h1 className="text-4xl font-bold mb-4 text-earth-900 dark:text-earth-50">End-of-Day Closing</h1>
-            <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
+            <p className="text-lg text-earth-600 dark:text-earth-300 mb-8">
               Automate your closing procedures and finish in 5 minutes instead of 20
             </p>
 
@@ -461,11 +461,11 @@ export default function EndOfDayPage(): React.ReactElement {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-earth-900 dark:text-earth-50">End-of-Day Closing</h1>
-              <p className="text-sm md:text-base text-earth-600 dark:text-earth-400">{user?.branch_location}</p>
+              <p className="text-sm md:text-base text-earth-600 dark:text-earth-300">{user?.branch_location}</p>
             </div>
             <div className="text-right bg-white dark:bg-earth-800 rounded-lg p-3 md:bg-transparent md:p-0">
               <p className="text-3xl md:text-4xl font-bold text-indigo-600">{formatTime(elapsedSeconds)}</p>
-              <p className="text-xs md:text-sm text-earth-600 dark:text-earth-400">Elapsed Time</p>
+              <p className="text-xs md:text-sm text-earth-600 dark:text-earth-300">Elapsed Time</p>
             </div>
           </div>
 
@@ -516,15 +516,15 @@ export default function EndOfDayPage(): React.ReactElement {
 
                   <div className="flex-grow text-left">
                     <h3 className="font-semibold text-earth-900 dark:text-earth-50">{task.display_name}</h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{task.task_type}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{task.task_type}</p>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <StatusBadge status={task.status} />
                     {expandedTask === task.id ? (
-                      <ChevronUp size={20} className="text-earth-600 dark:text-earth-400" />
+                      <ChevronUp size={20} className="text-earth-600 dark:text-earth-300" />
                     ) : (
-                      <ChevronDown size={20} className="text-earth-600 dark:text-earth-400" />
+                      <ChevronDown size={20} className="text-earth-600 dark:text-earth-300" />
                     )}
                   </div>
                 </button>
@@ -580,15 +580,15 @@ export default function EndOfDayPage(): React.ReactElement {
               <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-4">Session Summary</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-earth-600 dark:text-earth-400">Session Code:</span>
+                  <span className="text-earth-600 dark:text-earth-300">Session Code:</span>
                   <span className="font-mono font-semibold">{session.session_code}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600 dark:text-earth-400">Status:</span>
+                  <span className="text-earth-600 dark:text-earth-300">Status:</span>
                   <span className="font-semibold capitalize">{session.status}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-earth-600 dark:text-earth-400">Completed:</span>
+                  <span className="text-earth-600 dark:text-earth-300">Completed:</span>
                   <span className="font-semibold">{session.completed_tasks} / {session.total_tasks}</span>
                 </div>
                 {session.failed_tasks > 0 && (
@@ -610,7 +610,7 @@ export default function EndOfDayPage(): React.ReactElement {
                 <div className="space-y-2 text-sm">
                   {Object.entries(session.statistics_summary).map(([key, value]) => (
                     <div key={key} className="flex justify-between">
-                      <span className="text-earth-600 dark:text-earth-400 capitalize">{key.replace(/_/g, " ")}:</span>
+                      <span className="text-earth-600 dark:text-earth-300 capitalize">{key.replace(/_/g, " ")}:</span>
                       <span className="font-semibold">{String(value)}</span>
                     </div>
                   ))}
@@ -649,7 +649,7 @@ export default function EndOfDayPage(): React.ReactElement {
                   <span className="hidden sm:inline">Schedule Auto-Logout</span>
                   <span className="sm:hidden">Logout</span>
                 </button>
-                <p className="text-xs text-earth-600 dark:text-earth-400 text-center mt-3">
+                <p className="text-xs text-earth-600 dark:text-earth-300 text-center mt-3">
                   You will be automatically logged out in 5 minutes
                 </p>
               </div>

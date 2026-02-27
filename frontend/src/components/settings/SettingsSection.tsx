@@ -12,7 +12,7 @@ export function SettingsSection({ title, description, children }: SettingsSectio
           {title}
         </h3>
         {description && (
-          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
             {description}
           </p>
         )}

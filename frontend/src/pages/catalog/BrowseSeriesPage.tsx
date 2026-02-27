@@ -181,7 +181,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
                     </span>
 
                     {series.firstIssueYear && (
-                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         Since {series.firstIssueYear}
                       </span>
                     )}

@@ -115,7 +115,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
       case 'active':
         return <AlertCircle className="w-6 h-6 text-blue-600" />;
       default:
-        return <FileText className="w-6 h-6 text-earth-600 dark:text-earth-400" />;
+        return <FileText className="w-6 h-6 text-earth-600 dark:text-earth-300" />;
     }
   };
 
@@ -132,7 +132,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
         <div className="p-4 bg-earth-50 dark:bg-earth-900 rounded-lg space-y-3">
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
-              <p className="text-xs text-earth-600 dark:text-earth-400">Start Date</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">Start Date</p>
               <p className="font-semibold">
                 {onboarding.probation_start_date
                   ? new Date(onboarding.probation_start_date).toLocaleDateString()
@@ -140,13 +140,13 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
               </p>
             </div>
             <div>
-              <p className="text-xs text-earth-600 dark:text-earth-400">Current Status</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">Current Status</p>
               <Badge className={getStatusColor(onboarding.probation_status)}>
                 {onboarding.probation_status}
               </Badge>
             </div>
             <div>
-              <p className="text-xs text-earth-600 dark:text-earth-400">End Date</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">End Date</p>
               <p className="font-semibold">
                 {onboarding.probation_end_date
                   ? new Date(onboarding.probation_end_date).toLocaleDateString()
@@ -162,7 +162,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
             <div>
               <div className="flex justify-between items-center mb-2">
                 <span className="text-sm font-medium">Probation Duration</span>
-                <span className="text-sm text-earth-600 dark:text-earth-400">
+                <span className="text-sm text-earth-600 dark:text-earth-300">
                   {Math.max(daysRemaining, 0)} days remaining
                 </span>
               </div>
@@ -206,7 +206,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
                   : `Probation ${onboarding.probation_status.charAt(0).toUpperCase() + onboarding.probation_status.slice(1)}`}
               </p>
               {onboarding.probation_status === 'active' && (
-                <p className="text-sm text-earth-600 dark:text-earth-400">
+                <p className="text-sm text-earth-600 dark:text-earth-300">
                   {daysRemaining > 0
                     ? `${daysRemaining} days remaining`
                     : 'Probation period has ended'}
@@ -244,14 +244,14 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
                       className={`w-full text-left p-3 border rounded-lg transition ${
                         outcome === 'passed'
                           ? 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700'
-                          : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 border-earth-300 dark:border-earth-600'
+                          : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 border-earth-300 dark:border-earth-500'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <CheckCircle2 className="w-5 h-5 text-green-600" />
                         <div>
                           <p className="font-medium">Probation Passed</p>
-                          <p className="text-xs text-earth-600 dark:text-earth-400">
+                          <p className="text-xs text-earth-600 dark:text-earth-300">
                             Staff member has successfully completed probation
                           </p>
                         </div>
@@ -264,14 +264,14 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
                       className={`w-full text-left p-3 border rounded-lg transition ${
                         outcome === 'failed'
                           ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700'
-                          : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 border-earth-300 dark:border-earth-600'
+                          : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 border-earth-300 dark:border-earth-500'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <AlertCircle className="w-5 h-5 text-red-600" />
                         <div>
                           <p className="font-medium">Probation Failed</p>
-                          <p className="text-xs text-earth-600 dark:text-earth-400">
+                          <p className="text-xs text-earth-600 dark:text-earth-300">
                             Staff member did not meet probation requirements
                           </p>
                         </div>
@@ -284,14 +284,14 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
                       className={`w-full text-left p-3 border rounded-lg transition ${
                         outcome === 'extended'
                           ? 'bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700'
-                          : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 border-earth-300 dark:border-earth-600'
+                          : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 border-earth-300 dark:border-earth-500'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <Calendar className="w-5 h-5 text-orange-600" />
                         <div>
                           <p className="font-medium">Extend Probation</p>
-                          <p className="text-xs text-earth-600 dark:text-earth-400">
+                          <p className="text-xs text-earth-600 dark:text-earth-300">
                             Additional time needed for evaluation
                           </p>
                         </div>
@@ -368,7 +368,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
         {onboarding.probation_status === 'exempted' && (
           <div className="p-4 bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded-lg">
             <div className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+              <FileText className="w-5 h-5 text-earth-600 dark:text-earth-300" />
               <p className="text-sm font-medium text-earth-800 dark:text-earth-100">
                 Probation period exempted for this staff member
               </p>

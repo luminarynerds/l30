@@ -266,18 +266,18 @@ export default function PublicCommentsPage() {
                             isOpen
                               ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
                               : isPast
-                              ? 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400'
+                              ? 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-300'
                               : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
                           }`}
                         >
                           {isOpen ? 'Open' : isPast ? 'Closed' : 'Upcoming'}
                         </span>
                       </div>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         {formatDateTime(period.opens_at)} - {formatDateTime(period.closes_at)}
                       </p>
                       {period.description && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                           {period.description}
                         </p>
                       )}

@@ -342,7 +342,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   <div className="flex items-start gap-4">
                     {/* Book icon placeholder */}
                     <div className="flex-shrink-0 w-12 h-16 rounded-lg bg-cream dark:bg-lsc-dark flex items-center justify-center">
-                      <Book className="w-6 h-6 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <Book className="w-6 h-6 text-lsc-dark/40 dark:text-lsc-cream/70" />
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -437,7 +437,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                     {hold.status === 'ready' ? (
                       <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
                     ) : (
-                      <Clock className="w-6 h-6 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <Clock className="w-6 h-6 text-lsc-dark/40 dark:text-lsc-cream/70" />
                     )}
                   </div>
 

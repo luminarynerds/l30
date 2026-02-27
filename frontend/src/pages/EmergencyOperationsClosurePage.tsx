@@ -180,7 +180,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Building Closure Management</h1>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">Communicate closures and manage patron notifications</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">Communicate closures and manage patron notifications</p>
             </div>
           </div>
           <button
@@ -210,7 +210,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                         <AlertTriangle className="w-6 h-6 text-red-600 mt-1 flex-shrink-0" />
                         <div>
                           <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{closure.closure_reason}</h3>
-                          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                             {new Date(closure.closure_start).toLocaleString()}
                           </p>
                         </div>
@@ -220,7 +220,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                       <div className="space-y-3 text-sm">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-earth-600 dark:text-earth-400" />
+                          <Calendar className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                           <span className="text-earth-700 dark:text-earth-200">
                             <strong>Opened:</strong> {new Date(closure.closure_start).toLocaleDateString()}
                           </span>
@@ -228,7 +228,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                         {closure.estimated_reopening && (
                           <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-earth-600 dark:text-earth-400" />
+                            <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                             <span className="text-earth-700 dark:text-earth-200">
                               <strong>Est. Reopening:</strong>{" "}
                               {new Date(closure.estimated_reopening).toLocaleString()}
@@ -248,7 +248,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
                         {closure.areas_affected && closure.areas_affected.length > 0 && (
                           <div className="flex items-start gap-2">
-                            <MapPin className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-1 flex-shrink-0" />
+                            <MapPin className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-1 flex-shrink-0" />
                             <div>
                               <strong className="block">Affected Areas:</strong>
                               <div className="flex flex-wrap gap-1 mt-1">
@@ -325,7 +325,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                         </button>
                       )}
 
-                      <div className="space-y-2 text-xs text-earth-600 dark:text-earth-400">
+                      <div className="space-y-2 text-xs text-earth-600 dark:text-earth-300">
                         <p className="flex items-center gap-2">
                           <Mail className="w-3 h-3" />
                           Email notifications will be sent
@@ -360,11 +360,11 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 .filter((c) => !c.is_active)
                 .slice(0, 5)
                 .map((closure) => (
-                  <div key={closure.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded border border-earth-300 dark:border-earth-600">
+                  <div key={closure.id} className="p-4 bg-earth-50 dark:bg-earth-900 rounded border border-earth-300 dark:border-earth-500">
                     <div className="flex items-center justify-between">
                       <div>
                         <h4 className="font-semibold text-earth-900 dark:text-earth-50">{closure.closure_reason}</h4>
-                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                           {new Date(closure.closure_start).toLocaleDateString()} to{" "}
                           {closure.actual_reopening
                             ? new Date(closure.actual_reopening).toLocaleDateString()
@@ -400,7 +400,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <select
                   value={form.closure_reason}
                   onChange={(e) => setForm({ ...form, closure_reason: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
                 >
                   <option value="">Select a reason...</option>
                   {closureReasons.map((reason) => (
@@ -417,7 +417,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                   value={form.reason_details}
                   onChange={(e) => setForm({ ...form, reason_details: e.target.value })}
                   placeholder="Provide details about the closure..."
-                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -429,7 +429,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                     type="datetime-local"
                     value={form.closure_start}
                     onChange={(e) => setForm({ ...form, closure_start: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-red-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
                   />
                 </div>
 
@@ -439,7 +439,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                     type="datetime-local"
                     value={form.estimated_reopening}
                     onChange={(e) => setForm({ ...form, estimated_reopening: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-red-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
                   />
                 </div>
               </div>
@@ -449,7 +449,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <select
                   value={form.severity_level}
                   onChange={(e) => setForm({ ...form, severity_level: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-red-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
                 >
                   <option value="minimal">Minimal</option>
                   <option value="moderate">Moderate</option>
@@ -490,7 +490,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

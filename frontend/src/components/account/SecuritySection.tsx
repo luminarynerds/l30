@@ -124,7 +124,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, currentPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
@@ -153,7 +153,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, newPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
@@ -202,7 +202,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, confirmPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-600 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
@@ -345,7 +345,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   className={`p-4 rounded-xl border-2 ${
                     session.is_current
                       ? 'border-lsc-orange/30 bg-lsc-orange/5'
-                      : 'border-sage/20 dark:border-earth-600 bg-white dark:bg-lsc-brown'
+                      : 'border-sage/20 dark:border-earth-500 bg-white dark:bg-lsc-brown'
                   }`}
                 >
                   <div className="flex items-start justify-between">

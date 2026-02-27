@@ -68,7 +68,7 @@ function EarningsCard({
           <p className={clsx('text-4xl font-bold', highlight ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream')}>
             {formattedAmount}
           </p>
-          {subtext && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">{subtext}</p>}
+          {subtext && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">{subtext}</p>}
         </div>
         <div
           className={clsx(
@@ -93,15 +93,15 @@ function EarningsByBookCard({ ebook }: { ebook: EarningsByEbook }): React.ReactE
 
       <div className="grid grid-cols-3 gap-3 text-xs">
         <div>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Transactions</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Transactions</p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream mt-1">{ebook.total_transactions}</p>
         </div>
         <div>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Borrows</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Borrows</p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream mt-1">{ebook.total_borrows}</p>
         </div>
         <div>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Avg per Borrow</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Avg per Borrow</p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream mt-1">
             ${(ebook.total_earnings / Math.max(ebook.total_borrows, 1)).toFixed(2)}
           </p>
@@ -267,7 +267,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/60 py-8 text-center">No earnings yet. Publish a book to start earning.</p>
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/70 py-8 text-center">No earnings yet. Publish a book to start earning.</p>
               )}
             </div>
           </div>
@@ -286,17 +286,17 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
               ) : earnings ? (
                 <div className="space-y-3">
                   <div>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Average per Borrow</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Average per Borrow</p>
                     <p className="text-2xl font-bold text-lsc-orange">
                       ${(earnings.total_transactions > 0 ? (earnings.available_balance + earnings.paid_balance) / earnings.total_transactions : 0).toFixed(2)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Total Checkouts</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Total Checkouts</p>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{earnings.total_checkouts}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Last Updated</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Last Updated</p>
                     <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                       {new Date(earnings.last_updated).toLocaleTimeString()}
                     </p>
@@ -325,13 +325,13 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
           {transactionsQuery.isLoading ? (
             <div className="p-6 text-center">
               <Loader2 className="w-6 h-6 mx-auto animate-spin text-lsc-orange mb-2" />
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Loading transactions...</p>
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading transactions...</p>
             </div>
           ) : transactions.length > 0 ? (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-lsc-cream dark:bg-earth-700 border-b border-lsc-border dark:border-earth-600">
+                  <thead className="bg-lsc-cream dark:bg-earth-700 border-b border-lsc-border dark:border-earth-500">
                     <tr>
                       <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Book</th>
                       <th className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">Amount</th>
@@ -352,7 +352,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                     Page {transactionPage + 1} of {totalPages}
                   </p>
                   <div className="flex gap-2">
@@ -377,7 +377,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
           ) : (
             <div className="p-12 text-center">
               <AlertCircle className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No transactions yet.</p>
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No transactions yet.</p>
             </div>
           )}
         </div>

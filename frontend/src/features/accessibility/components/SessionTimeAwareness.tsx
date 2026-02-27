@@ -204,7 +204,7 @@ export function SessionTimeAwareness({
             <h3 className="font-medium text-earth-900 dark:text-earth-100">Session Info</h3>
             <button
               onClick={() => setShowSessionInfo(false)}
-              className="text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300"
+              className="text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
               aria-label="Close session info"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -213,17 +213,17 @@ export function SessionTimeAwareness({
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-400">Active time:</span>
+              <span className="text-earth-600 dark:text-earth-300">Active time:</span>
               <span className="font-medium">{formatTime(session.totalActiveTime)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-400">Since last break:</span>
+              <span className="text-earth-600 dark:text-earth-300">Since last break:</span>
               <span className="font-medium">
                 {formatTime(Date.now() - session.lastBreakTime)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-400">Break interval:</span>
+              <span className="text-earth-600 dark:text-earth-300">Break interval:</span>
               <span className="font-medium">{breakInterval / 60000}m</span>
             </div>
           </div>

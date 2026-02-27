@@ -109,7 +109,7 @@ export const PTOManagementPage: React.FC = () => {
               <Heart className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
               <div>
                 <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-1">You Deserve Rest</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-400">
+                <p className="text-sm text-earth-600 dark:text-earth-300">
                   Time off isn't a sign of weakness-it's how we stay healthy, creative, and effective.
                 </p>
               </div>
@@ -121,7 +121,7 @@ export const PTOManagementPage: React.FC = () => {
               <Lightbulb className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
               <div>
                 <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-1">Coverage is Manageable</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-400">
+                <p className="text-sm text-earth-600 dark:text-earth-300">
                   We plan ahead to ensure your time off doesn't stress the team. We've got this covered.
                 </p>
               </div>
@@ -133,7 +133,7 @@ export const PTOManagementPage: React.FC = () => {
               <BarChart3 className="w-6 h-6 text-purple-600 flex-shrink-0 mt-1" />
               <div>
                 <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-1">Return Refreshed</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-400">
+                <p className="text-sm text-earth-600 dark:text-earth-300">
                   Gradual inbox return helps you ease back in without being buried by messages.
                 </p>
               </div>
@@ -194,7 +194,7 @@ export const PTOManagementPage: React.FC = () => {
               {balances.length === 0 && !isLoading && (
                 <div className="bg-white dark:bg-earth-800 rounded-lg p-12 text-center">
                   <Heart className="w-12 h-12 text-earth-300 mx-auto mb-4" />
-                  <p className="text-earth-600 dark:text-earth-400 mb-4">No PTO balance information available yet.</p>
+                  <p className="text-earth-600 dark:text-earth-300 mb-4">No PTO balance information available yet.</p>
                   <button
                     onClick={() => setActiveTab('request')}
                     className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
@@ -223,7 +223,7 @@ export const PTOManagementPage: React.FC = () => {
                               <p className="font-semibold text-earth-900 dark:text-earth-50 capitalize">
                                 {request.pto_type} • {new Date(request.start_date).toLocaleDateString()} to {new Date(request.end_date).toLocaleDateString()}
                               </p>
-                              {request.reason && <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{request.reason}</p>}
+                              {request.reason && <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{request.reason}</p>}
                             </div>
                             <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-xs font-medium">
                               Approved
@@ -290,7 +290,7 @@ export const PTOManagementPage: React.FC = () => {
               <li>✓ Long-term career sustainability</li>
               <li>✓ Preventing burnout</li>
             </ul>
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-4 italic">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-4 italic">
               "When you take time off, you're investing in being a better version of yourself-and that benefits everyone."
             </p>
           </div>

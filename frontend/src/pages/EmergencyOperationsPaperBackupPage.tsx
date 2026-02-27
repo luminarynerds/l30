@@ -174,7 +174,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Paper Backup Submissions</h1>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">Manage and sync offline transactions</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">Manage and sync offline transactions</p>
             </div>
           </div>
         </div>
@@ -213,7 +213,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             <select
               value={filterType || ""}
               onChange={(e) => setFilterType(e.target.value || null)}
-              className="p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-blue-500 outline-none"
+              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 outline-none"
             >
               <option value="">All Types</option>
               {formTypes.map((type) => (
@@ -233,7 +233,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                 else if (e.target.value === "synced") setFilterSynced(true)
                 else setFilterSynced(null)
               }}
-              className="p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-blue-500 outline-none"
+              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 outline-none"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -309,7 +309,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                             <div className="font-semibold text-earth-900 dark:text-earth-50">
                               {submission.form_type} - {submission.staff_initials}
                             </div>
-                            <div className="text-sm text-earth-600 dark:text-earth-400">
+                            <div className="text-sm text-earth-600 dark:text-earth-300">
                               {new Date(submission.transaction_date).toLocaleString()}
                             </div>
                           </div>
@@ -326,9 +326,9 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                         </span>
 
                         {expandedSubmission === submission.id ? (
-                          <EyeOff className="w-4 h-4 text-earth-600 dark:text-earth-400 ml-3" />
+                          <EyeOff className="w-4 h-4 text-earth-600 dark:text-earth-300 ml-3" />
                         ) : (
-                          <Eye className="w-4 h-4 text-earth-600 dark:text-earth-400 ml-3" />
+                          <Eye className="w-4 h-4 text-earth-600 dark:text-earth-300 ml-3" />
                         )}
                       </div>
                     </div>
@@ -340,12 +340,12 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Form Type:</label>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">{submission.form_type}</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-300">{submission.form_type}</p>
                         </div>
 
                         <div>
                           <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Staff Initials:</label>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">{submission.staff_initials}</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-300">{submission.staff_initials}</p>
                         </div>
 
                         {submission.patron_id && (
@@ -354,7 +354,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                               <User className="w-4 h-4" />
                               Patron ID:
                             </label>
-                            <p className="text-sm text-earth-600 dark:text-earth-400">{submission.patron_id}</p>
+                            <p className="text-sm text-earth-600 dark:text-earth-300">{submission.patron_id}</p>
                           </div>
                         )}
 
@@ -364,7 +364,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                               <Barcode className="w-4 h-4" />
                               Item Barcode:
                             </label>
-                            <p className="text-sm text-earth-600 dark:text-earth-400 font-mono">{submission.item_barcode}</p>
+                            <p className="text-sm text-earth-600 dark:text-earth-300 font-mono">{submission.item_barcode}</p>
                           </div>
                         )}
 
@@ -373,7 +373,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                             <Clock className="w-4 h-4" />
                             Created:
                           </label>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">{new Date(submission.created_at).toLocaleString()}</p>
+                          <p className="text-sm text-earth-600 dark:text-earth-300">{new Date(submission.created_at).toLocaleString()}</p>
                         </div>
 
                         {submission.synced && submission.synced_at && (
@@ -382,7 +382,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                               <CheckCircle2 className="w-4 h-4" />
                               Synced:
                             </label>
-                            <p className="text-sm text-earth-600 dark:text-earth-400">
+                            <p className="text-sm text-earth-600 dark:text-earth-300">
                               {new Date(submission.synced_at).toLocaleString()}
                             </p>
                           </div>
@@ -391,7 +391,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                         {submission.sync_resolution && (
                           <div>
                             <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Resolution:</label>
-                            <p className="text-sm text-earth-600 dark:text-earth-400 capitalize">{submission.sync_resolution}</p>
+                            <p className="text-sm text-earth-600 dark:text-earth-300 capitalize">{submission.sync_resolution}</p>
                           </div>
                         )}
                       </div>
@@ -415,8 +415,8 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                 </div>
               ))
             ) : (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
-                <FileText className="w-12 h-12 text-earth-500 dark:text-earth-400 mx-auto mb-3" />
+              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
+                <FileText className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-3" />
                 <p className="font-semibold">No submissions to display</p>
                 <p className="text-sm mt-1">All paper submissions have been synced</p>
               </div>

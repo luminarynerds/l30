@@ -253,7 +253,7 @@ export function WhatsNewBanner({
                 </div>
                 <button
                   onClick={() => handleDismiss(announcement.id)}
-                  className="flex-shrink-0 p-1 rounded text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/40 dark:hover:text-lsc-cream transition-colors"
+                  className="flex-shrink-0 p-1 rounded text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
                   aria-label={`Dismiss ${announcement.title}`}
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
@@ -320,7 +320,7 @@ export function WhatsNewBanner({
                   e.stopPropagation();
                   handleDismiss(announcement.id);
                 }}
-                className="flex-shrink-0 p-1 rounded text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/40 dark:hover:text-lsc-cream"
+                className="flex-shrink-0 p-1 rounded text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
                 aria-label={`Dismiss ${announcement.title}`}
               >
                 <X className="w-4 h-4" aria-hidden="true" />

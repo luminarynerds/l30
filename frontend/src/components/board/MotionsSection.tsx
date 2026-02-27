@@ -372,7 +372,7 @@ export default function MotionsSection({
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
                           {motion.motion_number}
                         </span>
                         <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
@@ -401,7 +401,7 @@ export default function MotionsSection({
                             <span className="text-green-600 dark:text-green-400">Yes: {motion.votes_for}</span>
                             <span className="text-red-600 dark:text-red-400">No: {motion.votes_against || 0}</span>
                             {motion.votes_abstain !== undefined && motion.votes_abstain > 0 && (
-                              <span className="text-earth-600 dark:text-earth-400">Abstain: {motion.votes_abstain}</span>
+                              <span className="text-earth-600 dark:text-earth-300">Abstain: {motion.votes_abstain}</span>
                             )}
                           </div>
                         )}
@@ -480,7 +480,7 @@ export default function MotionsSection({
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
                         {resolution.resolution_number}
                       </span>
                       <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">

@@ -88,14 +88,14 @@ export function PreferencesMergeDialog({
 
         <p
           id="merge-dialog-description"
-          className="text-earth-700 dark:text-earth-400 mb-6"
+          className="text-earth-700 dark:text-earth-300 mb-6"
         >
           You have accessibility settings saved locally on this device and also
           saved to your account. Which settings would you like to use?
         </p>
 
         <div className="space-y-4 mb-6">
-          <div className="border border-earth-300 dark:border-earth-600 rounded-lg p-4">
+          <div className="border border-earth-300 dark:border-earth-500 rounded-lg p-4">
             <h3 className="font-semibold text-earth-900 dark:text-dark-text dark:text-white mb-2">
               This Device (Local Settings)
             </h3>
@@ -104,7 +104,7 @@ export function PreferencesMergeDialog({
             </p>
           </div>
 
-          <div className="border border-earth-300 dark:border-earth-600 rounded-lg p-4">
+          <div className="border border-earth-300 dark:border-earth-500 rounded-lg p-4">
             <h3 className="font-semibold text-earth-900 dark:text-dark-text dark:text-white mb-2">
               Your Account Settings
             </h3>

@@ -45,9 +45,9 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
         </div>
       </div>
 
-      <div className="text-center text-sm text-earth-600 dark:text-earth-400">
+      <div className="text-center text-sm text-earth-600 dark:text-earth-300">
         <p className="mb-2">Scan with phone camera or show at entrance</p>
-        <p className="text-xs text-earth-600 dark:text-earth-400">Reservation ID: {reservationId}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-300">Reservation ID: {reservationId}</p>
       </div>
 
       <div className="flex gap-2">

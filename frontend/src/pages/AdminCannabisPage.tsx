@@ -116,10 +116,10 @@ function StatCard({ title, value, icon: Icon, color, description }: StatCardProp
           <Icon className="h-6 w-6" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{title}</p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-0.5">{value}</p>
           {description && (
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">{description}</p>
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">{description}</p>
           )}
         </div>
       </div>
@@ -234,7 +234,7 @@ function DashboardTab({ analytics, isLoading, moderationCount, educationCount, e
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{strain.strain_name}</p>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex-shrink-0">
+                <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex-shrink-0">
                   <span className="flex items-center gap-1">
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     {strain.view_count.toLocaleString()}
@@ -296,7 +296,7 @@ function DashboardTab({ analytics, isLoading, moderationCount, educationCount, e
               onClick={() => onSwitchTab(action.tab)}
               className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl text-center hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors group"
             >
-              <action.icon className="h-6 w-6 mx-auto mb-2 text-lsc-dark/60 dark:text-lsc-cream/60 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors" aria-hidden="true" />
+              <action.icon className="h-6 w-6 mx-auto mb-2 text-lsc-dark/60 dark:text-lsc-cream/70 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{action.label}</span>
             </button>
           ))}
@@ -342,7 +342,7 @@ function StrainsTab({
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search strains by name or description..."
@@ -374,7 +374,7 @@ function StrainsTab({
 
       {/* Count */}
       {!isLoading && (
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
           {strains.length} strain{strains.length !== 1 ? 's' : ''} found
         </p>
       )}
@@ -393,7 +393,7 @@ function StrainsTab({
                   {['Strain', 'Type', 'THC/CBD', 'Rating', 'Status', 'Actions'].map((heading) => (
                     <th
                       key={heading}
-                      className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider"
+                      className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider"
                     >
                       {heading}
                     </th>
@@ -410,7 +410,7 @@ function StrainsTab({
                         </div>
                         <div className="min-w-0">
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-[180px]">{strain.name}</p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 line-clamp-1">
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 line-clamp-1">
                             {strain.short_description ?? 'No description'}
                           </p>
                         </div>
@@ -424,7 +424,7 @@ function StrainsTab({
                     <td className="px-4 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
                       <div>THC: {strain.thc_min ?? 0}–{strain.thc_max ?? 0}%</div>
                       {(strain.cbd_max ?? 0) > 0 && (
-                        <div className="text-lsc-dark/60 dark:text-lsc-cream/60 text-xs">
+                        <div className="text-lsc-dark/60 dark:text-lsc-cream/70 text-xs">
                           CBD: {strain.cbd_min ?? 0}–{strain.cbd_max ?? 0}%
                         </div>
                       )}
@@ -434,16 +434,16 @@ function StrainsTab({
                         <div className="flex items-center gap-1">
                           <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" aria-hidden="true" />
                           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{strain.avg_rating.toFixed(1)}</span>
-                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">({strain.review_count})</span>
+                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">({strain.review_count})</span>
                         </div>
                       ) : (
-                        <span className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">No reviews</span>
+                        <span className="text-sm text-lsc-dark/40 dark:text-lsc-cream/70">No reviews</span>
                       )}
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
                         <span className={`inline-block w-2 h-2 rounded-full ${'is_verified' in strain && (strain as any).is_verified ? 'bg-green-500' : 'bg-yellow-500'}`} />
-                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                           {'is_verified' in strain && (strain as any).is_verified ? 'Verified' : 'Pending'}
                         </span>
                       </div>
@@ -461,7 +461,7 @@ function StrainsTab({
                         )}
                         <button
                           onClick={() => onEdit(strain.id)}
-                          className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                          className="p-2 text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                           title="Edit strain"
                         >
                           <Edit className="h-4 w-4" aria-hidden="true" />
@@ -484,7 +484,7 @@ function StrainsTab({
           </div>
 
           {strains.length === 0 && (
-            <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
               <Leaf className="h-12 w-12 mx-auto mb-4 opacity-30" aria-hidden="true" />
               <p className="font-medium">No strains found.</p>
               <p className="text-sm mt-1">Try adjusting your search or add a new strain.</p>
@@ -524,7 +524,7 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
       <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
         <Shield className="h-16 w-16 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
         <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">All Caught Up!</h3>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">No items pending moderation. Great work!</p>
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">No items pending moderation. Great work!</p>
       </div>
     )
   }
@@ -532,7 +532,7 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
           {queue.length} item{queue.length !== 1 ? 's' : ''} pending review
         </p>
         <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs rounded-full font-medium">
@@ -558,7 +558,7 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
                   </span>
                 )}
                 {item.author_name && (
-                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                     by {item.author_name}
                   </span>
                 )}
@@ -571,7 +571,7 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
 
               {/* Flag reasons */}
               {item.flag_reasons.length > 0 && (
-                <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                   <span className="font-medium">Flag reasons: </span>
                   {item.flag_reasons.join(', ')}
                 </div>
@@ -613,7 +613,7 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
               <div className="flex justify-end gap-2 mt-2">
                 <button
                   onClick={() => { setRejectingId(null); setRejectReason('') }}
-                  className="px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                  className="px-3 py-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
@@ -671,7 +671,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
     <div className="space-y-4">
       {/* Header actions */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
           {resources.length} resource{resources.length !== 1 ? 's' : ''}
         </p>
         <button className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-xl flex items-center gap-2 transition-colors text-sm">
@@ -683,7 +683,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
       {resources.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <BookOpen className="h-12 w-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No educational resources found.</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No educational resources found.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -707,7 +707,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
                       <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
                         {topicLabels[resource.topic] ?? resource.topic}
                       </span>
-                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">
+                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">
                         {resource.resource_type}
                       </span>
                       {resource.is_youth_appropriate && (
@@ -717,17 +717,17 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
                       )}
                     </div>
                     {resource.summary && (
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 line-clamp-2">{resource.summary}</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-2">{resource.summary}</p>
                     )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <span className={`inline-block w-2 h-2 rounded-full ${resource.is_published ? 'bg-green-500' : 'bg-yellow-500'}`} />
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                     {resource.is_published ? 'Live' : 'Draft'}
                   </span>
                   <button
-                    className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                    className="p-2 text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                     title="Edit resource"
                   >
                     <Edit className="h-4 w-4" aria-hidden="true" />
@@ -763,7 +763,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
           {events.length} event{events.length !== 1 ? 's' : ''}
         </p>
         <button className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-xl flex items-center gap-2 transition-colors text-sm">
@@ -775,7 +775,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
       {events.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <Calendar className="h-12 w-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No events scheduled.</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No events scheduled.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -793,7 +793,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{event.title}</h3>
-                      <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex-wrap">
+                      <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex-wrap">
                         <span>{startDate.toLocaleDateString()}</span>
                         <span>{startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                         {event.is_virtual && (
@@ -802,7 +802,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="flex items-center gap-2 mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                         <Users className="h-4 w-4" aria-hidden="true" />
                         <span>
                           {event.registration_count} registered
@@ -815,11 +815,11 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
                     <span className={`inline-block w-2 h-2 rounded-full ${
                       event.is_cancelled ? 'bg-red-500' : event.is_published ? 'bg-green-500' : 'bg-yellow-500'
                     }`} />
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                       {event.is_cancelled ? 'Cancelled' : event.is_published ? 'Live' : 'Draft'}
                     </span>
                     <button
-                      className="p-2 text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                      className="p-2 text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                       title="Edit event"
                     >
                       <Edit className="h-4 w-4" aria-hidden="true" />
@@ -877,7 +877,7 @@ function TrainingTab(): React.ReactElement {
       {trainingList.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <GraduationCap className="h-12 w-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No training resources available yet.</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No training resources available yet.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -900,7 +900,7 @@ function TrainingTab(): React.ReactElement {
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <div className="flex items-center gap-2 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                       <span className="capitalize">{resource.category}</span>
                       <span>•</span>
                       <span className="capitalize">{resource.difficulty_level}</span>
@@ -962,7 +962,7 @@ function FAQAdminTab(): React.ReactElement {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">FAQ Management</h2>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
             Published Q&A that patrons can view. Answer patron questions from the moderation queue.
           </p>
         </div>
@@ -971,8 +971,8 @@ function FAQAdminTab(): React.ReactElement {
       {faqList.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <HelpCircle className="h-12 w-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No published Q&A yet.</p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No published Q&A yet.</p>
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
             Answer patron questions and mark them as published to add them here.
           </p>
         </div>
@@ -990,16 +990,16 @@ function FAQAdminTab(): React.ReactElement {
                 <div className="flex items-center gap-2">
                   <span className={`inline-block w-1.5 h-1.5 rounded-full ${item.is_published ? 'bg-green-500' : 'bg-yellow-500'}`} />
                   {expandedFaq.has(item.id) ? (
-                    <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                    <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                    <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
                   )}
                 </div>
               </button>
               {expandedFaq.has(item.id) && item.answer && (
                 <div className="px-4 pb-4 pt-0 border-t border-lsc-border dark:border-earth-700">
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 pt-3">{item.answer}</p>
-                  <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-2">
+                  <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70 mt-2">
                     Answered: {item.answered_at ? new Date(item.answered_at).toLocaleDateString() : 'Unknown'}
                   </p>
                 </div>
@@ -1103,7 +1103,7 @@ function StrainFormModal({ strain, isLoading, onSave, onClose }: StrainFormModal
                 { label: 'CBD Max', field: 'cbd_max' as const },
               ].map(({ label, field }) => (
                 <div key={field}>
-                  <label className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{label}</label>
+                  <label className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">{label}</label>
                   <input
                     type="number"
                     min="0"
@@ -1367,9 +1367,9 @@ export default function AdminCannabisPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-20">
         <div className="max-w-md mx-auto px-4 text-center">
-          <AlertTriangle className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-4" aria-hidden="true" />
+          <AlertTriangle className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-4" aria-hidden="true" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
             Staff or administrator access is required to view this page.
           </p>
         </div>
@@ -1404,7 +1404,7 @@ export default function AdminCannabisPage(): React.ReactElement {
             <h1 className="text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
               Cannabis Resource Administration
             </h1>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm mt-0.5">
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm mt-0.5">
               Manage strain catalog, moderate content, track analytics, and maintain educational resources.
             </p>
           </div>
@@ -1432,7 +1432,7 @@ export default function AdminCannabisPage(): React.ReactElement {
               className={`relative flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'border-green-600 dark:border-green-400 text-green-600 dark:text-green-400'
-                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
               }`}
               aria-current={activeTab === tab.id ? 'page' : undefined}
             >

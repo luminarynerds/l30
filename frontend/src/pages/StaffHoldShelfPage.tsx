@@ -109,7 +109,7 @@ const esc = (str: string): string =>
   )
 
 const getUrgencyColor = (daysUntilExpiry: number | null): string => {
-  if (daysUntilExpiry === null) return "text-earth-600 dark:text-earth-400"
+  if (daysUntilExpiry === null) return "text-earth-600 dark:text-earth-300"
   if (daysUntilExpiry <= 0) return "text-red-600"
   if (daysUntilExpiry === 1) return "text-orange-600"
   if (daysUntilExpiry <= 3) return "text-yellow-600"
@@ -471,7 +471,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                 Smart Hold Shelf
               </h1>
-              <p className="mt-2 text-earth-600 dark:text-earth-400">
+              <p className="mt-2 text-earth-600 dark:text-earth-300">
                 Automated shelf management with slot assignment, QR pickup, and expiry tracking
               </p>
             </div>
@@ -498,7 +498,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               className={`px-4 py-2 -mb-px font-medium transition-colors ${
                 viewMode === "pull-list"
                   ? "border-b-2 border-blue-600 text-blue-600"
-                  : "text-earth-600 dark:text-earth-400 hover:text-earth-900"
+                  : "text-earth-600 dark:text-earth-300 hover:text-earth-900"
               }`}
             >
               <span className="flex items-center gap-2">
@@ -511,7 +511,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               className={`px-4 py-2 -mb-px font-medium transition-colors ${
                 viewMode === "expiring"
                   ? "border-b-2 border-red-600 text-red-600"
-                  : "text-earth-600 dark:text-earth-400 hover:text-earth-900"
+                  : "text-earth-600 dark:text-earth-300 hover:text-earth-900"
               }`}
             >
               <span className="flex items-center gap-2">
@@ -545,15 +545,15 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {viewMode === "pull-list" && pullList && (
             <div className="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-400">Total Items</div>
+                <div className="text-sm text-earth-600 dark:text-earth-300">Total Items</div>
                 <div className="text-2xl font-bold mt-1">{pullList.total_items}</div>
               </div>
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-400">Locations</div>
+                <div className="text-sm text-earth-600 dark:text-earth-300">Locations</div>
                 <div className="text-2xl font-bold mt-1">{pullList.locations.length}</div>
               </div>
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-400">Expiring Today</div>
+                <div className="text-sm text-earth-600 dark:text-earth-300">Expiring Today</div>
                 <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
                     (sum, loc) =>
@@ -563,7 +563,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-400">Critical (&le;1 day)</div>
+                <div className="text-sm text-earth-600 dark:text-earth-300">Critical (&le;1 day)</div>
                 <div className="text-2xl font-bold mt-1 text-red-600">
                   {pullList.locations.reduce(
                     (sum, loc) =>
@@ -576,13 +576,13 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 </div>
               </div>
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-400 flex items-center gap-1">
+                <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
                   <Navigation className="h-3 w-3" /> On Way
                 </div>
                 <div className="text-2xl font-bold mt-1 text-blue-600">{onWayCount}</div>
               </div>
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
-                <div className="text-sm text-earth-600 dark:text-earth-400 flex items-center gap-1">
+                <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
                   <UserX className="h-3 w-3" /> No-Shows
                 </div>
                 <div className="text-2xl font-bold mt-1 text-orange-600">{noShowCount}</div>
@@ -630,7 +630,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {/* Main Content */}
           {isLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-500 dark:text-earth-400" />
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-500 dark:text-earth-300" />
             </div>
           ) : viewMode === "expiring" && expiringHolds ? (
             /* Expiring Holds View */
@@ -646,7 +646,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               {expiringHolds.holds.length === 0 ? (
                 <div className="p-12 text-center">
                   <CheckCircle2 className="h-12 w-12 text-green-400 mx-auto mb-4" />
-                  <p className="text-earth-600 dark:text-earth-400 font-medium">
+                  <p className="text-earth-600 dark:text-earth-300 font-medium">
                     No holds expiring in the next 48 hours
                   </p>
                 </div>
@@ -701,7 +701,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                 <div className="font-medium text-earth-900 dark:text-earth-50">
                                   {hold.patron_name}
                                 </div>
-                                <div className="text-earth-600 dark:text-earth-400">
+                                <div className="text-earth-600 dark:text-earth-300">
                                   {hold.patron_library_card}
                                 </div>
                               </div>
@@ -712,7 +712,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                               {hold.item_title}
                             </div>
                             {hold.item_author && (
-                              <div className="text-sm text-earth-600 dark:text-earth-400">
+                              <div className="text-sm text-earth-600 dark:text-earth-300">
                                 {hold.item_author}
                               </div>
                             )}
@@ -785,7 +785,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                       <h3 className="font-semibold text-earth-900 dark:text-earth-50">
                         {locationGroup.location}
                       </h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                      <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                         {locationGroup.item_count} items ready for pickup
                       </p>
                     </div>
@@ -852,7 +852,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                   <div className="font-medium text-earth-900 dark:text-earth-50">
                                     {item.patron_name}
                                   </div>
-                                  <div className="text-earth-600 dark:text-earth-400">
+                                  <div className="text-earth-600 dark:text-earth-300">
                                     {item.patron_library_card}
                                   </div>
                                 </div>
@@ -863,12 +863,12 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                 {item.item_title}
                               </div>
                               {item.item_author && (
-                                <div className="text-sm text-earth-600 dark:text-earth-400">
+                                <div className="text-sm text-earth-600 dark:text-earth-300">
                                   {item.item_author}
                                 </div>
                               )}
                             </td>
-                            <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-400">
+                            <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-300">
                               {item.call_number || "-"}
                             </td>
                             <td className="px-4 py-4">
@@ -942,10 +942,10 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           ) : (
             <div className="rounded-lg border border-earth-200 dark:border-earth-700 p-12 text-center">
               <CheckCircle2 className="h-12 w-12 text-earth-300 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-400 font-medium">
+              <p className="text-earth-600 dark:text-earth-300 font-medium">
                 No ready holds at this time
               </p>
-              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                 All patrons have picked up their items
               </p>
             </div>

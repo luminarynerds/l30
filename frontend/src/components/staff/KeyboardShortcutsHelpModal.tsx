@@ -38,7 +38,7 @@ export default function KeyboardShortcutsHelpModal({
       <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
         {shortcut.description}
       </span>
-      <kbd className="px-2 py-1 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm">
+      <kbd className="px-2 py-1 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream shadow-sm">
         {shortcut.label}
       </kbd>
     </div>

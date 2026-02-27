@@ -334,7 +334,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
         </CardHeader>
         <CardContent>
           {upcomingBlocks.length === 0 ? (
-            <p className="text-earth-600 dark:text-earth-400">No upcoming focus blocks scheduled</p>
+            <p className="text-earth-600 dark:text-earth-300">No upcoming focus blocks scheduled</p>
           ) : (
             <div className="space-y-3">
               {upcomingBlocks.map((block) => (
@@ -363,7 +363,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                           }
                         </span>
                       </div>
-                      <div className="text-sm text-earth-600 dark:text-earth-400 space-y-1">
+                      <div className="text-sm text-earth-600 dark:text-earth-300 space-y-1">
                         <div className="flex items-center gap-2">
                           <Clock className="w-4 h-4" />
                           {new Date(block.start_time).toLocaleString()} -

@@ -124,7 +124,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Insurance Documentation</h1>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">Manage disaster claims and recovery reimbursement</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">Manage disaster claims and recovery reimbursement</p>
             </div>
           </div>
           <button
@@ -176,7 +176,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
           <div className="bg-indigo-50 dark:bg-indigo-900/20 border-2 border-indigo-200 dark:border-indigo-800 rounded-lg p-8 text-center">
             <DollarSign className="w-12 h-12 text-indigo-600 mx-auto mb-3" />
             <p className="text-earth-700 dark:text-earth-200 font-semibold">No insurance claims created yet</p>
-            <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+            <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
               Create a new claim to begin managing insurance documentation and reimbursement
             </p>
           </div>
@@ -195,7 +195,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{claim.incident_type}</h3>
-                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{claim.incident_description}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{claim.incident_description}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -214,28 +214,28 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   )}
 
                   {expandedClaim === claim.id ? (
-                    <EyeOff className="w-4 h-4 text-earth-600 dark:text-earth-400" />
+                    <EyeOff className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                   ) : (
-                    <Eye className="w-4 h-4 text-earth-600 dark:text-earth-400" />
+                    <Eye className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                   )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
-                  <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Incident Date</div>
+                  <div className="text-xs text-earth-600 dark:text-earth-300 font-semibold">Incident Date</div>
                   <div className="text-lg font-bold text-earth-900 dark:text-earth-50">
                     {new Date(claim.incident_date).toLocaleDateString()}
                   </div>
                 </div>
 
                 <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
-                  <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Insurance Company</div>
+                  <div className="text-xs text-earth-600 dark:text-earth-300 font-semibold">Insurance Company</div>
                   <div className="text-lg font-bold text-earth-900 dark:text-earth-50">{claim.insurance_company}</div>
                 </div>
 
                 <div className="p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
-                  <div className="text-xs text-earth-600 dark:text-earth-400 font-semibold">Initial Estimate</div>
+                  <div className="text-xs text-earth-600 dark:text-earth-300 font-semibold">Initial Estimate</div>
                   <div className="text-lg font-bold text-earth-900 dark:text-earth-50">
                     ${claim.initial_damage_estimate.toLocaleString()}
                   </div>
@@ -287,18 +287,18 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Agent Name</label>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{claim.agent_name}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{claim.agent_name}</p>
                   </div>
 
                   <div>
                     <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Agent Phone</label>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{claim.agent_email}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{claim.agent_email}</p>
                   </div>
 
                   {claim.claim_number && (
                     <div>
                       <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Claim Number</label>
-                      <p className="text-sm text-earth-600 dark:text-earth-400 font-mono">{claim.claim_number}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-300 font-mono">{claim.claim_number}</p>
                     </div>
                   )}
 
@@ -358,7 +358,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     type="date"
                     value={form.incident_date}
                     onChange={(e) => setForm({ ...form, incident_date: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -367,7 +367,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   <select
                     value={form.incident_type}
                     onChange={(e) => setForm({ ...form, incident_type: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                   >
                     <option value="">Select...</option>
                     <option value="fire">Fire</option>
@@ -386,7 +386,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.incident_description}
                   onChange={(e) => setForm({ ...form, incident_description: e.target.value })}
                   placeholder="Describe the incident in detail..."
-                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -398,7 +398,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.incident_location}
                   onChange={(e) => setForm({ ...form, incident_location: e.target.value })}
                   placeholder="Building and area affected"
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                 />
               </div>
 
@@ -410,7 +410,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.insurance_company}
                     onChange={(e) => setForm({ ...form, insurance_company: e.target.value })}
                     placeholder="Company name"
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -421,7 +421,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     min="0"
                     value={form.initial_damage_estimate}
                     onChange={(e) => setForm({ ...form, initial_damage_estimate: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
               </div>
@@ -434,7 +434,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.agent_name}
                     onChange={(e) => setForm({ ...form, agent_name: e.target.value })}
                     placeholder="Insurance agent name"
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -445,7 +445,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.agent_phone}
                     onChange={(e) => setForm({ ...form, agent_phone: e.target.value })}
                     placeholder="(555) 123-4567"
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
               </div>
@@ -457,7 +457,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.agent_email}
                   onChange={(e) => setForm({ ...form, agent_email: e.target.value })}
                   placeholder="agent@insurance.com"
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
                 />
               </div>
 
@@ -465,7 +465,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

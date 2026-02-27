@@ -33,25 +33,25 @@ export default function CampaignViewModal({
           {/* Campaign Info */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Type</p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Type</p>
               <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {getCampaignTypeLabel(campaign.campaign_type)}
               </p>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Status</p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Status</p>
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCampaignStatusColor(campaign.status)}`}>
                 {getCampaignStatusLabel(campaign.status)}
               </span>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Created</p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Created</p>
               <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                 {new Date(campaign.created_at).toLocaleDateString()}
               </p>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                 {campaign.sent_at ? 'Sent' : 'Scheduled'}
               </p>
               <p className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -73,25 +73,25 @@ export default function CampaignViewModal({
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {campaign.stats.total_recipients.toLocaleString()}
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Recipients</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Recipients</p>
                 </div>
                 <div className="text-center">
                   <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                     {campaign.stats.open_rate.toFixed(1)}%
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Open Rate</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Open Rate</p>
                 </div>
                 <div className="text-center">
                   <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                     {campaign.stats.click_rate.toFixed(1)}%
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Click Rate</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Click Rate</p>
                 </div>
                 <div className="text-center">
                   <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                     {campaign.stats.unsubscribe_rate.toFixed(2)}%
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Unsubscribe</p>
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Unsubscribe</p>
                 </div>
               </div>
             </div>
@@ -100,13 +100,13 @@ export default function CampaignViewModal({
           {/* Subject & Content */}
           <div className="space-y-4">
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Subject</p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Subject</p>
               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{campaign.subject}</p>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Content Preview</p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Content Preview</p>
               <div
-                className="bg-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg p-4 prose dark:prose-invert max-w-none"
+                className="bg-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg p-4 prose dark:prose-invert max-w-none"
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(campaign.content) }}
               />
             </div>

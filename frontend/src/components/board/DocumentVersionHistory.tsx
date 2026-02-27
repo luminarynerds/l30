@@ -147,7 +147,7 @@ export default function DocumentVersionHistory({
           ) : versions.length === 0 ? (
             <div className="text-center py-10">
               <History className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-3" />
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
                 No versions recorded yet.
               </p>
             </div>
@@ -170,7 +170,7 @@ export default function DocumentVersionHistory({
                       )}
                     </div>
 
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">
                       {formatDate(version.created_at)}
                       {version.file_size && (
                         <span className="ml-2">&bull; {formatFileSize(version.file_size)}</span>

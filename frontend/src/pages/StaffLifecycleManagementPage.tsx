@@ -65,8 +65,8 @@ const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; border: s
   condition: { bg: "bg-orange-100 dark:bg-orange-900/30", text: "text-orange-700 dark:text-orange-400", border: "border-orange-200 dark:border-orange-800" },
   inventory: { bg: "bg-indigo-100 dark:bg-indigo-900/30", text: "text-indigo-700 dark:text-indigo-400", border: "border-indigo-200 dark:border-indigo-800" },
   weeding: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-400", border: "border-red-200 dark:border-red-800" },
-  location: { bg: "bg-earth-100 dark:bg-earth-900/30", text: "text-earth-700 dark:text-earth-400", border: "border-earth-200 dark:border-earth-800" },
-  other: { bg: "bg-earth-100 dark:bg-earth-900/30", text: "text-earth-700 dark:text-earth-400", border: "border-earth-200 dark:border-earth-800" },
+  location: { bg: "bg-earth-100 dark:bg-earth-900/30", text: "text-earth-700 dark:text-earth-300", border: "border-earth-200 dark:border-earth-800" },
+  other: { bg: "bg-earth-100 dark:bg-earth-900/30", text: "text-earth-700 dark:text-earth-300", border: "border-earth-200 dark:border-earth-800" },
 }
 
 type ViewMode = "search" | "timeline" | "stages" | "stats"
@@ -270,7 +270,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
               </div>
               <div className="flex-1 flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                   <input
                     type="text"
                     value={searchId}
@@ -514,7 +514,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                       </div>
                       <div className="p-4 max-h-64 overflow-y-auto">
                         {stageEvents.length === 0 ? (
-                          <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/50 py-4">
+                          <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/70 py-4">
                             No events in this stage
                           </p>
                         ) : (
@@ -528,7 +528,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                                     {formatEventType(event.event_type)}
                                   </span>
-                                  <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                                  <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                     {formatDate(event.created_at)}
                                   </span>
                                 </div>
@@ -685,7 +685,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                               {event.description}
                             </p>
                           )}
-                          <div className="flex items-center gap-4 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex items-center gap-4 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             <span>{formatDate(event.created_at)}</span>
                             {event.performed_by_name && <span>By: {event.performed_by_name}</span>}
                           </div>
@@ -732,7 +732,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Adding event for: <span className="font-medium">{selectedTimeline.item_title}</span>
                 </p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                   Copy ID: {selectedTimeline.item_copy_id} | Barcode: {selectedTimeline.item_copy_barcode || "N/A"}
                 </p>
               </div>

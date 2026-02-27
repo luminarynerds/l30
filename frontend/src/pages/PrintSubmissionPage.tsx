@@ -117,11 +117,11 @@ export default function PrintSubmissionPage() {
           <h3 className="font-semibold mb-2">Your Print Quota</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-400">Pages This Month</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Pages This Month</p>
               <p className="text-lg font-semibold">{quota.pages_remaining}/{quota.monthly_pages_limit} remaining</p>
             </div>
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-400">Budget This Month</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Budget This Month</p>
               <p className="text-lg font-semibold">${quota.budget_remaining.toFixed(2)}/${quota.monthly_dollar_limit}</p>
             </div>
           </div>
@@ -141,7 +141,7 @@ export default function PrintSubmissionPage() {
               onChange={handleInputChange}
               placeholder="e.g., Resume, Project Report"
               required
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -156,7 +156,7 @@ export default function PrintSubmissionPage() {
               onChange={handleInputChange}
               min="1"
               required
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -171,7 +171,7 @@ export default function PrintSubmissionPage() {
               onChange={handleInputChange}
               min="1"
               required
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -183,7 +183,7 @@ export default function PrintSubmissionPage() {
               name="color_mode"
               value={formData.color_mode}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="blackwhite">Black & White ($0.10/page)</option>
               <option value="color">Color ($0.50/page)</option>
@@ -198,7 +198,7 @@ export default function PrintSubmissionPage() {
               name="double_sided"
               checked={formData.double_sided}
               onChange={handleInputChange}
-              className="rounded border-earth-300 dark:border-earth-600 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+              className="rounded border-earth-300 dark:border-earth-500 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
             />
             <span className="ml-2 text-sm text-earth-700 dark:text-earth-200">Double-sided printing</span>
           </label>
@@ -210,7 +210,7 @@ export default function PrintSubmissionPage() {
               <span className="text-lg font-semibold">Estimated Cost:</span>
               <span className="text-2xl font-bold text-blue-600">${estimatedCost.toFixed(2)}</span>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mt-2">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">
               Total pages: {formData.pages * formData.copies}
             </p>
           </div>
@@ -220,7 +220,7 @@ export default function PrintSubmissionPage() {
           <button
             type="button"
             onClick={() => setShowPreview(true)}
-            className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
+            className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
             disabled={loading}
           >
             Preview

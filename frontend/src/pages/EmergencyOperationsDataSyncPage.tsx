@@ -158,7 +158,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Data Synchronization Monitor</h1>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">Real-time sync status and item management</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">Real-time sync status and item management</p>
             </div>
           </div>
 
@@ -188,7 +188,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-earth-900 dark:text-earth-50">Total Items</h3>
-              <TrendingUp className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+              <TrendingUp className="w-5 h-5 text-earth-600 dark:text-earth-300" />
             </div>
             <div className="text-3xl font-bold text-blue-600">{statistics?.total_items || 0}</div>
           </div>
@@ -262,7 +262,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             <select
               value={filterStatus || ""}
               onChange={(e) => setFilterStatus(e.target.value || null)}
-              className="p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-blue-500 outline-none"
+              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 outline-none"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -277,7 +277,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             <select
               value={filterEntityType || ""}
               onChange={(e) => setFilterEntityType(e.target.value || null)}
-              className="p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-blue-500 outline-none"
+              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 outline-none"
             >
               <option value="">All Types</option>
               {entityTypes.map((type) => (
@@ -342,7 +342,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                             {item.entity_type}
                             {item.entity_id && ` - ${item.entity_id}`}
                           </div>
-                          <div className="text-sm text-earth-600 dark:text-earth-400">
+                          <div className="text-sm text-earth-600 dark:text-earth-300">
                             Source: {item.sync_source} • Priority: {item.priority}
                           </div>
                         </div>
@@ -362,9 +362,9 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                         </span>
 
                         {expandedItem === item.id ? (
-                          <EyeOff className="w-4 h-4 text-earth-600 dark:text-earth-400" />
+                          <EyeOff className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                         ) : (
-                          <Eye className="w-4 h-4 text-earth-600 dark:text-earth-400" />
+                          <Eye className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                         )}
                       </div>
                     </div>
@@ -375,7 +375,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                     <div className="mt-4 pt-4 border-t-2 border-earth-200 dark:border-earth-700 space-y-3">
                       <div>
                         <label className="font-semibold text-earth-900 dark:text-earth-50">Created:</label>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">
+                        <p className="text-sm text-earth-600 dark:text-earth-300">
                           {new Date(item.created_at).toLocaleString()}
                         </p>
                       </div>
@@ -383,7 +383,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                       {item.processed_at && (
                         <div>
                           <label className="font-semibold text-earth-900 dark:text-earth-50">Processed:</label>
-                          <p className="text-sm text-earth-600 dark:text-earth-400">
+                          <p className="text-sm text-earth-600 dark:text-earth-300">
                             {new Date(item.processed_at).toLocaleString()}
                           </p>
                         </div>
@@ -391,7 +391,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
                       <div>
                         <label className="font-semibold text-earth-900 dark:text-earth-50">Retry Count:</label>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">{item.retry_count}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">{item.retry_count}</p>
                       </div>
 
                       {item.last_error && (
@@ -422,8 +422,8 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
                 </div>
               ))
             ) : (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
-                <RefreshCw className="w-12 h-12 text-earth-500 dark:text-earth-400 mx-auto mb-3" />
+              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
+                <RefreshCw className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-3" />
                 <p className="font-semibold">No sync items to display</p>
                 <p className="text-sm mt-1">All pending items have been synchronized!</p>
               </div>

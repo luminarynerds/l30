@@ -181,7 +181,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
             ))}
           </div>
           {selectedContentOption && (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
               {selectedContentOption.description}
             </p>
           )}
@@ -289,7 +289,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 onChange={(e) => setTemperature(Number(e.target.value))}
                 className="w-full accent-lsc-orange"
               />
-              <div className="flex justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              <div className="flex justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                 <span>Precise</span>
                 <span>Creative</span>
               </div>
@@ -332,7 +332,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
                 {result.success ? 'Generated Content' : 'Generation Failed'}
               </span>
               {result.generation_time_ms && (
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                   ({(result.generation_time_ms / 1000).toFixed(1)}s)
                 </span>
               )}

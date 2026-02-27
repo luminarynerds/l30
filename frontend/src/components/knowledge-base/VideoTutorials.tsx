@@ -41,7 +41,7 @@ export default function VideoTutorials() {
   if (!videos || videos.length === 0) {
     return (
       <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-        <p className="text-earth-600 dark:text-earth-400">No video tutorials available yet.</p>
+        <p className="text-earth-600 dark:text-earth-300">No video tutorials available yet.</p>
       </div>
     );
   }
@@ -81,11 +81,11 @@ export default function VideoTutorials() {
               {video.title}
             </h3>
             {video.description && (
-              <p className="text-earth-600 dark:text-earth-400 text-sm mb-3 line-clamp-2">
+              <p className="text-earth-600 dark:text-earth-300 text-sm mb-3 line-clamp-2">
                 {video.description}
               </p>
             )}
-            <div className="flex items-center justify-between text-sm text-earth-600 dark:text-earth-400">
+            <div className="flex items-center justify-between text-sm text-earth-600 dark:text-earth-300">
               <span className="bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">
                 {video.category}
               </span>

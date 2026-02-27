@@ -684,7 +684,7 @@ export default function CatalogPage(): React.ReactElement {
             {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label={t('common.loading')} /> : t('common.search')}
           </button>
         </form>
-        <div className="max-w-[720px] mx-auto text-center pt-[6px] text-[11px] text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="max-w-[720px] mx-auto text-center pt-[6px] text-[11px] text-lsc-dark/50 dark:text-lsc-cream/70">
           Tip: press{' '}
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded text-[11px]">/</kbd>{' '}
           to search,{' '}
@@ -739,7 +739,7 @@ export default function CatalogPage(): React.ReactElement {
 
           {/* Results bar: count + sort + view toggle */}
           <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
-            <span className="text-sm font-bold text-lsc-dark/60 dark:text-lsc-cream/60">
+            <span className="text-sm font-bold text-lsc-dark/60 dark:text-lsc-cream/70">
               {data ? formatResultsCount(data.total) : ''}
             </span>
             <div className="flex items-center gap-[10px]">
@@ -813,7 +813,7 @@ export default function CatalogPage(): React.ReactElement {
 
               {/* Pagination + back to top */}
               <div className="mt-8 text-center space-y-5">
-                <p className="text-[13px] text-lsc-dark/50 dark:text-lsc-cream/50">
+                <p className="text-[13px] text-lsc-dark/50 dark:text-lsc-cream/70">
                   Showing {items.length} of {data.total}
                 </p>
 

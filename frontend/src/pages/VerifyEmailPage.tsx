@@ -60,7 +60,7 @@ export default function VerifyEmailPage(): React.ReactElement {
         <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
           <div className="w-16 h-16 border-4 border-earth-200 dark:border-earth-700 border-t-amber-600 rounded-full motion-safe:animate-spin mx-auto mb-4"></div>
           <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100 mb-2">Verifying...</h2>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Please wait while we verify your email address.
           </p>
         </div>
@@ -78,7 +78,7 @@ export default function VerifyEmailPage(): React.ReactElement {
             </svg>
           </div>
           <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100 mb-2">Email Verified!</h2>
-          <p className="text-earth-600 dark:text-earth-400 mb-6">
+          <p className="text-earth-600 dark:text-earth-300 mb-6">
             Your email has been successfully verified. You can now access all features.
           </p>
           <Link
@@ -101,7 +101,7 @@ export default function VerifyEmailPage(): React.ReactElement {
           </svg>
         </div>
         <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100 mb-2">Verification Failed</h2>
-        <p className="text-earth-600 dark:text-earth-400 mb-4">
+        <p className="text-earth-600 dark:text-earth-300 mb-4">
           {error || "The verification link may have expired or isn't working."}
         </p>
 
@@ -113,7 +113,7 @@ export default function VerifyEmailPage(): React.ReactElement {
           {resendSuccess ? (
             <div className="text-green-600 dark:text-green-400 text-sm">
               <p className="font-medium">Verification email sent!</p>
-              <p className="text-xs mt-1 text-earth-600 dark:text-earth-400">
+              <p className="text-xs mt-1 text-earth-600 dark:text-earth-300">
                 Check your inbox (and spam folder) for the new link.
               </p>
             </div>
@@ -124,7 +124,7 @@ export default function VerifyEmailPage(): React.ReactElement {
                 value={resendEmail}
                 onChange={(e) => setResendEmail(e.target.value)}
                 placeholder="Enter your email address"
-                className="w-full px-4 py-2 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-800 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 text-sm border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-800 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 required
               />
               {resendError && (
@@ -141,7 +141,7 @@ export default function VerifyEmailPage(): React.ReactElement {
           )}
         </div>
 
-        <p className="text-xs text-earth-600 dark:text-earth-400 mb-4">
+        <p className="text-xs text-earth-600 dark:text-earth-300 mb-4">
           Tip: Check your spam or junk folder if you don't see the email.
         </p>
 

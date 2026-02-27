@@ -212,7 +212,7 @@ export default function AskGenealogyPage(): React.ReactElement {
               aria-describedby="email-help"
               className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
-            <p id="email-help" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+            <p id="email-help" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
               Patricia will use this to respond to your question
             </p>
           </div>

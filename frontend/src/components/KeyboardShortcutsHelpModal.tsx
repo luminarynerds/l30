@@ -65,7 +65,7 @@ export default function KeyboardShortcutsHelpModal({
                                 or
                               </span>
                             )}
-                            <kbd className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 bg-lsc-cream dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-lg text-xs font-mono font-semibold text-lsc-dark dark:text-lsc-cream shadow-sm">
+                            <kbd className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 bg-lsc-cream dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-lg text-xs font-mono font-semibold text-lsc-dark dark:text-lsc-cream shadow-sm">
                               {key}
                             </kbd>
                           </React.Fragment>

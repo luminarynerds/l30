@@ -32,7 +32,7 @@ export const LearningPathList: React.FC<LearningPathListProps> = ({ paths, loadi
   if (!paths || paths.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-earth-600 dark:text-earth-400 text-lg">No learning paths available yet.</p>
+        <p className="text-earth-600 dark:text-earth-300 text-lg">No learning paths available yet.</p>
       </div>
     );
   }

@@ -70,7 +70,7 @@ export function ResultCard({
     <article
       className={clsx(
         'p-5 rounded-xl border border-earth-200 dark:border-earth-700 transition-all',
-        'bg-white dark:bg-earth-800 hover:shadow-md hover:border-earth-300 dark:border-earth-600 dark:hover:border-earth-600',
+        'bg-white dark:bg-earth-800 hover:shadow-md hover:border-earth-300 dark:border-earth-500 dark:hover:border-earth-600',
         'focus-within:ring-2 focus-within:ring-blue-500',
         onClick && 'cursor-pointer',
         className
@@ -101,7 +101,7 @@ export function ResultCard({
 
           {/* Author */}
           {result.author && (
-            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
               by <span className="font-medium">{result.author}</span>
             </p>
           )}
@@ -138,7 +138,7 @@ export function ResultCard({
         <div className="flex-shrink-0 text-right">
           {/* Relevance Score */}
           <div className="text-sm">
-            <div className="text-xs text-earth-600 dark:text-earth-400 mb-1">Match</div>
+            <div className="text-xs text-earth-600 dark:text-earth-300 mb-1">Match</div>
             <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
               {result.relevanceScore}%
             </div>
@@ -155,17 +155,17 @@ export function ResultCard({
                       'w-3.5 h-3.5',
                       i < Math.round(result.rating!)
                         ? 'text-yellow-400 fill-yellow-400 dark:text-yellow-300 dark:fill-yellow-300'
-                        : 'text-earth-300 dark:text-earth-400'
+                        : 'text-earth-300 dark:text-earth-300'
                     )}
                     aria-hidden="true"
                   />
                 ))}
               </div>
-              <div className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
+              <div className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
                 {result.rating.toFixed(1)}/5
               </div>
               {result.ratingCount && (
-                <div className="text-xs text-earth-500 dark:text-earth-400">
+                <div className="text-xs text-earth-500 dark:text-earth-300">
                   ({result.ratingCount.toLocaleString()})
                 </div>
               )}
@@ -185,25 +185,25 @@ export function ResultCard({
       <div className="grid grid-cols-2 gap-3 mb-3 text-sm">
         {result.publisher && (
           <div>
-            <span className="text-xs font-semibold text-earth-600 dark:text-earth-400">Publisher</span>
+            <span className="text-xs font-semibold text-earth-600 dark:text-earth-300">Publisher</span>
             <p className="text-earth-700 dark:text-earth-200">{result.publisher}</p>
           </div>
         )}
         {result.year && (
           <div>
-            <span className="text-xs font-semibold text-earth-600 dark:text-earth-400">Published</span>
+            <span className="text-xs font-semibold text-earth-600 dark:text-earth-300">Published</span>
             <p className="text-earth-700 dark:text-earth-200">{result.year}</p>
           </div>
         )}
         {result.pageCount && (
           <div>
-            <span className="text-xs font-semibold text-earth-600 dark:text-earth-400">Pages</span>
+            <span className="text-xs font-semibold text-earth-600 dark:text-earth-300">Pages</span>
             <p className="text-earth-700 dark:text-earth-200">{result.pageCount}</p>
           </div>
         )}
         {result.language && (
           <div>
-            <span className="text-xs font-semibold text-earth-600 dark:text-earth-400">Language</span>
+            <span className="text-xs font-semibold text-earth-600 dark:text-earth-300">Language</span>
             <p className="text-earth-700 dark:text-earth-200">
               {result.language.map(formatLanguage).join(', ')}
             </p>
@@ -214,7 +214,7 @@ export function ResultCard({
       {/* Subject Tags */}
       {result.subjects && result.subjects.length > 0 && (
         <div className="mb-3">
-          <div className="text-xs font-semibold text-earth-600 dark:text-earth-400 mb-1.5">Topics</div>
+          <div className="text-xs font-semibold text-earth-600 dark:text-earth-300 mb-1.5">Topics</div>
           <div className="flex flex-wrap gap-1">
             {result.subjects.slice(0, 5).map((subject, index) => (
               <span
@@ -225,7 +225,7 @@ export function ResultCard({
               </span>
             ))}
             {result.subjects.length > 5 && (
-              <span className="inline-block px-2 py-1 text-xs text-earth-600 dark:text-earth-400">
+              <span className="inline-block px-2 py-1 text-xs text-earth-600 dark:text-earth-300">
                 +{result.subjects.length - 5} more
               </span>
             )}
@@ -235,7 +235,7 @@ export function ResultCard({
 
       {/* ISBN */}
       {result.isbn && (
-        <div className="text-xs text-earth-600 dark:text-earth-400 mb-3">
+        <div className="text-xs text-earth-600 dark:text-earth-300 mb-3">
           ISBN: <code className="bg-earth-100 dark:bg-earth-700 px-1 rounded">{result.isbn}</code>
         </div>
       )}
@@ -250,7 +250,7 @@ export function ResultCard({
       {/* Source Attribution */}
       {showAttribution && (
         <div className="pt-3 border-t border-earth-200 dark:border-earth-700">
-          <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 mb-2">Source</p>
+          <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 mb-2">Source</p>
           <SourceAttribution attributions={result.attribution} showMetadata={false} />
         </div>
       )}

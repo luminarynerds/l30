@@ -70,8 +70,8 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
               <User className="w-4 h-4" />
               {onboarding.user_name || `Staff Member ${onboarding.user_id}`}
             </CardTitle>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{onboarding.position}</p>
-            <p className="text-sm text-earth-600 dark:text-earth-400">{onboarding.department}</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{onboarding.position}</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">{onboarding.department}</p>
           </div>
           <Badge className={getStatusColor(onboarding.status)}>
             {onboarding.status}
@@ -83,7 +83,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
         <div>
           <div className="flex justify-between items-center mb-2">
             <span className="text-sm font-medium">Overall Progress</span>
-            <span className="text-sm text-earth-600 dark:text-earth-400">{onboarding.progress_percentage}%</span>
+            <span className="text-sm text-earth-600 dark:text-earth-300">{onboarding.progress_percentage}%</span>
           </div>
           <Progress value={onboarding.progress_percentage} className="h-2" />
         </div>
@@ -124,7 +124,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
         {/* Probation Status */}
         {onboarding.probation_status && (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-earth-600 dark:text-earth-400">Probation:</span>
+            <span className="text-xs font-medium text-earth-600 dark:text-earth-300">Probation:</span>
             <Badge className={getProbationColor(onboarding.probation_status)}>
               {onboarding.probation_status}
             </Badge>

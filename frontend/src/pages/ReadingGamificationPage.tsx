@@ -120,7 +120,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
             <Trophy className="w-8 h-8 text-lsc-orange" />
             Reading Challenge
           </h1>
-          <p className="text-earth-600 dark:text-earth-400 mt-2">Track your reading, earn achievements, and compete with the community</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-2">Track your reading, earn achievements, and compete with the community</p>
         </div>
 
         {/* Quick Stats & Log Button */}
@@ -168,7 +168,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 activeTab === tab.id
                   ? 'bg-lsc-orange text-white'
-                  : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700'
+                  : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -194,7 +194,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                         <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Total Minutes</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Total Minutes</p>
                         <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats.total_minutes.toLocaleString()}</p>
                       </div>
                     </div>
@@ -205,7 +205,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                         <BookOpen className="w-5 h-5 text-green-600 dark:text-green-400" />
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Books Read</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Books Read</p>
                         <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats.total_books}</p>
                       </div>
                     </div>
@@ -216,7 +216,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                         <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Current Streak</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Current Streak</p>
                         <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats.current_streak} days</p>
                       </div>
                     </div>
@@ -227,7 +227,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                         <Target className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-400">Avg/Day</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">Avg/Day</p>
                         <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats.avg_minutes_per_day.toFixed(0)} min</p>
                       </div>
                     </div>
@@ -243,7 +243,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   <div className="space-y-3">
                     {stats.reading_by_month?.slice(-6).map((month) => (
                       <div key={month.month} className="flex items-center gap-4">
-                        <span className="w-20 text-sm text-earth-600 dark:text-earth-400">{month.month}</span>
+                        <span className="w-20 text-sm text-earth-600 dark:text-earth-300">{month.month}</span>
                         <div className="flex-1 bg-earth-200 dark:bg-earth-700 rounded-full h-4">
                           <div
                             className="bg-lsc-orange h-4 rounded-full"
@@ -274,7 +274,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
               </div>
             ) : (
               <div className="text-center py-12">
-                <p className="text-earth-600 dark:text-earth-400">Log in to see your reading stats</p>
+                <p className="text-earth-600 dark:text-earth-300">Log in to see your reading stats</p>
               </div>
             )}
           </>
@@ -288,7 +288,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
               <select
                 value={leaderboardPeriod}
                 onChange={(e) => setLeaderboardPeriod(e.target.value as LeaderboardPeriod)}
-                className="px-3 py-1.5 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-sm"
+                className="px-3 py-1.5 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-sm"
               >
                 <option value="day">Today</option>
                 <option value="week">This Week</option>
@@ -313,20 +313,20 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       index === 0 ? 'bg-yellow-500 text-yellow-900 dark:text-yellow-200' :
                       index === 1 ? 'bg-earth-400 text-earth-900 dark:text-earth-50' :
                       index === 2 ? 'bg-amber-600 text-amber-100' :
-                      'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                      'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                     }`}>
                       {entry.rank}
                     </div>
                     <div className="flex-1">
                       <p className="font-medium text-earth-900 dark:text-earth-100">{entry.user_name}</p>
-                      <div className="flex items-center gap-3 text-sm text-earth-600 dark:text-earth-400">
+                      <div className="flex items-center gap-3 text-sm text-earth-600 dark:text-earth-300">
                         <span>{entry.books_completed} books</span>
                         <span>{entry.achievements_count} badges</span>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="text-lg font-bold text-lsc-orange">{entry.minutes_read.toLocaleString()}</p>
-                      <p className="text-xs text-earth-600 dark:text-earth-400">minutes</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300">minutes</p>
                     </div>
                   </div>
                 ))}
@@ -357,11 +357,11 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
                         achievement.earned_at ? getBadgeColor(achievement.badge_type) : 'bg-earth-200 dark:bg-earth-700'
                       }`}>
-                        <Medal className={`w-7 h-7 ${achievement.earned_at ? '' : 'text-earth-500 dark:text-earth-400'}`} />
+                        <Medal className={`w-7 h-7 ${achievement.earned_at ? '' : 'text-earth-500 dark:text-earth-300'}`} />
                       </div>
                       <div className="flex-1">
                         <h4 className="font-semibold text-earth-900 dark:text-earth-100">{achievement.name}</h4>
-                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{achievement.description}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{achievement.description}</p>
                         {achievement.earned_at ? (
                           <p className="text-xs text-green-600 dark:text-green-400 mt-2 flex items-center gap-1">
                             <Star className="w-3 h-3" />
@@ -369,7 +369,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                           </p>
                         ) : (
                           <div className="mt-3">
-                            <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-400 mb-1">
+                            <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-300 mb-1">
                               <span>Progress</span>
                               <span>{achievement.progress_percentage}%</span>
                             </div>
@@ -404,7 +404,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">Community Reading Goal</h3>
                   <div className="mb-4">
                     <div className="flex items-center justify-between text-sm mb-2">
-                      <span className="text-earth-600 dark:text-earth-400">
+                      <span className="text-earth-600 dark:text-earth-300">
                         {community.community_progress.toLocaleString()} / {community.community_goal.toLocaleString()} minutes
                       </span>
                       <span className="font-medium text-earth-900 dark:text-earth-100">
@@ -427,21 +427,21 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       <Clock className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                     </div>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{community.total_community_minutes.toLocaleString()}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Total Minutes Read</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Total Minutes Read</p>
                   </div>
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
                     <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 mx-auto mb-3 flex items-center justify-center">
                       <Users className="w-6 h-6 text-green-600 dark:text-green-400" />
                     </div>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{community.total_readers}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Total Readers</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Total Readers</p>
                   </div>
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
                     <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 mx-auto mb-3 flex items-center justify-center">
                       <Flame className="w-6 h-6 text-orange-600 dark:text-orange-400" />
                     </div>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{community.active_readers_today}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Active Today</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Active Today</p>
                   </div>
                 </div>
 
@@ -459,10 +459,10 @@ export default function ReadingGamificationPage(): React.ReactElement {
                             <Award className="w-5 h-5 text-lsc-orange" />
                             <div>
                               <p className="font-medium text-earth-900 dark:text-earth-100">{milestone.user_name}</p>
-                              <p className="text-sm text-earth-600 dark:text-earth-400">{milestone.milestone}</p>
+                              <p className="text-sm text-earth-600 dark:text-earth-300">{milestone.milestone}</p>
                             </div>
                           </div>
-                          <span className="text-xs text-earth-500 dark:text-earth-400">{new Date(milestone.achieved_at).toLocaleDateString()}</span>
+                          <span className="text-xs text-earth-500 dark:text-earth-300">{new Date(milestone.achieved_at).toLocaleDateString()}</span>
                         </div>
                       ))}
                     </div>
@@ -490,7 +490,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     required
                     min="1"
                     placeholder="30"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -500,7 +500,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     value={logBookTitle}
                     onChange={(e) => setLogBookTitle(e.target.value)}
                     placeholder="What are you reading?"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -509,7 +509,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     value={logNotes}
                     onChange={(e) => setLogNotes(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
               </form>
@@ -517,7 +517,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => setShowLogModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>

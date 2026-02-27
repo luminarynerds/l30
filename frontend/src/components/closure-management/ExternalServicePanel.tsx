@@ -159,7 +159,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     className={`p-2 rounded ${
                       isCompleted
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-600'
-                        : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                        : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                     }`}
                   >
                     {service.icon}
@@ -168,7 +168,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                     <h3 className="font-medium text-earth-900 dark:text-earth-50">
                       {service.label}
                     </h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                       {service.description}
                     </p>
                   </div>

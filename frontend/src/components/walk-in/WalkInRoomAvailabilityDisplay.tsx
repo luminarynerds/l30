@@ -106,7 +106,7 @@ export default function WalkInRoomAvailabilityDisplay() {
 
               {/* Queue Status */}
               {room.queue_length > 0 ? (
-                <div className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+                <div className="text-sm text-earth-600 dark:text-earth-300 mb-2">
                   <p className="font-semibold">{room.queue_length} waiting</p>
                   {room.first_in_queue_wait_minutes !== null &&
                     room.first_in_queue_wait_minutes !== undefined && (
@@ -131,14 +131,14 @@ export default function WalkInRoomAvailabilityDisplay() {
                 ></div>
               </div>
 
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-2 text-center">
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2 text-center">
                 Last updated {lastUpdated.toLocaleTimeString()}
               </p>
             </div>
           ))}
         </div>
       ) : isLoading ? (
-        <div className="text-center py-8 text-earth-600 dark:text-earth-400">
+        <div className="text-center py-8 text-earth-600 dark:text-earth-300">
           <div className="animate-pulse">Loading room status...</div>
         </div>
       ) : (

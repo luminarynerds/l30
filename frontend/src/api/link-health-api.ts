@@ -454,9 +454,9 @@ export function getStatusColor(status: string): string {
       return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
     case 'unknown':
     case 'unchecked':
-      return 'text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700'
+      return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
     default:
-      return 'text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700'
+      return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
   }
 }
 
@@ -474,7 +474,7 @@ export function getSeverityColor(severity: AlertSeverity): string {
     case 'low':
       return 'text-yellow-700 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/30'
     default:
-      return 'text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700'
+      return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
   }
 }
 

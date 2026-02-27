@@ -142,7 +142,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     return status === 'active'
       ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-      : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400'
+      : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
   }
 
   return (
@@ -155,7 +155,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
               <Building2 className="w-8 h-8 text-lsc-orange" />
               Vendor Management
             </h1>
-            <p className="text-earth-600 dark:text-earth-400 mt-1">Manage supplier relationships and contacts</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">Manage supplier relationships and contacts</p>
           </div>
           <button
             onClick={() => { resetForm(); setEditingVendor(null); setShowModal(true) }}
@@ -169,14 +169,14 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {/* Search & Filters */}
         <div className="flex flex-wrap gap-4 mb-6">
           <div className="relative flex-1 min-w-full sm:min-w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-300" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search vendors..."
               aria-label="Search vendors"
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
             />
           </div>
           <select
@@ -184,7 +184,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -208,7 +208,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <h3 className="font-semibold text-earth-900 dark:text-earth-100">{vendor.name}</h3>
-                    <p className="text-sm font-mono text-earth-600 dark:text-earth-400">{vendor.code}</p>
+                    <p className="text-sm font-mono text-earth-600 dark:text-earth-300">{vendor.code}</p>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {vendorEDIStatus[vendor.id] && (
@@ -224,10 +224,10 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 </div>
 
                 {vendor.contact_name && (
-                  <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">{vendor.contact_name}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">{vendor.contact_name}</p>
                 )}
 
-                <div className="space-y-1 text-sm text-earth-600 dark:text-earth-400">
+                <div className="space-y-1 text-sm text-earth-600 dark:text-earth-300">
                   {vendor.email && (
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4" />
@@ -250,7 +250,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     </div>
                   )}
                   {vendor.average_delivery_days && (
-                    <div className="flex items-center gap-1 text-earth-600 dark:text-earth-400">
+                    <div className="flex items-center gap-1 text-earth-600 dark:text-earth-300">
                       <Clock className="w-4 h-4" />
                       <span>{vendor.average_delivery_days} days avg</span>
                     </div>
@@ -263,8 +263,8 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
         {vendorsData?.items.length === 0 && (
           <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-            <Building2 className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
-            <p className="text-earth-600 dark:text-earth-400">No vendors found.</p>
+            <Building2 className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
+            <p className="text-earth-600 dark:text-earth-300">No vendors found.</p>
           </div>
         )}
 
@@ -289,7 +289,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
                   </div>
                   <div>
@@ -300,7 +300,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                       required
                       disabled={!!editingVendor}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 disabled:opacity-50"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -310,7 +310,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     type="text"
                     value={formData.contact_name}
                     onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -320,7 +320,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
                   </div>
                   <div>
@@ -329,7 +329,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
                   </div>
                 </div>
@@ -339,7 +339,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -349,7 +349,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                     placeholder="https://www.vendorsite.com"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -361,7 +361,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     min="0"
                     max="100"
                     step="0.1"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -370,7 +370,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
               </form>
@@ -378,7 +378,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => { setShowModal(false); setEditingVendor(null) }}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>
@@ -405,7 +405,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => { openEditModal(selectedVendor); setSelectedVendor(null) }}
-                    className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                    className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
                   >
                     <Edit className="w-4 h-4" />
                   </button>
@@ -416,7 +416,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
               </div>
               <div className="p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-earth-600 dark:text-earth-400">{selectedVendor.code}</span>
+                  <span className="font-mono text-earth-600 dark:text-earth-300">{selectedVendor.code}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(selectedVendor.status)}`}>
                     {selectedVendor.status}
                   </span>
@@ -434,19 +434,19 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     </a>
                   )}
                   {selectedVendor.phone && (
-                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-lsc-orange hover:underline">
+                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange hover:underline">
                       <Phone className="w-4 h-4" />
                       {selectedVendor.phone}
                     </a>
                   )}
                   {selectedVendor.website && (
-                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-lsc-orange hover:underline">
+                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange hover:underline">
                       <Globe className="w-4 h-4" />
                       {selectedVendor.website}
                     </a>
                   )}
                   {selectedVendor.address && (
-                    <div className="flex items-start gap-2 text-earth-600 dark:text-earth-400">
+                    <div className="flex items-start gap-2 text-earth-600 dark:text-earth-300">
                       <MapPin className="w-4 h-4 mt-0.5" />
                       <span className="whitespace-pre-wrap">{selectedVendor.address}</span>
                     </div>
@@ -455,18 +455,18 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
                 <div className="pt-4 border-t border-earth-200 dark:border-earth-700 grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Discount</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Discount</p>
                     <p className="font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.discount_percentage}%</p>
                   </div>
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">Avg Delivery</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Avg Delivery</p>
                     <p className="font-semibold text-earth-900 dark:text-earth-100">{selectedVendor.average_delivery_days ?? '-'} days</p>
                   </div>
                 </div>
 
                 {selectedVendor.notes && (
                   <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
-                    <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Notes</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Notes</p>
                     <p className="text-earth-700 dark:text-earth-300">{selectedVendor.notes}</p>
                   </div>
                 )}
@@ -480,7 +480,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     {vendorEDIStatus[selectedVendor.id] ? (
                       <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Connected</span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400">Not Configured</span>
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300">Not Configured</span>
                     )}
                   </div>
                 </div>

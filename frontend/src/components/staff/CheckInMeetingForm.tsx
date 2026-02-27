@@ -198,7 +198,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                   id="period"
                   value={formData.period}
                   onChange={(e) => setFormData({ ...formData, period: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 >
                   {availablePeriods.length > 0 ? (
@@ -227,7 +227,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                     setFormData({ ...formData, scheduled_date: e.target.value })
                   }
                   required
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -242,7 +242,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                   onChange={(e) =>
                     setFormData({ ...formData, scheduled_time: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -449,7 +449,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                 </div>
               ))
           ) : (
-            <p className="text-earth-600 dark:text-earth-400 text-center py-8">No meetings scheduled yet</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No meetings scheduled yet</p>
           )}
         </div>
       </CardContent>

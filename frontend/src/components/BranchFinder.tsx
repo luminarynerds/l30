@@ -165,7 +165,7 @@ export function BranchFinder({
     return (
       <div className="flex items-center justify-center p-8" role="status" aria-live="polite" aria-label="Loading library locations">
         <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-blue-600" aria-hidden="true" />
-        <span className="ml-3 text-earth-600 dark:text-earth-400">Loading locations...</span>
+        <span className="ml-3 text-earth-600 dark:text-earth-300">Loading locations...</span>
       </div>
     )
   }
@@ -195,7 +195,7 @@ export function BranchFinder({
             aria-label="Search by name, city, or ZIP code"
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-earth-800 dark:text-earth-50"
+            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-earth-800 dark:text-earth-50"
           />
         </div>
 
@@ -203,7 +203,7 @@ export function BranchFinder({
           <select
             value={selectedType}
             onChange={(e) => handleTypeFilter(e.target.value as BranchType | 'all')}
-            className="px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
+            className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
           >
             <option value="all">All Types</option>
             <option value="main">Main Library</option>
@@ -261,14 +261,14 @@ export function BranchFinder({
       )}
 
       {/* Results count */}
-      <div className="text-sm text-earth-600 dark:text-earth-400">
+      <div className="text-sm text-earth-600 dark:text-earth-300">
         {filteredBranches.length} location{filteredBranches.length !== 1 ? 's' : ''} found
       </div>
 
       {/* Branch list */}
       <div className="space-y-3">
         {filteredBranches.length === 0 ? (
-          <div className="p-6 text-center text-earth-600 dark:text-earth-400 bg-earth-50 dark:bg-earth-900 rounded-lg">
+          <div className="p-6 text-center text-earth-600 dark:text-earth-300 bg-earth-50 dark:bg-earth-900 rounded-lg">
             No locations found matching your criteria.
           </div>
         ) : (
@@ -299,10 +299,10 @@ export function BranchFinder({
                     )}
                   </div>
 
-                  <p className="text-earth-600 dark:text-earth-400 mt-1">{formatBranchAddress(branch)}</p>
+                  <p className="text-earth-600 dark:text-earth-300 mt-1">{formatBranchAddress(branch)}</p>
 
                   {branch.phone && (
-                    <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                    <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
                       <a href={`tel:${branch.phone}`} className="text-blue-600 hover:underline">
                         {branch.phone}
                       </a>
@@ -312,19 +312,19 @@ export function BranchFinder({
                   {/* Features */}
                   <div className="flex flex-wrap gap-2 mt-2">
                     {branch.is_ada_accessible && (
-                      <span className="text-xs text-earth-600 dark:text-earth-400">Accessible</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-300">Accessible</span>
                     )}
                     {branch.has_meeting_rooms && (
-                      <span className="text-xs text-earth-600 dark:text-earth-400">Meeting Rooms</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-300">Meeting Rooms</span>
                     )}
                     {branch.has_makerspace && (
-                      <span className="text-xs text-earth-600 dark:text-earth-400">Makerspace</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-300">Makerspace</span>
                     )}
                     {branch.has_drive_through && (
-                      <span className="text-xs text-earth-600 dark:text-earth-400">Drive-Through</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-300">Drive-Through</span>
                     )}
                     {branch.has_self_checkout && (
-                      <span className="text-xs text-earth-600 dark:text-earth-400">Self-Checkout</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-300">Self-Checkout</span>
                     )}
                   </div>
 

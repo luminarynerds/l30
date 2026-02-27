@@ -30,7 +30,7 @@ export default function EssentialsAccountPage() {
           <p className="text-sm sm:text-base text-earth-700 dark:text-earth-300">
             {user?.first_name} {user?.last_name}
           </p>
-          <p className="text-xs sm:text-sm text-earth-600 dark:text-earth-400">{user?.email}</p>
+          <p className="text-xs sm:text-sm text-earth-600 dark:text-earth-300">{user?.email}</p>
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export default function EssentialsAccountPage() {
                 ${finesSummary.data?.total_fines || '0.00'}
               </p>
               {Number(finesSummary.data?.total_fines || 0) > 0 ? (
-                <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                   Pay at any branch or online
                 </p>
               ) : (

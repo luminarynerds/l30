@@ -170,7 +170,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     <div className="bg-white dark:bg-earth-800 p-4 mb-6 rounded-lg border border-earth-200 dark:border-earth-700 shadow-sm">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+          <Calendar className="w-5 h-5 text-earth-600 dark:text-earth-300" />
           <span className="text-sm font-medium">
             {format(startDate, 'MMM d, yyyy')} - {format(endDate, 'MMM d, yyyy')}
           </span>
@@ -236,7 +236,7 @@ const DataTable: React.FC<TableProps> = ({
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-center text-earth-600 dark:text-earth-400 py-8">No data available</p>
+        <p className="text-center text-earth-600 dark:text-earth-300 py-8">No data available</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -303,7 +303,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Access Denied</h1>
-          <p className="text-earth-600 dark:text-earth-400">You don't have permission to access this page.</p>
+          <p className="text-earth-600 dark:text-earth-300">You don't have permission to access this page.</p>
         </div>
       </div>
     )
@@ -457,7 +457,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
             <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">
               Board Treasurer Dashboard
             </h1>
-            <p className="text-earth-600 dark:text-earth-400">
+            <p className="text-earth-600 dark:text-earth-300">
               Comprehensive financial analysis and reporting
             </p>
           </div>
@@ -685,13 +685,13 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-400">Total Collected</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Total Collected</p>
               <p className="text-2xl font-bold text-blue-600">
                 {formatCurrency(fineTrends?.total_collected || 0)}
               </p>
             </div>
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-400">Total Outstanding</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Total Outstanding</p>
               <p className="text-2xl font-bold text-red-600">
                 {formatCurrency(fineTrends?.total_outstanding || 0)}
               </p>
@@ -699,13 +699,13 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
             {budgetVsActual && (
               <>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Total Budget</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Total Budget</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_budget)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Total Actual</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Total Actual</p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(budgetVsActual.total_actual)}
                   </p>

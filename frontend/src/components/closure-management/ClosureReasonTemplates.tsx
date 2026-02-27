@@ -115,7 +115,7 @@ export const ClosureReasonTemplates: React.FC<
                   className={`p-2 rounded ${
                     selectedId === template.id
                       ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                      : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                      : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                   }`}
                 >
                   {template.icon}
@@ -123,12 +123,12 @@ export const ClosureReasonTemplates: React.FC<
 
                 <div className="flex-1">
                   <h4 className="font-bold text-earth-900 dark:text-earth-50">{template.label}</h4>
-                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                     {template.description}
                   </p>
 
                   {template.documentation && (
-                    <div className="mt-3 p-2 bg-earth-50 dark:bg-earth-900 rounded text-xs text-earth-700 dark:text-earth-200 border-l-2 border-earth-300 dark:border-earth-600">
+                    <div className="mt-3 p-2 bg-earth-50 dark:bg-earth-900 rounded text-xs text-earth-700 dark:text-earth-200 border-l-2 border-earth-300 dark:border-earth-500">
                       <p className="font-medium mb-1">Pre-filled documentation:</p>
                       <p>{template.documentation}</p>
                     </div>
@@ -169,9 +169,9 @@ export const ClosureReasonTemplates: React.FC<
                 onChange={(e) => setCustomReason(e.target.value)}
                 placeholder="Enter your custom closure reason..."
                 maxLength={255}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                 {customReason.length}/255 characters
               </p>
             </div>

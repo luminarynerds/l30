@@ -137,7 +137,7 @@ export default function StaffQA() {
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search questions and answers..."
             aria-label="Search questions"
-            className="w-full pl-9 pr-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-9 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -172,7 +172,7 @@ export default function StaffQA() {
             <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Ask a Question</h3>
             <button
               onClick={() => setShowNewQuestion(false)}
-              className="text-earth-500 dark:text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
+              className="text-earth-500 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300"
             >
               <X className="w-5 h-5" />
             </button>
@@ -186,7 +186,7 @@ export default function StaffQA() {
               <select
                 value={newCategory}
                 onChange={e => setNewCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               >
                 {categories.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -202,7 +202,7 @@ export default function StaffQA() {
                 onChange={e => setNewQuestion(e.target.value)}
                 placeholder="What do you need help with? Be specific so colleagues can give the best answer..."
                 rows={4}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               />
             </div>
             <div className="flex gap-3">
@@ -228,8 +228,8 @@ export default function StaffQA() {
       <div className="space-y-4">
         {!filteredQuestions || filteredQuestions.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-            <MessageSquare className="w-12 h-12 text-earth-500 dark:text-earth-400 mx-auto mb-3" />
-            <p className="text-earth-600 dark:text-earth-400">
+            <MessageSquare className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-3" />
+            <p className="text-earth-600 dark:text-earth-300">
               {searchQuery
                 ? 'No questions matching your search.'
                 : filterAnswered
@@ -258,7 +258,7 @@ export default function StaffQA() {
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-3 text-sm text-earth-600 dark:text-earth-400">
+                <div className="flex items-center gap-3 text-sm text-earth-600 dark:text-earth-300">
                   <span className="bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">
                     {q.category}
                   </span>
@@ -273,7 +273,7 @@ export default function StaffQA() {
                   <h5 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Answer:</h5>
                   <p className="text-earth-700 dark:text-earth-200 mb-3 whitespace-pre-wrap">{q.answer}</p>
                   {q.answered_at && (
-                    <p className="text-xs text-earth-500 dark:text-earth-400 mb-3">
+                    <p className="text-xs text-earth-500 dark:text-earth-300 mb-3">
                       Answered on {new Date(q.answered_at).toLocaleDateString()}
                     </p>
                   )}
@@ -299,7 +299,7 @@ export default function StaffQA() {
                     onChange={e => setAnswerText(e.target.value)}
                     placeholder="Share your knowledge with your colleague..."
                     rows={4}
-                    className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 mb-3"
+                    className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 mb-3"
                   />
                   <div className="flex gap-3">
                     <button

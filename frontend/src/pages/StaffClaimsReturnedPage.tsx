@@ -272,7 +272,7 @@ function ClaimDetailModal({
                   value={searchLocations}
                   onChange={(e) => setSearchLocations(e.target.value)}
                   placeholder="e.g., Main Stacks, Return Cart, Sorting Area"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div>
@@ -284,7 +284,7 @@ function ClaimDetailModal({
                   onChange={(e) => setSearchNotes(e.target.value)}
                   rows={3}
                   placeholder="Notes about the search..."
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div className="flex gap-3">
@@ -359,7 +359,7 @@ function ClaimDetailModal({
                     placeholder="0.00"
                     step="0.01"
                     min="0"
-                    className="w-full max-w-xs px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full max-w-xs px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               )}
@@ -373,7 +373,7 @@ function ClaimDetailModal({
                   onChange={(e) => setResolveReason(e.target.value)}
                   rows={4}
                   placeholder="Explain the reason for this resolution..."
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   required
                 />
               </div>
@@ -723,7 +723,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
               </div>
               <p className="text-2xl font-bold text-red-800 dark:text-red-300">{stats.overdue}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-4 border border-lsc-border dark:border-earth-600">
+            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-4 border border-lsc-border dark:border-earth-500">
               <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 <Users className="w-4 h-4" />
                 <span className="text-sm">Total Active</span>
@@ -774,7 +774,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
                   aria-label="Filter by claim status"
-                  className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">All Statuses</option>
                   <option value="filed">Pending Review</option>

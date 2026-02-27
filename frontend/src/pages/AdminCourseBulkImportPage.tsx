@@ -309,7 +309,7 @@ export default function AdminCourseBulkImportPage() {
                 setParsedCourses(null);
                 setJsonInput("");
               }}
-              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
             >
               Import More
             </button>
@@ -334,7 +334,7 @@ export default function AdminCourseBulkImportPage() {
             className={`border-2 border-dashed rounded-lg p-8 text-center mb-6 transition-colors ${
               dragActive
                 ? 'border-lsc-orange bg-lsc-orange/10'
-                : 'border-lsc-border dark:border-earth-600 hover:border-lsc-orange/50'
+                : 'border-lsc-border dark:border-earth-500 hover:border-lsc-orange/50'
             }`}
           >
             <input
@@ -376,7 +376,7 @@ export default function AdminCourseBulkImportPage() {
               onChange={(e) => setJsonInput(e.target.value)}
               placeholder={SAMPLE_JSON}
               rows={15}
-              className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
             />
 
             {parseError && (
@@ -443,7 +443,7 @@ export default function AdminCourseBulkImportPage() {
               <div className="flex gap-3">
                 <button
                   onClick={() => setParsedCourses(null)}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
                 >
                   Cancel
                 </button>

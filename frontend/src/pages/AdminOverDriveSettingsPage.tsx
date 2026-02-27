@@ -295,7 +295,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                         {config.is_enabled ? (
                           <Wifi className="w-5 h-5 text-green-600 dark:text-green-400" />
                         ) : (
-                          <WifiOff className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+                          <WifiOff className="w-5 h-5 text-earth-600 dark:text-earth-300" />
                         )}
                         <div>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -348,7 +348,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, is_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
 
@@ -438,7 +438,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, auto_sync_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
 
@@ -472,7 +472,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, webhook_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-600 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
                         </label>
                       </div>
                     </div>
@@ -590,7 +590,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                           {event.processed ? "Processed" : event.error ? "Error" : "Pending"}
                         </span>
                       </div>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                         {formatDate(event.created_at)}
                         {event.processed_at && ` - Processed: ${formatDate(event.processed_at)}`}
                       </p>

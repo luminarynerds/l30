@@ -219,7 +219,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       case "retry":
         return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
       default:
-        return "text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700"
+        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -384,7 +384,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                             <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                               profile.is_enabled
                                 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                                : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
+                                : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
                             }`}>
                               {profile.is_enabled ? "Enabled" : "Disabled"}
                             </span>
@@ -499,7 +499,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                             {tx.status}
                           </span>
                         </div>
-                        <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                           {tx.po_number && <span>PO: {tx.po_number}</span>}
                           <span>Created: {formatDate(tx.created_at)}</span>
                           {tx.sent_at && <span>Sent: {formatDate(tx.sent_at)}</span>}

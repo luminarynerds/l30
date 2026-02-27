@@ -217,23 +217,23 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
       {/* Filter */}
       <div className="flex gap-3">
         <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-300" />
           <input type="text" value={filterPublisher}
             onChange={e => setFilterPublisher(e.target.value)}
             placeholder="Filter by publisher..."
             aria-label="Filter by publisher"
             className="w-full pl-9 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm" />
         </div>
-        <span className="text-sm text-earth-600 dark:text-earth-400 self-center">{filtered.length} series</span>
+        <span className="text-sm text-earth-600 dark:text-earth-300 self-center">{filtered.length} series</span>
       </div>
 
       {/* Series List */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-400" />
+          <Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-400">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No series found. Create the first one above.
         </div>
       ) : (
@@ -250,14 +250,14 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
                     <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>
                   )}
                 </div>
-                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   {s.publisher}{s.publisher_imprint ? ` / ${s.publisher_imprint}` : ""} &bull; {s.comic_format.replace(/_/g, " ")}
                   {s.first_publication_year ? ` &bull; Est. ${s.first_publication_year}` : ""}
                 </p>
                 {s.description && (
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mt-1 line-clamp-2">{s.description}</p>
+                  <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 line-clamp-2">{s.description}</p>
                 )}
-                <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-400 mt-2">
+                <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-2">
                   {s.total_issues_published && <span>{s.total_issues_published} issues published</span>}
                   {s.genres && s.genres.length > 0 && <span>Genres: {s.genres.join(", ")}</span>}
                 </div>
@@ -613,19 +613,19 @@ function IssuesTab({ series }: IssuesTabProps) {
           {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
         </select>
         {selectedSeriesId && (
-          <span className="text-sm text-earth-600 dark:text-earth-400">{issues.length} issues</span>
+          <span className="text-sm text-earth-600 dark:text-earth-300">{issues.length} issues</span>
         )}
       </div>
 
       {/* Issues List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-400" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
       ) : !selectedSeriesId ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-400">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           Select a series above to view its issues.
         </div>
       ) : issues.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-400">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No issues for this series yet.
         </div>
       ) : (
@@ -642,7 +642,7 @@ function IssuesTab({ series }: IssuesTabProps) {
                     {issue.is_part_of_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
                     {issue.has_variant_covers && <span className="text-xs px-2 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full">Variants</span>}
                   </div>
-                  <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-400 mt-1">
+                  <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-1">
                     {issue.cover_date && <span>{issue.cover_date}</span>}
                     {issue.page_count && <span>{issue.page_count} pages</span>}
                     {issue.rating && <span>Rating: {issue.rating}</span>}
@@ -650,7 +650,7 @@ function IssuesTab({ series }: IssuesTabProps) {
                   </div>
                 </div>
                 <button onClick={() => handleToggleExpand(issue.id)}
-                  className="ml-3 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300">
+                  className="ml-3 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
                   {expandedIssueId === issue.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
               </div>
@@ -658,19 +658,19 @@ function IssuesTab({ series }: IssuesTabProps) {
               {expandedIssueId === issue.id && (
                 <div className="border-t px-4 py-3 bg-earth-50 dark:bg-earth-900 space-y-3 text-sm">
                   {issue.story_synopsis && (
-                    <p className="text-earth-600 dark:text-earth-400"><strong>Synopsis:</strong> {issue.story_synopsis}</p>
+                    <p className="text-earth-600 dark:text-earth-300"><strong>Synopsis:</strong> {issue.story_synopsis}</p>
                   )}
                   {issue.crossover_event && (
-                    <p className="text-earth-600 dark:text-earth-400"><strong>Crossover Event:</strong> {issue.crossover_event}</p>
+                    <p className="text-earth-600 dark:text-earth-300"><strong>Crossover Event:</strong> {issue.crossover_event}</p>
                   )}
                   {issue.writers && issue.writers.length > 0 && (
-                    <p className="text-earth-600 dark:text-earth-400"><strong>Writers:</strong> {issue.writers.join(", ")}</p>
+                    <p className="text-earth-600 dark:text-earth-300"><strong>Writers:</strong> {issue.writers.join(", ")}</p>
                   )}
                   {issue.artists && issue.artists.length > 0 && (
-                    <p className="text-earth-600 dark:text-earth-400"><strong>Artists:</strong> {issue.artists.join(", ")}</p>
+                    <p className="text-earth-600 dark:text-earth-300"><strong>Artists:</strong> {issue.artists.join(", ")}</p>
                   )}
                   {issue.content_warnings && issue.content_warnings.length > 0 && (
-                    <p className="text-earth-600 dark:text-earth-400">
+                    <p className="text-earth-600 dark:text-earth-300">
                       <strong>Content Warnings:</strong> {issue.content_warnings.join(", ")}
                     </p>
                   )}
@@ -679,7 +679,7 @@ function IssuesTab({ series }: IssuesTabProps) {
                       <strong>Variant Covers ({variantCovers[issue.id].length}):</strong>
                       <ul className="mt-1 space-y-1">
                         {variantCovers[issue.id].map(vc => (
-                          <li key={vc.id} className="text-earth-600 dark:text-earth-400">
+                          <li key={vc.id} className="text-earth-600 dark:text-earth-300">
                             {vc.variant_type}{vc.variant_name ? ` - ${vc.variant_name}` : ""}
                             {vc.cover_artist ? ` by ${vc.cover_artist}` : ""}
                           </li>
@@ -871,13 +871,13 @@ function StoryArcsTab({ series }: StoryArcsTabProps) {
 
       {/* Arc List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-400" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
       ) : !selectedSeriesId ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-400">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           Select a series to view its story arcs.
         </div>
       ) : arcs.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-400">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No story arcs for this series yet.
         </div>
       ) : (
@@ -896,7 +896,7 @@ function StoryArcsTab({ series }: StoryArcsTabProps) {
                     {arc.is_prequel && <span className="text-xs px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full">Prequel</span>}
                     {arc.is_sequel && <span className="text-xs px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full">Sequel</span>}
                   </div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                     {arc.start_issue_number && arc.end_issue_number
                       ? `Issues #${arc.start_issue_number} - #${arc.end_issue_number}`
                       : arc.start_issue_number
@@ -905,7 +905,7 @@ function StoryArcsTab({ series }: StoryArcsTabProps) {
                     {arc.crossover_event_name && ` | Event: ${arc.crossover_event_name}`}
                   </p>
                   {arc.description && (
-                    <p className="text-xs text-earth-500 dark:text-earth-400 mt-1 line-clamp-2">{arc.description}</p>
+                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 line-clamp-2">{arc.description}</p>
                   )}
                   {arc.skip_notes && (
                     <p className="text-xs text-amber-600 mt-1 italic">Skip note: {arc.skip_notes}</p>
@@ -980,7 +980,7 @@ function ReadingOrderTab() {
       {showForm && (
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
           <h3 className="font-semibold mb-4">Create Reading Order Event</h3>
-          <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
             Reading order events group crossover storylines that span multiple series,
             providing patrons with a recommended reading sequence.
           </p>
@@ -1046,9 +1046,9 @@ function ReadingOrderTab() {
 
       {/* Events List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-400" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
       ) : events.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-400">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No reading order events yet. Create one to track crossover storylines.
         </div>
       ) : (
@@ -1065,21 +1065,21 @@ function ReadingOrderTab() {
                       </span>
                     )}
                   </div>
-                  <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-400 mt-1">
+                  <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-1">
                     {event.total_issues && <span>{event.total_issues} issues</span>}
                     {event.start_date && <span>Start: {new Date(event.start_date).toLocaleDateString()}</span>}
                     {event.end_date && <span>End: {new Date(event.end_date).toLocaleDateString()}</span>}
                   </div>
                   {event.description && (
-                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-2 line-clamp-2">{event.description}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-2 line-clamp-2">{event.description}</p>
                   )}
                   {event.primary_series && event.primary_series.length > 0 && (
-                    <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
                       Primary series: {event.primary_series.join(", ")}
                     </p>
                   )}
                   {event.crossover_series && event.crossover_series.length > 0 && (
-                    <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
                       Also includes: {event.crossover_series.join(", ")}
                     </p>
                   )}
@@ -1282,19 +1282,19 @@ function CreatorsTab({ series }: CreatorsTabProps) {
 
       {/* Creators List */}
       {!selectedIssueId ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-400">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           Select a series and issue above to manage creators.
         </div>
       ) : isLoadingCreators ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-400" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
       ) : creators.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-400">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No creators added to this issue yet.
         </div>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-earth-50 dark:bg-earth-900 text-left text-xs uppercase text-earth-600 dark:text-earth-400">
+            <thead className="bg-earth-50 dark:bg-earth-900 text-left text-xs uppercase text-earth-600 dark:text-earth-300">
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Creator</th>
@@ -1306,13 +1306,13 @@ function CreatorsTab({ series }: CreatorsTabProps) {
             <tbody className="divide-y">
               {creators.map(c => (
                 <tr key={c.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800">
-                  <td className="px-4 py-3 text-earth-600 dark:text-earth-400">{c.display_order ?? "-"}</td>
+                  <td className="px-4 py-3 text-earth-600 dark:text-earth-300">{c.display_order ?? "-"}</td>
                   <td className="px-4 py-3 font-medium">{c.creator_name}</td>
                   <td className="px-4 py-3 capitalize">{c.creator_role.replace(/_/g, " ")}</td>
-                  <td className="px-4 py-3 text-earth-600 dark:text-earth-400 text-xs">
+                  <td className="px-4 py-3 text-earth-600 dark:text-earth-300 text-xs">
                     {c.creator_authority_source ? `${c.creator_authority_source}: ${c.creator_authority_id || ""}` : "-"}
                   </td>
-                  <td className="px-4 py-3 text-earth-600 dark:text-earth-400 text-xs">
+                  <td className="px-4 py-3 text-earth-600 dark:text-earth-300 text-xs">
                     {new Date(c.created_at).toLocaleDateString()}
                   </td>
                 </tr>
@@ -1377,7 +1377,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
               <BarChart3 className="w-6 h-6 text-indigo-600" />
               <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Comic &amp; Graphic Novel Cataloging</h1>
             </div>
-            <p className="text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-earth-600 dark:text-earth-300 mt-1">
               Manage comic series, issue tracking with variant covers, creator roles, story arc grouping,
               and reading order for crossover events.
             </p>
@@ -1392,7 +1392,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                   activeTab === tab.key
                     ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300"
-                    : "text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+                    : "text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                 }`}
               >
                 {tab.icon}

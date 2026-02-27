@@ -38,7 +38,7 @@ export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
       {/* Breadcrumb items */}
       {items.map((item, index) => (
         <div key={`${item.label}-${index}`} className="flex items-center gap-2">
-          <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+          <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
 
           {item.isCurrentPage ? (
             <span className="text-lsc-dark dark:text-earth-50 font-medium">

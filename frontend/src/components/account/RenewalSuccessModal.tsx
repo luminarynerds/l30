@@ -97,7 +97,7 @@ export const RenewalSuccessModal: React.FC<RenewalSuccessModalProps> = ({
       <div className="flex gap-3 border-t border-lsc-border dark:border-earth-700 mt-6 pt-6">
         <button
           onClick={onClose}
-          className="flex-1 px-4 py-2 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 rounded-lg hover:bg-cream dark:hover:bg-earth-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="flex-1 px-4 py-2 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-500 rounded-lg hover:bg-cream dark:hover:bg-earth-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange"
         >
           Done
         </button>

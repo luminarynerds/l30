@@ -171,7 +171,7 @@ export default function AdminCourseTemplatesPage() {
                 value={courseTitle}
                 onChange={(e) => setCourseTitle(e.target.value)}
                 placeholder="Enter your course title"
-                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 autoFocus
               />
             </div>
@@ -193,7 +193,7 @@ export default function AdminCourseTemplatesPage() {
                   setSelectedTemplate(null);
                   setCourseTitle("");
                 }}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
               >
                 Cancel
               </button>

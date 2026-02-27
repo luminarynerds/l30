@@ -250,7 +250,7 @@ function WelcomeScene() {
             <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">
               <AnimatedCounter end={stat.value} />
             </div>
-            <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">{stat.label}</div>
+            <div className="text-xs text-earth-500 dark:text-earth-300 mt-1">{stat.label}</div>
           </div>
         ))}
       </div>
@@ -265,7 +265,7 @@ function WelcomeScene() {
                 <div key={scene.id} className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-300">
                   <scene.icon className={`w-4 h-4 ${scene.color} shrink-0`} />
                   <span>{scene.title}</span>
-                  <span className="text-earth-400 dark:text-earth-500 ml-auto">{scene.durationMinutes} min</span>
+                  <span className="text-earth-400 dark:text-earth-300 ml-auto">{scene.durationMinutes} min</span>
                 </div>
               ))}
             </div>
@@ -346,8 +346,8 @@ function CheckoutScene() {
           <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 text-center">
             <m.icon className="w-5 h-5 text-blue-500 mx-auto mb-1" />
             <div className="text-xl font-bold text-earth-900 dark:text-earth-50">{m.value}</div>
-            <div className="text-xs text-earth-500 dark:text-earth-400">{m.label}</div>
-            <div className="text-xs text-earth-400 dark:text-earth-500">{m.detail}</div>
+            <div className="text-xs text-earth-500 dark:text-earth-300">{m.label}</div>
+            <div className="text-xs text-earth-400 dark:text-earth-300">{m.detail}</div>
           </div>
         ))}
       </div>
@@ -425,13 +425,13 @@ function HoldsScene() {
               <div className="text-2xl font-bold text-violet-600">
                 <AnimatedCounter end={342} />
               </div>
-              <div className="text-xs text-earth-500 dark:text-earth-400">Holds placed</div>
+              <div className="text-xs text-earth-500 dark:text-earth-300">Holds placed</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-green-600">
                 <AnimatedCounter end={89} suffix="%" />
               </div>
-              <div className="text-xs text-earth-500 dark:text-earth-400">Fulfilled within estimate</div>
+              <div className="text-xs text-earth-500 dark:text-earth-300">Fulfilled within estimate</div>
             </div>
           </div>
         </div>
@@ -469,7 +469,7 @@ function DashboardScene() {
             <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-earth-200 dark:border-earth-700">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-earth-500 dark:text-earth-400">{m.label}</p>
+                  <p className="text-xs text-earth-500 dark:text-earth-300">{m.label}</p>
                   <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 mt-1">
                     <AnimatedCounter end={m.value} />
                   </p>
@@ -677,7 +677,7 @@ function CatalogSearchScene() {
         </div>
         <div className="flex gap-2 mt-3">
           {['All Formats', 'Available Now', 'At My Branch'].map((f) => (
-            <span key={f} className="text-xs px-2.5 py-1 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-earth-200 dark:border-earth-600">
+            <span key={f} className="text-xs px-2.5 py-1 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-earth-200 dark:border-earth-500">
               {f}
             </span>
           ))}
@@ -687,7 +687,7 @@ function CatalogSearchScene() {
       {/* Results */}
       {showResults && (
         <div className="space-y-2">
-          <div className="text-sm text-earth-500 dark:text-earth-400 flex items-center justify-between">
+          <div className="text-sm text-earth-500 dark:text-earth-300 flex items-center justify-between">
             <span>6 results &middot; Sorted by relevance</span>
             <span className="text-sky-600 dark:text-sky-400 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" /> Semantic search active
@@ -704,7 +704,7 @@ function CatalogSearchScene() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-earth-900 dark:text-earth-50">{r.title}</div>
-                <div className="text-sm text-earth-500 dark:text-earth-400">{r.author} &middot; {r.year} &middot; {r.format}</div>
+                <div className="text-sm text-earth-500 dark:text-earth-300">{r.author} &middot; {r.year} &middot; {r.format}</div>
               </div>
               <div className="text-right shrink-0">
                 {r.available ? (
@@ -760,7 +760,7 @@ function AccessibilityScene() {
               <f.icon className="w-4 h-4 text-teal-600" />
               <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
             </div>
-            <p className="text-xs text-earth-500 dark:text-earth-400 mb-2">{f.detail}</p>
+            <p className="text-xs text-earth-500 dark:text-earth-300 mb-2">{f.detail}</p>
             <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 px-2 py-0.5 rounded-full">
               <CheckCircle2 className="w-3 h-3" /> {f.status}
             </span>
@@ -777,15 +777,15 @@ function AccessibilityScene() {
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={100} suffix="%" /></div>
-            <div className="text-xs text-earth-500 dark:text-earth-400">Pages passing axe-core</div>
+            <div className="text-xs text-earth-500 dark:text-earth-300">Pages passing axe-core</div>
           </div>
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={247} /></div>
-            <div className="text-xs text-earth-500 dark:text-earth-400">A11y tests per build</div>
+            <div className="text-xs text-earth-500 dark:text-earth-300">A11y tests per build</div>
           </div>
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={0} /></div>
-            <div className="text-xs text-earth-500 dark:text-earth-400">Critical violations</div>
+            <div className="text-xs text-earth-500 dark:text-earth-300">Critical violations</div>
           </div>
         </div>
       </div>
@@ -851,7 +851,7 @@ function SecurityScene() {
               <f.icon className="w-4 h-4 text-indigo-600" />
               <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
             </div>
-            <p className="text-xs text-earth-500 dark:text-earth-400">{f.detail}</p>
+            <p className="text-xs text-earth-500 dark:text-earth-300">{f.detail}</p>
           </div>
         ))}
       </div>
@@ -1007,16 +1007,16 @@ export default function BoardDemoPage(): React.ReactElement {
               <span className="font-semibold text-earth-900 dark:text-earth-50 text-sm">
                 LSC Board Demo
               </span>
-              <span className="text-xs text-earth-400 dark:text-earth-500 hidden sm:inline">
+              <span className="text-xs text-earth-400 dark:text-earth-300 hidden sm:inline">
                 &middot; {scene.title}
               </span>
             </div>
             <div className="flex items-center gap-4">
-              <span className="text-xs text-earth-500 dark:text-earth-400 flex items-center gap-1">
+              <span className="text-xs text-earth-500 dark:text-earth-300 flex items-center gap-1">
                 <Timer className="w-3.5 h-3.5" />
                 {formatTime(elapsed)}
               </span>
-              <span className="text-xs text-earth-400 dark:text-earth-500">
+              <span className="text-xs text-earth-400 dark:text-earth-300">
                 {currentScene + 1} / {SCENES.length}
               </span>
             </div>
@@ -1037,7 +1037,7 @@ export default function BoardDemoPage(): React.ReactElement {
                   ? 'bg-lsc-orange text-white shadow-sm'
                   : i < currentScene
                   ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400'
-                  : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 hover:bg-earth-200 dark:hover:bg-earth-600'
+                  : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600'
               }`}
               aria-current={i === currentScene ? 'step' : undefined}
             >
@@ -1062,7 +1062,7 @@ export default function BoardDemoPage(): React.ReactElement {
               <p className="text-earth-600 dark:text-earth-300">{scene.subtitle}</p>
             </div>
             <div className="ml-auto text-right hidden sm:block">
-              <span className="text-xs text-earth-500 dark:text-earth-400">{scene.durationMinutes} min</span>
+              <span className="text-xs text-earth-500 dark:text-earth-300">{scene.durationMinutes} min</span>
             </div>
           </div>
         </div>
@@ -1101,7 +1101,7 @@ export default function BoardDemoPage(): React.ReactElement {
             Previous
           </button>
 
-          <span className="text-xs text-earth-400 dark:text-earth-500 hidden sm:flex items-center gap-1">
+          <span className="text-xs text-earth-400 dark:text-earth-300 hidden sm:flex items-center gap-1">
             Press <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">→</kbd> to navigate
           </span>
 

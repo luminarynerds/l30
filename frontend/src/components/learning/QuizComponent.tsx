@@ -97,7 +97,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
                     {item.correct ? <CheckCircle className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-red-600" />}
                     <span className={item.correct ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>{item.correct ? 'Correct' : 'Incorrect'}</span>
                   </div>
-                  {item.explanation && <p className="text-sm text-earth-600 dark:text-earth-400 italic">{item.explanation}</p>}
+                  {item.explanation && <p className="text-sm text-earth-600 dark:text-earth-300 italic">{item.explanation}</p>}
                 </div>
               );
             })}

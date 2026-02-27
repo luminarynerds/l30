@@ -211,7 +211,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
                     handleProficiencyChange(level);
                     handleFieldBlur('proficiency_levels');
                   }}
-                  className="h-4 w-4 rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                  className="h-4 w-4 rounded border-lsc-border dark:border-earth-500 text-lsc-orange focus:ring-lsc-orange"
                 />
                 <span className="capitalize text-lsc-dark dark:text-lsc-cream font-medium">
                   {level}

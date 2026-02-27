@@ -123,14 +123,14 @@ export default function CatalogListCard({
 
           {/* Description - hidden in quiet mode */}
           {!quietMode && item.description && (
-            <p className="text-[13px] text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2 mb-3">
+            <p className="text-[13px] text-lsc-dark/60 dark:text-lsc-cream/70 line-clamp-2 mb-3">
               {item.description}
             </p>
           )}
 
           {/* Traffic-light format + status row */}
           <div className="flex flex-wrap gap-x-4 gap-y-[6px] pt-[10px] border-t border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-[6px] text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-semibold">
+            <div className="flex items-center gap-[6px] text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-semibold">
               {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
               <span>
                 {formatLabel}
@@ -144,7 +144,7 @@ export default function CatalogListCard({
                 aria-label={statusText}
               />
               {!quietMode && (
-                <span className="text-[11px] text-lsc-dark/50 dark:text-lsc-cream/50 font-normal">
+                <span className="text-[11px] text-lsc-dark/50 dark:text-lsc-cream/70 font-normal">
                   {statusText}
                 </span>
               )}
@@ -155,7 +155,7 @@ export default function CatalogListCard({
         {/* Read-aloud icon button - hidden in quiet mode and simplified view */}
         {!quietMode && !simplifiedView && (
           <button
-            className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors flex-shrink-0 self-start mt-[2px]"
+            className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors flex-shrink-0 self-start mt-[2px]"
             onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()

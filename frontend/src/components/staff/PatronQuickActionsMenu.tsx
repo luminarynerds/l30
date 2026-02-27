@@ -174,7 +174,7 @@ export default function PatronQuickActionsMenu({
           >
             <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
             <span>View Profile</span>
-            <ExternalLink className="w-3 h-3 ml-auto text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+            <ExternalLink className="w-3 h-3 ml-auto text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
           </button>
 
           {/* Quick Checkout */}

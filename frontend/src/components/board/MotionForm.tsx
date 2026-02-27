@@ -179,7 +179,7 @@ export default function MotionForm({
                 <option value="privileged">Privileged Motion</option>
                 <option value="incidental">Incidental Motion</option>
               </select>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 Main motions introduce new business. Amendments modify pending motions.
               </p>
             </div>
@@ -223,7 +223,7 @@ export default function MotionForm({
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
                 placeholder="I move that the Board approve the proposed budget amendment to allocate $5,000 from the general fund to the technology improvement initiative for the fiscal year 2026."
               />
-              <p id="motion-text-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p id="motion-text-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 The exact language of the motion as it will be recorded in the minutes.
               </p>
               {errors.motion_text && (
