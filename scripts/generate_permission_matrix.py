@@ -62,6 +62,17 @@ DEPENDENCY_ROLE_MAP: dict[str, set[str]] = {
     "get_age_verified_user": set(ROLES),  # any auth + age check
 }
 
+# In-body function calls that enforce authorization.
+# These are called inside the endpoint function body (not as Depends()).
+BODY_AUTH_CALLS: dict[str, tuple[str, set[str]]] = {
+    "check_admin_access": ("ROLE", {"ADMIN", "SUPER_ADMIN"}),
+    "check_staff_access": ("ROLE", {"STAFF", "ADMIN", "SUPER_ADMIN"}),
+    "check_super_admin_access": ("ROLE", {"SUPER_ADMIN"}),
+}
+
+# All role name strings that may appear in code (enum or string literal).
+ALL_ROLE_STRINGS = set(ROLES)
+
 
 # ---------------------------------------------------------------------------
 # Data model
@@ -136,6 +147,249 @@ def get_router_prefix(tree: ast.Module) -> str:
     return ""
 
 
+def discover_local_auth_deps(tree: ast.Module) -> dict[str, tuple[str, set[str]]]:
+    """
+    Find locally-defined dependency functions that perform role checks.
+
+    Scans for functions that:
+      1. Accept a Depends(get_current_user) parameter
+      2. Check current_user.role against a set of UserRole values
+      3. Raise HTTPException(403) on failure
+
+    Returns a mapping of function_name -> (auth_type, allowed_roles).
+    """
+    local_deps: dict[str, tuple[str, set[str]]] = {}
+
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+
+        # Must have a user-related parameter (either Depends(get_current_user) or
+        # a typed User param, or a param named current_user/user/admin_user/staff_user)
+        has_user_dep = False
+        user_param_names = {"current_user", "user", "admin_user", "staff_user"}
+        for arg in node.args.args:
+            if arg.arg in user_param_names:
+                has_user_dep = True
+                break
+            # Check type annotation for User
+            if arg.annotation:
+                ann = arg.annotation
+                ann_name = ""
+                if isinstance(ann, ast.Name):
+                    ann_name = ann.id
+                elif isinstance(ann, ast.Attribute):
+                    ann_name = ann.attr
+                if ann_name == "User":
+                    has_user_dep = True
+                    break
+        if not has_user_dep:
+            for default in node.args.defaults + [d for d in node.args.kw_defaults if d]:
+                if isinstance(default, ast.Call):
+                    func = default.func
+                    name = ""
+                    if isinstance(func, ast.Name):
+                        name = func.id
+                    elif isinstance(func, ast.Attribute):
+                        name = func.attr
+                    if name in ("get_current_user", "Depends"):
+                        has_user_dep = True
+                        break
+
+        if not has_user_dep:
+            continue
+
+        # Look for role checks in function body: current_user.role not in (...)
+        roles_found: set[str] = set()
+        has_403 = False
+
+        # First pass: collect local variable assignments that hold role lists
+        local_role_vars = _collect_role_vars(node)
+
+        for child in ast.walk(node):
+            # Detect: current_user.role not in (...) or current_user.role in (...)
+            if isinstance(child, ast.Compare):
+                roles_found |= _extract_role_compare(child, local_role_vars)
+
+            # Detect HTTPException with 403
+            if isinstance(child, ast.Call):
+                call_name = ""
+                if isinstance(child.func, ast.Name):
+                    call_name = child.func.id
+                elif isinstance(child.func, ast.Attribute):
+                    call_name = child.func.attr
+                if call_name == "HTTPException":
+                    for kw in child.keywords:
+                        if kw.arg == "status_code":
+                            if isinstance(kw.value, ast.Constant) and kw.value.value == 403:
+                                has_403 = True
+                            elif isinstance(kw.value, ast.Attribute) and kw.value.attr == "HTTP_403_FORBIDDEN":
+                                has_403 = True
+                    # Also check positional arg
+                    if child.args:
+                        arg0 = child.args[0]
+                        if isinstance(arg0, ast.Constant) and arg0.value == 403:
+                            has_403 = True
+                        elif isinstance(arg0, ast.Attribute) and arg0.attr == "HTTP_403_FORBIDDEN":
+                            has_403 = True
+
+        if roles_found and has_403:
+            local_deps[node.name] = ("ROLE", roles_found)
+
+    return local_deps
+
+
+def _collect_role_vars(func_node: ast.FunctionDef | ast.AsyncFunctionDef) -> dict[str, set[str]]:
+    """Collect local variable assignments that hold role lists/tuples.
+
+    E.g.: valid_roles = [UserRole.DIRECTOR, UserRole.STAFF, UserRole.ADMIN]
+    """
+    role_vars: dict[str, set[str]] = {}
+    for child in ast.walk(func_node):
+        if isinstance(child, ast.Assign):
+            for target in child.targets:
+                if isinstance(target, ast.Name):
+                    roles = _extract_roles_from_collection(child.value)
+                    if roles:
+                        role_vars[target.id] = roles
+    return role_vars
+
+
+def _extract_role_compare(node: ast.Compare, local_vars: dict[str, set[str]] | None = None) -> set[str]:
+    """Extract role names from a comparison like `user.role not in [UserRole.ADMIN, ...]`."""
+    roles: set[str] = set()
+
+    # We want: <something>.role [not] in <collection>
+    left = node.left
+    is_role_attr = (
+        isinstance(left, ast.Attribute) and left.attr == "role"
+    )
+    if not is_role_attr:
+        return roles
+
+    for comparator in node.comparators:
+        # Try to resolve local variable references
+        if isinstance(comparator, ast.Name) and local_vars and comparator.id in local_vars:
+            roles |= local_vars[comparator.id]
+        else:
+            roles |= _extract_roles_from_collection(comparator)
+
+    return roles
+
+
+def _extract_roles_from_collection(node: ast.expr) -> set[str]:
+    """Extract role names from a tuple/list/set of UserRole.X or string literals."""
+    roles: set[str] = set()
+
+    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        for elt in node.elts:
+            r = _extract_single_role(elt)
+            if r:
+                roles.add(r)
+    else:
+        # Single value comparison
+        r = _extract_single_role(node)
+        if r:
+            roles.add(r)
+
+    return roles
+
+
+def _extract_single_role(node: ast.expr) -> Optional[str]:
+    """Extract a single role name from UserRole.ADMIN or 'ADMIN'."""
+    if isinstance(node, ast.Attribute) and node.attr in ALL_ROLE_STRINGS:
+        return node.attr
+    if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value in ALL_ROLE_STRINGS:
+        return node.value
+    return None
+
+
+def detect_body_auth(func_node: ast.FunctionDef | ast.AsyncFunctionDef,
+                     local_deps: dict[str, tuple[str, set[str]]]) -> tuple[str, str, set[str]]:
+    """
+    Detect authorization enforced inside the function body (not via Depends).
+
+    Patterns detected:
+      1. check_admin_access(current_user) — known auth call
+      2. if current_user.role not in [...]: raise HTTPException(403)
+      3. Calls to locally-defined auth functions
+    """
+    auth_type = "NONE"
+    auth_detail = ""
+    allowed_roles: set[str] = set()
+
+    for child in ast.walk(func_node):
+        # Pattern 1: Known body auth calls (check_admin_access, etc.)
+        if isinstance(child, ast.Call):
+            call_name = ""
+            if isinstance(child.func, ast.Name):
+                call_name = child.func.id
+            elif isinstance(child.func, ast.Attribute):
+                call_name = child.func.attr
+
+            if call_name in BODY_AUTH_CALLS:
+                ba_type, ba_roles = BODY_AUTH_CALLS[call_name]
+                auth_type = ba_type
+                auth_detail = call_name
+                allowed_roles |= ba_roles
+
+            # Pattern 3: Calls to locally-defined auth deps
+            if call_name in local_deps:
+                ld_type, ld_roles = local_deps[call_name]
+                if ld_type == "ROLE":
+                    auth_type = "ROLE"
+                    auth_detail = auth_detail or call_name
+                    allowed_roles |= ld_roles
+
+        # Pattern 2: Inline role checks — if current_user.role not in [...]
+        if isinstance(child, ast.Compare):
+            inline_roles = _extract_role_compare(child)
+            if inline_roles:
+                # Check if this compare is inside an if-block that raises 403
+                # We do a simpler heuristic: if roles were found in a comparison
+                # in this function, and the function also raises 403, it's a role check.
+                pass  # handled below
+
+    # Pattern 2 (second pass): if we found role comparisons + 403 raises in body
+    body_roles: set[str] = set()
+    has_403 = False
+    body_role_vars = _collect_role_vars(func_node)
+    for child in ast.walk(func_node):
+        if isinstance(child, ast.Compare):
+            body_roles |= _extract_role_compare(child, body_role_vars)
+        if isinstance(child, ast.Call):
+            call_name = ""
+            if isinstance(child.func, ast.Name):
+                call_name = child.func.id
+            elif isinstance(child.func, ast.Attribute):
+                call_name = child.func.attr
+            if call_name == "HTTPException":
+                for kw in child.keywords:
+                    if kw.arg == "status_code":
+                        if isinstance(kw.value, ast.Constant) and kw.value.value == 403:
+                            has_403 = True
+                        elif isinstance(kw.value, ast.Attribute) and kw.value.attr == "HTTP_403_FORBIDDEN":
+                            has_403 = True
+                if child.args:
+                    arg0 = child.args[0]
+                    if isinstance(arg0, ast.Constant) and arg0.value == 403:
+                        has_403 = True
+                    elif isinstance(arg0, ast.Attribute) and arg0.attr == "HTTP_403_FORBIDDEN":
+                        has_403 = True
+
+    if body_roles and has_403 and auth_type == "NONE":
+        auth_type = "ROLE"
+        auth_detail = f"body_check({', '.join(sorted(body_roles))})"
+        allowed_roles |= body_roles
+
+    return auth_type, auth_detail, allowed_roles
+
+
+# Module-level state set by parse_route_file for the current file being parsed.
+# Used by analyze_depends_call to recognize locally-defined auth dependencies.
+_current_local_deps: dict[str, tuple[str, set[str]]] = {}
+
+
 def analyze_depends_call(node: ast.expr) -> tuple[str, str, set[str], list[str]]:
     """
     Analyze a Depends(...) call and return:
@@ -169,10 +423,12 @@ def analyze_depends_call(node: ast.expr) -> tuple[str, str, set[str], list[str]]
             allowed_roles = DEPENDENCY_ROLE_MAP[dep_name].copy()
             auth_type = "ROLE" if dep_name not in ("get_current_user", "get_optional_user", "require_authenticated", "get_age_verified_user") else "AUTH"
             auth_detail = dep_name
-        elif dep_name == "_verify_admin_access":
-            allowed_roles = {"ADMIN", "SUPER_ADMIN"}
-            auth_type = "ROLE"
+        elif dep_name in _current_local_deps:
+            # Locally-defined auth dependency in this file
+            ld_type, ld_roles = _current_local_deps[dep_name]
+            auth_type = ld_type
             auth_detail = dep_name
+            allowed_roles = ld_roles.copy()
 
     # Case 2: Depends(require_permission("view_patrons")) - function call
     elif isinstance(dep_arg, ast.Call):
@@ -283,6 +539,13 @@ def parse_route_file(filepath: Path) -> list[EndpointInfo]:
 
     router_prefix = get_router_prefix(tree)
 
+    # Discover locally-defined auth dependency functions in this file
+    local_auth_deps = discover_local_auth_deps(tree)
+
+    # Set module-level state so analyze_depends_call can see local deps
+    global _current_local_deps
+    _current_local_deps = local_auth_deps
+
     for node in ast.walk(tree):
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
@@ -361,6 +624,17 @@ def parse_route_file(filepath: Path) -> list[EndpointInfo]:
                     final_roles = dec_roles | func_roles
                     final_perms = list(set(dec_perms + func_perms))
 
+                    # If still only AUTH or NONE, check function body for
+                    # in-body auth patterns (check_admin_access, role checks)
+                    if final_auth_type in ("NONE", "AUTH"):
+                        body_type, body_detail, body_roles = detect_body_auth(node, local_auth_deps)
+                        if body_type == "ROLE":
+                            final_auth_type = "ROLE"
+                            final_auth_detail = body_detail
+                            # Body role check narrows access — use body roles
+                            # instead of the broad "any authenticated user" set
+                            final_roles = body_roles
+
                     # Build full path
                     full_path = router_prefix + route_path
                     # Normalize double slashes
@@ -417,6 +691,14 @@ def parse_route_file(filepath: Path) -> list[EndpointInfo]:
                                     func_auth_detail = ad
                                 func_roles.update(roles)
                                 func_perms.extend(perms)
+
+                    # If still only AUTH or NONE, check function body
+                    if func_auth_type in ("NONE", "AUTH"):
+                        body_type, body_detail, body_roles = detect_body_auth(node, local_auth_deps)
+                        if body_type == "ROLE":
+                            func_auth_type = "ROLE"
+                            func_auth_detail = body_detail
+                            func_roles = body_roles
 
                     endpoints.append(EndpointInfo(
                         file_path=rel_path,

@@ -16,9 +16,9 @@
 | Metric | Count |
 |--------|-------|
 | Total endpoints | 3963 |
-| No auth (public) | 909 |
-| Auth required (any role) | 1815 |
-| Role-based access | 1239 |
+| No auth (public) | 665 |
+| Auth required (any role) | 1212 |
+| Role-based access | 2086 |
 | Permission-based access | 0 |
 
 ## Permission Matrix
@@ -46,14 +46,14 @@
 | `GET /acquisition/purchase-orders/{po_id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PATCH /acquisition/purchase-orders/{po_id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /acquisition/purchase-orders/{po_id}/budget-validation` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/purchase-orders/{po_id}/email-vendor` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /acquisition/purchase-orders/{po_id}/email-vendor` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /acquisition/purchase-orders/{po_id}/email-vendor` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /acquisition/purchase-orders/{po_id}/email-vendor` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /acquisition/purchase-orders/{po_id}/items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /acquisition/purchase-orders/{po_id}/items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /acquisition/purchase-orders/{po_id}/items/{item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /acquisition/purchase-orders/{po_id}/items/{item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PATCH /acquisition/purchase-orders/{po_id}/items/{item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/purchase-orders/{po_id}/pdf` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /acquisition/purchase-orders/{po_id}/pdf` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /acquisition/purchase-orders/{po_id}/receive` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PATCH /acquisition/purchase-orders/{po_id}/receive` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /acquisition/purchase-orders/{po_id}/reject` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -73,36 +73,36 @@
 | `POST /acquisition/vendors` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /acquisition/vendors/{vendor_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PATCH /acquisition/vendors/{vendor_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/check-catalog/{isbn}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/external-search` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /acquisition/check-catalog/{isbn}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /acquisition/external-search` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /acquisition/isbn-lookup/bulk` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /acquisition/isbn-lookup/bulk` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/isbn-lookup/{isbn}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/isbn-validate/{isbn}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/selection-list` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /acquisition/selection-list` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/selection-list/convert-to-po` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /acquisition/selection-list/convert-to-po` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /acquisition/selection-list/{item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/selection-list/{item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/vendors` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /acquisition/vendors` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /acquisition/vendors/{vendor_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PATCH /acquisition/vendors/{vendor_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /acquisition/isbn-lookup/bulk` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /acquisition/isbn-lookup/{isbn}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /acquisition/isbn-validate/{isbn}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /acquisition/selection-list` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /acquisition/selection-list` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /acquisition/selection-list/convert-to-po` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /acquisition/selection-list/convert-to-po` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /acquisition/selection-list/{item_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /acquisition/selection-list/{item_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /acquisition/vendors` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /acquisition/vendors` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /acquisition/vendors/{vendor_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /acquisition/vendors/{vendor_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /admin/endpoint-stats` | _verify_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /admin/endpoint-stats/clear` | _verify_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /admin/endpoint-stats/endpoint/{method}/{path:path}` | _verify_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /admin/endpoint-stats/summary` | _verify_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /admin/analytics/sharing-dashboard` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /admin/ai/configs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /admin/ai/configs/{config_key}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /admin/ai/configs/{config_key}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /admin/ai/ollama/pull-model` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /admin/ai/ollama/pull-model` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /admin/ai/ollama/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /admin/ai/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /admin/ai/test-generation` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /admin/ai/test-generation` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /admin/ai/configs` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/ai/configs/{config_key}` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /admin/ai/configs/{config_key}` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/ai/ollama/pull-model` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /admin/ai/ollama/pull-model` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/ai/ollama/status` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/ai/stats` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/ai/test-generation` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /admin/ai/test-generation` | check_admin_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /ai-tools` | get_optional_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /ai-tools/admin/tools` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /ai-tools/admin/tools/stats/summary` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -113,54 +113,54 @@
 | `GET /ai-tools/{tool_id}/chat` | get_optional_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /ai-tools/{tool_id}/chat` | get_optional_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /announcements` | get_optional_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /announcements/admin/announcements` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /announcements/admin/announcements/stats/summary` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /announcements/admin/announcements/{announcement_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /announcements/admin/announcements/{announcement_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PATCH /announcements/admin/announcements/{announcement_id}/toggle` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /announcements/admin/announcements` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /announcements/admin/announcements/stats/summary` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /announcements/admin/announcements/{announcement_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /announcements/admin/announcements/{announcement_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /announcements/admin/announcements/{announcement_id}/toggle` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /announcements/{announcement_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /annual-reports` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /annual-reports/generate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /annual-reports/{report_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /annual-reports/{report_id}/comparison` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /annual-reports/{report_id}/export/excel` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /annual-reports/{report_id}/export/pdf` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /annual-reports/{report_id}/export/xml` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /annual-reports/{report_id}/validate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /annual-reports` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /annual-reports/generate` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /annual-reports/{report_id}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /annual-reports/{report_id}/comparison` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /annual-reports/{report_id}/export/excel` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /annual-reports/{report_id}/export/pdf` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /annual-reports/{report_id}/export/xml` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /annual-reports/{report_id}/validate` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /api-status/dashboard` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /api-status/endpoints` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /api-status/summary` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /attendance/check-in/head-count` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /attendance/check-in/library-card` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /attendance/check-in/head-count` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /attendance/check-in/library-card` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /attendance/check-in/qr` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /attendance/check-in/walk-in` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /attendance/dashboard` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /attendance/roi` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /attendance/sessions` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /attendance/sessions` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /attendance/sessions/{session_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /attendance/sessions/{session_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /attendance/sessions/{session_id}/check-ins` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /attendance/sessions/{session_id}/close` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /attendance/sessions/{session_id}/finalize` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /attendance/sessions/{session_id}/send-surveys` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /attendance/trends` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /attendance/check-in/walk-in` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /attendance/dashboard` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /attendance/roi` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /attendance/sessions` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /attendance/sessions` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /attendance/sessions/{session_id}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /attendance/sessions/{session_id}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /attendance/sessions/{session_id}/check-ins` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /attendance/sessions/{session_id}/close` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /attendance/sessions/{session_id}/finalize` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /attendance/sessions/{session_id}/send-surveys` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /attendance/trends` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /audiobooks` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /audiobooks` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /audiobooks/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /audiobooks/{audiobook_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /audiobooks/{audiobook_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PUT /audiobooks/{audiobook_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /admin/audit/privacy-changes` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /admin/audit/privacy-changes/by-type/{resource_type}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /admin/audit/privacy-changes/user/{user_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /admin/audit/staff-activity` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /admin/audit/reversible-actions` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /admin/audit/{audit_log_id}/can-revert` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /admin/audit/{audit_log_id}/reversal-preview` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /admin/audit/{audit_log_id}/reversible` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /admin/audit/{audit_log_id}/revert` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /admin/audit/{audit_log_id}/revert` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /admin/audit/privacy-changes` | verify_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/audit/privacy-changes/by-type/{resource_type}` | verify_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/audit/privacy-changes/user/{user_id}` | verify_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/audit/staff-activity` | verify_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/audit/reversible-actions` | require_admin_for_reversal |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/audit/{audit_log_id}/can-revert` | require_admin_for_reversal |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/audit/{audit_log_id}/reversal-preview` | require_admin_for_reversal |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/audit/{audit_log_id}/reversible` | require_admin_for_reversal |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /admin/audit/{audit_log_id}/revert` | require_admin_for_reversal |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /admin/audit/{audit_log_id}/revert` | require_admin_for_reversal |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /auth/address-suggestions` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /auth/change-password` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /auth/change-password` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -188,218 +188,218 @@
 | `GET /bibframe-catalog` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /bibframe-catalog/search` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /bibframe-catalog/{work_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /board/action-items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/action-items/{action_item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /board/action-items` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/action-items/{action_item_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/action-items/{action_item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /board/action-items/{action_item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /board/action-items/{action_item_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/action-items/{action_item_id}/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/action-items/{action_item_id}/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/action-items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/action-items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/attendance/checkin` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/attendance/checkout` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/attendance/mark-absent` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/action-items/{action_item_id}/status` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/action-items` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/action-items` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/attendance/checkin` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/attendance/checkout` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/attendance/mark-absent` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/committees` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/committees` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/committees/{committee_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/committees` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/committees/{committee_id}` | body_check(SUPER_ADMIN) |      ✓      |   ✗   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/committees/{committee_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /board/committees/{committee_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/committees/{committee_id}/dissolve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/committees/{committee_id}/dissolve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /board/committees/{committee_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/committees/{committee_id}/dissolve` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/committees/{committee_id}/dissolve` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/committees/{committee_id}/documents` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /board/committees/{committee_id}/meetings` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /board/committees/{committee_id}/members` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/committees/{committee_id}/members` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/committees/{committee_id}/members/{member_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /board/committees/{committee_id}/members/{member_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/committees/{committee_id}/members/{member_id}/remove` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/committees/{committee_id}/members/{member_id}/remove` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/committees/{committee_id}/members` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/committees/{committee_id}/members/{member_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /board/committees/{committee_id}/members/{member_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/committees/{committee_id}/members/{member_id}/remove` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/committees/{committee_id}/members/{member_id}/remove` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/documents` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/documents` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/documents/{document_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/documents` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/documents/{document_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/documents/{document_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /board/documents/{document_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/documents/{document_id}/archive` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/documents/{document_id}/archive` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/documents/{document_id}/publish` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/documents/{document_id}/publish` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /board/documents/{document_id}` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/documents/{document_id}/archive` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/documents/{document_id}/archive` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/documents/{document_id}/publish` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/documents/{document_id}/publish` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/documents/{document_id}/versions` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/documents/{document_id}/versions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/documents/{document_id}/versions` | _check_director_or_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/documents/{document_id}/versions/{version_number}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /board/minutes` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /board/meetings` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/meetings` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/meetings` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/meetings/search` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /board/meetings/{meeting_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /board/meetings/{meeting_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/meetings/{meeting_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /board/meetings/{meeting_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /board/meetings/{meeting_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/meetings/{meeting_id}/agenda` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/meetings/{meeting_id}/agenda` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/attendance` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/attendance` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/meetings/{meeting_id}/brief` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/brief` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/brief` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/cancel` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/cancel` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/checklist` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/quorum` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/meetings/{meeting_id}/agenda` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/attendance` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/attendance` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/meetings/{meeting_id}/brief` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/brief` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/brief` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/cancel` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/cancel` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/checklist` | get_meeting_checklist |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/quorum` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/members` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/members` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/members/{member_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/members` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/members/{member_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/members/{member_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /board/members/{member_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /board/members/{member_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/meetings/{meeting_id}/minutes` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/meetings/{meeting_id}/minutes` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/minutes/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/minutes/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/motions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/motions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/motions/{motion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /board/motions/{motion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/close-discussion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/close-discussion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/open-discussion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/open-discussion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/record-outcome` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/record-outcome` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/refer` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/refer` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/second` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/second` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/table` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/table` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/withdraw` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/withdraw` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/meetings/{meeting_id}/minutes` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/minutes/approve` | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/minutes/approve` | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/motions` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/motions` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/motions/{motion_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /board/motions/{motion_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/close-discussion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/close-discussion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/open-discussion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/open-discussion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/record-outcome` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/record-outcome` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/refer` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/refer` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/second` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/second` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/table` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/table` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/withdraw` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/withdraw` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/resolutions` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/resolutions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/resolutions/{resolution_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/resolutions` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/resolutions/{resolution_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/resolutions/{resolution_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /board/resolutions/{resolution_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/adopt` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/adopt` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/propose` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/propose` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/publish` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/publish` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/rescind` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/rescind` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/supersede` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/supersede` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/notice/compliance` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/notice/generate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/notice/generate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/notice/post` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/notice/post` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/meetings/{meeting_id}/notice/posting/{location}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/notice/posting/{location}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/notice/publish` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/notice/publish` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/notices/compliance-report` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /board/resolutions/{resolution_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/adopt` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/adopt` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/propose` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/propose` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/publish` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/publish` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/rescind` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/rescind` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/supersede` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/supersede` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/notice/compliance` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/notice/generate` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/notice/generate` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/notice/post` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/notice/post` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/meetings/{meeting_id}/notice/posting/{location}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/notice/posting/{location}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/meetings/{meeting_id}/notice/publish` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/notice/publish` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/notices/compliance-report` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/meetings/{meeting_id}/agenda/pdf` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /board/meetings/{meeting_id}/minutes/pdf` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /board/meetings/{meeting_id}/notice/pdf` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /board/meetings/{meeting_id}/packet/pdf` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /board/meetings/{meeting_id}/packet/pdf` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/votes/{vote_id}/pdf` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/reports` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/reports/generate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/reports/quick/monthly-report` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/reports/schedules` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/reports/schedules` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/reports/schedules/{schedule_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/reports/schedules/{schedule_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /board/reports/schedules/{schedule_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /board/reports` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/reports/generate` | generate_board_report |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/reports/quick/monthly-report` | generate_board_report |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/reports/schedules` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/reports/schedules` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/reports/schedules/{schedule_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/reports/schedules/{schedule_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /board/reports/schedules/{schedule_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/reports/templates` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/reports/templates` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/reports/{report_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/reports/{report_id}/pdf` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/reports/{report_id}/powerpoint` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/reports/{report_id}/send-email` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/reports/{report_id}/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/reports/templates` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/reports/{report_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/reports/{report_id}/pdf` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/reports/{report_id}/powerpoint` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/reports/{report_id}/send-email` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/reports/{report_id}/stats` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/votes` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/votes` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/votes/{vote_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/votes/{vote_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/votes` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/votes/{vote_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/votes/{vote_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/votes/{vote_id}/cast` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /board/votes/{vote_id}/cast` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/votes/{vote_id}/close` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/votes/{vote_id}/close` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/votes/{vote_id}/open` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/votes/{vote_id}/open` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /board/votes/{vote_id}/close` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/votes/{vote_id}/close` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/votes/{vote_id}/open` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/votes/{vote_id}/open` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/committees` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/committees` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/committees/{committee_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/committees` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/committees/{committee_id}` | body_check(SUPER_ADMIN) |      ✓      |   ✗   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/committees/{committee_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /board/committees/{committee_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/committees/{committee_id}/dissolve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/committees/{committee_id}/dissolve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /board/committees/{committee_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/committees/{committee_id}/dissolve` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/committees/{committee_id}/dissolve` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/committees/{committee_id}/documents` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /board/committees/{committee_id}/meetings` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /board/committees/{committee_id}/members` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/committees/{committee_id}/members` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/committees/{committee_id}/members/{member_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /board/committees/{committee_id}/members/{member_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/committees/{committee_id}/members/{member_id}/remove` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/committees/{committee_id}/members/{member_id}/remove` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/committees/{committee_id}/members` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/committees/{committee_id}/members/{member_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /board/committees/{committee_id}/members/{member_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/committees/{committee_id}/members/{member_id}/remove` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/committees/{committee_id}/members/{member_id}/remove` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/meetings/{meeting_id}/prep` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/meetings/{meeting_id}/motions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/meetings/{meeting_id}/motions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/motions/{motion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /board/motions/{motion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/close-discussion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/close-discussion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/open-discussion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/open-discussion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/record-outcome` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/record-outcome` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/refer` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/refer` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/second` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/second` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/table` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/table` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/motions/{motion_id}/withdraw` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/motions/{motion_id}/withdraw` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /board/meetings/{meeting_id}/motions` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/meetings/{meeting_id}/motions` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/motions/{motion_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /board/motions/{motion_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/close-discussion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/close-discussion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/open-discussion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/open-discussion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/record-outcome` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/record-outcome` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/refer` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/refer` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/second` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/second` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/table` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/table` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/motions/{motion_id}/withdraw` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/motions/{motion_id}/withdraw` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/resolutions` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /board/resolutions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /board/resolutions/{resolution_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /board/resolutions` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /board/resolutions/{resolution_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /board/resolutions/{resolution_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /board/resolutions/{resolution_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/adopt` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/adopt` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/propose` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/propose` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/publish` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/publish` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/rescind` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/rescind` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /board/resolutions/{resolution_id}/supersede` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /board/resolutions/{resolution_id}/supersede` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /book-challenges` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /board/resolutions/{resolution_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/adopt` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/adopt` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/propose` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/propose` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/publish` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/publish` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/rescind` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/rescind` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /board/resolutions/{resolution_id}/supersede` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /board/resolutions/{resolution_id}/supersede` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /book-challenges` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /book-challenges` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /book-challenges` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /book-challenges` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /book-challenges/export` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /book-challenges` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /book-challenges` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /book-challenges/export` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /book-challenges/public` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /book-challenges/public/request` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /book-challenges/public/stats` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /book-challenges/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /book-challenges/{challenge_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /book-challenges/{challenge_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /book-challenges/{challenge_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /book-challenges/{challenge_id}/notes` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /book-challenges/{challenge_id}/notes` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /book-challenges/{resource_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /book-challenges/stats` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /book-challenges/{challenge_id}` | delete_challenge |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /book-challenges/{challenge_id}` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /book-challenges/{challenge_id}` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /book-challenges/{challenge_id}/notes` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /book-challenges/{challenge_id}/notes` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /book-challenges/{resource_id}` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /book-challenges/{resource_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /book-challenges/{resource_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /book-challenges/{resource_id}` | _ensure_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /book-clubs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /book-clubs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /book-clubs/checkouts/{checkout_id}/return` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
@@ -412,11 +412,11 @@
 | `POST /book-clubs/kits/{kit_id}/holds` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /book-clubs/popular-picks` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /book-clubs/{club_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /book-clubs/{club_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PATCH /book-clubs/{club_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /book-clubs/{club_id}/kits` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /book-clubs/{club_id}/kits` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /book-clubs/{club_id}/members` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /book-clubs/{club_id}/members` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /book-clubs/{club_id}/members` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /book-clubs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /book-clubs/{club_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /book-clubs/{club_id}/discussions/{discussion_id}/replies` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
@@ -529,7 +529,7 @@
 | `GET /cannabis/age-verification` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /cannabis/age-verification` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/age-verification/status` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/analytics/popular-strains` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /cannabis/analytics/popular-strains` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cannabis/conditions` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/conditions/{condition_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/conditions/{condition_id}/strains` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -545,10 +545,10 @@
 | `POST /cannabis/discussions/{thread_id}/replies` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/drug-interactions` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/education` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /cannabis/education` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /cannabis/education` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cannabis/education/{resource_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /cannabis/events` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /cannabis/events` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /cannabis/events` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cannabis/events/{event_id}/register` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /cannabis/events/{event_id}/register` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/journal` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -564,42 +564,42 @@
 | `POST /cannabis/lists/{list_id}/strains` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /cannabis/lists/{list_id}/strains/{strain_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/lists/{list_id}/strains/{strain_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/moderation/queue` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/moderation/reviews/{review_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /cannabis/moderation/reviews/{review_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /cannabis/moderation/queue` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /cannabis/moderation/reviews/{review_id}` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /cannabis/moderation/reviews/{review_id}` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cannabis/partners` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /cannabis/preferences` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PUT /cannabis/preferences` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/questions` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /cannabis/questions` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/questions/faq` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /cannabis/questions/{question_id}/answer` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /cannabis/questions/{question_id}/answer` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /cannabis/questions/{question_id}/answer` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /cannabis/questions/{question_id}/answer` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cannabis/report` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /cannabis/report` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/research` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/reviews/my` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /cannabis/reviews/{review_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/reviews/{review_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /cannabis/reviews/{review_id}` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /cannabis/reviews/{review_id}` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /cannabis/reviews/{review_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/reviews/{review_id}/helpful` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /cannabis/reviews/{review_id}/helpful` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/staff/training` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /cannabis/staff/training` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cannabis/strains` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /cannabis/strains` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/strains/slug/{slug}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /cannabis/strains/{strain_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/strains/{strain_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /cannabis/strains/{strain_id}` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /cannabis/strains` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /cannabis/strains/slug/{slug}` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /cannabis/strains/{strain_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /cannabis/strains/{strain_id}` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /cannabis/strains/{strain_id}` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cannabis/strains/{strain_id}/dispensaries` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/strains/{strain_id}/lineage` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/strains/{strain_id}/reviews` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /cannabis/strains/{strain_id}/reviews` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/strains/{strain_id}/similar` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/strains/{strain_id}/terpenes` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /cannabis/strains/{strain_id}/terpenes` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /cannabis/strains/{strain_id}/verify` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /cannabis/strains/{strain_id}/verify` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /cannabis/strains/{strain_id}/terpenes` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /cannabis/strains/{strain_id}/terpenes` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /cannabis/strains/{strain_id}/verify` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /cannabis/strains/{strain_id}/verify` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cannabis/terpenes` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /cannabis/terpenes/{terpene_name}/strains` | get_age_verified_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /card-applications` | get_optional_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -610,18 +610,18 @@
 | `GET /card-applications/staff/{application_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /card-applications/staff/{application_id}/review` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /catalog` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /catalog` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /catalog` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /catalog/advanced-search` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /catalog/advanced-search` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /catalog/barcode/{barcode}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /catalog/books` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /catalog/bulk-update` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /catalog/bulk-update` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /catalog/bulk-update` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /catalog/check-duplicates` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /catalog/check-duplicates` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /catalog/covers/populate` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /catalog/check-duplicates` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /catalog/covers/populate` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /catalog/covers/stats` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /catalog/export/marc` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /catalog/export/marc` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /catalog/items` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /catalog/items/{item_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /catalog/materials` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
@@ -630,12 +630,12 @@
 | `POST /catalog/search/advanced` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /catalog/special/new-arrivals` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /catalog/suggest` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /catalog/{item_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `DELETE /catalog/{item_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /catalog/{item_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /catalog/{item_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /catalog/{item_id}/fetch-cover` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /catalog/{item_id}/fetch-cover` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /catalog/{item_id}/marc` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `PATCH /catalog/{item_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /catalog/{item_id}/fetch-cover` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /catalog/{item_id}/fetch-cover` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /catalog/{item_id}/marc` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cipa/bypass` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /cipa/bypass` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /cipa/bypass/{bypass_id}/revoke` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -667,7 +667,7 @@
 | `GET /circulation/holds/aging-report` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /circulation/holds/batch-assign-slots` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /circulation/holds/expiring` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /circulation/holds/process-expired` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /circulation/holds/process-expired` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /circulation/holds/pull-list` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /circulation/holds/qr-pickup` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /circulation/holds/shelf-capacity-alert/{branch_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -675,14 +675,14 @@
 | `POST /circulation/holds/{hold_id}/assign-shelf-slot` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /circulation/holds/{hold_id}/mark-not-picked-up` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /circulation/holds/{hold_id}/no-show-stats` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /circulation/holds/{hold_id}/patron-on-way` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /circulation/holds/{hold_id}/patron-on-way` | body_check(PATRON) |      ✗      |   ✗   |    ✗     |   ✗   |   ✗   |   ✓    |   ✗   |     ✗      |     ✗     |
 | `POST /circulation/holds/{hold_id}/requeue` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /circulation/holds/{hold_id}/slip` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /circulation/jobs/process-expired-holds` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /circulation/jobs/process-overdue-fines` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /circulation/patron-on-way` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /circulation/jobs/process-expired-holds` | require_admin_for_jobs |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /circulation/jobs/process-overdue-fines` | require_admin_for_jobs |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /circulation/patron-on-way` | body_check(PATRON) |      ✗      |   ✗   |    ✗     |   ✗   |   ✗   |   ✓    |   ✗   |     ✗      |     ✗     |
 | `GET /circulation/patron-on-way/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /circulation/patron-on-way/{hold_id}/cancel` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /circulation/patron-on-way/{hold_id}/cancel` | body_check(PATRON) |      ✗      |   ✗   |    ✗     |   ✗   |   ✗   |   ✓    |   ✗   |     ✗      |     ✗     |
 | `GET /circulation/renew/{checkout_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /circulation/renew/{checkout_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /circulation/resolve-problem` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -732,12 +732,12 @@
 | `GET /comic-cataloging/series/{series_id}/story-arcs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /comic-cataloging/story-arcs` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /comic-cataloging/story-arcs/{arc_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /community/admin/cookie` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /community/admin/ernie` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /community/admin/staff` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /community/admin/staff/{staff_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /community/admin/staff/{staff_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /community/admin/staff/{staff_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /community/admin/cookie` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /community/admin/ernie` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /community/admin/staff` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /community/admin/staff/{staff_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /community/admin/staff/{staff_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /community/admin/staff/{staff_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /community/cookie` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /community/cookie/history` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /community/ernie` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
@@ -844,15 +844,15 @@
 | `GET /databases/dashboard` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /databases/generate-proxy-url` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /databases/proxy-configs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /databases/proxy-configs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /databases/proxy-configs/{config_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /databases/proxy-configs/{config_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /databases/proxy-configs/{config_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /databases/proxy-configs` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /databases/proxy-configs/{config_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /databases/proxy-configs/{config_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /databases/proxy-configs/{config_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /databases/public/list` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /databases/public/{database_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /databases/subscriptions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /databases/subscriptions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /databases/subscriptions/{subscription_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /databases/subscriptions/{subscription_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /databases/subscriptions/{subscription_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PUT /databases/subscriptions/{subscription_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /databases/subscriptions/{subscription_id}/notifications` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -860,7 +860,7 @@
 | `POST /databases/subscriptions/{subscription_id}/usage` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /databases/vendors` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /databases/vendors` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /databases/vendors/{vendor_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /databases/vendors/{vendor_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /databases/vendors/{vendor_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /delivery-requests` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /delivery-requests` | require_patron |      ✗      |   ✗   |    ✗     |   ✗   |   ✗   |   ✓    |   ✗   |     ✗      |     ✗     |
@@ -871,63 +871,63 @@
 | `PATCH /delivery-requests/{request_id}/decline` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PATCH /delivery-requests/{request_id}/mark-delivered` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PATCH /delivery-requests/{request_id}/mark-in-delivery` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /edi/invoices` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /edi/invoices` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /edi/invoices/auto-approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/invoices/auto-approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /edi/invoices/auto-approve` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /edi/invoices/batch-reconcile` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/invoices/batch-reconcile` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/invoices/{invoice_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /edi/invoices/batch-reconcile` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/invoices/{invoice_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /edi/invoices/{invoice_id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/invoices/{invoice_id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /edi/invoices/{invoice_id}/approve` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /edi/invoices/{invoice_id}/dispute` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/invoices/{invoice_id}/dispute` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /edi/invoices/{invoice_id}/dispute` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /edi/invoices/{invoice_id}/reconcile` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/invoices/{invoice_id}/reconcile` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/order-responses` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/process-inbound` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/process-inbound` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/profiles` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/profiles` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/profiles/vendor/{vendor_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /edi/profiles/{profile_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/profiles/{profile_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PATCH /edi/profiles/{profile_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/send-order` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/send-order` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/shipment-notices` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/statistics` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/test-connection` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/test-connection` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/transactions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/transactions/{transaction_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /edi/transactions/{transaction_id}/retry` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /edi/transactions/{transaction_id}/retry` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /edi/invoices/{invoice_id}/reconcile` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/order-responses` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/process-inbound` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /edi/process-inbound` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/profiles` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /edi/profiles` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/profiles/vendor/{vendor_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /edi/profiles/{profile_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/profiles/{profile_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /edi/profiles/{profile_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/send-order` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /edi/send-order` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/shipment-notices` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/statistics` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/test-connection` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /edi/test-connection` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/transactions` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/transactions/{transaction_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /edi/transactions/{transaction_id}/retry` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /edi/transactions/{transaction_id}/retry` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /emergency-operations/cascades` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/cascades` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/cascades/{cascade_id}/contacts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/cascades/{cascade_id}/execute` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/closures` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /emergency-operations/cascades` | create_cascade |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/cascades/{cascade_id}/contacts` | body_check(ADMIN, DIRECTOR) |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/cascades/{cascade_id}/execute` | execute_cascade |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/closures` | create_closure |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /emergency-operations/closures/active` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/closures/{closure_id}/notify` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/community-hubs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /emergency-operations/closures/{closure_id}/notify` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/community-hubs` | create_hub |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /emergency-operations/community-hubs/active` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/community-hubs/{hub_id}/activate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/community-hubs/{hub_id}/deactivate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/offline-mode/activate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /emergency-operations/community-hubs/{hub_id}/activate` | activate_hub |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/community-hubs/{hub_id}/deactivate` | deactivate_hub |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/offline-mode/activate` | activate_offline_mode |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /emergency-operations/offline-mode/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/offline-mode/{mode_id}/deactivate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/paper-forms` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /emergency-operations/offline-mode/{mode_id}/deactivate` | deactivate_offline_mode |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/paper-forms` | body_check(ADMIN, DIRECTOR) |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /emergency-operations/paper-submissions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /emergency-operations/paper-submissions/pending` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/recovery-projects` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /emergency-operations/paper-submissions/pending` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/recovery-projects` | create_recovery_project |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /emergency-operations/recovery-projects/{project_id}/damaged-items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /emergency-operations/recovery-projects/{project_id}/statistics` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/service-priorities` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /emergency-operations/service-priorities` | create_service_priority |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /emergency-operations/service-priorities/{priority}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /emergency-operations/sync-queue` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /emergency-operations/sync-queue/pending` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /emergency-operations/sync-queue/{item_id}/complete` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /emergency-operations/sync-statistics` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /emergency-operations/sync-queue/pending` | get_pending_sync_items |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /emergency-operations/sync-queue/{item_id}/complete` | mark_sync_complete |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /emergency-operations/sync-statistics` | get_sync_statistics |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /api/v1/emergency/building-status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /api/v1/emergency/building-status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /api/v1/emergency/dashboard` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1019,48 +1019,48 @@
 | `GET /equipment/{equipment_id}/retire` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /equipment/{equipment_id}/retire` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /event-marketing/campaigns` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /event-marketing/campaigns` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /event-marketing/campaigns` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /event-marketing/campaigns/{campaign_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /event-marketing/campaigns/{campaign_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `PUT /event-marketing/campaigns/{campaign_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /event-marketing/campaigns/{campaign_id}/analytics` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /event-marketing/campaigns/{campaign_id}/archive` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /event-marketing/campaigns/{campaign_id}/calendars` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /event-marketing/campaigns/{campaign_id}/distribute` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /event-marketing/campaigns/{campaign_id}/archive` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /event-marketing/campaigns/{campaign_id}/calendars` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /event-marketing/campaigns/{campaign_id}/distribute` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /event-marketing/campaigns/{campaign_id}/distributions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /event-marketing/campaigns/{campaign_id}/feedback` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /event-marketing/campaigns/{campaign_id}/feedback/summary` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /event-marketing/campaigns/{campaign_id}/feedback/summary` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /event-marketing/campaigns/{campaign_id}/flyers` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /event-marketing/campaigns/{campaign_id}/flyers` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /event-marketing/campaigns/{campaign_id}/flyers` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /event-marketing/campaigns/{campaign_id}/graphics` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /event-marketing/campaigns/{campaign_id}/graphics` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /event-marketing/campaigns/{campaign_id}/graphics/generate-all` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /event-marketing/campaigns/{campaign_id}/send-email` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /event-marketing/campaigns/{campaign_id}/tracking-links` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /event-marketing/social-media-config/{platform}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /event-marketing/social-media-config/{platform}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /event-marketing/campaigns/{campaign_id}/graphics` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /event-marketing/campaigns/{campaign_id}/graphics/generate-all` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /event-marketing/campaigns/{campaign_id}/send-email` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /event-marketing/campaigns/{campaign_id}/tracking-links` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /event-marketing/social-media-config/{platform}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /event-marketing/social-media-config/{platform}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /events` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /events` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /events` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /events/audiences` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /events/categories` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /events/moderation/queue` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /events/reviews/stats` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /events/reviews/{review_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /events/reviews/{review_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /events/reviews/{review_id}/edit` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /events/reviews/{review_id}/edit` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /events/reviews/{review_id}/moderate` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /events/reviews/{review_id}/moderate` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /events/moderation/queue` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /events/reviews/stats` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /events/reviews/{review_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /events/reviews/{review_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /events/reviews/{review_id}/edit` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /events/reviews/{review_id}/edit` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /events/reviews/{review_id}/moderate` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /events/reviews/{review_id}/moderate` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /events/tags` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /events/{event_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `DELETE /events/{event_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /events/{event_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /events/{event_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `PUT /events/{event_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /events/{event_id}/register` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /events/{event_id}/register` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `DELETE /events/{event_id}/register/{registration_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /events/{event_id}/register/{registration_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /events/{event_id}/registrations` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /events/{event_id}/registrations/{registration_id}/admin` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /events/{event_id}/registrations/{registration_id}/admin` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /events/{event_id}/registrations` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /events/{event_id}/registrations/{registration_id}/admin` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /events/{event_id}/registrations/{registration_id}/admin` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /events/{event_id}/related` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /events/{event_id}/reviews` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /events/{event_id}/reviews` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
@@ -1090,14 +1090,14 @@
 | `POST /fair-scheduling/profiles` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /fair-scheduling/profiles/{staff_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /fair-scheduling/profiles/{staff_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /faq-chatbot/analytics/top-questions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /faq-chatbot/analytics/top-questions` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /faq-chatbot/chat` | get_optional_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /faq-chatbot/chat/{conversation_id}/feedback` | get_optional_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /faq-chatbot/patron-context/{patron_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /faq-chatbot/patterns` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /faq-chatbot/patron-context/{patron_id}` | get_patron_context |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /faq-chatbot/patterns` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /faq-chatbot/patterns/{faq_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /faq-chatbot/seasonal` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /faq-chatbot/signage-suggestions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /faq-chatbot/signage-suggestions` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /faq-chatbot/trending` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /favorites` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /favorites` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1129,7 +1129,7 @@
 | `GET /financial/reports/payment-methods` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /financial/reports/revenue-summary` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /financial/reports/waived-fines` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /focus-time/status/{user_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /focus-time/status/{user_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/focus-time/analytics` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/focus-time/approvals/pending` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /staff/focus-time/approvals/{approval_id}/approve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -1228,7 +1228,7 @@
 | `GET /gutenberg/dashboard` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /gutenberg/downloads` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /gutenberg/downloads` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /gutenberg/downloads/user/{user_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /gutenberg/downloads/user/{user_id}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /gutenberg/favorites` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /gutenberg/favorites` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /gutenberg/favorites/{book_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1498,10 +1498,10 @@
 | `GET /indie/borrows/active` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/borrows/{borrow_id}/return` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /indie/borrows/{borrow_id}/return` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /indie/borrows/{borrow_id}/review` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /indie/borrows/{borrow_id}/review` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/borrows/{borrow_id}/review` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/borrows/{borrow_id}/review/restore` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/borrows/{borrow_id}/review/restore` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /indie/borrows/{borrow_id}/review/restore` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/download/{access_token}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /indie/waitlist/{ebook_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /indie/waitlist/{ebook_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1530,18 +1530,18 @@
 | `GET /indie/staff/ebooks/{ebook_id}/review` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /indie/staff/ebooks/{ebook_id}/review` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/staff/review-queue` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /indie/admin/analytics/author/{author_id}/earnings-projection` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/analytics/author/{author_id}/trending-books` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/analytics/benchmarks` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/admin/payouts/schedule/biweekly` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/admin/payouts/schedule/monthly` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/payouts/schedule/next-dates` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/admin/payouts/schedule/quarterly` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/admin/payouts/schedule/weekly` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/reports/all-authors-earnings/{year}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/tax-reporting/1099-data/{author_id}/{year}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/tax-reporting/annual-summary/{year}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/tax-reporting/export-csv/{year}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /indie/admin/analytics/author/{author_id}/earnings-projection` | get_earnings_projection |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/analytics/author/{author_id}/trending-books` | get_trending_books |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/analytics/benchmarks` | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /indie/admin/payouts/schedule/biweekly` | process_biweekly_payouts |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /indie/admin/payouts/schedule/monthly` | process_monthly_payouts |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/payouts/schedule/next-dates` | get_next_payout_dates |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /indie/admin/payouts/schedule/quarterly` | process_quarterly_payouts |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /indie/admin/payouts/schedule/weekly` | process_weekly_payouts |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/reports/all-authors-earnings/{year}` | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/tax-reporting/1099-data/{author_id}/{year}` | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/tax-reporting/annual-summary/{year}` | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/tax-reporting/export-csv/{year}` | export_1099_csv |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/author/dashboard` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/author/earnings/monthly` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/author/payouts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1625,10 +1625,10 @@
 | `GET /indie/borrows/active` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/borrows/{borrow_id}/return` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /indie/borrows/{borrow_id}/return` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /indie/borrows/{borrow_id}/review` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /indie/borrows/{borrow_id}/review` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/borrows/{borrow_id}/review` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/borrows/{borrow_id}/review/restore` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/borrows/{borrow_id}/review/restore` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /indie/borrows/{borrow_id}/review/restore` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/download/{access_token}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /indie/waitlist/{ebook_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /indie/waitlist/{ebook_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1659,21 +1659,21 @@
 | `GET /indie/staff/ebooks/{ebook_id}/review` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /indie/staff/ebooks/{ebook_id}/review` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/staff/review-queue` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /indie/admin/royalties/confirm` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/royalties/pending` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/admin/royalties/statistics` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /indie/admin/royalties/confirm` | confirm_pending_royalties |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/royalties/pending` | get_pending_royalties |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /indie/admin/royalties/statistics` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/author/earnings` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/author/earnings/by-ebook` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/author/earnings/transactions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/admin/stripe/batch-payout` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/stripe/payout-status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /indie/admin/stripe/batch-payout` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /indie/admin/stripe/payout-status` | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/stripe/account/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/stripe/callback` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/stripe/connect` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /indie/stripe/disconnect` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /indie/admin/1099-report` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/admin/backup-withholding/disable` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /indie/admin/backup-withholding/enable` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /indie/admin/1099-report` | generate_1099_report |      ✗      |   ✗   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /indie/admin/backup-withholding/disable` | body_check(STAFF) |      ✗      |   ✗   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /indie/admin/backup-withholding/enable` | body_check(STAFF) |      ✗      |   ✗   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /indie/tax/1099-status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /indie/tax/compliance-status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /indie/tax/sign-w9` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1681,27 +1681,27 @@
 | `POST /scheduling/intelligent` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /ill/requests` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /ill/requests/my` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /ill/requests/{request_id}/cancel` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /ill/requests/{request_id}/tracking` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /ill/requests/{request_id}/cancel` | body_check(PATRON) |      ✗      |   ✗   |    ✗     |   ✗   |   ✗   |   ✓    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/requests/{request_id}/tracking` | body_check(PATRON) |      ✗      |   ✗   |    ✗     |   ✗   |   ✗   |   ✓    |   ✗   |     ✗      |     ✗     |
 | `GET /ill/search-partners` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /ill/staff/due-reminders` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/partners` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /ill/staff/partners` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/partners/{partner_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /ill/staff/partners/{partner_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/reports/costs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/reports/fill-rate` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/reports/reciprocal-dashboard` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/requests` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /ill/staff/requests` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/requests/{request_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /ill/staff/requests/{request_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /ill/staff/requests/{request_id}/auto-search` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/requests/{request_id}/costs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /ill/staff/requests/{request_id}/costs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /ill/staff/requests/{request_id}/renew` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /ill/staff/requests/{request_id}/shipping-label` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /ill/staff/requests/{request_id}/tracking` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /ill/staff/due-reminders` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/partners` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /ill/staff/partners` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/partners/{partner_id}` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /ill/staff/partners/{partner_id}` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/reports/costs` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/reports/fill-rate` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/reports/reciprocal-dashboard` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/requests` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /ill/staff/requests` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/requests/{request_id}` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /ill/staff/requests/{request_id}` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /ill/staff/requests/{request_id}/auto-search` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/requests/{request_id}/costs` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /ill/staff/requests/{request_id}/costs` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /ill/staff/requests/{request_id}/renew` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /ill/staff/requests/{request_id}/shipping-label` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /ill/staff/requests/{request_id}/tracking` | _require_staff_or_admin |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /inventory/audits` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /inventory/audits` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /inventory/audits/{audit_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1771,9 +1771,9 @@
 | `GET /law-enforcement/templates` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /law-enforcement/templates` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /law-enforcement/templates/{template_id}/render/{request_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /cataloging/subjects/autocomplete` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /cataloging/subjects/browse` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /cataloging/subjects/validate` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /cataloging/subjects/autocomplete` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /cataloging/subjects/browse` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /cataloging/subjects/validate` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /learning/admin/courses` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /learning/courses` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /learning/courses` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1786,11 +1786,11 @@
 | `POST /learning/courses/{course_id}/modules` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /learning/courses/{course_id}/prerequisites` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /learning/external-resources` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /learning/external-resources` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /learning/external-resources` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /learning/external-resources/user/enrollments` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /learning/external-resources/{resource_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /learning/external-resources/{resource_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /learning/external-resources/{resource_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /learning/external-resources/{resource_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /learning/external-resources/{resource_id}` | body_check(PATRON, STAFF) |      ✗      |   ✗   |    ✗     |   ✗   |   ✓   |   ✓    |   ✗   |     ✗      |     ✗     |
+| `PATCH /learning/external-resources/{resource_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /learning/external-resources/{resource_id}/click` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /learning/external-resources/{resource_id}/click` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /learning/external-resources/{resource_id}/complete` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1822,15 +1822,15 @@
 | `GET /learning/preferences` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PUT /learning/preferences` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /learning-paths` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /learning-paths` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /learning-paths/courses/{path_course_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /learning-paths` | _ensure_admin |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /learning-paths/courses/{path_course_id}` | _ensure_admin |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /learning-paths/courses/{path_course_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /learning-paths/courses/{path_course_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /learning-paths/courses/{path_course_id}` | _ensure_admin |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /learning-paths/enrollments/my` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /learning-paths/{path_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /learning-paths/{path_id}` | _ensure_admin |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /learning-paths/{path_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /learning-paths/{path_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /learning-paths/{path_id}/courses` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /learning-paths/{path_id}` | _ensure_admin |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /learning-paths/{path_id}/courses` | _ensure_admin |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /learning-paths/{path_id}/enroll` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /learning-paths/{path_id}/enroll` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /learning-paths/{path_id}/progress` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -1980,13 +1980,13 @@
 | `POST /wizard/{session_token}/help` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /wizard/{session_token}/progress` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /library-agents` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /library-agents` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /library-agents` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /library-agents/feedback` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /library-agents/knowledge` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /library-agents/knowledge` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /library-agents/knowledge/search` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /library-agents/name/{agent_name}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /library-agents/{agent_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /library-agents/{agent_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /library-agents/{agent_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /library-agents/{agent_id}/chat` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /lifecycle/events` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /lifecycle/item-copy/{copy_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -2084,10 +2084,10 @@
 | `POST /makerspace/certifications/{certification_id}/submit-quiz` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /makerspace/certifications/{certification_id}/submit-quiz` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /makerspace/jobs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /makerspace/jobs/number/{job_number}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /makerspace/jobs/number/{job_number}` | body_check(ADMIN, STAFF) |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /makerspace/jobs/upload` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /makerspace/jobs/{job_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /makerspace/jobs/{job_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /makerspace/jobs/{job_id}` | body_check(ADMIN, STAFF) |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /makerspace/my/certifications` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /makerspace/my/jobs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /makerspace/my/reservations` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -2096,7 +2096,7 @@
 | `GET /makerspace/queue` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /makerspace/reservations` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /makerspace/reservations/{reservation_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /makerspace/reservations/{reservation_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /makerspace/reservations/{reservation_id}` | body_check(ADMIN, STAFF) |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /makerspace/resource-types` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /makerspace/resources` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /makerspace/resources/{resource_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
@@ -2131,8 +2131,8 @@
 | `DELETE /manga-cataloging/volumes/{volume_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /manga-cataloging/volumes/{volume_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /manga-cataloging/volumes/{volume_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /marketing/admin/interests` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /marketing/admin/interests` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /marketing/admin/interests` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /marketing/admin/interests` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /marketing/alerts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /marketing/alerts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /marketing/alerts/{alert_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -2235,7 +2235,7 @@
 | `GET /admin/operations-audit/policy-changes` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /organization-features` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `PATCH /organization-features` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /organization-features` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /organization-features` | _ensure_admin |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /organization-features/check/{feature_name}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /outreach/bulk-checkouts` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /outreach/bulk-checkouts` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -2374,9 +2374,9 @@
 | `GET /staff/patrons/{patron_id}/notes/{note_id}/audit` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/patrons/{patron_id}/preferences` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /staff/patrons/{patron_id}/preferences` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /patron-engagement/celebrate-100th-checkout/{user_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /patron-engagement/celebrate-card-anniversary/{user_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /patron-engagement/send-event-thank-you/{user_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /patron-engagement/celebrate-100th-checkout/{user_id}` | body_check(ADMIN, DIRECTOR, STAFF) |      ✗      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /patron-engagement/celebrate-card-anniversary/{user_id}` | body_check(ADMIN, DIRECTOR, STAFF) |      ✗      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /patron-engagement/send-event-thank-you/{user_id}` | send_event_thank_you |      ✗      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /patrons/me/analytics` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `PATCH /patrons/me/home-branch` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /patrons/me/onboarding-status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -2526,14 +2526,14 @@
 | `GET /privacy/export/complete` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /privacy/settings` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PUT /privacy/settings` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /privacy/staff/corrections/{correction_id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /privacy/staff/corrections/{correction_id}/reject` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /privacy/staff/data-sharing` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /privacy/staff/initiate-deletion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /privacy/staff/initiate-deletion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /privacy/staff/patron/{patron_id}/cancel-deletion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /privacy/staff/patron/{patron_id}/cancel-deletion` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /privacy/staff/patron/{patron_id}/deletion-eligibility` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /privacy/staff/corrections/{correction_id}/approve` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /privacy/staff/corrections/{correction_id}/reject` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /privacy/staff/data-sharing` | body_check(ADMIN, DIRECTOR, LEGAL, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /privacy/staff/initiate-deletion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /privacy/staff/initiate-deletion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /privacy/staff/patron/{patron_id}/cancel-deletion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /privacy/staff/patron/{patron_id}/cancel-deletion` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /privacy/staff/patron/{patron_id}/deletion-eligibility` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /professional-judgment/committees` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /professional-judgment/committees` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /professional-judgment/committees/{committee_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -2567,37 +2567,37 @@
 | `POST /professional-judgment/projects/{project_id}/approve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /professional-judgment/recognitions` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /professional-judgment/recognitions/{staff_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /program-planning/budget-items` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /program-planning/budget-items/{item_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /program-planning/budget-items/{item_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/copy-program` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/equipment-bookings` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /program-planning/equipment-bookings/{booking_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/evaluations` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /program-planning/evaluations/by-plan/{plan_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /program-planning/evaluations/{eval_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/marketing-milestones` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /program-planning/marketing-milestones/{milestone_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /program-planning/marketing-reminders` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/plans` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /program-planning/plans/by-program/{program_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /program-planning/plans/{plan_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /program-planning/plans/{plan_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/room-bookings` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /program-planning/success-metrics` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/supply-items` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /program-planning/supply-items/{item_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /program-planning/supply-items/{item_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /program-planning/supply-items/{plan_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /program-planning/templates` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/templates` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/templates/from-program/{program_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /program-planning/templates/{template_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /program-planning/templates/{template_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /program-planning/templates/{template_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /program-planning/volunteer-assignments` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /program-planning/volunteer-assignments/{assignment_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /program-planning/volunteer-assignments/{assignment_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /program-planning/budget-items` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /program-planning/budget-items/{item_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /program-planning/budget-items/{item_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/copy-program` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/equipment-bookings` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /program-planning/equipment-bookings/{booking_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/evaluations` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /program-planning/evaluations/by-plan/{plan_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /program-planning/evaluations/{eval_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/marketing-milestones` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /program-planning/marketing-milestones/{milestone_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /program-planning/marketing-reminders` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/plans` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /program-planning/plans/by-program/{program_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /program-planning/plans/{plan_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /program-planning/plans/{plan_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/room-bookings` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /program-planning/success-metrics` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/supply-items` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /program-planning/supply-items/{item_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /program-planning/supply-items/{item_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /program-planning/supply-items/{plan_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /program-planning/templates` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/templates` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/templates/from-program/{program_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /program-planning/templates/{template_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /program-planning/templates/{template_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /program-planning/templates/{template_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /program-planning/volunteer-assignments` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /program-planning/volunteer-assignments/{assignment_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /program-planning/volunteer-assignments/{assignment_id}` | require_staff_role |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /pto/balance` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /pto/calendar` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /pto/conflicts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -2627,39 +2627,39 @@
 | `POST /pto-promotion/send-strength-message` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /pto-promotion/send-welcome-back/{request_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /public/positivity` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /public-records` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/disclosure-log/{year}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/overdue` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/statistics/{year}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/acknowledge` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/acknowledge` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/appeal` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/appeal` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/appeal-decision` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/appeal-decision` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/assign` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/assign` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/audit-log` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/deny` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/deny` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/estimate-fees` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/estimate-fees` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/extend` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/extend` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/notes` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/notes` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/record-payment` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/record-payment` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/redactions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/redactions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/respond` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/respond` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /public-records/{request_id}/waive-fees` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /public-records/{request_id}/waive-fees` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /public-records` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/disclosure-log/{year}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/overdue` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/statistics/{year}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/acknowledge` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/acknowledge` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/appeal` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/appeal` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/appeal-decision` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/appeal-decision` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/assign` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/assign` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/audit-log` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/deny` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/deny` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/estimate-fees` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/estimate-fees` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/extend` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/extend` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/notes` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/notes` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/record-payment` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/record-payment` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/redactions` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/redactions` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/respond` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/respond` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/status` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/status` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /public-records/{request_id}/waive-fees` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /public-records/{request_id}/waive-fees` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /publishers` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /publishers` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /publishers/collection-development/{publisher_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
@@ -2676,22 +2676,22 @@
 | `PATCH /publishers/{publisher_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /purchase-requests` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /purchase-requests/check-duplicate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /purchase-requests/decline-templates` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /purchase-requests/decline-templates` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /purchase-requests/decline-templates/{template_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /purchase-requests/decline-templates/{template_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /purchase-requests/decline-templates` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /purchase-requests/decline-templates` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /purchase-requests/decline-templates/{template_id}` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /purchase-requests/decline-templates/{template_id}` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /purchase-requests/mine` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /purchase-requests/mine/{request_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /purchase-requests/mine/{request_id}/cancel` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /purchase-requests/queue` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /purchase-requests/queue/bulk-approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /purchase-requests/queue/bulk-decline` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /purchase-requests/queue/{request_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /purchase-requests/queue/{request_id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /purchase-requests/queue/{request_id}/decline` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /purchase-requests/queue/{request_id}/link-order` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /purchase-requests/queue/{request_id}/mark-received` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /purchase-requests/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /purchase-requests/queue` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /purchase-requests/queue/bulk-approve` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /purchase-requests/queue/bulk-decline` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /purchase-requests/queue/{request_id}` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /purchase-requests/queue/{request_id}/approve` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /purchase-requests/queue/{request_id}/decline` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /purchase-requests/queue/{request_id}/link-order` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /purchase-requests/queue/{request_id}/mark-received` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /purchase-requests/stats` | require_staff |      ✓      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading/achievements` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading/balance` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading/community` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -2701,22 +2701,22 @@
 | `POST /reading/log` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading/logs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading/my-stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reading/pending` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reading/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /reading/pending` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reading/stats` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading/verify/{code}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /reading/{log_id}/review` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /reading/{log_id}/review` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reading/certificates/admin/certificates` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /reading/certificates/admin/certificates/{id}/verify` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /reading/{log_id}/review` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /reading/{log_id}/review` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reading/certificates/admin/certificates` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /reading/certificates/admin/certificates/{id}/verify` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading/certificates/my/certificates` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /reading/certificates/registrations/{registration_id}/certificate/generate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading/certificates/{certificate_code}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /reading/certificates/{certificate_code}/download` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /reading/certificates/{id}/email` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /reading/certificates/{id}/email` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading/leaderboards` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /reading/leaderboards/admin/create` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /reading/leaderboards/admin/{id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /reading/leaderboards/admin/{id}/recalculate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /reading/leaderboards/admin/create` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /reading/leaderboards/admin/{id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /reading/leaderboards/admin/{id}/recalculate` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading/leaderboards/programs/{program_id}/leaderboards` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading/leaderboards/{leaderboard_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading/leaderboards/{leaderboard_id}/my-rank` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -2729,10 +2729,10 @@
 | `GET /reading-minutes/log` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /reading-minutes/log` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading-minutes/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reading/prizes/admin/redemptions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /reading/prizes/admin/redemptions/{id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /reading/prizes/admin/redemptions/{id}/cancel` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /reading/prizes/admin/redemptions/{id}/deliver` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /reading/prizes/admin/redemptions` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /reading/prizes/admin/redemptions/{id}/approve` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /reading/prizes/admin/redemptions/{id}/cancel` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /reading/prizes/admin/redemptions/{id}/deliver` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading/prizes/my/redemptions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading/prizes/prizes/{prize_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /reading/prizes/prizes/{prize_id}/redeem` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -2741,144 +2741,144 @@
 | `GET /reading-programs/join` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /reading-programs/join` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading-programs/log-entries` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /reading-programs/log-entries` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /reading-programs/log-entries` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading-programs/log-entries-with-achievements` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /reading-programs/log-entries-with-achievements` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /reading-programs/log-entries-with-achievements` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading-programs/log-entries/my` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading-programs/log-reading` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /reading-programs/log-reading` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading-programs/my-programs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading-programs/programs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /reading-programs/programs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /reading-programs/programs/{program_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /reading-programs/programs` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /reading-programs/programs/{program_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading-programs/programs/{program_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /reading-programs/programs/{program_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /reading-programs/programs/{program_id}/launch-summer` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /reading-programs/programs/{program_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /reading-programs/programs/{program_id}/launch-summer` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reading-programs/programs/{program_id}/leaderboard` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading-programs/progress` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reading-programs/progress/{registration_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reading-programs/registrations` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /reading-programs/progress/{registration_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reading-programs/registrations` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /reading-programs/registrations` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /reading-programs/registrations/my` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reading-programs/registrations/{registration_id}/badges` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reading-programs/registrations/{registration_id}/streak` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /reading-programs/registrations/{registration_id}/badges` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reading-programs/registrations/{registration_id}/streak` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /releases/authors` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /releases/authors/create-and-follow` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /releases/authors/create-and-follow` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /releases/authors/search` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /releases/authors/{author_id}/follow` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /releases/authors/{author_id}/follow` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /releases/librarian/create-po` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /releases/librarian/create-po` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /releases/librarian/refresh-all` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /releases/librarian/refresh-all` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /releases/librarian/refresh-author/{author_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /releases/librarian/refresh-author/{author_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /releases/librarian/releases` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /releases/librarian/create-po` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /releases/librarian/create-po` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /releases/librarian/refresh-all` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /releases/librarian/refresh-all` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /releases/librarian/refresh-author/{author_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /releases/librarian/refresh-author/{author_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /releases/librarian/releases` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /releases/my-releases` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /releases/staff/authors` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /releases/staff/authors` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /releases/staff/authors` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /releases/staff/authors` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reports/export` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reports/export/{report_type}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /reports/analytics/circulation` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/circulation-trends` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/collection-health` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/dashboard` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/drifting-items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/fines` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/patron-engagement` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/popular-items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/reading` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/analytics/top-readers` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/circulation/daily` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/circulation/fines` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/circulation/holds` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/circulation/overdue` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/circulation/popular` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/circulation/trends` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /reports/inventory/summary` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /review-responses/event-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /reports/analytics/circulation` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/circulation-trends` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/collection-health` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/dashboard` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/drifting-items` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/fines` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/patron-engagement` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/popular-items` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/reading` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/analytics/top-readers` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/circulation/daily` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/circulation/fines` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/circulation/holds` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/circulation/overdue` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/circulation/popular` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/circulation/trends` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /reports/inventory/summary` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /review-responses/event-response/{response_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /review-responses/event-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /review-responses/event-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /review-responses/event-response/{response_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /review-responses/event-response/{response_id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /review-responses/event-response/{response_id}/approve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /review-responses/event/{review_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /review-responses/event/{review_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /review-responses/indie-ebook-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /review-responses/event/{review_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /review-responses/indie-ebook-response/{response_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /review-responses/indie-ebook-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /review-responses/indie-ebook-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /review-responses/indie-ebook-response/{response_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /review-responses/indie-ebook-response/{response_id}/approve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /review-responses/indie-ebook-response/{response_id}/approve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /review-responses/indie-ebook/{borrow_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /review-responses/indie-ebook/{borrow_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /review-responses/strain-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /review-responses/strain-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /review-responses/strain-response/{response_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /review-responses/indie-ebook/{borrow_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /review-responses/strain-response/{response_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /review-responses/strain-response/{response_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /review-responses/strain-response/{response_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /review-responses/strain-response/{response_id}/approve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /review-responses/strain-response/{response_id}/approve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /review-responses/strain/{review_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /review-responses/strain/{review_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/batch-checkin` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/batch-checkin` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/batch-checkout` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/batch-checkout` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/dashboard` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /review-responses/strain/{review_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/batch-checkin` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/batch-checkin` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/batch-checkout` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/batch-checkout` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/dashboard` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /rfid/inventory/scan/{session_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/inventory/scan/{session_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /rfid/inventory/scan/{session_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /rfid/inventory/start` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/inventory/start` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/missing-items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/missing-items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/readers` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/readers` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /rfid/readers/{reader_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/readers/{reader_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PATCH /rfid/readers/{reader_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/readers/{reader_id}/heartbeat` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/readers/{reader_id}/heartbeat` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/security/alerts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/security/alerts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/security/alerts/{alert_id}/resolve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/security/alerts/{alert_id}/resolve` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/sessions` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/sessions/{session_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/sessions/{session_id}/end` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/sessions/{session_id}/end` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/sessions/{session_id}/scan` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/sessions/{session_id}/scan` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/sessions/{session_id}/scans` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/shelf-read/start` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/shelf-read/start` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/shelf-read/{session_id}/results` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/tags` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/tags/lookup/{barcode}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/tags/program` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/tags/program` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/tags/{tag_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PATCH /rfid/tags/{tag_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/tags/{tag_id}/security` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/tags/{tag_id}/security` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /rfid/ws/session/{session_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/ws/session/{session_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/ws/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/auto-scan/start` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/auto-scan/start` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/auto-scan/status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/auto-scan/stop-all` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/auto-scan/stop-all` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/auto-scan/stop/{session_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/auto-scan/stop/{session_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/batch-scan` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/batch-scan` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/reader-status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/reader-status` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/readers` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/scan` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/scan` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/security-alert` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/security-alert` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rfid/simulator/test-tags` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rfid/simulator/test-tags` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /rfid/inventory/start` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/missing-items` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/missing-items` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/readers` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/readers` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /rfid/readers/{reader_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/readers/{reader_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /rfid/readers/{reader_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/readers/{reader_id}/heartbeat` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/readers/{reader_id}/heartbeat` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/security/alerts` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/security/alerts` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/security/alerts/{alert_id}/resolve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/security/alerts/{alert_id}/resolve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/sessions` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/sessions/{session_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/sessions/{session_id}/end` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/sessions/{session_id}/end` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/sessions/{session_id}/scan` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/sessions/{session_id}/scan` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/sessions/{session_id}/scans` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/shelf-read/start` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/shelf-read/start` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/shelf-read/{session_id}/results` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/tags` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/tags/lookup/{barcode}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/tags/program` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/tags/program` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/tags/{tag_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /rfid/tags/{tag_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/tags/{tag_id}/security` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/tags/{tag_id}/security` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /rfid/ws/session/{session_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/ws/session/{session_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/ws/stats` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/auto-scan/start` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/auto-scan/start` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/auto-scan/status` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/auto-scan/stop-all` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/auto-scan/stop-all` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/auto-scan/stop/{session_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/auto-scan/stop/{session_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/batch-scan` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/batch-scan` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/reader-status` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/reader-status` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/readers` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/scan` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/scan` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/security-alert` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/security-alert` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rfid/simulator/test-tags` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rfid/simulator/test-tags` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /roles` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /roles` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `DELETE /roles/{role_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -2908,56 +2908,56 @@
 | `GET /rooms/{room_id}/reservations` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /rooms/{room_id}/reservations` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /rubrics` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /rubrics` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /rubrics` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /rubrics/categories` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /rubrics/{rubric_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /rubrics/{rubric_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /rubrics/{rubric_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /rubrics/{rubric_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /rubrics/{rubric_id}` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /rubrics/{rubric_id}/assessments` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /rubrics/{rubric_id}/assessments` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /rubrics/{rubric_id}/assessments/{assessment_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rubrics/{rubric_id}/assessments/{assessment_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /rubrics/{rubric_id}/assessments/{assessment_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rubrics/{rubric_id}/assessments/{assessment_id}` | body_check(ADMIN) |      ✗      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /rubrics/{rubric_id}/assessments/{assessment_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rubrics/{rubric_id}/criteria` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rubrics/{rubric_id}/criteria` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rubrics/{rubric_id}/criteria/bulk` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /rubrics/{rubric_id}/criteria/bulk` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /rubrics/{rubric_id}/criteria/{criterion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rubrics/{rubric_id}/criteria/{criterion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /rubrics/{rubric_id}/criteria/{criterion_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /rubrics/{rubric_id}/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /school-partnerships/ambassador-certifications` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /rubrics/{rubric_id}/criteria` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rubrics/{rubric_id}/criteria` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rubrics/{rubric_id}/criteria/bulk` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /rubrics/{rubric_id}/criteria/bulk` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /rubrics/{rubric_id}/criteria/{criterion_id}` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rubrics/{rubric_id}/criteria/{criterion_id}` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /rubrics/{rubric_id}/criteria/{criterion_id}` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /rubrics/{rubric_id}/stats` | _ensure_admin_or_staff |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /school-partnerships/ambassador-certifications` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /school-partnerships/bulk-checkout/{checkout_id}/program-recommendations` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /school-partnerships/consultation-slots` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /school-partnerships/consultation-slots` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /school-partnerships/consultation-slots/{school_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /school-partnerships/consultation-slots/{school_id}/my-registrations` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /school-partnerships/consultation-slots/{slot_id}/register` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `DELETE /school-partnerships/consultation-slots/{slot_id}/unregister` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /school-partnerships/family-challenges` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /school-partnerships/family-challenges` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /school-partnerships/family-challenges/{challenge_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /school-partnerships/family-challenges/{challenge_id}/register` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /school-partnerships/partnership-tiers` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /school-partnerships/reading-lists/{list_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /school-partnerships/reading-lists/{list_id}/items` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /school-partnerships/reading-lists/{list_id}/items/{item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /school-partnerships/reports/school-comparison` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /school-partnerships/reports/school-program-impact/{school_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /school-partnerships/reading-lists/{list_id}/items` | require_teacher_or_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /school-partnerships/reading-lists/{list_id}/items/{item_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /school-partnerships/reports/school-comparison` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /school-partnerships/reports/school-program-impact/{school_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /school-partnerships/schools` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /school-partnerships/schools/{school_id}/badges` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /school-partnerships/schools/{school_id}/badges` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /school-partnerships/schools/{school_id}/bulk-checkout-request` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /school-partnerships/schools/{school_id}/badges` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /school-partnerships/schools/{school_id}/bulk-checkout-request` | require_teacher_or_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /school-partnerships/schools/{school_id}/bulk-checkouts` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /school-partnerships/schools/{school_id}/partnership-tier` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /school-partnerships/schools/{school_id}/programs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /school-partnerships/schools/{school_id}/programs` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /school-partnerships/schools/{school_id}/programs` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /school-partnerships/schools/{school_id}/reading-lists` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /school-partnerships/schools/{school_id}/reading-lists` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /school-partnerships/schools/{school_id}/reading-lists` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /school-partnerships/schools/{school_id}/tier-benefits` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /school-partnerships/schools/{school_id}/upgrade-tier/{new_tier}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /school-partnerships/take-home-bundles` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /school-partnerships/take-home-bundles/{bundle_id}/distribute` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /school-partnerships/teacher-dashboard/{school_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /school-partnerships/training-modules` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /school-partnerships/schools/{school_id}/upgrade-tier/{new_tier}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /school-partnerships/take-home-bundles` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /school-partnerships/take-home-bundles/{bundle_id}/distribute` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /school-partnerships/teacher-dashboard/{school_id}` | require_teacher_or_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /school-partnerships/training-modules` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /school-partnerships/training-modules/{module_id}/start` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /school-partnerships/training-modules/{school_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /search/author-embeddings/rebuild` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -2989,7 +2989,7 @@
 | `POST /series/reading-history` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /series/reading-history/{series_title}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /series/reading-history/{work_id}/favorite` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /series/reading-order` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /series/reading-order` | add_book_to_series |      ✗      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /series/reading-order/{series_title}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /series/recommendations` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /series/recommendations/{rec_id}/click` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -3113,8 +3113,8 @@
 | `GET /sharing/analytics/platform-breakdown` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /sharing/analytics/top-shared` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /sharing/config` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /sharing/config` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /sharing/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /sharing/config` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /sharing/stats` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /sharing/stats/{resource_type}/{resource_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /sharing/track` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /sharing/track` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -3291,36 +3291,36 @@
 | `PUT /staff/patrons/{patron_id}/settings` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/reports/circulation` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/reports/popular` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /staff/rooms` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/rooms` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/equipment` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/rooms/equipment` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /staff/rooms` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/rooms` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/equipment` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/rooms/equipment` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/rooms/equipment/{equipment_id:int}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /staff/rooms/equipment/{equipment_id:int}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reports/no-shows` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reports/popular-times` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reports/utilization` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reservations/all` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reservations/override` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/rooms/reservations/override` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reservations/pending` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reservations/{reservation_id:int}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reservations/{reservation_id:int}/approve` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/rooms/reservations/{reservation_id:int}/approve` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reservations/{reservation_id:int}/cancel` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/rooms/reservations/{reservation_id:int}/cancel` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/reservations/{reservation_id:int}/check-in` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/rooms/reservations/{reservation_id:int}/check-in` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /staff/rooms/{room_id:int}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/{room_id:int}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /staff/rooms/{room_id:int}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/rooms/{room_id:int}/activate` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/rooms/{room_id:int}/activate` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/incident-patterns` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /staff/rooms/equipment/{equipment_id:int}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reports/no-shows` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reports/popular-times` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reports/utilization` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reservations/all` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reservations/override` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/rooms/reservations/override` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reservations/pending` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reservations/{reservation_id:int}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reservations/{reservation_id:int}/approve` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/rooms/reservations/{reservation_id:int}/approve` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reservations/{reservation_id:int}/cancel` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/rooms/reservations/{reservation_id:int}/cancel` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/reservations/{reservation_id:int}/check-in` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/rooms/reservations/{reservation_id:int}/check-in` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /staff/rooms/{room_id:int}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/{room_id:int}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /staff/rooms/{room_id:int}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/rooms/{room_id:int}/activate` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/rooms/{room_id:int}/activate` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/incident-patterns` | get_incident_patterns |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /staff/incident-report` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/incident-reports` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/incident-reports/{report_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /staff/panic-alert` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /staff/panic-alert` | activate_panic_alert |      ✗      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/panic-alerts` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/policies/no-retaliation` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/safety-system/status` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -3400,73 +3400,73 @@
 | `GET /reports/lost-by-location` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reports/monthly-trend` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /reports/patron-risk` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /staff/makerspace/certification-types` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /staff/makerspace/certification-types/{type_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/certifications` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/certifications/expiring` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/certifications/{certification_id}/reinstate` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/certifications/{certification_id}/suspend` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/certifications/{user_id}/certify` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/consumables` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/consumables` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/consumables/low-stock` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /staff/makerspace/consumables/{consumable_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/consumables/{consumable_id}/adjust-stock` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/incidents` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/incidents` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /staff/makerspace/incidents/{incident_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/incidents/{incident_id}/resolve` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/jobs` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/jobs/queue` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/jobs/reorder` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/jobs/{job_id}/complete` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/jobs/{job_id}/fail` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/jobs/{job_id}/pickup` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/jobs/{job_id}/ready-pickup` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/jobs/{job_id}/review` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/jobs/{job_id}/start` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/maintenance` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/maintenance` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/maintenance/overdue` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/maintenance/upcoming` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/maintenance/{maintenance_id}/complete` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/maintenance/{maintenance_id}/start` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/payments` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/payments` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/payments/{payment_id}/refund` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/payments/{payment_id}/refund` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reports/incidents` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reports/popular-equipment` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reports/revenue` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reports/utilization` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reservations` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reservations/{reservation_id}/approve` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/reservations/{reservation_id}/approve` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reservations/{reservation_id}/check-in` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/reservations/{reservation_id}/check-in` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reservations/{reservation_id}/check-out` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/reservations/{reservation_id}/check-out` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/reservations/{reservation_id}/no-show` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/reservations/{reservation_id}/no-show` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/resources` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/makerspace/resources` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /staff/makerspace/resources/{resource_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/makerspace/resources/{resource_id}/status` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /staff/makerspace/resources/{resource_id}/status` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/panic-alerts` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/panic-alerts` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/panic-alerts/active` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/panic-alerts/stats/daily` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/panic-alerts/{alert_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /staff/panic-alerts/{alert_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/panic-alerts/{alert_id}/acknowledge` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/panic-alerts/{alert_id}/camera-feeds` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/panic-alerts/{alert_id}/notifications` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/panic-alerts/{alert_id}/resolve` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /staff/panic-alerts/{alert_id}/responders` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/panic-alerts/{alert_id}/responders` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PATCH /staff/panic-alerts/{alert_id}/responders/{responder_id}/status` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /staff/panic-alerts/{alert_id}/send-911` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `POST /staff/makerspace/certification-types` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /staff/makerspace/certification-types/{type_id}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/certifications` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/certifications/expiring` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/certifications/{certification_id}/reinstate` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/certifications/{certification_id}/suspend` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/certifications/{user_id}/certify` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/consumables` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/consumables` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/consumables/low-stock` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /staff/makerspace/consumables/{consumable_id}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/consumables/{consumable_id}/adjust-stock` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/incidents` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/incidents` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /staff/makerspace/incidents/{incident_id}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/incidents/{incident_id}/resolve` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/jobs` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/jobs/queue` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/jobs/reorder` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/jobs/{job_id}/complete` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/jobs/{job_id}/fail` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/jobs/{job_id}/pickup` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/jobs/{job_id}/ready-pickup` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/jobs/{job_id}/review` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/jobs/{job_id}/start` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/maintenance` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/maintenance` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/maintenance/overdue` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/maintenance/upcoming` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/maintenance/{maintenance_id}/complete` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/maintenance/{maintenance_id}/start` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/payments` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/payments` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/payments/{payment_id}/refund` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/payments/{payment_id}/refund` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reports/incidents` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reports/popular-equipment` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reports/revenue` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reports/utilization` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reservations` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reservations/{reservation_id}/approve` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/reservations/{reservation_id}/approve` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reservations/{reservation_id}/check-in` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/reservations/{reservation_id}/check-in` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reservations/{reservation_id}/check-out` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/reservations/{reservation_id}/check-out` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/reservations/{reservation_id}/no-show` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/reservations/{reservation_id}/no-show` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/resources` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/makerspace/resources` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /staff/makerspace/resources/{resource_id}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/makerspace/resources/{resource_id}/status` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /staff/makerspace/resources/{resource_id}/status` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/panic-alerts` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/panic-alerts` | require_admin_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/panic-alerts/active` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/panic-alerts/stats/daily` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/panic-alerts/{alert_id}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /staff/panic-alerts/{alert_id}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/panic-alerts/{alert_id}/acknowledge` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/panic-alerts/{alert_id}/camera-feeds` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/panic-alerts/{alert_id}/notifications` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/panic-alerts/{alert_id}/resolve` | require_admin_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /staff/panic-alerts/{alert_id}/responders` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/panic-alerts/{alert_id}/responders` | require_admin_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /staff/panic-alerts/{alert_id}/responders/{responder_id}/status` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /staff/panic-alerts/{alert_id}/send-911` | require_admin_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/positivity` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /staff/positivity` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /staff/positivity/advocacy` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -3495,37 +3495,37 @@
 | `POST /staff/tech-booking/volunteer-tutors` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PATCH /staff/tech-booking/volunteer-tutors/{tutor_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /staff/tech-booking/volunteer-tutors/{tutor_id}/approve` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /state-compliance/alerts` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /state-compliance/alerts/{alert_id}/resolve` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/dashboard` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/dashboard/config` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /state-compliance/dashboard/config` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/deadlines` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/effective/{state_code}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /state-compliance/initialize-defaults` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/local/{state_code}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/regulations` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/regulations/deadlines` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/regulations/requiring-action` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/states` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/states/{state_code}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/states/{state_code}/accessibility` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/states/{state_code}/id-verification` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/states/{state_code}/law-enforcement` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/states/{state_code}/notification` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/states/{state_code}/reporting` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/states/{state_code}/retention` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/validate-disclosure` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /state-compliance/validate-disclosure` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/validate-registration` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /state-compliance/validate-registration` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/vpat` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /state-compliance/vpat` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/vpat/criteria/{criterion_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /state-compliance/vpat/criteria/{criterion_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/vpat/current` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/vpat/{vpat_id}/criteria` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /state-compliance/vpat/{vpat_id}/document` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /state-compliance/alerts` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /state-compliance/alerts/{alert_id}/resolve` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/dashboard` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/dashboard/config` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /state-compliance/dashboard/config` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/deadlines` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/effective/{state_code}` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /state-compliance/initialize-defaults` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/local/{state_code}` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/regulations` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/regulations/deadlines` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/regulations/requiring-action` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/states` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/states/{state_code}` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/states/{state_code}/accessibility` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/states/{state_code}/id-verification` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/states/{state_code}/law-enforcement` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/states/{state_code}/notification` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/states/{state_code}/reporting` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/states/{state_code}/retention` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/validate-disclosure` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /state-compliance/validate-disclosure` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/validate-registration` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /state-compliance/validate-registration` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/vpat` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /state-compliance/vpat` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/vpat/criteria/{criterion_id}` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /state-compliance/vpat/criteria/{criterion_id}` | require_director_or_higher |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/vpat/current` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/vpat/{vpat_id}/criteria` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /state-compliance/vpat/{vpat_id}/document` | require_staff_or_higher |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /storytime/annual-plans` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /storytime/annual-plans/{year}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /storytime/attendance` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -3625,67 +3625,67 @@
 | `GET /templates/{template_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `PUT /templates/{template_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /strategic/import` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /strategic/import` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /strategic/import` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/our-story` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /strategic/plans/{plan_id}/export` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /strategic/staff/my-goals` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /strategic/plans/{plan_id}/export` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /strategic/staff/my-goals` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/templates` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /strategic/templates` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /strategic/templates/seed` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /strategic/templates/seed` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /strategic/templates/{template_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /strategic/templates` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /strategic/templates/seed` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /strategic/templates/seed` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /strategic/templates/{template_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/templates/{template_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /strategic/templates/{template_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /strategic/analytics` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /strategic/templates/{template_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /strategic/analytics` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/dashboard` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /strategic/plans/{plan_id}/board-report` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `DELETE /strategic/goals/{goal_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /strategic/plans/{plan_id}/board-report` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `DELETE /strategic/goals/{goal_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/goals/{goal_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /strategic/goals/{goal_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /strategic/goals/{goal_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/goals/{goal_id}/progress` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /strategic/goals/{goal_id}/progress` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /strategic/goals/{goal_id}/progress` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/plans/{plan_id}/goals` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /strategic/plans/{plan_id}/goals` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /strategic/plans/{plan_id}/goals/reorder` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /strategic/plans/{plan_id}/goals/reorder` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /strategic/plans/{plan_id}/goals` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /strategic/plans/{plan_id}/goals/reorder` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /strategic/plans/{plan_id}/goals/reorder` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `DELETE /strategic/milestones/{milestone_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /strategic/milestones/{milestone_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PUT /strategic/milestones/{milestone_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /strategic/plans/{plan_id}/milestones` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /strategic/plans/{plan_id}/milestones` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /strategic/plans` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /strategic/plans` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /strategic/plans` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/plans/active` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `DELETE /strategic/plans/{plan_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `DELETE /strategic/plans/{plan_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /strategic/plans/{plan_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `PUT /strategic/plans/{plan_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /strategic/plans/{plan_id}/activate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /strategic/plans/{plan_id}/activate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `PUT /strategic/plans/{plan_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /strategic/plans/{plan_id}/activate` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /strategic/plans/{plan_id}/activate` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /streaming/availability/bulk` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /streaming/availability/bulk` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /streaming/availability/{catalog_item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /streaming/budgets` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /streaming/budgets` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /streaming/budgets` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /streaming/budgets` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /streaming/checkouts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /streaming/checkouts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /streaming/checkouts/patron/{patron_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /streaming/checkouts/user/{patron_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /streaming/config` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /streaming/config` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PATCH /streaming/config/{config_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /streaming/checkouts/patron/{patron_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /streaming/checkouts/user/{patron_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /streaming/config` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /streaming/config` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /streaming/config/{config_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /streaming/dashboard` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /streaming/dashboard/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /streaming/dashboard/stats` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /streaming/deeplink/{streaming_item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /streaming/jobs/aggregate-stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /streaming/jobs/aggregate-stats` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /streaming/jobs/expire-checkouts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /streaming/jobs/expire-checkouts` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /streaming/jobs/reset-monthly-limits` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /streaming/limits/defaults` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /streaming/limits/defaults` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /streaming/limits/patron/{patron_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PATCH /streaming/limits/patron/{user_id}/{service_config_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /streaming/link/{streaming_item_id}/catalog/{catalog_item_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /streaming/reports/collection-development` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /streaming/jobs/expire-checkouts` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /streaming/jobs/reset-monthly-limits` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /streaming/limits/defaults` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /streaming/limits/defaults` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /streaming/limits/patron/{patron_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PATCH /streaming/limits/patron/{user_id}/{service_config_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /streaming/link/{streaming_item_id}/catalog/{catalog_item_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /streaming/reports/collection-development` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /streaming/return/{checkout_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /streaming/return/{checkout_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /streaming/search` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -3693,7 +3693,7 @@
 | `GET /support/tickets` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /support/tickets` | get_optional_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /support/tickets/user/me` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /support/tickets/{ticket_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /support/tickets/{ticket_id}` | body_check(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PATCH /support/tickets/{ticket_id}` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /support/tickets/{ticket_id}/close` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /support/tickets/{ticket_id}/notes` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -3743,10 +3743,10 @@
 | `POST /tech-booking/{booking_id}/follow-up/{follow_up_id}/decline` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /tech-booking/{booking_id}/impact-tracking` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /tech-booking/{booking_id}/session-notes` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /teen-volunteer` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `GET /teen-volunteer` | list_teen_volunteers |      ✗      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /teen-volunteer/board-members` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /teen-volunteer/board-members` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /teen-volunteer/hours/{hour_log_id}/verify` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /teen-volunteer/board-members` | add_board_member |      ✗      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /teen-volunteer/hours/{hour_log_id}/verify` | body_check(ADMIN, DIRECTOR, STAFF) |      ✗      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /teen-volunteer/me/achievements` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /teen-volunteer/me/college-support` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `PUT /teen-volunteer/me/college-support` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -3760,13 +3760,13 @@
 | `GET /teen-volunteer/me/stats` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /teen-volunteer/me/summer-reading-assignments` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /teen-volunteer/me/tasks` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /teen-volunteer/me/tasks` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /teen-volunteer/me/tasks` | body_check(ADMIN, STAFF) |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /teen-volunteer/me/verification-letters` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /teen-volunteer/me/verification-letters` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /teen-volunteer/mentorship-pairings` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `PUT /teen-volunteer/mentorship-pairings/{pairing_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /teen-volunteer/mentorship-pairings` | body_check(ADMIN, STAFF) |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `PUT /teen-volunteer/mentorship-pairings/{pairing_id}` | body_check(ADMIN, DIRECTOR, STAFF) |      ✗      |   ✓   |    ✓     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /teen-volunteer/register` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /teen-volunteer/summer-reading-assignment` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /teen-volunteer/summer-reading-assignment` | body_check(ADMIN, STAFF) |      ✗      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /teen-volunteer/tasks/{task_id}/complete` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /teen-volunteer/{volunteer_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /threat-response/alerts` | require_director |      ✓      |   ✓   |    ✓     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -3796,7 +3796,7 @@
 | `POST /api/v1/undo/action/{audit_log_id}` | require_role(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /api/v1/undo/audit-trail/{user_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /api/v1/undo/can-undo/{action_type}/{action_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /api/v1/undo/checkout/{checkout_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /api/v1/undo/checkout/{checkout_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /api/v1/undo/confirm-before` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /api/v1/undo/deleted-entities` | require_role(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /api/v1/undo/fine/{fine_id}/payment` | require_role(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -3807,8 +3807,8 @@
 | `POST /api/v1/undo/recover/{entity_type}/{entity_id}` | require_role(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /api/v1/undo/regret-timeline` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /api/v1/undo/regret-timeline/{action_key}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /api/v1/undo/renewal/{checkout_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /api/v1/undo/return/{checkout_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /api/v1/undo/renewal/{checkout_id}` | undo_renewal |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /api/v1/undo/return/{checkout_id}` | body_check(ADMIN, STAFF, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /api/v1/undo/settings/revert` | require_role(ADMIN, SUPER_ADMIN) |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /unified-compliance/audit-trail` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /unified-compliance/audit-trail/verify-integrity` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
@@ -3831,11 +3831,11 @@
 | `GET /unified-compliance/staff-access/summary` | require_admin |      ✓      |   ✓   |    ✗     |   ✗   |   ✗   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /unified-compliance/violations` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `PUT /unified-compliance/violations/{violation_id}` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `POST /unified-reports/cache/invalidate` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `POST /unified-reports/generate-async/{report_type}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /unified-reports/generate/{report_type}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /unified-reports/progress/{report_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
-| `GET /unified-reports/result/{report_id}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /unified-reports/cache/invalidate` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /unified-reports/generate-async/{report_type}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /unified-reports/generate/{report_type}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /unified-reports/progress/{report_id}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /unified-reports/result/{report_id}` | check_staff_access |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /unified-reports/types` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /search/unified` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `GET /search/unified/item/{source}/{source_id}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
@@ -3931,7 +3931,7 @@
 | `GET /volunteers/{volunteer_id}/background-check` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /volunteers/{volunteer_id}/communicate` | require_staff |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /volunteers/{volunteer_id}/hours` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /volunteers/{volunteer_id}/hours/log` | require_authenticated |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
+| `POST /volunteers/{volunteer_id}/hours/log` | body_check(STAFF) |      ✗      |   ✗   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `GET /volunteers/{volunteer_id}/milestones` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
 | `POST /volunteers/{volunteer_id}/recognition` | require_staff |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `POST /volunteers/{volunteer_id}/reference-letter` | require_staff |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
@@ -3985,9 +3985,9 @@
 | `GET /staff/workflows/{workflow_id}/preview` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /staff/workflows/{workflow_id}/run` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 | `POST /staff/workflows/{workflow_id}/toggle` | require_staff |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
-| `GET /cataloging/z3950/record/{control_number}` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `POST /cataloging/z3950/search` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
-| `GET /cataloging/z3950/sources` | NONE |      ~      |   ~   |    ~     |   ~   |   ~   |   ~    |   ~   |     ~      |     ~     |
+| `GET /cataloging/z3950/record/{control_number}` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `POST /cataloging/z3950/search` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
+| `GET /cataloging/z3950/sources` | require_staff_role |      ✓      |   ✓   |    ✗     |   ✗   |   ✓   |   ✗    |   ✗   |     ✗      |     ✗     |
 
 ## Gaps: Endpoints with No Permission Check
 
@@ -3996,16 +3996,6 @@ They are publicly accessible. Verify this is intentional.
 
 | Endpoint | Function | File |
 |----------|----------|------|
-| `GET /admin/audit/privacy-changes` | `get_privacy_audit_logs` | `backend/app/api/v1/audit_logs.py:180` |
-| `GET /admin/audit/privacy-changes/by-type/{resource_type}` | `get_privacy_changes_by_type` | `backend/app/api/v1/audit_logs.py:403` |
-| `GET /admin/audit/privacy-changes/user/{user_id}` | `get_user_privacy_changes` | `backend/app/api/v1/audit_logs.py:313` |
-| `GET /admin/audit/reversible-actions` | `get_reversible_action_types` | `backend/app/api/v1/audit_reversal.py:87` |
-| `GET /admin/audit/staff-activity` | `get_staff_activity_audit_logs` | `backend/app/api/v1/audit_logs.py:487` |
-| `GET /admin/audit/{audit_log_id}/can-revert` | `check_can_revert` | `backend/app/api/v1/audit_reversal.py:168` |
-| `GET /admin/audit/{audit_log_id}/reversal-preview` | `preview_reversal` | `backend/app/api/v1/audit_reversal.py:294` |
-| `GET /admin/audit/{audit_log_id}/reversible` | `check_if_reversible` | `backend/app/api/v1/audit_reversal.py:109` |
-| `GET /admin/audit/{audit_log_id}/revert` | `revert_audit_action` | `backend/app/api/v1/audit_reversal.py:191` |
-| `POST /admin/audit/{audit_log_id}/revert` | `revert_audit_action` | `backend/app/api/v1/audit_reversal.py:191` |
 | `GET /announcements/{announcement_id}` | `get_announcement` | `backend/app/api/v1/announcements.py:186` |
 | `GET /api-status/dashboard` | `get_status_dashboard_html` | `backend/app/api/v1/api_status.py:193` |
 | `GET /api-status/endpoints` | `get_api_endpoints_status` | `backend/app/api/v1/api_status.py:143` |
@@ -4020,21 +4010,7 @@ They are publicly accessible. Verify this is intentional.
 | `GET /api/v1/indie/top-rated` | `get_top_rated_indie_books` | `backend/app/api/v1/indie_recommendations.py:114` |
 | `GET /api/v1/indie/trending` | `get_trending_indie_books` | `backend/app/api/v1/indie/recommendations.py:92` |
 | `GET /api/v1/indie/trending` | `get_trending_indie_books` | `backend/app/api/v1/indie_recommendations.py:93` |
-| `POST /attendance/check-in/head-count` | `update_head_count` | `backend/app/api/v1/attendance.py:363` |
-| `POST /attendance/check-in/library-card` | `check_in_library_card` | `backend/app/api/v1/attendance.py:300` |
 | `POST /attendance/check-in/qr` | `check_in_qr` | `backend/app/api/v1/attendance.py:273` |
-| `POST /attendance/check-in/walk-in` | `check_in_walk_in` | `backend/app/api/v1/attendance.py:337` |
-| `GET /attendance/dashboard` | `get_dashboard` | `backend/app/api/v1/attendance.py:453` |
-| `GET /attendance/roi` | `get_roi_report` | `backend/app/api/v1/attendance.py:485` |
-| `GET /attendance/sessions` | `list_sessions` | `backend/app/api/v1/attendance.py:154` |
-| `POST /attendance/sessions` | `create_session` | `backend/app/api/v1/attendance.py:121` |
-| `GET /attendance/sessions/{session_id}` | `get_session` | `backend/app/api/v1/attendance.py:194` |
-| `PUT /attendance/sessions/{session_id}` | `update_session` | `backend/app/api/v1/attendance.py:209` |
-| `GET /attendance/sessions/{session_id}/check-ins` | `get_session_check_ins` | `backend/app/api/v1/attendance.py:385` |
-| `POST /attendance/sessions/{session_id}/close` | `close_session` | `backend/app/api/v1/attendance.py:232` |
-| `POST /attendance/sessions/{session_id}/finalize` | `finalize_session` | `backend/app/api/v1/attendance.py:250` |
-| `POST /attendance/sessions/{session_id}/send-surveys` | `send_surveys` | `backend/app/api/v1/attendance.py:424` |
-| `GET /attendance/trends` | `get_trends` | `backend/app/api/v1/attendance.py:464` |
 | `GET /auth/address-suggestions` | `get_address_suggestions` | `backend/app/api/v1/auth.py:1167` |
 | `POST /auth/check-duplicate` | `check_duplicate` | `backend/app/api/v1/auth.py:1127` |
 | `GET /auth/forgot-password` | `get_forgot_password` | `backend/app/api/v1/auth.py:1382` |
@@ -4138,16 +4114,11 @@ They are publicly accessible. Verify this is intentional.
 | `GET /cannabis/questions/faq` | `get_faq` | `backend/app/api/v1/cannabis_strains.py:1440` |
 | `GET /card-applications/check/{email}` | `check_application_status` | `backend/app/api/v1/card_applications.py:175` |
 | `GET /catalog` | `list_catalog_root` | `backend/app/api/v1/catalog.py:526` |
-| `POST /catalog` | `create_catalog_item` | `backend/app/api/v1/catalog.py:1027` |
 | `GET /catalog/advanced-search` | `get_advanced_search_options` | `backend/app/api/v1/catalog.py:1089` |
 | `POST /catalog/advanced-search` | `advanced_catalog_search` | `backend/app/api/v1/catalog.py:1126` |
 | `GET /catalog/barcode/{barcode}` | `get_catalog_item_by_barcode` | `backend/app/api/v1/catalog.py:912` |
 | `GET /catalog/books` | `list_books` | `backend/app/api/v1/catalog.py:604` |
-| `POST /catalog/bulk-update` | `bulk_update_catalog_items` | `backend/app/api/v1/catalog.py:443` |
-| `POST /catalog/check-duplicates` | `check_catalog_duplicates` | `backend/app/api/v1/catalog.py:392` |
-| `POST /catalog/covers/populate` | `populate_covers_batch` | `backend/app/api/v1/catalog.py:1618` |
 | `GET /catalog/covers/stats` | `get_cover_stats` | `backend/app/api/v1/catalog.py:1702` |
-| `GET /catalog/export/marc` | `export_catalog_marc_batch` | `backend/app/api/v1/catalog.py:1505` |
 | `GET /catalog/items` | `list_catalog_items` | `backend/app/api/v1/catalog.py:565` |
 | `GET /catalog/items/{item_id}` | `get_catalog_item_by_id` | `backend/app/api/v1/catalog.py:952` |
 | `GET /catalog/materials` | `list_materials` | `backend/app/api/v1/catalog.py:722` |
@@ -4156,18 +4127,7 @@ They are publicly accessible. Verify this is intentional.
 | `POST /catalog/search/advanced` | `simple_advanced_search` | `backend/app/api/v1/catalog.py:1305` |
 | `GET /catalog/special/new-arrivals` | `get_new_arrivals` | `backend/app/api/v1/catalog.py:1402` |
 | `GET /catalog/suggest` | `suggest_catalog` | `backend/app/api/v1/catalog.py:892` |
-| `DELETE /catalog/{item_id}` | `delete_catalog_item` | `backend/app/api/v1/catalog.py:1073` |
 | `GET /catalog/{item_id}` | `get_catalog_item` | `backend/app/api/v1/catalog.py:990` |
-| `PATCH /catalog/{item_id}` | `update_catalog_item` | `backend/app/api/v1/catalog.py:1050` |
-| `GET /catalog/{item_id}/fetch-cover` | `fetch_cover_for_item` | `backend/app/api/v1/catalog.py:1577` |
-| `POST /catalog/{item_id}/fetch-cover` | `fetch_cover_for_item` | `backend/app/api/v1/catalog.py:1577` |
-| `GET /catalog/{item_id}/marc` | `export_item_marc` | `backend/app/api/v1/catalog.py:1444` |
-| `GET /cataloging/subjects/autocomplete` | `autocomplete_subjects` | `backend/app/api/v1/lcsh.py:28` |
-| `GET /cataloging/subjects/browse` | `browse_subjects` | `backend/app/api/v1/lcsh.py:97` |
-| `GET /cataloging/subjects/validate` | `validate_subject` | `backend/app/api/v1/lcsh.py:60` |
-| `GET /cataloging/z3950/record/{control_number}` | `get_z3950_record` | `backend/app/api/v1/z3950_cataloging.py:139` |
-| `POST /cataloging/z3950/search` | `search_z3950` | `backend/app/api/v1/z3950_cataloging.py:28` |
-| `GET /cataloging/z3950/sources` | `get_z3950_sources` | `backend/app/api/v1/z3950_cataloging.py:101` |
 | `GET /cipa/policy/accept` | `accept_internet_policy` | `backend/app/api/v1/cipa_compliance.py:68` |
 | `POST /cipa/policy/accept` | `accept_internet_policy` | `backend/app/api/v1/cipa_compliance.py:68` |
 | `GET /cipa/policy/check` | `check_policy_acceptance` | `backend/app/api/v1/cipa_compliance.py:150` |
@@ -4177,8 +4137,6 @@ They are publicly accessible. Verify this is intentional.
 | `GET /cipa/session/{session_id}/end` | `end_computer_session` | `backend/app/api/v1/cipa_compliance.py:670` |
 | `POST /cipa/session/{session_id}/end` | `end_computer_session` | `backend/app/api/v1/cipa_compliance.py:670` |
 | `POST /circulation/holds/qr-pickup` | `qr_code_pickup` | `backend/app/api/v1/circulation.py:1751` |
-| `POST /circulation/jobs/process-expired-holds` | `job_process_expired_holds` | `backend/app/api/v1/circulation.py:1137` |
-| `POST /circulation/jobs/process-overdue-fines` | `job_process_overdue_fines` | `backend/app/api/v1/circulation.py:1168` |
 | `GET /clinics` | `list_clinics` | `backend/app/api/v1/legal/clinics.py:34` |
 | `DELETE /clinics/registrations/{registration_id}` | `cancel_registration` | `backend/app/api/v1/legal/clinics.py:176` |
 | `GET /clinics/registrations/{registration_id}` | `get_clinic_registration` | `backend/app/api/v1/legal/clinics.py:76` |
@@ -4244,43 +4202,16 @@ They are publicly accessible. Verify this is intentional.
 | `GET /deadlines/rules` | `list_deadline_rules` | `backend/app/api/v1/legal/calculators.py:32` |
 | `GET /disclaimer` | `get_disclaimer` | `backend/app/api/v1/legal/guides.py:53` |
 | `GET /emergency` | `list_emergency_resources` | `backend/app/api/v1/legal/emergency.py:27` |
-| `POST /event-marketing/campaigns` | `create_campaign` | `backend/app/api/v1/event_marketing.py:68` |
-| `PUT /event-marketing/campaigns/{campaign_id}` | `update_campaign` | `backend/app/api/v1/event_marketing.py:134` |
-| `POST /event-marketing/campaigns/{campaign_id}/archive` | `archive_campaign` | `backend/app/api/v1/event_marketing.py:452` |
-| `POST /event-marketing/campaigns/{campaign_id}/calendars` | `submit_to_calendar` | `backend/app/api/v1/event_marketing.py:224` |
-| `POST /event-marketing/campaigns/{campaign_id}/distribute` | `distribute_campaign` | `backend/app/api/v1/event_marketing.py:161` |
 | `POST /event-marketing/campaigns/{campaign_id}/feedback` | `submit_feedback` | `backend/app/api/v1/event_marketing.py:475` |
-| `GET /event-marketing/campaigns/{campaign_id}/feedback/summary` | `get_feedback_summary` | `backend/app/api/v1/event_marketing.py:505` |
-| `POST /event-marketing/campaigns/{campaign_id}/flyers` | `generate_flyer` | `backend/app/api/v1/event_marketing.py:256` |
-| `POST /event-marketing/campaigns/{campaign_id}/graphics` | `generate_graphic` | `backend/app/api/v1/event_marketing.py:299` |
-| `POST /event-marketing/campaigns/{campaign_id}/graphics/generate-all` | `generate_all_graphics` | `backend/app/api/v1/event_marketing.py:321` |
-| `POST /event-marketing/campaigns/{campaign_id}/send-email` | `send_event_email` | `backend/app/api/v1/event_marketing.py:365` |
-| `POST /event-marketing/campaigns/{campaign_id}/tracking-links` | `create_tracking_link` | `backend/app/api/v1/event_marketing.py:400` |
-| `GET /event-marketing/social-media-config/{platform}` | `get_social_media_config` | `backend/app/api/v1/event_marketing.py:529` |
-| `PUT /event-marketing/social-media-config/{platform}` | `update_social_media_config` | `backend/app/api/v1/event_marketing.py:553` |
 | `GET /events` | `list_events` | `backend/app/api/v1/events.py:108` |
-| `POST /events` | `create_event` | `backend/app/api/v1/events.py:363` |
 | `GET /events/audiences` | `list_event_audiences` | `backend/app/api/v1/events.py:91` |
 | `GET /events/categories` | `list_event_categories` | `backend/app/api/v1/events.py:74` |
-| `GET /events/moderation/queue` | `get_moderation_queue` | `backend/app/api/v1/events.py:894` |
-| `GET /events/reviews/stats` | `get_moderation_stats` | `backend/app/api/v1/events.py:1053` |
-| `DELETE /events/reviews/{review_id}` | `delete_review_by_staff` | `backend/app/api/v1/events.py:1032` |
-| `GET /events/reviews/{review_id}` | `delete_review_by_staff` | `backend/app/api/v1/events.py:1032` |
-| `GET /events/reviews/{review_id}/edit` | `edit_review_by_staff` | `backend/app/api/v1/events.py:994` |
-| `PATCH /events/reviews/{review_id}/edit` | `edit_review_by_staff` | `backend/app/api/v1/events.py:994` |
-| `GET /events/reviews/{review_id}/moderate` | `moderate_review` | `backend/app/api/v1/events.py:938` |
-| `POST /events/reviews/{review_id}/moderate` | `moderate_review` | `backend/app/api/v1/events.py:938` |
 | `GET /events/tags` | `list_event_tags` | `backend/app/api/v1/events.py:56` |
-| `DELETE /events/{event_id}` | `delete_event` | `backend/app/api/v1/events.py:425` |
 | `GET /events/{event_id}` | `get_event` | `backend/app/api/v1/events.py:235` |
-| `PUT /events/{event_id}` | `update_event` | `backend/app/api/v1/events.py:382` |
 | `GET /events/{event_id}/register` | `register_for_event` | `backend/app/api/v1/events.py:440` |
 | `POST /events/{event_id}/register` | `register_for_event` | `backend/app/api/v1/events.py:440` |
 | `DELETE /events/{event_id}/register/{registration_id}` | `cancel_registration` | `backend/app/api/v1/events.py:583` |
 | `GET /events/{event_id}/register/{registration_id}` | `cancel_registration` | `backend/app/api/v1/events.py:583` |
-| `GET /events/{event_id}/registrations` | `get_event_registrations` | `backend/app/api/v1/events.py:535` |
-| `DELETE /events/{event_id}/registrations/{registration_id}/admin` | `staff_cancel_registration` | `backend/app/api/v1/events.py:645` |
-| `GET /events/{event_id}/registrations/{registration_id}/admin` | `staff_cancel_registration` | `backend/app/api/v1/events.py:645` |
 | `GET /events/{event_id}/related` | `get_related_events` | `backend/app/api/v1/events.py:286` |
 | `GET /events/{event_id}/reviews` | `get_event_reviews` | `backend/app/api/v1/events.py:818` |
 | `POST /events/{event_id}/reviews` | `submit_event_review` | `backend/app/api/v1/events.py:710` |
@@ -4329,24 +4260,6 @@ They are publicly accessible. Verify this is intentional.
 | `GET /health/live` | `liveness_check` | `backend/app/api/v1/health.py:299` |
 | `GET /health/ready` | `readiness_check` | `backend/app/api/v1/health.py:313` |
 | `GET /health/startup` | `startup_check` | `backend/app/api/v1/health.py:349` |
-| `GET /ill/staff/due-reminders` | `get_due_date_reminders` | `backend/app/api/v1/interlibrary_loan.py:392` |
-| `GET /ill/staff/partners` | `list_partner_libraries` | `backend/app/api/v1/interlibrary_loan.py:475` |
-| `POST /ill/staff/partners` | `create_partner_library` | `backend/app/api/v1/interlibrary_loan.py:462` |
-| `GET /ill/staff/partners/{partner_id}` | `get_partner_library` | `backend/app/api/v1/interlibrary_loan.py:490` |
-| `PATCH /ill/staff/partners/{partner_id}` | `update_partner_library` | `backend/app/api/v1/interlibrary_loan.py:503` |
-| `GET /ill/staff/reports/costs` | `get_cost_summary_report` | `backend/app/api/v1/interlibrary_loan.py:428` |
-| `GET /ill/staff/reports/fill-rate` | `get_fill_rate_report` | `backend/app/api/v1/interlibrary_loan.py:413` |
-| `GET /ill/staff/reports/reciprocal-dashboard` | `get_reciprocal_lending_dashboard` | `backend/app/api/v1/interlibrary_loan.py:443` |
-| `GET /ill/staff/requests` | `staff_list_ill_requests` | `backend/app/api/v1/interlibrary_loan.py:214` |
-| `POST /ill/staff/requests` | `staff_create_ill_request` | `backend/app/api/v1/interlibrary_loan.py:180` |
-| `GET /ill/staff/requests/{request_id}` | `staff_get_ill_request` | `backend/app/api/v1/interlibrary_loan.py:239` |
-| `PATCH /ill/staff/requests/{request_id}` | `staff_update_ill_request` | `backend/app/api/v1/interlibrary_loan.py:252` |
-| `POST /ill/staff/requests/{request_id}/auto-search` | `staff_auto_search_and_submit` | `backend/app/api/v1/interlibrary_loan.py:270` |
-| `GET /ill/staff/requests/{request_id}/costs` | `get_cost_records` | `backend/app/api/v1/interlibrary_loan.py:378` |
-| `POST /ill/staff/requests/{request_id}/costs` | `add_cost_record` | `backend/app/api/v1/interlibrary_loan.py:358` |
-| `POST /ill/staff/requests/{request_id}/renew` | `staff_renew_ill_request` | `backend/app/api/v1/interlibrary_loan.py:286` |
-| `GET /ill/staff/requests/{request_id}/shipping-label` | `get_return_shipping_label` | `backend/app/api/v1/interlibrary_loan.py:337` |
-| `POST /ill/staff/requests/{request_id}/tracking` | `staff_add_tracking_update` | `backend/app/api/v1/interlibrary_loan.py:309` |
 | `GET /immigrant-services/citizenship-resources` | `list_citizenship_resources` | `backend/app/api/v1/immigrant_services.py:83` |
 | `GET /immigrant-services/citizenship-resources/{resource_id}` | `get_citizenship_resource` | `backend/app/api/v1/immigrant_services.py:121` |
 | `GET /immigrant-services/community-liaison-contacts` | `list_community_liaison_contacts` | `backend/app/api/v1/immigrant_services.py:622` |
@@ -4480,7 +4393,6 @@ They are publicly accessible. Verify this is intentional.
 | `GET /learning/courses/{course_id}` | `get_course` | `backend/app/api/v1/learning.py:226` |
 | `GET /learning/courses/{course_id}/prerequisites` | `get_course_prerequisites` | `backend/app/api/v1/learning.py:263` |
 | `GET /learning/external-resources` | `list_external_resources` | `backend/app/api/v1/learning.py:793` |
-| `GET /learning/external-resources/{resource_id}` | `get_external_resource` | `backend/app/api/v1/learning.py:831` |
 | `GET /library-agents` | `get_available_agents` | `backend/app/api/v1/library_agents.py:102` |
 | `POST /library-agents/feedback` | `submit_feedback` | `backend/app/api/v1/library_agents.py:220` |
 | `GET /library-agents/knowledge/search` | `search_knowledge_base` | `backend/app/api/v1/library_agents.py:238` |
@@ -4582,9 +4494,6 @@ They are publicly accessible. Verify this is intentional.
 | `GET /packets` | `list_packets` | `backend/app/api/v1/legal/packets.py:32` |
 | `GET /packets/slug/{slug}` | `get_packet_by_slug` | `backend/app/api/v1/legal/packets.py:78` |
 | `GET /packets/{packet_id}` | `get_packet` | `backend/app/api/v1/legal/packets.py:60` |
-| `POST /patron-engagement/celebrate-100th-checkout/{user_id}` | `celebrate_100th_checkout` | `backend/app/api/v1/patron_engagement.py:36` |
-| `POST /patron-engagement/celebrate-card-anniversary/{user_id}` | `celebrate_card_anniversary` | `backend/app/api/v1/patron_engagement.py:80` |
-| `POST /patron-engagement/send-event-thank-you/{user_id}` | `send_event_thank_you` | `backend/app/api/v1/patron_engagement.py:124` |
 | `GET /patrons/me/analytics` | `get_onboarding_analytics` | `backend/app/api/v1/patron_onboarding.py:306` |
 | `GET /perfectionism-antidotes/antidotes` | `get_antidotes` | `backend/app/api/v1/perfectionism_antidotes.py:26` |
 | `GET /perfectionism-antidotes/antidotes/{antidote_type}` | `get_antidote` | `backend/app/api/v1/perfectionism_antidotes.py:34` |
@@ -4598,37 +4507,6 @@ They are publicly accessible. Verify this is intentional.
 | `POST /privacy/child/consent` | `grant_parental_consent` | `backend/app/api/v1/privacy.py:505` |
 | `POST /privacy/child/register` | `register_child_account` | `backend/app/api/v1/privacy.py:419` |
 | `POST /privacy/child/resend-consent` | `resend_parental_consent` | `backend/app/api/v1/privacy.py:539` |
-| `POST /program-planning/budget-items` | `add_budget_item` | `backend/app/api/v1/program_planning.py:247` |
-| `DELETE /program-planning/budget-items/{item_id}` | `delete_budget_item` | `backend/app/api/v1/program_planning.py:275` |
-| `PATCH /program-planning/budget-items/{item_id}` | `update_budget_item` | `backend/app/api/v1/program_planning.py:259` |
-| `POST /program-planning/copy-program` | `copy_program` | `backend/app/api/v1/program_planning.py:228` |
-| `POST /program-planning/equipment-bookings` | `create_equipment_booking` | `backend/app/api/v1/program_planning.py:368` |
-| `PATCH /program-planning/equipment-bookings/{booking_id}` | `update_equipment_booking` | `backend/app/api/v1/program_planning.py:383` |
-| `POST /program-planning/evaluations` | `create_evaluation` | `backend/app/api/v1/program_planning.py:513` |
-| `GET /program-planning/evaluations/by-plan/{plan_id}` | `get_evaluation` | `backend/app/api/v1/program_planning.py:543` |
-| `PATCH /program-planning/evaluations/{eval_id}` | `update_evaluation` | `backend/app/api/v1/program_planning.py:525` |
-| `POST /program-planning/marketing-milestones` | `add_marketing_milestone` | `backend/app/api/v1/program_planning.py:407` |
-| `PATCH /program-planning/marketing-milestones/{milestone_id}` | `update_marketing_milestone` | `backend/app/api/v1/program_planning.py:422` |
-| `GET /program-planning/marketing-reminders` | `get_marketing_reminders` | `backend/app/api/v1/program_planning.py:443` |
-| `POST /program-planning/plans` | `create_plan` | `backend/app/api/v1/program_planning.py:166` |
-| `GET /program-planning/plans/by-program/{program_id}` | `get_plan_by_program` | `backend/app/api/v1/program_planning.py:193` |
-| `GET /program-planning/plans/{plan_id}` | `get_plan` | `backend/app/api/v1/program_planning.py:178` |
-| `PATCH /program-planning/plans/{plan_id}` | `update_plan` | `backend/app/api/v1/program_planning.py:208` |
-| `POST /program-planning/room-bookings` | `create_room_booking` | `backend/app/api/v1/program_planning.py:349` |
-| `GET /program-planning/success-metrics` | `compare_success_metrics` | `backend/app/api/v1/program_planning.py:562` |
-| `POST /program-planning/supply-items` | `add_supply_item` | `backend/app/api/v1/program_planning.py:304` |
-| `DELETE /program-planning/supply-items/{item_id}` | `delete_supply_item` | `backend/app/api/v1/program_planning.py:332` |
-| `PATCH /program-planning/supply-items/{item_id}` | `update_supply_item` | `backend/app/api/v1/program_planning.py:316` |
-| `GET /program-planning/supply-items/{plan_id}` | `get_supply_checklist` | `backend/app/api/v1/program_planning.py:292` |
-| `GET /program-planning/templates` | `list_templates` | `backend/app/api/v1/program_planning.py:71` |
-| `POST /program-planning/templates` | `create_template` | `backend/app/api/v1/program_planning.py:101` |
-| `POST /program-planning/templates/from-program/{program_id}` | `create_template_from_program` | `backend/app/api/v1/program_planning.py:146` |
-| `DELETE /program-planning/templates/{template_id}` | `delete_template` | `backend/app/api/v1/program_planning.py:129` |
-| `GET /program-planning/templates/{template_id}` | `get_template` | `backend/app/api/v1/program_planning.py:86` |
-| `PATCH /program-planning/templates/{template_id}` | `update_template` | `backend/app/api/v1/program_planning.py:113` |
-| `POST /program-planning/volunteer-assignments` | `assign_volunteer` | `backend/app/api/v1/program_planning.py:463` |
-| `DELETE /program-planning/volunteer-assignments/{assignment_id}` | `delete_volunteer_assignment` | `backend/app/api/v1/program_planning.py:496` |
-| `PATCH /program-planning/volunteer-assignments/{assignment_id}` | `update_volunteer_assignment` | `backend/app/api/v1/program_planning.py:478` |
 | `GET /providers` | `list_providers` | `backend/app/api/v1/legal/providers.py:32` |
 | `GET /providers/search` | `search_providers` | `backend/app/api/v1/legal/providers.py:67` |
 | `POST /providers/search` | `search_providers` | `backend/app/api/v1/legal/providers.py:67` |
@@ -4726,128 +4604,6 @@ They are publicly accessible. Verify this is intentional.
 | `GET /staff-knowledge/video-tutorials` | `get_video_tutorials` | `backend/app/api/v1/staff/knowledge.py:379` |
 | `GET /staff-knowledge/video-tutorials/{video_id}` | `get_video_tutorial` | `backend/app/api/v1/staff/knowledge.py:397` |
 | `GET /staff/command-search` | `command_search` | `backend/app/api/v1/staff_command_search.py:31` |
-| `POST /staff/makerspace/certification-types` | `create_certification_type` | `backend/app/api/v1/staff_makerspace.py:178` |
-| `PUT /staff/makerspace/certification-types/{type_id}` | `update_certification_type` | `backend/app/api/v1/staff_makerspace.py:194` |
-| `GET /staff/makerspace/certifications` | `list_certifications` | `backend/app/api/v1/staff_makerspace.py:221` |
-| `GET /staff/makerspace/certifications/expiring` | `get_expiring_certifications` | `backend/app/api/v1/staff_makerspace.py:370` |
-| `POST /staff/makerspace/certifications/{certification_id}/reinstate` | `reinstate_certification` | `backend/app/api/v1/staff_makerspace.py:350` |
-| `POST /staff/makerspace/certifications/{certification_id}/suspend` | `suspend_certification` | `backend/app/api/v1/staff_makerspace.py:328` |
-| `POST /staff/makerspace/certifications/{user_id}/certify` | `certify_user` | `backend/app/api/v1/staff_makerspace.py:290` |
-| `GET /staff/makerspace/consumables` | `list_consumables` | `backend/app/api/v1/staff_makerspace.py:789` |
-| `POST /staff/makerspace/consumables` | `create_consumable` | `backend/app/api/v1/staff_makerspace.py:833` |
-| `GET /staff/makerspace/consumables/low-stock` | `get_low_stock` | `backend/app/api/v1/staff_makerspace.py:821` |
-| `PUT /staff/makerspace/consumables/{consumable_id}` | `update_consumable` | `backend/app/api/v1/staff_makerspace.py:847` |
-| `POST /staff/makerspace/consumables/{consumable_id}/adjust-stock` | `adjust_consumable_stock` | `backend/app/api/v1/staff_makerspace.py:868` |
-| `GET /staff/makerspace/incidents` | `list_incidents` | `backend/app/api/v1/staff_makerspace.py:899` |
-| `POST /staff/makerspace/incidents` | `create_incident` | `backend/app/api/v1/staff_makerspace.py:939` |
-| `PUT /staff/makerspace/incidents/{incident_id}` | `update_incident` | `backend/app/api/v1/staff_makerspace.py:957` |
-| `POST /staff/makerspace/incidents/{incident_id}/resolve` | `resolve_incident` | `backend/app/api/v1/staff_makerspace.py:977` |
-| `GET /staff/makerspace/jobs` | `list_jobs` | `backend/app/api/v1/staff_makerspace.py:549` |
-| `GET /staff/makerspace/jobs/queue` | `get_job_queue` | `backend/app/api/v1/staff_makerspace.py:589` |
-| `POST /staff/makerspace/jobs/reorder` | `reorder_queue` | `backend/app/api/v1/staff_makerspace.py:771` |
-| `POST /staff/makerspace/jobs/{job_id}/complete` | `complete_job` | `backend/app/api/v1/staff_makerspace.py:673` |
-| `POST /staff/makerspace/jobs/{job_id}/fail` | `fail_job` | `backend/app/api/v1/staff_makerspace.py:749` |
-| `POST /staff/makerspace/jobs/{job_id}/pickup` | `mark_picked_up` | `backend/app/api/v1/staff_makerspace.py:727` |
-| `POST /staff/makerspace/jobs/{job_id}/ready-pickup` | `mark_ready_pickup` | `backend/app/api/v1/staff_makerspace.py:706` |
-| `POST /staff/makerspace/jobs/{job_id}/review` | `review_job` | `backend/app/api/v1/staff_makerspace.py:611` |
-| `POST /staff/makerspace/jobs/{job_id}/start` | `start_job` | `backend/app/api/v1/staff_makerspace.py:652` |
-| `GET /staff/makerspace/maintenance` | `list_maintenance` | `backend/app/api/v1/staff_makerspace.py:1002` |
-| `POST /staff/makerspace/maintenance` | `schedule_maintenance` | `backend/app/api/v1/staff_makerspace.py:1081` |
-| `GET /staff/makerspace/maintenance/overdue` | `get_overdue_maintenance` | `backend/app/api/v1/staff_makerspace.py:1042` |
-| `GET /staff/makerspace/maintenance/upcoming` | `get_upcoming_maintenance` | `backend/app/api/v1/staff_makerspace.py:1061` |
-| `POST /staff/makerspace/maintenance/{maintenance_id}/complete` | `complete_maintenance` | `backend/app/api/v1/staff_makerspace.py:1120` |
-| `POST /staff/makerspace/maintenance/{maintenance_id}/start` | `start_maintenance` | `backend/app/api/v1/staff_makerspace.py:1099` |
-| `GET /staff/makerspace/payments` | `create_payment` | `backend/app/api/v1/staff_makerspace.py:1157` |
-| `POST /staff/makerspace/payments` | `create_payment` | `backend/app/api/v1/staff_makerspace.py:1157` |
-| `GET /staff/makerspace/payments/{payment_id}/refund` | `refund_payment` | `backend/app/api/v1/staff_makerspace.py:1182` |
-| `POST /staff/makerspace/payments/{payment_id}/refund` | `refund_payment` | `backend/app/api/v1/staff_makerspace.py:1182` |
-| `GET /staff/makerspace/reports/incidents` | `get_incident_report` | `backend/app/api/v1/staff_makerspace.py:1257` |
-| `GET /staff/makerspace/reports/popular-equipment` | `get_popular_equipment_report` | `backend/app/api/v1/staff_makerspace.py:1241` |
-| `GET /staff/makerspace/reports/revenue` | `get_revenue_report` | `backend/app/api/v1/staff_makerspace.py:1227` |
-| `GET /staff/makerspace/reports/utilization` | `get_utilization_report` | `backend/app/api/v1/staff_makerspace.py:1211` |
-| `GET /staff/makerspace/reservations` | `list_reservations` | `backend/app/api/v1/staff_makerspace.py:397` |
-| `GET /staff/makerspace/reservations/{reservation_id}/approve` | `approve_reservation` | `backend/app/api/v1/staff_makerspace.py:442` |
-| `POST /staff/makerspace/reservations/{reservation_id}/approve` | `approve_reservation` | `backend/app/api/v1/staff_makerspace.py:442` |
-| `GET /staff/makerspace/reservations/{reservation_id}/check-in` | `check_in_reservation` | `backend/app/api/v1/staff_makerspace.py:468` |
-| `POST /staff/makerspace/reservations/{reservation_id}/check-in` | `check_in_reservation` | `backend/app/api/v1/staff_makerspace.py:468` |
-| `GET /staff/makerspace/reservations/{reservation_id}/check-out` | `check_out_reservation` | `backend/app/api/v1/staff_makerspace.py:494` |
-| `POST /staff/makerspace/reservations/{reservation_id}/check-out` | `check_out_reservation` | `backend/app/api/v1/staff_makerspace.py:494` |
-| `GET /staff/makerspace/reservations/{reservation_id}/no-show` | `mark_no_show` | `backend/app/api/v1/staff_makerspace.py:524` |
-| `POST /staff/makerspace/reservations/{reservation_id}/no-show` | `mark_no_show` | `backend/app/api/v1/staff_makerspace.py:524` |
-| `GET /staff/makerspace/resources` | `list_all_resources` | `backend/app/api/v1/staff_makerspace.py:81` |
-| `POST /staff/makerspace/resources` | `create_resource` | `backend/app/api/v1/staff_makerspace.py:111` |
-| `PUT /staff/makerspace/resources/{resource_id}` | `update_resource` | `backend/app/api/v1/staff_makerspace.py:129` |
-| `GET /staff/makerspace/resources/{resource_id}/status` | `update_resource_status` | `backend/app/api/v1/staff_makerspace.py:154` |
-| `PATCH /staff/makerspace/resources/{resource_id}/status` | `update_resource_status` | `backend/app/api/v1/staff_makerspace.py:154` |
-| `GET /staff/panic-alerts` | `list_panic_alerts` | `backend/app/api/v1/staff_panic_alerts.py:144` |
-| `POST /staff/panic-alerts` | `trigger_panic_alert` | `backend/app/api/v1/staff_panic_alerts.py:68` |
-| `GET /staff/panic-alerts/active` | `list_active_alerts` | `backend/app/api/v1/staff_panic_alerts.py:180` |
-| `GET /staff/panic-alerts/stats/daily` | `get_daily_alert_stats` | `backend/app/api/v1/staff_panic_alerts.py:499` |
-| `GET /staff/panic-alerts/{alert_id}` | `get_panic_alert` | `backend/app/api/v1/staff_panic_alerts.py:199` |
-| `PATCH /staff/panic-alerts/{alert_id}` | `update_panic_alert` | `backend/app/api/v1/staff_panic_alerts.py:225` |
-| `POST /staff/panic-alerts/{alert_id}/acknowledge` | `acknowledge_alert` | `backend/app/api/v1/staff_panic_alerts.py:262` |
-| `GET /staff/panic-alerts/{alert_id}/camera-feeds` | `get_camera_feeds` | `backend/app/api/v1/staff_panic_alerts.py:407` |
-| `GET /staff/panic-alerts/{alert_id}/notifications` | `get_alert_notifications` | `backend/app/api/v1/staff_panic_alerts.py:439` |
-| `POST /staff/panic-alerts/{alert_id}/resolve` | `resolve_alert` | `backend/app/api/v1/staff_panic_alerts.py:287` |
-| `GET /staff/panic-alerts/{alert_id}/responders` | `get_alert_responders` | `backend/app/api/v1/staff_panic_alerts.py:349` |
-| `POST /staff/panic-alerts/{alert_id}/responders` | `assign_responder` | `backend/app/api/v1/staff_panic_alerts.py:317` |
-| `PATCH /staff/panic-alerts/{alert_id}/responders/{responder_id}/status` | `update_responder_status` | `backend/app/api/v1/staff_panic_alerts.py:372` |
-| `POST /staff/panic-alerts/{alert_id}/send-911` | `send_911_notification` | `backend/app/api/v1/staff_panic_alerts.py:467` |
-| `GET /staff/rooms` | `list_all_rooms` | `backend/app/api/v1/staff/rooms.py:50` |
-| `POST /staff/rooms` | `create_room` | `backend/app/api/v1/staff/rooms.py:97` |
-| `GET /staff/rooms/equipment` | `list_all_equipment` | `backend/app/api/v1/staff/rooms.py:787` |
-| `POST /staff/rooms/equipment` | `create_equipment` | `backend/app/api/v1/staff/rooms.py:807` |
-| `PUT /staff/rooms/equipment/{equipment_id:int}` | `update_equipment` | `backend/app/api/v1/staff/rooms.py:836` |
-| `GET /staff/rooms/reports/no-shows` | `get_no_show_report` | `backend/app/api/v1/staff/rooms.py:954` |
-| `GET /staff/rooms/reports/popular-times` | `get_popular_times_report` | `backend/app/api/v1/staff/rooms.py:918` |
-| `GET /staff/rooms/reports/utilization` | `get_utilization_report` | `backend/app/api/v1/staff/rooms.py:862` |
-| `GET /staff/rooms/reservations/all` | `list_all_reservations` | `backend/app/api/v1/staff/rooms.py:336` |
-| `GET /staff/rooms/reservations/override` | `create_override_booking` | `backend/app/api/v1/staff/rooms.py:639` |
-| `POST /staff/rooms/reservations/override` | `create_override_booking` | `backend/app/api/v1/staff/rooms.py:639` |
-| `GET /staff/rooms/reservations/pending` | `list_pending_reservations` | `backend/app/api/v1/staff/rooms.py:275` |
-| `GET /staff/rooms/reservations/{reservation_id:int}` | `get_reservation_details` | `backend/app/api/v1/staff/rooms.py:423` |
-| `GET /staff/rooms/reservations/{reservation_id:int}/approve` | `approve_reservation` | `backend/app/api/v1/staff/rooms.py:476` |
-| `POST /staff/rooms/reservations/{reservation_id:int}/approve` | `approve_reservation` | `backend/app/api/v1/staff/rooms.py:476` |
-| `GET /staff/rooms/reservations/{reservation_id:int}/cancel` | `staff_cancel_reservation` | `backend/app/api/v1/staff/rooms.py:570` |
-| `POST /staff/rooms/reservations/{reservation_id:int}/cancel` | `staff_cancel_reservation` | `backend/app/api/v1/staff/rooms.py:570` |
-| `GET /staff/rooms/reservations/{reservation_id:int}/check-in` | `staff_check_in_patron` | `backend/app/api/v1/staff/rooms.py:738` |
-| `POST /staff/rooms/reservations/{reservation_id:int}/check-in` | `staff_check_in_patron` | `backend/app/api/v1/staff/rooms.py:738` |
-| `DELETE /staff/rooms/{room_id:int}` | `deactivate_room` | `backend/app/api/v1/staff/rooms.py:205` |
-| `GET /staff/rooms/{room_id:int}` | `get_room_details` | `backend/app/api/v1/staff/rooms.py:147` |
-| `PUT /staff/rooms/{room_id:int}` | `update_room` | `backend/app/api/v1/staff/rooms.py:161` |
-| `GET /staff/rooms/{room_id:int}/activate` | `activate_room` | `backend/app/api/v1/staff/rooms.py:249` |
-| `POST /staff/rooms/{room_id:int}/activate` | `activate_room` | `backend/app/api/v1/staff/rooms.py:249` |
-| `GET /state-compliance/alerts` | `list_unresolved_alerts` | `backend/app/api/v1/state_compliance.py:553` |
-| `POST /state-compliance/alerts/{alert_id}/resolve` | `resolve_regulation_alert` | `backend/app/api/v1/state_compliance.py:582` |
-| `GET /state-compliance/dashboard` | `get_compliance_dashboard` | `backend/app/api/v1/state_compliance.py:615` |
-| `GET /state-compliance/dashboard/config` | `get_dashboard_config` | `backend/app/api/v1/state_compliance.py:874` |
-| `PUT /state-compliance/dashboard/config` | `update_dashboard_config` | `backend/app/api/v1/state_compliance.py:634` |
-| `GET /state-compliance/deadlines` | `get_upcoming_report_deadlines` | `backend/app/api/v1/state_compliance.py:305` |
-| `GET /state-compliance/effective/{state_code}` | `get_effective_compliance` | `backend/app/api/v1/state_compliance.py:432` |
-| `POST /state-compliance/initialize-defaults` | `initialize_default_configurations` | `backend/app/api/v1/state_compliance.py:376` |
-| `GET /state-compliance/local/{state_code}` | `list_local_configs_for_state` | `backend/app/api/v1/state_compliance.py:403` |
-| `GET /state-compliance/regulations` | `list_regulations` | `backend/app/api/v1/state_compliance.py:454` |
-| `GET /state-compliance/regulations/deadlines` | `get_regulation_deadlines` | `backend/app/api/v1/state_compliance.py:538` |
-| `GET /state-compliance/regulations/requiring-action` | `list_regulations_requiring_action` | `backend/app/api/v1/state_compliance.py:504` |
-| `GET /state-compliance/states` | `list_configured_states` | `backend/app/api/v1/state_compliance.py:161` |
-| `GET /state-compliance/states/{state_code}` | `get_state_compliance_summary` | `backend/app/api/v1/state_compliance.py:186` |
-| `GET /state-compliance/states/{state_code}/accessibility` | `get_accessibility_requirements` | `backend/app/api/v1/state_compliance.py:361` |
-| `GET /state-compliance/states/{state_code}/id-verification` | `get_id_verification_requirements` | `backend/app/api/v1/state_compliance.py:321` |
-| `GET /state-compliance/states/{state_code}/law-enforcement` | `get_law_enforcement_requirements` | `backend/app/api/v1/state_compliance.py:255` |
-| `GET /state-compliance/states/{state_code}/notification` | `get_patron_notification_requirements` | `backend/app/api/v1/state_compliance.py:270` |
-| `GET /state-compliance/states/{state_code}/reporting` | `get_reporting_requirements` | `backend/app/api/v1/state_compliance.py:289` |
-| `GET /state-compliance/states/{state_code}/retention` | `get_retention_periods` | `backend/app/api/v1/state_compliance.py:239` |
-| `GET /state-compliance/validate-disclosure` | `validate_disclosure_request` | `backend/app/api/v1/state_compliance.py:211` |
-| `POST /state-compliance/validate-disclosure` | `validate_disclosure_request` | `backend/app/api/v1/state_compliance.py:211` |
-| `GET /state-compliance/validate-registration` | `validate_registration_documents` | `backend/app/api/v1/state_compliance.py:337` |
-| `POST /state-compliance/validate-registration` | `validate_registration_documents` | `backend/app/api/v1/state_compliance.py:337` |
-| `GET /state-compliance/vpat` | `create_vpat_report` | `backend/app/api/v1/state_compliance.py:746` |
-| `POST /state-compliance/vpat` | `create_vpat_report` | `backend/app/api/v1/state_compliance.py:746` |
-| `GET /state-compliance/vpat/criteria/{criterion_id}` | `update_vpat_criterion` | `backend/app/api/v1/state_compliance.py:826` |
-| `PUT /state-compliance/vpat/criteria/{criterion_id}` | `update_vpat_criterion` | `backend/app/api/v1/state_compliance.py:826` |
-| `GET /state-compliance/vpat/current` | `get_current_vpat` | `backend/app/api/v1/state_compliance.py:679` |
-| `GET /state-compliance/vpat/{vpat_id}/criteria` | `get_vpat_criteria` | `backend/app/api/v1/state_compliance.py:791` |
-| `GET /state-compliance/vpat/{vpat_id}/document` | `get_vpat_document` | `backend/app/api/v1/state_compliance.py:713` |
 | `GET /strategic/dashboard` | `get_strategic_dashboard` | `backend/app/api/v1/strategic_board.py:150` |
 | `GET /strategic/our-story` | `get_our_story` | `backend/app/api/v1/strategic_admin.py:334` |
 | `GET /strategic/plans` | `list_plans` | `backend/app/api/v1/strategic_plans.py:133` |
@@ -4914,11 +4670,9 @@ These endpoints require authentication but allow **any authenticated user**
 | Endpoint | Function | File |
 |----------|----------|------|
 | `GET /acquisition/check-catalog/{isbn}` | `check_isbn_in_catalog` | `backend/app/api/v1/acquisition/external.py:758` |
-| `GET /acquisition/check-catalog/{isbn}` | `check_isbn_in_catalog` | `backend/app/api/v1/acquisition_external.py:762` |
 | `POST /acquisition/collection-intelligence/add-to-selection` | `add_insight_to_selection` | `backend/app/api/v1/acquisition/selection.py:309` |
 | `GET /acquisition/collection-intelligence/report` | `collection_intelligence_report` | `backend/app/api/v1/acquisition/selection.py:64` |
 | `GET /acquisition/external-search` | `search_external_catalogs` | `backend/app/api/v1/acquisition/external.py:185` |
-| `GET /acquisition/external-search` | `search_external_catalogs` | `backend/app/api/v1/acquisition_external.py:189` |
 | `GET /acquisition/funds` | `list_funds` | `backend/app/api/v1/acquisition/main.py:42` |
 | `POST /acquisition/funds` | `create_fund` | `backend/app/api/v1/acquisition/main.py:82` |
 | `GET /acquisition/funds/rollover` | `get_funds_rollover` | `backend/app/api/v1/acquisition/main.py:251` |
@@ -4929,11 +4683,8 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /acquisition/isbn-lookup/bulk` | `get_isbn_lookup_bulk_status` | `backend/app/api/v1/acquisition/external.py:782` |
 | `GET /acquisition/isbn-lookup/bulk` | `get_isbn_lookup_bulk_status` | `backend/app/api/v1/acquisition_external.py:786` |
 | `POST /acquisition/isbn-lookup/bulk` | `bulk_lookup_isbns` | `backend/app/api/v1/acquisition/external.py:633` |
-| `POST /acquisition/isbn-lookup/bulk` | `bulk_lookup_isbns` | `backend/app/api/v1/acquisition_external.py:637` |
 | `GET /acquisition/isbn-lookup/{isbn}` | `lookup_isbn` | `backend/app/api/v1/acquisition/external.py:597` |
-| `GET /acquisition/isbn-lookup/{isbn}` | `lookup_isbn` | `backend/app/api/v1/acquisition_external.py:601` |
 | `GET /acquisition/isbn-validate/{isbn}` | `validate_isbn` | `backend/app/api/v1/acquisition/external.py:721` |
-| `GET /acquisition/isbn-validate/{isbn}` | `validate_isbn` | `backend/app/api/v1/acquisition_external.py:725` |
 | `GET /acquisition/purchase-orders` | `list_purchase_orders` | `backend/app/api/v1/acquisition/po.py:53` |
 | `POST /acquisition/purchase-orders` | `create_purchase_order` | `backend/app/api/v1/acquisition/po.py:83` |
 | `DELETE /acquisition/purchase-orders/{po_id}` | `delete_purchase_order` | `backend/app/api/v1/acquisition/po.py:143` |
@@ -4942,14 +4693,11 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /acquisition/purchase-orders/{po_id}/approve` | `approve_purchase_order` | `backend/app/api/v1/acquisition/po.py:504` |
 | `PATCH /acquisition/purchase-orders/{po_id}/approve` | `approve_purchase_order` | `backend/app/api/v1/acquisition/po.py:504` |
 | `GET /acquisition/purchase-orders/{po_id}/budget-validation` | `validate_po_budget` | `backend/app/api/v1/acquisition/po.py:235` |
-| `GET /acquisition/purchase-orders/{po_id}/email-vendor` | `email_purchase_order_to_vendor` | `backend/app/api/v1/acquisition/po.py:707` |
-| `POST /acquisition/purchase-orders/{po_id}/email-vendor` | `email_purchase_order_to_vendor` | `backend/app/api/v1/acquisition/po.py:707` |
 | `GET /acquisition/purchase-orders/{po_id}/items` | `add_po_item` | `backend/app/api/v1/acquisition/po.py:167` |
 | `POST /acquisition/purchase-orders/{po_id}/items` | `add_po_item` | `backend/app/api/v1/acquisition/po.py:167` |
 | `DELETE /acquisition/purchase-orders/{po_id}/items/{item_id}` | `delete_purchase_order_item` | `backend/app/api/v1/acquisition/po.py:189` |
 | `GET /acquisition/purchase-orders/{po_id}/items/{item_id}` | `delete_purchase_order_item` | `backend/app/api/v1/acquisition/po.py:189` |
 | `PATCH /acquisition/purchase-orders/{po_id}/items/{item_id}` | `update_purchase_order_item` | `backend/app/api/v1/acquisition/po.py:210` |
-| `GET /acquisition/purchase-orders/{po_id}/pdf` | `download_purchase_order_pdf` | `backend/app/api/v1/acquisition/po.py:668` |
 | `GET /acquisition/purchase-orders/{po_id}/receive` | `receive_order` | `backend/app/api/v1/acquisition/po.py:620` |
 | `PATCH /acquisition/purchase-orders/{po_id}/receive` | `receive_order` | `backend/app/api/v1/acquisition/po.py:620` |
 | `GET /acquisition/purchase-orders/{po_id}/reject` | `reject_purchase_order` | `backend/app/api/v1/acquisition/po.py:548` |
@@ -4958,34 +4706,15 @@ These endpoints require authentication but allow **any authenticated user**
 | `PATCH /acquisition/purchase-orders/{po_id}/submit` | `submit_to_vendor` | `backend/app/api/v1/acquisition/po.py:594` |
 | `PATCH /acquisition/purchase-orders/{po_id}/submit-for-approval` | `submit_for_approval` | `backend/app/api/v1/acquisition/po.py:450` |
 | `GET /acquisition/selection-list` | `list_selection_items` | `backend/app/api/v1/acquisition/selection.py:339` |
-| `GET /acquisition/selection-list` | `list_selection_items` | `backend/app/api/v1/acquisition_selection.py:42` |
 | `POST /acquisition/selection-list` | `add_selection_item` | `backend/app/api/v1/acquisition/selection.py:388` |
-| `POST /acquisition/selection-list` | `add_selection_item` | `backend/app/api/v1/acquisition_selection.py:91` |
 | `GET /acquisition/selection-list/convert-to-po` | `convert_to_purchase_order` | `backend/app/api/v1/acquisition/selection.py:425` |
-| `GET /acquisition/selection-list/convert-to-po` | `convert_to_purchase_order` | `backend/app/api/v1/acquisition_selection.py:164` |
 | `POST /acquisition/selection-list/convert-to-po` | `convert_to_purchase_order` | `backend/app/api/v1/acquisition/selection.py:425` |
-| `POST /acquisition/selection-list/convert-to-po` | `convert_to_purchase_order` | `backend/app/api/v1/acquisition_selection.py:164` |
 | `DELETE /acquisition/selection-list/{item_id}` | `remove_selection_item` | `backend/app/api/v1/acquisition/selection.py:408` |
-| `DELETE /acquisition/selection-list/{item_id}` | `remove_selection_item` | `backend/app/api/v1/acquisition_selection.py:147` |
 | `GET /acquisition/selection-list/{item_id}` | `remove_selection_item` | `backend/app/api/v1/acquisition/selection.py:408` |
-| `GET /acquisition/selection-list/{item_id}` | `remove_selection_item` | `backend/app/api/v1/acquisition_selection.py:147` |
 | `GET /acquisition/vendors` | `list_vendors` | `backend/app/api/v1/acquisition/vendors.py:25` |
-| `GET /acquisition/vendors` | `list_vendors` | `backend/app/api/v1/acquisition_vendors.py:29` |
 | `POST /acquisition/vendors` | `create_vendor` | `backend/app/api/v1/acquisition/vendors.py:70` |
-| `POST /acquisition/vendors` | `create_vendor` | `backend/app/api/v1/acquisition_vendors.py:74` |
 | `GET /acquisition/vendors/{vendor_id}` | `get_vendor` | `backend/app/api/v1/acquisition/vendors.py:86` |
-| `GET /acquisition/vendors/{vendor_id}` | `get_vendor` | `backend/app/api/v1/acquisition_vendors.py:90` |
 | `PATCH /acquisition/vendors/{vendor_id}` | `update_vendor` | `backend/app/api/v1/acquisition/vendors.py:99` |
-| `PATCH /acquisition/vendors/{vendor_id}` | `update_vendor` | `backend/app/api/v1/acquisition_vendors.py:103` |
-| `GET /admin/ai/configs` | `get_all_configs` | `backend/app/api/v1/ai_settings.py:80` |
-| `GET /admin/ai/configs/{config_key}` | `get_config` | `backend/app/api/v1/ai_settings.py:94` |
-| `PUT /admin/ai/configs/{config_key}` | `update_config` | `backend/app/api/v1/ai_settings.py:110` |
-| `GET /admin/ai/ollama/pull-model` | `pull_ollama_model` | `backend/app/api/v1/ai_settings.py:254` |
-| `POST /admin/ai/ollama/pull-model` | `pull_ollama_model` | `backend/app/api/v1/ai_settings.py:254` |
-| `GET /admin/ai/ollama/status` | `get_ollama_status` | `backend/app/api/v1/ai_settings.py:134` |
-| `GET /admin/ai/stats` | `get_ai_stats` | `backend/app/api/v1/ai_settings.py:295` |
-| `GET /admin/ai/test-generation` | `test_generation` | `backend/app/api/v1/ai_settings.py:182` |
-| `POST /admin/ai/test-generation` | `test_generation` | `backend/app/api/v1/ai_settings.py:182` |
 | `GET /ai-tools` | `list_ai_tools` | `backend/app/api/v1/ai_tools.py:165` |
 | `POST /ai-tools/admin/tools` | `create_ai_tool` | `backend/app/api/v1/ai_tools.py:359` |
 | `GET /ai-tools/admin/tools/stats/summary` | `get_tools_stats` | `backend/app/api/v1/ai_tools.py:465` |
@@ -4997,19 +4726,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /ai-tools/{tool_id}/chat` | `chat_with_ai_tool` | `backend/app/api/v1/ai_tools.py:252` |
 | `GET /analytics` | `get_analytics` | `backend/app/api/v1/strategic/analytics.py:76` |
 | `GET /announcements` | `list_announcements` | `backend/app/api/v1/announcements.py:112` |
-| `POST /announcements/admin/announcements` | `create_announcement` | `backend/app/api/v1/announcements.py:213` |
-| `GET /announcements/admin/announcements/stats/summary` | `get_announcement_stats` | `backend/app/api/v1/announcements.py:327` |
-| `DELETE /announcements/admin/announcements/{announcement_id}` | `delete_announcement` | `backend/app/api/v1/announcements.py:275` |
-| `PUT /announcements/admin/announcements/{announcement_id}` | `update_announcement` | `backend/app/api/v1/announcements.py:242` |
-| `PATCH /announcements/admin/announcements/{announcement_id}/toggle` | `toggle_announcement` | `backend/app/api/v1/announcements.py:300` |
-| `GET /annual-reports` | `list_annual_reports` | `backend/app/api/v1/annual_reports.py:294` |
-| `POST /annual-reports/generate` | `generate_annual_report` | `backend/app/api/v1/annual_reports.py:110` |
-| `GET /annual-reports/{report_id}` | `get_annual_report` | `backend/app/api/v1/annual_reports.py:183` |
-| `GET /annual-reports/{report_id}/comparison` | `get_yoy_comparison` | `backend/app/api/v1/annual_reports.py:751` |
-| `GET /annual-reports/{report_id}/export/excel` | `export_annual_report_excel` | `backend/app/api/v1/annual_reports.py:396` |
-| `GET /annual-reports/{report_id}/export/pdf` | `export_annual_report_pdf` | `backend/app/api/v1/annual_reports.py:528` |
-| `GET /annual-reports/{report_id}/export/xml` | `export_annual_report_xml` | `backend/app/api/v1/annual_reports.py:657` |
-| `POST /annual-reports/{report_id}/validate` | `validate_annual_report` | `backend/app/api/v1/annual_reports.py:352` |
 | `GET /api/v1/emergency/building-status` | `get_building_status` | `backend/app/api/v1/emergency_routing.py:53` |
 | `POST /api/v1/emergency/building-status` | `update_building_status` | `backend/app/api/v1/emergency_routing.py:80` |
 | `GET /api/v1/emergency/dashboard` | `get_emergency_dashboard` | `backend/app/api/v1/emergency_routing.py:472` |
@@ -5045,14 +4761,11 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /api/v1/indie/recommendations` | `get_personalized_recommendations` | `backend/app/api/v1/indie_recommendations.py:27` |
 | `GET /api/v1/undo/audit-trail/{user_id}` | `get_user_change_history` | `backend/app/api/v1/undo_operations.py:346` |
 | `GET /api/v1/undo/can-undo/{action_type}/{action_id}` | `check_can_undo` | `backend/app/api/v1/undo_operations.py:511` |
-| `POST /api/v1/undo/checkout/{checkout_id}` | `undo_recent_checkout` | `backend/app/api/v1/undo_operations.py:60` |
 | `GET /api/v1/undo/confirm-before` | `get_confirmation_requirements` | `backend/app/api/v1/undo_operations.py:632` |
 | `GET /api/v1/undo/history/{entity_type}/{entity_id}` | `get_version_history` | `backend/app/api/v1/undo_operations.py:264` |
 | `GET /api/v1/undo/recent-activity` | `get_recent_activity` | `backend/app/api/v1/undo_operations.py:389` |
 | `GET /api/v1/undo/regret-timeline` | `get_all_regret_timelines` | `backend/app/api/v1/undo_operations.py:596` |
 | `GET /api/v1/undo/regret-timeline/{action_key}` | `get_regret_timeline` | `backend/app/api/v1/undo_operations.py:571` |
-| `POST /api/v1/undo/renewal/{checkout_id}` | `undo_renewal` | `backend/app/api/v1/undo_operations.py:127` |
-| `POST /api/v1/undo/return/{checkout_id}` | `undo_return` | `backend/app/api/v1/undo_operations.py:98` |
 | `DELETE /attachments/{attachment_id}` | `delete_attachment` | `backend/app/api/v1/strategic/attachments.py:88` |
 | `GET /attachments/{attachment_id}` | `get_attachment` | `backend/app/api/v1/strategic/attachments.py:77` |
 | `GET /audiobooks` | `list_audiobooks` | `backend/app/api/v1/audiobooks.py:39` |
@@ -5071,202 +4784,29 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /auth/sessions` | `list_sessions` | `backend/app/api/v1/auth.py:1010` |
 | `POST /auth/sessions/revoke-all-others` | `revoke_all_other_sessions` | `backend/app/api/v1/auth.py:1074` |
 | `DELETE /auth/sessions/{session_id}` | `revoke_session` | `backend/app/api/v1/auth.py:1053` |
-| `GET /board/action-items` | `get_all_action_items` | `backend/app/api/v1/board/action_items.py:100` |
-| `DELETE /board/action-items/{action_item_id}` | `delete_action_item` | `backend/app/api/v1/board/action_items.py:222` |
 | `GET /board/action-items/{action_item_id}` | `get_action_item` | `backend/app/api/v1/board/action_items.py:134` |
-| `PUT /board/action-items/{action_item_id}` | `update_action_item` | `backend/app/api/v1/board/action_items.py:145` |
 | `GET /board/action-items/{action_item_id}/status` | `get_action_item_status` | `backend/app/api/v1/board/action_items.py:167` |
-| `POST /board/action-items/{action_item_id}/status` | `update_action_item_status` | `backend/app/api/v1/board/action_items.py:178` |
-| `POST /board/committees` | `create_committee` | `backend/app/api/v1/board/committees.py:90` |
-| `POST /board/committees` | `create_committee` | `backend/app/api/v1/board_committees.py:90` |
-| `DELETE /board/committees/{committee_id}` | `delete_committee` | `backend/app/api/v1/board/committees.py:179` |
-| `DELETE /board/committees/{committee_id}` | `delete_committee` | `backend/app/api/v1/board_committees.py:179` |
-| `PUT /board/committees/{committee_id}` | `update_committee` | `backend/app/api/v1/board/committees.py:118` |
-| `PUT /board/committees/{committee_id}` | `update_committee` | `backend/app/api/v1/board_committees.py:118` |
-| `GET /board/committees/{committee_id}/dissolve` | `dissolve_committee` | `backend/app/api/v1/board/committees.py:141` |
-| `GET /board/committees/{committee_id}/dissolve` | `dissolve_committee` | `backend/app/api/v1/board_committees.py:141` |
-| `POST /board/committees/{committee_id}/dissolve` | `dissolve_committee` | `backend/app/api/v1/board/committees.py:141` |
-| `POST /board/committees/{committee_id}/dissolve` | `dissolve_committee` | `backend/app/api/v1/board_committees.py:141` |
-| `POST /board/committees/{committee_id}/members` | `add_committee_member` | `backend/app/api/v1/board/committees.py:198` |
-| `POST /board/committees/{committee_id}/members` | `add_committee_member` | `backend/app/api/v1/board_committees.py:198` |
-| `GET /board/committees/{committee_id}/members/{member_id}` | `update_committee_member` | `backend/app/api/v1/board/committees.py:278` |
-| `GET /board/committees/{committee_id}/members/{member_id}` | `update_committee_member` | `backend/app/api/v1/board_committees.py:278` |
-| `PUT /board/committees/{committee_id}/members/{member_id}` | `update_committee_member` | `backend/app/api/v1/board/committees.py:278` |
-| `PUT /board/committees/{committee_id}/members/{member_id}` | `update_committee_member` | `backend/app/api/v1/board_committees.py:278` |
-| `GET /board/committees/{committee_id}/members/{member_id}/remove` | `remove_committee_member` | `backend/app/api/v1/board/committees.py:326` |
-| `GET /board/committees/{committee_id}/members/{member_id}/remove` | `remove_committee_member` | `backend/app/api/v1/board_committees.py:326` |
-| `POST /board/committees/{committee_id}/members/{member_id}/remove` | `remove_committee_member` | `backend/app/api/v1/board/committees.py:326` |
-| `POST /board/committees/{committee_id}/members/{member_id}/remove` | `remove_committee_member` | `backend/app/api/v1/board_committees.py:326` |
-| `POST /board/documents` | `upload_document` | `backend/app/api/v1/board/documents.py:227` |
-| `DELETE /board/documents/{document_id}` | `delete_document` | `backend/app/api/v1/board/documents.py:274` |
-| `PUT /board/documents/{document_id}` | `update_document` | `backend/app/api/v1/board/documents.py:247` |
-| `GET /board/documents/{document_id}/archive` | `archive_document` | `backend/app/api/v1/board/documents.py:163` |
-| `POST /board/documents/{document_id}/archive` | `archive_document` | `backend/app/api/v1/board/documents.py:163` |
-| `GET /board/documents/{document_id}/publish` | `publish_document` | `backend/app/api/v1/board/documents.py:100` |
-| `POST /board/documents/{document_id}/publish` | `publish_document` | `backend/app/api/v1/board/documents.py:100` |
-| `POST /board/documents/{document_id}/versions` | `create_document_version` | `backend/app/api/v1/board/documents.py:315` |
-| `POST /board/meetings` | `create_meeting_endpoint` | `backend/app/api/v1/board/meetings.py:215` |
-| `DELETE /board/meetings/{meeting_id}` | `delete_meeting` | `backend/app/api/v1/board/meetings.py:292` |
-| `PUT /board/meetings/{meeting_id}` | `update_meeting` | `backend/app/api/v1/board/meetings.py:230` |
-| `GET /board/meetings/{meeting_id}/action-items` | `get_meeting_action_items` | `backend/app/api/v1/board/action_items.py:38` |
-| `POST /board/meetings/{meeting_id}/action-items` | `create_action_item` | `backend/app/api/v1/board/action_items.py:66` |
-| `POST /board/meetings/{meeting_id}/agenda` | `add_agenda_item` | `backend/app/api/v1/board/meetings.py:309` |
-| `GET /board/meetings/{meeting_id}/attendance` | `get_meeting_attendance` | `backend/app/api/v1/board/meetings.py:444` |
-| `POST /board/meetings/{meeting_id}/attendance` | `add_attendance_record` | `backend/app/api/v1/board/meetings.py:471` |
-| `POST /board/meetings/{meeting_id}/attendance/checkin` | `checkin_endpoint` | `backend/app/api/v1/board/attendance.py:120` |
-| `POST /board/meetings/{meeting_id}/attendance/checkout` | `checkout_endpoint` | `backend/app/api/v1/board/attendance.py:207` |
-| `POST /board/meetings/{meeting_id}/attendance/mark-absent` | `mark_absent_endpoint` | `backend/app/api/v1/board/attendance.py:38` |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | `mark_absent` | `backend/app/api/v1/board/meetings.py:594` |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | `mark_absent` | `backend/app/api/v1/board/meetings.py:594` |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | `check_in_attendee` | `backend/app/api/v1/board/meetings.py:515` |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | `check_in_attendee` | `backend/app/api/v1/board/meetings.py:515` |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | `check_out_attendee` | `backend/app/api/v1/board/meetings.py:554` |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | `check_out_attendee` | `backend/app/api/v1/board/meetings.py:554` |
-| `DELETE /board/meetings/{meeting_id}/brief` | `delete_meeting_brief` | `backend/app/api/v1/board/meetings.py:424` |
-| `GET /board/meetings/{meeting_id}/brief` | `get_meeting_brief` | `backend/app/api/v1/board/meetings.py:378` |
-| `POST /board/meetings/{meeting_id}/brief` | `generate_meeting_brief` | `backend/app/api/v1/board/meetings.py:339` |
-| `GET /board/meetings/{meeting_id}/cancel` | `cancel_meeting` | `backend/app/api/v1/board/meetings.py:252` |
-| `POST /board/meetings/{meeting_id}/cancel` | `cancel_meeting` | `backend/app/api/v1/board/meetings.py:252` |
-| `GET /board/meetings/{meeting_id}/checklist` | `get_meeting_checklist` | `backend/app/api/v1/board/meetings.py:401` |
-| `POST /board/meetings/{meeting_id}/minutes` | `create_minutes` | `backend/app/api/v1/board/minutes.py:31` |
-| `GET /board/meetings/{meeting_id}/minutes/approve` | `approve_minutes` | `backend/app/api/v1/board/minutes.py:126` |
-| `POST /board/meetings/{meeting_id}/minutes/approve` | `approve_minutes` | `backend/app/api/v1/board/minutes.py:126` |
-| `GET /board/meetings/{meeting_id}/motions` | `get_meeting_motions` | `backend/app/api/v1/board/motions.py:30` |
-| `GET /board/meetings/{meeting_id}/motions` | `get_meeting_motions` | `backend/app/api/v1/board_motions.py:30` |
-| `POST /board/meetings/{meeting_id}/motions` | `create_motion` | `backend/app/api/v1/board/motions.py:58` |
-| `POST /board/meetings/{meeting_id}/motions` | `create_motion` | `backend/app/api/v1/board_motions.py:58` |
-| `GET /board/meetings/{meeting_id}/notice/compliance` | `check_notice_compliance` | `backend/app/api/v1/board/notices.py:216` |
-| `GET /board/meetings/{meeting_id}/notice/generate` | `generate_meeting_notice` | `backend/app/api/v1/board/notices.py:32` |
-| `POST /board/meetings/{meeting_id}/notice/generate` | `generate_meeting_notice` | `backend/app/api/v1/board/notices.py:32` |
-| `GET /board/meetings/{meeting_id}/notice/post` | `post_meeting_notice` | `backend/app/api/v1/board/notices.py:167` |
-| `POST /board/meetings/{meeting_id}/notice/post` | `post_meeting_notice` | `backend/app/api/v1/board/notices.py:167` |
-| `DELETE /board/meetings/{meeting_id}/notice/posting/{location}` | `remove_posting_location` | `backend/app/api/v1/board/notices.py:424` |
-| `GET /board/meetings/{meeting_id}/notice/posting/{location}` | `remove_posting_location` | `backend/app/api/v1/board/notices.py:424` |
-| `GET /board/meetings/{meeting_id}/notice/publish` | `publish_meeting_notice` | `backend/app/api/v1/board/notices.py:385` |
-| `POST /board/meetings/{meeting_id}/notice/publish` | `publish_meeting_notice` | `backend/app/api/v1/board/notices.py:385` |
-| `GET /board/meetings/{meeting_id}/packet/pdf` | `export_board_packet_pdf` | `backend/app/api/v1/board/pdf_exports.py:246` |
 | `GET /board/meetings/{meeting_id}/prep` | `get_meeting_prep` | `backend/app/api/v1/board_meeting_prep.py:16` |
-| `GET /board/meetings/{meeting_id}/quorum` | `check_meeting_quorum` | `backend/app/api/v1/board/meetings.py:629` |
-| `POST /board/members` | `create_board_member_endpoint` | `backend/app/api/v1/board/members.py:57` |
-| `DELETE /board/members/{member_id}` | `delete_board_member_endpoint` | `backend/app/api/v1/board/members.py:88` |
-| `PUT /board/members/{member_id}` | `update_board_member_endpoint` | `backend/app/api/v1/board/members.py:72` |
-| `DELETE /board/motions/{motion_id}` | `delete_motion` | `backend/app/api/v1/board/motions.py:349` |
-| `DELETE /board/motions/{motion_id}` | `delete_motion` | `backend/app/api/v1/board_motions.py:349` |
-| `GET /board/motions/{motion_id}` | `delete_motion` | `backend/app/api/v1/board/motions.py:349` |
-| `GET /board/motions/{motion_id}` | `delete_motion` | `backend/app/api/v1/board_motions.py:349` |
-| `PUT /board/motions/{motion_id}` | `update_motion` | `backend/app/api/v1/board/motions.py:323` |
-| `PUT /board/motions/{motion_id}` | `update_motion` | `backend/app/api/v1/board_motions.py:323` |
-| `GET /board/motions/{motion_id}/close-discussion` | `close_motion_discussion` | `backend/app/api/v1/board/motions.py:174` |
-| `GET /board/motions/{motion_id}/close-discussion` | `close_motion_discussion` | `backend/app/api/v1/board_motions.py:174` |
-| `POST /board/motions/{motion_id}/close-discussion` | `close_motion_discussion` | `backend/app/api/v1/board/motions.py:174` |
-| `POST /board/motions/{motion_id}/close-discussion` | `close_motion_discussion` | `backend/app/api/v1/board_motions.py:174` |
-| `GET /board/motions/{motion_id}/open-discussion` | `open_motion_discussion` | `backend/app/api/v1/board/motions.py:149` |
-| `GET /board/motions/{motion_id}/open-discussion` | `open_motion_discussion` | `backend/app/api/v1/board_motions.py:149` |
-| `POST /board/motions/{motion_id}/open-discussion` | `open_motion_discussion` | `backend/app/api/v1/board/motions.py:149` |
-| `POST /board/motions/{motion_id}/open-discussion` | `open_motion_discussion` | `backend/app/api/v1/board_motions.py:149` |
-| `GET /board/motions/{motion_id}/record-outcome` | `record_motion_outcome` | `backend/app/api/v1/board/motions.py:203` |
-| `GET /board/motions/{motion_id}/record-outcome` | `record_motion_outcome` | `backend/app/api/v1/board_motions.py:203` |
-| `POST /board/motions/{motion_id}/record-outcome` | `record_motion_outcome` | `backend/app/api/v1/board/motions.py:203` |
-| `POST /board/motions/{motion_id}/record-outcome` | `record_motion_outcome` | `backend/app/api/v1/board_motions.py:203` |
-| `GET /board/motions/{motion_id}/refer` | `refer_motion` | `backend/app/api/v1/board/motions.py:262` |
-| `GET /board/motions/{motion_id}/refer` | `refer_motion` | `backend/app/api/v1/board_motions.py:262` |
-| `POST /board/motions/{motion_id}/refer` | `refer_motion` | `backend/app/api/v1/board/motions.py:262` |
-| `POST /board/motions/{motion_id}/refer` | `refer_motion` | `backend/app/api/v1/board_motions.py:262` |
-| `GET /board/motions/{motion_id}/second` | `second_motion` | `backend/app/api/v1/board/motions.py:112` |
-| `GET /board/motions/{motion_id}/second` | `second_motion` | `backend/app/api/v1/board_motions.py:112` |
-| `POST /board/motions/{motion_id}/second` | `second_motion` | `backend/app/api/v1/board/motions.py:112` |
-| `POST /board/motions/{motion_id}/second` | `second_motion` | `backend/app/api/v1/board_motions.py:112` |
-| `GET /board/motions/{motion_id}/table` | `table_motion` | `backend/app/api/v1/board/motions.py:234` |
-| `GET /board/motions/{motion_id}/table` | `table_motion` | `backend/app/api/v1/board_motions.py:234` |
-| `POST /board/motions/{motion_id}/table` | `table_motion` | `backend/app/api/v1/board/motions.py:234` |
-| `POST /board/motions/{motion_id}/table` | `table_motion` | `backend/app/api/v1/board_motions.py:234` |
-| `GET /board/motions/{motion_id}/withdraw` | `withdraw_motion` | `backend/app/api/v1/board/motions.py:297` |
-| `GET /board/motions/{motion_id}/withdraw` | `withdraw_motion` | `backend/app/api/v1/board_motions.py:297` |
-| `POST /board/motions/{motion_id}/withdraw` | `withdraw_motion` | `backend/app/api/v1/board/motions.py:297` |
-| `POST /board/motions/{motion_id}/withdraw` | `withdraw_motion` | `backend/app/api/v1/board_motions.py:297` |
-| `GET /board/notices/compliance-report` | `get_compliance_report` | `backend/app/api/v1/board/notices.py:303` |
-| `GET /board/reports` | `list_board_reports` | `backend/app/api/v1/board/reports.py:153` |
-| `POST /board/reports/generate` | `generate_board_report` | `backend/app/api/v1/board/reports.py:47` |
-| `GET /board/reports/quick/monthly-report` | `get_monthly_report` | `backend/app/api/v1/board/reports.py:385` |
-| `GET /board/reports/schedules` | `list_schedules` | `backend/app/api/v1/board/reports.py:289` |
-| `POST /board/reports/schedules` | `create_schedule` | `backend/app/api/v1/board/reports.py:265` |
-| `DELETE /board/reports/schedules/{schedule_id}` | `delete_schedule` | `backend/app/api/v1/board/reports.py:359` |
-| `GET /board/reports/schedules/{schedule_id}` | `get_schedule` | `backend/app/api/v1/board/reports.py:308` |
-| `PUT /board/reports/schedules/{schedule_id}` | `update_schedule` | `backend/app/api/v1/board/reports.py:328` |
-| `POST /board/reports/templates` | `create_template` | `backend/app/api/v1/board/reports.py:225` |
-| `GET /board/reports/{report_id}` | `get_board_report` | `backend/app/api/v1/board/reports.py:133` |
-| `GET /board/reports/{report_id}/pdf` | `download_pdf` | `backend/app/api/v1/board/reports.py:198` |
-| `GET /board/reports/{report_id}/powerpoint` | `download_powerpoint` | `backend/app/api/v1/board/reports.py:174` |
-| `POST /board/reports/{report_id}/send-email` | `send_report_email` | `backend/app/api/v1/board/reports.py:431` |
-| `GET /board/reports/{report_id}/stats` | `get_report_stats` | `backend/app/api/v1/board/reports.py:469` |
-| `POST /board/resolutions` | `create_resolution` | `backend/app/api/v1/board/motions.py:415` |
-| `POST /board/resolutions` | `create_resolution` | `backend/app/api/v1/board_motions.py:415` |
-| `DELETE /board/resolutions/{resolution_id}` | `delete_resolution` | `backend/app/api/v1/board/motions.py:649` |
-| `DELETE /board/resolutions/{resolution_id}` | `delete_resolution` | `backend/app/api/v1/board_motions.py:649` |
-| `PUT /board/resolutions/{resolution_id}` | `update_resolution` | `backend/app/api/v1/board/motions.py:445` |
-| `PUT /board/resolutions/{resolution_id}` | `update_resolution` | `backend/app/api/v1/board_motions.py:445` |
-| `GET /board/resolutions/{resolution_id}/adopt` | `adopt_resolution` | `backend/app/api/v1/board/motions.py:505` |
-| `GET /board/resolutions/{resolution_id}/adopt` | `adopt_resolution` | `backend/app/api/v1/board_motions.py:505` |
-| `POST /board/resolutions/{resolution_id}/adopt` | `adopt_resolution` | `backend/app/api/v1/board/motions.py:505` |
-| `POST /board/resolutions/{resolution_id}/adopt` | `adopt_resolution` | `backend/app/api/v1/board_motions.py:505` |
-| `GET /board/resolutions/{resolution_id}/propose` | `propose_resolution` | `backend/app/api/v1/board/motions.py:471` |
-| `GET /board/resolutions/{resolution_id}/propose` | `propose_resolution` | `backend/app/api/v1/board_motions.py:471` |
-| `POST /board/resolutions/{resolution_id}/propose` | `propose_resolution` | `backend/app/api/v1/board/motions.py:471` |
-| `POST /board/resolutions/{resolution_id}/propose` | `propose_resolution` | `backend/app/api/v1/board_motions.py:471` |
-| `GET /board/resolutions/{resolution_id}/publish` | `publish_resolution` | `backend/app/api/v1/board/motions.py:543` |
-| `GET /board/resolutions/{resolution_id}/publish` | `publish_resolution` | `backend/app/api/v1/board_motions.py:543` |
-| `POST /board/resolutions/{resolution_id}/publish` | `publish_resolution` | `backend/app/api/v1/board/motions.py:543` |
-| `POST /board/resolutions/{resolution_id}/publish` | `publish_resolution` | `backend/app/api/v1/board_motions.py:543` |
-| `GET /board/resolutions/{resolution_id}/rescind` | `rescind_resolution` | `backend/app/api/v1/board/motions.py:612` |
-| `GET /board/resolutions/{resolution_id}/rescind` | `rescind_resolution` | `backend/app/api/v1/board_motions.py:612` |
-| `POST /board/resolutions/{resolution_id}/rescind` | `rescind_resolution` | `backend/app/api/v1/board/motions.py:612` |
-| `POST /board/resolutions/{resolution_id}/rescind` | `rescind_resolution` | `backend/app/api/v1/board_motions.py:612` |
-| `GET /board/resolutions/{resolution_id}/supersede` | `supersede_resolution` | `backend/app/api/v1/board/motions.py:569` |
-| `GET /board/resolutions/{resolution_id}/supersede` | `supersede_resolution` | `backend/app/api/v1/board_motions.py:569` |
-| `POST /board/resolutions/{resolution_id}/supersede` | `supersede_resolution` | `backend/app/api/v1/board/motions.py:569` |
-| `POST /board/resolutions/{resolution_id}/supersede` | `supersede_resolution` | `backend/app/api/v1/board_motions.py:569` |
 | `GET /board/votes` | `get_votes` | `backend/app/api/v1/board/voting.py:40` |
-| `POST /board/votes` | `create_vote` | `backend/app/api/v1/board/voting.py:21` |
-| `DELETE /board/votes/{vote_id}` | `delete_vote` | `backend/app/api/v1/board/voting.py:217` |
-| `GET /board/votes/{vote_id}` | `delete_vote` | `backend/app/api/v1/board/voting.py:217` |
 | `GET /board/votes/{vote_id}/cast` | `cast_vote` | `backend/app/api/v1/board/voting.py:57` |
 | `POST /board/votes/{vote_id}/cast` | `cast_vote` | `backend/app/api/v1/board/voting.py:57` |
-| `GET /board/votes/{vote_id}/close` | `close_vote` | `backend/app/api/v1/board/voting.py:146` |
-| `POST /board/votes/{vote_id}/close` | `close_vote` | `backend/app/api/v1/board/voting.py:146` |
-| `GET /board/votes/{vote_id}/open` | `open_vote` | `backend/app/api/v1/board/voting.py:110` |
-| `POST /board/votes/{vote_id}/open` | `open_vote` | `backend/app/api/v1/board/voting.py:110` |
 | `GET /board/votes/{vote_id}/pdf` | `export_vote_record_pdf` | `backend/app/api/v1/board/pdf_exports.py:195` |
-| `GET /book-challenges` | `list_challenges` | `backend/app/api/v1/book_challenges.py:147` |
-| `POST /book-challenges` | `create_challenge` | `backend/app/api/v1/book_challenges.py:186` |
-| `POST /book-challenges` | `create_resource` | `backend/app/api/v1/book_challenges.py:402` |
-| `GET /book-challenges/export` | `export_challenges_csv` | `backend/app/api/v1/book_challenges.py:218` |
-| `GET /book-challenges/stats` | `get_stats` | `backend/app/api/v1/book_challenges.py:206` |
-| `DELETE /book-challenges/{challenge_id}` | `delete_challenge` | `backend/app/api/v1/book_challenges.py:292` |
-| `GET /book-challenges/{challenge_id}` | `get_challenge` | `backend/app/api/v1/book_challenges.py:246` |
-| `PUT /book-challenges/{challenge_id}` | `update_challenge` | `backend/app/api/v1/book_challenges.py:268` |
-| `GET /book-challenges/{challenge_id}/notes` | `list_challenge_notes` | `backend/app/api/v1/book_challenges.py:318` |
-| `POST /book-challenges/{challenge_id}/notes` | `add_challenge_note` | `backend/app/api/v1/book_challenges.py:344` |
-| `DELETE /book-challenges/{resource_id}` | `delete_resource` | `backend/app/api/v1/book_challenges.py:456` |
-| `PUT /book-challenges/{resource_id}` | `update_resource` | `backend/app/api/v1/book_challenges.py:434` |
 | `POST /book-clubs` | `create_book_club` | `backend/app/api/v1/book_clubs.py:63` |
 | `POST /book-clubs/guides` | `create_discussion_guide` | `backend/app/api/v1/book_clubs.py:380` |
 | `POST /book-clubs/kits/{kit_id}/checkout` | `checkout_kit` | `backend/app/api/v1/book_clubs.py:332` |
 | `POST /book-clubs/kits/{kit_id}/holds` | `place_group_hold` | `backend/app/api/v1/book_clubs.py:442` |
 | `GET /book-clubs/{club_id}` | `get_book_club` | `backend/app/api/v1/book_clubs_patron.py:39` |
-| `PATCH /book-clubs/{club_id}` | `update_book_club` | `backend/app/api/v1/book_clubs.py:141` |
 | `POST /book-clubs/{club_id}/discussions/{discussion_id}/replies` | `create_reply` | `backend/app/api/v1/book_clubs_patron.py:96` |
 | `POST /book-clubs/{club_id}/join` | `join_book_club` | `backend/app/api/v1/book_clubs_patron.py:45` |
 | `POST /book-clubs/{club_id}/kits` | `create_kit` | `backend/app/api/v1/book_clubs.py:245` |
 | `DELETE /book-clubs/{club_id}/leave` | `leave_book_club` | `backend/app/api/v1/book_clubs_patron.py:52` |
 | `POST /book-clubs/{club_id}/meetings/{meeting_id}/discussions` | `create_discussion` | `backend/app/api/v1/book_clubs_patron.py:70` |
-| `POST /book-clubs/{club_id}/members` | `add_club_member` | `backend/app/api/v1/book_clubs.py:188` |
 | `GET /book-drop/exceptions/{exception_id}/resolve` | `get_exceptions__exception_id__resolve` | `backend/app/api/v1/book_drop.py:1249` |
 | `GET /boundaries/my-boundaries` | `get_my_boundaries` | `backend/app/api/v1/patron_boundaries.py:35` |
 | `DELETE /cannabis/age-verification` | `revoke_age_verification` | `backend/app/api/v1/cannabis_strains.py:259` |
 | `GET /cannabis/age-verification` | `get_age_verification` | `backend/app/api/v1/cannabis_strains.py:213` |
 | `POST /cannabis/age-verification` | `verify_age` | `backend/app/api/v1/cannabis_strains.py:231` |
 | `GET /cannabis/age-verification/status` | `check_age_verification_status` | `backend/app/api/v1/cannabis_strains.py:199` |
-| `GET /cannabis/analytics/popular-strains` | `get_popular_strains` | `backend/app/api/v1/cannabis_strains.py:1624` |
 | `GET /cannabis/conditions` | `list_medical_conditions` | `backend/app/api/v1/cannabis_strains.py:1253` |
 | `GET /cannabis/conditions/{condition_id}` | `get_medical_condition` | `backend/app/api/v1/cannabis_strains.py:1271` |
 | `GET /cannabis/conditions/{condition_id}/strains` | `get_strains_for_condition` | `backend/app/api/v1/cannabis_strains.py:1290` |
@@ -5280,8 +4820,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /cannabis/discussions/{thread_id}/replies` | `get_discussions__thread_id__replies` | `backend/app/api/v1/cannabis_strains.py:1770` |
 | `POST /cannabis/discussions/{thread_id}/replies` | `create_reply` | `backend/app/api/v1/cannabis_strains.py:1392` |
 | `GET /cannabis/drug-interactions` | `get_drug_interactions` | `backend/app/api/v1/cannabis_strains.py:1720` |
-| `POST /cannabis/education` | `create_education_resource` | `backend/app/api/v1/cannabis_strains.py:1230` |
-| `POST /cannabis/events` | `create_event` | `backend/app/api/v1/cannabis_strains.py:1526` |
 | `POST /cannabis/events/{event_id}/register` | `register_for_event` | `backend/app/api/v1/cannabis_strains.py:1505` |
 | `GET /cannabis/journal` | `get_journal_entries` | `backend/app/api/v1/cannabis_strains.py:838` |
 | `POST /cannabis/journal` | `create_journal_entry` | `backend/app/api/v1/cannabis_strains.py:816` |
@@ -5296,40 +4834,23 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /cannabis/lists/{list_id}/strains` | `add_strain_to_list` | `backend/app/api/v1/cannabis_strains.py:1053` |
 | `DELETE /cannabis/lists/{list_id}/strains/{strain_id}` | `remove_strain_from_list` | `backend/app/api/v1/cannabis_strains.py:1076` |
 | `GET /cannabis/lists/{list_id}/strains/{strain_id}` | `get_lists__list_id__strains__strain_id_` | `backend/app/api/v1/cannabis_strains.py:1916` |
-| `GET /cannabis/moderation/queue` | `get_moderation_queue` | `backend/app/api/v1/cannabis_strains.py:1574` |
-| `GET /cannabis/moderation/reviews/{review_id}` | `moderate_review` | `backend/app/api/v1/cannabis_strains.py:1595` |
-| `POST /cannabis/moderation/reviews/{review_id}` | `moderate_review` | `backend/app/api/v1/cannabis_strains.py:1595` |
 | `GET /cannabis/preferences` | `get_preferences` | `backend/app/api/v1/cannabis_strains.py:1103` |
 | `PUT /cannabis/preferences` | `update_preferences` | `backend/app/api/v1/cannabis_strains.py:1132` |
 | `GET /cannabis/questions` | `submit_question` | `backend/app/api/v1/cannabis_strains.py:1417` |
 | `POST /cannabis/questions` | `submit_question` | `backend/app/api/v1/cannabis_strains.py:1417` |
-| `GET /cannabis/questions/{question_id}/answer` | `answer_question` | `backend/app/api/v1/cannabis_strains.py:1457` |
-| `POST /cannabis/questions/{question_id}/answer` | `answer_question` | `backend/app/api/v1/cannabis_strains.py:1457` |
 | `GET /cannabis/report` | `report_content` | `backend/app/api/v1/cannabis_strains.py:1549` |
 | `POST /cannabis/report` | `report_content` | `backend/app/api/v1/cannabis_strains.py:1549` |
 | `GET /cannabis/research` | `list_research_references` | `backend/app/api/v1/cannabis_strains.py:1669` |
 | `GET /cannabis/reviews/my` | `get_my_reviews` | `backend/app/api/v1/cannabis_strains.py:719` |
-| `DELETE /cannabis/reviews/{review_id}` | `delete_review` | `backend/app/api/v1/cannabis_strains.py:761` |
-| `GET /cannabis/reviews/{review_id}` | `delete_review` | `backend/app/api/v1/cannabis_strains.py:761` |
 | `PUT /cannabis/reviews/{review_id}` | `update_review` | `backend/app/api/v1/cannabis_strains.py:738` |
 | `GET /cannabis/reviews/{review_id}/helpful` | `vote_review_helpful` | `backend/app/api/v1/cannabis_strains.py:791` |
 | `POST /cannabis/reviews/{review_id}/helpful` | `vote_review_helpful` | `backend/app/api/v1/cannabis_strains.py:791` |
-| `GET /cannabis/staff/training` | `get_staff_training_resources` | `backend/app/api/v1/cannabis_strains.py:1701` |
 | `GET /cannabis/strains` | `list_strains` | `backend/app/api/v1/cannabis_strains.py:281` |
-| `POST /cannabis/strains` | `create_strain` | `backend/app/api/v1/cannabis_strains.py:495` |
-| `GET /cannabis/strains/slug/{slug}` | `get_strain_by_slug` | `backend/app/api/v1/cannabis_strains.py:391` |
-| `DELETE /cannabis/strains/{strain_id}` | `delete_strain` | `backend/app/api/v1/cannabis_strains.py:554` |
-| `GET /cannabis/strains/{strain_id}` | `get_strain` | `backend/app/api/v1/cannabis_strains.py:339` |
-| `PUT /cannabis/strains/{strain_id}` | `update_strain` | `backend/app/api/v1/cannabis_strains.py:512` |
 | `GET /cannabis/strains/{strain_id}/dispensaries` | `get_strain_dispensary_links` | `backend/app/api/v1/cannabis_strains.py:470` |
 | `GET /cannabis/strains/{strain_id}/lineage` | `get_strain_lineage` | `backend/app/api/v1/cannabis_strains.py:448` |
 | `GET /cannabis/strains/{strain_id}/reviews` | `get_strain_reviews` | `backend/app/api/v1/cannabis_strains.py:688` |
 | `POST /cannabis/strains/{strain_id}/reviews` | `create_review` | `backend/app/api/v1/cannabis_strains.py:656` |
 | `GET /cannabis/strains/{strain_id}/similar` | `get_similar_strains` | `backend/app/api/v1/cannabis_strains.py:418` |
-| `GET /cannabis/strains/{strain_id}/terpenes` | `add_terpene_to_strain` | `backend/app/api/v1/cannabis_strains.py:571` |
-| `POST /cannabis/strains/{strain_id}/terpenes` | `add_terpene_to_strain` | `backend/app/api/v1/cannabis_strains.py:571` |
-| `GET /cannabis/strains/{strain_id}/verify` | `verify_strain` | `backend/app/api/v1/cannabis_strains.py:534` |
-| `POST /cannabis/strains/{strain_id}/verify` | `verify_strain` | `backend/app/api/v1/cannabis_strains.py:534` |
 | `GET /cannabis/terpenes` | `list_terpenes` | `backend/app/api/v1/cannabis_strains.py:600` |
 | `GET /cannabis/terpenes/{terpene_name}/strains` | `get_strains_by_terpene` | `backend/app/api/v1/cannabis_strains.py:619` |
 | `POST /card-applications` | `submit_application` | `backend/app/api/v1/card_applications.py:97` |
@@ -5351,11 +4872,7 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /circulation/holds` | `get_user_holds` | `backend/app/api/v1/circulation.py:727` |
 | `POST /circulation/holds` | `place_hold` | `backend/app/api/v1/circulation.py:605` |
 | `GET /circulation/holds/active` | `get_active_holds` | `backend/app/api/v1/circulation.py:537` |
-| `POST /circulation/holds/process-expired` | `process_expired_holds_endpoint` | `backend/app/api/v1/circulation.py:160` |
-| `POST /circulation/holds/{hold_id}/patron-on-way` | `patron_on_way` | `backend/app/api/v1/circulation.py:1430` |
-| `POST /circulation/patron-on-way` | `signal_patron_on_way` | `backend/app/api/v1/circulation.py:1466` |
 | `GET /circulation/patron-on-way/status` | `get_patron_on_way_status` | `backend/app/api/v1/circulation.py:1502` |
-| `POST /circulation/patron-on-way/{hold_id}/cancel` | `cancel_patron_on_way` | `backend/app/api/v1/circulation.py:1568` |
 | `GET /circulation/renew/{checkout_id}` | `renew_item` | `backend/app/api/v1/circulation.py:895` |
 | `GET /circulation/renew/{checkout_id}` | `renew_endpoint` | `backend/app/api/v1/circulation_unified_router.py:181` |
 | `POST /circulation/renew/{checkout_id}` | `renew_item` | `backend/app/api/v1/circulation.py:895` |
@@ -5381,12 +4898,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `DELETE /comments/{comment_id}` | `delete_comment` | `backend/app/api/v1/strategic/collaboration.py:152` |
 | `GET /comments/{comment_id}` | `get_comment` | `backend/app/api/v1/strategic/collaboration.py:117` |
 | `PUT /comments/{comment_id}` | `update_comment` | `backend/app/api/v1/strategic/collaboration.py:138` |
-| `POST /community/admin/cookie` | `set_cookie_of_week` | `backend/app/api/v1/community.py:503` |
-| `POST /community/admin/ernie` | `report_ernie_sighting` | `backend/app/api/v1/community.py:415` |
-| `POST /community/admin/staff` | `create_staff_bio` | `backend/app/api/v1/community.py:263` |
-| `DELETE /community/admin/staff/{staff_id}` | `delete_staff_bio` | `backend/app/api/v1/community.py:342` |
-| `GET /community/admin/staff/{staff_id}` | `get_staff_bio` | `backend/app/api/v1/community.py:285` |
-| `PUT /community/admin/staff/{staff_id}` | `update_staff_bio` | `backend/app/api/v1/community.py:309` |
 | `GET /computers/computers/{computer_id}/stats` | `get_computer_stats` | `backend/app/api/v1/computers.py:417` |
 | `POST /computers/extensions/{extension_id}/approve` | `approve_extension` | `backend/app/api/v1/computers.py:305` |
 | `POST /computers/guest-passes` | `create_guest_pass` | `backend/app/api/v1/computers.py:329` |
@@ -5401,13 +4912,8 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /databases/dashboard` | `get_subscription_dashboard` | `backend/app/api/v1/database_subscriptions.py:713` |
 | `POST /databases/generate-proxy-url` | `generate_proxy_url` | `backend/app/api/v1/database_subscriptions.py:808` |
 | `GET /databases/proxy-configs` | `list_proxy_configs` | `backend/app/api/v1/database_subscriptions.py:84` |
-| `POST /databases/proxy-configs` | `create_proxy_config` | `backend/app/api/v1/database_subscriptions.py:98` |
-| `DELETE /databases/proxy-configs/{config_id}` | `delete_proxy_config` | `backend/app/api/v1/database_subscriptions.py:161` |
-| `GET /databases/proxy-configs/{config_id}` | `delete_proxy_config` | `backend/app/api/v1/database_subscriptions.py:161` |
-| `PUT /databases/proxy-configs/{config_id}` | `update_proxy_config` | `backend/app/api/v1/database_subscriptions.py:126` |
 | `GET /databases/subscriptions` | `list_subscriptions` | `backend/app/api/v1/database_subscriptions.py:272` |
 | `POST /databases/subscriptions` | `create_subscription` | `backend/app/api/v1/database_subscriptions.py:334` |
-| `DELETE /databases/subscriptions/{subscription_id}` | `delete_subscription` | `backend/app/api/v1/database_subscriptions.py:402` |
 | `GET /databases/subscriptions/{subscription_id}` | `get_subscription` | `backend/app/api/v1/database_subscriptions.py:310` |
 | `PUT /databases/subscriptions/{subscription_id}` | `update_subscription` | `backend/app/api/v1/database_subscriptions.py:371` |
 | `GET /databases/subscriptions/{subscription_id}/notifications` | `get_renewal_notifications` | `backend/app/api/v1/database_subscriptions.py:788` |
@@ -5415,65 +4921,21 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /databases/subscriptions/{subscription_id}/usage` | `add_usage_stats` | `backend/app/api/v1/database_subscriptions.py:669` |
 | `GET /databases/vendors` | `list_vendors` | `backend/app/api/v1/database_subscriptions.py:192` |
 | `POST /databases/vendors` | `create_vendor` | `backend/app/api/v1/database_subscriptions.py:206` |
-| `DELETE /databases/vendors/{vendor_id}` | `delete_vendor` | `backend/app/api/v1/database_subscriptions.py:253` |
 | `PUT /databases/vendors/{vendor_id}` | `update_vendor` | `backend/app/api/v1/database_subscriptions.py:232` |
-| `GET /edi/invoices` | `list_invoices` | `backend/app/api/v1/edi.py:586` |
 | `GET /edi/invoices/auto-approve` | `get_invoices_auto_approve` | `backend/app/api/v1/edi.py:1060` |
-| `POST /edi/invoices/auto-approve` | `auto_approve_invoices` | `backend/app/api/v1/edi.py:773` |
 | `GET /edi/invoices/batch-reconcile` | `get_invoices_batch_reconcile_status` | `backend/app/api/v1/edi.py:1070` |
-| `POST /edi/invoices/batch-reconcile` | `batch_reconcile` | `backend/app/api/v1/edi.py:694` |
-| `GET /edi/invoices/{invoice_id}` | `get_invoice` | `backend/app/api/v1/edi.py:641` |
 | `GET /edi/invoices/{invoice_id}/approve` | `get_invoices__invoice_id__approve` | `backend/app/api/v1/edi.py:1080` |
-| `POST /edi/invoices/{invoice_id}/approve` | `approve_invoice` | `backend/app/api/v1/edi.py:733` |
 | `GET /edi/invoices/{invoice_id}/dispute` | `get_invoices__invoice_id__dispute` | `backend/app/api/v1/edi.py:1091` |
-| `POST /edi/invoices/{invoice_id}/dispute` | `dispute_invoice` | `backend/app/api/v1/edi.py:754` |
 | `GET /edi/invoices/{invoice_id}/reconcile` | `get_invoices__invoice_id__reconcile` | `backend/app/api/v1/edi.py:1102` |
-| `POST /edi/invoices/{invoice_id}/reconcile` | `reconcile_invoice` | `backend/app/api/v1/edi.py:667` |
-| `GET /edi/order-responses` | `list_order_responses` | `backend/app/api/v1/edi.py:883` |
-| `GET /edi/process-inbound` | `process_inbound_messages` | `backend/app/api/v1/edi.py:563` |
-| `POST /edi/process-inbound` | `process_inbound_messages` | `backend/app/api/v1/edi.py:563` |
-| `GET /edi/profiles` | `list_edi_profiles` | `backend/app/api/v1/edi.py:93` |
-| `POST /edi/profiles` | `create_edi_profile` | `backend/app/api/v1/edi.py:164` |
-| `GET /edi/profiles/vendor/{vendor_id}` | `get_vendor_edi_profile` | `backend/app/api/v1/edi.py:142` |
-| `DELETE /edi/profiles/{profile_id}` | `delete_edi_profile` | `backend/app/api/v1/edi.py:245` |
-| `GET /edi/profiles/{profile_id}` | `get_edi_profile` | `backend/app/api/v1/edi.py:120` |
-| `PATCH /edi/profiles/{profile_id}` | `update_edi_profile` | `backend/app/api/v1/edi.py:210` |
-| `GET /edi/send-order` | `send_edi_order` | `backend/app/api/v1/edi.py:358` |
-| `POST /edi/send-order` | `send_edi_order` | `backend/app/api/v1/edi.py:358` |
-| `GET /edi/shipment-notices` | `list_shipment_notices` | `backend/app/api/v1/edi.py:959` |
-| `GET /edi/statistics` | `get_statistics` | `backend/app/api/v1/edi.py:1035` |
-| `GET /edi/test-connection` | `test_connection` | `backend/app/api/v1/edi.py:315` |
-| `POST /edi/test-connection` | `test_connection` | `backend/app/api/v1/edi.py:315` |
-| `GET /edi/transactions` | `list_transactions` | `backend/app/api/v1/edi.py:384` |
-| `GET /edi/transactions/{transaction_id}` | `get_transaction` | `backend/app/api/v1/edi.py:471` |
-| `GET /edi/transactions/{transaction_id}/retry` | `retry_transaction` | `backend/app/api/v1/edi.py:532` |
-| `POST /edi/transactions/{transaction_id}/retry` | `retry_transaction` | `backend/app/api/v1/edi.py:532` |
 | `GET /emergency-operations/cascades` | `get_active_cascades` | `backend/app/api/v1/emergency_operations.py:302` |
-| `POST /emergency-operations/cascades` | `create_cascade` | `backend/app/api/v1/emergency_operations.py:235` |
-| `POST /emergency-operations/cascades/{cascade_id}/contacts` | `add_cascade_contact` | `backend/app/api/v1/emergency_operations.py:256` |
-| `POST /emergency-operations/cascades/{cascade_id}/execute` | `execute_cascade` | `backend/app/api/v1/emergency_operations.py:282` |
-| `POST /emergency-operations/closures` | `create_closure` | `backend/app/api/v1/emergency_operations.py:314` |
 | `GET /emergency-operations/closures/active` | `get_active_closures` | `backend/app/api/v1/emergency_operations.py:357` |
-| `POST /emergency-operations/closures/{closure_id}/notify` | `notify_about_closure` | `backend/app/api/v1/emergency_operations.py:338` |
-| `POST /emergency-operations/community-hubs` | `create_hub` | `backend/app/api/v1/emergency_operations.py:469` |
 | `GET /emergency-operations/community-hubs/active` | `get_active_hubs` | `backend/app/api/v1/emergency_operations.py:527` |
-| `POST /emergency-operations/community-hubs/{hub_id}/activate` | `activate_hub` | `backend/app/api/v1/emergency_operations.py:492` |
-| `POST /emergency-operations/community-hubs/{hub_id}/deactivate` | `deactivate_hub` | `backend/app/api/v1/emergency_operations.py:513` |
-| `POST /emergency-operations/offline-mode/activate` | `activate_offline_mode` | `backend/app/api/v1/emergency_operations.py:49` |
 | `GET /emergency-operations/offline-mode/status` | `get_offline_status` | `backend/app/api/v1/emergency_operations.py:89` |
-| `POST /emergency-operations/offline-mode/{mode_id}/deactivate` | `deactivate_offline_mode` | `backend/app/api/v1/emergency_operations.py:71` |
-| `POST /emergency-operations/paper-forms` | `create_paper_form` | `backend/app/api/v1/emergency_operations.py:100` |
 | `POST /emergency-operations/paper-submissions` | `submit_paper_form` | `backend/app/api/v1/emergency_operations.py:122` |
-| `GET /emergency-operations/paper-submissions/pending` | `get_pending_submissions` | `backend/app/api/v1/emergency_operations.py:144` |
-| `POST /emergency-operations/recovery-projects` | `create_recovery_project` | `backend/app/api/v1/emergency_operations.py:410` |
 | `POST /emergency-operations/recovery-projects/{project_id}/damaged-items` | `add_damaged_item` | `backend/app/api/v1/emergency_operations.py:432` |
 | `GET /emergency-operations/recovery-projects/{project_id}/statistics` | `get_recovery_statistics` | `backend/app/api/v1/emergency_operations.py:453` |
-| `POST /emergency-operations/service-priorities` | `create_service_priority` | `backend/app/api/v1/emergency_operations.py:369` |
 | `GET /emergency-operations/service-priorities/{priority}` | `get_services_by_priority` | `backend/app/api/v1/emergency_operations.py:394` |
 | `POST /emergency-operations/sync-queue` | `queue_sync_item` | `backend/app/api/v1/emergency_operations.py:165` |
-| `GET /emergency-operations/sync-queue/pending` | `get_pending_sync_items` | `backend/app/api/v1/emergency_operations.py:184` |
-| `POST /emergency-operations/sync-queue/{item_id}/complete` | `mark_sync_complete` | `backend/app/api/v1/emergency_operations.py:203` |
-| `GET /emergency-operations/sync-statistics` | `get_sync_statistics` | `backend/app/api/v1/emergency_operations.py:221` |
 | `GET /equipment` | `list_equipment` | `backend/app/api/v1/equipment.py:76` |
 | `GET /equipment/agreements` | `get_my_agreements` | `backend/app/api/v1/equipment.py:604` |
 | `POST /equipment/agreements` | `create_agreement` | `backend/app/api/v1/equipment.py:622` |
@@ -5499,18 +4961,13 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /event-marketing/campaigns/{campaign_id}/flyers` | `list_flyers` | `backend/app/api/v1/event_marketing.py:279` |
 | `GET /event-marketing/campaigns/{campaign_id}/graphics` | `list_graphics` | `backend/app/api/v1/event_marketing.py:345` |
 | `GET /expungement/check` | `check_expungement_check` | `backend/app/api/v1/legal/calculators.py:181` |
-| `GET /faq-chatbot/analytics/top-questions` | `get_top_questions` | `backend/app/api/v1/faq_chatbot.py:375` |
 | `POST /faq-chatbot/chat` | `chat_with_faq` | `backend/app/api/v1/faq_chatbot.py:102` |
 | `POST /faq-chatbot/chat/{conversation_id}/feedback` | `submit_feedback` | `backend/app/api/v1/faq_chatbot.py:158` |
-| `GET /faq-chatbot/patron-context/{patron_id}` | `get_patron_context` | `backend/app/api/v1/faq_chatbot.py:235` |
-| `POST /faq-chatbot/patterns` | `create_faq_pattern` | `backend/app/api/v1/faq_chatbot.py:309` |
-| `GET /faq-chatbot/signage-suggestions` | `get_signage_suggestions` | `backend/app/api/v1/faq_chatbot.py:204` |
 | `GET /favorites` | `get_my_favorites` | `backend/app/api/v1/favorites.py:30` |
 | `POST /favorites` | `add_favorite` | `backend/app/api/v1/favorites.py:51` |
 | `DELETE /favorites/{catalog_item_id}` | `remove_favorite` | `backend/app/api/v1/favorites.py:85` |
 | `GET /favorites/{catalog_item_id}` | `get_favorites__catalog_item_id_` | `backend/app/api/v1/favorites.py:437` |
 | `GET /financial/cache/clear` | `get_cache_clear` | `backend/app/api/v1/financial_reports.py:454` |
-| `GET /focus-time/status/{user_id}` | `get_user_focus_status` | `backend/app/api/v1/focus_time.py:516` |
 | `POST /forms` | `create_form` | `backend/app/api/v1/legal/forms.py:177` |
 | `PATCH /forms/{form_id}` | `update_form` | `backend/app/api/v1/legal/forms.py:190` |
 | `GET /found-items` | `list_found_items` | `backend/app/api/v1/found_items.py:259` |
@@ -5586,7 +5043,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /gutenberg/dashboard` | `get_patron_dashboard` | `backend/app/api/v1/gutenberg.py:364` |
 | `GET /gutenberg/downloads` | `get_my_downloads` | `backend/app/api/v1/gutenberg.py:246` |
 | `POST /gutenberg/downloads` | `record_download` | `backend/app/api/v1/gutenberg.py:218` |
-| `GET /gutenberg/downloads/user/{user_id}` | `get_user_downloads` | `backend/app/api/v1/gutenberg.py:263` |
 | `GET /gutenberg/favorites` | `get_my_favorites` | `backend/app/api/v1/gutenberg.py:342` |
 | `POST /gutenberg/favorites` | `add_favorite` | `backend/app/api/v1/gutenberg.py:289` |
 | `DELETE /gutenberg/favorites/{book_id}` | `remove_favorite` | `backend/app/api/v1/gutenberg.py:317` |
@@ -5632,8 +5088,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `PATCH /households/{link_id}/approve-link` | `approve_link` | `backend/app/api/v1/households.py:235` |
 | `POST /ill/requests` | `create_ill_request` | `backend/app/api/v1/interlibrary_loan.py:76` |
 | `GET /ill/requests/my` | `get_my_ill_requests` | `backend/app/api/v1/interlibrary_loan.py:104` |
-| `POST /ill/requests/{request_id}/cancel` | `cancel_ill_request` | `backend/app/api/v1/interlibrary_loan.py:137` |
-| `GET /ill/requests/{request_id}/tracking` | `get_request_tracking` | `backend/app/api/v1/interlibrary_loan.py:121` |
 | `GET /ill/search-partners` | `search_partner_catalogs` | `backend/app/api/v1/interlibrary_loan.py:163` |
 | `POST /immigrant-services/citizenship-resources` | `create_citizenship_resource` | `backend/app/api/v1/immigrant_services.py:69` |
 | `DELETE /immigrant-services/citizenship-resources/{resource_id}` | `delete_citizenship_resource` | `backend/app/api/v1/immigrant_services.py:153` |
@@ -5677,26 +5131,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /indie-lists/{list_id}/items` | `add_to_indie_list` | `backend/app/api/v1/indie_reading_lists.py:203` |
 | `DELETE /indie-lists/{list_id}/items/{ebook_id}` | `remove_from_indie_list` | `backend/app/api/v1/indie/reading_lists.py:259` |
 | `DELETE /indie-lists/{list_id}/items/{ebook_id}` | `remove_from_indie_list` | `backend/app/api/v1/indie_reading_lists.py:259` |
-| `GET /indie/admin/1099-report` | `generate_1099_report` | `backend/app/api/v1/indie_tax_compliance.py:227` |
-| `GET /indie/admin/analytics/author/{author_id}/earnings-projection` | `get_earnings_projection` | `backend/app/api/v1/indie_admin_advanced.py:192` |
-| `GET /indie/admin/analytics/author/{author_id}/trending-books` | `get_trending_books` | `backend/app/api/v1/indie_admin_advanced.py:172` |
-| `GET /indie/admin/analytics/benchmarks` | `get_program_benchmarks` | `backend/app/api/v1/indie_admin_advanced.py:216` |
-| `POST /indie/admin/backup-withholding/disable` | `disable_backup_withholding` | `backend/app/api/v1/indie_tax_compliance.py:296` |
-| `POST /indie/admin/backup-withholding/enable` | `enable_backup_withholding` | `backend/app/api/v1/indie_tax_compliance.py:262` |
-| `POST /indie/admin/payouts/schedule/biweekly` | `process_biweekly_payouts` | `backend/app/api/v1/indie_admin_advanced.py:53` |
-| `POST /indie/admin/payouts/schedule/monthly` | `process_monthly_payouts` | `backend/app/api/v1/indie_admin_advanced.py:66` |
-| `GET /indie/admin/payouts/schedule/next-dates` | `get_next_payout_dates` | `backend/app/api/v1/indie_admin_advanced.py:92` |
-| `POST /indie/admin/payouts/schedule/quarterly` | `process_quarterly_payouts` | `backend/app/api/v1/indie_admin_advanced.py:79` |
-| `POST /indie/admin/payouts/schedule/weekly` | `process_weekly_payouts` | `backend/app/api/v1/indie_admin_advanced.py:37` |
-| `GET /indie/admin/reports/all-authors-earnings/{year}` | `export_all_authors_earnings` | `backend/app/api/v1/indie_admin_advanced.py:257` |
-| `POST /indie/admin/royalties/confirm` | `confirm_pending_royalties` | `backend/app/api/v1/indie_royalties.py:151` |
-| `GET /indie/admin/royalties/pending` | `get_pending_royalties` | `backend/app/api/v1/indie_royalties.py:113` |
-| `POST /indie/admin/royalties/statistics` | `get_royalty_statistics` | `backend/app/api/v1/indie_royalties.py:175` |
-| `POST /indie/admin/stripe/batch-payout` | `batch_process_payouts` | `backend/app/api/v1/indie_stripe_connect.py:159` |
-| `GET /indie/admin/stripe/payout-status` | `get_payout_status` | `backend/app/api/v1/indie_stripe_connect.py:189` |
-| `GET /indie/admin/tax-reporting/1099-data/{author_id}/{year}` | `get_1099_nec_data` | `backend/app/api/v1/indie_admin_advanced.py:128` |
-| `GET /indie/admin/tax-reporting/annual-summary/{year}` | `get_annual_tax_summary` | `backend/app/api/v1/indie_admin_advanced.py:111` |
-| `GET /indie/admin/tax-reporting/export-csv/{year}` | `export_1099_csv` | `backend/app/api/v1/indie_admin_advanced.py:146` |
 | `GET /indie/analytics/audience/demographics` | `get_audience_demographics` | `backend/app/api/v1/indie/analytics.py:434` |
 | `GET /indie/analytics/books/compare` | `compare_books_performance` | `backend/app/api/v1/indie/analytics.py:376` |
 | `GET /indie/analytics/books/{ebook_id}/analytics` | `get_book_analytics` | `backend/app/api/v1/indie/analytics.py:348` |
@@ -5753,14 +5187,10 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /indie/borrows/{borrow_id}/return` | `get_borrows__borrow_id__return_status` | `backend/app/api/v1/indie_lending.py:391` |
 | `POST /indie/borrows/{borrow_id}/return` | `return_ebook` | `backend/app/api/v1/indie/lending.py:134` |
 | `POST /indie/borrows/{borrow_id}/return` | `return_ebook` | `backend/app/api/v1/indie_lending.py:134` |
-| `DELETE /indie/borrows/{borrow_id}/review` | `delete_review` | `backend/app/api/v1/indie/lending.py:307` |
-| `DELETE /indie/borrows/{borrow_id}/review` | `delete_review` | `backend/app/api/v1/indie_lending.py:307` |
 | `GET /indie/borrows/{borrow_id}/review` | `get_borrows__borrow_id__review_status` | `backend/app/api/v1/indie/lending.py:402` |
 | `GET /indie/borrows/{borrow_id}/review` | `get_borrows__borrow_id__review_status` | `backend/app/api/v1/indie_lending.py:443` |
 | `GET /indie/borrows/{borrow_id}/review/restore` | `get_borrows__borrow_id__review_restore_status` | `backend/app/api/v1/indie/lending.py:413` |
 | `GET /indie/borrows/{borrow_id}/review/restore` | `get_borrows__borrow_id__review_restore_status` | `backend/app/api/v1/indie_lending.py:518` |
-| `POST /indie/borrows/{borrow_id}/review/restore` | `restore_review` | `backend/app/api/v1/indie/lending.py:353` |
-| `POST /indie/borrows/{borrow_id}/review/restore` | `restore_review` | `backend/app/api/v1/indie_lending.py:353` |
 | `GET /indie/ebooks` | `get_ebooks` | `backend/app/api/v1/indie/content.py:815` |
 | `GET /indie/ebooks` | `get_public_ebooks` | `backend/app/api/v1/indie_content.py:816` |
 | `GET /indie/ebooks/mine` | `list_my_ebooks` | `backend/app/api/v1/indie/content.py:289` |
@@ -5834,14 +5264,8 @@ These endpoints require authentication but allow **any authenticated user**
 | `DELETE /knowledge/admin/entries/{entry_id}` | `delete_knowledge_entry` | `backend/app/api/v1/knowledge_base.py:355` |
 | `GET /knowledge/admin/entries/{entry_id}` | `get_admin_knowledge_entry` | `backend/app/api/v1/knowledge_base.py:302` |
 | `PUT /knowledge/admin/entries/{entry_id}` | `update_knowledge_entry` | `backend/app/api/v1/knowledge_base.py:324` |
-| `POST /learning-paths` | `create_learning_path` | `backend/app/api/v1/learning_paths.py:357` |
-| `DELETE /learning-paths/courses/{path_course_id}` | `remove_course_from_path` | `backend/app/api/v1/learning_paths.py:455` |
 | `GET /learning-paths/courses/{path_course_id}` | `get_courses__path_course_id_` | `backend/app/api/v1/learning_paths.py:472` |
-| `PUT /learning-paths/courses/{path_course_id}` | `update_path_course` | `backend/app/api/v1/learning_paths.py:433` |
 | `GET /learning-paths/enrollments/my` | `get_my_enrollments` | `backend/app/api/v1/learning_paths.py:250` |
-| `DELETE /learning-paths/{path_id}` | `delete_learning_path` | `backend/app/api/v1/learning_paths.py:395` |
-| `PUT /learning-paths/{path_id}` | `update_learning_path` | `backend/app/api/v1/learning_paths.py:373` |
-| `POST /learning-paths/{path_id}/courses` | `add_course_to_path` | `backend/app/api/v1/learning_paths.py:416` |
 | `GET /learning-paths/{path_id}/enroll` | `enroll_in_path` | `backend/app/api/v1/learning_paths.py:164` |
 | `POST /learning-paths/{path_id}/enroll` | `enroll_in_path` | `backend/app/api/v1/learning_paths.py:164` |
 | `GET /learning-paths/{path_id}/progress` | `update_course_progress` | `backend/app/api/v1/learning_paths.py:327` |
@@ -5884,10 +5308,7 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /learning/courses/{course_id}/enroll` | `enroll_in_course` | `backend/app/api/v1/learning.py:622` |
 | `GET /learning/courses/{course_id}/modules` | `get_courses__course_id__modules` | `backend/app/api/v1/learning.py:1090` |
 | `POST /learning/courses/{course_id}/modules` | `create_module` | `backend/app/api/v1/learning.py:476` |
-| `POST /learning/external-resources` | `create_external_resource` | `backend/app/api/v1/learning.py:860` |
 | `GET /learning/external-resources/user/enrollments` | `get_user_external_resource_enrollments` | `backend/app/api/v1/learning.py:1046` |
-| `DELETE /learning/external-resources/{resource_id}` | `delete_external_resource` | `backend/app/api/v1/learning.py:907` |
-| `PATCH /learning/external-resources/{resource_id}` | `update_external_resource` | `backend/app/api/v1/learning.py:884` |
 | `GET /learning/external-resources/{resource_id}/click` | `get_external_resources__resource_id__click` | `backend/app/api/v1/learning.py:1118` |
 | `POST /learning/external-resources/{resource_id}/click` | `track_external_resource_click` | `backend/app/api/v1/learning.py:923` |
 | `GET /learning/external-resources/{resource_id}/complete` | `get_external_resources__resource_id__complete` | `backend/app/api/v1/learning.py:1140` |
@@ -5917,9 +5338,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /learning/preferences` | `get_preferences` | `backend/app/api/v1/learning_lessons.py:174` |
 | `PUT /learning/preferences` | `update_preferences` | `backend/app/api/v1/learning_lessons.py:193` |
 | `GET /learning/progress/{course_id}` | `get_course_progress` | `backend/app/api/v1/learning.py:748` |
-| `POST /library-agents` | `create_agent` | `backend/app/api/v1/library_agents.py:272` |
-| `POST /library-agents/knowledge` | `add_knowledge` | `backend/app/api/v1/library_agents.py:321` |
-| `PUT /library-agents/{agent_id}` | `update_agent` | `backend/app/api/v1/library_agents.py:298` |
 | `POST /lifecycle/events` | `create_manual_lifecycle_event` | `backend/app/api/v1/lifecycle.py:168` |
 | `GET /lifecycle/item-copy/{copy_id}` | `get_item_copy_lifecycle` | `backend/app/api/v1/lifecycle.py:54` |
 | `GET /lifecycle/item/{item_id}` | `get_catalog_item_lifecycle` | `backend/app/api/v1/lifecycle.py:126` |
@@ -5945,10 +5363,8 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /makerspace/certifications/{certification_id}/submit-quiz` | `submit_quiz` | `backend/app/api/v1/makerspace.py:257` |
 | `POST /makerspace/certifications/{certification_id}/submit-quiz` | `submit_quiz` | `backend/app/api/v1/makerspace.py:1604` |
 | `POST /makerspace/jobs` | `submit_job` | `backend/app/api/v1/makerspace.py:477` |
-| `GET /makerspace/jobs/number/{job_number}` | `get_job_by_number` | `backend/app/api/v1/makerspace.py:630` |
 | `POST /makerspace/jobs/upload` | `upload_job_file` | `backend/app/api/v1/makerspace.py:509` |
 | `DELETE /makerspace/jobs/{job_id}` | `cancel_job` | `backend/app/api/v1/makerspace.py:656` |
-| `GET /makerspace/jobs/{job_id}` | `get_job` | `backend/app/api/v1/makerspace.py:604` |
 | `GET /makerspace/my/certifications` | `get_my_certifications` | `backend/app/api/v1/makerspace.py:187` |
 | `GET /makerspace/my/jobs` | `get_my_jobs` | `backend/app/api/v1/makerspace.py:436` |
 | `GET /makerspace/my/reservations` | `get_my_reservations` | `backend/app/api/v1/makerspace.py:303` |
@@ -5956,7 +5372,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /makerspace/my/workshops` | `get_my_workshop_registrations` | `backend/app/api/v1/makerspace.py:1306` |
 | `POST /makerspace/reservations` | `create_reservation` | `backend/app/api/v1/makerspace.py:349` |
 | `DELETE /makerspace/reservations/{reservation_id}` | `cancel_reservation` | `backend/app/api/v1/makerspace.py:407` |
-| `GET /makerspace/reservations/{reservation_id}` | `get_reservation` | `backend/app/api/v1/makerspace.py:377` |
 | `GET /makerspace/waitlist` | `join_waitlist` | `backend/app/api/v1/makerspace.py:945` |
 | `POST /makerspace/waitlist` | `join_waitlist` | `backend/app/api/v1/makerspace.py:945` |
 | `DELETE /makerspace/waitlist/{waitlist_id}` | `leave_waitlist` | `backend/app/api/v1/makerspace.py:1048` |
@@ -5966,8 +5381,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /makerspace/workshops/{workshop_id}/register` | `register_for_workshop` | `backend/app/api/v1/makerspace.py:1217` |
 | `DELETE /makerspace/workshops/{workshop_id}/registration` | `cancel_workshop_registration` | `backend/app/api/v1/makerspace.py:1354` |
 | `GET /makerspace/workshops/{workshop_id}/registration` | `cancel_workshop_registration` | `backend/app/api/v1/makerspace.py:1354` |
-| `GET /marketing/admin/interests` | `get_admin_interests` | `backend/app/api/v1/marketing.py:860` |
-| `POST /marketing/admin/interests` | `create_interest_category` | `backend/app/api/v1/marketing.py:880` |
 | `GET /marketing/alerts` | `list_my_alerts` | `backend/app/api/v1/marketing.py:530` |
 | `POST /marketing/alerts` | `create_arrival_alert` | `backend/app/api/v1/marketing.py:571` |
 | `DELETE /marketing/alerts/{alert_id}` | `delete_arrival_alert` | `backend/app/api/v1/marketing.py:658` |
@@ -6019,7 +5432,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `PATCH /onboarding/{onboarding_id}/pre-arrival-checklist/{item_id}` | `update_checklist_item` | `backend/app/api/v1/onboarding.py:245` |
 | `PATCH /onboarding/{onboarding_id}/training-assignments/{assignment_id}` | `update_training_assignment` | `backend/app/api/v1/onboarding.py:367` |
 | `PATCH /organization-features` | `patch_organization_features` | `backend/app/api/v1/organization_features.py:83` |
-| `PUT /organization-features` | `update_organization_features` | `backend/app/api/v1/organization_features.py:46` |
 | `GET /outreach/bulk-checkouts/{checkout_id}/items` | `get_bulk_checkouts__checkout_id__items` | `backend/app/api/v1/outreach.py:1981` |
 | `GET /outreach/bulk-checkouts/{checkout_id}/return` | `get_bulk_checkouts__checkout_id__return_status` | `backend/app/api/v1/outreach.py:1992` |
 | `GET /outreach/bulk-checkouts/{checkout_id}/return-all` | `get_bulk_checkouts__checkout_id__return_all_status` | `backend/app/api/v1/outreach.py:2003` |
@@ -6127,14 +5539,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /privacy/export/complete` | `export_complete_data` | `backend/app/api/v1/privacy.py:1970` |
 | `GET /privacy/settings` | `get_privacy_settings` | `backend/app/api/v1/privacy.py:1461` |
 | `PUT /privacy/settings` | `update_privacy_settings` | `backend/app/api/v1/privacy.py:1475` |
-| `POST /privacy/staff/corrections/{correction_id}/approve` | `staff_approve_correction` | `backend/app/api/v1/privacy.py:1821` |
-| `POST /privacy/staff/corrections/{correction_id}/reject` | `staff_reject_correction` | `backend/app/api/v1/privacy.py:1879` |
-| `POST /privacy/staff/data-sharing` | `staff_record_data_sharing` | `backend/app/api/v1/privacy.py:2268` |
-| `GET /privacy/staff/initiate-deletion` | `staff_initiate_deletion` | `backend/app/api/v1/privacy.py:1096` |
-| `POST /privacy/staff/initiate-deletion` | `staff_initiate_deletion` | `backend/app/api/v1/privacy.py:1096` |
-| `GET /privacy/staff/patron/{patron_id}/cancel-deletion` | `staff_cancel_patron_deletion` | `backend/app/api/v1/privacy.py:1221` |
-| `POST /privacy/staff/patron/{patron_id}/cancel-deletion` | `staff_cancel_patron_deletion` | `backend/app/api/v1/privacy.py:1221` |
-| `GET /privacy/staff/patron/{patron_id}/deletion-eligibility` | `staff_check_patron_deletion_eligibility` | `backend/app/api/v1/privacy.py:1196` |
 | `POST /providers` | `create_provider` | `backend/app/api/v1/legal/providers.py:102` |
 | `POST /pto-promotion/batch-send-reminders` | `batch_send_reminders` | `backend/app/api/v1/pto_promotion.py:339` |
 | `POST /pto-promotion/create-celebration/{request_id}` | `create_celebration` | `backend/app/api/v1/pto_promotion.py:280` |
@@ -6164,39 +5568,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /pto/requests/{request_id}/inbox-return` | `get_inbox_return_schedule` | `backend/app/api/v1/pto.py:303` |
 | `GET /pto/team-coverage` | `get_team_coverage` | `backend/app/api/v1/pto.py:428` |
 | `GET /pto/upcoming` | `get_upcoming_pto` | `backend/app/api/v1/pto.py:246` |
-| `GET /public-records` | `list_requests` | `backend/app/api/v1/public_records.py:242` |
-| `POST /public-records` | `create_request` | `backend/app/api/v1/public_records.py:199` |
-| `GET /public-records/disclosure-log/{year}` | `get_disclosure_log` | `backend/app/api/v1/public_records.py:347` |
-| `GET /public-records/overdue` | `get_overdue_requests` | `backend/app/api/v1/public_records.py:298` |
-| `GET /public-records/statistics/{year}` | `get_statistics` | `backend/app/api/v1/public_records.py:330` |
-| `GET /public-records/{request_id}` | `get_request` | `backend/app/api/v1/public_records.py:366` |
-| `GET /public-records/{request_id}/acknowledge` | `acknowledge_request` | `backend/app/api/v1/public_records.py:452` |
-| `POST /public-records/{request_id}/acknowledge` | `acknowledge_request` | `backend/app/api/v1/public_records.py:452` |
-| `GET /public-records/{request_id}/appeal` | `record_appeal` | `backend/app/api/v1/public_records.py:836` |
-| `POST /public-records/{request_id}/appeal` | `record_appeal` | `backend/app/api/v1/public_records.py:836` |
-| `GET /public-records/{request_id}/appeal-decision` | `record_appeal_decision` | `backend/app/api/v1/public_records.py:867` |
-| `POST /public-records/{request_id}/appeal-decision` | `record_appeal_decision` | `backend/app/api/v1/public_records.py:867` |
-| `GET /public-records/{request_id}/assign` | `assign_request` | `backend/app/api/v1/public_records.py:515` |
-| `POST /public-records/{request_id}/assign` | `assign_request` | `backend/app/api/v1/public_records.py:515` |
-| `GET /public-records/{request_id}/audit-log` | `get_audit_log` | `backend/app/api/v1/public_records.py:902` |
-| `GET /public-records/{request_id}/deny` | `deny_request` | `backend/app/api/v1/public_records.py:800` |
-| `POST /public-records/{request_id}/deny` | `deny_request` | `backend/app/api/v1/public_records.py:800` |
-| `GET /public-records/{request_id}/estimate-fees` | `estimate_fees` | `backend/app/api/v1/public_records.py:581` |
-| `POST /public-records/{request_id}/estimate-fees` | `estimate_fees` | `backend/app/api/v1/public_records.py:581` |
-| `GET /public-records/{request_id}/extend` | `grant_extension` | `backend/app/api/v1/public_records.py:546` |
-| `POST /public-records/{request_id}/extend` | `grant_extension` | `backend/app/api/v1/public_records.py:546` |
-| `GET /public-records/{request_id}/notes` | `add_note` | `backend/app/api/v1/public_records.py:935` |
-| `POST /public-records/{request_id}/notes` | `add_note` | `backend/app/api/v1/public_records.py:935` |
-| `GET /public-records/{request_id}/record-payment` | `record_fee_payment` | `backend/app/api/v1/public_records.py:651` |
-| `POST /public-records/{request_id}/record-payment` | `record_fee_payment` | `backend/app/api/v1/public_records.py:651` |
-| `GET /public-records/{request_id}/redactions` | `get_redactions` | `backend/app/api/v1/public_records.py:721` |
-| `POST /public-records/{request_id}/redactions` | `add_redaction` | `backend/app/api/v1/public_records.py:685` |
-| `GET /public-records/{request_id}/respond` | `record_response` | `backend/app/api/v1/public_records.py:759` |
-| `POST /public-records/{request_id}/respond` | `record_response` | `backend/app/api/v1/public_records.py:759` |
-| `GET /public-records/{request_id}/status` | `update_status` | `backend/app/api/v1/public_records.py:483` |
-| `POST /public-records/{request_id}/status` | `update_status` | `backend/app/api/v1/public_records.py:483` |
-| `GET /public-records/{request_id}/waive-fees` | `waive_fees` | `backend/app/api/v1/public_records.py:620` |
-| `POST /public-records/{request_id}/waive-fees` | `waive_fees` | `backend/app/api/v1/public_records.py:620` |
 | `POST /publishers` | `create_publisher` | `backend/app/api/v1/publishers.py:104` |
 | `POST /publishers/magazines` | `create_magazine` | `backend/app/api/v1/publishers.py:206` |
 | `POST /publishers/metadata` | `create_manga_metadata` | `backend/app/api/v1/publishers.py:380` |
@@ -6205,22 +5576,9 @@ These endpoints require authentication but allow **any authenticated user**
 | `PATCH /publishers/{publisher_id}` | `update_publisher` | `backend/app/api/v1/publishers.py:152` |
 | `POST /purchase-requests` | `submit_purchase_request` | `backend/app/api/v1/purchase_requests.py:81` |
 | `GET /purchase-requests/check-duplicate` | `check_duplicate_endpoint` | `backend/app/api/v1/purchase_requests.py:211` |
-| `GET /purchase-requests/decline-templates` | `list_decline_templates` | `backend/app/api/v1/purchase_requests.py:580` |
-| `POST /purchase-requests/decline-templates` | `create_decline_template` | `backend/app/api/v1/purchase_requests.py:595` |
-| `DELETE /purchase-requests/decline-templates/{template_id}` | `delete_decline_template` | `backend/app/api/v1/purchase_requests.py:648` |
-| `PUT /purchase-requests/decline-templates/{template_id}` | `update_decline_template` | `backend/app/api/v1/purchase_requests.py:625` |
 | `GET /purchase-requests/mine` | `list_my_requests` | `backend/app/api/v1/purchase_requests.py:138` |
 | `GET /purchase-requests/mine/{request_id}` | `get_my_request` | `backend/app/api/v1/purchase_requests.py:177` |
 | `POST /purchase-requests/mine/{request_id}/cancel` | `cancel_my_request` | `backend/app/api/v1/purchase_requests.py:190` |
-| `GET /purchase-requests/queue` | `staff_review_queue` | `backend/app/api/v1/purchase_requests.py:226` |
-| `POST /purchase-requests/queue/bulk-approve` | `staff_bulk_approve` | `backend/app/api/v1/purchase_requests.py:391` |
-| `POST /purchase-requests/queue/bulk-decline` | `staff_bulk_decline` | `backend/app/api/v1/purchase_requests.py:437` |
-| `GET /purchase-requests/queue/{request_id}` | `staff_get_request` | `backend/app/api/v1/purchase_requests.py:290` |
-| `POST /purchase-requests/queue/{request_id}/approve` | `staff_approve_request` | `backend/app/api/v1/purchase_requests.py:320` |
-| `POST /purchase-requests/queue/{request_id}/decline` | `staff_decline_request` | `backend/app/api/v1/purchase_requests.py:352` |
-| `POST /purchase-requests/queue/{request_id}/link-order` | `staff_link_to_order` | `backend/app/api/v1/purchase_requests.py:491` |
-| `POST /purchase-requests/queue/{request_id}/mark-received` | `staff_mark_received` | `backend/app/api/v1/purchase_requests.py:530` |
-| `GET /purchase-requests/stats` | `staff_fulfillment_stats` | `backend/app/api/v1/purchase_requests.py:567` |
 | `GET /reading-minutes/leaderboard` | `get_reading_leaderboard` | `backend/app/api/v1/reading_minutes.py:169` |
 | `GET /reading-minutes/log` | `get_log` | `backend/app/api/v1/reading_minutes.py:194` |
 | `POST /reading-minutes/log` | `log_reading_time` | `backend/app/api/v1/reading_minutes.py:86` |
@@ -6228,33 +5586,20 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /reading-programs/join` | `get_join` | `backend/app/api/v1/reading_programs.py:1697` |
 | `POST /reading-programs/join` | `join_reading_program` | `backend/app/api/v1/reading_programs.py:1376` |
 | `GET /reading-programs/log-entries` | `get_log_entries` | `backend/app/api/v1/reading_programs.py:1746` |
-| `POST /reading-programs/log-entries` | `create_log_entry` | `backend/app/api/v1/reading_programs.py:774` |
 | `GET /reading-programs/log-entries-with-achievements` | `get_log_entries_with_achievements` | `backend/app/api/v1/reading_programs.py:1775` |
-| `POST /reading-programs/log-entries-with-achievements` | `create_log_entry_with_achievements` | `backend/app/api/v1/reading_programs.py:1269` |
 | `GET /reading-programs/log-entries/my` | `get_my_log_entries` | `backend/app/api/v1/reading_programs.py:833` |
 | `GET /reading-programs/log-reading` | `get_log_reading` | `backend/app/api/v1/reading_programs.py:1829` |
 | `POST /reading-programs/log-reading` | `log_reading` | `backend/app/api/v1/reading_programs.py:1617` |
 | `GET /reading-programs/my-programs` | `get_my_programs` | `backend/app/api/v1/reading_programs.py:1443` |
-| `POST /reading-programs/programs` | `create_reading_program` | `backend/app/api/v1/reading_programs.py:186` |
-| `DELETE /reading-programs/programs/{program_id}` | `delete_reading_program` | `backend/app/api/v1/reading_programs.py:492` |
-| `PUT /reading-programs/programs/{program_id}` | `update_reading_program` | `backend/app/api/v1/reading_programs.py:441` |
-| `POST /reading-programs/programs/{program_id}/launch-summer` | `launch_summer_reading_automation` | `backend/app/api/v1/reading_programs.py:221` |
 | `GET /reading-programs/programs/{program_id}/leaderboard` | `get_program_leaderboard` | `backend/app/api/v1/reading_programs.py:976` |
 | `GET /reading-programs/progress` | `get_reading_progress` | `backend/app/api/v1/reading_programs.py:1530` |
-| `GET /reading-programs/progress/{registration_id}` | `get_program_progress` | `backend/app/api/v1/reading_programs.py:870` |
-| `GET /reading-programs/registrations` | `list_registrations` | `backend/app/api/v1/reading_programs.py:538` |
 | `POST /reading-programs/registrations` | `register_for_program` | `backend/app/api/v1/reading_programs.py:635` |
 | `GET /reading-programs/registrations/my` | `get_my_registrations` | `backend/app/api/v1/reading_programs.py:697` |
-| `GET /reading-programs/registrations/{registration_id}/badges` | `get_badge_progress` | `backend/app/api/v1/reading_programs.py:1240` |
-| `GET /reading-programs/registrations/{registration_id}/streak` | `get_registration_streak` | `backend/app/api/v1/reading_programs.py:1140` |
 | `GET /reading/achievements` | `get_achievements` | `backend/app/api/v1/reading.py:415` |
 | `GET /reading/balance` | `get_reading_balance` | `backend/app/api/v1/reading.py:278` |
-| `GET /reading/certificates/admin/certificates` | `list_all_certificates` | `backend/app/api/v1/reading_certificates.py:234` |
-| `PUT /reading/certificates/admin/certificates/{id}/verify` | `verify_certificate_admin` | `backend/app/api/v1/reading_certificates.py:253` |
 | `GET /reading/certificates/my/certificates` | `get_user_certificates` | `backend/app/api/v1/reading_certificates.py:193` |
 | `POST /reading/certificates/registrations/{registration_id}/certificate/generate` | `generate_certificate` | `backend/app/api/v1/reading_certificates.py:139` |
 | `GET /reading/certificates/{certificate_code}/download` | `download_certificate_pdf` | `backend/app/api/v1/reading_certificates.py:175` |
-| `POST /reading/certificates/{id}/email` | `send_certificate_email` | `backend/app/api/v1/reading_certificates.py:209` |
 | `GET /reading/community` | `get_community_stats` | `backend/app/api/v1/reading.py:450` |
 | `POST /reading/export` | `create_reading_export` | `backend/app/api/v1/reading.py:532` |
 | `GET /reading/insights/genre-breakdown` | `get_genre_breakdown` | `backend/app/api/v1/patron_reading_insights.py:32` |
@@ -6264,9 +5609,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /reading/insights/year-in-review` | `get_year_in_review` | `backend/app/api/v1/patron_reading_insights.py:50` |
 | `GET /reading/leaderboard` | `get_reading_leaderboard` | `backend/app/api/v1/reading.py:493` |
 | `GET /reading/leaderboards` | `list_active_leaderboards` | `backend/app/api/v1/reading_leaderboards.py:186` |
-| `POST /reading/leaderboards/admin/create` | `create_leaderboard` | `backend/app/api/v1/reading_leaderboards.py:282` |
-| `PUT /reading/leaderboards/admin/{id}` | `update_leaderboard` | `backend/app/api/v1/reading_leaderboards.py:314` |
-| `POST /reading/leaderboards/admin/{id}/recalculate` | `recalculate_rankings` | `backend/app/api/v1/reading_leaderboards.py:334` |
 | `GET /reading/leaderboards/programs/{program_id}/leaderboards` | `get_program_leaderboards` | `backend/app/api/v1/reading_leaderboards.py:259` |
 | `GET /reading/leaderboards/{leaderboard_id}` | `get_leaderboard_entries` | `backend/app/api/v1/reading_leaderboards.py:203` |
 | `GET /reading/leaderboards/{leaderboard_id}/my-rank` | `get_user_rank` | `backend/app/api/v1/reading_leaderboards.py:223` |
@@ -6275,126 +5617,23 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /reading/log` | `submit_reading_log` | `backend/app/api/v1/reading.py:309` |
 | `GET /reading/logs` | `get_my_reading_logs` | `backend/app/api/v1/reading.py:371` |
 | `GET /reading/my-stats` | `get_my_reading_stats` | `backend/app/api/v1/reading.py:390` |
-| `GET /reading/pending` | `get_pending_logs` | `backend/app/api/v1/reading.py:653` |
-| `GET /reading/prizes/admin/redemptions` | `list_all_redemptions` | `backend/app/api/v1/reading_prizes.py:254` |
-| `PUT /reading/prizes/admin/redemptions/{id}/approve` | `approve_redemption` | `backend/app/api/v1/reading_prizes.py:273` |
-| `PUT /reading/prizes/admin/redemptions/{id}/cancel` | `cancel_redemption` | `backend/app/api/v1/reading_prizes.py:314` |
-| `PUT /reading/prizes/admin/redemptions/{id}/deliver` | `mark_redemption_delivered` | `backend/app/api/v1/reading_prizes.py:294` |
 | `GET /reading/prizes/my/redemptions` | `get_user_redemptions` | `backend/app/api/v1/reading_prizes.py:233` |
 | `GET /reading/prizes/prizes/{prize_id}` | `get_prize_details` | `backend/app/api/v1/reading_prizes.py:202` |
 | `POST /reading/prizes/prizes/{prize_id}/redeem` | `redeem_prize` | `backend/app/api/v1/reading_prizes.py:220` |
 | `GET /reading/prizes/programs/{program_id}/prizes` | `list_prizes_for_program` | `backend/app/api/v1/reading_prizes.py:176` |
-| `GET /reading/stats` | `get_program_stats` | `backend/app/api/v1/reading.py:727` |
-| `GET /reading/{log_id}/review` | `review_reading_log` | `backend/app/api/v1/reading.py:675` |
-| `POST /reading/{log_id}/review` | `review_reading_log` | `backend/app/api/v1/reading.py:675` |
 | `GET /releases/authors` | `list_followed_authors` | `backend/app/api/v1/releases.py:125` |
 | `GET /releases/authors/create-and-follow` | `get_create_follow_info` | `backend/app/api/v1/releases.py:212` |
 | `POST /releases/authors/create-and-follow` | `create_and_follow_author` | `backend/app/api/v1/releases.py:226` |
 | `GET /releases/authors/search` | `search_authors` | `backend/app/api/v1/releases.py:69` |
 | `DELETE /releases/authors/{author_id}/follow` | `unfollow_author` | `backend/app/api/v1/releases.py:188` |
 | `POST /releases/authors/{author_id}/follow` | `follow_author` | `backend/app/api/v1/releases.py:156` |
-| `GET /releases/librarian/create-po` | `get_librarian_create_po` | `backend/app/api/v1/releases.py:771` |
-| `POST /releases/librarian/create-po` | `create_po_from_releases` | `backend/app/api/v1/releases.py:457` |
-| `GET /releases/librarian/refresh-all` | `get_librarian_refresh_all` | `backend/app/api/v1/releases.py:822` |
-| `POST /releases/librarian/refresh-all` | `refresh_all_authors` | `backend/app/api/v1/releases.py:593` |
-| `GET /releases/librarian/refresh-author/{author_id}` | `get_librarian_refresh_author_info` | `backend/app/api/v1/releases.py:870` |
-| `POST /releases/librarian/refresh-author/{author_id}` | `refresh_author` | `backend/app/api/v1/releases.py:576` |
-| `GET /releases/librarian/releases` | `get_librarian_releases` | `backend/app/api/v1/releases.py:379` |
 | `GET /releases/my-releases` | `get_my_releases` | `backend/app/api/v1/releases.py:281` |
-| `GET /releases/staff/authors` | `list_all_authors` | `backend/app/api/v1/releases.py:659` |
-| `POST /releases/staff/authors` | `create_author` | `backend/app/api/v1/releases.py:642` |
-| `GET /reports/analytics/circulation` | `get_circulation_analytics` | `backend/app/api/v1/reports.py:559` |
-| `GET /reports/analytics/circulation-trends` | `get_circulation_trends` | `backend/app/api/v1/reports.py:681` |
-| `GET /reports/analytics/collection-health` | `get_collection_health_analytics` | `backend/app/api/v1/reports.py:598` |
-| `GET /reports/analytics/dashboard` | `get_analytics_dashboard` | `backend/app/api/v1/reports.py:518` |
-| `GET /reports/analytics/drifting-items` | `get_drifting_items` | `backend/app/api/v1/reports.py:887` |
-| `GET /reports/analytics/fines` | `get_fine_analytics` | `backend/app/api/v1/reports.py:610` |
-| `GET /reports/analytics/patron-engagement` | `get_patron_engagement_analytics` | `backend/app/api/v1/reports.py:585` |
-| `GET /reports/analytics/popular-items` | `get_popular_items` | `backend/app/api/v1/reports.py:623` |
-| `GET /reports/analytics/reading` | `get_reading_analytics` | `backend/app/api/v1/reports.py:572` |
-| `GET /reports/analytics/top-readers` | `get_top_readers` | `backend/app/api/v1/reports.py:760` |
-| `GET /reports/circulation/daily` | `get_daily_stats` | `backend/app/api/v1/reports.py:46` |
-| `GET /reports/circulation/fines` | `get_fine_stats` | `backend/app/api/v1/reports.py:373` |
-| `GET /reports/circulation/holds` | `get_hold_stats` | `backend/app/api/v1/reports.py:323` |
-| `GET /reports/circulation/overdue` | `get_overdue_items` | `backend/app/api/v1/reports.py:106` |
-| `GET /reports/circulation/popular` | `get_popular_items` | `backend/app/api/v1/reports.py:262` |
-| `GET /reports/circulation/trends` | `get_circulation_trends` | `backend/app/api/v1/reports.py:430` |
-| `GET /reports/inventory/summary` | `get_inventory_summary` | `backend/app/api/v1/reports.py:475` |
-| `DELETE /review-responses/event-response/{response_id}` | `delete_event_review_response` | `backend/app/api/v1/review_responses.py:157` |
 | `GET /review-responses/event-response/{response_id}` | `get_event_response__response_id_` | `backend/app/api/v1/review_responses.py:532` |
-| `PUT /review-responses/event-response/{response_id}` | `update_event_review_response` | `backend/app/api/v1/review_responses.py:128` |
 | `GET /review-responses/event-response/{response_id}/approve` | `get_event_response__response_id__approve` | `backend/app/api/v1/review_responses.py:543` |
-| `POST /review-responses/event/{review_id}` | `create_event_review_response` | `backend/app/api/v1/review_responses.py:60` |
-| `DELETE /review-responses/indie-ebook-response/{response_id}` | `delete_indie_ebook_review_response` | `backend/app/api/v1/review_responses.py:478` |
 | `GET /review-responses/indie-ebook-response/{response_id}` | `get_indie_ebook_response__response_id_` | `backend/app/api/v1/review_responses.py:554` |
-| `PUT /review-responses/indie-ebook-response/{response_id}` | `update_indie_ebook_review_response` | `backend/app/api/v1/review_responses.py:449` |
 | `GET /review-responses/indie-ebook-response/{response_id}/approve` | `get_indie_ebook_response__response_id__approve` | `backend/app/api/v1/review_responses.py:565` |
-| `POST /review-responses/indie-ebook/{borrow_id}` | `create_indie_ebook_review_response` | `backend/app/api/v1/review_responses.py:372` |
-| `DELETE /review-responses/strain-response/{response_id}` | `delete_strain_review_response` | `backend/app/api/v1/review_responses.py:313` |
-| `GET /review-responses/strain-response/{response_id}` | `delete_strain_review_response` | `backend/app/api/v1/review_responses.py:313` |
-| `PUT /review-responses/strain-response/{response_id}` | `update_strain_review_response` | `backend/app/api/v1/review_responses.py:283` |
-| `POST /review-responses/strain/{review_id}` | `create_strain_review_response` | `backend/app/api/v1/review_responses.py:215` |
-| `GET /rfid/batch-checkin` | `get_batch_checkin_info` | `backend/app/api/v1/rfid.py:562` |
-| `POST /rfid/batch-checkin` | `batch_checkin` | `backend/app/api/v1/rfid.py:578` |
-| `GET /rfid/batch-checkout` | `get_batch_checkout_info` | `backend/app/api/v1/rfid.py:504` |
-| `POST /rfid/batch-checkout` | `batch_checkout` | `backend/app/api/v1/rfid.py:521` |
-| `GET /rfid/dashboard` | `get_dashboard` | `backend/app/api/v1/rfid.py:848` |
 | `GET /rfid/inventory/scan/{session_id}` | `get_inventory_scan__session_id_` | `backend/app/api/v1/rfid.py:1031` |
-| `POST /rfid/inventory/scan/{session_id}` | `process_inventory_scan` | `backend/app/api/v1/rfid.py:750` |
 | `GET /rfid/inventory/start` | `get_inventory_start` | `backend/app/api/v1/rfid.py:1042` |
-| `POST /rfid/inventory/start` | `start_inventory_session` | `backend/app/api/v1/rfid.py:727` |
-| `GET /rfid/missing-items` | `find_missing_items` | `backend/app/api/v1/rfid.py:827` |
-| `POST /rfid/missing-items` | `find_missing_items` | `backend/app/api/v1/rfid.py:827` |
-| `GET /rfid/readers` | `list_readers` | `backend/app/api/v1/rfid.py:67` |
-| `POST /rfid/readers` | `create_reader` | `backend/app/api/v1/rfid.py:112` |
-| `DELETE /rfid/readers/{reader_id}` | `delete_reader` | `backend/app/api/v1/rfid.py:191` |
-| `GET /rfid/readers/{reader_id}` | `get_reader` | `backend/app/api/v1/rfid.py:135` |
-| `PATCH /rfid/readers/{reader_id}` | `update_reader` | `backend/app/api/v1/rfid.py:148` |
-| `GET /rfid/readers/{reader_id}/heartbeat` | `reader_heartbeat` | `backend/app/api/v1/rfid.py:170` |
-| `POST /rfid/readers/{reader_id}/heartbeat` | `reader_heartbeat` | `backend/app/api/v1/rfid.py:170` |
-| `GET /rfid/security/alerts` | `list_security_alerts` | `backend/app/api/v1/rfid.py:601` |
-| `POST /rfid/security/alerts` | `create_security_alert` | `backend/app/api/v1/rfid.py:661` |
-| `GET /rfid/security/alerts/{alert_id}/resolve` | `resolve_security_alert` | `backend/app/api/v1/rfid.py:703` |
-| `POST /rfid/security/alerts/{alert_id}/resolve` | `resolve_security_alert` | `backend/app/api/v1/rfid.py:703` |
-| `POST /rfid/sessions` | `create_session` | `backend/app/api/v1/rfid.py:375` |
-| `GET /rfid/sessions/{session_id}` | `get_session` | `backend/app/api/v1/rfid.py:398` |
-| `GET /rfid/sessions/{session_id}/end` | `end_session` | `backend/app/api/v1/rfid.py:429` |
-| `POST /rfid/sessions/{session_id}/end` | `end_session` | `backend/app/api/v1/rfid.py:429` |
-| `GET /rfid/sessions/{session_id}/scan` | `record_scan` | `backend/app/api/v1/rfid.py:463` |
-| `POST /rfid/sessions/{session_id}/scan` | `record_scan` | `backend/app/api/v1/rfid.py:463` |
-| `GET /rfid/sessions/{session_id}/scans` | `get_session_scans` | `backend/app/api/v1/rfid.py:444` |
-| `GET /rfid/shelf-read/start` | `start_shelf_read` | `backend/app/api/v1/rfid.py:790` |
-| `POST /rfid/shelf-read/start` | `start_shelf_read` | `backend/app/api/v1/rfid.py:790` |
-| `GET /rfid/shelf-read/{session_id}/results` | `get_shelf_read_results` | `backend/app/api/v1/rfid.py:810` |
-| `GET /rfid/simulator/auto-scan/start` | `get_auto_scan_start_info` | `backend/app/api/v1/rfid_simulator.py:235` |
-| `POST /rfid/simulator/auto-scan/start` | `start_auto_scan` | `backend/app/api/v1/rfid_simulator.py:254` |
-| `GET /rfid/simulator/auto-scan/status` | `get_auto_scan_status` | `backend/app/api/v1/rfid_simulator.py:333` |
-| `GET /rfid/simulator/auto-scan/stop-all` | `get_stop_all_info` | `backend/app/api/v1/rfid_simulator.py:307` |
-| `POST /rfid/simulator/auto-scan/stop-all` | `stop_all_auto_scans` | `backend/app/api/v1/rfid_simulator.py:321` |
-| `GET /rfid/simulator/auto-scan/stop/{session_id}` | `get_stop_scan_info` | `backend/app/api/v1/rfid_simulator.py:278` |
-| `POST /rfid/simulator/auto-scan/stop/{session_id}` | `stop_auto_scan` | `backend/app/api/v1/rfid_simulator.py:294` |
-| `GET /rfid/simulator/batch-scan` | `get_batch_scan_info` | `backend/app/api/v1/rfid_simulator.py:148` |
-| `POST /rfid/simulator/batch-scan` | `simulate_batch_read` | `backend/app/api/v1/rfid_simulator.py:167` |
-| `GET /rfid/simulator/reader-status` | `simulate_reader_status` | `backend/app/api/v1/rfid_simulator.py:215` |
-| `POST /rfid/simulator/reader-status` | `simulate_reader_status` | `backend/app/api/v1/rfid_simulator.py:215` |
-| `POST /rfid/simulator/readers` | `create_simulated_reader` | `backend/app/api/v1/rfid_simulator.py:99` |
-| `GET /rfid/simulator/scan` | `simulate_tag_read` | `backend/app/api/v1/rfid_simulator.py:127` |
-| `POST /rfid/simulator/scan` | `simulate_tag_read` | `backend/app/api/v1/rfid_simulator.py:127` |
-| `GET /rfid/simulator/security-alert` | `simulate_security_alert` | `backend/app/api/v1/rfid_simulator.py:194` |
-| `POST /rfid/simulator/security-alert` | `simulate_security_alert` | `backend/app/api/v1/rfid_simulator.py:194` |
-| `GET /rfid/simulator/test-tags` | `create_test_tags` | `backend/app/api/v1/rfid_simulator.py:345` |
-| `POST /rfid/simulator/test-tags` | `create_test_tags` | `backend/app/api/v1/rfid_simulator.py:345` |
-| `GET /rfid/tags` | `list_tags` | `backend/app/api/v1/rfid.py:210` |
-| `GET /rfid/tags/lookup/{barcode}` | `lookup_tag_by_barcode` | `backend/app/api/v1/rfid.py:357` |
-| `GET /rfid/tags/program` | `program_tag` | `backend/app/api/v1/rfid.py:280` |
-| `POST /rfid/tags/program` | `program_tag` | `backend/app/api/v1/rfid.py:280` |
-| `GET /rfid/tags/{tag_id}` | `get_tag` | `backend/app/api/v1/rfid.py:255` |
-| `PATCH /rfid/tags/{tag_id}` | `update_tag` | `backend/app/api/v1/rfid.py:308` |
-| `GET /rfid/tags/{tag_id}/security` | `set_tag_security` | `backend/app/api/v1/rfid.py:341` |
-| `POST /rfid/tags/{tag_id}/security` | `set_tag_security` | `backend/app/api/v1/rfid.py:341` |
-| `DELETE /rfid/ws/session/{session_id}` | `terminate_websocket_session` | `backend/app/api/v1/rfid.py:1008` |
-| `GET /rfid/ws/session/{session_id}` | `get_websocket_session_info` | `backend/app/api/v1/rfid.py:995` |
-| `GET /rfid/ws/stats` | `websocket_stats` | `backend/app/api/v1/rfid.py:1022` |
 | `GET /rooms/my/reservations` | `get_my_reservations` | `backend/app/api/v1/rooms.py:615` |
 | `DELETE /rooms/my/reservations/{reservation_id}` | `cancel_my_reservation` | `backend/app/api/v1/rooms.py:821` |
 | `GET /rooms/my/reservations/{reservation_id}` | `get_my_reservation` | `backend/app/api/v1/rooms.py:687` |
@@ -6406,42 +5645,13 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /rooms/waitlist` | `join_waitlist` | `backend/app/api/v1/rooms.py:938` |
 | `GET /rooms/{room_id}/reservations` | `create_reservation` | `backend/app/api/v1/rooms.py:503` |
 | `POST /rooms/{room_id}/reservations` | `create_reservation` | `backend/app/api/v1/rooms.py:503` |
-| `POST /rubrics` | `create_rubric` | `backend/app/api/v1/rubrics.py:170` |
-| `DELETE /rubrics/{rubric_id}` | `delete_rubric` | `backend/app/api/v1/rubrics.py:258` |
-| `PUT /rubrics/{rubric_id}` | `update_rubric` | `backend/app/api/v1/rubrics.py:224` |
 | `GET /rubrics/{rubric_id}/assessments` | `list_my_assessments` | `backend/app/api/v1/rubrics.py:510` |
 | `POST /rubrics/{rubric_id}/assessments` | `create_assessment` | `backend/app/api/v1/rubrics.py:439` |
-| `DELETE /rubrics/{rubric_id}/assessments/{assessment_id}` | `delete_assessment` | `backend/app/api/v1/rubrics.py:620` |
-| `GET /rubrics/{rubric_id}/assessments/{assessment_id}` | `get_assessment` | `backend/app/api/v1/rubrics.py:528` |
 | `PUT /rubrics/{rubric_id}/assessments/{assessment_id}` | `update_assessment` | `backend/app/api/v1/rubrics.py:562` |
-| `GET /rubrics/{rubric_id}/criteria` | `add_criterion` | `backend/app/api/v1/rubrics.py:291` |
-| `POST /rubrics/{rubric_id}/criteria` | `add_criterion` | `backend/app/api/v1/rubrics.py:291` |
-| `GET /rubrics/{rubric_id}/criteria/bulk` | `add_criteria_bulk` | `backend/app/api/v1/rubrics.py:329` |
-| `POST /rubrics/{rubric_id}/criteria/bulk` | `add_criteria_bulk` | `backend/app/api/v1/rubrics.py:329` |
-| `DELETE /rubrics/{rubric_id}/criteria/{criterion_id}` | `delete_criterion` | `backend/app/api/v1/rubrics.py:407` |
-| `GET /rubrics/{rubric_id}/criteria/{criterion_id}` | `delete_criterion` | `backend/app/api/v1/rubrics.py:407` |
-| `PUT /rubrics/{rubric_id}/criteria/{criterion_id}` | `update_criterion` | `backend/app/api/v1/rubrics.py:371` |
-| `GET /rubrics/{rubric_id}/stats` | `get_rubric_stats` | `backend/app/api/v1/rubrics.py:658` |
-| `POST /school-partnerships/ambassador-certifications` | `create_ambassador_certification` | `backend/app/api/v1/school_reading_partnerships.py:1292` |
-| `POST /school-partnerships/consultation-slots` | `create_consultation_slot` | `backend/app/api/v1/school_reading_partnerships.py:1347` |
 | `GET /school-partnerships/consultation-slots/{school_id}/my-registrations` | `get_user_consultation_registrations` | `backend/app/api/v1/school_reading_partnerships.py:1462` |
 | `POST /school-partnerships/consultation-slots/{slot_id}/register` | `register_for_consultation` | `backend/app/api/v1/school_reading_partnerships.py:1383` |
 | `DELETE /school-partnerships/consultation-slots/{slot_id}/unregister` | `unregister_from_consultation` | `backend/app/api/v1/school_reading_partnerships.py:1530` |
-| `POST /school-partnerships/family-challenges` | `create_family_reading_challenge` | `backend/app/api/v1/school_reading_partnerships.py:1038` |
 | `POST /school-partnerships/family-challenges/{challenge_id}/register` | `register_family_in_challenge` | `backend/app/api/v1/school_reading_partnerships.py:1091` |
-| `POST /school-partnerships/reading-lists/{list_id}/items` | `add_item_to_reading_list` | `backend/app/api/v1/school_reading_partnerships.py:177` |
-| `DELETE /school-partnerships/reading-lists/{list_id}/items/{item_id}` | `remove_item_from_reading_list` | `backend/app/api/v1/school_reading_partnerships.py:214` |
-| `GET /school-partnerships/reports/school-comparison` | `get_school_comparison_report` | `backend/app/api/v1/school_reading_partnerships.py:593` |
-| `GET /school-partnerships/reports/school-program-impact/{school_id}` | `get_school_program_impact_report` | `backend/app/api/v1/school_reading_partnerships.py:472` |
-| `POST /school-partnerships/schools/{school_id}/badges` | `create_school_badge` | `backend/app/api/v1/school_reading_partnerships.py:247` |
-| `POST /school-partnerships/schools/{school_id}/bulk-checkout-request` | `create_bulk_checkout_request_for_reading_program` | `backend/app/api/v1/school_reading_partnerships.py:678` |
-| `POST /school-partnerships/schools/{school_id}/programs` | `create_school_reading_program` | `backend/app/api/v1/school_reading_partnerships.py:388` |
-| `POST /school-partnerships/schools/{school_id}/reading-lists` | `create_shared_reading_list` | `backend/app/api/v1/school_reading_partnerships.py:92` |
-| `POST /school-partnerships/schools/{school_id}/upgrade-tier/{new_tier}` | `upgrade_partnership_tier` | `backend/app/api/v1/school_reading_partnerships.py:954` |
-| `POST /school-partnerships/take-home-bundles` | `create_take_home_bundle` | `backend/app/api/v1/school_reading_partnerships.py:1124` |
-| `POST /school-partnerships/take-home-bundles/{bundle_id}/distribute` | `distribute_take_home_bundle` | `backend/app/api/v1/school_reading_partnerships.py:1158` |
-| `GET /school-partnerships/teacher-dashboard/{school_id}` | `get_teacher_dashboard` | `backend/app/api/v1/school_reading_partnerships.py:321` |
-| `POST /school-partnerships/training-modules` | `create_training_module` | `backend/app/api/v1/school_reading_partnerships.py:1199` |
 | `POST /school-partnerships/training-modules/{module_id}/start` | `start_training_module` | `backend/app/api/v1/school_reading_partnerships.py:1252` |
 | `GET /series/analytics` | `get_series_analytics` | `backend/app/api/v1/series_management.py:614` |
 | `GET /series/available-next-books` | `get_available_next_books` | `backend/app/api/v1/series_management.py:553` |
@@ -6456,7 +5666,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /series/reading-history` | `log_book_read` | `backend/app/api/v1/series_management.py:167` |
 | `GET /series/reading-history/{series_title}` | `get_reading_history_for_series` | `backend/app/api/v1/series_management.py:203` |
 | `POST /series/reading-history/{work_id}/favorite` | `mark_as_favorite` | `backend/app/api/v1/series_management.py:216` |
-| `POST /series/reading-order` | `add_book_to_series` | `backend/app/api/v1/series_management.py:135` |
 | `GET /series/recommendations` | `get_my_recommendations` | `backend/app/api/v1/series_management.py:377` |
 | `POST /series/recommendations/{rec_id}/click` | `track_recommendation_click` | `backend/app/api/v1/series_management.py:416` |
 | `POST /series/recommendations/{rec_id}/view` | `track_recommendation_view` | `backend/app/api/v1/series_management.py:397` |
@@ -6465,8 +5674,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /series/waitlist` | `add_to_waitlist` | `backend/app/api/v1/series_management.py:316` |
 | `DELETE /series/waitlist/{waitlist_id}` | `remove_from_waitlist` | `backend/app/api/v1/series_management.py:347` |
 | `GET /series/{series_title}/info` | `get_series_info` | `backend/app/api/v1/series_management.py:80` |
-| `PUT /sharing/config` | `update_sharing_config` | `backend/app/api/v1/social_sharing.py:101` |
-| `GET /sharing/stats` | `get_aggregate_share_stats` | `backend/app/api/v1/social_sharing.py:304` |
 | `GET /sharing/track` | `track_share` | `backend/app/api/v1/social_sharing.py:131` |
 | `POST /sharing/track` | `track_share` | `backend/app/api/v1/social_sharing.py:131` |
 | `GET /sharing/user/share-history` | `get_user_share_history` | `backend/app/api/v1/social_sharing.py:474` |
@@ -6526,11 +5733,9 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /staff-knowledge/qa/{qa_id}/upvote` | `upvote_qa_answer` | `backend/app/api/v1/staff/knowledge.py:581` |
 | `GET /staff/guidelines` | `list_staff_guidelines` | `backend/app/api/v1/legal/guides.py:421` |
 | `GET /staff/guidelines/{slug}` | `get_staff_guideline` | `backend/app/api/v1/legal/guides.py:436` |
-| `GET /staff/incident-patterns` | `get_incident_patterns` | `backend/app/api/v1/staff/safety.py:345` |
 | `GET /staff/my-goals` | `get_staff_goals` | `backend/app/api/v1/strategic/goals.py:160` |
 | `GET /staff/outreach/bulk-checkouts/bulk-extend` | `get_bulk_checkouts_bulk_extend_status` | `backend/app/api/v1/staff/outreach.py:1206` |
 | `GET /staff/outreach/deposits/bulk-forfeit` | `get_deposits_bulk_forfeit_status` | `backend/app/api/v1/staff/outreach.py:1216` |
-| `POST /staff/panic-alert` | `activate_panic_alert` | `backend/app/api/v1/staff/safety.py:151` |
 | `GET /staff/rooms/equipment/{equipment_id:int}` | `get_equipment__equipment_id_` | `backend/app/api/v1/staff/rooms.py:1064` |
 | `GET /staff/search/recent` | `get_recent_search_list` | `backend/app/api/v1/staff/staff_search.py:79` |
 | `GET /staff/search/unified` | `unified_search` | `backend/app/api/v1/staff/staff_search.py:47` |
@@ -6580,66 +5785,27 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /storytime/weather-alerts` | `list_weather_alerts` | `backend/app/api/v1/storytime.py:865` |
 | `POST /storytime/weather-alerts` | `create_weather_alert` | `backend/app/api/v1/storytime.py:851` |
 | `POST /storytime/weather-alerts/{alert_id}/apply-cancellations` | `apply_weather_cancellations` | `backend/app/api/v1/storytime.py:887` |
-| `GET /strategic/analytics` | `get_analytics` | `backend/app/api/v1/strategic_board.py:231` |
-| `DELETE /strategic/goals/{goal_id}` | `delete_goal` | `backend/app/api/v1/strategic_goals.py:264` |
 | `GET /strategic/goals/{goal_id}` | `get_goals__goal_id_` | `backend/app/api/v1/strategic_goals.py:310` |
-| `PUT /strategic/goals/{goal_id}` | `update_goal` | `backend/app/api/v1/strategic_goals.py:194` |
 | `GET /strategic/goals/{goal_id}/progress` | `get_goals__goal_id__progress` | `backend/app/api/v1/strategic_goals.py:320` |
-| `POST /strategic/goals/{goal_id}/progress` | `update_goal_progress_endpoint` | `backend/app/api/v1/strategic_goals.py:222` |
 | `GET /strategic/import` | `get_import` | `backend/app/api/v1/strategic_admin.py:615` |
-| `POST /strategic/import` | `import_plan` | `backend/app/api/v1/strategic_admin.py:479` |
 | `DELETE /strategic/milestones/{milestone_id}` | `delete_milestone` | `backend/app/api/v1/strategic_milestones.py:193` |
 | `GET /strategic/milestones/{milestone_id}` | `delete_milestone` | `backend/app/api/v1/strategic_milestones.py:193` |
 | `PUT /strategic/milestones/{milestone_id}` | `update_milestone` | `backend/app/api/v1/strategic_milestones.py:170` |
-| `POST /strategic/plans` | `create_plan_endpoint` | `backend/app/api/v1/strategic_plans.py:221` |
-| `DELETE /strategic/plans/{plan_id}` | `delete_plan` | `backend/app/api/v1/strategic_plans.py:292` |
-| `PUT /strategic/plans/{plan_id}` | `update_plan_endpoint` | `backend/app/api/v1/strategic_plans.py:243` |
-| `GET /strategic/plans/{plan_id}/activate` | `activate_plan` | `backend/app/api/v1/strategic_plans.py:266` |
-| `POST /strategic/plans/{plan_id}/activate` | `activate_plan` | `backend/app/api/v1/strategic_plans.py:266` |
-| `GET /strategic/plans/{plan_id}/board-report` | `get_board_report` | `backend/app/api/v1/strategic_board.py:391` |
-| `GET /strategic/plans/{plan_id}/export` | `export_plan` | `backend/app/api/v1/strategic_admin.py:411` |
-| `POST /strategic/plans/{plan_id}/goals` | `create_goal` | `backend/app/api/v1/strategic_goals.py:128` |
-| `GET /strategic/plans/{plan_id}/goals/reorder` | `reorder_goals` | `backend/app/api/v1/strategic_goals.py:281` |
-| `PUT /strategic/plans/{plan_id}/goals/reorder` | `reorder_goals` | `backend/app/api/v1/strategic_goals.py:281` |
 | `POST /strategic/plans/{plan_id}/milestones` | `create_milestone` | `backend/app/api/v1/strategic_milestones.py:146` |
-| `GET /strategic/staff/my-goals` | `get_staff_goals` | `backend/app/api/v1/strategic_admin.py:568` |
-| `POST /strategic/templates` | `create_template` | `backend/app/api/v1/strategic_admin.py:182` |
-| `GET /strategic/templates/seed` | `seed_default_templates` | `backend/app/api/v1/strategic_admin.py:236` |
-| `POST /strategic/templates/seed` | `seed_default_templates` | `backend/app/api/v1/strategic_admin.py:236` |
-| `DELETE /strategic/templates/{template_id}` | `delete_template` | `backend/app/api/v1/strategic_admin.py:219` |
-| `PUT /strategic/templates/{template_id}` | `update_template` | `backend/app/api/v1/strategic_admin.py:198` |
 | `GET /streaming/availability/bulk` | `get_bulk_availability_info` | `backend/app/api/v1/streaming.py:685` |
 | `POST /streaming/availability/bulk` | `get_bulk_streaming_availability` | `backend/app/api/v1/streaming.py:698` |
 | `GET /streaming/availability/{catalog_item_id}` | `get_streaming_availability` | `backend/app/api/v1/streaming.py:665` |
-| `GET /streaming/budgets` | `get_budgets` | `backend/app/api/v1/streaming.py:229` |
-| `POST /streaming/budgets` | `create_budget` | `backend/app/api/v1/streaming.py:247` |
 | `GET /streaming/checkouts` | `get_my_checkouts` | `backend/app/api/v1/streaming.py:600` |
 | `POST /streaming/checkouts` | `checkout_streaming_content` | `backend/app/api/v1/streaming.py:532` |
-| `GET /streaming/checkouts/patron/{patron_id}` | `get_user_checkouts` | `backend/app/api/v1/streaming.py:617` |
-| `GET /streaming/checkouts/user/{patron_id}` | `get_user_checkouts` | `backend/app/api/v1/streaming.py:617` |
-| `GET /streaming/config` | `get_service_configs` | `backend/app/api/v1/streaming.py:102` |
-| `POST /streaming/config` | `create_service_config` | `backend/app/api/v1/streaming.py:131` |
-| `PATCH /streaming/config/{config_id}` | `update_service_config` | `backend/app/api/v1/streaming.py:175` |
 | `GET /streaming/dashboard` | `get_patron_dashboard` | `backend/app/api/v1/streaming.py:642` |
-| `GET /streaming/dashboard/stats` | `get_dashboard_stats` | `backend/app/api/v1/streaming.py:765` |
 | `GET /streaming/deeplink/{streaming_item_id}` | `get_deep_link` | `backend/app/api/v1/streaming.py:740` |
-| `POST /streaming/jobs/aggregate-stats` | `job_aggregate_stats` | `backend/app/api/v1/streaming.py:828` |
 | `GET /streaming/jobs/expire-checkouts` | `check_jobs_expire_checkouts` | `backend/app/api/v1/streaming.py:894` |
-| `POST /streaming/jobs/expire-checkouts` | `job_expire_checkouts` | `backend/app/api/v1/streaming.py:808` |
-| `POST /streaming/jobs/reset-monthly-limits` | `job_reset_monthly_limits` | `backend/app/api/v1/streaming.py:849` |
-| `GET /streaming/limits/defaults` | `get_default_limits` | `backend/app/api/v1/streaming.py:302` |
-| `POST /streaming/limits/defaults` | `set_default_limit` | `backend/app/api/v1/streaming.py:334` |
-| `GET /streaming/limits/patron/{patron_id}` | `get_patron_limits` | `backend/app/api/v1/streaming.py:369` |
-| `PATCH /streaming/limits/patron/{user_id}/{service_config_id}` | `update_patron_limit` | `backend/app/api/v1/streaming.py:406` |
-| `POST /streaming/link/{streaming_item_id}/catalog/{catalog_item_id}` | `link_streaming_to_catalog` | `backend/app/api/v1/streaming.py:711` |
-| `GET /streaming/reports/collection-development` | `get_collection_development_report` | `backend/app/api/v1/streaming.py:781` |
 | `GET /streaming/return/{checkout_id}` | `return_streaming_content` | `backend/app/api/v1/streaming.py:573` |
 | `POST /streaming/return/{checkout_id}` | `return_streaming_content` | `backend/app/api/v1/streaming.py:573` |
 | `GET /streaming/search` | `search_streaming` | `backend/app/api/v1/streaming.py:490` |
 | `POST /streaming/search` | `unified_search` | `backend/app/api/v1/streaming.py:461` |
 | `POST /support/tickets` | `create_support_ticket` | `backend/app/api/v1/support.py:118` |
 | `GET /support/tickets/user/me` | `get_user_support_tickets` | `backend/app/api/v1/support.py:180` |
-| `GET /support/tickets/{ticket_id}` | `get_support_ticket` | `backend/app/api/v1/support.py:216` |
 | `POST /system-status/auto-save` | `auto_save` | `backend/app/api/v1/system_status.py:851` |
 | `GET /system-status/auto-save/recover` | `recover_auto_saves` | `backend/app/api/v1/system_status.py:894` |
 | `POST /system-status/auto-save/{entry_id}/mark-recovered` | `mark_auto_save_recovered` | `backend/app/api/v1/system_status.py:933` |
@@ -6653,10 +5819,7 @@ These endpoints require authentication but allow **any authenticated user**
 | `POST /tech-booking/{booking_id}/follow-up/{follow_up_id}/decline` | `decline_follow_up` | `backend/app/api/v1/tech_booking.py:675` |
 | `POST /tech-booking/{booking_id}/impact-tracking` | `record_impact` | `backend/app/api/v1/tech_booking.py:435` |
 | `POST /tech-booking/{booking_id}/session-notes` | `add_session_notes` | `backend/app/api/v1/tech_booking.py:390` |
-| `GET /teen-volunteer` | `list_teen_volunteers` | `backend/app/api/v1/teen_volunteer.py:163` |
 | `GET /teen-volunteer/board-members` | `list_board_members` | `backend/app/api/v1/teen_volunteer.py:657` |
-| `POST /teen-volunteer/board-members` | `add_board_member` | `backend/app/api/v1/teen_volunteer.py:667` |
-| `POST /teen-volunteer/hours/{hour_log_id}/verify` | `verify_hours` | `backend/app/api/v1/teen_volunteer.py:290` |
 | `GET /teen-volunteer/me/achievements` | `get_my_achievements` | `backend/app/api/v1/teen_volunteer.py:568` |
 | `GET /teen-volunteer/me/college-support` | `get_college_support` | `backend/app/api/v1/teen_volunteer.py:491` |
 | `PUT /teen-volunteer/me/college-support` | `update_college_support` | `backend/app/api/v1/teen_volunteer.py:523` |
@@ -6670,12 +5833,8 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /teen-volunteer/me/stats` | `get_my_stats` | `backend/app/api/v1/teen_volunteer.py:586` |
 | `GET /teen-volunteer/me/summer-reading-assignments` | `get_my_summer_assignments` | `backend/app/api/v1/teen_volunteer.py:729` |
 | `GET /teen-volunteer/me/tasks` | `get_my_tasks` | `backend/app/api/v1/teen_volunteer.py:339` |
-| `POST /teen-volunteer/me/tasks` | `assign_task_to_me` | `backend/app/api/v1/teen_volunteer.py:314` |
 | `GET /teen-volunteer/me/verification-letters` | `get_my_verification_letters` | `backend/app/api/v1/teen_volunteer.py:395` |
 | `POST /teen-volunteer/me/verification-letters` | `request_verification_letter` | `backend/app/api/v1/teen_volunteer.py:376` |
-| `POST /teen-volunteer/mentorship-pairings` | `create_mentorship_pairing` | `backend/app/api/v1/teen_volunteer.py:417` |
-| `PUT /teen-volunteer/mentorship-pairings/{pairing_id}` | `update_mentorship_pairing` | `backend/app/api/v1/teen_volunteer.py:455` |
-| `POST /teen-volunteer/summer-reading-assignment` | `create_summer_assignment` | `backend/app/api/v1/teen_volunteer.py:696` |
 | `PUT /teen-volunteer/tasks/{task_id}/complete` | `complete_task` | `backend/app/api/v1/teen_volunteer.py:358` |
 | `GET /teen-volunteer/{volunteer_id}` | `get_teen_volunteer` | `backend/app/api/v1/teen_volunteer.py:128` |
 | `POST /templates` | `create_template` | `backend/app/api/v1/strategic/templates.py:35` |
@@ -6698,11 +5857,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `DELETE /training/skills/{skill_id}/questions/{question_id}` | `delete_skill_question` | `backend/app/api/v1/training.py:336` |
 | `GET /training/skills/{skill_id}/questions/{question_id}` | `delete_skill_question` | `backend/app/api/v1/training.py:336` |
 | `GET /training/skills/{skill_id}/users` | `get_skill_users` | `backend/app/api/v1/training.py:404` |
-| `POST /unified-reports/cache/invalidate` | `invalidate_report_cache` | `backend/app/api/v1/unified_reports.py:272` |
-| `POST /unified-reports/generate-async/{report_type}` | `generate_report_async` | `backend/app/api/v1/unified_reports.py:159` |
-| `GET /unified-reports/generate/{report_type}` | `generate_report` | `backend/app/api/v1/unified_reports.py:84` |
-| `GET /unified-reports/progress/{report_id}` | `get_report_progress` | `backend/app/api/v1/unified_reports.py:212` |
-| `GET /unified-reports/result/{report_id}` | `get_report_result` | `backend/app/api/v1/unified_reports.py:233` |
 | `GET /unified-reports/types` | `list_report_types` | `backend/app/api/v1/unified_reports.py:72` |
 | `GET /users/bulk-activate` | `get_bulk_activate_status` | `backend/app/api/v1/users.py:1011` |
 | `GET /users/bulk-deactivate` | `get_bulk_deactivate_status` | `backend/app/api/v1/users.py:1021` |
@@ -6717,7 +5871,6 @@ These endpoints require authentication but allow **any authenticated user**
 | `GET /volunteers/me` | `get_my_volunteer_profile` | `backend/app/api/v1/volunteers.py:107` |
 | `POST /volunteers/shifts/{shift_id}/signup` | `signup_for_shift` | `backend/app/api/v1/volunteers.py:443` |
 | `POST /volunteers/{volunteer_id}/availability` | `set_availability` | `backend/app/api/v1/volunteers.py:353` |
-| `POST /volunteers/{volunteer_id}/hours/log` | `log_volunteer_hours` | `backend/app/api/v1/volunteers.py:494` |
 | `POST /volunteers/{volunteer_id}/skills` | `add_volunteer_skill` | `backend/app/api/v1/volunteers.py:585` |
 | `POST /walk-in/reservations` | `create_walkin_reservation_endpoint` | `backend/app/api/v1/walk_in_rooms.py:113` |
 | `POST /walk-in/reservations/{reservation_id}/extend` | `extend_reservation_endpoint` | `backend/app/api/v1/walk_in_rooms.py:201` |
@@ -6735,219 +5888,42 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Endpoint | Auth | Concern |
 |----------|------|---------|
-| `GET /admin/ai/configs` | AUTH | Open to all authenticated users |
-| `GET /admin/ai/configs/{config_key}` | AUTH | Open to all authenticated users |
-| `PUT /admin/ai/configs/{config_key}` | AUTH | Open to all authenticated users |
-| `GET /admin/ai/ollama/pull-model` | AUTH | Open to all authenticated users |
-| `POST /admin/ai/ollama/pull-model` | AUTH | Open to all authenticated users |
-| `GET /admin/ai/ollama/status` | AUTH | Open to all authenticated users |
-| `GET /admin/ai/stats` | AUTH | Open to all authenticated users |
-| `GET /admin/ai/test-generation` | AUTH | Open to all authenticated users |
-| `POST /admin/ai/test-generation` | AUTH | Open to all authenticated users |
-| `GET /admin/audit/privacy-changes` | NONE | Public |
-| `GET /admin/audit/privacy-changes/by-type/{resource_type}` | NONE | Public |
-| `GET /admin/audit/privacy-changes/user/{user_id}` | NONE | Public |
-| `GET /admin/audit/reversible-actions` | NONE | Public |
-| `GET /admin/audit/staff-activity` | NONE | Public |
-| `GET /admin/audit/{audit_log_id}/can-revert` | NONE | Public |
-| `GET /admin/audit/{audit_log_id}/reversal-preview` | NONE | Public |
-| `GET /admin/audit/{audit_log_id}/reversible` | NONE | Public |
-| `GET /admin/audit/{audit_log_id}/revert` | NONE | Public |
-| `POST /admin/audit/{audit_log_id}/revert` | NONE | Public |
-| `GET /board/action-items` | AUTH | Open to all authenticated users |
-| `DELETE /board/action-items/{action_item_id}` | AUTH | Open to all authenticated users |
 | `GET /board/action-items/{action_item_id}` | AUTH | Open to all authenticated users |
-| `PUT /board/action-items/{action_item_id}` | AUTH | Open to all authenticated users |
 | `GET /board/action-items/{action_item_id}/status` | AUTH | Open to all authenticated users |
-| `POST /board/action-items/{action_item_id}/status` | AUTH | Open to all authenticated users |
 | `GET /board/committees` | NONE | Public |
 | `GET /board/committees` | NONE | Public |
-| `POST /board/committees` | AUTH | Open to all authenticated users |
-| `POST /board/committees` | AUTH | Open to all authenticated users |
-| `DELETE /board/committees/{committee_id}` | AUTH | Open to all authenticated users |
-| `DELETE /board/committees/{committee_id}` | AUTH | Open to all authenticated users |
 | `GET /board/committees/{committee_id}` | NONE | Public |
 | `GET /board/committees/{committee_id}` | NONE | Public |
-| `PUT /board/committees/{committee_id}` | AUTH | Open to all authenticated users |
-| `PUT /board/committees/{committee_id}` | AUTH | Open to all authenticated users |
-| `GET /board/committees/{committee_id}/dissolve` | AUTH | Open to all authenticated users |
-| `GET /board/committees/{committee_id}/dissolve` | AUTH | Open to all authenticated users |
-| `POST /board/committees/{committee_id}/dissolve` | AUTH | Open to all authenticated users |
-| `POST /board/committees/{committee_id}/dissolve` | AUTH | Open to all authenticated users |
 | `GET /board/committees/{committee_id}/documents` | NONE | Public |
 | `GET /board/committees/{committee_id}/documents` | NONE | Public |
 | `GET /board/committees/{committee_id}/meetings` | NONE | Public |
 | `GET /board/committees/{committee_id}/meetings` | NONE | Public |
 | `GET /board/committees/{committee_id}/members` | NONE | Public |
 | `GET /board/committees/{committee_id}/members` | NONE | Public |
-| `POST /board/committees/{committee_id}/members` | AUTH | Open to all authenticated users |
-| `POST /board/committees/{committee_id}/members` | AUTH | Open to all authenticated users |
-| `GET /board/committees/{committee_id}/members/{member_id}` | AUTH | Open to all authenticated users |
-| `GET /board/committees/{committee_id}/members/{member_id}` | AUTH | Open to all authenticated users |
-| `PUT /board/committees/{committee_id}/members/{member_id}` | AUTH | Open to all authenticated users |
-| `PUT /board/committees/{committee_id}/members/{member_id}` | AUTH | Open to all authenticated users |
-| `GET /board/committees/{committee_id}/members/{member_id}/remove` | AUTH | Open to all authenticated users |
-| `GET /board/committees/{committee_id}/members/{member_id}/remove` | AUTH | Open to all authenticated users |
-| `POST /board/committees/{committee_id}/members/{member_id}/remove` | AUTH | Open to all authenticated users |
-| `POST /board/committees/{committee_id}/members/{member_id}/remove` | AUTH | Open to all authenticated users |
 | `GET /board/documents` | NONE | Public |
-| `POST /board/documents` | AUTH | Open to all authenticated users |
-| `DELETE /board/documents/{document_id}` | AUTH | Open to all authenticated users |
 | `GET /board/documents/{document_id}` | NONE | Public |
-| `PUT /board/documents/{document_id}` | AUTH | Open to all authenticated users |
-| `GET /board/documents/{document_id}/archive` | AUTH | Open to all authenticated users |
-| `POST /board/documents/{document_id}/archive` | AUTH | Open to all authenticated users |
-| `GET /board/documents/{document_id}/publish` | AUTH | Open to all authenticated users |
-| `POST /board/documents/{document_id}/publish` | AUTH | Open to all authenticated users |
 | `GET /board/documents/{document_id}/versions` | NONE | Public |
-| `POST /board/documents/{document_id}/versions` | AUTH | Open to all authenticated users |
 | `GET /board/documents/{document_id}/versions/{version_number}` | NONE | Public |
 | `GET /board/meetings` | NONE | Public |
-| `POST /board/meetings` | AUTH | Open to all authenticated users |
 | `GET /board/meetings/search` | NONE | Public |
-| `DELETE /board/meetings/{meeting_id}` | AUTH | Open to all authenticated users |
 | `GET /board/meetings/{meeting_id}` | NONE | Public |
-| `PUT /board/meetings/{meeting_id}` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/action-items` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/action-items` | AUTH | Open to all authenticated users |
 | `GET /board/meetings/{meeting_id}/agenda` | NONE | Public |
-| `POST /board/meetings/{meeting_id}/agenda` | AUTH | Open to all authenticated users |
 | `GET /board/meetings/{meeting_id}/agenda/pdf` | NONE | Public |
-| `GET /board/meetings/{meeting_id}/attendance` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/attendance` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/attendance/checkin` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/attendance/checkout` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/attendance/mark-absent` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | AUTH | Open to all authenticated users |
-| `DELETE /board/meetings/{meeting_id}/brief` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/brief` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/brief` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/cancel` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/cancel` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/checklist` | AUTH | Open to all authenticated users |
 | `GET /board/meetings/{meeting_id}/minutes` | NONE | Public |
-| `POST /board/meetings/{meeting_id}/minutes` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/minutes/approve` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/minutes/approve` | AUTH | Open to all authenticated users |
 | `GET /board/meetings/{meeting_id}/minutes/pdf` | NONE | Public |
-| `GET /board/meetings/{meeting_id}/motions` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/motions` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/motions` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/motions` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/notice/compliance` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/notice/generate` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/notice/generate` | AUTH | Open to all authenticated users |
 | `GET /board/meetings/{meeting_id}/notice/pdf` | NONE | Public |
-| `GET /board/meetings/{meeting_id}/notice/post` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/notice/post` | AUTH | Open to all authenticated users |
-| `DELETE /board/meetings/{meeting_id}/notice/posting/{location}` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/notice/posting/{location}` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/notice/publish` | AUTH | Open to all authenticated users |
-| `POST /board/meetings/{meeting_id}/notice/publish` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/packet/pdf` | AUTH | Open to all authenticated users |
 | `GET /board/meetings/{meeting_id}/prep` | AUTH | Open to all authenticated users |
-| `GET /board/meetings/{meeting_id}/quorum` | AUTH | Open to all authenticated users |
 | `GET /board/members` | NONE | Public |
-| `POST /board/members` | AUTH | Open to all authenticated users |
-| `DELETE /board/members/{member_id}` | AUTH | Open to all authenticated users |
 | `GET /board/members/{member_id}` | NONE | Public |
-| `PUT /board/members/{member_id}` | AUTH | Open to all authenticated users |
 | `GET /board/minutes` | NONE | Public |
-| `DELETE /board/motions/{motion_id}` | AUTH | Open to all authenticated users |
-| `DELETE /board/motions/{motion_id}` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}` | AUTH | Open to all authenticated users |
-| `PUT /board/motions/{motion_id}` | AUTH | Open to all authenticated users |
-| `PUT /board/motions/{motion_id}` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/close-discussion` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/close-discussion` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/close-discussion` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/close-discussion` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/open-discussion` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/open-discussion` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/open-discussion` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/open-discussion` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/record-outcome` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/record-outcome` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/record-outcome` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/record-outcome` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/refer` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/refer` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/refer` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/refer` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/second` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/second` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/second` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/second` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/table` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/table` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/table` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/table` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/withdraw` | AUTH | Open to all authenticated users |
-| `GET /board/motions/{motion_id}/withdraw` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/withdraw` | AUTH | Open to all authenticated users |
-| `POST /board/motions/{motion_id}/withdraw` | AUTH | Open to all authenticated users |
-| `GET /board/notices/compliance-report` | AUTH | Open to all authenticated users |
-| `GET /board/reports` | AUTH | Open to all authenticated users |
-| `POST /board/reports/generate` | AUTH | Open to all authenticated users |
-| `GET /board/reports/quick/monthly-report` | AUTH | Open to all authenticated users |
-| `GET /board/reports/schedules` | AUTH | Open to all authenticated users |
-| `POST /board/reports/schedules` | AUTH | Open to all authenticated users |
-| `DELETE /board/reports/schedules/{schedule_id}` | AUTH | Open to all authenticated users |
-| `GET /board/reports/schedules/{schedule_id}` | AUTH | Open to all authenticated users |
-| `PUT /board/reports/schedules/{schedule_id}` | AUTH | Open to all authenticated users |
 | `GET /board/reports/templates` | NONE | Public |
-| `POST /board/reports/templates` | AUTH | Open to all authenticated users |
-| `GET /board/reports/{report_id}` | AUTH | Open to all authenticated users |
-| `GET /board/reports/{report_id}/pdf` | AUTH | Open to all authenticated users |
-| `GET /board/reports/{report_id}/powerpoint` | AUTH | Open to all authenticated users |
-| `POST /board/reports/{report_id}/send-email` | AUTH | Open to all authenticated users |
-| `GET /board/reports/{report_id}/stats` | AUTH | Open to all authenticated users |
 | `GET /board/resolutions` | NONE | Public |
 | `GET /board/resolutions` | NONE | Public |
-| `POST /board/resolutions` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions` | AUTH | Open to all authenticated users |
-| `DELETE /board/resolutions/{resolution_id}` | AUTH | Open to all authenticated users |
-| `DELETE /board/resolutions/{resolution_id}` | AUTH | Open to all authenticated users |
 | `GET /board/resolutions/{resolution_id}` | NONE | Public |
 | `GET /board/resolutions/{resolution_id}` | NONE | Public |
-| `PUT /board/resolutions/{resolution_id}` | AUTH | Open to all authenticated users |
-| `PUT /board/resolutions/{resolution_id}` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/adopt` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/adopt` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/adopt` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/adopt` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/propose` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/propose` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/propose` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/propose` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/publish` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/publish` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/publish` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/publish` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/rescind` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/rescind` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/rescind` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/rescind` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/supersede` | AUTH | Open to all authenticated users |
-| `GET /board/resolutions/{resolution_id}/supersede` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/supersede` | AUTH | Open to all authenticated users |
-| `POST /board/resolutions/{resolution_id}/supersede` | AUTH | Open to all authenticated users |
 | `GET /board/votes` | AUTH | Open to all authenticated users |
-| `POST /board/votes` | AUTH | Open to all authenticated users |
-| `DELETE /board/votes/{vote_id}` | AUTH | Open to all authenticated users |
-| `GET /board/votes/{vote_id}` | AUTH | Open to all authenticated users |
 | `GET /board/votes/{vote_id}/cast` | AUTH | Open to all authenticated users |
 | `POST /board/votes/{vote_id}/cast` | AUTH | Open to all authenticated users |
-| `GET /board/votes/{vote_id}/close` | AUTH | Open to all authenticated users |
-| `POST /board/votes/{vote_id}/close` | AUTH | Open to all authenticated users |
-| `GET /board/votes/{vote_id}/open` | AUTH | Open to all authenticated users |
-| `POST /board/votes/{vote_id}/open` | AUTH | Open to all authenticated users |
 | `GET /board/votes/{vote_id}/pdf` | AUTH | Open to all authenticated users |
 | `GET /staff-knowledge/articles` | NONE | Public |
 | `GET /staff-knowledge/articles/search` | NONE | Public |
@@ -6969,142 +5945,28 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | `GET /staff/command-search` | NONE | Public |
 | `GET /staff/guidelines` | AUTH | Open to all authenticated users |
 | `GET /staff/guidelines/{slug}` | AUTH | Open to all authenticated users |
-| `GET /staff/incident-patterns` | AUTH | Open to all authenticated users |
-| `POST /staff/makerspace/certification-types` | NONE | Public |
-| `PUT /staff/makerspace/certification-types/{type_id}` | NONE | Public |
-| `GET /staff/makerspace/certifications` | NONE | Public |
-| `GET /staff/makerspace/certifications/expiring` | NONE | Public |
-| `POST /staff/makerspace/certifications/{certification_id}/reinstate` | NONE | Public |
-| `POST /staff/makerspace/certifications/{certification_id}/suspend` | NONE | Public |
-| `POST /staff/makerspace/certifications/{user_id}/certify` | NONE | Public |
-| `GET /staff/makerspace/consumables` | NONE | Public |
-| `POST /staff/makerspace/consumables` | NONE | Public |
-| `GET /staff/makerspace/consumables/low-stock` | NONE | Public |
-| `PUT /staff/makerspace/consumables/{consumable_id}` | NONE | Public |
-| `POST /staff/makerspace/consumables/{consumable_id}/adjust-stock` | NONE | Public |
-| `GET /staff/makerspace/incidents` | NONE | Public |
-| `POST /staff/makerspace/incidents` | NONE | Public |
-| `PUT /staff/makerspace/incidents/{incident_id}` | NONE | Public |
-| `POST /staff/makerspace/incidents/{incident_id}/resolve` | NONE | Public |
-| `GET /staff/makerspace/jobs` | NONE | Public |
-| `GET /staff/makerspace/jobs/queue` | NONE | Public |
-| `POST /staff/makerspace/jobs/reorder` | NONE | Public |
-| `POST /staff/makerspace/jobs/{job_id}/complete` | NONE | Public |
-| `POST /staff/makerspace/jobs/{job_id}/fail` | NONE | Public |
-| `POST /staff/makerspace/jobs/{job_id}/pickup` | NONE | Public |
-| `POST /staff/makerspace/jobs/{job_id}/ready-pickup` | NONE | Public |
-| `POST /staff/makerspace/jobs/{job_id}/review` | NONE | Public |
-| `POST /staff/makerspace/jobs/{job_id}/start` | NONE | Public |
-| `GET /staff/makerspace/maintenance` | NONE | Public |
-| `POST /staff/makerspace/maintenance` | NONE | Public |
-| `GET /staff/makerspace/maintenance/overdue` | NONE | Public |
-| `GET /staff/makerspace/maintenance/upcoming` | NONE | Public |
-| `POST /staff/makerspace/maintenance/{maintenance_id}/complete` | NONE | Public |
-| `POST /staff/makerspace/maintenance/{maintenance_id}/start` | NONE | Public |
-| `GET /staff/makerspace/payments` | NONE | Public |
-| `POST /staff/makerspace/payments` | NONE | Public |
-| `GET /staff/makerspace/payments/{payment_id}/refund` | NONE | Public |
-| `POST /staff/makerspace/payments/{payment_id}/refund` | NONE | Public |
-| `GET /staff/makerspace/reports/incidents` | NONE | Public |
-| `GET /staff/makerspace/reports/popular-equipment` | NONE | Public |
-| `GET /staff/makerspace/reports/revenue` | NONE | Public |
-| `GET /staff/makerspace/reports/utilization` | NONE | Public |
-| `GET /staff/makerspace/reservations` | NONE | Public |
-| `GET /staff/makerspace/reservations/{reservation_id}/approve` | NONE | Public |
-| `POST /staff/makerspace/reservations/{reservation_id}/approve` | NONE | Public |
-| `GET /staff/makerspace/reservations/{reservation_id}/check-in` | NONE | Public |
-| `POST /staff/makerspace/reservations/{reservation_id}/check-in` | NONE | Public |
-| `GET /staff/makerspace/reservations/{reservation_id}/check-out` | NONE | Public |
-| `POST /staff/makerspace/reservations/{reservation_id}/check-out` | NONE | Public |
-| `GET /staff/makerspace/reservations/{reservation_id}/no-show` | NONE | Public |
-| `POST /staff/makerspace/reservations/{reservation_id}/no-show` | NONE | Public |
-| `GET /staff/makerspace/resources` | NONE | Public |
-| `POST /staff/makerspace/resources` | NONE | Public |
-| `PUT /staff/makerspace/resources/{resource_id}` | NONE | Public |
-| `GET /staff/makerspace/resources/{resource_id}/status` | NONE | Public |
-| `PATCH /staff/makerspace/resources/{resource_id}/status` | NONE | Public |
 | `GET /staff/my-goals` | AUTH | Open to all authenticated users |
 | `GET /staff/outreach/bulk-checkouts/bulk-extend` | AUTH | Open to all authenticated users |
 | `GET /staff/outreach/deposits/bulk-forfeit` | AUTH | Open to all authenticated users |
-| `POST /staff/panic-alert` | AUTH | Open to all authenticated users |
-| `GET /staff/panic-alerts` | NONE | Public |
-| `POST /staff/panic-alerts` | NONE | Public |
-| `GET /staff/panic-alerts/active` | NONE | Public |
-| `GET /staff/panic-alerts/stats/daily` | NONE | Public |
-| `GET /staff/panic-alerts/{alert_id}` | NONE | Public |
-| `PATCH /staff/panic-alerts/{alert_id}` | NONE | Public |
-| `POST /staff/panic-alerts/{alert_id}/acknowledge` | NONE | Public |
-| `GET /staff/panic-alerts/{alert_id}/camera-feeds` | NONE | Public |
-| `GET /staff/panic-alerts/{alert_id}/notifications` | NONE | Public |
-| `POST /staff/panic-alerts/{alert_id}/resolve` | NONE | Public |
-| `GET /staff/panic-alerts/{alert_id}/responders` | NONE | Public |
-| `POST /staff/panic-alerts/{alert_id}/responders` | NONE | Public |
-| `PATCH /staff/panic-alerts/{alert_id}/responders/{responder_id}/status` | NONE | Public |
-| `POST /staff/panic-alerts/{alert_id}/send-911` | NONE | Public |
-| `GET /staff/rooms` | NONE | Public |
-| `POST /staff/rooms` | NONE | Public |
-| `GET /staff/rooms/equipment` | NONE | Public |
-| `POST /staff/rooms/equipment` | NONE | Public |
 | `GET /staff/rooms/equipment/{equipment_id:int}` | AUTH | Open to all authenticated users |
-| `PUT /staff/rooms/equipment/{equipment_id:int}` | NONE | Public |
-| `GET /staff/rooms/reports/no-shows` | NONE | Public |
-| `GET /staff/rooms/reports/popular-times` | NONE | Public |
-| `GET /staff/rooms/reports/utilization` | NONE | Public |
-| `GET /staff/rooms/reservations/all` | NONE | Public |
-| `GET /staff/rooms/reservations/override` | NONE | Public |
-| `POST /staff/rooms/reservations/override` | NONE | Public |
-| `GET /staff/rooms/reservations/pending` | NONE | Public |
-| `GET /staff/rooms/reservations/{reservation_id:int}` | NONE | Public |
-| `GET /staff/rooms/reservations/{reservation_id:int}/approve` | NONE | Public |
-| `POST /staff/rooms/reservations/{reservation_id:int}/approve` | NONE | Public |
-| `GET /staff/rooms/reservations/{reservation_id:int}/cancel` | NONE | Public |
-| `POST /staff/rooms/reservations/{reservation_id:int}/cancel` | NONE | Public |
-| `GET /staff/rooms/reservations/{reservation_id:int}/check-in` | NONE | Public |
-| `POST /staff/rooms/reservations/{reservation_id:int}/check-in` | NONE | Public |
-| `DELETE /staff/rooms/{room_id:int}` | NONE | Public |
-| `GET /staff/rooms/{room_id:int}` | NONE | Public |
-| `PUT /staff/rooms/{room_id:int}` | NONE | Public |
-| `GET /staff/rooms/{room_id:int}/activate` | NONE | Public |
-| `POST /staff/rooms/{room_id:int}/activate` | NONE | Public |
 | `GET /staff/search/recent` | AUTH | Open to all authenticated users |
 | `GET /staff/search/unified` | AUTH | Open to all authenticated users |
-| `GET /strategic/analytics` | AUTH | Open to all authenticated users |
 | `GET /strategic/dashboard` | NONE | Public |
-| `DELETE /strategic/goals/{goal_id}` | AUTH | Open to all authenticated users |
 | `GET /strategic/goals/{goal_id}` | AUTH | Open to all authenticated users |
-| `PUT /strategic/goals/{goal_id}` | AUTH | Open to all authenticated users |
 | `GET /strategic/goals/{goal_id}/progress` | AUTH | Open to all authenticated users |
-| `POST /strategic/goals/{goal_id}/progress` | AUTH | Open to all authenticated users |
 | `GET /strategic/import` | AUTH | Open to all authenticated users |
-| `POST /strategic/import` | AUTH | Open to all authenticated users |
 | `DELETE /strategic/milestones/{milestone_id}` | AUTH | Open to all authenticated users |
 | `GET /strategic/milestones/{milestone_id}` | AUTH | Open to all authenticated users |
 | `PUT /strategic/milestones/{milestone_id}` | AUTH | Open to all authenticated users |
 | `GET /strategic/our-story` | NONE | Public |
 | `GET /strategic/plans` | NONE | Public |
-| `POST /strategic/plans` | AUTH | Open to all authenticated users |
 | `GET /strategic/plans/active` | NONE | Public |
-| `DELETE /strategic/plans/{plan_id}` | AUTH | Open to all authenticated users |
 | `GET /strategic/plans/{plan_id}` | NONE | Public |
-| `PUT /strategic/plans/{plan_id}` | AUTH | Open to all authenticated users |
-| `GET /strategic/plans/{plan_id}/activate` | AUTH | Open to all authenticated users |
-| `POST /strategic/plans/{plan_id}/activate` | AUTH | Open to all authenticated users |
-| `GET /strategic/plans/{plan_id}/board-report` | AUTH | Open to all authenticated users |
-| `GET /strategic/plans/{plan_id}/export` | AUTH | Open to all authenticated users |
 | `GET /strategic/plans/{plan_id}/goals` | NONE | Public |
-| `POST /strategic/plans/{plan_id}/goals` | AUTH | Open to all authenticated users |
-| `GET /strategic/plans/{plan_id}/goals/reorder` | AUTH | Open to all authenticated users |
-| `PUT /strategic/plans/{plan_id}/goals/reorder` | AUTH | Open to all authenticated users |
 | `GET /strategic/plans/{plan_id}/milestones` | NONE | Public |
 | `POST /strategic/plans/{plan_id}/milestones` | AUTH | Open to all authenticated users |
-| `GET /strategic/staff/my-goals` | AUTH | Open to all authenticated users |
 | `GET /strategic/templates` | NONE | Public |
-| `POST /strategic/templates` | AUTH | Open to all authenticated users |
-| `GET /strategic/templates/seed` | AUTH | Open to all authenticated users |
-| `POST /strategic/templates/seed` | AUTH | Open to all authenticated users |
-| `DELETE /strategic/templates/{template_id}` | AUTH | Open to all authenticated users |
 | `GET /strategic/templates/{template_id}` | NONE | Public |
-| `PUT /strategic/templates/{template_id}` | AUTH | Open to all authenticated users |
 
 ## Detailed Breakdown by File
 
@@ -7146,14 +6008,14 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/acquisition/purchase-orders/{po_id}/approve` | AUTH | get_current_user |
 | PATCH | `/acquisition/purchase-orders/{po_id}/approve` | AUTH | get_current_user |
 | GET | `/acquisition/purchase-orders/{po_id}/budget-validation` | AUTH | get_current_user |
-| GET | `/acquisition/purchase-orders/{po_id}/email-vendor` | AUTH | get_current_user |
-| POST | `/acquisition/purchase-orders/{po_id}/email-vendor` | AUTH | get_current_user |
+| GET | `/acquisition/purchase-orders/{po_id}/email-vendor` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/acquisition/purchase-orders/{po_id}/email-vendor` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/acquisition/purchase-orders/{po_id}/items` | AUTH | get_current_user |
 | POST | `/acquisition/purchase-orders/{po_id}/items` | AUTH | get_current_user |
 | DELETE | `/acquisition/purchase-orders/{po_id}/items/{item_id}` | AUTH | get_current_user |
 | GET | `/acquisition/purchase-orders/{po_id}/items/{item_id}` | AUTH | get_current_user |
 | PATCH | `/acquisition/purchase-orders/{po_id}/items/{item_id}` | AUTH | get_current_user |
-| GET | `/acquisition/purchase-orders/{po_id}/pdf` | AUTH | get_current_user |
+| GET | `/acquisition/purchase-orders/{po_id}/pdf` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/acquisition/purchase-orders/{po_id}/receive` | AUTH | get_current_user |
 | PATCH | `/acquisition/purchase-orders/{po_id}/receive` | AUTH | get_current_user |
 | GET | `/acquisition/purchase-orders/{po_id}/reject` | AUTH | get_current_user |
@@ -7191,34 +6053,34 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/acquisition/check-catalog/{isbn}` | AUTH | get_current_user |
-| GET | `/acquisition/external-search` | AUTH | get_current_user |
+| GET | `/acquisition/check-catalog/{isbn}` | ROLE | require_staff |
+| GET | `/acquisition/external-search` | ROLE | require_staff |
 | GET | `/acquisition/isbn-lookup/bulk` | AUTH | get_current_user |
-| POST | `/acquisition/isbn-lookup/bulk` | AUTH | get_current_user |
-| GET | `/acquisition/isbn-lookup/{isbn}` | AUTH | get_current_user |
-| GET | `/acquisition/isbn-validate/{isbn}` | AUTH | get_current_user |
+| POST | `/acquisition/isbn-lookup/bulk` | ROLE | require_staff |
+| GET | `/acquisition/isbn-lookup/{isbn}` | ROLE | require_staff |
+| GET | `/acquisition/isbn-validate/{isbn}` | ROLE | require_staff |
 
 ### acquisition_selection
 *File: `backend/app/api/v1/acquisition_selection.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/acquisition/selection-list` | AUTH | get_current_user |
-| POST | `/acquisition/selection-list` | AUTH | get_current_user |
-| GET | `/acquisition/selection-list/convert-to-po` | AUTH | get_current_user |
-| POST | `/acquisition/selection-list/convert-to-po` | AUTH | get_current_user |
-| DELETE | `/acquisition/selection-list/{item_id}` | AUTH | get_current_user |
-| GET | `/acquisition/selection-list/{item_id}` | AUTH | get_current_user |
+| GET | `/acquisition/selection-list` | ROLE | require_staff |
+| POST | `/acquisition/selection-list` | ROLE | require_staff |
+| GET | `/acquisition/selection-list/convert-to-po` | ROLE | require_staff |
+| POST | `/acquisition/selection-list/convert-to-po` | ROLE | require_staff |
+| DELETE | `/acquisition/selection-list/{item_id}` | ROLE | require_staff |
+| GET | `/acquisition/selection-list/{item_id}` | ROLE | require_staff |
 
 ### acquisition_vendors
 *File: `backend/app/api/v1/acquisition_vendors.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/acquisition/vendors` | AUTH | get_current_user |
-| POST | `/acquisition/vendors` | AUTH | get_current_user |
-| GET | `/acquisition/vendors/{vendor_id}` | AUTH | get_current_user |
-| PATCH | `/acquisition/vendors/{vendor_id}` | AUTH | get_current_user |
+| GET | `/acquisition/vendors` | ROLE | require_staff |
+| POST | `/acquisition/vendors` | ROLE | require_staff |
+| GET | `/acquisition/vendors/{vendor_id}` | ROLE | require_staff |
+| PATCH | `/acquisition/vendors/{vendor_id}` | ROLE | require_staff |
 
 ### admin
 *File: `backend/app/api/v1/admin.py`*
@@ -7242,15 +6104,15 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/admin/ai/configs` | AUTH | get_current_user |
-| GET | `/admin/ai/configs/{config_key}` | AUTH | get_current_user |
-| PUT | `/admin/ai/configs/{config_key}` | AUTH | get_current_user |
-| GET | `/admin/ai/ollama/pull-model` | AUTH | get_current_user |
-| POST | `/admin/ai/ollama/pull-model` | AUTH | get_current_user |
-| GET | `/admin/ai/ollama/status` | AUTH | get_current_user |
-| GET | `/admin/ai/stats` | AUTH | get_current_user |
-| GET | `/admin/ai/test-generation` | AUTH | get_current_user |
-| POST | `/admin/ai/test-generation` | AUTH | get_current_user |
+| GET | `/admin/ai/configs` | ROLE | check_admin_access |
+| GET | `/admin/ai/configs/{config_key}` | ROLE | check_admin_access |
+| PUT | `/admin/ai/configs/{config_key}` | ROLE | check_admin_access |
+| GET | `/admin/ai/ollama/pull-model` | ROLE | check_admin_access |
+| POST | `/admin/ai/ollama/pull-model` | ROLE | check_admin_access |
+| GET | `/admin/ai/ollama/status` | ROLE | check_admin_access |
+| GET | `/admin/ai/stats` | ROLE | check_admin_access |
+| GET | `/admin/ai/test-generation` | ROLE | check_admin_access |
+| POST | `/admin/ai/test-generation` | ROLE | check_admin_access |
 
 ### ai_tools
 *File: `backend/app/api/v1/ai_tools.py`*
@@ -7273,11 +6135,11 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/announcements` | AUTH | get_optional_user |
-| POST | `/announcements/admin/announcements` | AUTH | get_current_user |
-| GET | `/announcements/admin/announcements/stats/summary` | AUTH | get_current_user |
-| DELETE | `/announcements/admin/announcements/{announcement_id}` | AUTH | get_current_user |
-| PUT | `/announcements/admin/announcements/{announcement_id}` | AUTH | get_current_user |
-| PATCH | `/announcements/admin/announcements/{announcement_id}/toggle` | AUTH | get_current_user |
+| POST | `/announcements/admin/announcements` | ROLE | require_admin |
+| GET | `/announcements/admin/announcements/stats/summary` | ROLE | require_admin |
+| DELETE | `/announcements/admin/announcements/{announcement_id}` | ROLE | require_admin |
+| PUT | `/announcements/admin/announcements/{announcement_id}` | ROLE | require_admin |
+| PATCH | `/announcements/admin/announcements/{announcement_id}/toggle` | ROLE | require_admin |
 | GET | `/announcements/{announcement_id}` | NONE | — |
 
 ### annual_reports
@@ -7285,14 +6147,14 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/annual-reports` | AUTH | get_current_user |
-| POST | `/annual-reports/generate` | AUTH | get_current_user |
-| GET | `/annual-reports/{report_id}` | AUTH | get_current_user |
-| GET | `/annual-reports/{report_id}/comparison` | AUTH | get_current_user |
-| GET | `/annual-reports/{report_id}/export/excel` | AUTH | get_current_user |
-| GET | `/annual-reports/{report_id}/export/pdf` | AUTH | get_current_user |
-| GET | `/annual-reports/{report_id}/export/xml` | AUTH | get_current_user |
-| POST | `/annual-reports/{report_id}/validate` | AUTH | get_current_user |
+| GET | `/annual-reports` | ROLE | check_staff_access |
+| POST | `/annual-reports/generate` | ROLE | check_staff_access |
+| GET | `/annual-reports/{report_id}` | ROLE | check_staff_access |
+| GET | `/annual-reports/{report_id}/comparison` | ROLE | check_staff_access |
+| GET | `/annual-reports/{report_id}/export/excel` | ROLE | check_staff_access |
+| GET | `/annual-reports/{report_id}/export/pdf` | ROLE | check_staff_access |
+| GET | `/annual-reports/{report_id}/export/xml` | ROLE | check_staff_access |
+| POST | `/annual-reports/{report_id}/validate` | ROLE | check_staff_access |
 
 ### api_status
 *File: `backend/app/api/v1/api_status.py`*
@@ -7308,21 +6170,21 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/attendance/check-in/head-count` | NONE | — |
-| POST | `/attendance/check-in/library-card` | NONE | — |
+| POST | `/attendance/check-in/head-count` | ROLE | require_staff_role |
+| POST | `/attendance/check-in/library-card` | ROLE | require_staff_role |
 | POST | `/attendance/check-in/qr` | NONE | — |
-| POST | `/attendance/check-in/walk-in` | NONE | — |
-| GET | `/attendance/dashboard` | NONE | — |
-| GET | `/attendance/roi` | NONE | — |
-| GET | `/attendance/sessions` | NONE | — |
-| POST | `/attendance/sessions` | NONE | — |
-| GET | `/attendance/sessions/{session_id}` | NONE | — |
-| PUT | `/attendance/sessions/{session_id}` | NONE | — |
-| GET | `/attendance/sessions/{session_id}/check-ins` | NONE | — |
-| POST | `/attendance/sessions/{session_id}/close` | NONE | — |
-| POST | `/attendance/sessions/{session_id}/finalize` | NONE | — |
-| POST | `/attendance/sessions/{session_id}/send-surveys` | NONE | — |
-| GET | `/attendance/trends` | NONE | — |
+| POST | `/attendance/check-in/walk-in` | ROLE | require_staff_role |
+| GET | `/attendance/dashboard` | ROLE | require_staff_role |
+| GET | `/attendance/roi` | ROLE | require_staff_role |
+| GET | `/attendance/sessions` | ROLE | require_staff_role |
+| POST | `/attendance/sessions` | ROLE | require_staff_role |
+| GET | `/attendance/sessions/{session_id}` | ROLE | require_staff_role |
+| PUT | `/attendance/sessions/{session_id}` | ROLE | require_staff_role |
+| GET | `/attendance/sessions/{session_id}/check-ins` | ROLE | require_staff_role |
+| POST | `/attendance/sessions/{session_id}/close` | ROLE | require_staff_role |
+| POST | `/attendance/sessions/{session_id}/finalize` | ROLE | require_staff_role |
+| POST | `/attendance/sessions/{session_id}/send-surveys` | ROLE | require_staff_role |
+| GET | `/attendance/trends` | ROLE | require_staff_role |
 
 ### audiobooks
 *File: `backend/app/api/v1/audiobooks.py`*
@@ -7341,22 +6203,22 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/admin/audit/privacy-changes` | NONE | — |
-| GET | `/admin/audit/privacy-changes/by-type/{resource_type}` | NONE | — |
-| GET | `/admin/audit/privacy-changes/user/{user_id}` | NONE | — |
-| GET | `/admin/audit/staff-activity` | NONE | — |
+| GET | `/admin/audit/privacy-changes` | ROLE | verify_staff_access |
+| GET | `/admin/audit/privacy-changes/by-type/{resource_type}` | ROLE | verify_staff_access |
+| GET | `/admin/audit/privacy-changes/user/{user_id}` | ROLE | verify_staff_access |
+| GET | `/admin/audit/staff-activity` | ROLE | verify_staff_access |
 
 ### audit_reversal
 *File: `backend/app/api/v1/audit_reversal.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/admin/audit/reversible-actions` | NONE | — |
-| GET | `/admin/audit/{audit_log_id}/can-revert` | NONE | — |
-| GET | `/admin/audit/{audit_log_id}/reversal-preview` | NONE | — |
-| GET | `/admin/audit/{audit_log_id}/reversible` | NONE | — |
-| GET | `/admin/audit/{audit_log_id}/revert` | NONE | — |
-| POST | `/admin/audit/{audit_log_id}/revert` | NONE | — |
+| GET | `/admin/audit/reversible-actions` | ROLE | require_admin_for_reversal |
+| GET | `/admin/audit/{audit_log_id}/can-revert` | ROLE | require_admin_for_reversal |
+| GET | `/admin/audit/{audit_log_id}/reversal-preview` | ROLE | require_admin_for_reversal |
+| GET | `/admin/audit/{audit_log_id}/reversible` | ROLE | require_admin_for_reversal |
+| GET | `/admin/audit/{audit_log_id}/revert` | ROLE | require_admin_for_reversal |
+| POST | `/admin/audit/{audit_log_id}/revert` | ROLE | require_admin_for_reversal |
 
 ### auth
 *File: `backend/app/api/v1/auth.py`*
@@ -7402,23 +6264,23 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/board/action-items` | AUTH | get_current_user |
-| DELETE | `/board/action-items/{action_item_id}` | AUTH | get_current_user |
+| GET | `/board/action-items` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/board/action-items/{action_item_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/action-items/{action_item_id}` | AUTH | get_current_user |
-| PUT | `/board/action-items/{action_item_id}` | AUTH | get_current_user |
+| PUT | `/board/action-items/{action_item_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/board/action-items/{action_item_id}/status` | AUTH | get_current_user |
-| POST | `/board/action-items/{action_item_id}/status` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/action-items` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/action-items` | AUTH | get_current_user |
+| POST | `/board/action-items/{action_item_id}/status` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/action-items` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/action-items` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 
 ### attendance
 *File: `backend/app/api/v1/board/attendance.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/board/meetings/{meeting_id}/attendance/checkin` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/attendance/checkout` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/attendance/mark-absent` | AUTH | get_current_user |
+| POST | `/board/meetings/{meeting_id}/attendance/checkin` | ROLE | _check_director_or_staff |
+| POST | `/board/meetings/{meeting_id}/attendance/checkout` | ROLE | _check_director_or_staff |
+| POST | `/board/meetings/{meeting_id}/attendance/mark-absent` | ROLE | _check_director_or_staff |
 
 ### committees
 *File: `backend/app/api/v1/board/committees.py`*
@@ -7426,20 +6288,20 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/board/committees` | NONE | — |
-| POST | `/board/committees` | AUTH | get_current_user |
-| DELETE | `/board/committees/{committee_id}` | AUTH | get_current_user |
+| POST | `/board/committees` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| DELETE | `/board/committees/{committee_id}` | ROLE | body_check(SUPER_ADMIN) |
 | GET | `/board/committees/{committee_id}` | NONE | — |
-| PUT | `/board/committees/{committee_id}` | AUTH | get_current_user |
-| GET | `/board/committees/{committee_id}/dissolve` | AUTH | get_current_user |
-| POST | `/board/committees/{committee_id}/dissolve` | AUTH | get_current_user |
+| PUT | `/board/committees/{committee_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/committees/{committee_id}/dissolve` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/committees/{committee_id}/dissolve` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/committees/{committee_id}/documents` | NONE | — |
 | GET | `/board/committees/{committee_id}/meetings` | NONE | — |
 | GET | `/board/committees/{committee_id}/members` | NONE | — |
-| POST | `/board/committees/{committee_id}/members` | AUTH | get_current_user |
-| GET | `/board/committees/{committee_id}/members/{member_id}` | AUTH | get_current_user |
-| PUT | `/board/committees/{committee_id}/members/{member_id}` | AUTH | get_current_user |
-| GET | `/board/committees/{committee_id}/members/{member_id}/remove` | AUTH | get_current_user |
-| POST | `/board/committees/{committee_id}/members/{member_id}/remove` | AUTH | get_current_user |
+| POST | `/board/committees/{committee_id}/members` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/committees/{committee_id}/members/{member_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| PUT | `/board/committees/{committee_id}/members/{member_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/committees/{committee_id}/members/{member_id}/remove` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/committees/{committee_id}/members/{member_id}/remove` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 
 ### documents
 *File: `backend/app/api/v1/board/documents.py`*
@@ -7447,16 +6309,16 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/board/documents` | NONE | — |
-| POST | `/board/documents` | AUTH | get_current_user |
-| DELETE | `/board/documents/{document_id}` | AUTH | get_current_user |
+| POST | `/board/documents` | ROLE | _check_director_or_staff |
+| DELETE | `/board/documents/{document_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/documents/{document_id}` | NONE | — |
-| PUT | `/board/documents/{document_id}` | AUTH | get_current_user |
-| GET | `/board/documents/{document_id}/archive` | AUTH | get_current_user |
-| POST | `/board/documents/{document_id}/archive` | AUTH | get_current_user |
-| GET | `/board/documents/{document_id}/publish` | AUTH | get_current_user |
-| POST | `/board/documents/{document_id}/publish` | AUTH | get_current_user |
+| PUT | `/board/documents/{document_id}` | ROLE | _check_director_or_staff |
+| GET | `/board/documents/{document_id}/archive` | ROLE | _check_director_or_staff |
+| POST | `/board/documents/{document_id}/archive` | ROLE | _check_director_or_staff |
+| GET | `/board/documents/{document_id}/publish` | ROLE | _check_director_or_staff |
+| POST | `/board/documents/{document_id}/publish` | ROLE | _check_director_or_staff |
 | GET | `/board/documents/{document_id}/versions` | NONE | — |
-| POST | `/board/documents/{document_id}/versions` | AUTH | get_current_user |
+| POST | `/board/documents/{document_id}/versions` | ROLE | _check_director_or_staff |
 | GET | `/board/documents/{document_id}/versions/{version_number}` | NONE | — |
 
 ### main
@@ -7472,28 +6334,28 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/board/meetings` | NONE | — |
-| POST | `/board/meetings` | AUTH | get_current_user |
+| POST | `/board/meetings` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/board/meetings/search` | NONE | — |
-| DELETE | `/board/meetings/{meeting_id}` | AUTH | get_current_user |
+| DELETE | `/board/meetings/{meeting_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/meetings/{meeting_id}` | NONE | — |
-| PUT | `/board/meetings/{meeting_id}` | AUTH | get_current_user |
+| PUT | `/board/meetings/{meeting_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/board/meetings/{meeting_id}/agenda` | NONE | — |
-| POST | `/board/meetings/{meeting_id}/agenda` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/attendance` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/attendance` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | AUTH | get_current_user |
-| DELETE | `/board/meetings/{meeting_id}/brief` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/brief` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/brief` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/cancel` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/cancel` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/checklist` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/quorum` | AUTH | get_current_user |
+| POST | `/board/meetings/{meeting_id}/agenda` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/attendance` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/attendance` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/attendance/{attendance_id}/absent` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/attendance/{attendance_id}/checkin` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/attendance/{attendance_id}/checkout` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/board/meetings/{meeting_id}/brief` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/brief` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/brief` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/cancel` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/cancel` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/checklist` | ROLE | get_meeting_checklist |
+| GET | `/board/meetings/{meeting_id}/quorum` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 
 ### members
 *File: `backend/app/api/v1/board/members.py`*
@@ -7501,10 +6363,10 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/board/members` | NONE | — |
-| POST | `/board/members` | AUTH | get_current_user |
-| DELETE | `/board/members/{member_id}` | AUTH | get_current_user |
+| POST | `/board/members` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| DELETE | `/board/members/{member_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/members/{member_id}` | NONE | — |
-| PUT | `/board/members/{member_id}` | AUTH | get_current_user |
+| PUT | `/board/members/{member_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 
 ### minutes
 *File: `backend/app/api/v1/board/minutes.py`*
@@ -7512,65 +6374,65 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/board/meetings/{meeting_id}/minutes` | NONE | — |
-| POST | `/board/meetings/{meeting_id}/minutes` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/minutes/approve` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/minutes/approve` | AUTH | get_current_user |
+| POST | `/board/meetings/{meeting_id}/minutes` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/minutes/approve` | ROLE | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/minutes/approve` | ROLE | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |
 
 ### motions
 *File: `backend/app/api/v1/board/motions.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/board/meetings/{meeting_id}/motions` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/motions` | AUTH | get_current_user |
-| DELETE | `/board/motions/{motion_id}` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}` | AUTH | get_current_user |
-| PUT | `/board/motions/{motion_id}` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/close-discussion` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/close-discussion` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/open-discussion` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/open-discussion` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/record-outcome` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/record-outcome` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/refer` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/refer` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/second` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/second` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/table` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/table` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/withdraw` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/withdraw` | AUTH | get_current_user |
+| GET | `/board/meetings/{meeting_id}/motions` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/motions` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/board/motions/{motion_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| PUT | `/board/motions/{motion_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/close-discussion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/close-discussion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/open-discussion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/open-discussion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/record-outcome` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/record-outcome` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/refer` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/refer` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/second` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/second` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/table` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/table` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/withdraw` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/withdraw` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/board/resolutions` | NONE | — |
-| POST | `/board/resolutions` | AUTH | get_current_user |
-| DELETE | `/board/resolutions/{resolution_id}` | AUTH | get_current_user |
+| POST | `/board/resolutions` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/board/resolutions/{resolution_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/resolutions/{resolution_id}` | NONE | — |
-| PUT | `/board/resolutions/{resolution_id}` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/adopt` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/adopt` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/propose` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/propose` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/publish` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/publish` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/rescind` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/rescind` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/supersede` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/supersede` | AUTH | get_current_user |
+| PUT | `/board/resolutions/{resolution_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/adopt` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/adopt` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/propose` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/propose` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/publish` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/publish` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/rescind` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/rescind` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/supersede` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/supersede` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 
 ### notices
 *File: `backend/app/api/v1/board/notices.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/board/meetings/{meeting_id}/notice/compliance` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/notice/generate` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/notice/generate` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/notice/post` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/notice/post` | AUTH | get_current_user |
-| DELETE | `/board/meetings/{meeting_id}/notice/posting/{location}` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/notice/posting/{location}` | AUTH | get_current_user |
-| GET | `/board/meetings/{meeting_id}/notice/publish` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/notice/publish` | AUTH | get_current_user |
-| GET | `/board/notices/compliance-report` | AUTH | get_current_user |
+| GET | `/board/meetings/{meeting_id}/notice/compliance` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/notice/generate` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/notice/generate` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/notice/post` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/notice/post` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/board/meetings/{meeting_id}/notice/posting/{location}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/notice/posting/{location}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/meetings/{meeting_id}/notice/publish` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/notice/publish` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/notices/compliance-report` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 
 ### pdf_exports
 *File: `backend/app/api/v1/board/pdf_exports.py`*
@@ -7580,7 +6442,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/board/meetings/{meeting_id}/agenda/pdf` | NONE | — |
 | GET | `/board/meetings/{meeting_id}/minutes/pdf` | NONE | — |
 | GET | `/board/meetings/{meeting_id}/notice/pdf` | NONE | — |
-| GET | `/board/meetings/{meeting_id}/packet/pdf` | AUTH | get_current_user |
+| GET | `/board/meetings/{meeting_id}/packet/pdf` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/board/votes/{vote_id}/pdf` | AUTH | get_current_user |
 
 ### reports
@@ -7588,21 +6450,21 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/board/reports` | AUTH | get_current_user |
-| POST | `/board/reports/generate` | AUTH | get_current_user |
-| GET | `/board/reports/quick/monthly-report` | AUTH | get_current_user |
-| GET | `/board/reports/schedules` | AUTH | get_current_user |
-| POST | `/board/reports/schedules` | AUTH | get_current_user |
-| DELETE | `/board/reports/schedules/{schedule_id}` | AUTH | get_current_user |
-| GET | `/board/reports/schedules/{schedule_id}` | AUTH | get_current_user |
-| PUT | `/board/reports/schedules/{schedule_id}` | AUTH | get_current_user |
+| GET | `/board/reports` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/reports/generate` | ROLE | generate_board_report |
+| GET | `/board/reports/quick/monthly-report` | ROLE | generate_board_report |
+| GET | `/board/reports/schedules` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/reports/schedules` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/board/reports/schedules/{schedule_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/reports/schedules/{schedule_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| PUT | `/board/reports/schedules/{schedule_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/board/reports/templates` | NONE | — |
-| POST | `/board/reports/templates` | AUTH | get_current_user |
-| GET | `/board/reports/{report_id}` | AUTH | get_current_user |
-| GET | `/board/reports/{report_id}/pdf` | AUTH | get_current_user |
-| GET | `/board/reports/{report_id}/powerpoint` | AUTH | get_current_user |
-| POST | `/board/reports/{report_id}/send-email` | AUTH | get_current_user |
-| GET | `/board/reports/{report_id}/stats` | AUTH | get_current_user |
+| POST | `/board/reports/templates` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/reports/{report_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/reports/{report_id}/pdf` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/reports/{report_id}/powerpoint` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/reports/{report_id}/send-email` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/reports/{report_id}/stats` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 
 ### voting
 *File: `backend/app/api/v1/board/voting.py`*
@@ -7610,15 +6472,15 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/board/votes` | AUTH | get_current_user |
-| POST | `/board/votes` | AUTH | get_current_user |
-| DELETE | `/board/votes/{vote_id}` | AUTH | get_current_user |
-| GET | `/board/votes/{vote_id}` | AUTH | get_current_user |
+| POST | `/board/votes` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| DELETE | `/board/votes/{vote_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/votes/{vote_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/votes/{vote_id}/cast` | AUTH | get_current_user |
 | POST | `/board/votes/{vote_id}/cast` | AUTH | get_current_user |
-| GET | `/board/votes/{vote_id}/close` | AUTH | get_current_user |
-| POST | `/board/votes/{vote_id}/close` | AUTH | get_current_user |
-| GET | `/board/votes/{vote_id}/open` | AUTH | get_current_user |
-| POST | `/board/votes/{vote_id}/open` | AUTH | get_current_user |
+| GET | `/board/votes/{vote_id}/close` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/votes/{vote_id}/close` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/votes/{vote_id}/open` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/votes/{vote_id}/open` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 
 ### board_committees
 *File: `backend/app/api/v1/board_committees.py`*
@@ -7626,20 +6488,20 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/board/committees` | NONE | — |
-| POST | `/board/committees` | AUTH | get_current_user |
-| DELETE | `/board/committees/{committee_id}` | AUTH | get_current_user |
+| POST | `/board/committees` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| DELETE | `/board/committees/{committee_id}` | ROLE | body_check(SUPER_ADMIN) |
 | GET | `/board/committees/{committee_id}` | NONE | — |
-| PUT | `/board/committees/{committee_id}` | AUTH | get_current_user |
-| GET | `/board/committees/{committee_id}/dissolve` | AUTH | get_current_user |
-| POST | `/board/committees/{committee_id}/dissolve` | AUTH | get_current_user |
+| PUT | `/board/committees/{committee_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/committees/{committee_id}/dissolve` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/committees/{committee_id}/dissolve` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/committees/{committee_id}/documents` | NONE | — |
 | GET | `/board/committees/{committee_id}/meetings` | NONE | — |
 | GET | `/board/committees/{committee_id}/members` | NONE | — |
-| POST | `/board/committees/{committee_id}/members` | AUTH | get_current_user |
-| GET | `/board/committees/{committee_id}/members/{member_id}` | AUTH | get_current_user |
-| PUT | `/board/committees/{committee_id}/members/{member_id}` | AUTH | get_current_user |
-| GET | `/board/committees/{committee_id}/members/{member_id}/remove` | AUTH | get_current_user |
-| POST | `/board/committees/{committee_id}/members/{member_id}/remove` | AUTH | get_current_user |
+| POST | `/board/committees/{committee_id}/members` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/committees/{committee_id}/members/{member_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| PUT | `/board/committees/{committee_id}/members/{member_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/committees/{committee_id}/members/{member_id}/remove` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/committees/{committee_id}/members/{member_id}/remove` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 
 ### board_meeting_prep
 *File: `backend/app/api/v1/board_meeting_prep.py`*
@@ -7653,63 +6515,63 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/board/meetings/{meeting_id}/motions` | AUTH | get_current_user |
-| POST | `/board/meetings/{meeting_id}/motions` | AUTH | get_current_user |
-| DELETE | `/board/motions/{motion_id}` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}` | AUTH | get_current_user |
-| PUT | `/board/motions/{motion_id}` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/close-discussion` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/close-discussion` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/open-discussion` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/open-discussion` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/record-outcome` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/record-outcome` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/refer` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/refer` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/second` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/second` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/table` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/table` | AUTH | get_current_user |
-| GET | `/board/motions/{motion_id}/withdraw` | AUTH | get_current_user |
-| POST | `/board/motions/{motion_id}/withdraw` | AUTH | get_current_user |
+| GET | `/board/meetings/{meeting_id}/motions` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/meetings/{meeting_id}/motions` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/board/motions/{motion_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| PUT | `/board/motions/{motion_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/close-discussion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/close-discussion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/open-discussion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/open-discussion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/record-outcome` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/record-outcome` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/refer` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/refer` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/second` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/second` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/table` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/table` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/motions/{motion_id}/withdraw` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/motions/{motion_id}/withdraw` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/board/resolutions` | NONE | — |
-| POST | `/board/resolutions` | AUTH | get_current_user |
-| DELETE | `/board/resolutions/{resolution_id}` | AUTH | get_current_user |
+| POST | `/board/resolutions` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/board/resolutions/{resolution_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/board/resolutions/{resolution_id}` | NONE | — |
-| PUT | `/board/resolutions/{resolution_id}` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/adopt` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/adopt` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/propose` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/propose` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/publish` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/publish` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/rescind` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/rescind` | AUTH | get_current_user |
-| GET | `/board/resolutions/{resolution_id}/supersede` | AUTH | get_current_user |
-| POST | `/board/resolutions/{resolution_id}/supersede` | AUTH | get_current_user |
+| PUT | `/board/resolutions/{resolution_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/adopt` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/adopt` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/propose` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/propose` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/publish` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/publish` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/rescind` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/rescind` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/board/resolutions/{resolution_id}/supersede` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/board/resolutions/{resolution_id}/supersede` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 
 ### book_challenges
 *File: `backend/app/api/v1/book_challenges.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/book-challenges` | AUTH | get_current_user |
+| GET | `/book-challenges` | ROLE | _ensure_staff |
 | GET | `/book-challenges` | NONE | — |
-| POST | `/book-challenges` | AUTH | get_current_user |
-| POST | `/book-challenges` | AUTH | get_current_user |
-| GET | `/book-challenges/export` | AUTH | get_current_user |
+| POST | `/book-challenges` | ROLE | _ensure_staff |
+| POST | `/book-challenges` | ROLE | _ensure_staff |
+| GET | `/book-challenges/export` | ROLE | _ensure_staff |
 | GET | `/book-challenges/public` | NONE | — |
 | POST | `/book-challenges/public/request` | NONE | — |
 | GET | `/book-challenges/public/stats` | NONE | — |
-| GET | `/book-challenges/stats` | AUTH | get_current_user |
-| DELETE | `/book-challenges/{challenge_id}` | AUTH | get_current_user |
-| GET | `/book-challenges/{challenge_id}` | AUTH | get_current_user |
-| PUT | `/book-challenges/{challenge_id}` | AUTH | get_current_user |
-| GET | `/book-challenges/{challenge_id}/notes` | AUTH | get_current_user |
-| POST | `/book-challenges/{challenge_id}/notes` | AUTH | get_current_user |
-| DELETE | `/book-challenges/{resource_id}` | AUTH | get_current_user |
+| GET | `/book-challenges/stats` | ROLE | _ensure_staff |
+| DELETE | `/book-challenges/{challenge_id}` | ROLE | delete_challenge |
+| GET | `/book-challenges/{challenge_id}` | ROLE | _ensure_staff |
+| PUT | `/book-challenges/{challenge_id}` | ROLE | _ensure_staff |
+| GET | `/book-challenges/{challenge_id}/notes` | ROLE | _ensure_staff |
+| POST | `/book-challenges/{challenge_id}/notes` | ROLE | _ensure_staff |
+| DELETE | `/book-challenges/{resource_id}` | ROLE | _ensure_staff |
 | GET | `/book-challenges/{resource_id}` | NONE | — |
-| PUT | `/book-challenges/{resource_id}` | AUTH | get_current_user |
+| PUT | `/book-challenges/{resource_id}` | ROLE | _ensure_staff |
 
 ### book_clubs
 *File: `backend/app/api/v1/book_clubs.py`*
@@ -7728,11 +6590,11 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/book-clubs/kits/{kit_id}/holds` | AUTH | get_current_user |
 | GET | `/book-clubs/popular-picks` | NONE | — |
 | GET | `/book-clubs/{club_id}` | NONE | — |
-| PATCH | `/book-clubs/{club_id}` | AUTH | get_current_user |
+| PATCH | `/book-clubs/{club_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/book-clubs/{club_id}/kits` | NONE | — |
 | POST | `/book-clubs/{club_id}/kits` | AUTH | get_current_user |
 | GET | `/book-clubs/{club_id}/members` | NONE | — |
-| POST | `/book-clubs/{club_id}/members` | AUTH | get_current_user |
+| POST | `/book-clubs/{club_id}/members` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 
 ### book_clubs_patron
 *File: `backend/app/api/v1/book_clubs_patron.py`*
@@ -7875,7 +6737,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/cannabis/age-verification` | AUTH | get_age_verified_user |
 | POST | `/cannabis/age-verification` | AUTH | get_age_verified_user |
 | GET | `/cannabis/age-verification/status` | AUTH | get_age_verified_user |
-| GET | `/cannabis/analytics/popular-strains` | AUTH | get_age_verified_user |
+| GET | `/cannabis/analytics/popular-strains` | ROLE | require_staff |
 | GET | `/cannabis/conditions` | AUTH | get_age_verified_user |
 | GET | `/cannabis/conditions/{condition_id}` | AUTH | get_age_verified_user |
 | GET | `/cannabis/conditions/{condition_id}/strains` | AUTH | get_age_verified_user |
@@ -7891,10 +6753,10 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/cannabis/discussions/{thread_id}/replies` | AUTH | get_age_verified_user |
 | GET | `/cannabis/drug-interactions` | AUTH | get_age_verified_user |
 | GET | `/cannabis/education` | NONE | — |
-| POST | `/cannabis/education` | AUTH | get_age_verified_user |
+| POST | `/cannabis/education` | ROLE | require_staff |
 | GET | `/cannabis/education/{resource_id}` | NONE | — |
 | GET | `/cannabis/events` | NONE | — |
-| POST | `/cannabis/events` | AUTH | get_age_verified_user |
+| POST | `/cannabis/events` | ROLE | require_staff |
 | GET | `/cannabis/events/{event_id}/register` | NONE | — |
 | POST | `/cannabis/events/{event_id}/register` | AUTH | get_age_verified_user |
 | GET | `/cannabis/journal` | AUTH | get_age_verified_user |
@@ -7910,42 +6772,42 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/cannabis/lists/{list_id}/strains` | AUTH | get_age_verified_user |
 | DELETE | `/cannabis/lists/{list_id}/strains/{strain_id}` | AUTH | get_age_verified_user |
 | GET | `/cannabis/lists/{list_id}/strains/{strain_id}` | AUTH | get_age_verified_user |
-| GET | `/cannabis/moderation/queue` | AUTH | get_age_verified_user |
-| GET | `/cannabis/moderation/reviews/{review_id}` | AUTH | get_age_verified_user |
-| POST | `/cannabis/moderation/reviews/{review_id}` | AUTH | get_age_verified_user |
+| GET | `/cannabis/moderation/queue` | ROLE | require_staff |
+| GET | `/cannabis/moderation/reviews/{review_id}` | ROLE | require_staff |
+| POST | `/cannabis/moderation/reviews/{review_id}` | ROLE | require_staff |
 | GET | `/cannabis/partners` | NONE | — |
 | GET | `/cannabis/preferences` | AUTH | get_age_verified_user |
 | PUT | `/cannabis/preferences` | AUTH | get_age_verified_user |
 | GET | `/cannabis/questions` | AUTH | get_age_verified_user |
 | POST | `/cannabis/questions` | AUTH | get_age_verified_user |
 | GET | `/cannabis/questions/faq` | NONE | — |
-| GET | `/cannabis/questions/{question_id}/answer` | AUTH | get_age_verified_user |
-| POST | `/cannabis/questions/{question_id}/answer` | AUTH | get_age_verified_user |
+| GET | `/cannabis/questions/{question_id}/answer` | ROLE | require_staff |
+| POST | `/cannabis/questions/{question_id}/answer` | ROLE | require_staff |
 | GET | `/cannabis/report` | AUTH | get_age_verified_user |
 | POST | `/cannabis/report` | AUTH | get_age_verified_user |
 | GET | `/cannabis/research` | AUTH | get_age_verified_user |
 | GET | `/cannabis/reviews/my` | AUTH | get_age_verified_user |
-| DELETE | `/cannabis/reviews/{review_id}` | AUTH | get_age_verified_user |
-| GET | `/cannabis/reviews/{review_id}` | AUTH | get_age_verified_user |
+| DELETE | `/cannabis/reviews/{review_id}` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
+| GET | `/cannabis/reviews/{review_id}` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
 | PUT | `/cannabis/reviews/{review_id}` | AUTH | get_age_verified_user |
 | GET | `/cannabis/reviews/{review_id}/helpful` | AUTH | get_age_verified_user |
 | POST | `/cannabis/reviews/{review_id}/helpful` | AUTH | get_age_verified_user |
-| GET | `/cannabis/staff/training` | AUTH | get_age_verified_user |
+| GET | `/cannabis/staff/training` | ROLE | require_staff |
 | GET | `/cannabis/strains` | AUTH | get_age_verified_user |
-| POST | `/cannabis/strains` | AUTH | get_age_verified_user |
-| GET | `/cannabis/strains/slug/{slug}` | AUTH | get_age_verified_user |
-| DELETE | `/cannabis/strains/{strain_id}` | AUTH | get_age_verified_user |
-| GET | `/cannabis/strains/{strain_id}` | AUTH | get_age_verified_user |
-| PUT | `/cannabis/strains/{strain_id}` | AUTH | get_age_verified_user |
+| POST | `/cannabis/strains` | ROLE | require_staff |
+| GET | `/cannabis/strains/slug/{slug}` | ROLE | require_staff |
+| DELETE | `/cannabis/strains/{strain_id}` | ROLE | require_admin |
+| GET | `/cannabis/strains/{strain_id}` | ROLE | require_staff |
+| PUT | `/cannabis/strains/{strain_id}` | ROLE | require_staff |
 | GET | `/cannabis/strains/{strain_id}/dispensaries` | AUTH | get_age_verified_user |
 | GET | `/cannabis/strains/{strain_id}/lineage` | AUTH | get_age_verified_user |
 | GET | `/cannabis/strains/{strain_id}/reviews` | AUTH | get_age_verified_user |
 | POST | `/cannabis/strains/{strain_id}/reviews` | AUTH | get_age_verified_user |
 | GET | `/cannabis/strains/{strain_id}/similar` | AUTH | get_age_verified_user |
-| GET | `/cannabis/strains/{strain_id}/terpenes` | AUTH | get_age_verified_user |
-| POST | `/cannabis/strains/{strain_id}/terpenes` | AUTH | get_age_verified_user |
-| GET | `/cannabis/strains/{strain_id}/verify` | AUTH | get_age_verified_user |
-| POST | `/cannabis/strains/{strain_id}/verify` | AUTH | get_age_verified_user |
+| GET | `/cannabis/strains/{strain_id}/terpenes` | ROLE | require_staff |
+| POST | `/cannabis/strains/{strain_id}/terpenes` | ROLE | require_staff |
+| GET | `/cannabis/strains/{strain_id}/verify` | ROLE | require_staff |
+| POST | `/cannabis/strains/{strain_id}/verify` | ROLE | require_staff |
 | GET | `/cannabis/terpenes` | AUTH | get_age_verified_user |
 | GET | `/cannabis/terpenes/{terpene_name}/strains` | AUTH | get_age_verified_user |
 
@@ -7968,18 +6830,18 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/catalog` | NONE | — |
-| POST | `/catalog` | NONE | — |
+| POST | `/catalog` | ROLE | require_staff_role |
 | GET | `/catalog/advanced-search` | NONE | — |
 | POST | `/catalog/advanced-search` | NONE | — |
 | GET | `/catalog/barcode/{barcode}` | NONE | — |
 | GET | `/catalog/books` | NONE | — |
 | GET | `/catalog/bulk-update` | AUTH | get_current_user |
-| POST | `/catalog/bulk-update` | NONE | — |
+| POST | `/catalog/bulk-update` | ROLE | require_staff_role |
 | GET | `/catalog/check-duplicates` | AUTH | get_current_user |
-| POST | `/catalog/check-duplicates` | NONE | — |
-| POST | `/catalog/covers/populate` | NONE | — |
+| POST | `/catalog/check-duplicates` | ROLE | require_staff_role |
+| POST | `/catalog/covers/populate` | ROLE | require_staff_role |
 | GET | `/catalog/covers/stats` | NONE | — |
-| GET | `/catalog/export/marc` | NONE | — |
+| GET | `/catalog/export/marc` | ROLE | require_staff_role |
 | GET | `/catalog/items` | NONE | — |
 | GET | `/catalog/items/{item_id}` | NONE | — |
 | GET | `/catalog/materials` | NONE | — |
@@ -7988,12 +6850,12 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/catalog/search/advanced` | NONE | — |
 | GET | `/catalog/special/new-arrivals` | NONE | — |
 | GET | `/catalog/suggest` | NONE | — |
-| DELETE | `/catalog/{item_id}` | NONE | — |
+| DELETE | `/catalog/{item_id}` | ROLE | require_staff_role |
 | GET | `/catalog/{item_id}` | NONE | — |
-| PATCH | `/catalog/{item_id}` | NONE | — |
-| GET | `/catalog/{item_id}/fetch-cover` | NONE | — |
-| POST | `/catalog/{item_id}/fetch-cover` | NONE | — |
-| GET | `/catalog/{item_id}/marc` | NONE | — |
+| PATCH | `/catalog/{item_id}` | ROLE | require_staff_role |
+| GET | `/catalog/{item_id}/fetch-cover` | ROLE | require_staff_role |
+| POST | `/catalog/{item_id}/fetch-cover` | ROLE | require_staff_role |
+| GET | `/catalog/{item_id}/marc` | ROLE | require_staff_role |
 
 ### cipa_compliance
 *File: `backend/app/api/v1/cipa_compliance.py`*
@@ -8037,7 +6899,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/circulation/holds/aging-report` | ROLE | require_staff |
 | POST | `/circulation/holds/batch-assign-slots` | ROLE | require_staff |
 | GET | `/circulation/holds/expiring` | ROLE | require_staff |
-| POST | `/circulation/holds/process-expired` | AUTH | get_current_user |
+| POST | `/circulation/holds/process-expired` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/circulation/holds/pull-list` | ROLE | require_staff |
 | POST | `/circulation/holds/qr-pickup` | NONE | — |
 | GET | `/circulation/holds/shelf-capacity-alert/{branch_id}` | ROLE | require_staff |
@@ -8045,14 +6907,14 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/circulation/holds/{hold_id}/assign-shelf-slot` | ROLE | require_staff |
 | POST | `/circulation/holds/{hold_id}/mark-not-picked-up` | ROLE | require_staff |
 | GET | `/circulation/holds/{hold_id}/no-show-stats` | ROLE | require_staff |
-| POST | `/circulation/holds/{hold_id}/patron-on-way` | AUTH | get_current_user |
+| POST | `/circulation/holds/{hold_id}/patron-on-way` | ROLE | body_check(PATRON) |
 | POST | `/circulation/holds/{hold_id}/requeue` | ROLE | require_staff |
 | GET | `/circulation/holds/{hold_id}/slip` | ROLE | require_staff |
-| POST | `/circulation/jobs/process-expired-holds` | NONE | — |
-| POST | `/circulation/jobs/process-overdue-fines` | NONE | — |
-| POST | `/circulation/patron-on-way` | AUTH | get_current_user |
+| POST | `/circulation/jobs/process-expired-holds` | ROLE | require_admin_for_jobs |
+| POST | `/circulation/jobs/process-overdue-fines` | ROLE | require_admin_for_jobs |
+| POST | `/circulation/patron-on-way` | ROLE | body_check(PATRON) |
 | GET | `/circulation/patron-on-way/status` | AUTH | get_current_user |
-| POST | `/circulation/patron-on-way/{hold_id}/cancel` | AUTH | get_current_user |
+| POST | `/circulation/patron-on-way/{hold_id}/cancel` | ROLE | body_check(PATRON) |
 | GET | `/circulation/renew/{checkout_id}` | AUTH | get_current_user |
 | POST | `/circulation/renew/{checkout_id}` | AUTH | get_current_user |
 | POST | `/circulation/resolve-problem` | ROLE | require_staff |
@@ -8126,12 +6988,12 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/community/admin/cookie` | AUTH | get_current_user |
-| POST | `/community/admin/ernie` | AUTH | get_current_user |
-| POST | `/community/admin/staff` | AUTH | get_current_user |
-| DELETE | `/community/admin/staff/{staff_id}` | AUTH | get_current_user |
-| GET | `/community/admin/staff/{staff_id}` | AUTH | get_current_user |
-| PUT | `/community/admin/staff/{staff_id}` | AUTH | get_current_user |
+| POST | `/community/admin/cookie` | ROLE | require_staff |
+| POST | `/community/admin/ernie` | ROLE | require_staff |
+| POST | `/community/admin/staff` | ROLE | require_admin |
+| DELETE | `/community/admin/staff/{staff_id}` | ROLE | require_admin |
+| GET | `/community/admin/staff/{staff_id}` | ROLE | require_admin |
+| PUT | `/community/admin/staff/{staff_id}` | ROLE | require_admin |
 | GET | `/community/cookie` | NONE | — |
 | GET | `/community/cookie/history` | NONE | — |
 | GET | `/community/ernie` | NONE | — |
@@ -8268,15 +7130,15 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/databases/dashboard` | AUTH | get_current_user |
 | POST | `/databases/generate-proxy-url` | AUTH | get_current_user |
 | GET | `/databases/proxy-configs` | AUTH | get_current_user |
-| POST | `/databases/proxy-configs` | AUTH | get_current_user |
-| DELETE | `/databases/proxy-configs/{config_id}` | AUTH | get_current_user |
-| GET | `/databases/proxy-configs/{config_id}` | AUTH | get_current_user |
-| PUT | `/databases/proxy-configs/{config_id}` | AUTH | get_current_user |
+| POST | `/databases/proxy-configs` | ROLE | body_check(ADMIN) |
+| DELETE | `/databases/proxy-configs/{config_id}` | ROLE | body_check(ADMIN) |
+| GET | `/databases/proxy-configs/{config_id}` | ROLE | body_check(ADMIN) |
+| PUT | `/databases/proxy-configs/{config_id}` | ROLE | body_check(ADMIN) |
 | GET | `/databases/public/list` | NONE | — |
 | GET | `/databases/public/{database_id}` | NONE | — |
 | GET | `/databases/subscriptions` | AUTH | get_current_user |
 | POST | `/databases/subscriptions` | AUTH | get_current_user |
-| DELETE | `/databases/subscriptions/{subscription_id}` | AUTH | get_current_user |
+| DELETE | `/databases/subscriptions/{subscription_id}` | ROLE | body_check(ADMIN) |
 | GET | `/databases/subscriptions/{subscription_id}` | AUTH | get_current_user |
 | PUT | `/databases/subscriptions/{subscription_id}` | AUTH | get_current_user |
 | GET | `/databases/subscriptions/{subscription_id}/notifications` | AUTH | get_current_user |
@@ -8284,7 +7146,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/databases/subscriptions/{subscription_id}/usage` | AUTH | get_current_user |
 | GET | `/databases/vendors` | AUTH | get_current_user |
 | POST | `/databases/vendors` | AUTH | get_current_user |
-| DELETE | `/databases/vendors/{vendor_id}` | AUTH | get_current_user |
+| DELETE | `/databases/vendors/{vendor_id}` | ROLE | body_check(ADMIN) |
 | PUT | `/databases/vendors/{vendor_id}` | AUTH | get_current_user |
 
 ### delivery_requests
@@ -8307,37 +7169,37 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/edi/invoices` | AUTH | get_current_user |
+| GET | `/edi/invoices` | ROLE | require_staff |
 | GET | `/edi/invoices/auto-approve` | AUTH | get_current_user |
-| POST | `/edi/invoices/auto-approve` | AUTH | get_current_user |
+| POST | `/edi/invoices/auto-approve` | ROLE | require_admin |
 | GET | `/edi/invoices/batch-reconcile` | AUTH | get_current_user |
-| POST | `/edi/invoices/batch-reconcile` | AUTH | get_current_user |
-| GET | `/edi/invoices/{invoice_id}` | AUTH | get_current_user |
+| POST | `/edi/invoices/batch-reconcile` | ROLE | require_staff |
+| GET | `/edi/invoices/{invoice_id}` | ROLE | require_staff |
 | GET | `/edi/invoices/{invoice_id}/approve` | AUTH | get_current_user |
-| POST | `/edi/invoices/{invoice_id}/approve` | AUTH | get_current_user |
+| POST | `/edi/invoices/{invoice_id}/approve` | ROLE | require_admin |
 | GET | `/edi/invoices/{invoice_id}/dispute` | AUTH | get_current_user |
-| POST | `/edi/invoices/{invoice_id}/dispute` | AUTH | get_current_user |
+| POST | `/edi/invoices/{invoice_id}/dispute` | ROLE | require_staff |
 | GET | `/edi/invoices/{invoice_id}/reconcile` | AUTH | get_current_user |
-| POST | `/edi/invoices/{invoice_id}/reconcile` | AUTH | get_current_user |
-| GET | `/edi/order-responses` | AUTH | get_current_user |
-| GET | `/edi/process-inbound` | AUTH | get_current_user |
-| POST | `/edi/process-inbound` | AUTH | get_current_user |
-| GET | `/edi/profiles` | AUTH | get_current_user |
-| POST | `/edi/profiles` | AUTH | get_current_user |
-| GET | `/edi/profiles/vendor/{vendor_id}` | AUTH | get_current_user |
-| DELETE | `/edi/profiles/{profile_id}` | AUTH | get_current_user |
-| GET | `/edi/profiles/{profile_id}` | AUTH | get_current_user |
-| PATCH | `/edi/profiles/{profile_id}` | AUTH | get_current_user |
-| GET | `/edi/send-order` | AUTH | get_current_user |
-| POST | `/edi/send-order` | AUTH | get_current_user |
-| GET | `/edi/shipment-notices` | AUTH | get_current_user |
-| GET | `/edi/statistics` | AUTH | get_current_user |
-| GET | `/edi/test-connection` | AUTH | get_current_user |
-| POST | `/edi/test-connection` | AUTH | get_current_user |
-| GET | `/edi/transactions` | AUTH | get_current_user |
-| GET | `/edi/transactions/{transaction_id}` | AUTH | get_current_user |
-| GET | `/edi/transactions/{transaction_id}/retry` | AUTH | get_current_user |
-| POST | `/edi/transactions/{transaction_id}/retry` | AUTH | get_current_user |
+| POST | `/edi/invoices/{invoice_id}/reconcile` | ROLE | require_staff |
+| GET | `/edi/order-responses` | ROLE | require_staff |
+| GET | `/edi/process-inbound` | ROLE | require_staff |
+| POST | `/edi/process-inbound` | ROLE | require_staff |
+| GET | `/edi/profiles` | ROLE | require_staff |
+| POST | `/edi/profiles` | ROLE | require_admin |
+| GET | `/edi/profiles/vendor/{vendor_id}` | ROLE | require_staff |
+| DELETE | `/edi/profiles/{profile_id}` | ROLE | require_admin |
+| GET | `/edi/profiles/{profile_id}` | ROLE | require_staff |
+| PATCH | `/edi/profiles/{profile_id}` | ROLE | require_admin |
+| GET | `/edi/send-order` | ROLE | require_staff |
+| POST | `/edi/send-order` | ROLE | require_staff |
+| GET | `/edi/shipment-notices` | ROLE | require_staff |
+| GET | `/edi/statistics` | ROLE | require_staff |
+| GET | `/edi/test-connection` | ROLE | require_admin |
+| POST | `/edi/test-connection` | ROLE | require_admin |
+| GET | `/edi/transactions` | ROLE | require_staff |
+| GET | `/edi/transactions/{transaction_id}` | ROLE | require_staff |
+| GET | `/edi/transactions/{transaction_id}/retry` | ROLE | require_staff |
+| POST | `/edi/transactions/{transaction_id}/retry` | ROLE | require_staff |
 
 ### emergency_operations
 *File: `backend/app/api/v1/emergency_operations.py`*
@@ -8345,31 +7207,31 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/emergency-operations/cascades` | AUTH | get_current_user |
-| POST | `/emergency-operations/cascades` | AUTH | get_current_user |
-| POST | `/emergency-operations/cascades/{cascade_id}/contacts` | AUTH | get_current_user |
-| POST | `/emergency-operations/cascades/{cascade_id}/execute` | AUTH | get_current_user |
-| POST | `/emergency-operations/closures` | AUTH | get_current_user |
+| POST | `/emergency-operations/cascades` | ROLE | create_cascade |
+| POST | `/emergency-operations/cascades/{cascade_id}/contacts` | ROLE | body_check(ADMIN, DIRECTOR) |
+| POST | `/emergency-operations/cascades/{cascade_id}/execute` | ROLE | execute_cascade |
+| POST | `/emergency-operations/closures` | ROLE | create_closure |
 | GET | `/emergency-operations/closures/active` | AUTH | get_current_user |
-| POST | `/emergency-operations/closures/{closure_id}/notify` | AUTH | get_current_user |
-| POST | `/emergency-operations/community-hubs` | AUTH | get_current_user |
+| POST | `/emergency-operations/closures/{closure_id}/notify` | ROLE | body_check(ADMIN) |
+| POST | `/emergency-operations/community-hubs` | ROLE | create_hub |
 | GET | `/emergency-operations/community-hubs/active` | AUTH | get_current_user |
-| POST | `/emergency-operations/community-hubs/{hub_id}/activate` | AUTH | get_current_user |
-| POST | `/emergency-operations/community-hubs/{hub_id}/deactivate` | AUTH | get_current_user |
-| POST | `/emergency-operations/offline-mode/activate` | AUTH | get_current_user |
+| POST | `/emergency-operations/community-hubs/{hub_id}/activate` | ROLE | activate_hub |
+| POST | `/emergency-operations/community-hubs/{hub_id}/deactivate` | ROLE | deactivate_hub |
+| POST | `/emergency-operations/offline-mode/activate` | ROLE | activate_offline_mode |
 | GET | `/emergency-operations/offline-mode/status` | AUTH | get_current_user |
-| POST | `/emergency-operations/offline-mode/{mode_id}/deactivate` | AUTH | get_current_user |
-| POST | `/emergency-operations/paper-forms` | AUTH | get_current_user |
+| POST | `/emergency-operations/offline-mode/{mode_id}/deactivate` | ROLE | deactivate_offline_mode |
+| POST | `/emergency-operations/paper-forms` | ROLE | body_check(ADMIN, DIRECTOR) |
 | POST | `/emergency-operations/paper-submissions` | AUTH | get_current_user |
-| GET | `/emergency-operations/paper-submissions/pending` | AUTH | get_current_user |
-| POST | `/emergency-operations/recovery-projects` | AUTH | get_current_user |
+| GET | `/emergency-operations/paper-submissions/pending` | ROLE | body_check(ADMIN) |
+| POST | `/emergency-operations/recovery-projects` | ROLE | create_recovery_project |
 | POST | `/emergency-operations/recovery-projects/{project_id}/damaged-items` | AUTH | get_current_user |
 | GET | `/emergency-operations/recovery-projects/{project_id}/statistics` | AUTH | get_current_user |
-| POST | `/emergency-operations/service-priorities` | AUTH | get_current_user |
+| POST | `/emergency-operations/service-priorities` | ROLE | create_service_priority |
 | GET | `/emergency-operations/service-priorities/{priority}` | AUTH | get_current_user |
 | POST | `/emergency-operations/sync-queue` | AUTH | get_current_user |
-| GET | `/emergency-operations/sync-queue/pending` | AUTH | get_current_user |
-| POST | `/emergency-operations/sync-queue/{item_id}/complete` | AUTH | get_current_user |
-| GET | `/emergency-operations/sync-statistics` | AUTH | get_current_user |
+| GET | `/emergency-operations/sync-queue/pending` | ROLE | get_pending_sync_items |
+| POST | `/emergency-operations/sync-queue/{item_id}/complete` | ROLE | mark_sync_complete |
+| GET | `/emergency-operations/sync-statistics` | ROLE | get_sync_statistics |
 
 ### emergency_routing
 *File: `backend/app/api/v1/emergency_routing.py`*
@@ -8491,25 +7353,25 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/event-marketing/campaigns` | AUTH | get_current_user |
-| POST | `/event-marketing/campaigns` | NONE | — |
+| POST | `/event-marketing/campaigns` | ROLE | require_staff_role |
 | GET | `/event-marketing/campaigns/{campaign_id}` | AUTH | get_current_user |
-| PUT | `/event-marketing/campaigns/{campaign_id}` | NONE | — |
+| PUT | `/event-marketing/campaigns/{campaign_id}` | ROLE | require_staff_role |
 | GET | `/event-marketing/campaigns/{campaign_id}/analytics` | AUTH | get_current_user |
-| POST | `/event-marketing/campaigns/{campaign_id}/archive` | NONE | — |
-| POST | `/event-marketing/campaigns/{campaign_id}/calendars` | NONE | — |
-| POST | `/event-marketing/campaigns/{campaign_id}/distribute` | NONE | — |
+| POST | `/event-marketing/campaigns/{campaign_id}/archive` | ROLE | require_staff_role |
+| POST | `/event-marketing/campaigns/{campaign_id}/calendars` | ROLE | require_staff_role |
+| POST | `/event-marketing/campaigns/{campaign_id}/distribute` | ROLE | require_staff_role |
 | GET | `/event-marketing/campaigns/{campaign_id}/distributions` | AUTH | get_current_user |
 | POST | `/event-marketing/campaigns/{campaign_id}/feedback` | NONE | — |
-| GET | `/event-marketing/campaigns/{campaign_id}/feedback/summary` | NONE | — |
+| GET | `/event-marketing/campaigns/{campaign_id}/feedback/summary` | ROLE | require_staff_role |
 | GET | `/event-marketing/campaigns/{campaign_id}/flyers` | AUTH | get_current_user |
-| POST | `/event-marketing/campaigns/{campaign_id}/flyers` | NONE | — |
+| POST | `/event-marketing/campaigns/{campaign_id}/flyers` | ROLE | require_staff_role |
 | GET | `/event-marketing/campaigns/{campaign_id}/graphics` | AUTH | get_current_user |
-| POST | `/event-marketing/campaigns/{campaign_id}/graphics` | NONE | — |
-| POST | `/event-marketing/campaigns/{campaign_id}/graphics/generate-all` | NONE | — |
-| POST | `/event-marketing/campaigns/{campaign_id}/send-email` | NONE | — |
-| POST | `/event-marketing/campaigns/{campaign_id}/tracking-links` | NONE | — |
-| GET | `/event-marketing/social-media-config/{platform}` | NONE | — |
-| PUT | `/event-marketing/social-media-config/{platform}` | NONE | — |
+| POST | `/event-marketing/campaigns/{campaign_id}/graphics` | ROLE | require_staff_role |
+| POST | `/event-marketing/campaigns/{campaign_id}/graphics/generate-all` | ROLE | require_staff_role |
+| POST | `/event-marketing/campaigns/{campaign_id}/send-email` | ROLE | require_staff_role |
+| POST | `/event-marketing/campaigns/{campaign_id}/tracking-links` | ROLE | require_staff_role |
+| GET | `/event-marketing/social-media-config/{platform}` | ROLE | require_staff_role |
+| PUT | `/event-marketing/social-media-config/{platform}` | ROLE | require_staff_role |
 
 ### events
 *File: `backend/app/api/v1/events.py`*
@@ -8517,28 +7379,28 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/events` | NONE | — |
-| POST | `/events` | NONE | — |
+| POST | `/events` | ROLE | require_staff_role |
 | GET | `/events/audiences` | NONE | — |
 | GET | `/events/categories` | NONE | — |
-| GET | `/events/moderation/queue` | NONE | — |
-| GET | `/events/reviews/stats` | NONE | — |
-| DELETE | `/events/reviews/{review_id}` | NONE | — |
-| GET | `/events/reviews/{review_id}` | NONE | — |
-| GET | `/events/reviews/{review_id}/edit` | NONE | — |
-| PATCH | `/events/reviews/{review_id}/edit` | NONE | — |
-| GET | `/events/reviews/{review_id}/moderate` | NONE | — |
-| POST | `/events/reviews/{review_id}/moderate` | NONE | — |
+| GET | `/events/moderation/queue` | ROLE | require_staff_role |
+| GET | `/events/reviews/stats` | ROLE | require_staff_role |
+| DELETE | `/events/reviews/{review_id}` | ROLE | require_staff_role |
+| GET | `/events/reviews/{review_id}` | ROLE | require_staff_role |
+| GET | `/events/reviews/{review_id}/edit` | ROLE | require_staff_role |
+| PATCH | `/events/reviews/{review_id}/edit` | ROLE | require_staff_role |
+| GET | `/events/reviews/{review_id}/moderate` | ROLE | require_staff_role |
+| POST | `/events/reviews/{review_id}/moderate` | ROLE | require_staff_role |
 | GET | `/events/tags` | NONE | — |
-| DELETE | `/events/{event_id}` | NONE | — |
+| DELETE | `/events/{event_id}` | ROLE | require_staff_role |
 | GET | `/events/{event_id}` | NONE | — |
-| PUT | `/events/{event_id}` | NONE | — |
+| PUT | `/events/{event_id}` | ROLE | require_staff_role |
 | GET | `/events/{event_id}/register` | NONE | — |
 | POST | `/events/{event_id}/register` | NONE | — |
 | DELETE | `/events/{event_id}/register/{registration_id}` | NONE | — |
 | GET | `/events/{event_id}/register/{registration_id}` | NONE | — |
-| GET | `/events/{event_id}/registrations` | NONE | — |
-| DELETE | `/events/{event_id}/registrations/{registration_id}/admin` | NONE | — |
-| GET | `/events/{event_id}/registrations/{registration_id}/admin` | NONE | — |
+| GET | `/events/{event_id}/registrations` | ROLE | require_staff_role |
+| DELETE | `/events/{event_id}/registrations/{registration_id}/admin` | ROLE | require_staff_role |
+| GET | `/events/{event_id}/registrations/{registration_id}/admin` | ROLE | require_staff_role |
 | GET | `/events/{event_id}/related` | NONE | — |
 | GET | `/events/{event_id}/reviews` | NONE | — |
 | POST | `/events/{event_id}/reviews` | NONE | — |
@@ -8580,14 +7442,14 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/faq-chatbot/analytics/top-questions` | AUTH | get_current_user |
+| GET | `/faq-chatbot/analytics/top-questions` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | POST | `/faq-chatbot/chat` | AUTH | get_optional_user |
 | POST | `/faq-chatbot/chat/{conversation_id}/feedback` | AUTH | get_optional_user |
-| GET | `/faq-chatbot/patron-context/{patron_id}` | AUTH | get_current_user |
-| POST | `/faq-chatbot/patterns` | AUTH | get_current_user |
+| GET | `/faq-chatbot/patron-context/{patron_id}` | ROLE | get_patron_context |
+| POST | `/faq-chatbot/patterns` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/faq-chatbot/patterns/{faq_id}` | NONE | — |
 | GET | `/faq-chatbot/seasonal` | NONE | — |
-| GET | `/faq-chatbot/signage-suggestions` | AUTH | get_current_user |
+| GET | `/faq-chatbot/signage-suggestions` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/faq-chatbot/trending` | NONE | — |
 
 ### favorites
@@ -8637,7 +7499,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/focus-time/status/{user_id}` | AUTH | get_current_user |
+| GET | `/focus-time/status/{user_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/staff/focus-time/analytics` | ROLE | require_staff |
 | GET | `/staff/focus-time/approvals/pending` | ROLE | require_staff |
 | POST | `/staff/focus-time/approvals/{approval_id}/approve` | ROLE | require_staff |
@@ -8760,7 +7622,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/gutenberg/dashboard` | AUTH | get_current_user |
 | GET | `/gutenberg/downloads` | AUTH | get_current_user |
 | POST | `/gutenberg/downloads` | AUTH | get_current_user |
-| GET | `/gutenberg/downloads/user/{user_id}` | AUTH | get_current_user |
+| GET | `/gutenberg/downloads/user/{user_id}` | ROLE | check_staff_access |
 | GET | `/gutenberg/favorites` | AUTH | get_current_user |
 | POST | `/gutenberg/favorites` | AUTH | get_current_user |
 | DELETE | `/gutenberg/favorites/{book_id}` | AUTH | get_current_user |
@@ -9132,10 +7994,10 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/indie/borrows/active` | AUTH | get_current_user |
 | GET | `/indie/borrows/{borrow_id}/return` | AUTH | get_current_user |
 | POST | `/indie/borrows/{borrow_id}/return` | AUTH | get_current_user |
-| DELETE | `/indie/borrows/{borrow_id}/review` | AUTH | get_current_user |
+| DELETE | `/indie/borrows/{borrow_id}/review` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
 | GET | `/indie/borrows/{borrow_id}/review` | AUTH | get_current_user |
 | GET | `/indie/borrows/{borrow_id}/review/restore` | AUTH | get_current_user |
-| POST | `/indie/borrows/{borrow_id}/review/restore` | AUTH | get_current_user |
+| POST | `/indie/borrows/{borrow_id}/review/restore` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
 | GET | `/indie/download/{access_token}` | NONE | — |
 | GET | `/indie/waitlist/{ebook_id}` | AUTH | get_current_user |
 | POST | `/indie/waitlist/{ebook_id}` | AUTH | get_current_user |
@@ -9194,18 +8056,18 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/indie/admin/analytics/author/{author_id}/earnings-projection` | AUTH | get_current_user |
-| GET | `/indie/admin/analytics/author/{author_id}/trending-books` | AUTH | get_current_user |
-| GET | `/indie/admin/analytics/benchmarks` | AUTH | get_current_user |
-| POST | `/indie/admin/payouts/schedule/biweekly` | AUTH | get_current_user |
-| POST | `/indie/admin/payouts/schedule/monthly` | AUTH | get_current_user |
-| GET | `/indie/admin/payouts/schedule/next-dates` | AUTH | get_current_user |
-| POST | `/indie/admin/payouts/schedule/quarterly` | AUTH | get_current_user |
-| POST | `/indie/admin/payouts/schedule/weekly` | AUTH | get_current_user |
-| GET | `/indie/admin/reports/all-authors-earnings/{year}` | AUTH | get_current_user |
-| GET | `/indie/admin/tax-reporting/1099-data/{author_id}/{year}` | AUTH | get_current_user |
-| GET | `/indie/admin/tax-reporting/annual-summary/{year}` | AUTH | get_current_user |
-| GET | `/indie/admin/tax-reporting/export-csv/{year}` | AUTH | get_current_user |
+| GET | `/indie/admin/analytics/author/{author_id}/earnings-projection` | ROLE | get_earnings_projection |
+| GET | `/indie/admin/analytics/author/{author_id}/trending-books` | ROLE | get_trending_books |
+| GET | `/indie/admin/analytics/benchmarks` | ROLE | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |
+| POST | `/indie/admin/payouts/schedule/biweekly` | ROLE | process_biweekly_payouts |
+| POST | `/indie/admin/payouts/schedule/monthly` | ROLE | process_monthly_payouts |
+| GET | `/indie/admin/payouts/schedule/next-dates` | ROLE | get_next_payout_dates |
+| POST | `/indie/admin/payouts/schedule/quarterly` | ROLE | process_quarterly_payouts |
+| POST | `/indie/admin/payouts/schedule/weekly` | ROLE | process_weekly_payouts |
+| GET | `/indie/admin/reports/all-authors-earnings/{year}` | ROLE | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |
+| GET | `/indie/admin/tax-reporting/1099-data/{author_id}/{year}` | ROLE | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |
+| GET | `/indie/admin/tax-reporting/annual-summary/{year}` | ROLE | body_check(ADMIN, DIRECTOR, SUPER_ADMIN) |
+| GET | `/indie/admin/tax-reporting/export-csv/{year}` | ROLE | export_1099_csv |
 
 ### indie_author_dashboard
 *File: `backend/app/api/v1/indie_author_dashboard.py`*
@@ -9343,10 +8205,10 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/indie/borrows/active` | AUTH | get_current_user |
 | GET | `/indie/borrows/{borrow_id}/return` | AUTH | get_current_user |
 | POST | `/indie/borrows/{borrow_id}/return` | AUTH | get_current_user |
-| DELETE | `/indie/borrows/{borrow_id}/review` | AUTH | get_current_user |
+| DELETE | `/indie/borrows/{borrow_id}/review` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
 | GET | `/indie/borrows/{borrow_id}/review` | AUTH | get_current_user |
 | GET | `/indie/borrows/{borrow_id}/review/restore` | AUTH | get_current_user |
-| POST | `/indie/borrows/{borrow_id}/review/restore` | AUTH | get_current_user |
+| POST | `/indie/borrows/{borrow_id}/review/restore` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
 | GET | `/indie/download/{access_token}` | NONE | — |
 | GET | `/indie/waitlist/{ebook_id}` | AUTH | get_current_user |
 | POST | `/indie/waitlist/{ebook_id}` | AUTH | get_current_user |
@@ -9407,9 +8269,9 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/indie/admin/royalties/confirm` | AUTH | get_current_user |
-| GET | `/indie/admin/royalties/pending` | AUTH | get_current_user |
-| POST | `/indie/admin/royalties/statistics` | AUTH | get_current_user |
+| POST | `/indie/admin/royalties/confirm` | ROLE | confirm_pending_royalties |
+| GET | `/indie/admin/royalties/pending` | ROLE | get_pending_royalties |
+| POST | `/indie/admin/royalties/statistics` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
 | GET | `/indie/author/earnings` | AUTH | get_current_user |
 | GET | `/indie/author/earnings/by-ebook` | AUTH | get_current_user |
 | GET | `/indie/author/earnings/transactions` | AUTH | get_current_user |
@@ -9419,8 +8281,8 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/indie/admin/stripe/batch-payout` | AUTH | get_current_user |
-| GET | `/indie/admin/stripe/payout-status` | AUTH | get_current_user |
+| POST | `/indie/admin/stripe/batch-payout` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
+| GET | `/indie/admin/stripe/payout-status` | ROLE | body_check(ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) |
 | GET | `/indie/stripe/account/status` | AUTH | get_current_user |
 | GET | `/indie/stripe/callback` | AUTH | get_current_user |
 | GET | `/indie/stripe/connect` | AUTH | get_current_user |
@@ -9431,9 +8293,9 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/indie/admin/1099-report` | AUTH | get_current_user |
-| POST | `/indie/admin/backup-withholding/disable` | AUTH | get_current_user |
-| POST | `/indie/admin/backup-withholding/enable` | AUTH | get_current_user |
+| GET | `/indie/admin/1099-report` | ROLE | generate_1099_report |
+| POST | `/indie/admin/backup-withholding/disable` | ROLE | body_check(STAFF) |
+| POST | `/indie/admin/backup-withholding/enable` | ROLE | body_check(STAFF) |
 | GET | `/indie/tax/1099-status` | AUTH | get_current_user |
 | GET | `/indie/tax/compliance-status` | AUTH | get_current_user |
 | POST | `/indie/tax/sign-w9` | AUTH | get_current_user |
@@ -9453,27 +8315,27 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 |--------|------|------|--------|
 | POST | `/ill/requests` | AUTH | get_current_user |
 | GET | `/ill/requests/my` | AUTH | get_current_user |
-| POST | `/ill/requests/{request_id}/cancel` | AUTH | get_current_user |
-| GET | `/ill/requests/{request_id}/tracking` | AUTH | get_current_user |
+| POST | `/ill/requests/{request_id}/cancel` | ROLE | body_check(PATRON) |
+| GET | `/ill/requests/{request_id}/tracking` | ROLE | body_check(PATRON) |
 | GET | `/ill/search-partners` | AUTH | get_current_user |
-| GET | `/ill/staff/due-reminders` | NONE | — |
-| GET | `/ill/staff/partners` | NONE | — |
-| POST | `/ill/staff/partners` | NONE | — |
-| GET | `/ill/staff/partners/{partner_id}` | NONE | — |
-| PATCH | `/ill/staff/partners/{partner_id}` | NONE | — |
-| GET | `/ill/staff/reports/costs` | NONE | — |
-| GET | `/ill/staff/reports/fill-rate` | NONE | — |
-| GET | `/ill/staff/reports/reciprocal-dashboard` | NONE | — |
-| GET | `/ill/staff/requests` | NONE | — |
-| POST | `/ill/staff/requests` | NONE | — |
-| GET | `/ill/staff/requests/{request_id}` | NONE | — |
-| PATCH | `/ill/staff/requests/{request_id}` | NONE | — |
-| POST | `/ill/staff/requests/{request_id}/auto-search` | NONE | — |
-| GET | `/ill/staff/requests/{request_id}/costs` | NONE | — |
-| POST | `/ill/staff/requests/{request_id}/costs` | NONE | — |
-| POST | `/ill/staff/requests/{request_id}/renew` | NONE | — |
-| GET | `/ill/staff/requests/{request_id}/shipping-label` | NONE | — |
-| POST | `/ill/staff/requests/{request_id}/tracking` | NONE | — |
+| GET | `/ill/staff/due-reminders` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/partners` | ROLE | _require_staff_or_admin |
+| POST | `/ill/staff/partners` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/partners/{partner_id}` | ROLE | _require_staff_or_admin |
+| PATCH | `/ill/staff/partners/{partner_id}` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/reports/costs` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/reports/fill-rate` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/reports/reciprocal-dashboard` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/requests` | ROLE | _require_staff_or_admin |
+| POST | `/ill/staff/requests` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/requests/{request_id}` | ROLE | _require_staff_or_admin |
+| PATCH | `/ill/staff/requests/{request_id}` | ROLE | _require_staff_or_admin |
+| POST | `/ill/staff/requests/{request_id}/auto-search` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/requests/{request_id}/costs` | ROLE | _require_staff_or_admin |
+| POST | `/ill/staff/requests/{request_id}/costs` | ROLE | _require_staff_or_admin |
+| POST | `/ill/staff/requests/{request_id}/renew` | ROLE | _require_staff_or_admin |
+| GET | `/ill/staff/requests/{request_id}/shipping-label` | ROLE | _require_staff_or_admin |
+| POST | `/ill/staff/requests/{request_id}/tracking` | ROLE | _require_staff_or_admin |
 
 ### inventory
 *File: `backend/app/api/v1/inventory.py`*
@@ -9579,9 +8441,9 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/cataloging/subjects/autocomplete` | NONE | — |
-| GET | `/cataloging/subjects/browse` | NONE | — |
-| GET | `/cataloging/subjects/validate` | NONE | — |
+| GET | `/cataloging/subjects/autocomplete` | ROLE | require_staff_role |
+| GET | `/cataloging/subjects/browse` | ROLE | require_staff_role |
+| GET | `/cataloging/subjects/validate` | ROLE | require_staff_role |
 
 ### learning
 *File: `backend/app/api/v1/learning.py`*
@@ -9600,11 +8462,11 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/learning/courses/{course_id}/modules` | AUTH | get_current_user |
 | GET | `/learning/courses/{course_id}/prerequisites` | NONE | — |
 | GET | `/learning/external-resources` | NONE | — |
-| POST | `/learning/external-resources` | AUTH | get_current_user |
+| POST | `/learning/external-resources` | ROLE | body_check(ADMIN) |
 | GET | `/learning/external-resources/user/enrollments` | AUTH | get_current_user |
-| DELETE | `/learning/external-resources/{resource_id}` | AUTH | get_current_user |
-| GET | `/learning/external-resources/{resource_id}` | NONE | — |
-| PATCH | `/learning/external-resources/{resource_id}` | AUTH | get_current_user |
+| DELETE | `/learning/external-resources/{resource_id}` | ROLE | body_check(ADMIN) |
+| GET | `/learning/external-resources/{resource_id}` | ROLE | body_check(PATRON, STAFF) |
+| PATCH | `/learning/external-resources/{resource_id}` | ROLE | body_check(ADMIN) |
 | GET | `/learning/external-resources/{resource_id}/click` | AUTH | get_current_user |
 | POST | `/learning/external-resources/{resource_id}/click` | AUTH | get_current_user |
 | GET | `/learning/external-resources/{resource_id}/complete` | AUTH | get_current_user |
@@ -9660,15 +8522,15 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/learning-paths` | NONE | — |
-| POST | `/learning-paths` | AUTH | get_current_user |
-| DELETE | `/learning-paths/courses/{path_course_id}` | AUTH | get_current_user |
+| POST | `/learning-paths` | ROLE | _ensure_admin |
+| DELETE | `/learning-paths/courses/{path_course_id}` | ROLE | _ensure_admin |
 | GET | `/learning-paths/courses/{path_course_id}` | AUTH | get_current_user |
-| PUT | `/learning-paths/courses/{path_course_id}` | AUTH | get_current_user |
+| PUT | `/learning-paths/courses/{path_course_id}` | ROLE | _ensure_admin |
 | GET | `/learning-paths/enrollments/my` | AUTH | get_current_user |
-| DELETE | `/learning-paths/{path_id}` | AUTH | get_current_user |
+| DELETE | `/learning-paths/{path_id}` | ROLE | _ensure_admin |
 | GET | `/learning-paths/{path_id}` | NONE | — |
-| PUT | `/learning-paths/{path_id}` | AUTH | get_current_user |
-| POST | `/learning-paths/{path_id}/courses` | AUTH | get_current_user |
+| PUT | `/learning-paths/{path_id}` | ROLE | _ensure_admin |
+| POST | `/learning-paths/{path_id}/courses` | ROLE | _ensure_admin |
 | GET | `/learning-paths/{path_id}/enroll` | AUTH | get_current_user |
 | POST | `/learning-paths/{path_id}/enroll` | AUTH | get_current_user |
 | GET | `/learning-paths/{path_id}/progress` | AUTH | get_current_user |
@@ -9926,13 +8788,13 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/library-agents` | NONE | — |
-| POST | `/library-agents` | AUTH | get_current_user |
+| POST | `/library-agents` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | POST | `/library-agents/feedback` | NONE | — |
-| POST | `/library-agents/knowledge` | AUTH | get_current_user |
+| POST | `/library-agents/knowledge` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/library-agents/knowledge/search` | NONE | — |
 | GET | `/library-agents/name/{agent_name}` | NONE | — |
 | GET | `/library-agents/{agent_id}` | NONE | — |
-| PUT | `/library-agents/{agent_id}` | AUTH | get_current_user |
+| PUT | `/library-agents/{agent_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | POST | `/library-agents/{agent_id}/chat` | NONE | — |
 
 ### lifecycle
@@ -10078,10 +8940,10 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/makerspace/certifications/{certification_id}/submit-quiz` | AUTH | get_current_user |
 | POST | `/makerspace/certifications/{certification_id}/submit-quiz` | AUTH | get_current_user |
 | POST | `/makerspace/jobs` | AUTH | get_current_user |
-| GET | `/makerspace/jobs/number/{job_number}` | AUTH | get_current_user |
+| GET | `/makerspace/jobs/number/{job_number}` | ROLE | body_check(ADMIN, STAFF) |
 | POST | `/makerspace/jobs/upload` | AUTH | get_current_user |
 | DELETE | `/makerspace/jobs/{job_id}` | AUTH | get_current_user |
-| GET | `/makerspace/jobs/{job_id}` | AUTH | get_current_user |
+| GET | `/makerspace/jobs/{job_id}` | ROLE | body_check(ADMIN, STAFF) |
 | GET | `/makerspace/my/certifications` | AUTH | get_current_user |
 | GET | `/makerspace/my/jobs` | AUTH | get_current_user |
 | GET | `/makerspace/my/reservations` | AUTH | get_current_user |
@@ -10090,7 +8952,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/makerspace/queue` | NONE | — |
 | POST | `/makerspace/reservations` | AUTH | get_current_user |
 | DELETE | `/makerspace/reservations/{reservation_id}` | AUTH | get_current_user |
-| GET | `/makerspace/reservations/{reservation_id}` | AUTH | get_current_user |
+| GET | `/makerspace/reservations/{reservation_id}` | ROLE | body_check(ADMIN, STAFF) |
 | GET | `/makerspace/resource-types` | NONE | — |
 | GET | `/makerspace/resources` | NONE | — |
 | GET | `/makerspace/resources/{resource_id}` | NONE | — |
@@ -10137,8 +8999,8 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/marketing/admin/interests` | AUTH | get_current_user |
-| POST | `/marketing/admin/interests` | AUTH | get_current_user |
+| GET | `/marketing/admin/interests` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| POST | `/marketing/admin/interests` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/marketing/alerts` | AUTH | get_current_user |
 | POST | `/marketing/alerts` | AUTH | get_current_user |
 | DELETE | `/marketing/alerts/{alert_id}` | AUTH | get_current_user |
@@ -10301,7 +9163,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 |--------|------|------|--------|
 | GET | `/organization-features` | NONE | — |
 | PATCH | `/organization-features` | AUTH | get_current_user |
-| PUT | `/organization-features` | AUTH | get_current_user |
+| PUT | `/organization-features` | ROLE | _ensure_admin |
 | GET | `/organization-features/check/{feature_name}` | NONE | — |
 
 ### outreach
@@ -10500,9 +9362,9 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/patron-engagement/celebrate-100th-checkout/{user_id}` | NONE | — |
-| POST | `/patron-engagement/celebrate-card-anniversary/{user_id}` | NONE | — |
-| POST | `/patron-engagement/send-event-thank-you/{user_id}` | NONE | — |
+| POST | `/patron-engagement/celebrate-100th-checkout/{user_id}` | ROLE | body_check(ADMIN, DIRECTOR, STAFF) |
+| POST | `/patron-engagement/celebrate-card-anniversary/{user_id}` | ROLE | body_check(ADMIN, DIRECTOR, STAFF) |
+| POST | `/patron-engagement/send-event-thank-you/{user_id}` | ROLE | send_event_thank_you |
 
 ### patron_onboarding
 *File: `backend/app/api/v1/patron_onboarding.py`*
@@ -10712,14 +9574,14 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/privacy/export/complete` | AUTH | get_current_user |
 | GET | `/privacy/settings` | AUTH | get_current_user |
 | PUT | `/privacy/settings` | AUTH | get_current_user |
-| POST | `/privacy/staff/corrections/{correction_id}/approve` | AUTH | get_current_user |
-| POST | `/privacy/staff/corrections/{correction_id}/reject` | AUTH | get_current_user |
-| POST | `/privacy/staff/data-sharing` | AUTH | get_current_user |
-| GET | `/privacy/staff/initiate-deletion` | AUTH | get_current_user |
-| POST | `/privacy/staff/initiate-deletion` | AUTH | get_current_user |
-| GET | `/privacy/staff/patron/{patron_id}/cancel-deletion` | AUTH | get_current_user |
-| POST | `/privacy/staff/patron/{patron_id}/cancel-deletion` | AUTH | get_current_user |
-| GET | `/privacy/staff/patron/{patron_id}/deletion-eligibility` | AUTH | get_current_user |
+| POST | `/privacy/staff/corrections/{correction_id}/approve` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/privacy/staff/corrections/{correction_id}/reject` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/privacy/staff/data-sharing` | ROLE | body_check(ADMIN, DIRECTOR, LEGAL, STAFF, SUPER_ADMIN) |
+| GET | `/privacy/staff/initiate-deletion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/privacy/staff/initiate-deletion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/privacy/staff/patron/{patron_id}/cancel-deletion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| POST | `/privacy/staff/patron/{patron_id}/cancel-deletion` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/privacy/staff/patron/{patron_id}/deletion-eligibility` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 
 ### professional_judgment
 *File: `backend/app/api/v1/professional_judgment.py`*
@@ -10765,37 +9627,37 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/program-planning/budget-items` | NONE | — |
-| DELETE | `/program-planning/budget-items/{item_id}` | NONE | — |
-| PATCH | `/program-planning/budget-items/{item_id}` | NONE | — |
-| POST | `/program-planning/copy-program` | NONE | — |
-| POST | `/program-planning/equipment-bookings` | NONE | — |
-| PATCH | `/program-planning/equipment-bookings/{booking_id}` | NONE | — |
-| POST | `/program-planning/evaluations` | NONE | — |
-| GET | `/program-planning/evaluations/by-plan/{plan_id}` | NONE | — |
-| PATCH | `/program-planning/evaluations/{eval_id}` | NONE | — |
-| POST | `/program-planning/marketing-milestones` | NONE | — |
-| PATCH | `/program-planning/marketing-milestones/{milestone_id}` | NONE | — |
-| GET | `/program-planning/marketing-reminders` | NONE | — |
-| POST | `/program-planning/plans` | NONE | — |
-| GET | `/program-planning/plans/by-program/{program_id}` | NONE | — |
-| GET | `/program-planning/plans/{plan_id}` | NONE | — |
-| PATCH | `/program-planning/plans/{plan_id}` | NONE | — |
-| POST | `/program-planning/room-bookings` | NONE | — |
-| GET | `/program-planning/success-metrics` | NONE | — |
-| POST | `/program-planning/supply-items` | NONE | — |
-| DELETE | `/program-planning/supply-items/{item_id}` | NONE | — |
-| PATCH | `/program-planning/supply-items/{item_id}` | NONE | — |
-| GET | `/program-planning/supply-items/{plan_id}` | NONE | — |
-| GET | `/program-planning/templates` | NONE | — |
-| POST | `/program-planning/templates` | NONE | — |
-| POST | `/program-planning/templates/from-program/{program_id}` | NONE | — |
-| DELETE | `/program-planning/templates/{template_id}` | NONE | — |
-| GET | `/program-planning/templates/{template_id}` | NONE | — |
-| PATCH | `/program-planning/templates/{template_id}` | NONE | — |
-| POST | `/program-planning/volunteer-assignments` | NONE | — |
-| DELETE | `/program-planning/volunteer-assignments/{assignment_id}` | NONE | — |
-| PATCH | `/program-planning/volunteer-assignments/{assignment_id}` | NONE | — |
+| POST | `/program-planning/budget-items` | ROLE | require_staff_role |
+| DELETE | `/program-planning/budget-items/{item_id}` | ROLE | require_staff_role |
+| PATCH | `/program-planning/budget-items/{item_id}` | ROLE | require_staff_role |
+| POST | `/program-planning/copy-program` | ROLE | require_staff_role |
+| POST | `/program-planning/equipment-bookings` | ROLE | require_staff_role |
+| PATCH | `/program-planning/equipment-bookings/{booking_id}` | ROLE | require_staff_role |
+| POST | `/program-planning/evaluations` | ROLE | require_staff_role |
+| GET | `/program-planning/evaluations/by-plan/{plan_id}` | ROLE | require_staff_role |
+| PATCH | `/program-planning/evaluations/{eval_id}` | ROLE | require_staff_role |
+| POST | `/program-planning/marketing-milestones` | ROLE | require_staff_role |
+| PATCH | `/program-planning/marketing-milestones/{milestone_id}` | ROLE | require_staff_role |
+| GET | `/program-planning/marketing-reminders` | ROLE | require_staff_role |
+| POST | `/program-planning/plans` | ROLE | require_staff_role |
+| GET | `/program-planning/plans/by-program/{program_id}` | ROLE | require_staff_role |
+| GET | `/program-planning/plans/{plan_id}` | ROLE | require_staff_role |
+| PATCH | `/program-planning/plans/{plan_id}` | ROLE | require_staff_role |
+| POST | `/program-planning/room-bookings` | ROLE | require_staff_role |
+| GET | `/program-planning/success-metrics` | ROLE | require_staff_role |
+| POST | `/program-planning/supply-items` | ROLE | require_staff_role |
+| DELETE | `/program-planning/supply-items/{item_id}` | ROLE | require_staff_role |
+| PATCH | `/program-planning/supply-items/{item_id}` | ROLE | require_staff_role |
+| GET | `/program-planning/supply-items/{plan_id}` | ROLE | require_staff_role |
+| GET | `/program-planning/templates` | ROLE | require_staff_role |
+| POST | `/program-planning/templates` | ROLE | require_staff_role |
+| POST | `/program-planning/templates/from-program/{program_id}` | ROLE | require_staff_role |
+| DELETE | `/program-planning/templates/{template_id}` | ROLE | require_staff_role |
+| GET | `/program-planning/templates/{template_id}` | ROLE | require_staff_role |
+| PATCH | `/program-planning/templates/{template_id}` | ROLE | require_staff_role |
+| POST | `/program-planning/volunteer-assignments` | ROLE | require_staff_role |
+| DELETE | `/program-planning/volunteer-assignments/{assignment_id}` | ROLE | require_staff_role |
+| PATCH | `/program-planning/volunteer-assignments/{assignment_id}` | ROLE | require_staff_role |
 
 ### pto
 *File: `backend/app/api/v1/pto.py`*
@@ -10849,39 +9711,39 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/public-records` | AUTH | get_current_user |
-| POST | `/public-records` | AUTH | get_current_user |
-| GET | `/public-records/disclosure-log/{year}` | AUTH | get_current_user |
-| GET | `/public-records/overdue` | AUTH | get_current_user |
-| GET | `/public-records/statistics/{year}` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/acknowledge` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/acknowledge` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/appeal` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/appeal` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/appeal-decision` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/appeal-decision` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/assign` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/assign` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/audit-log` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/deny` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/deny` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/estimate-fees` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/estimate-fees` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/extend` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/extend` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/notes` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/notes` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/record-payment` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/record-payment` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/redactions` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/redactions` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/respond` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/respond` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/status` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/status` | AUTH | get_current_user |
-| GET | `/public-records/{request_id}/waive-fees` | AUTH | get_current_user |
-| POST | `/public-records/{request_id}/waive-fees` | AUTH | get_current_user |
+| GET | `/public-records` | ROLE | check_staff_access |
+| POST | `/public-records` | ROLE | check_staff_access |
+| GET | `/public-records/disclosure-log/{year}` | ROLE | check_staff_access |
+| GET | `/public-records/overdue` | ROLE | check_staff_access |
+| GET | `/public-records/statistics/{year}` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/acknowledge` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/acknowledge` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/appeal` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/appeal` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/appeal-decision` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/appeal-decision` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/assign` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/assign` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/audit-log` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/deny` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/deny` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/estimate-fees` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/estimate-fees` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/extend` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/extend` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/notes` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/notes` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/record-payment` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/record-payment` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/redactions` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/redactions` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/respond` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/respond` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/status` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/status` | ROLE | check_staff_access |
+| GET | `/public-records/{request_id}/waive-fees` | ROLE | check_staff_access |
+| POST | `/public-records/{request_id}/waive-fees` | ROLE | check_staff_access |
 
 ### publishers
 *File: `backend/app/api/v1/publishers.py`*
@@ -10910,22 +9772,22 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 |--------|------|------|--------|
 | POST | `/purchase-requests` | AUTH | get_current_user |
 | GET | `/purchase-requests/check-duplicate` | AUTH | get_current_user |
-| GET | `/purchase-requests/decline-templates` | AUTH | get_current_user |
-| POST | `/purchase-requests/decline-templates` | AUTH | get_current_user |
-| DELETE | `/purchase-requests/decline-templates/{template_id}` | AUTH | get_current_user |
-| PUT | `/purchase-requests/decline-templates/{template_id}` | AUTH | get_current_user |
+| GET | `/purchase-requests/decline-templates` | ROLE | require_staff |
+| POST | `/purchase-requests/decline-templates` | ROLE | require_staff |
+| DELETE | `/purchase-requests/decline-templates/{template_id}` | ROLE | require_staff |
+| PUT | `/purchase-requests/decline-templates/{template_id}` | ROLE | require_staff |
 | GET | `/purchase-requests/mine` | AUTH | get_current_user |
 | GET | `/purchase-requests/mine/{request_id}` | AUTH | get_current_user |
 | POST | `/purchase-requests/mine/{request_id}/cancel` | AUTH | get_current_user |
-| GET | `/purchase-requests/queue` | AUTH | get_current_user |
-| POST | `/purchase-requests/queue/bulk-approve` | AUTH | get_current_user |
-| POST | `/purchase-requests/queue/bulk-decline` | AUTH | get_current_user |
-| GET | `/purchase-requests/queue/{request_id}` | AUTH | get_current_user |
-| POST | `/purchase-requests/queue/{request_id}/approve` | AUTH | get_current_user |
-| POST | `/purchase-requests/queue/{request_id}/decline` | AUTH | get_current_user |
-| POST | `/purchase-requests/queue/{request_id}/link-order` | AUTH | get_current_user |
-| POST | `/purchase-requests/queue/{request_id}/mark-received` | AUTH | get_current_user |
-| GET | `/purchase-requests/stats` | AUTH | get_current_user |
+| GET | `/purchase-requests/queue` | ROLE | require_staff |
+| POST | `/purchase-requests/queue/bulk-approve` | ROLE | require_staff |
+| POST | `/purchase-requests/queue/bulk-decline` | ROLE | require_staff |
+| GET | `/purchase-requests/queue/{request_id}` | ROLE | require_staff |
+| POST | `/purchase-requests/queue/{request_id}/approve` | ROLE | require_staff |
+| POST | `/purchase-requests/queue/{request_id}/decline` | ROLE | require_staff |
+| POST | `/purchase-requests/queue/{request_id}/link-order` | ROLE | require_staff |
+| POST | `/purchase-requests/queue/{request_id}/mark-received` | ROLE | require_staff |
+| GET | `/purchase-requests/stats` | ROLE | require_staff |
 
 ### reading
 *File: `backend/app/api/v1/reading.py`*
@@ -10941,24 +9803,24 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/reading/log` | AUTH | get_current_user |
 | GET | `/reading/logs` | AUTH | get_current_user |
 | GET | `/reading/my-stats` | AUTH | get_current_user |
-| GET | `/reading/pending` | AUTH | get_current_user |
-| GET | `/reading/stats` | AUTH | get_current_user |
+| GET | `/reading/pending` | ROLE | require_staff |
+| GET | `/reading/stats` | ROLE | require_staff |
 | GET | `/reading/verify/{code}` | NONE | — |
-| GET | `/reading/{log_id}/review` | AUTH | get_current_user |
-| POST | `/reading/{log_id}/review` | AUTH | get_current_user |
+| GET | `/reading/{log_id}/review` | ROLE | require_staff |
+| POST | `/reading/{log_id}/review` | ROLE | require_staff |
 
 ### reading_certificates
 *File: `backend/app/api/v1/reading_certificates.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/reading/certificates/admin/certificates` | AUTH | get_current_user |
-| PUT | `/reading/certificates/admin/certificates/{id}/verify` | AUTH | get_current_user |
+| GET | `/reading/certificates/admin/certificates` | ROLE | require_admin |
+| PUT | `/reading/certificates/admin/certificates/{id}/verify` | ROLE | require_admin |
 | GET | `/reading/certificates/my/certificates` | AUTH | get_current_user |
 | POST | `/reading/certificates/registrations/{registration_id}/certificate/generate` | AUTH | get_current_user |
 | GET | `/reading/certificates/{certificate_code}` | NONE | — |
 | GET | `/reading/certificates/{certificate_code}/download` | AUTH | get_current_user |
-| POST | `/reading/certificates/{id}/email` | AUTH | get_current_user |
+| POST | `/reading/certificates/{id}/email` | ROLE | require_admin |
 
 ### reading_leaderboards
 *File: `backend/app/api/v1/reading_leaderboards.py`*
@@ -10966,9 +9828,9 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/reading/leaderboards` | AUTH | get_current_user |
-| POST | `/reading/leaderboards/admin/create` | AUTH | get_current_user |
-| PUT | `/reading/leaderboards/admin/{id}` | AUTH | get_current_user |
-| POST | `/reading/leaderboards/admin/{id}/recalculate` | AUTH | get_current_user |
+| POST | `/reading/leaderboards/admin/create` | ROLE | require_admin |
+| PUT | `/reading/leaderboards/admin/{id}` | ROLE | require_admin |
+| POST | `/reading/leaderboards/admin/{id}/recalculate` | ROLE | require_admin |
 | GET | `/reading/leaderboards/programs/{program_id}/leaderboards` | AUTH | get_current_user |
 | GET | `/reading/leaderboards/{leaderboard_id}` | AUTH | get_current_user |
 | GET | `/reading/leaderboards/{leaderboard_id}/my-rank` | AUTH | get_current_user |
@@ -10999,10 +9861,10 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/reading/prizes/admin/redemptions` | AUTH | get_current_user |
-| PUT | `/reading/prizes/admin/redemptions/{id}/approve` | AUTH | get_current_user |
-| PUT | `/reading/prizes/admin/redemptions/{id}/cancel` | AUTH | get_current_user |
-| PUT | `/reading/prizes/admin/redemptions/{id}/deliver` | AUTH | get_current_user |
+| GET | `/reading/prizes/admin/redemptions` | ROLE | require_admin |
+| PUT | `/reading/prizes/admin/redemptions/{id}/approve` | ROLE | require_admin |
+| PUT | `/reading/prizes/admin/redemptions/{id}/cancel` | ROLE | require_admin |
+| PUT | `/reading/prizes/admin/redemptions/{id}/deliver` | ROLE | require_admin |
 | GET | `/reading/prizes/my/redemptions` | AUTH | get_current_user |
 | GET | `/reading/prizes/prizes/{prize_id}` | AUTH | get_current_user |
 | POST | `/reading/prizes/prizes/{prize_id}/redeem` | AUTH | get_current_user |
@@ -11017,27 +9879,27 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/reading-programs/join` | AUTH | get_current_user |
 | POST | `/reading-programs/join` | AUTH | get_current_user |
 | GET | `/reading-programs/log-entries` | AUTH | get_current_user |
-| POST | `/reading-programs/log-entries` | AUTH | get_current_user |
+| POST | `/reading-programs/log-entries` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/reading-programs/log-entries-with-achievements` | AUTH | get_current_user |
-| POST | `/reading-programs/log-entries-with-achievements` | AUTH | get_current_user |
+| POST | `/reading-programs/log-entries-with-achievements` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/reading-programs/log-entries/my` | AUTH | get_current_user |
 | GET | `/reading-programs/log-reading` | AUTH | get_current_user |
 | POST | `/reading-programs/log-reading` | AUTH | get_current_user |
 | GET | `/reading-programs/my-programs` | AUTH | get_current_user |
 | GET | `/reading-programs/programs` | NONE | — |
-| POST | `/reading-programs/programs` | AUTH | get_current_user |
-| DELETE | `/reading-programs/programs/{program_id}` | AUTH | get_current_user |
+| POST | `/reading-programs/programs` | ROLE | require_staff |
+| DELETE | `/reading-programs/programs/{program_id}` | ROLE | require_staff |
 | GET | `/reading-programs/programs/{program_id}` | NONE | — |
-| PUT | `/reading-programs/programs/{program_id}` | AUTH | get_current_user |
-| POST | `/reading-programs/programs/{program_id}/launch-summer` | AUTH | get_current_user |
+| PUT | `/reading-programs/programs/{program_id}` | ROLE | require_staff |
+| POST | `/reading-programs/programs/{program_id}/launch-summer` | ROLE | require_staff |
 | GET | `/reading-programs/programs/{program_id}/leaderboard` | AUTH | get_current_user |
 | GET | `/reading-programs/progress` | AUTH | get_current_user |
-| GET | `/reading-programs/progress/{registration_id}` | AUTH | get_current_user |
-| GET | `/reading-programs/registrations` | AUTH | get_current_user |
+| GET | `/reading-programs/progress/{registration_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/reading-programs/registrations` | ROLE | require_staff |
 | POST | `/reading-programs/registrations` | AUTH | get_current_user |
 | GET | `/reading-programs/registrations/my` | AUTH | get_current_user |
-| GET | `/reading-programs/registrations/{registration_id}/badges` | AUTH | get_current_user |
-| GET | `/reading-programs/registrations/{registration_id}/streak` | AUTH | get_current_user |
+| GET | `/reading-programs/registrations/{registration_id}/badges` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/reading-programs/registrations/{registration_id}/streak` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 
 ### releases
 *File: `backend/app/api/v1/releases.py`*
@@ -11050,16 +9912,16 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/releases/authors/search` | AUTH | get_current_user |
 | DELETE | `/releases/authors/{author_id}/follow` | AUTH | get_current_user |
 | POST | `/releases/authors/{author_id}/follow` | AUTH | get_current_user |
-| GET | `/releases/librarian/create-po` | AUTH | get_current_user |
-| POST | `/releases/librarian/create-po` | AUTH | get_current_user |
-| GET | `/releases/librarian/refresh-all` | AUTH | get_current_user |
-| POST | `/releases/librarian/refresh-all` | AUTH | get_current_user |
-| GET | `/releases/librarian/refresh-author/{author_id}` | AUTH | get_current_user |
-| POST | `/releases/librarian/refresh-author/{author_id}` | AUTH | get_current_user |
-| GET | `/releases/librarian/releases` | AUTH | get_current_user |
+| GET | `/releases/librarian/create-po` | ROLE | require_staff |
+| POST | `/releases/librarian/create-po` | ROLE | require_staff |
+| GET | `/releases/librarian/refresh-all` | ROLE | require_admin |
+| POST | `/releases/librarian/refresh-all` | ROLE | require_admin |
+| GET | `/releases/librarian/refresh-author/{author_id}` | ROLE | require_staff |
+| POST | `/releases/librarian/refresh-author/{author_id}` | ROLE | require_staff |
+| GET | `/releases/librarian/releases` | ROLE | require_staff |
 | GET | `/releases/my-releases` | AUTH | get_current_user |
-| GET | `/releases/staff/authors` | AUTH | get_current_user |
-| POST | `/releases/staff/authors` | AUTH | get_current_user |
+| GET | `/releases/staff/authors` | ROLE | require_staff |
+| POST | `/releases/staff/authors` | ROLE | require_staff |
 
 ### report_exports
 *File: `backend/app/api/v1/report_exports.py`*
@@ -11074,123 +9936,123 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/reports/analytics/circulation` | AUTH | get_current_user |
-| GET | `/reports/analytics/circulation-trends` | AUTH | get_current_user |
-| GET | `/reports/analytics/collection-health` | AUTH | get_current_user |
-| GET | `/reports/analytics/dashboard` | AUTH | get_current_user |
-| GET | `/reports/analytics/drifting-items` | AUTH | get_current_user |
-| GET | `/reports/analytics/fines` | AUTH | get_current_user |
-| GET | `/reports/analytics/patron-engagement` | AUTH | get_current_user |
-| GET | `/reports/analytics/popular-items` | AUTH | get_current_user |
-| GET | `/reports/analytics/reading` | AUTH | get_current_user |
-| GET | `/reports/analytics/top-readers` | AUTH | get_current_user |
-| GET | `/reports/circulation/daily` | AUTH | get_current_user |
-| GET | `/reports/circulation/fines` | AUTH | get_current_user |
-| GET | `/reports/circulation/holds` | AUTH | get_current_user |
-| GET | `/reports/circulation/overdue` | AUTH | get_current_user |
-| GET | `/reports/circulation/popular` | AUTH | get_current_user |
-| GET | `/reports/circulation/trends` | AUTH | get_current_user |
-| GET | `/reports/inventory/summary` | AUTH | get_current_user |
+| GET | `/reports/analytics/circulation` | ROLE | check_staff_access |
+| GET | `/reports/analytics/circulation-trends` | ROLE | check_staff_access |
+| GET | `/reports/analytics/collection-health` | ROLE | check_staff_access |
+| GET | `/reports/analytics/dashboard` | ROLE | check_staff_access |
+| GET | `/reports/analytics/drifting-items` | ROLE | check_staff_access |
+| GET | `/reports/analytics/fines` | ROLE | check_staff_access |
+| GET | `/reports/analytics/patron-engagement` | ROLE | check_staff_access |
+| GET | `/reports/analytics/popular-items` | ROLE | check_staff_access |
+| GET | `/reports/analytics/reading` | ROLE | check_staff_access |
+| GET | `/reports/analytics/top-readers` | ROLE | check_staff_access |
+| GET | `/reports/circulation/daily` | ROLE | check_staff_access |
+| GET | `/reports/circulation/fines` | ROLE | check_staff_access |
+| GET | `/reports/circulation/holds` | ROLE | check_staff_access |
+| GET | `/reports/circulation/overdue` | ROLE | check_staff_access |
+| GET | `/reports/circulation/popular` | ROLE | check_staff_access |
+| GET | `/reports/circulation/trends` | ROLE | check_staff_access |
+| GET | `/reports/inventory/summary` | ROLE | check_staff_access |
 
 ### review_responses
 *File: `backend/app/api/v1/review_responses.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| DELETE | `/review-responses/event-response/{response_id}` | AUTH | get_current_user |
+| DELETE | `/review-responses/event-response/{response_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/review-responses/event-response/{response_id}` | AUTH | get_current_user |
-| PUT | `/review-responses/event-response/{response_id}` | AUTH | get_current_user |
+| PUT | `/review-responses/event-response/{response_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/review-responses/event-response/{response_id}/approve` | AUTH | get_current_user |
 | POST | `/review-responses/event-response/{response_id}/approve` | ROLE | require_staff |
 | GET | `/review-responses/event/{review_id}` | NONE | — |
-| POST | `/review-responses/event/{review_id}` | AUTH | get_current_user |
-| DELETE | `/review-responses/indie-ebook-response/{response_id}` | AUTH | get_current_user |
+| POST | `/review-responses/event/{review_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/review-responses/indie-ebook-response/{response_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/review-responses/indie-ebook-response/{response_id}` | AUTH | get_current_user |
-| PUT | `/review-responses/indie-ebook-response/{response_id}` | AUTH | get_current_user |
+| PUT | `/review-responses/indie-ebook-response/{response_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/review-responses/indie-ebook-response/{response_id}/approve` | AUTH | get_current_user |
 | POST | `/review-responses/indie-ebook-response/{response_id}/approve` | ROLE | require_staff |
 | GET | `/review-responses/indie-ebook/{borrow_id}` | NONE | — |
-| POST | `/review-responses/indie-ebook/{borrow_id}` | AUTH | get_current_user |
-| DELETE | `/review-responses/strain-response/{response_id}` | AUTH | get_current_user |
-| GET | `/review-responses/strain-response/{response_id}` | AUTH | get_current_user |
-| PUT | `/review-responses/strain-response/{response_id}` | AUTH | get_current_user |
+| POST | `/review-responses/indie-ebook/{borrow_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| DELETE | `/review-responses/strain-response/{response_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| GET | `/review-responses/strain-response/{response_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
+| PUT | `/review-responses/strain-response/{response_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/review-responses/strain-response/{response_id}/approve` | ROLE | require_staff |
 | POST | `/review-responses/strain-response/{response_id}/approve` | ROLE | require_staff |
 | GET | `/review-responses/strain/{review_id}` | NONE | — |
-| POST | `/review-responses/strain/{review_id}` | AUTH | get_current_user |
+| POST | `/review-responses/strain/{review_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 
 ### rfid
 *File: `backend/app/api/v1/rfid.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/rfid/batch-checkin` | AUTH | get_current_user |
-| POST | `/rfid/batch-checkin` | AUTH | get_current_user |
-| GET | `/rfid/batch-checkout` | AUTH | get_current_user |
-| POST | `/rfid/batch-checkout` | AUTH | get_current_user |
-| GET | `/rfid/dashboard` | AUTH | get_current_user |
+| GET | `/rfid/batch-checkin` | ROLE | require_staff |
+| POST | `/rfid/batch-checkin` | ROLE | require_staff |
+| GET | `/rfid/batch-checkout` | ROLE | require_staff |
+| POST | `/rfid/batch-checkout` | ROLE | require_staff |
+| GET | `/rfid/dashboard` | ROLE | require_staff |
 | GET | `/rfid/inventory/scan/{session_id}` | AUTH | get_current_user |
-| POST | `/rfid/inventory/scan/{session_id}` | AUTH | get_current_user |
+| POST | `/rfid/inventory/scan/{session_id}` | ROLE | require_staff |
 | GET | `/rfid/inventory/start` | AUTH | get_current_user |
-| POST | `/rfid/inventory/start` | AUTH | get_current_user |
-| GET | `/rfid/missing-items` | AUTH | get_current_user |
-| POST | `/rfid/missing-items` | AUTH | get_current_user |
-| GET | `/rfid/readers` | AUTH | get_current_user |
-| POST | `/rfid/readers` | AUTH | get_current_user |
-| DELETE | `/rfid/readers/{reader_id}` | AUTH | get_current_user |
-| GET | `/rfid/readers/{reader_id}` | AUTH | get_current_user |
-| PATCH | `/rfid/readers/{reader_id}` | AUTH | get_current_user |
-| GET | `/rfid/readers/{reader_id}/heartbeat` | AUTH | get_current_user |
-| POST | `/rfid/readers/{reader_id}/heartbeat` | AUTH | get_current_user |
-| GET | `/rfid/security/alerts` | AUTH | get_current_user |
-| POST | `/rfid/security/alerts` | AUTH | get_current_user |
-| GET | `/rfid/security/alerts/{alert_id}/resolve` | AUTH | get_current_user |
-| POST | `/rfid/security/alerts/{alert_id}/resolve` | AUTH | get_current_user |
-| POST | `/rfid/sessions` | AUTH | get_current_user |
-| GET | `/rfid/sessions/{session_id}` | AUTH | get_current_user |
-| GET | `/rfid/sessions/{session_id}/end` | AUTH | get_current_user |
-| POST | `/rfid/sessions/{session_id}/end` | AUTH | get_current_user |
-| GET | `/rfid/sessions/{session_id}/scan` | AUTH | get_current_user |
-| POST | `/rfid/sessions/{session_id}/scan` | AUTH | get_current_user |
-| GET | `/rfid/sessions/{session_id}/scans` | AUTH | get_current_user |
-| GET | `/rfid/shelf-read/start` | AUTH | get_current_user |
-| POST | `/rfid/shelf-read/start` | AUTH | get_current_user |
-| GET | `/rfid/shelf-read/{session_id}/results` | AUTH | get_current_user |
-| GET | `/rfid/tags` | AUTH | get_current_user |
-| GET | `/rfid/tags/lookup/{barcode}` | AUTH | get_current_user |
-| GET | `/rfid/tags/program` | AUTH | get_current_user |
-| POST | `/rfid/tags/program` | AUTH | get_current_user |
-| GET | `/rfid/tags/{tag_id}` | AUTH | get_current_user |
-| PATCH | `/rfid/tags/{tag_id}` | AUTH | get_current_user |
-| GET | `/rfid/tags/{tag_id}/security` | AUTH | get_current_user |
-| POST | `/rfid/tags/{tag_id}/security` | AUTH | get_current_user |
-| DELETE | `/rfid/ws/session/{session_id}` | AUTH | get_current_user |
-| GET | `/rfid/ws/session/{session_id}` | AUTH | get_current_user |
-| GET | `/rfid/ws/stats` | AUTH | get_current_user |
+| POST | `/rfid/inventory/start` | ROLE | require_staff |
+| GET | `/rfid/missing-items` | ROLE | require_staff |
+| POST | `/rfid/missing-items` | ROLE | require_staff |
+| GET | `/rfid/readers` | ROLE | require_staff |
+| POST | `/rfid/readers` | ROLE | require_admin |
+| DELETE | `/rfid/readers/{reader_id}` | ROLE | require_admin |
+| GET | `/rfid/readers/{reader_id}` | ROLE | require_staff |
+| PATCH | `/rfid/readers/{reader_id}` | ROLE | require_admin |
+| GET | `/rfid/readers/{reader_id}/heartbeat` | ROLE | require_staff |
+| POST | `/rfid/readers/{reader_id}/heartbeat` | ROLE | require_staff |
+| GET | `/rfid/security/alerts` | ROLE | require_staff |
+| POST | `/rfid/security/alerts` | ROLE | require_staff |
+| GET | `/rfid/security/alerts/{alert_id}/resolve` | ROLE | require_staff |
+| POST | `/rfid/security/alerts/{alert_id}/resolve` | ROLE | require_staff |
+| POST | `/rfid/sessions` | ROLE | require_staff |
+| GET | `/rfid/sessions/{session_id}` | ROLE | require_staff |
+| GET | `/rfid/sessions/{session_id}/end` | ROLE | require_staff |
+| POST | `/rfid/sessions/{session_id}/end` | ROLE | require_staff |
+| GET | `/rfid/sessions/{session_id}/scan` | ROLE | require_staff |
+| POST | `/rfid/sessions/{session_id}/scan` | ROLE | require_staff |
+| GET | `/rfid/sessions/{session_id}/scans` | ROLE | require_staff |
+| GET | `/rfid/shelf-read/start` | ROLE | require_staff |
+| POST | `/rfid/shelf-read/start` | ROLE | require_staff |
+| GET | `/rfid/shelf-read/{session_id}/results` | ROLE | require_staff |
+| GET | `/rfid/tags` | ROLE | require_staff |
+| GET | `/rfid/tags/lookup/{barcode}` | ROLE | require_staff |
+| GET | `/rfid/tags/program` | ROLE | require_staff |
+| POST | `/rfid/tags/program` | ROLE | require_staff |
+| GET | `/rfid/tags/{tag_id}` | ROLE | require_staff |
+| PATCH | `/rfid/tags/{tag_id}` | ROLE | require_staff |
+| GET | `/rfid/tags/{tag_id}/security` | ROLE | require_staff |
+| POST | `/rfid/tags/{tag_id}/security` | ROLE | require_staff |
+| DELETE | `/rfid/ws/session/{session_id}` | ROLE | require_admin |
+| GET | `/rfid/ws/session/{session_id}` | ROLE | require_admin |
+| GET | `/rfid/ws/stats` | ROLE | require_admin |
 
 ### rfid_simulator
 *File: `backend/app/api/v1/rfid_simulator.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/rfid/simulator/auto-scan/start` | AUTH | get_current_user |
-| POST | `/rfid/simulator/auto-scan/start` | AUTH | get_current_user |
-| GET | `/rfid/simulator/auto-scan/status` | AUTH | get_current_user |
-| GET | `/rfid/simulator/auto-scan/stop-all` | AUTH | get_current_user |
-| POST | `/rfid/simulator/auto-scan/stop-all` | AUTH | get_current_user |
-| GET | `/rfid/simulator/auto-scan/stop/{session_id}` | AUTH | get_current_user |
-| POST | `/rfid/simulator/auto-scan/stop/{session_id}` | AUTH | get_current_user |
-| GET | `/rfid/simulator/batch-scan` | AUTH | get_current_user |
-| POST | `/rfid/simulator/batch-scan` | AUTH | get_current_user |
-| GET | `/rfid/simulator/reader-status` | AUTH | get_current_user |
-| POST | `/rfid/simulator/reader-status` | AUTH | get_current_user |
-| POST | `/rfid/simulator/readers` | AUTH | get_current_user |
-| GET | `/rfid/simulator/scan` | AUTH | get_current_user |
-| POST | `/rfid/simulator/scan` | AUTH | get_current_user |
-| GET | `/rfid/simulator/security-alert` | AUTH | get_current_user |
-| POST | `/rfid/simulator/security-alert` | AUTH | get_current_user |
-| GET | `/rfid/simulator/test-tags` | AUTH | get_current_user |
-| POST | `/rfid/simulator/test-tags` | AUTH | get_current_user |
+| GET | `/rfid/simulator/auto-scan/start` | ROLE | require_admin |
+| POST | `/rfid/simulator/auto-scan/start` | ROLE | require_admin |
+| GET | `/rfid/simulator/auto-scan/status` | ROLE | require_admin |
+| GET | `/rfid/simulator/auto-scan/stop-all` | ROLE | require_admin |
+| POST | `/rfid/simulator/auto-scan/stop-all` | ROLE | require_admin |
+| GET | `/rfid/simulator/auto-scan/stop/{session_id}` | ROLE | require_admin |
+| POST | `/rfid/simulator/auto-scan/stop/{session_id}` | ROLE | require_admin |
+| GET | `/rfid/simulator/batch-scan` | ROLE | require_admin |
+| POST | `/rfid/simulator/batch-scan` | ROLE | require_admin |
+| GET | `/rfid/simulator/reader-status` | ROLE | require_admin |
+| POST | `/rfid/simulator/reader-status` | ROLE | require_admin |
+| POST | `/rfid/simulator/readers` | ROLE | require_admin |
+| GET | `/rfid/simulator/scan` | ROLE | require_admin |
+| POST | `/rfid/simulator/scan` | ROLE | require_admin |
+| GET | `/rfid/simulator/security-alert` | ROLE | require_admin |
+| POST | `/rfid/simulator/security-alert` | ROLE | require_admin |
+| GET | `/rfid/simulator/test-tags` | ROLE | require_admin |
+| POST | `/rfid/simulator/test-tags` | ROLE | require_admin |
 
 ### roles
 *File: `backend/app/api/v1/roles.py`*
@@ -11238,62 +10100,62 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/rubrics` | NONE | — |
-| POST | `/rubrics` | AUTH | get_current_user |
+| POST | `/rubrics` | ROLE | _ensure_admin_or_staff |
 | GET | `/rubrics/categories` | NONE | — |
-| DELETE | `/rubrics/{rubric_id}` | AUTH | get_current_user |
+| DELETE | `/rubrics/{rubric_id}` | ROLE | body_check(ADMIN) |
 | GET | `/rubrics/{rubric_id}` | NONE | — |
-| PUT | `/rubrics/{rubric_id}` | AUTH | get_current_user |
+| PUT | `/rubrics/{rubric_id}` | ROLE | _ensure_admin_or_staff |
 | GET | `/rubrics/{rubric_id}/assessments` | AUTH | get_current_user |
 | POST | `/rubrics/{rubric_id}/assessments` | AUTH | get_current_user |
-| DELETE | `/rubrics/{rubric_id}/assessments/{assessment_id}` | AUTH | get_current_user |
-| GET | `/rubrics/{rubric_id}/assessments/{assessment_id}` | AUTH | get_current_user |
+| DELETE | `/rubrics/{rubric_id}/assessments/{assessment_id}` | ROLE | body_check(ADMIN) |
+| GET | `/rubrics/{rubric_id}/assessments/{assessment_id}` | ROLE | body_check(ADMIN) |
 | PUT | `/rubrics/{rubric_id}/assessments/{assessment_id}` | AUTH | get_current_user |
-| GET | `/rubrics/{rubric_id}/criteria` | AUTH | get_current_user |
-| POST | `/rubrics/{rubric_id}/criteria` | AUTH | get_current_user |
-| GET | `/rubrics/{rubric_id}/criteria/bulk` | AUTH | get_current_user |
-| POST | `/rubrics/{rubric_id}/criteria/bulk` | AUTH | get_current_user |
-| DELETE | `/rubrics/{rubric_id}/criteria/{criterion_id}` | AUTH | get_current_user |
-| GET | `/rubrics/{rubric_id}/criteria/{criterion_id}` | AUTH | get_current_user |
-| PUT | `/rubrics/{rubric_id}/criteria/{criterion_id}` | AUTH | get_current_user |
-| GET | `/rubrics/{rubric_id}/stats` | AUTH | get_current_user |
+| GET | `/rubrics/{rubric_id}/criteria` | ROLE | _ensure_admin_or_staff |
+| POST | `/rubrics/{rubric_id}/criteria` | ROLE | _ensure_admin_or_staff |
+| GET | `/rubrics/{rubric_id}/criteria/bulk` | ROLE | _ensure_admin_or_staff |
+| POST | `/rubrics/{rubric_id}/criteria/bulk` | ROLE | _ensure_admin_or_staff |
+| DELETE | `/rubrics/{rubric_id}/criteria/{criterion_id}` | ROLE | _ensure_admin_or_staff |
+| GET | `/rubrics/{rubric_id}/criteria/{criterion_id}` | ROLE | _ensure_admin_or_staff |
+| PUT | `/rubrics/{rubric_id}/criteria/{criterion_id}` | ROLE | _ensure_admin_or_staff |
+| GET | `/rubrics/{rubric_id}/stats` | ROLE | _ensure_admin_or_staff |
 
 ### school_reading_partnerships
 *File: `backend/app/api/v1/school_reading_partnerships.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/school-partnerships/ambassador-certifications` | AUTH | get_current_user |
+| POST | `/school-partnerships/ambassador-certifications` | ROLE | require_staff |
 | GET | `/school-partnerships/bulk-checkout/{checkout_id}/program-recommendations` | NONE | — |
-| POST | `/school-partnerships/consultation-slots` | AUTH | get_current_user |
+| POST | `/school-partnerships/consultation-slots` | ROLE | require_staff |
 | GET | `/school-partnerships/consultation-slots/{school_id}` | NONE | — |
 | GET | `/school-partnerships/consultation-slots/{school_id}/my-registrations` | AUTH | get_current_user |
 | POST | `/school-partnerships/consultation-slots/{slot_id}/register` | AUTH | get_current_user |
 | DELETE | `/school-partnerships/consultation-slots/{slot_id}/unregister` | AUTH | get_current_user |
-| POST | `/school-partnerships/family-challenges` | AUTH | get_current_user |
+| POST | `/school-partnerships/family-challenges` | ROLE | require_staff |
 | GET | `/school-partnerships/family-challenges/{challenge_id}` | NONE | — |
 | POST | `/school-partnerships/family-challenges/{challenge_id}/register` | AUTH | get_current_user |
 | GET | `/school-partnerships/partnership-tiers` | NONE | — |
 | GET | `/school-partnerships/reading-lists/{list_id}` | NONE | — |
-| POST | `/school-partnerships/reading-lists/{list_id}/items` | AUTH | get_current_user |
-| DELETE | `/school-partnerships/reading-lists/{list_id}/items/{item_id}` | AUTH | get_current_user |
-| GET | `/school-partnerships/reports/school-comparison` | AUTH | get_current_user |
-| GET | `/school-partnerships/reports/school-program-impact/{school_id}` | AUTH | get_current_user |
+| POST | `/school-partnerships/reading-lists/{list_id}/items` | ROLE | require_teacher_or_staff |
+| DELETE | `/school-partnerships/reading-lists/{list_id}/items/{item_id}` | ROLE | require_staff |
+| GET | `/school-partnerships/reports/school-comparison` | ROLE | require_staff |
+| GET | `/school-partnerships/reports/school-program-impact/{school_id}` | ROLE | require_staff |
 | GET | `/school-partnerships/schools` | NONE | — |
 | GET | `/school-partnerships/schools/{school_id}/badges` | NONE | — |
-| POST | `/school-partnerships/schools/{school_id}/badges` | AUTH | get_current_user |
-| POST | `/school-partnerships/schools/{school_id}/bulk-checkout-request` | AUTH | get_current_user |
+| POST | `/school-partnerships/schools/{school_id}/badges` | ROLE | require_staff |
+| POST | `/school-partnerships/schools/{school_id}/bulk-checkout-request` | ROLE | require_teacher_or_staff |
 | GET | `/school-partnerships/schools/{school_id}/bulk-checkouts` | NONE | — |
 | GET | `/school-partnerships/schools/{school_id}/partnership-tier` | NONE | — |
 | GET | `/school-partnerships/schools/{school_id}/programs` | NONE | — |
-| POST | `/school-partnerships/schools/{school_id}/programs` | AUTH | get_current_user |
+| POST | `/school-partnerships/schools/{school_id}/programs` | ROLE | require_staff |
 | GET | `/school-partnerships/schools/{school_id}/reading-lists` | NONE | — |
-| POST | `/school-partnerships/schools/{school_id}/reading-lists` | AUTH | get_current_user |
+| POST | `/school-partnerships/schools/{school_id}/reading-lists` | ROLE | require_staff |
 | GET | `/school-partnerships/schools/{school_id}/tier-benefits` | NONE | — |
-| POST | `/school-partnerships/schools/{school_id}/upgrade-tier/{new_tier}` | AUTH | get_current_user |
-| POST | `/school-partnerships/take-home-bundles` | AUTH | get_current_user |
-| POST | `/school-partnerships/take-home-bundles/{bundle_id}/distribute` | AUTH | get_current_user |
-| GET | `/school-partnerships/teacher-dashboard/{school_id}` | AUTH | get_current_user |
-| POST | `/school-partnerships/training-modules` | AUTH | get_current_user |
+| POST | `/school-partnerships/schools/{school_id}/upgrade-tier/{new_tier}` | ROLE | require_staff |
+| POST | `/school-partnerships/take-home-bundles` | ROLE | require_staff |
+| POST | `/school-partnerships/take-home-bundles/{bundle_id}/distribute` | ROLE | require_staff |
+| GET | `/school-partnerships/teacher-dashboard/{school_id}` | ROLE | require_teacher_or_staff |
+| POST | `/school-partnerships/training-modules` | ROLE | require_staff |
 | POST | `/school-partnerships/training-modules/{module_id}/start` | AUTH | get_current_user |
 | GET | `/school-partnerships/training-modules/{school_id}` | NONE | — |
 
@@ -11337,7 +10199,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/series/reading-history` | AUTH | get_current_user |
 | GET | `/series/reading-history/{series_title}` | AUTH | get_current_user |
 | POST | `/series/reading-history/{work_id}/favorite` | AUTH | get_current_user |
-| POST | `/series/reading-order` | AUTH | get_current_user |
+| POST | `/series/reading-order` | ROLE | add_book_to_series |
 | GET | `/series/reading-order/{series_title}` | NONE | — |
 | GET | `/series/recommendations` | AUTH | get_current_user |
 | POST | `/series/recommendations/{rec_id}/click` | AUTH | get_current_user |
@@ -11503,8 +10365,8 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/sharing/analytics/platform-breakdown` | NONE | — |
 | GET | `/sharing/analytics/top-shared` | NONE | — |
 | GET | `/sharing/config` | NONE | — |
-| PUT | `/sharing/config` | AUTH | get_current_user |
-| GET | `/sharing/stats` | AUTH | get_current_user |
+| PUT | `/sharing/config` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
+| GET | `/sharing/stats` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | GET | `/sharing/stats/{resource_type}/{resource_id}` | NONE | — |
 | GET | `/sharing/track` | AUTH | get_current_user |
 | POST | `/sharing/track` | AUTH | get_current_user |
@@ -11765,42 +10627,42 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/staff/rooms` | NONE | — |
-| POST | `/staff/rooms` | NONE | — |
-| GET | `/staff/rooms/equipment` | NONE | — |
-| POST | `/staff/rooms/equipment` | NONE | — |
+| GET | `/staff/rooms` | ROLE | require_staff_role |
+| POST | `/staff/rooms` | ROLE | require_staff_role |
+| GET | `/staff/rooms/equipment` | ROLE | require_staff_role |
+| POST | `/staff/rooms/equipment` | ROLE | require_staff_role |
 | GET | `/staff/rooms/equipment/{equipment_id:int}` | AUTH | get_current_user |
-| PUT | `/staff/rooms/equipment/{equipment_id:int}` | NONE | — |
-| GET | `/staff/rooms/reports/no-shows` | NONE | — |
-| GET | `/staff/rooms/reports/popular-times` | NONE | — |
-| GET | `/staff/rooms/reports/utilization` | NONE | — |
-| GET | `/staff/rooms/reservations/all` | NONE | — |
-| GET | `/staff/rooms/reservations/override` | NONE | — |
-| POST | `/staff/rooms/reservations/override` | NONE | — |
-| GET | `/staff/rooms/reservations/pending` | NONE | — |
-| GET | `/staff/rooms/reservations/{reservation_id:int}` | NONE | — |
-| GET | `/staff/rooms/reservations/{reservation_id:int}/approve` | NONE | — |
-| POST | `/staff/rooms/reservations/{reservation_id:int}/approve` | NONE | — |
-| GET | `/staff/rooms/reservations/{reservation_id:int}/cancel` | NONE | — |
-| POST | `/staff/rooms/reservations/{reservation_id:int}/cancel` | NONE | — |
-| GET | `/staff/rooms/reservations/{reservation_id:int}/check-in` | NONE | — |
-| POST | `/staff/rooms/reservations/{reservation_id:int}/check-in` | NONE | — |
-| DELETE | `/staff/rooms/{room_id:int}` | NONE | — |
-| GET | `/staff/rooms/{room_id:int}` | NONE | — |
-| PUT | `/staff/rooms/{room_id:int}` | NONE | — |
-| GET | `/staff/rooms/{room_id:int}/activate` | NONE | — |
-| POST | `/staff/rooms/{room_id:int}/activate` | NONE | — |
+| PUT | `/staff/rooms/equipment/{equipment_id:int}` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reports/no-shows` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reports/popular-times` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reports/utilization` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reservations/all` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reservations/override` | ROLE | require_staff_role |
+| POST | `/staff/rooms/reservations/override` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reservations/pending` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reservations/{reservation_id:int}` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reservations/{reservation_id:int}/approve` | ROLE | require_staff_role |
+| POST | `/staff/rooms/reservations/{reservation_id:int}/approve` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reservations/{reservation_id:int}/cancel` | ROLE | require_staff_role |
+| POST | `/staff/rooms/reservations/{reservation_id:int}/cancel` | ROLE | require_staff_role |
+| GET | `/staff/rooms/reservations/{reservation_id:int}/check-in` | ROLE | require_staff_role |
+| POST | `/staff/rooms/reservations/{reservation_id:int}/check-in` | ROLE | require_staff_role |
+| DELETE | `/staff/rooms/{room_id:int}` | ROLE | require_staff_role |
+| GET | `/staff/rooms/{room_id:int}` | ROLE | require_staff_role |
+| PUT | `/staff/rooms/{room_id:int}` | ROLE | require_staff_role |
+| GET | `/staff/rooms/{room_id:int}/activate` | ROLE | require_staff_role |
+| POST | `/staff/rooms/{room_id:int}/activate` | ROLE | require_staff_role |
 
 ### safety
 *File: `backend/app/api/v1/staff/safety.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/staff/incident-patterns` | AUTH | get_current_user |
+| GET | `/staff/incident-patterns` | ROLE | get_incident_patterns |
 | POST | `/staff/incident-report` | ROLE | require_staff |
 | GET | `/staff/incident-reports` | ROLE | require_staff |
 | GET | `/staff/incident-reports/{report_id}` | ROLE | require_staff |
-| POST | `/staff/panic-alert` | AUTH | get_current_user |
+| POST | `/staff/panic-alert` | ROLE | activate_panic_alert |
 | GET | `/staff/panic-alerts` | ROLE | require_staff |
 | GET | `/staff/policies/no-retaliation` | ROLE | require_staff |
 | GET | `/staff/safety-system/status` | ROLE | require_staff |
@@ -11940,79 +10802,79 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/staff/makerspace/certification-types` | NONE | — |
-| PUT | `/staff/makerspace/certification-types/{type_id}` | NONE | — |
-| GET | `/staff/makerspace/certifications` | NONE | — |
-| GET | `/staff/makerspace/certifications/expiring` | NONE | — |
-| POST | `/staff/makerspace/certifications/{certification_id}/reinstate` | NONE | — |
-| POST | `/staff/makerspace/certifications/{certification_id}/suspend` | NONE | — |
-| POST | `/staff/makerspace/certifications/{user_id}/certify` | NONE | — |
-| GET | `/staff/makerspace/consumables` | NONE | — |
-| POST | `/staff/makerspace/consumables` | NONE | — |
-| GET | `/staff/makerspace/consumables/low-stock` | NONE | — |
-| PUT | `/staff/makerspace/consumables/{consumable_id}` | NONE | — |
-| POST | `/staff/makerspace/consumables/{consumable_id}/adjust-stock` | NONE | — |
-| GET | `/staff/makerspace/incidents` | NONE | — |
-| POST | `/staff/makerspace/incidents` | NONE | — |
-| PUT | `/staff/makerspace/incidents/{incident_id}` | NONE | — |
-| POST | `/staff/makerspace/incidents/{incident_id}/resolve` | NONE | — |
-| GET | `/staff/makerspace/jobs` | NONE | — |
-| GET | `/staff/makerspace/jobs/queue` | NONE | — |
-| POST | `/staff/makerspace/jobs/reorder` | NONE | — |
-| POST | `/staff/makerspace/jobs/{job_id}/complete` | NONE | — |
-| POST | `/staff/makerspace/jobs/{job_id}/fail` | NONE | — |
-| POST | `/staff/makerspace/jobs/{job_id}/pickup` | NONE | — |
-| POST | `/staff/makerspace/jobs/{job_id}/ready-pickup` | NONE | — |
-| POST | `/staff/makerspace/jobs/{job_id}/review` | NONE | — |
-| POST | `/staff/makerspace/jobs/{job_id}/start` | NONE | — |
-| GET | `/staff/makerspace/maintenance` | NONE | — |
-| POST | `/staff/makerspace/maintenance` | NONE | — |
-| GET | `/staff/makerspace/maintenance/overdue` | NONE | — |
-| GET | `/staff/makerspace/maintenance/upcoming` | NONE | — |
-| POST | `/staff/makerspace/maintenance/{maintenance_id}/complete` | NONE | — |
-| POST | `/staff/makerspace/maintenance/{maintenance_id}/start` | NONE | — |
-| GET | `/staff/makerspace/payments` | NONE | — |
-| POST | `/staff/makerspace/payments` | NONE | — |
-| GET | `/staff/makerspace/payments/{payment_id}/refund` | NONE | — |
-| POST | `/staff/makerspace/payments/{payment_id}/refund` | NONE | — |
-| GET | `/staff/makerspace/reports/incidents` | NONE | — |
-| GET | `/staff/makerspace/reports/popular-equipment` | NONE | — |
-| GET | `/staff/makerspace/reports/revenue` | NONE | — |
-| GET | `/staff/makerspace/reports/utilization` | NONE | — |
-| GET | `/staff/makerspace/reservations` | NONE | — |
-| GET | `/staff/makerspace/reservations/{reservation_id}/approve` | NONE | — |
-| POST | `/staff/makerspace/reservations/{reservation_id}/approve` | NONE | — |
-| GET | `/staff/makerspace/reservations/{reservation_id}/check-in` | NONE | — |
-| POST | `/staff/makerspace/reservations/{reservation_id}/check-in` | NONE | — |
-| GET | `/staff/makerspace/reservations/{reservation_id}/check-out` | NONE | — |
-| POST | `/staff/makerspace/reservations/{reservation_id}/check-out` | NONE | — |
-| GET | `/staff/makerspace/reservations/{reservation_id}/no-show` | NONE | — |
-| POST | `/staff/makerspace/reservations/{reservation_id}/no-show` | NONE | — |
-| GET | `/staff/makerspace/resources` | NONE | — |
-| POST | `/staff/makerspace/resources` | NONE | — |
-| PUT | `/staff/makerspace/resources/{resource_id}` | NONE | — |
-| GET | `/staff/makerspace/resources/{resource_id}/status` | NONE | — |
-| PATCH | `/staff/makerspace/resources/{resource_id}/status` | NONE | — |
+| POST | `/staff/makerspace/certification-types` | ROLE | require_staff_role |
+| PUT | `/staff/makerspace/certification-types/{type_id}` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/certifications` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/certifications/expiring` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/certifications/{certification_id}/reinstate` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/certifications/{certification_id}/suspend` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/certifications/{user_id}/certify` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/consumables` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/consumables` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/consumables/low-stock` | ROLE | require_staff_role |
+| PUT | `/staff/makerspace/consumables/{consumable_id}` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/consumables/{consumable_id}/adjust-stock` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/incidents` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/incidents` | ROLE | require_staff_role |
+| PUT | `/staff/makerspace/incidents/{incident_id}` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/incidents/{incident_id}/resolve` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/jobs` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/jobs/queue` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/jobs/reorder` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/jobs/{job_id}/complete` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/jobs/{job_id}/fail` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/jobs/{job_id}/pickup` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/jobs/{job_id}/ready-pickup` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/jobs/{job_id}/review` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/jobs/{job_id}/start` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/maintenance` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/maintenance` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/maintenance/overdue` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/maintenance/upcoming` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/maintenance/{maintenance_id}/complete` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/maintenance/{maintenance_id}/start` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/payments` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/payments` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/payments/{payment_id}/refund` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/payments/{payment_id}/refund` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reports/incidents` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reports/popular-equipment` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reports/revenue` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reports/utilization` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reservations` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reservations/{reservation_id}/approve` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/reservations/{reservation_id}/approve` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reservations/{reservation_id}/check-in` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/reservations/{reservation_id}/check-in` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reservations/{reservation_id}/check-out` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/reservations/{reservation_id}/check-out` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/reservations/{reservation_id}/no-show` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/reservations/{reservation_id}/no-show` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/resources` | ROLE | require_staff_role |
+| POST | `/staff/makerspace/resources` | ROLE | require_staff_role |
+| PUT | `/staff/makerspace/resources/{resource_id}` | ROLE | require_staff_role |
+| GET | `/staff/makerspace/resources/{resource_id}/status` | ROLE | require_staff_role |
+| PATCH | `/staff/makerspace/resources/{resource_id}/status` | ROLE | require_staff_role |
 
 ### staff_panic_alerts
 *File: `backend/app/api/v1/staff_panic_alerts.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/staff/panic-alerts` | NONE | — |
-| POST | `/staff/panic-alerts` | NONE | — |
-| GET | `/staff/panic-alerts/active` | NONE | — |
-| GET | `/staff/panic-alerts/stats/daily` | NONE | — |
-| GET | `/staff/panic-alerts/{alert_id}` | NONE | — |
-| PATCH | `/staff/panic-alerts/{alert_id}` | NONE | — |
-| POST | `/staff/panic-alerts/{alert_id}/acknowledge` | NONE | — |
-| GET | `/staff/panic-alerts/{alert_id}/camera-feeds` | NONE | — |
-| GET | `/staff/panic-alerts/{alert_id}/notifications` | NONE | — |
-| POST | `/staff/panic-alerts/{alert_id}/resolve` | NONE | — |
-| GET | `/staff/panic-alerts/{alert_id}/responders` | NONE | — |
-| POST | `/staff/panic-alerts/{alert_id}/responders` | NONE | — |
-| PATCH | `/staff/panic-alerts/{alert_id}/responders/{responder_id}/status` | NONE | — |
-| POST | `/staff/panic-alerts/{alert_id}/send-911` | NONE | — |
+| GET | `/staff/panic-alerts` | ROLE | require_staff_role |
+| POST | `/staff/panic-alerts` | ROLE | require_admin_role |
+| GET | `/staff/panic-alerts/active` | ROLE | require_staff_role |
+| GET | `/staff/panic-alerts/stats/daily` | ROLE | require_staff_role |
+| GET | `/staff/panic-alerts/{alert_id}` | ROLE | require_staff_role |
+| PATCH | `/staff/panic-alerts/{alert_id}` | ROLE | require_staff_role |
+| POST | `/staff/panic-alerts/{alert_id}/acknowledge` | ROLE | require_staff_role |
+| GET | `/staff/panic-alerts/{alert_id}/camera-feeds` | ROLE | require_staff_role |
+| GET | `/staff/panic-alerts/{alert_id}/notifications` | ROLE | require_staff_role |
+| POST | `/staff/panic-alerts/{alert_id}/resolve` | ROLE | require_admin_role |
+| GET | `/staff/panic-alerts/{alert_id}/responders` | ROLE | require_staff_role |
+| POST | `/staff/panic-alerts/{alert_id}/responders` | ROLE | require_admin_role |
+| PATCH | `/staff/panic-alerts/{alert_id}/responders/{responder_id}/status` | ROLE | require_staff_role |
+| POST | `/staff/panic-alerts/{alert_id}/send-911` | ROLE | require_admin_role |
 
 ### staff_positivity
 *File: `backend/app/api/v1/staff_positivity.py`*
@@ -12059,37 +10921,37 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/state-compliance/alerts` | NONE | — |
-| POST | `/state-compliance/alerts/{alert_id}/resolve` | NONE | — |
-| GET | `/state-compliance/dashboard` | NONE | — |
-| GET | `/state-compliance/dashboard/config` | NONE | — |
-| PUT | `/state-compliance/dashboard/config` | NONE | — |
-| GET | `/state-compliance/deadlines` | NONE | — |
-| GET | `/state-compliance/effective/{state_code}` | NONE | — |
-| POST | `/state-compliance/initialize-defaults` | NONE | — |
-| GET | `/state-compliance/local/{state_code}` | NONE | — |
-| GET | `/state-compliance/regulations` | NONE | — |
-| GET | `/state-compliance/regulations/deadlines` | NONE | — |
-| GET | `/state-compliance/regulations/requiring-action` | NONE | — |
-| GET | `/state-compliance/states` | NONE | — |
-| GET | `/state-compliance/states/{state_code}` | NONE | — |
-| GET | `/state-compliance/states/{state_code}/accessibility` | NONE | — |
-| GET | `/state-compliance/states/{state_code}/id-verification` | NONE | — |
-| GET | `/state-compliance/states/{state_code}/law-enforcement` | NONE | — |
-| GET | `/state-compliance/states/{state_code}/notification` | NONE | — |
-| GET | `/state-compliance/states/{state_code}/reporting` | NONE | — |
-| GET | `/state-compliance/states/{state_code}/retention` | NONE | — |
-| GET | `/state-compliance/validate-disclosure` | NONE | — |
-| POST | `/state-compliance/validate-disclosure` | NONE | — |
-| GET | `/state-compliance/validate-registration` | NONE | — |
-| POST | `/state-compliance/validate-registration` | NONE | — |
-| GET | `/state-compliance/vpat` | NONE | — |
-| POST | `/state-compliance/vpat` | NONE | — |
-| GET | `/state-compliance/vpat/criteria/{criterion_id}` | NONE | — |
-| PUT | `/state-compliance/vpat/criteria/{criterion_id}` | NONE | — |
-| GET | `/state-compliance/vpat/current` | NONE | — |
-| GET | `/state-compliance/vpat/{vpat_id}/criteria` | NONE | — |
-| GET | `/state-compliance/vpat/{vpat_id}/document` | NONE | — |
+| GET | `/state-compliance/alerts` | ROLE | require_staff_or_higher |
+| POST | `/state-compliance/alerts/{alert_id}/resolve` | ROLE | require_director_or_higher |
+| GET | `/state-compliance/dashboard` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/dashboard/config` | ROLE | require_staff_or_higher |
+| PUT | `/state-compliance/dashboard/config` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/deadlines` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/effective/{state_code}` | ROLE | require_staff_or_higher |
+| POST | `/state-compliance/initialize-defaults` | ROLE | require_director_or_higher |
+| GET | `/state-compliance/local/{state_code}` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/regulations` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/regulations/deadlines` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/regulations/requiring-action` | ROLE | require_director_or_higher |
+| GET | `/state-compliance/states` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/states/{state_code}` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/states/{state_code}/accessibility` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/states/{state_code}/id-verification` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/states/{state_code}/law-enforcement` | ROLE | require_director_or_higher |
+| GET | `/state-compliance/states/{state_code}/notification` | ROLE | require_director_or_higher |
+| GET | `/state-compliance/states/{state_code}/reporting` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/states/{state_code}/retention` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/validate-disclosure` | ROLE | require_director_or_higher |
+| POST | `/state-compliance/validate-disclosure` | ROLE | require_director_or_higher |
+| GET | `/state-compliance/validate-registration` | ROLE | require_staff_or_higher |
+| POST | `/state-compliance/validate-registration` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/vpat` | ROLE | require_director_or_higher |
+| POST | `/state-compliance/vpat` | ROLE | require_director_or_higher |
+| GET | `/state-compliance/vpat/criteria/{criterion_id}` | ROLE | require_director_or_higher |
+| PUT | `/state-compliance/vpat/criteria/{criterion_id}` | ROLE | require_director_or_higher |
+| GET | `/state-compliance/vpat/current` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/vpat/{vpat_id}/criteria` | ROLE | require_staff_or_higher |
+| GET | `/state-compliance/vpat/{vpat_id}/document` | ROLE | require_staff_or_higher |
 
 ### storytime
 *File: `backend/app/api/v1/storytime.py`*
@@ -12243,41 +11105,41 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/strategic/import` | AUTH | get_current_user |
-| POST | `/strategic/import` | AUTH | get_current_user |
+| POST | `/strategic/import` | ROLE | require_admin |
 | GET | `/strategic/our-story` | NONE | — |
-| GET | `/strategic/plans/{plan_id}/export` | AUTH | get_current_user |
-| GET | `/strategic/staff/my-goals` | AUTH | get_current_user |
+| GET | `/strategic/plans/{plan_id}/export` | ROLE | require_admin |
+| GET | `/strategic/staff/my-goals` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/strategic/templates` | NONE | — |
-| POST | `/strategic/templates` | AUTH | get_current_user |
-| GET | `/strategic/templates/seed` | AUTH | get_current_user |
-| POST | `/strategic/templates/seed` | AUTH | get_current_user |
-| DELETE | `/strategic/templates/{template_id}` | AUTH | get_current_user |
+| POST | `/strategic/templates` | ROLE | require_admin |
+| GET | `/strategic/templates/seed` | ROLE | require_admin |
+| POST | `/strategic/templates/seed` | ROLE | require_admin |
+| DELETE | `/strategic/templates/{template_id}` | ROLE | require_admin |
 | GET | `/strategic/templates/{template_id}` | NONE | — |
-| PUT | `/strategic/templates/{template_id}` | AUTH | get_current_user |
+| PUT | `/strategic/templates/{template_id}` | ROLE | require_admin |
 
 ### strategic_board
 *File: `backend/app/api/v1/strategic_board.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/strategic/analytics` | AUTH | get_current_user |
+| GET | `/strategic/analytics` | ROLE | require_staff |
 | GET | `/strategic/dashboard` | NONE | — |
-| GET | `/strategic/plans/{plan_id}/board-report` | AUTH | get_current_user |
+| GET | `/strategic/plans/{plan_id}/board-report` | ROLE | require_admin |
 
 ### strategic_goals
 *File: `backend/app/api/v1/strategic_goals.py`*
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| DELETE | `/strategic/goals/{goal_id}` | AUTH | get_current_user |
+| DELETE | `/strategic/goals/{goal_id}` | ROLE | require_admin |
 | GET | `/strategic/goals/{goal_id}` | AUTH | get_current_user |
-| PUT | `/strategic/goals/{goal_id}` | AUTH | get_current_user |
+| PUT | `/strategic/goals/{goal_id}` | ROLE | require_staff |
 | GET | `/strategic/goals/{goal_id}/progress` | AUTH | get_current_user |
-| POST | `/strategic/goals/{goal_id}/progress` | AUTH | get_current_user |
+| POST | `/strategic/goals/{goal_id}/progress` | ROLE | require_staff |
 | GET | `/strategic/plans/{plan_id}/goals` | NONE | — |
-| POST | `/strategic/plans/{plan_id}/goals` | AUTH | get_current_user |
-| GET | `/strategic/plans/{plan_id}/goals/reorder` | AUTH | get_current_user |
-| PUT | `/strategic/plans/{plan_id}/goals/reorder` | AUTH | get_current_user |
+| POST | `/strategic/plans/{plan_id}/goals` | ROLE | require_staff |
+| GET | `/strategic/plans/{plan_id}/goals/reorder` | ROLE | require_admin |
+| PUT | `/strategic/plans/{plan_id}/goals/reorder` | ROLE | require_admin |
 
 ### strategic_milestones
 *File: `backend/app/api/v1/strategic_milestones.py`*
@@ -12296,13 +11158,13 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
 | GET | `/strategic/plans` | NONE | — |
-| POST | `/strategic/plans` | AUTH | get_current_user |
+| POST | `/strategic/plans` | ROLE | require_admin |
 | GET | `/strategic/plans/active` | NONE | — |
-| DELETE | `/strategic/plans/{plan_id}` | AUTH | get_current_user |
+| DELETE | `/strategic/plans/{plan_id}` | ROLE | require_admin |
 | GET | `/strategic/plans/{plan_id}` | NONE | — |
-| PUT | `/strategic/plans/{plan_id}` | AUTH | get_current_user |
-| GET | `/strategic/plans/{plan_id}/activate` | AUTH | get_current_user |
-| POST | `/strategic/plans/{plan_id}/activate` | AUTH | get_current_user |
+| PUT | `/strategic/plans/{plan_id}` | ROLE | require_admin |
+| GET | `/strategic/plans/{plan_id}/activate` | ROLE | require_admin |
+| POST | `/strategic/plans/{plan_id}/activate` | ROLE | require_admin |
 
 ### streaming
 *File: `backend/app/api/v1/streaming.py`*
@@ -12312,28 +11174,28 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/streaming/availability/bulk` | AUTH | get_current_user |
 | POST | `/streaming/availability/bulk` | AUTH | get_current_user |
 | GET | `/streaming/availability/{catalog_item_id}` | AUTH | get_current_user |
-| GET | `/streaming/budgets` | AUTH | get_current_user |
-| POST | `/streaming/budgets` | AUTH | get_current_user |
+| GET | `/streaming/budgets` | ROLE | require_staff |
+| POST | `/streaming/budgets` | ROLE | require_admin |
 | GET | `/streaming/checkouts` | AUTH | get_current_user |
 | POST | `/streaming/checkouts` | AUTH | get_current_user |
-| GET | `/streaming/checkouts/patron/{patron_id}` | AUTH | get_current_user |
-| GET | `/streaming/checkouts/user/{patron_id}` | AUTH | get_current_user |
-| GET | `/streaming/config` | AUTH | get_current_user |
-| POST | `/streaming/config` | AUTH | get_current_user |
-| PATCH | `/streaming/config/{config_id}` | AUTH | get_current_user |
+| GET | `/streaming/checkouts/patron/{patron_id}` | ROLE | require_staff |
+| GET | `/streaming/checkouts/user/{patron_id}` | ROLE | require_staff |
+| GET | `/streaming/config` | ROLE | require_staff |
+| POST | `/streaming/config` | ROLE | require_admin |
+| PATCH | `/streaming/config/{config_id}` | ROLE | require_admin |
 | GET | `/streaming/dashboard` | AUTH | get_current_user |
-| GET | `/streaming/dashboard/stats` | AUTH | get_current_user |
+| GET | `/streaming/dashboard/stats` | ROLE | require_staff |
 | GET | `/streaming/deeplink/{streaming_item_id}` | AUTH | get_current_user |
-| POST | `/streaming/jobs/aggregate-stats` | AUTH | get_current_user |
+| POST | `/streaming/jobs/aggregate-stats` | ROLE | require_admin |
 | GET | `/streaming/jobs/expire-checkouts` | AUTH | get_current_user |
-| POST | `/streaming/jobs/expire-checkouts` | AUTH | get_current_user |
-| POST | `/streaming/jobs/reset-monthly-limits` | AUTH | get_current_user |
-| GET | `/streaming/limits/defaults` | AUTH | get_current_user |
-| POST | `/streaming/limits/defaults` | AUTH | get_current_user |
-| GET | `/streaming/limits/patron/{patron_id}` | AUTH | get_current_user |
-| PATCH | `/streaming/limits/patron/{user_id}/{service_config_id}` | AUTH | get_current_user |
-| POST | `/streaming/link/{streaming_item_id}/catalog/{catalog_item_id}` | AUTH | get_current_user |
-| GET | `/streaming/reports/collection-development` | AUTH | get_current_user |
+| POST | `/streaming/jobs/expire-checkouts` | ROLE | require_admin |
+| POST | `/streaming/jobs/reset-monthly-limits` | ROLE | require_admin |
+| GET | `/streaming/limits/defaults` | ROLE | require_staff |
+| POST | `/streaming/limits/defaults` | ROLE | require_admin |
+| GET | `/streaming/limits/patron/{patron_id}` | ROLE | require_staff |
+| PATCH | `/streaming/limits/patron/{user_id}/{service_config_id}` | ROLE | require_staff |
+| POST | `/streaming/link/{streaming_item_id}/catalog/{catalog_item_id}` | ROLE | require_staff |
+| GET | `/streaming/reports/collection-development` | ROLE | require_staff |
 | GET | `/streaming/return/{checkout_id}` | AUTH | get_current_user |
 | POST | `/streaming/return/{checkout_id}` | AUTH | get_current_user |
 | GET | `/streaming/search` | AUTH | get_current_user |
@@ -12347,7 +11209,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/support/tickets` | ROLE | require_admin |
 | POST | `/support/tickets` | AUTH | get_optional_user |
 | GET | `/support/tickets/user/me` | AUTH | get_current_user |
-| GET | `/support/tickets/{ticket_id}` | AUTH | get_current_user |
+| GET | `/support/tickets/{ticket_id}` | ROLE | body_check(ADMIN, SUPER_ADMIN) |
 | PATCH | `/support/tickets/{ticket_id}` | ROLE | require_admin |
 | POST | `/support/tickets/{ticket_id}/close` | ROLE | require_admin |
 | POST | `/support/tickets/{ticket_id}/notes` | ROLE | require_admin |
@@ -12421,10 +11283,10 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/teen-volunteer` | AUTH | get_current_user |
+| GET | `/teen-volunteer` | ROLE | list_teen_volunteers |
 | GET | `/teen-volunteer/board-members` | AUTH | get_current_user |
-| POST | `/teen-volunteer/board-members` | AUTH | get_current_user |
-| POST | `/teen-volunteer/hours/{hour_log_id}/verify` | AUTH | get_current_user |
+| POST | `/teen-volunteer/board-members` | ROLE | add_board_member |
+| POST | `/teen-volunteer/hours/{hour_log_id}/verify` | ROLE | body_check(ADMIN, DIRECTOR, STAFF) |
 | GET | `/teen-volunteer/me/achievements` | AUTH | get_current_user |
 | GET | `/teen-volunteer/me/college-support` | AUTH | get_current_user |
 | PUT | `/teen-volunteer/me/college-support` | AUTH | get_current_user |
@@ -12438,13 +11300,13 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/teen-volunteer/me/stats` | AUTH | get_current_user |
 | GET | `/teen-volunteer/me/summer-reading-assignments` | AUTH | get_current_user |
 | GET | `/teen-volunteer/me/tasks` | AUTH | get_current_user |
-| POST | `/teen-volunteer/me/tasks` | AUTH | get_current_user |
+| POST | `/teen-volunteer/me/tasks` | ROLE | body_check(ADMIN, STAFF) |
 | GET | `/teen-volunteer/me/verification-letters` | AUTH | get_current_user |
 | POST | `/teen-volunteer/me/verification-letters` | AUTH | get_current_user |
-| POST | `/teen-volunteer/mentorship-pairings` | AUTH | get_current_user |
-| PUT | `/teen-volunteer/mentorship-pairings/{pairing_id}` | AUTH | get_current_user |
+| POST | `/teen-volunteer/mentorship-pairings` | ROLE | body_check(ADMIN, STAFF) |
+| PUT | `/teen-volunteer/mentorship-pairings/{pairing_id}` | ROLE | body_check(ADMIN, DIRECTOR, STAFF) |
 | POST | `/teen-volunteer/register` | NONE | — |
-| POST | `/teen-volunteer/summer-reading-assignment` | AUTH | get_current_user |
+| POST | `/teen-volunteer/summer-reading-assignment` | ROLE | body_check(ADMIN, STAFF) |
 | PUT | `/teen-volunteer/tasks/{task_id}/complete` | AUTH | get_current_user |
 | GET | `/teen-volunteer/{volunteer_id}` | AUTH | get_current_user |
 
@@ -12492,7 +11354,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/api/v1/undo/action/{audit_log_id}` | ROLE | require_role(ADMIN, SUPER_ADMIN) |
 | GET | `/api/v1/undo/audit-trail/{user_id}` | AUTH | get_current_user |
 | GET | `/api/v1/undo/can-undo/{action_type}/{action_id}` | AUTH | get_current_user |
-| POST | `/api/v1/undo/checkout/{checkout_id}` | AUTH | get_current_user |
+| POST | `/api/v1/undo/checkout/{checkout_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | GET | `/api/v1/undo/confirm-before` | AUTH | get_current_user |
 | GET | `/api/v1/undo/deleted-entities` | ROLE | require_role(ADMIN, SUPER_ADMIN) |
 | POST | `/api/v1/undo/fine/{fine_id}/payment` | ROLE | require_role(ADMIN, SUPER_ADMIN) |
@@ -12503,8 +11365,8 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | POST | `/api/v1/undo/recover/{entity_type}/{entity_id}` | ROLE | require_role(ADMIN, SUPER_ADMIN) |
 | GET | `/api/v1/undo/regret-timeline` | AUTH | get_current_user |
 | GET | `/api/v1/undo/regret-timeline/{action_key}` | AUTH | get_current_user |
-| POST | `/api/v1/undo/renewal/{checkout_id}` | AUTH | get_current_user |
-| POST | `/api/v1/undo/return/{checkout_id}` | AUTH | get_current_user |
+| POST | `/api/v1/undo/renewal/{checkout_id}` | ROLE | undo_renewal |
+| POST | `/api/v1/undo/return/{checkout_id}` | ROLE | body_check(ADMIN, STAFF, SUPER_ADMIN) |
 | POST | `/api/v1/undo/settings/revert` | ROLE | require_role(ADMIN, SUPER_ADMIN) |
 
 ### unified_compliance_audit
@@ -12539,11 +11401,11 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| POST | `/unified-reports/cache/invalidate` | AUTH | get_current_user |
-| POST | `/unified-reports/generate-async/{report_type}` | AUTH | get_current_user |
-| GET | `/unified-reports/generate/{report_type}` | AUTH | get_current_user |
-| GET | `/unified-reports/progress/{report_id}` | AUTH | get_current_user |
-| GET | `/unified-reports/result/{report_id}` | AUTH | get_current_user |
+| POST | `/unified-reports/cache/invalidate` | ROLE | check_staff_access |
+| POST | `/unified-reports/generate-async/{report_type}` | ROLE | check_staff_access |
+| GET | `/unified-reports/generate/{report_type}` | ROLE | check_staff_access |
+| GET | `/unified-reports/progress/{report_id}` | ROLE | check_staff_access |
+| GET | `/unified-reports/result/{report_id}` | ROLE | check_staff_access |
 | GET | `/unified-reports/types` | AUTH | get_current_user |
 
 ### unified_search
@@ -12663,7 +11525,7 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 | GET | `/volunteers/{volunteer_id}/background-check` | NONE | — |
 | POST | `/volunteers/{volunteer_id}/communicate` | ROLE | require_staff |
 | GET | `/volunteers/{volunteer_id}/hours` | NONE | — |
-| POST | `/volunteers/{volunteer_id}/hours/log` | AUTH | require_authenticated |
+| POST | `/volunteers/{volunteer_id}/hours/log` | ROLE | body_check(STAFF) |
 | GET | `/volunteers/{volunteer_id}/milestones` | NONE | — |
 | POST | `/volunteers/{volunteer_id}/recognition` | ROLE | require_staff |
 | POST | `/volunteers/{volunteer_id}/reference-letter` | ROLE | require_staff |
@@ -12747,6 +11609,6 @@ Endpoints under staff/admin/board paths that are accessible to non-staff roles.
 
 | Method | Path | Auth | Detail |
 |--------|------|------|--------|
-| GET | `/cataloging/z3950/record/{control_number}` | NONE | — |
-| POST | `/cataloging/z3950/search` | NONE | — |
-| GET | `/cataloging/z3950/sources` | NONE | — |
+| GET | `/cataloging/z3950/record/{control_number}` | ROLE | require_staff_role |
+| POST | `/cataloging/z3950/search` | ROLE | require_staff_role |
+| GET | `/cataloging/z3950/sources` | ROLE | require_staff_role |
