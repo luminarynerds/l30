@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { UserRound, Type, Contrast, RotateCcw, Settings2 } from 'lucide-react'
+import { Settings, Type, Contrast, RotateCcw, Settings2 } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { clsx } from '../utils/helpers'
 
@@ -67,7 +67,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
           aria-live="polite"
         >
           <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <UserRound className="w-4 h-4" aria-hidden="true" />
+            <Settings className="w-4 h-4" aria-hidden="true" />
             Accessibility tools
           </h2>
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 mb-3">
@@ -143,7 +143,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
         aria-controls="accessibility-quick-panel"
         aria-label={isOpen ? 'Close accessibility quick controls' : 'Open accessibility quick controls'}
       >
-        <UserRound className="w-5 h-5" aria-hidden="true" />
+        <Settings className="w-5 h-5" aria-hidden="true" />
       </button>
     </div>
   )
