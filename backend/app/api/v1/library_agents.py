@@ -421,7 +421,7 @@ def _rule_based_response(
     # Hours questions
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
         responses = {
-            "Marlene": "Great question! Our main branch is open Mon-Thu 9am-8pm, Fri 9am-6pm, Sat 10am-5pm, Sun 1pm-5pm. The Elmdale branch runs Mon-Fri 10am-6pm, Sat 10am-4pm. We also have the Jeff Chicken Community Annex with more limited hours. Planning a visit?",
+            "Marlene": "Great question! Our main branch is open Mon-Thu 9am-8pm, Fri 9am-6pm, Sat 10am-5pm, Sun 1pm-5pm. The Elmdale branch runs Mon-Fri 10am-6pm, Sat 10am-4pm. We also have the Jamie Chick Community Annex with more limited hours. Planning a visit?",
             "Stevie": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up-our website has a live chat feature during open hours too!",
             "Donna Fay": "Well, my Elmdale branch is open Mon-Fri 10am-6pm and Sat 10am-4pm. We're smaller than the main branch but mighty! The main branch on Oak Street has longer hours-open until 8pm most weeknights. When were you thinking of stopping by?",
         }
@@ -582,7 +582,7 @@ YOU CAN HELP WITH:
 
 LIBRARY CONTEXT:
 - Little Schitt Creek Library is a small-town library in North of Somewhere
-- We have 3 locations: Main Branch, Elmdale Branch, and Jeff Chicken Community Annex
+- We have 3 locations: Main Branch, Elmdale Branch, and Jamie Chick Community Annex
 - We value inclusivity, community, and making reading accessible to everyone
 - Our motto: "Everyone belongs at the library"
 

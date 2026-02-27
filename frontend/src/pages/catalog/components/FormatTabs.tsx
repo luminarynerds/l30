@@ -1,0 +1,204 @@
+import { useState, useRef, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { MapPin } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
+import { Button } from '@/components/ui/Button'
+import type { CatalogItem } from '@/api/api'
+import type { FormatVariant } from '../hooks/useRelatedFormats'
+import type { HoldPositionInfo } from '../hooks/useHoldPosition'
+import { getStatusConfig, formatItemType } from '../utils/catalogItemUtils'
+import { WaitlistTimeline } from './WaitlistTimeline'
+
+interface FormatTabsProps {
+  currentItem: CatalogItem
+  formats: FormatVariant[]
+  holdPosition: HoldPositionInfo
+  onPlaceHold: () => void
+  onOpenWayfinding: () => void
+  reduceMotion: boolean
+  isLoggedIn: boolean
+}
+
+function getAvailabilityBadge(status: string): { label: string; className: string } {
+  switch (status) {
+    case 'available':
+      return { label: 'Available', className: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' }
+    case 'checked_out':
+      return { label: 'Checked Out', className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' }
+    case 'on_hold':
+      return { label: 'On Hold', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200' }
+    default:
+      return { label: getStatusConfig(status).label, className: getStatusConfig(status).className }
+  }
+}
+
+function getPrimaryAction(item: CatalogItem, format: FormatVariant): { label: string; variant: 'primary' | 'secondary' } {
+  if (format.item_type === 'ebook') {
+    return format.status === 'available'
+      ? { label: 'Borrow eBook Now', variant: 'primary' }
+      : { label: 'Join Waitlist', variant: 'primary' }
+  }
+  if (format.status === 'available') {
+    return { label: 'Place on Hold', variant: 'primary' }
+  }
+  return { label: 'Join Waitlist', variant: 'primary' }
+}
+
+export function FormatTabs({
+  currentItem,
+  formats,
+  holdPosition,
+  onPlaceHold,
+  onOpenWayfinding,
+  reduceMotion,
+  isLoggedIn,
+}: FormatTabsProps): React.ReactElement {
+  const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState(0)
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const singleFormat = formats.length <= 1
+
+  const handleTabKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+      let nextIdx = idx
+      if (e.key === 'ArrowRight') {
+        nextIdx = (idx + 1) % formats.length
+      } else if (e.key === 'ArrowLeft') {
+        nextIdx = (idx - 1 + formats.length) % formats.length
+      } else if (e.key === 'Home') {
+        nextIdx = 0
+      } else if (e.key === 'End') {
+        nextIdx = formats.length - 1
+      } else {
+        return
+      }
+      e.preventDefault()
+      setActiveTab(nextIdx)
+      tabRefs.current[nextIdx]?.focus()
+    },
+    [formats.length]
+  )
+
+  const activeFormat = formats[activeTab] ?? formats[0]
+  if (!activeFormat) return <></>
+
+  const isCurrentItem = activeFormat.isCurrent
+  const badge = getAvailabilityBadge(activeFormat.status)
+  const action = getPrimaryAction(currentItem, activeFormat)
+  const isPhysical = !['ebook', 'audiobook'].includes(activeFormat.item_type)
+  const showWaitlist = !['available'].includes(activeFormat.status) && holdPosition.hasHold && isCurrentItem
+
+  return (
+    <div>
+      {/* Tab bar */}
+      {!singleFormat && (
+        <div
+          role="tablist"
+          aria-label="Available formats"
+          className="flex gap-1 border-b border-lsc-border dark:border-earth-700 mb-4 overflow-x-auto"
+        >
+          {formats.map((format, idx) => (
+            <button
+              key={format.id}
+              ref={(el) => { tabRefs.current[idx] = el }}
+              role="tab"
+              id={`format-tab-${idx}`}
+              aria-selected={activeTab === idx}
+              aria-controls={`format-panel-${idx}`}
+              tabIndex={activeTab === idx ? 0 : -1}
+              onClick={() => setActiveTab(idx)}
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
+              className={clsx(
+                'px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px',
+                activeTab === idx
+                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600'
+              )}
+            >
+              {format.label}
+              {format.status === 'available' && (
+                <span className="ml-1.5 inline-block w-2 h-2 bg-green-500 rounded-full" aria-label="available" />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Tab panel */}
+      <div
+        role="tabpanel"
+        id={`format-panel-${activeTab}`}
+        aria-labelledby={singleFormat ? undefined : `format-tab-${activeTab}`}
+        className="space-y-4"
+      >
+        {/* Availability badge */}
+        <div className="flex items-center gap-3">
+          <span className={clsx('text-sm px-3 py-1 rounded-full font-medium', badge.className)}>
+            {badge.label}
+          </span>
+          {activeFormat.is_large_print && (
+            <span className="text-sm px-3 py-1 bg-blue-50 text-blue-700 dark:bg-blue-900 dark:text-blue-200 rounded-full font-medium">
+              Large Print
+            </span>
+          )}
+        </div>
+
+        {/* Location info */}
+        {activeFormat.location && isPhysical && (
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1.5">
+            <MapPin className="w-4 h-4" aria-hidden="true" />
+            {activeFormat.location}
+          </p>
+        )}
+
+        {/* Action buttons */}
+        {isCurrentItem ? (
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant={action.variant}
+              size="lg"
+              onClick={onPlaceHold}
+              disabled={!isLoggedIn}
+            >
+              {action.label}
+            </Button>
+
+            {isPhysical && (
+              <Button
+                variant="secondary"
+                onClick={onOpenWayfinding}
+              >
+                <MapPin className="w-5 h-5" aria-hidden="true" />
+                Map it in the Library
+              </Button>
+            )}
+          </div>
+        ) : (
+          <Button
+            variant="secondary"
+            onClick={() => navigate(`/catalog/${activeFormat.id}`)}
+          >
+            View this edition
+          </Button>
+        )}
+
+        {!isLoggedIn && isCurrentItem && (
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            Sign in to place a hold or join the waitlist.
+          </p>
+        )}
+
+        {/* Waitlist timeline */}
+        {showWaitlist && (
+          <WaitlistTimeline
+            position={holdPosition.position}
+            totalAhead={holdPosition.totalAhead}
+            estimatedReadyDate={holdPosition.estimatedReadyDate}
+            holdStatus={holdPosition.holdStatus}
+            reduceMotion={reduceMotion}
+          />
+        )}
+      </div>
+    </div>
+  )
+}

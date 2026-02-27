@@ -10,14 +10,17 @@ import toast from 'react-hot-toast'
 import { useItemDetail } from './hooks/useItemDetail'
 import { useItemActions } from './hooks/useItemActions'
 import { useItemReviews } from './hooks/useItemReviews'
-import { ItemOverview, getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating } from './components/ItemOverview'
-import { ItemAvailability } from './components/ItemAvailability'
-import { ItemDetailsTable } from './components/ItemDetailsTable'
+import { useRelatedFormats } from './hooks/useRelatedFormats'
+import { useHoldPosition } from './hooks/useHoldPosition'
+import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating } from './utils/catalogItemUtils'
+import { ItemHeader } from './components/ItemHeader'
+import { FormatTabs } from './components/FormatTabs'
 import { ItemActions } from './components/ItemActions'
 import { ItemReviews } from './components/ItemReviews'
 import { RelatedItems } from './components/RelatedItems'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
-import VariantCoverGallery, { type VariantCover } from './components/VariantCoverGallery'
+import { WayfindingModal } from './components/WayfindingModal'
+import VariantCoverGallery from './components/VariantCoverGallery'
 import StreamingAvailability from '@/components/StreamingAvailability'
 
 // Text-to-Speech utilities
@@ -57,8 +60,17 @@ export default function CatalogItemPage(): React.ReactElement {
   // Similar items
   const { similarAvailableNow } = useItemReviews(item)
 
+  // Related formats
+  const { formats } = useRelatedFormats(item)
+
+  // Hold position
+  const holdPosition = useHoldPosition(item?.id, token)
+
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false)
+
+  // Wayfinding modal
+  const [showWayfinding, setShowWayfinding] = useState(false)
 
   // Dropdown and accessibility refs
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -222,9 +234,6 @@ export default function CatalogItemPage(): React.ReactElement {
     )
   }
 
-  const statusDescriptionId = 'status-description'
-  const isStaffUser = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
-
   return (
     <div className="space-y-6">
       {/* Back link */}
@@ -244,17 +253,38 @@ export default function CatalogItemPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* Main content */}
+      {/* Main content card */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm overflow-hidden border border-lsc-border/60 dark:border-earth-700/80">
+        {/* Header section */}
         <div className="p-6 md:p-8">
-          <ItemOverview
+          <ItemHeader
             item={item}
             simplifiedView={simplifiedView}
             showImages={showImages}
-            statusDescriptionId={statusDescriptionId}
           />
+        </div>
 
-          {/* Action buttons */}
+        {/* Divider */}
+        <div className="border-t border-lsc-border dark:border-earth-700" />
+
+        {/* Format tabs + availability */}
+        <div className="p-6 md:p-8">
+          <FormatTabs
+            currentItem={item}
+            formats={formats}
+            holdPosition={holdPosition}
+            onPlaceHold={() => itemActions.setShowHoldModal(true)}
+            onOpenWayfinding={() => setShowWayfinding(true)}
+            reduceMotion={reduceMotion}
+            isLoggedIn={!!user && !!token}
+          />
+        </div>
+
+        {/* Divider */}
+        <div className="border-t border-lsc-border dark:border-earth-700" />
+
+        {/* Secondary actions (favorite, share, read aloud, lists) */}
+        <div className="p-6 md:p-8">
           <ItemActions
             item={item}
             isFavorited={itemActions.isFavorited}
@@ -275,7 +305,6 @@ export default function CatalogItemPage(): React.ReactElement {
             newListName={itemActions.newListName}
             setNewListName={itemActions.setNewListName}
             creatingList={itemActions.creatingList}
-            onPlaceHold={() => itemActions.setShowHoldModal(true)}
             user={user}
             token={token}
             reduceMotion={reduceMotion}
@@ -283,29 +312,6 @@ export default function CatalogItemPage(): React.ReactElement {
             dropdownRef={dropdownRef}
             addToListButtonRef={addToListButtonRef}
           />
-        </div>
-
-        {/* Details + shelf section */}
-        <div className="border-t border-lsc-border dark:border-earth-700 grid grid-cols-1 lg:grid-cols-[280px_1fr]">
-          <aside className="bg-lsc-cream/40 dark:bg-lsc-dark/60 p-6 border-b lg:border-b-0 lg:border-r border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Item Details</h2>
-            <ItemDetailsTable item={item} compact />
-            <div className="mt-8 flex items-center justify-between text-lsc-dark dark:text-lsc-cream">
-              <span className="text-sm font-medium">{getStatusConfig(item.status).label}</span>
-              <span className={clsx('h-7 w-12 rounded-full relative', item.status === 'available' ? 'bg-green-700/90' : 'bg-orange-500/80')}>
-                <span className="absolute right-1 top-1 h-5 w-5 rounded-full bg-white dark:bg-earth-800" />
-              </span>
-            </div>
-          </aside>
-
-          <div className="p-6 md:p-8">
-            <ItemAvailability
-              item={item}
-              isStaffUser={isStaffUser}
-              onRequestFromShelf={() => toast.success('Shelf pull request sent to on-duty staff.')}
-              compact
-            />
-          </div>
         </div>
       </div>
 
@@ -369,6 +375,14 @@ export default function CatalogItemPage(): React.ReactElement {
           onSuccess={() => refetch()}
         />
       )}
+
+      {/* Wayfinding modal */}
+      <WayfindingModal
+        isOpen={showWayfinding}
+        onClose={() => setShowWayfinding(false)}
+        item={item}
+        reduceMotion={reduceMotion}
+      />
     </div>
   )
 }
