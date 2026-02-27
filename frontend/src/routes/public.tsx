@@ -64,6 +64,7 @@ const CheckPrintJobsGuide = lazy(() => import('../pages/guides/CheckPrintJobsGui
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 const CannabisPage = lazy(() => import('../pages/CannabisPage'))
 const CareersPage = lazy(() => import('../pages/CareersPage'))
+const BoardDemoPage = lazy(() => import('../pages/BoardDemoPage'))
 const StatusPage = lazy(() => import('../pages/StatusPage'))
 const SystemStatusPage = lazy(() => import('../pages/SystemStatusPage'))
 const MaterialCostComparisonPage = lazy(() => import('../pages/MaterialCostComparisonPage'))
@@ -240,6 +241,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="shift-swap" element={withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN'])} />
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
+      <Route path="board-demo" element={<BoardDemoPage />} />
       <Route path="*" element={<NotFoundPage />} />
   </>
 )
