@@ -34,6 +34,10 @@ from .equipment import (
     MaintenanceStatus, EquipmentReservation, ReservationStatus, EquipmentConditionLog,
     EquipmentAlert
 )
+from .patron_account import (
+    PatronAccount, PatronTransaction,
+    TransactionType, TransactionStatus, PaymentMethod as AccountPaymentMethod
+)
 from .permission import Permission, RolePermission, RoleSettings
 from .emergency_operations import OfflineMode, OfflineModeStatus, PaperBackupForm
 from .weeding import WeedingCandidate, WeedingRule
@@ -965,6 +969,9 @@ __all__ = [
     'EquipmentMaintenance', 'MaintenanceType', 'MaintenanceStatus',
     'EquipmentReservation', 'ReservationStatus', 'EquipmentConditionLog',
     'EquipmentAlert',
+    # Patron Account & Billing
+    'PatronAccount', 'PatronTransaction',
+    'TransactionType', 'TransactionStatus', 'AccountPaymentMethod',
     # Permissions
     'Permission', 'RolePermission', 'RoleSettings',
     # Emergency Operations
