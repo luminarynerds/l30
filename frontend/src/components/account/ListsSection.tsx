@@ -18,6 +18,7 @@ import {
   Globe,
 } from 'lucide-react'
 import { ReadingList, ReadingListWithItems, ListItem } from '../../api/api'
+import ConfirmDialog from '../ConfirmDialog'
 
 interface ListsSectionProps {
   lists: ReadingList[]
@@ -64,6 +65,12 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
   const [loadingList, setLoadingList] = useState(false)
   const [removingItemId, setRemovingItemId] = useState<number | null>(null)
   const [togglingPrivacy, setTogglingPrivacy] = useState<number | null>(null)
+
+  // Confirmation dialog state
+  const [confirmDeleteListId, setConfirmDeleteListId] = useState<number | null>(null)
+  const [confirmRemoveItemId, setConfirmRemoveItemId] = useState<number | null>(null)
+  const listToDelete = lists.find((l) => l.id === confirmDeleteListId)
+  const itemToRemove = viewingList?.items.find((i) => i.catalog_item_id === confirmRemoveItemId)
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -189,7 +196,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                       View
                     </a>
                     <button
-                      onClick={() => handleRemoveItem(item.catalog_item_id)}
+                      onClick={() => setConfirmRemoveItemId(item.catalog_item_id)}
                       disabled={removingItemId === item.catalog_item_id}
                       className="px-3 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-1"
                     >
@@ -208,6 +215,26 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
             ))}
           </div>
         )}
+
+        <ConfirmDialog
+          isOpen={confirmRemoveItemId !== null}
+          title="Remove from list?"
+          message={
+            itemToRemove
+              ? `Remove "${itemToRemove.catalog_item.title}" from "${viewingList.name}"?`
+              : 'Remove this item from the list?'
+          }
+          confirmText="Yes, remove"
+          cancelText="Keep"
+          confirmVariant="danger"
+          onConfirm={() => {
+            if (confirmRemoveItemId !== null) {
+              handleRemoveItem(confirmRemoveItemId)
+            }
+            setConfirmRemoveItemId(null)
+          }}
+          onCancel={() => setConfirmRemoveItemId(null)}
+        />
       </div>
     )
   }
@@ -412,7 +439,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
-                      onDelete(list.id)
+                      setConfirmDeleteListId(list.id)
                     }}
                     disabled={deletingId === list.id}
                     className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
@@ -432,6 +459,26 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={confirmDeleteListId !== null}
+        title="Delete this reading list?"
+        message={
+          listToDelete
+            ? `Permanently delete "${listToDelete.name}" and all ${listToDelete.item_count} ${listToDelete.item_count === 1 ? 'item' : 'items'} in it? This cannot be undone.`
+            : 'Permanently delete this list? This cannot be undone.'
+        }
+        confirmText="Yes, delete list"
+        cancelText="Keep list"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (confirmDeleteListId !== null) {
+            onDelete(confirmDeleteListId)
+          }
+          setConfirmDeleteListId(null)
+        }}
+        onCancel={() => setConfirmDeleteListId(null)}
+      />
     </div>
   )
 }
