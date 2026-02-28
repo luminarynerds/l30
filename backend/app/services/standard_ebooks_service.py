@@ -291,7 +291,18 @@ class StandardEbooksService:
             status.total_books_synced = synced_count
             await self.db.commit()
 
-            return {"success": True, "books_synced": synced_count}
+            # Auto-ingest into general catalog
+            ingested = 0
+            try:
+                from .free_ebook_ingestion_service import FreeEbookIngestionService
+                ingestion = FreeEbookIngestionService(self.db)
+                ingested = await ingestion._ingest_standard_ebooks()
+                await self.db.commit()
+                logger.info(f"Auto-ingested {ingested} Standard Ebooks into catalog")
+            except Exception as e:
+                logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
+
+            return {"success": True, "books_synced": synced_count, "catalog_ingested": ingested}
 
         except Exception as e:
             logger.error(f"Standard Ebooks sync failed: {e}")

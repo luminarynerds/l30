@@ -397,7 +397,18 @@ class OpenLibraryService:
             status.last_full_sync_at = utc_now()
             await self.db.commit()
 
-            return {"success": True, "books_synced": synced_count}
+            # Auto-ingest new records into the general catalog
+            ingested = 0
+            try:
+                from .free_ebook_ingestion_service import FreeEbookIngestionService
+                ingestion = FreeEbookIngestionService(self.db)
+                ingested = await ingestion._ingest_open_library()
+                await self.db.commit()
+                logger.info(f"Auto-ingested {ingested} Open Library books into catalog")
+            except Exception as e:
+                logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
+
+            return {"success": True, "books_synced": synced_count, "catalog_ingested": ingested}
 
         except Exception as e:
             logger.error(f"Open Library sync failed: {e}")

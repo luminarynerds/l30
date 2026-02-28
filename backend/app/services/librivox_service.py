@@ -321,7 +321,19 @@ class LibriVoxService:
             status.is_syncing = False
             status.last_sync_at = utc_now()
             await self.db.commit()
-            return {"success": True, "audiobooks_synced": synced_count}
+
+            # Auto-ingest into general catalog
+            ingested = 0
+            try:
+                from .free_ebook_ingestion_service import FreeEbookIngestionService
+                ingestion = FreeEbookIngestionService(self.db)
+                ingested = await ingestion._ingest_librivox()
+                await self.db.commit()
+                logger.info(f"Auto-ingested {ingested} LibriVox audiobooks into catalog")
+            except Exception as e:
+                logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
+
+            return {"success": True, "audiobooks_synced": synced_count, "catalog_ingested": ingested}
 
         except Exception as e:
             logger.error(f"LibriVox sync failed: {e}")
