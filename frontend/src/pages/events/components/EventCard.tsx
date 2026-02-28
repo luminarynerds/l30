@@ -1,0 +1,296 @@
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark } from 'lucide-react'
+import { useTranslation } from '@/i18n/I18nContext'
+import { useCountdown } from '@/pages/events/hooks/useCountdown'
+import { getCategoryColorClasses, getCategoryBorderClasses } from '@/pages/events/utils/eventCategoryColors'
+import { formatTime } from '@/pages/events/utils/formatters'
+import { getCapacityUrgency, isNewThisWeek } from '@/pages/events/utils/eventsPageUtils'
+import QuickViewPopover from './QuickViewPopover'
+import EventImagePlaceholder from './EventImagePlaceholder'
+import type { Event } from '@/api/api'
+
+export interface EventCardProps {
+  event: Event
+  onRegister: (event: Event) => void
+  onClick: () => void
+  isPast?: boolean
+  isBookmarked?: boolean
+  onToggleBookmark?: (eventId: number) => void
+  isRegistered?: boolean
+}
+
+export default function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = false, onToggleBookmark, isRegistered = false }: EventCardProps): React.ReactElement {
+  const { t } = useTranslation()
+  const [showQuickView, setShowQuickView] = useState(false)
+  const [imageError, setImageError] = useState(false)
+  const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  const { timeLeft, isUrgent } = useCountdown(event.start_time)
+
+  // Check if event is new (created within last 7 days)
+  const isNew = event.created_at && isNewThisWeek(event.created_at)
+
+  // Get capacity urgency info
+  const capacityInfo = getCapacityUrgency(event.spots_remaining, event.max_attendees, t)
+  const isFull = capacityInfo.level === 'full'
+
+  const handleMouseEnter = useCallback(() => {
+    // Only show quick view on desktop (lg and above)
+    if (window.innerWidth >= 1024) {
+      hoverTimeoutRef.current = setTimeout(() => {
+        setShowQuickView(true)
+      }, 300) // Small delay to prevent accidental triggers
+    }
+  }, [])
+
+  const handleMouseLeave = useCallback(() => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current)
+    }
+    setShowQuickView(false)
+  }, [])
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  return (
+    <div
+      ref={cardRef}
+      className={`group relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border-l-4 ${getCategoryBorderClasses(event.category)}`}
+      onClick={onClick}
+      onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onFocus={handleMouseEnter}
+      onBlur={handleMouseLeave}
+      tabIndex={0}
+      role="article"
+      aria-label={t('events.eventLabel', { title: event.title })}
+    >
+      {/* Bookmark button - positioned at top right */}
+      {onToggleBookmark && !isPast && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggleBookmark(event.id)
+          }}
+          className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+            isBookmarked
+              ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
+              : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
+          }`}
+          aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
+          aria-pressed={isBookmarked}
+        >
+          <Bookmark
+            aria-hidden="true"
+            className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`}
+          />
+        </button>
+      )}
+
+      <div className="flex flex-col sm:flex-row">
+        {/* Event Image Thumbnail */}
+        <div className="sm:w-32 md:w-40 h-32 sm:h-auto flex-shrink-0">
+          {event.image_url && !imageError ? (
+            <img
+              src={event.image_url}
+              alt={`Image for ${event.title}`}
+              className="w-full h-full object-cover"
+              onError={() => setImageError(true)}
+              loading="lazy"
+            />
+          ) : (
+            <EventImagePlaceholder category={event.category} />
+          )}
+        </div>
+
+        {/* Content Area */}
+        <div className="flex-1 p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row gap-4">
+            {/* Date badge + Content */}
+            <div className="flex gap-4 flex-1 min-w-0">
+              <div className="text-center flex-shrink-0">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center">
+                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
+                  </span>
+                  <span className="text-lg sm:text-xl font-bold text-lsc-orange dark:text-lsc-cream">
+                    {new Date(event.start_time).getDate()}
+                  </span>
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start gap-2">
+                  <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream">
+                    {event.title}
+                  </h3>
+                  {/* New This Week Badge */}
+                  {isNew && !isPast && (
+                    <span
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm motion-safe:animate-pulse"
+                      role="status"
+                      aria-label={t('events.newEventLabel')}
+                    >
+                      <Sparkles className="w-3 h-3" aria-hidden="true" />
+                      {t('events.new')}
+                    </span>
+                  )}
+                </div>
+
+                {/* Countdown Timer */}
+                {timeLeft && (
+                  <div
+                    className={`inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                      isUrgent
+                        ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 animate-pulse'
+                        : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+                    }`}
+                    role="timer"
+                    aria-live="polite"
+                    aria-label={t('events.eventStartsIn', { time: timeLeft })}
+                  >
+                    <Timer aria-hidden="true" className="w-3.5 h-3.5" />
+                    {t('events.startsIn', { time: timeLeft })}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <span className="flex items-center gap-1">
+                    <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    {formatTime(event.start_time)}
+                  </span>
+                  {event.location && (
+                    <span className="flex items-center gap-1">
+                      <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <span className="truncate max-w-[180px] sm:max-w-none">{event.location}</span>
+                    </span>
+                  )}
+                  {event.audience && (
+                    <span className="flex items-center gap-1">
+                      <Users aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      {event.audience}
+                    </span>
+                  )}
+                </div>
+                {event.description && (
+                  <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                    {event.description}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  {/* Past event badge */}
+                  {isPast && (
+                    <span className="text-xs px-2 py-1 rounded font-semibold bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 flex items-center gap-1">
+                      <History aria-hidden="true" className="w-3 h-3" />
+                      {t('events.pastEvent')}
+                    </span>
+                  )}
+                  {/* Color-coded category badge */}
+                  {event.category && (
+                    <span className={`text-xs px-2 py-1 rounded font-medium ${getCategoryColorClasses(event.category)}`}>
+                      {event.category}
+                    </span>
+                  )}
+
+                  {/* Event Tags Pills */}
+                  {event.tags && event.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1" role="list" aria-label="Event tags">
+                      {event.tags.slice(0, 3).map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-sage-100 dark:bg-sage-900/30 text-sage-700 dark:text-sage-300 border border-sage-200 dark:border-sage-700"
+                          role="listitem"
+                        >
+                          <Tag className="w-2.5 h-2.5" aria-hidden="true" />
+                          {tag}
+                        </span>
+                      ))}
+                      {event.tags.length > 3 && (
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                          +{event.tags.length - 3} more
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Enhanced Capacity Urgency Messaging */}
+                  {!isPast && capacityInfo.message && (
+                    <span
+                      className={`text-xs px-2 py-1 rounded font-medium flex items-center gap-1 ${
+                        capacityInfo.level === 'critical'
+                          ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-bold motion-safe:animate-pulse'
+                          : capacityInfo.level === 'urgent'
+                          ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-semibold'
+                          : capacityInfo.level === 'full'
+                          ? 'bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-300 font-semibold'
+                          : 'bg-lsc-cream dark:bg-earth-700/50 text-lsc-dark/70 dark:text-lsc-cream/80'
+                      }`}
+                      role="status"
+                      aria-live="polite"
+                      aria-label={capacityInfo.ariaLabel || undefined}
+                    >
+                      {(capacityInfo.level === 'critical' || capacityInfo.level === 'urgent') && (
+                        <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                      )}
+                      {capacityInfo.message}
+                    </span>
+                  )}
+
+                  {event.registration_count > 0 && (
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                      {t('events.registeredCount', { count: event.registration_count })}
+                    </span>
+                  )}
+                  {isRegistered && (
+                    <span className="text-xs px-2 py-1 rounded font-semibold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+                      {t('events.registered')}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+            {/* Register button - full width on mobile, inline on desktop (only for upcoming events) */}
+            {!isPast && event.registration_required && (
+              <div className="flex-shrink-0 sm:self-start">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onRegister(event)
+                  }}
+                  className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
+                    isFull
+                      ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
+                      : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                  }`}
+                >
+                  <UserPlus aria-hidden="true" className="w-4 h-4" />
+                  {isFull ? t('events.waitlist') : t('events.register')}
+                </button>
+              </div>
+            )}
+            {/* Photos/recap indicator for past events */}
+            {isPast && event.image_url && (
+              <div className="flex-shrink-0 sm:self-start">
+                <div className="flex items-center gap-2 px-3 py-2 bg-lsc-cream dark:bg-earth-700 rounded-xl text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <Image aria-hidden="true" className="w-4 h-4" />
+                  {t('events.photosAvailable')}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Quick View Popover */}
+      <QuickViewPopover event={event} isVisible={showQuickView} />
+    </div>
+  )
+}
