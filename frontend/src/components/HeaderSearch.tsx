@@ -415,14 +415,11 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
         <button
           type="button"
           onClick={() => setIsExpanded(true)}
-          className="flex items-center gap-2 px-3 py-2 rounded-full text-sm text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+          className="flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
           aria-label={t('catalog.searchButton')}
           aria-expanded={isExpanded}
         >
           <Search aria-hidden="true" className="w-5 h-5" />
-          <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-xs bg-white/10 dark:bg-earth-800/10 rounded text-lsc-cream/60">
-            Ctrl+K
-          </kbd>
         </button>
       </div>
 

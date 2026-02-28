@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, Heart, MessageCircle, Library, Database, Compass, HelpCircle, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, Laptop, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark, Gavel } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Library, Database, Compass, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark, Gavel } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -246,11 +246,11 @@ export default function Layout(): React.ReactElement {
                   className="w-8 h-8 rounded-lg flex-shrink-0 object-contain"
                   aria-hidden="true"
                 />
-                <div className="hidden sm:block lg:hidden">
+                <div className="hidden sm:block">
                   <span className="text-lg font-serif font-bold leading-tight block">
                     {t('header.libraryName')}
                   </span>
-                  <span className="text-xs text-lsc-cream/60 block">
+                  <span className="text-xs text-lsc-cream/60 block lg:hidden xl:block">
                     {t('header.librarySubtitle')}
                   </span>
                 </div>
@@ -312,54 +312,25 @@ export default function Layout(): React.ReactElement {
                 )}
               </nav>
 
-              {/* Right side actions - notifications + account at lg; full tray at xl */}
-              <div className="hidden lg:flex items-center gap-1 lg:gap-2 shrink">
-                {/* Search - shown at 2xl+ to avoid crowding nav */}
-                <div className="hidden 2xl:block">
-                  <HeaderSearch />
-                </div>
+              {/* Right side actions */}
+              <div className="hidden lg:flex items-center gap-1.5 shrink-0">
+                <HeaderSearch />
 
-                {/* Language selector */}
                 <LanguageSwitcher />
-
-                {/* Dark mode quick toggle */}
-                <button
-                  onClick={toggleTheme}
-                  className="hidden 2xl:flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-                  aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
-                >
-                  {isDark ? (
-                    <Sun aria-hidden="true" className="w-5 h-5" />
-                  ) : (
-                    <Moon aria-hidden="true" className="w-5 h-5" />
-                  )}
-                </button>
-
-                {/* Mode toggle button */}
-                <button
-                  onClick={toggleMode}
-                  disabled={isLoading}
-                  className="hidden 2xl:inline-flex items-center gap-1 px-2.5 py-2 text-sm font-medium text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-                  aria-label={isEssentialsMode ? t('header.switchToFullMode') || 'Switch to full mode' : t('header.switchToEssentialsMode') || 'Switch to essentials mode'}
-                  aria-pressed={isEssentialsMode}
-                  title={isEssentialsMode ? 'Switch to full mode' : 'Switch to essentials mode'}
-                >
-                  <span aria-hidden="true">{isEssentialsMode ? '≡' : '✓'}</span><span className="hidden min-[1700px]:inline">{isEssentialsMode ? (t('header.fullMode') || 'Enhanced') : (t('header.essentialsMode') || 'Calm')}</span>
-                </button>
-
-                {/* Quick Action CTA - Get a Library Card (for non-authenticated users) */}
-                {!isAuthenticated && (
-                  <button
-                    onClick={handleOpenRegister}
-                    className="hidden 2xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-                  >
-                    <CreditCard aria-hidden="true" className="w-5 h-5" />
-                    {t('home.quickLinks.libraryCard.title')}
-                  </button>
-                )}
 
                 {/* Notifications (authenticated only) */}
                 {isAuthenticated && <NotificationsDropdown />}
+
+                {/* Get a Library Card CTA (non-authenticated) */}
+                {!isAuthenticated && (
+                  <button
+                    onClick={handleOpenRegister}
+                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  >
+                    <CreditCard aria-hidden="true" className="w-4 h-4" />
+                    {t('home.quickLinks.libraryCard.title')}
+                  </button>
+                )}
 
                 {/* Account dropdown */}
                 <NavDropdown
@@ -405,20 +376,19 @@ export default function Layout(): React.ReactElement {
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
 
-                            {/* Staff link */}
-                            <Link
-                              to="/staff"
-                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
-                            >
-                              <span className="flex items-center gap-3">
-                                <Briefcase aria-hidden="true" className="w-4 h-4" />
-                                {t('navigation.staff')}
-                              </span>
-                              <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                            </Link>
-
                             {isStaffUser && (
                               <>
+                                {/* Staff links */}
+                                <Link
+                                  to="/staff"
+                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                >
+                                  <span className="flex items-center gap-3">
+                                    <Briefcase aria-hidden="true" className="w-4 h-4" />
+                                    {t('navigation.staff')}
+                                  </span>
+                                  <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                                </Link>
                                 <Link
                                   to="/staff/circulation"
                                   className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
@@ -443,7 +413,7 @@ export default function Layout(): React.ReactElement {
                             )}
 
                             {/* Admin links */}
-                            {user?.role === 'ADMIN' && (
+                            {(user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
                               <>
                                 <div className="border-t border-lsc-border dark:border-earth-700 py-1">
                                   <div className="px-4 py-2">
@@ -504,6 +474,15 @@ export default function Layout(): React.ReactElement {
                                 <Moon aria-hidden="true" className="w-4 h-4" />
                               )}
                               {t('header.darkMode')}
+                            </button>
+                            <button
+                              onClick={toggleMode}
+                              disabled={isLoading}
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors disabled:opacity-50"
+                              aria-pressed={isEssentialsMode}
+                            >
+                              <Sparkles aria-hidden="true" className="w-4 h-4" />
+                              {isEssentialsMode ? (t('header.switchToFullMode') || 'Full mode') : (t('header.switchToEssentialsMode') || 'Calm mode')}
                             </button>
                             <div className="px-4 py-2">
                               <LanguageSwitcher inline />
@@ -566,6 +545,15 @@ export default function Layout(): React.ReactElement {
                                 <Moon aria-hidden="true" className="w-4 h-4" />
                               )}
                               {t('header.darkMode')}
+                            </button>
+                            <button
+                              onClick={toggleMode}
+                              disabled={isLoading}
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors disabled:opacity-50"
+                              aria-pressed={isEssentialsMode}
+                            >
+                              <Sparkles aria-hidden="true" className="w-4 h-4" />
+                              {isEssentialsMode ? (t('header.switchToFullMode') || 'Full mode') : (t('header.switchToEssentialsMode') || 'Calm mode')}
                             </button>
                             <div className="px-4 py-2">
                               <LanguageSwitcher inline />
