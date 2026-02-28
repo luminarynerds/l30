@@ -531,27 +531,10 @@ async def get_analytics_dashboard(
     """
     check_staff_access(current_user)
 
-    # Initialize analytics services
-    circ_analytics = CirculationAnalytics(db)
-    reading_analytics = ReadingAnalytics(db)
-    patron_analytics = PatronEngagementAnalytics(db)
-    collection_analytics = CollectionHealthAnalytics(db)
-    fine_analytics = FineAnalytics(db)
-
-    # Get all stats (uses caching automatically)
-    circulation = await circ_analytics.get_stats(days=days)
-    reading = await reading_analytics.get_stats(days=days)
-    patron_engagement = await patron_analytics.get_stats(days=days)
-    collection_health = await collection_analytics.get_stats()
-    fines = await fine_analytics.get_stats(days=days)
-
-    return AnalyticsDashboardResponse(
-        circulation=circulation,
-        reading=reading,
-        patron_engagement=patron_engagement,
-        collection_health=collection_health,
-        fines=fines,
-        metadata=circulation.metadata,  # Use circulation's metadata as source
+    # Analytics service classes not yet implemented
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="Analytics dashboard not yet implemented"
     )
 
 
@@ -564,8 +547,10 @@ async def get_circulation_analytics(
     """Get circulation statistics with trends."""
     check_staff_access(current_user)
 
-    analytics = CirculationAnalytics(db)
-    return await analytics.get_stats(days=days)
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="Circulation analytics not yet implemented"
+    )
 
 
 @router.get("/analytics/reading", response_model=ReadingStats)
@@ -577,8 +562,10 @@ async def get_reading_analytics(
     """Get reading activity statistics (minutes read, books completed)."""
     check_staff_access(current_user)
 
-    analytics = ReadingAnalytics(db)
-    return await analytics.get_stats(days=days)
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="Reading analytics not yet implemented"
+    )
 
 
 @router.get("/analytics/patron-engagement", response_model=PatronEngagementStats)
@@ -590,8 +577,10 @@ async def get_patron_engagement_analytics(
     """Get patron engagement statistics (active users, retention)."""
     check_staff_access(current_user)
 
-    analytics = PatronEngagementAnalytics(db)
-    return await analytics.get_stats(days=days)
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="Patron engagement analytics not yet implemented"
+    )
 
 
 @router.get("/analytics/collection-health", response_model=CollectionHealthStats)
@@ -602,8 +591,10 @@ async def get_collection_health_analytics(
     """Get collection health statistics (dormancy breakdown, utilization)."""
     check_staff_access(current_user)
 
-    analytics = CollectionHealthAnalytics(db)
-    return await analytics.get_stats()
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="Collection health analytics not yet implemented"
+    )
 
 
 @router.get("/analytics/fines", response_model=FineStats)
@@ -615,8 +606,10 @@ async def get_fine_analytics(
     """Get fine/fee statistics."""
     check_staff_access(current_user)
 
-    analytics = FineAnalytics(db)
-    return await analytics.get_stats(days=days)
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="Fine analytics not yet implemented"
+    )
 
 
 @router.get("/analytics/popular-items", response_model=PopularItemsResponse)
