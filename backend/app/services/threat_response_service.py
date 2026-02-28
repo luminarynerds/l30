@@ -321,7 +321,7 @@ class ThreatResponseService:
         # Find children in active programs at branch (this would integrate with program service)
         # For now, create notifications that can be queued
 
-
+        notification_html = f"""\
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <h2 style="color: #C0392B; font-weight: bold;">Safety Alert - Action Required</h2>
 
