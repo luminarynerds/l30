@@ -147,7 +147,7 @@ from . import (
     patron_claims_returned,
     # patron_communication,  # DISABLED: missing model dependencies
     # patron_engagement,  # DISABLED: optional
-    # patron_segmentation,  # DISABLED: optional
+    patron_segmentation,
     permissions,
     privacy,
     print_notices,
