@@ -22,6 +22,7 @@ const AdminCourseFormPage = lazy(() => import('../pages/AdminCourseFormPage'))
 const AdminLessonEditorPage = lazy(() => import('../pages/AdminLessonEditorPage'))
 const AdminCourseTemplatesPage = lazy(() => import('../pages/AdminCourseTemplatesPage'))
 const AdminCourseBulkImportPage = lazy(() => import('../pages/AdminCourseBulkImportPage'))
+const AdminCourseFeedbackPage = lazy(() => import('../pages/AdminCourseFeedbackPage'))
 const StrategicAdminPage = lazy(() => import('../pages/StrategicAdminPage'))
 const BoardManagementPage = lazy(() => import('../pages/BoardManagementPage'))
 const BoardPublicCommentsAdminPage = lazy(() => import('../pages/board/BoardPublicCommentsAdminPage'))
@@ -98,6 +99,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="courses/:courseId/lessons/:lessonId" element={<StaffAuth><AdminLessonEditorPage /></StaffAuth>} />
       <Route path="courses/templates" element={<StaffAuth><AdminCourseTemplatesPage /></StaffAuth>} />
       <Route path="courses/import" element={<StaffAuth><AdminCourseBulkImportPage /></StaffAuth>} />
+      <Route path="courses/feedback" element={<StaffAuth><AdminCourseFeedbackPage /></StaffAuth>} />
       <Route path="strategic" element={<AdminAuth><StrategicAdminPage /></AdminAuth>} />
       <Route path="users" element={<AdminAuth><AdminUsersPage /></AdminAuth>} />
       <Route path="events" element={<StaffAuth><EventManagementPage /></StaffAuth>} />
