@@ -3,6 +3,7 @@ School Reading Partnerships API.
 Manages reading programs tied to schools, shared reading lists, and teacher dashboards.
 """
 
+import json
 import logging
 from datetime import datetime, timezone
 
@@ -18,7 +19,7 @@ from sqlalchemy.orm import selectinload
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
-from ...models.outreach import OutreachPartner, BulkCheckout, PartnershipTier
+from ...models.outreach import OutreachPartner, BulkCheckout, PartnershipTier, PartnerStatus
 from ...models.reading import (
     ReadingLogEntry,
     ReadingProgram,
@@ -73,8 +74,12 @@ def require_staff(user: User):
 def require_teacher_or_staff(user: User):
     """Require teacher or staff access."""
     if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        # Check if user is associated with a school as a teacher
-        if not user.metadata or "school_id" not in user.metadata:
+        # Check if user is associated with a school as a teacher via custom_fields
+        try:
+            custom = json.loads(user.custom_fields) if user.custom_fields else {}
+        except (json.JSONDecodeError, TypeError):
+            custom = {}
+        if "school_id" not in custom:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN, detail="Teacher or staff access required"
             )
@@ -704,7 +709,7 @@ async def create_bulk_checkout_request_for_reading_program(
     bulk_checkout = BulkCheckout(
         partner_id=school_id,
         checkout_name=checkout_data.get("checkout_name", f"Reading Program Collection"),
-        requestor_name=current_user.name or current_user.email,
+        requestor_name=current_user.full_name or current_user.email,
         requestor_email=current_user.email,
         classroom_name=checkout_data.get("classroom_name"),
         grade_level=checkout_data.get("grade_level"),
@@ -1435,7 +1440,7 @@ async def list_active_schools(
         .where(
             and_(
                 OutreachPartner.partner_type == "school",
-                OutreachPartner.is_active == True,
+                OutreachPartner.status == PartnerStatus.ACTIVE.value,
             )
         )
         .order_by(OutreachPartner.name)
@@ -1448,7 +1453,7 @@ async def list_active_schools(
         {
             "id": school.id,
             "name": school.name,
-            "address": school.address,
+            "address": school.address_line1,
             "city": school.city,
             "state": school.state,
             "partnership_tier": school.partnership_tier,
@@ -1518,7 +1523,7 @@ async def get_user_consultation_registrations(
                 "duration_minutes": slot.duration_minutes,
                 "current_participants": slot.current_participants,
                 "max_participants": slot.max_participants,
-                "registered_at": attendee.created_at.isoformat() if attendee.created_at else None,
+                "registered_at": attendee.registered_at.isoformat() if attendee.registered_at else None,
             }
         )
 
