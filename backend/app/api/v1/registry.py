@@ -595,6 +595,13 @@ def register_staff_extended_routers(app: FastAPI) -> None:
     app.include_router(staff_medical_emergency.router, prefix="/api/v1")
 
 
+
+def register_print_management_routers(app: FastAPI) -> None:
+    """Register print management routers."""
+    printing = _lazy_import('app.api.v1.print')
+    app.include_router(printing.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers.
 
@@ -627,7 +634,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_reading_extended_routers(app)
     register_integration_extended_routers(app)
     register_home_delivery_routers(app)
-    # register_computer_management_routers(app)  # Disabled: SQLAlchemy table conflict in multiprocessing
+    register_computer_management_routers(app)
     # Batch 1B - Extended routers
     register_community_extended_routers(app)
     register_indie_extended_routers(app)
@@ -683,3 +690,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_community_outreach_routers(app)
     # Staff sub-routers - collection alerts, medical emergency alerts
     register_staff_extended_routers(app)
+    # Print management - print jobs, printers, release stations, quotas
+    register_print_management_routers(app)

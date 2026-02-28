@@ -22,7 +22,7 @@ export function RoomApprovalQueue() {
   const fetchPending = async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/v1/rooms/bookings?status_filter=pending')
+      const data = await api.get('/api/v1/staff/rooms/bookings/pending')
       setBookings(data.items || [])
     } catch { /* ignore */ } finally { setLoading(false) }
   }

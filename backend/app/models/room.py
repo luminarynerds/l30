@@ -41,7 +41,7 @@ class RecurrencePattern(str, Enum):
     monthly = "monthly"
 
 
-class Room(Base):
+class Room(TimestampMixin, Base):
     """Library room available for reservation."""
     __tablename__ = "rooms"
 
@@ -108,7 +108,7 @@ class Room(Base):
     )
 
 
-class RoomReservation(Base):
+class RoomReservation(TimestampMixin, Base):
     """A reservation for a library room."""
     __tablename__ = "room_reservations"
 
