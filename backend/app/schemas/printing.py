@@ -47,6 +47,7 @@ class PrintJobResponse(BaseModel):
     submitted_at: datetime
     completed_at: Optional[datetime] = None
     file_size_bytes: Optional[int] = None
+    file_mime_type: Optional[str] = None
 
     class Config:
         from_attributes = True
