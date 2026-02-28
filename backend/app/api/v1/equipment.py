@@ -10,7 +10,7 @@ from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -18,6 +18,8 @@ from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...models.equipment import (
     Equipment,
+    EquipmentAgreement,
+    EquipmentAlert,
     EquipmentCheckout,
     EquipmentCondition,
     EquipmentStatus,

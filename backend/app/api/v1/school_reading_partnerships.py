@@ -100,7 +100,7 @@ async def create_shared_reading_list(
     require_staff(current_user)
 
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Create reading list
     reading_list = SharedReadingList(
@@ -133,7 +133,7 @@ async def list_school_reading_lists(
 ):
     """List all reading lists for a school."""
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Fetch reading lists
     conditions = [SharedReadingList.partner_id == school_id]
@@ -185,7 +185,7 @@ async def add_item_to_reading_list(
     require_teacher_or_staff(current_user)
 
     # Verify reading list exists
-    reading_list = await get_or_404(db, SharedReadingList, list_id, "Reading list not found")
+    await get_or_404(db, SharedReadingList, list_id, "Reading list not found")
 
     # Create list item
     list_item = SharedReadingListItem(
@@ -255,7 +255,7 @@ async def create_school_badge(
     require_staff(current_user)
 
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Create badge
     badge = SchoolBadge(
@@ -285,7 +285,7 @@ async def list_school_badges(
 ):
     """List all badges for a school."""
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Fetch badges
     conditions = [SchoolBadge.partner_id == school_id]
@@ -396,7 +396,7 @@ async def create_school_reading_program(
     require_staff(current_user)
 
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Create reading program tied to school
     program = ReadingProgram(
@@ -433,7 +433,7 @@ async def list_school_programs(
 ):
     """List all reading programs for a school."""
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Fetch programs
     conditions = [ReadingProgram.partner_id == school_id]
@@ -689,7 +689,7 @@ async def create_bulk_checkout_request_for_reading_program(
     require_teacher_or_staff(current_user)
 
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # If reading program specified, verify it exists
     program_id = checkout_data.get("program_id")
@@ -703,7 +703,7 @@ async def create_bulk_checkout_request_for_reading_program(
     # Create bulk checkout request
     bulk_checkout = BulkCheckout(
         partner_id=school_id,
-        checkout_name=checkout_data.get("checkout_name", f"Reading Program Collection"),
+        checkout_name=checkout_data.get("checkout_name", "Reading Program Collection"),
         requestor_name=current_user.name or current_user.email,
         requestor_email=current_user.email,
         classroom_name=checkout_data.get("classroom_name"),
@@ -743,7 +743,7 @@ async def list_school_bulk_checkouts(
 ):
     """List all bulk checkout requests for a school."""
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Fetch bulk checkouts
     conditions = [BulkCheckout.partner_id == school_id]
@@ -1467,7 +1467,7 @@ async def get_user_consultation_registrations(
 ):
     """Get current user's consultation registrations for a specific school."""
     # Verify school exists
-    school = await get_or_404(db, OutreachPartner, school_id, "School not found")
+    await get_or_404(db, OutreachPartner, school_id, "School not found")
 
     # Get all slots for this school
     query = (

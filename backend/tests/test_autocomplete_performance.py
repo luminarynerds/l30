@@ -46,7 +46,7 @@ async def benchmark_query(
 
     for i in range(iterations):
         start = time.time()
-        result = await service.autocomplete(
+        _ = await service.autocomplete(
             query=query,
             limit=10,
             include_authors=True,
@@ -80,7 +80,7 @@ async def compare_services(db, queries: list[str]):
     """
     base_service = AutocompleteService(db)
     opt_service = OptimizedAutocompleteService(db)
-    cached_service = CachedAutocompleteService(db)
+    _ = CachedAutocompleteService(db)
 
     print("\n" + "=" * 80)
     print("AUTOCOMPLETE PERFORMANCE COMPARISON")

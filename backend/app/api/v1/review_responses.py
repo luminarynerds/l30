@@ -68,7 +68,7 @@ async def create_event_review_response(
     Only the event author or library staff can create responses.
     """
     # Verify review exists
-    review = await get_or_404(db, EventReview, review_id, "Review not found")
+    await get_or_404(db, EventReview, review_id, "Review not found")
 
     # Check authorization - only staff or event organizer can respond
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
@@ -223,7 +223,7 @@ async def create_strain_review_response(
     Only library staff can create responses.
     """
     # Verify review exists
-    review = await get_or_404(db, StrainReview, review_id, "Review not found")
+    await get_or_404(db, StrainReview, review_id, "Review not found")
 
     # Check authorization - only staff can respond
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]

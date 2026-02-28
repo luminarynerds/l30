@@ -371,7 +371,7 @@ async def create_event(
     try:
         await db.commit()
         await db.refresh(event)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to create event")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -823,7 +823,7 @@ async def get_event_reviews(
 ):
     """Get all approved reviews for an event. Only shows approved reviews to patrons."""
     # Check event exists
-    event = await get_or_404(db, Event, event_id, "Event not found")
+    await get_or_404(db, Event, event_id, "Event not found")
 
     # Get only approved and non-removed reviews
     reviews_result = await db.execute(
@@ -849,7 +849,7 @@ async def get_event_review_summary(
 ):
     """Get review summary (average rating, distribution) for an event. Only counts approved reviews."""
     # Check event exists
-    event = await get_or_404(db, Event, event_id, "Event not found")
+    await get_or_404(db, Event, event_id, "Event not found")
 
     # Get average rating and total count (only approved, non-removed reviews)
     stats_result = await db.execute(
@@ -1067,8 +1067,8 @@ async def get_moderation_stats(
         .group_by(EventReview.moderation_status)
     )
     stats = {}
-    for status, count in stats_result.all():
-        stats[status] = count
+    for mod_status, count in stats_result.all():
+        stats[mod_status] = count
 
     # Count removed reviews
     removed_result = await db.execute(

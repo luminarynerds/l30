@@ -198,7 +198,7 @@ async def seed_tracker_authors():
 
         # Count existing
         existing_count = await count_existing_authors(db)
-        print(f"\n📊 Database Status:")
+        print("\n📊 Database Status:")
         print(f"   Existing authors: {existing_count}")
         print(f"   Authors to add: {len(TRACKER_AUTHORS)}")
 
@@ -207,7 +207,7 @@ async def seed_tracker_authors():
         skipped = 0
         errors = 0
 
-        print(f"\n⏳ Processing authors...")
+        print("\n⏳ Processing authors...")
         print("-" * 70)
 
         for author_data in TRACKER_AUTHORS:
@@ -253,11 +253,11 @@ async def seed_tracker_authors():
         if created > 0:
             await db.commit()
             print("\n" + "-"*70)
-            print(f"\n✅ Commit successful!")
+            print("\n✅ Commit successful!")
 
         # Final statistics
         final_count = await count_existing_authors(db)
-        print(f"\n📊 Results:")
+        print("\n📊 Results:")
         print(f"   Created:  {created}")
         print(f"   Skipped:  {skipped}")
         print(f"   Errors:   {errors}")
@@ -268,7 +268,7 @@ async def seed_tracker_authors():
         elif skipped > 0:
             print(f"\n⚠️  All {skipped} authors already exist in database.")
         else:
-            print(f"\n⚠️  No new authors were added.")
+            print("\n⚠️  No new authors were added.")
 
         print("\n" + "="*70 + "\n")
 

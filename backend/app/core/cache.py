@@ -646,7 +646,6 @@ async def get_cached_with_lock(
     Returns:
         Cached or freshly generated value, or None on error
     """
-    global _lock_metrics
 
     # --- Check cache (with early refresh detection) ---
     cached_value, remaining_ttl = await _get_with_ttl(key)

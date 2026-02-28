@@ -60,7 +60,7 @@ async def seed_strains():
 
             await session.commit()
             print(f"\n{'='*60}")
-            print(f"✅ Seeding complete!")
+            print("✅ Seeding complete!")
             print(f"{'='*60}")
 
     finally:

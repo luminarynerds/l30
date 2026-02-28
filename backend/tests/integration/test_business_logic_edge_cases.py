@@ -541,7 +541,7 @@ class TestReadingMinutesEdgeCases:
 
         # Simulate adding overdue minutes that would exceed cap (default 60)
         # In real system, this is done via check_and_create_overdue_fine
-        cap = 60  # Default cap for CHILD role
+        _ = 60  # Default cap for CHILD role
 
         # Try to set minutes beyond cap
         child.reading_minutes_owed = 100  # Exceeds cap

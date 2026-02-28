@@ -91,7 +91,7 @@ class TestStartSession:
         computer = _make_computer(computer_id=5, status=ComputerStatus.available)
         db.get.return_value = computer
 
-        reservation = await session_manager.start_session(
+        _ = await session_manager.start_session(
             db, patron_id=1, computer_id=5, duration_minutes=60
         )
 
@@ -145,7 +145,7 @@ class TestStartSession:
         )
         db.get.return_value = computer
 
-        reservation = await session_manager.start_session(
+        _ = await session_manager.start_session(
             db, patron_id=1, computer_id=5, duration_minutes=120
         )
 
@@ -216,7 +216,7 @@ class TestExtendSession:
         ):
             db.get.return_value = computer
 
-            result = await session_manager.extend_session(
+            _ = await session_manager.extend_session(
                 db, patron_id=1, extra_minutes=30
             )
 
@@ -302,7 +302,7 @@ class TestEndSession:
         ):
             db.get.return_value = computer
 
-            result = await session_manager.end_session(db, patron_id=1)
+            _ = await session_manager.end_session(db, patron_id=1)
 
         assert reservation.status == ReservationStatus.completed
         assert reservation.actual_end_time is not None
@@ -338,7 +338,7 @@ class TestExpireSessions:
         """Expired sessions are marked completed and computers freed."""
         db = _mock_db()
 
-        now = datetime.now(timezone.utc)
+        _ = datetime.now(timezone.utc)
         r1 = _make_reservation(
             reservation_id=1,
             computer_id=1,

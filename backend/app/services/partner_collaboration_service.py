@@ -22,7 +22,7 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from ..models.partner_collaboration import (
     SharedEvent, SharedEventStatus, SharedEventType,
-    ResourceSharingRequest, ResourceRequestStatus,
+    ResourceSharingRequest, ResourceRequestStatus, ResourceRequestType,
     CoSponsoredProgram, CoSponsoredProgramStatus, ProgramSession,
     PartnerContactDirectory,
     PartnershipMeeting, MeetingType,

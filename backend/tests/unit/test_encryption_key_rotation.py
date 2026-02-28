@@ -62,7 +62,7 @@ class TestEncryptionKeyRotation:
         plaintext = "555-867-5309"
         ciphertext = fernet_a.encrypt(plaintext.encode()).decode()
 
-        settings = self._make_settings(key=key_a, key_previous="")
+        _ = self._make_settings(key=key_a, key_previous="")
 
         with patch("app.core.encryption._get_fernet") as mock_get:
             mock_get.return_value = fernet_a

@@ -202,7 +202,7 @@ class SemanticSearchService:
         # Filter by minimum similarity and order
         query_stmt = (
             query_stmt
-            .where(text(f"1 - (embedding <=> :qe) >= :min_sim"))
+            .where(text("1 - (embedding <=> :qe) >= :min_sim"))
             .order_by(distance_expr.asc())
             .limit(limit + offset)
         )

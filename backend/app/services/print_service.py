@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.print import (
     PrintJob, Printer, PrintPricing, PrintQuota, PrintRefund,
-    PrintJobStatus, ColorMode, ScanToEmail, PrinterAlert,
+    PrintJobStatus, ColorMode, ScanToEmail, ScanToEmailStatus, PrinterAlert,
     PrintReleaseStation
 )
 from ..models.user import User

@@ -114,9 +114,6 @@ async def check_endpoint_health(
     status_obj = APIEndpointStatus(name, path, method)
 
     try:
-        import time
-        start_time = time.time()
-
         # For now, we'll mark all endpoints as "monitored"
         # In a real implementation, you'd make actual HTTP requests
         status_obj.status = "online"

@@ -42,7 +42,7 @@ async def seed_item_copies():
                 print("❌ No catalog items found. Run seed_comprehensive.py first.")
                 return
 
-            total_copies = 0
+            _ = 0
             copy_count = 0
 
             for idx, catalog_item_id in enumerate(catalog_item_ids):
@@ -82,7 +82,7 @@ async def seed_item_copies():
 
             print()
             print("=" * 70)
-            print(f"✅ SEEDING COMPLETE!")
+            print("✅ SEEDING COMPLETE!")
             print("=" * 70)
             print(f"✓ Created {total} item copies across {len(catalog_item_ids)} catalog items")
             print(f"  Average copies per item: {total / len(catalog_item_ids):.1f}")

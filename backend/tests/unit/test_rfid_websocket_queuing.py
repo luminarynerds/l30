@@ -337,7 +337,7 @@ class TestRFIDWebSocketManager:
     @pytest.mark.asyncio
     async def test_disconnect_preserves_session(self, manager, mock_websocket):
         """Test that disconnect preserves session for reconnection."""
-        session_id = await manager.connect(mock_websocket, ["all"])
+        _ = await manager.connect(mock_websocket, ["all"])
         await manager.disconnect(mock_websocket)
 
         assert manager.total_sessions == 1
@@ -356,7 +356,7 @@ class TestRFIDWebSocketManager:
     async def test_broadcast_queues_for_disconnected(self, manager, mock_websocket):
         """Test that broadcast queues messages for disconnected sessions."""
         # Connect and disconnect
-        session_id = await manager.connect(mock_websocket, ["security"])
+        _ = await manager.connect(mock_websocket, ["security"])
         await manager.disconnect(mock_websocket)
 
         # Import event type

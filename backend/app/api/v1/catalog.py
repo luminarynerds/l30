@@ -1038,7 +1038,7 @@ async def create_catalog_item(
 
         # Invalidate catalog search cache since results may have changed
         await invalidate_catalog_cache()
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to create catalog item")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1495,7 +1495,7 @@ async def export_item_marc(
                 status_code=400,
                 detail="Invalid format. Use 'binary', 'marcxml', or 'dc'",
             )
-    except Exception as e:
+    except Exception:
         logger.exception(f"Failed to export MARC for item {item_id}")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
@@ -1565,7 +1565,7 @@ async def export_catalog_marc_batch(
                 status_code=400,
                 detail="Invalid format. Use 'binary' or 'marcxml'",
             )
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to export batch MARC")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 

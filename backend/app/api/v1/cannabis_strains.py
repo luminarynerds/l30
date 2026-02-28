@@ -498,12 +498,12 @@ async def create_strain(
     verified_user: User = Depends(get_age_verified_user),
 ):
     """Create a new cannabis strain (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     strain = await CannabisStrainService.create_strain(
         db=db,
         data=strain_data.model_dump(),
-        created_by=current_user,
+        created_by=verified_user,
     )
     return CannabisStrainResponse.model_validate(strain)
 
@@ -537,12 +537,12 @@ async def verify_strain(
     verified_user: User = Depends(get_age_verified_user),
 ):
     """Mark a strain as verified (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     strain = await CannabisStrainService.verify_strain(
         db=db,
         strain_id=strain_id,
-        verified_by=current_user,
+        verified_by=verified_user,
     )
     if not strain:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Strain not found")
@@ -575,7 +575,7 @@ async def add_terpene_to_strain(
     verified_user: User = Depends(get_age_verified_user),
 ):
     """Add a terpene profile to a strain (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     # Verify strain exists
     strain = await CannabisStrainService.get_strain(db, strain_id, load_relationships=False)
@@ -677,7 +677,7 @@ async def create_review(
 
     review = await CannabisStrainService.create_review(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=review_data_dict,
     )
     return StrainReviewResponse.model_validate(review)
@@ -747,7 +747,7 @@ async def update_review(
     review = await CannabisStrainService.update_review(
         db=db,
         review_id=review_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=review_data.model_dump(exclude_unset=True),
     )
     if not review:
@@ -799,7 +799,7 @@ async def vote_review_helpful(
     success = await CannabisStrainService.vote_review_helpful(
         db=db,
         review_id=review_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
     )
     if not success:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already voted or review not found")
@@ -828,7 +828,7 @@ async def create_journal_entry(
 
     entry = await CannabisStrainService.create_journal_entry(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=entry_data.model_dump(),
     )
     return JournalEntryResponse.model_validate(entry)
@@ -878,7 +878,7 @@ async def update_journal_entry(
     entry = await CannabisStrainService.update_journal_entry(
         db=db,
         entry_id=entry_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=entry_data.model_dump(exclude_unset=True),
     )
     if not entry:
@@ -946,7 +946,7 @@ async def get_consumption_logs(
 
     logs, _ = await CannabisStrainService.get_consumption_logs(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         page=page,
         per_page=per_page,
     )
@@ -984,7 +984,7 @@ async def create_strain_list(
 
     strain_list = await CannabisStrainService.create_strain_list(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=list_data.model_dump(),
     )
     return StrainListResponse.model_validate(strain_list)
@@ -1014,7 +1014,7 @@ async def get_strain_list(
     strain_list = await CannabisStrainService.get_strain_list(
         db=db,
         list_id=list_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
     )
     if not strain_list:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
@@ -1085,7 +1085,7 @@ async def remove_strain_from_list(
     success = await CannabisStrainService.remove_strain_from_list(
         db=db,
         list_id=list_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         strain_id=strain_id,
     )
     if not success:
@@ -1139,7 +1139,7 @@ async def update_preferences(
 
     prefs = await CannabisStrainService.update_tolerance_preferences(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=prefs_data.model_dump(exclude_unset=True),
     )
     return TolerancePreferencesResponse.model_validate(prefs)
@@ -1207,8 +1207,8 @@ async def get_education_resource(
 
     # Check age verification if required
     if resource.age_verification_required:
-        if verified_user:
-            is_age_verified = await verify_age_for_user(db, verified_user)
+        if current_user:
+            is_age_verified = await verify_age_for_user(db, current_user)
             if not is_age_verified:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -1233,12 +1233,12 @@ async def create_education_resource(
     verified_user: User = Depends(get_age_verified_user),
 ):
     """Create educational content (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     resource = await CannabisStrainService.create_education_resource(
         db=db,
         data=resource_data.model_dump(),
-        created_by=current_user,
+        created_by=verified_user,
     )
     return EducationResourceResponse.model_validate(resource)
 
@@ -1366,7 +1366,7 @@ async def create_discussion(
 
     thread = await CannabisStrainService.create_discussion_thread(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=thread_data.model_dump(),
     )
     return DiscussionThreadResponse.model_validate(thread)
@@ -1401,7 +1401,7 @@ async def create_reply(
     reply = await CannabisStrainService.create_discussion_reply(
         db=db,
         thread_id=thread_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=reply_data.model_dump(),
     )
     return DiscussionReplyResponse.model_validate(reply)
@@ -1429,7 +1429,7 @@ async def submit_question(
 
     question = await CannabisStrainService.create_question(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         data=question_data.model_dump(),
     )
     return StaffQAResponse.model_validate(question)
@@ -1461,12 +1461,12 @@ async def answer_question(
     verified_user: User = Depends(get_age_verified_user),
 ):
     """Answer a patron question (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     question = await CannabisStrainService.answer_question(
         db=db,
         question_id=question_id,
-        staff_user_id=current_user.id,
+        staff_user_id=verified_user.id,
         answer=answer_data.answer,
         is_published=answer_data.is_published,
     )
@@ -1509,12 +1509,12 @@ async def register_for_event(
 ):
     """Register for an event."""
     # Check age verification if event requires it
-    event_result = await CannabisStrainService.get_upcoming_events(db)
+    await CannabisStrainService.get_upcoming_events(db)
     # Find the specific event
     registration = await CannabisStrainService.register_for_event(
         db=db,
         event_id=event_id,
-        user_id=current_user.id,
+        user_id=verified_user.id,
     )
     if not registration:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Could not register for event")
@@ -1556,7 +1556,7 @@ async def report_content(
 
     await CannabisStrainService.report_content(
         db=db,
-        reporter_id=current_user.id,
+        reporter_id=verified_user.id,
         content_type=report_data.content_type,
         content_id=report_data.content_id,
         reason=report_data.reason,
@@ -1599,12 +1599,12 @@ async def moderate_review(
     verified_user: User = Depends(get_age_verified_user),
 ):
     """Moderate a review (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     review = await CannabisStrainService.moderate_review(
         db=db,
         review_id=review_id,
-        moderator_id=current_user.id,
+        moderator_id=verified_user.id,
         action=action_data.action,
         rejection_reason=action_data.rejection_reason,
         moderation_notes=action_data.moderation_notes,
@@ -1704,7 +1704,7 @@ async def get_staff_training_resources(
     verified_user: User = Depends(get_age_verified_user),
 ):
     """Get staff training resources (staff only)."""
-    require_staff(current_user)
+    require_staff(verified_user)
 
     resources = await CannabisStrainService.get_staff_training_resources(db, category)
     return [StaffTrainingResponse.model_validate(r) for r in resources]
@@ -1758,7 +1758,7 @@ async def get_consumption_log_all(
 
     logs, _ = await CannabisStrainService.get_consumption_logs(
         db=db,
-        user_id=current_user.id,
+        user_id=verified_user.id,
         page=1,
         per_page=10000,  # Fetch all logs
     )

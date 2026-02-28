@@ -839,7 +839,6 @@ class AIContentReviewService:
         ]
 
         text_lower = text_sample.lower()[:1000]
-        title_lower = title.lower()
 
         for indicator, work_title in public_domain_indicators:
             if indicator in text_lower:

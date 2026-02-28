@@ -222,7 +222,7 @@ async def extend_reservation_endpoint(
         extended = await extend_reservation(db, reservation, request.additional_minutes)
         await db.commit()
 
-        room = await db.get(Room, extended.room_id)
+        await db.get(Room, extended.room_id)
         return {
             "status": "extended",
             "new_end_time": extended.end_time.isoformat(),
@@ -352,7 +352,7 @@ async def get_entrance_display_endpoint(
 
     displays = []
     for room in rooms:
-        from sqlalchemy import count, select
+        from sqlalchemy import count
 
         queue_query = select(count(RoomQueue.id)).where(
             RoomQueue.room_id == room.id,

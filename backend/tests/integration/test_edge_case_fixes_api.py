@@ -176,7 +176,7 @@ class TestConcurrentCheckoutFixes:
         await test_db.commit()
 
         # The checkout should succeed
-        checkout_create = CheckoutCreate(item_id=test_catalog_item.id)
+        _ = CheckoutCreate(item_id=test_catalog_item.id)
 
         # We can't easily test FOR UPDATE in unit tests, but we can verify
         # the checkout succeeds and item status is updated atomically

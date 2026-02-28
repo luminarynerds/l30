@@ -158,7 +158,7 @@ class TestStartInventorySession:
     @pytest.mark.asyncio
     async def test_audit_excludes_withdrawn_from_expected(self, test_db):
         """Withdrawn items should not be counted as expected."""
-        staff = await _make_staff(test_db)
+        _ = await _make_staff(test_db)
         cat = await _make_catalog_item(test_db, title="Withdrawn test")
         await _make_copy(test_db, cat, location="Ref A", condition=ItemCondition.GOOD, copy_number=1)
         await _make_copy(test_db, cat, location="Ref A", condition=ItemCondition.WITHDRAWN, copy_number=2)
@@ -292,7 +292,7 @@ class TestMisplacedItems:
     @pytest.mark.asyncio
     async def test_item_at_correct_location_not_flagged(self, test_db):
         """An item found at its expected location is NOT misplaced."""
-        staff = await _make_staff(test_db)
+        _ = await _make_staff(test_db)
         cat = await _make_catalog_item(test_db, title="Correct place")
         copy = await _make_copy(test_db, cat, location="Kids D-1")
         await test_db.commit()
@@ -731,7 +731,7 @@ class TestBatchUpdateMissing:
     @pytest.mark.asyncio
     async def test_batch_mark_missing_as_withdrawn(self, test_db):
         """After audit, batch-update missing items to withdrawn status."""
-        staff = await _make_staff(test_db)
+        _ = await _make_staff(test_db)
         cat = await _make_catalog_item(test_db, title="Batch book")
         missing_copies = []
         for i in range(3):
@@ -753,7 +753,7 @@ class TestBatchUpdateMissing:
     @pytest.mark.asyncio
     async def test_batch_update_preserves_found_items(self, test_db):
         """Batch updating missing items must NOT affect items that were found."""
-        staff = await _make_staff(test_db)
+        _ = await _make_staff(test_db)
         cat = await _make_catalog_item(test_db, title="Preserve book")
         found_copy = await _make_copy(test_db, cat, location="Preserve N-1", copy_number=1)
         missing_copy = await _make_copy(test_db, cat, location="Preserve N-1", copy_number=2)

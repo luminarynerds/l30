@@ -264,7 +264,7 @@ class TestStaffAccessLogging:
         mock_log = MagicMock()
         MockLog.return_value = mock_log
 
-        log = await UnifiedComplianceService.log_staff_access(
+        _ = await UnifiedComplianceService.log_staff_access(
             db=db,
             organization_id=1,
             staff_id=10,

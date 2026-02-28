@@ -135,7 +135,7 @@ async def create_room(
     await db.refresh(room)
 
     logger.info(
-        f"Room created by staff",
+        "Room created by staff",
         extra={"room_id": room.id, "room_name": room.name, "staff_id": current_user.id}
     )
 
@@ -193,7 +193,7 @@ async def update_room(
     await db.refresh(room)
 
     logger.info(
-        f"Room updated by staff",
+        "Room updated by staff",
         extra={"room_id": room_id, "staff_id": current_user.id}
     )
 
@@ -235,7 +235,7 @@ async def deactivate_room(
     await db.commit()
 
     logger.info(
-        f"Room deactivated by staff",
+        "Room deactivated by staff",
         extra={"room_id": room_id, "staff_id": current_user.id}
     )
 
@@ -259,7 +259,7 @@ async def activate_room(
     await db.commit()
 
     logger.info(
-        f"Room activated by staff",
+        "Room activated by staff",
         extra={"room_id": room_id, "staff_id": current_user.id}
     )
 
@@ -522,7 +522,7 @@ async def approve_reservation(
             db, reservation, current_user, approval.internal_notes
         )
         logger.info(
-            f"Reservation approved",
+            "Reservation approved",
             extra={"reservation_id": reservation_id, "approver_id": current_user.id}
         )
     else:
@@ -535,7 +535,7 @@ async def approve_reservation(
             db, reservation, current_user, approval.rejection_reason, approval.internal_notes
         )
         logger.info(
-            f"Reservation rejected",
+            "Reservation rejected",
             extra={
                 "reservation_id": reservation_id,
                 "approver_id": current_user.id,
@@ -617,7 +617,7 @@ async def staff_cancel_reservation(
             logger.error(f"Failed to send cancellation notification: {e}")
 
     logger.info(
-        f"Reservation cancelled by staff",
+        "Reservation cancelled by staff",
         extra={
             "reservation_id": reservation_id,
             "staff_id": current_user.id,
@@ -683,7 +683,7 @@ async def create_override_booking(
         try:
             await room_service.send_cancellation_notification(
                 conflict, room, cancelled_by_staff=True,
-                reason=f"Your reservation has been cancelled to accommodate a priority booking.",
+                reason="Your reservation has been cancelled to accommodate a priority booking.",
                 patron=conflict_patron
             )
         except Exception as e:
@@ -714,7 +714,7 @@ async def create_override_booking(
     await db.refresh(reservation)
 
     logger.info(
-        f"Staff override booking created",
+        "Staff override booking created",
         extra={
             "reservation_id": reservation.id,
             "staff_id": current_user.id,
@@ -768,7 +768,7 @@ async def staff_check_in_patron(
     room = room_result.scalar_one_or_none()
 
     logger.info(
-        f"Staff checked in patron",
+        "Staff checked in patron",
         extra={"reservation_id": reservation_id, "staff_id": current_user.id}
     )
 
@@ -824,7 +824,7 @@ async def create_equipment(
     await db.refresh(equipment)
 
     logger.info(
-        f"Equipment created",
+        "Equipment created",
         extra={"equipment_id": equipment.id, "staff_id": current_user.id}
     )
 

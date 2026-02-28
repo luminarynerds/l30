@@ -506,7 +506,7 @@ async def convert_to_purchase_order(
         await db.refresh(po)
 
         return po
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to convert to purchase order")
         raise HTTPException(

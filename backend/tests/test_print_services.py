@@ -207,7 +207,7 @@ class TestReleaseJob:
             "app.services.print_release_service.account_service.charge",
             new_callable=AsyncMock,
         ) as mock_charge:
-            released = await print_release_service.release_job(
+            _ = await print_release_service.release_job(
                 db, job_id=10, patron_id=1, payment_method="account_balance"
             )
 

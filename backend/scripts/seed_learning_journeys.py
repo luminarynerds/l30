@@ -233,7 +233,7 @@ async def create_patron_journey(db, patron_data, catalog_items, events):
 
     if existing_user:
         print(f"\n⊘ SKIPPED: {email}")
-        print(f"  Reason: Account already exists\n")
+        print("  Reason: Account already exists\n")
         return None, False
 
     try:
@@ -364,7 +364,7 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
 
             print(f"  📚 Checked out {checkout_count} accessible materials")
 
-        print(f"  📊 Milestones: Enrolled in courses → Attended events → Building library habit")
+        print("  📊 Milestones: Enrolled in courses → Attended events → Building library habit")
 
     # AMIR'S JOURNEY
     elif "digital" in email:
@@ -404,7 +404,7 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
                     registered_at=datetime.now(timezone.utc),
                 )
                 db.add(reg)
-            print(f"  🎪 Registered for tech workshop event")
+            print("  🎪 Registered for tech workshop event")
 
         # Teaching: Amir checks out ebooks and tech resources
         if catalog_items:
@@ -436,7 +436,7 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
 
             print(f"  📚 Checked out {checkout_count} digital resources")
 
-        print(f"  📊 Milestones: Progressing through course sequence → Building digital skills → Digital equity")
+        print("  📊 Milestones: Progressing through course sequence → Building digital skills → Digital equity")
 
     # SOFIA'S JOURNEY
     elif "maker" in email:
@@ -509,7 +509,7 @@ async def add_journey_activities(db, user, patron_data, catalog_items, events):
 
             print(f"  📚 Checked out {checkout_count} design & maker resources")
 
-        print(f"  📊 Milestones: Certifications obtained → Community builder → Modern library patron")
+        print("  📊 Milestones: Certifications obtained → Community builder → Modern library patron")
 
 
 async def seed_learning_journeys():

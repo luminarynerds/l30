@@ -103,7 +103,7 @@ class ShiftSwapValidator:
         """
         if expires_at.date() >= shift_date:
             raise DateValidationError(
-                f"Listing must expire before the shift date"
+                "Listing must expire before the shift date"
             )
 
     @staticmethod

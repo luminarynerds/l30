@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
 import api from '../../api/client'
+import { logger } from '@/utils/logger'
 
 interface RoomCalendarProps {
   roomId: number
@@ -16,7 +17,10 @@ export function RoomCalendar({ roomId, onSlotSelect }: RoomCalendarProps) {
     setLoading(true)
     api.get(`/api/v1/rooms/${roomId}/availability?date=${date}`)
       .then((data) => setSlots(data.slots || []))
-      .catch(() => setSlots([]))
+      .catch((error) => {
+        logger.error('Failed to fetch room slots:', error)
+        setSlots([])
+      })
       .finally(() => setLoading(false))
   }, [roomId, date])
 

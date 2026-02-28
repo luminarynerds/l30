@@ -239,7 +239,7 @@ async def rollover_funds(
             message=f"Rolled over {len(created_funds)} funds to FY{request.target_fiscal_year}",
             funds_created=len(created_funds),
         )
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to rollover funds")
         raise HTTPException(

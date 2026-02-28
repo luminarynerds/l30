@@ -277,7 +277,7 @@ ANNOUNCEMENTS = [
      "priority": "important", "is_published": True, "start_date": datetime.now(timezone.utc),
      "end_date": datetime.now(timezone.utc) + timedelta(days=90)},
 
-    {"title": "Wi-Fi Upgrade Complete", "content": f"Faster speeds throughout the building! Network name unchanged (LSC-Public), same password (use the password shown on the circulation desk or ask staff).",
+    {"title": "Wi-Fi Upgrade Complete", "content": "Faster speeds throughout the building! Network name unchanged (LSC-Public), same password (use the password shown on the circulation desk or ask staff).",
      "priority": "normal", "is_published": True, "start_date": datetime.now(timezone.utc) - timedelta(days=2),
      "end_date": datetime.now(timezone.utc) + timedelta(days=14)},
 ]
