@@ -167,6 +167,20 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     const fontSizes: Record<string, string> = { small: '14px', medium: '16px', large: '18px' };
     root.style.fontSize = fontSizes[preferences.font_size] || '16px';
 
+    // Dyslexia-friendly font
+    root.classList.toggle('dyslexia-font', preferences.dyslexia_font);
+    if (preferences.dyslexia_font) {
+      root.setAttribute('data-dyslexia-font', 'true');
+    } else {
+      root.removeAttribute('data-dyslexia-font');
+    }
+
+    // High contrast
+    root.classList.toggle('high-contrast', preferences.high_contrast);
+
+    // Reduced motion
+    root.classList.toggle('reduce-motion', preferences.reduced_motion);
+
     // Focus mode
     root.classList.remove('focus-quick-scan', 'focus-deep-dive');
     if (preferences.focus_mode === 'quick_scan') {
