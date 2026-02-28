@@ -126,6 +126,8 @@ class CatalogItemResponse(CatalogItemBase):
     cataloging_status: CatalogingStatus | None = None
     cataloged_at: datetime | None = None
     cataloged_by_id: int | None = None
+    # Images
+    images: list["CatalogImageResponse"] = Field(default_factory=list)
     # Timestamps
     created_at: datetime
     updated_at: datetime | None = None
@@ -272,6 +274,49 @@ class CatalogNewArrivalsResponse(CatalogPaginatedResponse):
 # ============================================================================
 # Cover Management Response Schemas
 # ============================================================================
+
+
+# ============================================================================
+# Catalog Image Schemas
+# ============================================================================
+
+
+class CatalogImageResponse(BaseModel):
+    """Response for a catalog image."""
+    id: int
+    catalog_item_id: int
+    image_url: str
+    is_primary: bool = False
+    caption: str | None = None
+    display_order: int = 0
+    file_size: int | None = None
+    content_type: str | None = None
+    uploaded_at: datetime
+    uploaded_by_id: int | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class CatalogImageListResponse(BaseModel):
+    """Response for listing catalog images."""
+    images: list[CatalogImageResponse] = Field(default_factory=list)
+    total: int = Field(..., ge=0)
+
+
+class CatalogImageUploadResponse(BaseModel):
+    """Response after uploading a catalog image."""
+    success: bool = True
+    message: str = "Image uploaded successfully"
+    image: CatalogImageResponse
+
+
+class CatalogImageReorderRequest(BaseModel):
+    """Request to reorder catalog images."""
+    image_ids: list[int] = Field(..., min_length=1, description="Image IDs in desired display order")
+
+
+# Resolve forward reference for CatalogImageResponse in CatalogItemResponse
+CatalogItemResponse.model_rebuild()
 
 
 class CoverPopulateResultItem(BaseModel):

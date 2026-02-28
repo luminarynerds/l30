@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { searchCatalog, CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem } from "../api/catalog-api"
+import { searchCatalog, CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem, listCatalogImages, CatalogImage as CatalogImageType } from "../api/catalog-api"
 import { searchZ3950, Z3950SearchResult } from "../api/cataloging-api"
 import { CatalogItemCreate, createCatalogItem, updateCatalogItem, deleteCatalogItem } from "../api/staff-api/catalog"
 import BulkOperationsPanel, { BulkAction, useBulkSelection } from "../components/staff/BulkOperationsPanel"
+import CatalogImageUpload from "../components/catalog/CatalogImageUpload"
 import { PrintableBarcode } from "../components/print"
 import { Search, Plus, Edit, Trash2, X, Loader2, Book, Disc, Headphones, Newspaper, Film, Gamepad2, Package, Check, AlertTriangle, ChevronLeft, ChevronRight, Library, AlertCircle, ExternalLink, Image, RefreshCw, MapPin, Tag } from "lucide-react"
 import toast from "react-hot-toast"
@@ -102,6 +103,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
 
   // Cover fetch state
   const [isFetchingCover, setIsFetchingCover] = useState(false)
+
+  // Catalog images state
+  const [catalogImages, setCatalogImages] = useState<CatalogImageType[]>([])
 
   // Bulk action modal state (replaces window.prompt)
   const [bulkModal, setBulkModal] = useState<{
@@ -277,6 +281,24 @@ export default function StaffCatalogingPage(): React.ReactElement {
     }
   }
 
+  // Load images for the editing item
+  const loadCatalogImages = useCallback(async (itemId: number) => {
+    try {
+      const result = await listCatalogImages(itemId)
+      setCatalogImages(result.images)
+    } catch {
+      setCatalogImages([])
+    }
+  }, [])
+
+  const handleImagesChanged = useCallback(() => {
+    if (editingItem?.id) {
+      loadCatalogImages(editingItem.id)
+      // Also refresh the search results to pick up any image changes
+      handleSearch(currentPage)
+    }
+  }, [editingItem?.id, loadCatalogImages, handleSearch, currentPage])
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     handleSearch(1)
@@ -322,6 +344,8 @@ export default function StaffCatalogingPage(): React.ReactElement {
       material: item.material || "", kit_contents: item.kit_contents || "",
     })
     setEditingItem(item)
+    setCatalogImages(item.images || [])
+    loadCatalogImages(item.id)
     setDuplicates([])
     setShowDuplicateWarning(false)
     setShowAddForm(true)
@@ -331,6 +355,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
     setShowAddForm(false)
     setEditingItem(null)
     setFormData(emptyForm)
+    setCatalogImages([])
     setDuplicates([])
     setShowDuplicateWarning(false)
     setShowZ3950Search(false)
@@ -811,6 +836,18 @@ export default function StaffCatalogingPage(): React.ReactElement {
                       </button>
                     )}
                   </div>
+                </div>
+              )}
+
+              {/* Image Upload */}
+              {editingItem && token && (
+                <div className="p-4 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl">
+                  <CatalogImageUpload
+                    itemId={editingItem.id}
+                    images={catalogImages}
+                    token={token}
+                    onImagesChanged={handleImagesChanged}
+                  />
                 </div>
               )}
 
