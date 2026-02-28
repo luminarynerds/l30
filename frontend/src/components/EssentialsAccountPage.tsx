@@ -174,13 +174,13 @@ export default function EssentialsAccountPage() {
               Settings
             </h3>
             <div className="space-y-2 sm:space-y-3">
-              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
+              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base text-earth-900 dark:text-white hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-600 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
                 Change Password
               </button>
-              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
+              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base text-earth-900 dark:text-white hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-600 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
                 Notification Preferences
               </button>
-              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
+              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base text-earth-900 dark:text-white hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-600 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
                 Accessibility Settings
               </button>
             </div>
