@@ -535,6 +535,39 @@ async def resolve_printer_alert(
 # Enhanced Endpoints (using proper schemas and services)
 # ============================================================================
 
+@router.post("/jobs", response_model=NewPrintJobResponse, status_code=201)
+async def create_print_job(
+    request: PrintJobCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Upload and create a new print job using validated schema."""
+    service = PrintService(db)
+
+    try:
+        job = await service.submit_print_job(
+            user_id=current_user.id,
+            job_name=request.job_name,
+            pages=request.pages,
+            copies=request.copies,
+            color_mode=ColorMode(request.color_mode),
+            double_sided=request.double_sided,
+            device_id=request.device_id,
+            device_name=request.device_name,
+            device_type=request.device_type,
+        )
+
+        # Generate release code
+        release_code = await service.generate_release_code(job.id)
+
+        return NewPrintJobResponse.model_validate(job)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.exception("Error creating print job")
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
+
+
 @router.get("/jobs", response_model=PrintJobListResponse)
 async def list_print_jobs(
     status: Optional[str] = Query(None),

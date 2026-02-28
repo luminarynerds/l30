@@ -20,17 +20,17 @@ export function ReservationCard({ reservation, onCancel, onCheckIn }: Reservatio
   const canCheckIn = reservation.status === 'confirmed'
 
   return (
-    <div className="p-4 border rounded-lg">
+    <div className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg">
       <div className="flex justify-between items-start">
         <div>
-          <div className="font-medium">Computer #{reservation.computer_id}</div>
-          <div className="text-sm text-gray-500">
+          <div className="font-medium text-earth-900 dark:text-earth-50">Computer #{reservation.computer_id}</div>
+          <div className="text-sm text-earth-600 dark:text-earth-300">
             {start.toLocaleDateString()} {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </div>
           <span className={`inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium ${
-            reservation.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-            reservation.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-            'bg-gray-100 text-gray-600'
+            reservation.status === 'confirmed' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
+            reservation.status === 'pending' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300' :
+            'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
           }`}>
             {reservation.status}
           </span>
@@ -42,7 +42,7 @@ export function ReservationCard({ reservation, onCancel, onCheckIn }: Reservatio
             </button>
           )}
           {canCancel && (
-            <button onClick={() => onCancel?.(reservation.id)} className="px-3 py-1 border text-red-600 text-sm rounded">
+            <button onClick={() => onCancel?.(reservation.id)} className="px-3 py-1 border border-earth-200 dark:border-earth-700 text-red-600 dark:text-red-400 text-sm rounded">
               Cancel
             </button>
           )}

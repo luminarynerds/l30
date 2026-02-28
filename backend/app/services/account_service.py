@@ -3,7 +3,7 @@
 import logging
 import uuid
 from decimal import Decimal
-from typing import Optional, Tuple, List
+from typing import Callable, Optional, Tuple, List
 
 from fastapi import HTTPException, status
 from sqlalchemy import select, func, and_
@@ -16,6 +16,32 @@ from app.models.patron_account import (
 from app.models.user import User
 
 logger = logging.getLogger(__name__)
+
+# Low balance notification callbacks
+_low_balance_callbacks: List[Callable] = []
+
+
+def register_low_balance_callback(callback: Callable) -> None:
+    """Register a callback for low balance notifications.
+    Callbacks receive (patron_id: int, balance: Decimal, threshold: Decimal).
+    """
+    _low_balance_callbacks.append(callback)
+
+
+async def _check_low_balance(account: PatronAccount) -> None:
+    """Emit low balance notifications if balance falls at or below threshold."""
+    if account.balance <= account.low_balance_threshold:
+        logger.warning(
+            "Low balance alert: patron %d balance $%s (threshold $%s)",
+            account.patron_id, account.balance, account.low_balance_threshold,
+        )
+        for callback in _low_balance_callbacks:
+            try:
+                result = callback(account.patron_id, account.balance, account.low_balance_threshold)
+                if hasattr(result, '__await__'):
+                    await result
+            except Exception:
+                logger.exception("Low balance callback failed for patron %d", account.patron_id)
 
 
 def _generate_receipt() -> str:
@@ -130,6 +156,7 @@ async def charge(
     await db.refresh(transaction)
 
     logger.info(f"Charge of ${amount} for patron {patron_id}: {description}")
+    await _check_low_balance(account)
     return transaction
 
 

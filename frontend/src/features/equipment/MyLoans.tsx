@@ -3,10 +3,10 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { useEquipmentLoans } from './useEquipmentLoans'
 
 const STATUS_STYLES: Record<string, string> = {
-  active: 'bg-green-100 text-green-800',
-  returned: 'bg-gray-100 text-gray-600',
-  overdue: 'bg-red-100 text-red-800',
-  lost: 'bg-red-200 text-red-900',
+  active: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  returned: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
+  overdue: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  lost: 'bg-red-200 dark:bg-red-900/30 text-red-900 dark:text-red-300',
 }
 
 export function MyLoans() {
@@ -19,7 +19,7 @@ export function MyLoans() {
       <CardHeader><CardTitle>My Equipment Loans</CardTitle></CardHeader>
       <CardContent>
         {loans.length === 0 ? (
-          <p className="text-gray-500 text-center py-4">No active loans</p>
+          <p className="text-earth-600 dark:text-earth-300 text-center py-4">No active loans</p>
         ) : (
           <div className="space-y-3">
             {loans.map((loan) => {
@@ -30,28 +30,28 @@ export function MyLoans() {
               const isDueSoon = !isOverdue && daysLeft <= 2
 
               return (
-                <div key={loan.id} className="p-3 border rounded-lg">
+                <div key={loan.id} className="p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
                   <div className="flex justify-between items-start">
                     <div>
-                      <div className="font-medium">{loan.equipment_name}</div>
-                      <div className="text-sm text-gray-500">
+                      <div className="font-medium text-earth-900 dark:text-earth-50">{loan.equipment_name}</div>
+                      <div className="text-sm text-earth-600 dark:text-earth-300">
                         Checked out: {new Date(loan.checked_out_at).toLocaleDateString()}
                       </div>
-                      <div className={`text-sm ${isOverdue ? 'text-red-600 font-medium' : isDueSoon ? 'text-yellow-600' : 'text-gray-500'}`}>
+                      <div className={`text-sm ${isOverdue ? 'text-red-600 dark:text-red-400 font-medium' : isDueSoon ? 'text-yellow-600 dark:text-yellow-400' : 'text-earth-600 dark:text-earth-300'}`}>
                         Due: {dueDate.toLocaleDateString()}
                         {isOverdue && ' (OVERDUE)'}
                         {isDueSoon && !isOverdue && ` (${daysLeft} day${daysLeft !== 1 ? 's' : ''} left)`}
                       </div>
                       {loan.returned_at && (
-                        <div className="text-sm text-gray-400">Returned: {new Date(loan.returned_at).toLocaleDateString()}</div>
+                        <div className="text-sm text-earth-500 dark:text-earth-400">Returned: {new Date(loan.returned_at).toLocaleDateString()}</div>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_STYLES[loan.status] || 'bg-gray-100'}`}>
+                      <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_STYLES[loan.status] || 'bg-earth-100 dark:bg-earth-700'}`}>
                         {loan.status}
                       </span>
                       {loan.status === 'active' && (
-                        <button onClick={() => returnEquipment(loan.id)} className="px-2 py-1 border text-blue-600 text-xs rounded hover:bg-blue-50">
+                        <button onClick={() => returnEquipment(loan.id)} className="px-2 py-1 border border-earth-200 dark:border-earth-700 text-blue-600 dark:text-blue-400 text-xs rounded hover:bg-blue-50 dark:hover:bg-blue-900/20">
                           Return
                         </button>
                       )}

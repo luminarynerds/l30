@@ -565,7 +565,7 @@ async def log_system_event(
         reservation_id=reservation_id,
         session_id=session_id,
         user_id=user_id,
-        metadata=metadata or {},
+        system_metadata=metadata or {},
         severity=severity,
     )
 

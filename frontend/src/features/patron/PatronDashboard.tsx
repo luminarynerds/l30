@@ -5,11 +5,14 @@ import { ActiveSession } from '../computers/ActiveSession'
 import { MyBookings } from '../rooms/MyBookings'
 import { MyLoans } from '../equipment/MyLoans'
 import { QuickActions } from './QuickActions'
+import { NotificationPanel } from './NotificationPanel'
 
 export function PatronDashboard() {
   return (
     <div className="max-w-6xl mx-auto p-4 space-y-6">
       <h1 className="text-2xl font-bold">My Library Dashboard</h1>
+
+      <NotificationPanel />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div className="lg:col-span-1">
