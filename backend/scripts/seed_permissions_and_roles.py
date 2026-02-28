@@ -13,7 +13,7 @@ from app.core.database import AsyncSessionLocal
 
 async def seed_permissions_and_roles():
     """Set up permissions and roles."""
-    async with AsyncSessionLocal() as db:
+    async with AsyncSessionLocal() as _:
         print("\n=== Seeding Permissions and Roles ===")
 
         roles = [

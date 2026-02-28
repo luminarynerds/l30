@@ -781,7 +781,7 @@ class TestHoldLimits:
             json={"item_id": test_checked_out_item.id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        hold2_id = hold2_response.json()["id"]
+        _ = hold2_response.json()["id"]
 
         # Signal patron on-way for the ready hold
         on_way_response = client.post(
@@ -925,7 +925,7 @@ class TestHoldLimits:
         hold_id = hold_response.json()["id"]
 
         # Second user tries to signal on-way - should fail
-        response = client.post(
+        _ = client.post(
             "/api/v1/circulation/patron-on-way",
             json={"hold_id": hold_id},
             headers={"Authorization": f"Bearer {token1}"},

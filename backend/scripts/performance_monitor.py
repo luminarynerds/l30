@@ -327,7 +327,7 @@ class PerformanceMonitor:
             else:
                 print("✗ Could not connect to Database (monitoring disabled)")
 
-        print(f"✓ System monitoring enabled")
+        print("✓ System monitoring enabled")
         print(f"\nSampling every {self.sample_interval} seconds...")
         print("-"*80)
 

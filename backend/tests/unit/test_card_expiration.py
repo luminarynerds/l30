@@ -287,7 +287,7 @@ class TestEdgeCases:
 
     def test_card_expires_exactly_now(self):
         """Test card that expires at exactly the current moment."""
-        user = User(
+        _ = User(
             id=1,
             email="test@example.com",
             password_hash="hash",

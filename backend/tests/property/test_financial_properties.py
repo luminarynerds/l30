@@ -336,7 +336,7 @@ class TestReplacementCostProperties:
         """Default processing fee is $5.00 (500 cents)."""
         account = PatronAccount()
 
-        fine_id = account.charge_replacement_cost(
+        _ = account.charge_replacement_cost(
             loan_id="loan-1",
             item_copy_id="copy-1",
             replacement_cents=replacement,

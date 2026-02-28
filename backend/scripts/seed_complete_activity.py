@@ -111,7 +111,7 @@ async def seed_circulation_history():
                         "renewal_count": renewal_count
                     })
                     checkouts_created += 1
-                except Exception as e:
+                except Exception:
                     # Skip on error
                     continue
 

@@ -518,7 +518,7 @@ class TestErrorHandlingAndRollback:
         """Test that deletion of non-existent user is handled"""
         from app.services.schedulers import process_deletion_requests
 
-        now = datetime.now(timezone.utc)
+        _ = datetime.now(timezone.utc)
 
         # Create deletion request for non-existent user by updating DB directly
         # (User is already deleted but deletion_scheduled_for still exists in logs)

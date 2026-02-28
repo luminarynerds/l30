@@ -243,7 +243,7 @@ class TestBlockUnblockThresholdE2E:
             amount_cents=600,
             reason="Overdue #1",
         )
-        fine_id_2 = account.assess_fine(
+        _ = account.assess_fine(
             patron_id="patron-1",
             loan_id="loan-2",
             fine_type=FineType.OVERDUE,

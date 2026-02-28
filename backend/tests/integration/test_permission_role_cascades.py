@@ -440,7 +440,7 @@ async def test_bookmobile_settings(test_db):
 @pytest.mark.asyncio
 async def test_role_settings_isolation(test_db, patron_role_settings, child_role_settings):
     """Test: Role settings are independent (changing one doesn't affect others)."""
-    original_patron_max = patron_role_settings.max_checkouts
+    _ = patron_role_settings.max_checkouts
     original_child_max = child_role_settings.max_checkouts
 
     # Modify patron settings

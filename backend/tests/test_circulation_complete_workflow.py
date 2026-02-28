@@ -133,7 +133,7 @@ async def multiple_unique_patrons(test_db):
         user = User(
             email=generate_unique_email(),
             password_hash=hash_password(f"Password{i}123!"),
-            first_name=f"Patron",
+            first_name="Patron",
             last_name=f"User{i}",
             role=UserRole.PATRON,
             is_active=True,

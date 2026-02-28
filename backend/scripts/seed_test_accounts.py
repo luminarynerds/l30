@@ -180,7 +180,7 @@ async def seed_test_accounts():
                 if guardian:
                     guardian_id = guardian.id
                     print(f"⊘ SKIPPED: {email} (Guardian - already exists)")
-                    print(f"  Reason: Account already exists\n")
+                    print("  Reason: Account already exists\n")
                     skipped_count += 1
                 else:
                     try:
@@ -229,7 +229,7 @@ async def seed_test_accounts():
             if existing_user:
                 print(f"⊘ SKIPPED: {email}")
                 print(f"  ({account_data['description']})")
-                print(f"  Reason: Account already exists\n")
+                print("  Reason: Account already exists\n")
                 skipped_count += 1
                 continue
 

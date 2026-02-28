@@ -287,7 +287,7 @@ class TestAchievementEdgeCases:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response1.status_code == 201
-        first_achievements = response1.json()["achievements_earned"]
+        _ = response1.json()["achievements_earned"]
 
         # Log again - should not get the same badge
         response2 = client.post(
@@ -301,7 +301,7 @@ class TestAchievementEdgeCases:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response2.status_code == 201
-        second_achievements = response2.json()["achievements_earned"]
+        _ = response2.json()["achievements_earned"]
 
         # If first-book was awarded in first response, it should not be in second
         first_badge_ids = [a.get("badge_id") for a in response1.json().get("new_achievements", [])]

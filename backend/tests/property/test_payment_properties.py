@@ -325,7 +325,7 @@ def test_duplicate_payment_rejection(transaction_amount_cents):
     """
     assume(transaction_amount_cents >= 100)
 
-    amount = Decimal(transaction_amount_cents) / 100
+    _ = Decimal(transaction_amount_cents) / 100
 
     # Simulate payment tracking
     payments_applied = []

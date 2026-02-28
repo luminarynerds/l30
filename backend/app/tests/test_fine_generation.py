@@ -15,6 +15,7 @@ import pytest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -393,7 +394,7 @@ async def test_find_applicable_policy_all_match(db: AsyncSession, sample_user: U
 @pytest.mark.asyncio
 async def test_find_applicable_policy_specific_role(db: AsyncSession, sample_user: User, sample_item: CatalogItem):
     """Test finding policy specific to a user role."""
-    _patron_policy = await create_or_update_fine_policy(
+    _ = await create_or_update_fine_policy(
         db,
         name="Patron Policy",
         policy_type=FinePolicyType.daily_rate,
@@ -402,7 +403,7 @@ async def test_find_applicable_policy_specific_role(db: AsyncSession, sample_use
         fine_per_day=Decimal("0.50"),
     )
 
-    _general_policy = await create_or_update_fine_policy(
+    _ = await create_or_update_fine_policy(
         db,
         name="General Policy",
         policy_type=FinePolicyType.daily_rate,
@@ -499,7 +500,7 @@ async def test_apply_fine_policy_reading_minutes(
 ):
     """Test that child users accumulate reading minutes instead of fines."""
     # Create a policy for children
-    policy = await create_or_update_fine_policy(
+    _ = await create_or_update_fine_policy(
         db,
         name="Child Policy",
         policy_type=FinePolicyType.daily_rate,
@@ -541,7 +542,7 @@ async def test_apply_fine_policy_respects_max_reading_minutes(
     role_settings_child: RoleSettings,
 ):
     """Test that reading minutes are capped at maximum."""
-    policy = await create_or_update_fine_policy(
+    _ = await create_or_update_fine_policy(
         db,
         name="Child Policy",
         policy_type=FinePolicyType.daily_rate,

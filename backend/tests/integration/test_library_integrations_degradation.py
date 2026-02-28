@@ -417,7 +417,7 @@ class TestSIP2Unavailability:
         )
 
         # Test with various malformed messages - service should not crash
-        malformed_messages = [
+        _ = [
             "",  # Empty message
             "X",  # Invalid command code (single char)
             "XX",  # Unknown command
@@ -432,7 +432,7 @@ class TestSIP2Unavailability:
 
     async def test_sip2_session_timeout_handling(self):
         """Test SIP2 service handles session timeouts."""
-        service = MockSIP2Service()
+        _ = MockSIP2Service()
 
         # Create an old session
         session = MockSIP2Session(

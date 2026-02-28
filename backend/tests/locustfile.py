@@ -76,7 +76,7 @@ class LSCLibraryUser(HttpUser):
         offset = random.randint(0, 200)
 
         with self.client.get(
-            f"/api/v1/catalog",
+            "/api/v1/catalog",
             params={"q": query, "limit": limit, "offset": offset},
             headers=self.get_headers(),
             catch_response=True

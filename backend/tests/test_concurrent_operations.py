@@ -267,7 +267,7 @@ class TestConcurrentHoldOperations:
         test_db.add_all([hold1, hold2, hold3])
         await test_db.commit()
 
-        hold1_id, hold2_id, hold3_id = hold1.id, hold2.id, hold3.id
+        _, hold2_id, _ = hold1.id, hold2.id, hold3.id
 
         # Run expiration concurrently (simulated)
         with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
@@ -495,7 +495,7 @@ class TestIdempotencyAndDedup:
         test_db.add(hold)
         await test_db.commit()
 
-        email_call_count = 0
+        _ = 0
 
         with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
@@ -524,10 +524,10 @@ class TestRaceConditionPrevention:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that hold positions remain consistent during concurrent operations"""
-        now = datetime.now(timezone.utc)
+        _ = datetime.now(timezone.utc)
 
         # Create 5 holds
-        hold_ids = []
+        _ = []
         for i in range(5):
             patron = User(
                 email=f"patron{i}@test.com",
@@ -539,7 +539,7 @@ class TestRaceConditionPrevention:
                 email_verified=True,
             )
             self.test_db.add(patron)
-            patron_ids_temp = []
+            _ = []
 
         # After completing setup
         await test_db.commit()

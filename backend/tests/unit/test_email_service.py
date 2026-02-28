@@ -73,7 +73,7 @@ class TestCanSpamFooter:
 
     def test_can_spam_footer_copyright_notice(self):
         """Test that footer includes copyright notice."""
-        settings = get_settings()
+        _ = get_settings()
         footer = get_can_spam_footer()
         assert "©" in footer or "(c)" in footer.lower() or "copyright" in footer.lower()
 

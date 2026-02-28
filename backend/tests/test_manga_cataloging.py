@@ -459,7 +459,7 @@ class TestMangaCatalogingServiceTemplateDefaults:
 
     def test_template_model_default_genre(self):
         """Default genre should be manga,graphic novels."""
-        t = MangaCatalogingTemplate()
+        _ = MangaCatalogingTemplate()
         # Column default is set at the database level, but the model
         # defines it. We verify the column definition.
         col = MangaCatalogingTemplate.__table__.columns["genre"]

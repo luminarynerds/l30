@@ -220,7 +220,7 @@ class TestSeedDataIntegrity:
                 # Verify it's a dict with day keys
                 assert isinstance(room.operating_hours, dict)
                 days = set(room.operating_hours.keys())
-                expected_days = {
+                _ = {
                     "monday", "tuesday", "wednesday", "thursday",
                     "friday", "saturday", "sunday"
                 }

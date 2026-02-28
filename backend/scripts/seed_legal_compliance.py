@@ -489,7 +489,7 @@ async def seed_alerts(db: AsyncSession, owner: User, documents: list, requiremen
     for i, doc in enumerate(documents[:3]):
         alert = ComplianceAlert(
             title=f"Review Overdue: {doc.title}",
-            message=f"Document review is overdue. Please schedule immediately.",
+            message="Document review is overdue. Please schedule immediately.",
             severity=AlertSeverity.high if i < 2 else AlertSeverity.critical,
             alert_type="review_overdue",
             status=AlertStatus.active if i < 2 else AlertStatus.acknowledged,
@@ -525,7 +525,7 @@ async def seed_alerts(db: AsyncSession, owner: User, documents: list, requiremen
         if req.compliance_status == ComplianceStatus.non_compliant:
             alert = ComplianceAlert(
                 title=f"Non-Compliant: {req.title}",
-                message=f"Requirement is currently non-compliant. Immediate action required.",
+                message="Requirement is currently non-compliant. Immediate action required.",
                 severity=AlertSeverity.critical,
                 alert_type="non_compliant",
                 status=AlertStatus.active,
@@ -559,7 +559,7 @@ async def seed_alerts(db: AsyncSession, owner: User, documents: list, requiremen
     # General informational alerts
     for i in range(5):
         alert = ComplianceAlert(
-            title=f"System Update: Legal Compliance Module",
+            title="System Update: Legal Compliance Module",
             message=f"Informational update {i+1} about compliance tracking",
             severity=AlertSeverity.info,
             alert_type="system_notification",
@@ -654,7 +654,7 @@ async def seed_dashboard_metrics(db: AsyncSession):
         )
         db.add(metric)
 
-    print(f"  Created 30 days of dashboard metrics")
+    print("  Created 30 days of dashboard metrics")
 
 
 async def verify_seed_data(db: AsyncSession):
@@ -742,9 +742,9 @@ async def main():
             # Seed all data
             documents = await seed_legal_documents(db, owner)
             requirements = await seed_compliance_requirements(db, owner, documents)
-            cycles = await seed_review_cycles(db, owner, documents)
-            alerts = await seed_alerts(db, owner, documents, requirements)
-            changes = await seed_regulatory_changes(db, owner)
+            _ = await seed_review_cycles(db, owner, documents)
+            _ = await seed_alerts(db, owner, documents, requirements)
+            _ = await seed_regulatory_changes(db, owner)
             await seed_dashboard_metrics(db)
 
             # Commit all changes
@@ -752,7 +752,7 @@ async def main():
             print("\n✓ All data committed to database")
 
             # Verify
-            counts = await verify_seed_data(db)
+            _ = await verify_seed_data(db)
 
             print("\n" + "=" * 60)
             print("✓ Legal Compliance Seeding Complete!")

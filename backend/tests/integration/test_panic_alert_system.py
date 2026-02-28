@@ -491,7 +491,7 @@ class TestPanicAlertQueries:
         """Should filter active alerts by branch"""
         # Create alerts at different locations
         with_branch = PanicAlertCreate(activation_source=PanicAlertSource.PHYSICAL_BUTTON)
-        branch_alert = await PanicAlertService.trigger_alert(
+        _ = await PanicAlertService.trigger_alert(
             session=test_db,
             user_id=staff_user.id,
             alert_data=with_branch,
