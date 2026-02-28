@@ -27,6 +27,7 @@ from ..services.unified_notification_service import (
     NotificationType as UnifiedNotificationType,
 )
 from ..core.config import get_settings
+from ..core.frontend_routes import routes
 from ..core.logging import get_logger
 from ..app_logging.panic_alert_logger import PanicAlertLogger
 
@@ -346,7 +347,7 @@ class PanicAlertService:
             "location": location,
             "triggered_at": alert.created_at.strftime("%Y-%m-%d %H:%M:%S %Z"),
             "staff_name": staff_name,
-            "alert_url": f"{settings.frontend_url}/staff/panic-alerts/{alert.id}",
+            "alert_url": routes.url(settings.frontend_url, routes.staff_panic_alerts, id=alert.id),
             "situation_notes": (
                 f'<p style="background-color: #FFF9F0; padding: 15px; border-radius: 5px;">'
                 f'<strong>Notes:</strong> {alert.situation_notes}</p>'

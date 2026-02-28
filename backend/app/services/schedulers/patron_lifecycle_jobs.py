@@ -12,6 +12,7 @@ from sqlalchemy.orm import joinedload
 from ...core.config import get_settings
 from ...core.database import AsyncSessionLocal, engine
 from ...core.email import send_email, COLORS
+from ...core.frontend_routes import routes
 from ...core.logging import get_logger
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.catalog import CatalogItem
@@ -470,7 +471,7 @@ async def _send_account_transition_notification(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/account"
+            <a href="{routes.url(settings.frontend_url, routes.account)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Account
@@ -1025,7 +1026,7 @@ async def _send_database_renewal_email(
             {f'<p style="color: {COLORS["body"]};">Renewal notes: {subscription.renewal_notes}</p>' if subscription.renewal_notes else ''}
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/admin/databases/{subscription.id}"
+                <a href="{routes.url(settings.frontend_url, routes.admin_databases, id=subscription.id)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     View Subscription Details
