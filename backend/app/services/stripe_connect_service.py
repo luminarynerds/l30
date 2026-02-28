@@ -121,7 +121,7 @@ class StripeConnectService:
             )
 
             stripe_account_id = response["stripe_user_id"]
-            publisher_id = response.get("stripe_publishable_key")
+            response.get("stripe_publishable_key")
 
             # Store account ID
             author.stripe_account_id = stripe_account_id

@@ -261,7 +261,7 @@ class TestAutoRefreshMechanism:
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
-        data1 = response1.json()
+        _ = response1.json()
 
         # Manual refresh would call the same endpoint again
         response2 = client.get(

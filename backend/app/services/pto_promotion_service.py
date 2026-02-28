@@ -532,8 +532,8 @@ class PTOPromotionService:
             )
         else:
             promotion_data["promotion_message"] = (
-                f"You've used your PTO well this year. Remember for next year: "
-                f"Taking time off is not a luxury—it's taking care of yourself so you can do your best work."
+                "You've used your PTO well this year. Remember for next year: "
+                "Taking time off is not a luxury—it’s taking care of yourself so you can do your best work."
             )
 
         return promotion_data

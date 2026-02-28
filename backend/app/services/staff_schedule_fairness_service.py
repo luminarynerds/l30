@@ -230,20 +230,16 @@ class StaffScheduleFairnessService:
 
         for shift in shifts:
             # Check against preferences
-            matches_preference = False
             for pref in preferences:
                 if pref.preference_type == PreferenceType.UNAVAILABLE:
                     if self._shift_matches_preference(shift, pref):
                         unavailable_count += 1
-                        matches_preference = True
                 elif pref.preference_type == PreferenceType.PREFERRED:
                     if self._shift_matches_preference(shift, pref):
                         preferred_count += 1
-                        matches_preference = True
                 elif pref.preference_type == PreferenceType.ACCEPTABLE:
                     if self._shift_matches_preference(shift, pref):
                         acceptable_count += 1
-                        matches_preference = True
 
             # Flag unavailable shifts that were assigned
             if unavailable_count > 0:

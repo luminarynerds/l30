@@ -695,7 +695,7 @@ class TestSearchPerformanceWithLargeResultSets:
             item = CatalogItem(
                 title=f"Programming Book {i % 10}",
                 author=f"Author {i % 50}",
-                subjects=f"Programming; Software; Tutorial",
+                subjects="Programming; Software; Tutorial",
                 status=ItemStatus.available,
             )
             items.append(item)

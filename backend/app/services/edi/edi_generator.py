@@ -144,7 +144,7 @@ class EDIGenerator:
         segments.append(self._build_unb_segment(interchange_control_number))
 
         # UNH - Message Header
-        message_reference = f"1"
+        message_reference = "1"
         segments.append(self._build_unh_segment(message_reference))
 
         # BGM - Beginning of Message

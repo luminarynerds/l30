@@ -221,7 +221,7 @@ async def add_to_indie_list(
         raise HTTPException(status_code=404, detail="List not found")
 
     # Check ebook exists
-    ebook = await get_or_404(db, IndieEbook, data.ebook_id, "Ebook not found")
+    await get_or_404(db, IndieEbook, data.ebook_id, "Ebook not found")
 
     # Check if already in list
     existing = await db.execute(

@@ -214,7 +214,7 @@ async def get_1099_status(
         "threshold": 600.00,
         "should_file_1099": should_file,
         "message": f"${float(total):.2f} earned in {tax_year}" + (
-            f" - 1099-NEC will be filed" if should_file else f" - Below $600 threshold"
+            " - 1099-NEC will be filed" if should_file else " - Below $600 threshold"
         )
     }
 

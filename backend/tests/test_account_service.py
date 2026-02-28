@@ -92,7 +92,7 @@ class TestGetOrCreateAccount:
         result_mock.scalar_one_or_none.return_value = None
         db.execute.return_value = result_mock
 
-        account = await account_service.get_or_create_account(db, patron_id=42)
+        _ = await account_service.get_or_create_account(db, patron_id=42)
 
         # A new object should have been added and committed
         db.add.assert_called_once()
@@ -121,7 +121,7 @@ class TestAddFunds:
 
         # Patch get_or_create_account so we control the returned account
         with patch.object(account_service, "get_or_create_account", return_value=acct):
-            result = await account_service.add_funds(
+            _ = await account_service.add_funds(
                 db,
                 patron_id=1,
                 amount=Decimal("20.00"),
@@ -183,7 +183,7 @@ class TestCharge:
         acct = _make_account(patron_id=1, balance=Decimal("15.00"))
 
         with patch.object(account_service, "get_or_create_account", return_value=acct):
-            result = await account_service.charge(
+            _ = await account_service.charge(
                 db,
                 patron_id=1,
                 amount=Decimal("5.00"),
@@ -255,7 +255,7 @@ class TestRefund:
         acct = _make_account(patron_id=1, balance=Decimal("3.00"))
 
         with patch.object(account_service, "get_or_create_account", return_value=acct):
-            result = await account_service.refund(
+            _ = await account_service.refund(
                 db,
                 patron_id=1,
                 amount=Decimal("7.50"),

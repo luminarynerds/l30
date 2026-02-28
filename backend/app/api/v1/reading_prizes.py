@@ -183,15 +183,6 @@ async def list_prizes_for_program(
     current_user: User = Depends(get_current_user),
 ):
     """List available prizes for a specific reading program."""
-    # Build filter conditions
-    conditions = [
-        # Would reference Prize model here, using placeholder
-        # Prize.program_id == program_id
-    ]
-    if active_only:
-        # Prize.is_active == True
-        pass
-
     # This endpoint assumes a Prize model exists in the database
     # For now, returning empty response as the Prize model is not yet defined
     return PaginatedPrizesResponse(items=[], total=0, limit=limit, offset=offset)

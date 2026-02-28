@@ -1223,7 +1223,7 @@ async def main():
     for category, counts in insert_counts.items():
         print(f"  {category}: +{counts['added']} added, {counts['skipped']} skipped")
 
-    print(f"\nEnrichment updates:")
+    print("\nEnrichment updates:")
     print(f"  NULL locations fixed: {enrich_stats.get('null_location_fixed', 0)}")
     print(f"  Moved to Downtown: {enrich_stats.get('moved_downtown', 0)}")
     print(f"  Moved to East: {enrich_stats.get('moved_east', 0)}")

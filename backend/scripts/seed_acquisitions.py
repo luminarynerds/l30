@@ -258,7 +258,7 @@ async def seed_purchase_orders(session: AsyncSession, funds: list[Fund], vendors
         print("    Purchase orders already exist, skipping...")
         return []
 
-    now = datetime.now().__class__(datetime.now().year, datetime.now().month, datetime.now().day)
+    _ = datetime.now().__class__(datetime.now().year, datetime.now().month, datetime.now().day)
     created_pos = []
 
     # Get some catalog items to link to PO items
@@ -706,14 +706,14 @@ async def main():
             print("\n" + "=" * 70)
             print("✅ ACQUISITIONS SEED COMPLETED SUCCESSFULLY")
             print("=" * 70)
-            print(f"\n📊 Summary:")
+            print("\n📊 Summary:")
             print(f"  ✓ Funds created: {len(funds)}")
             print(f"  ✓ Vendors created: {len(vendors)}")
             print(f"  ✓ Purchase Orders created: {len(pos)}")
             print(f"  ✓ EDI profiles configured: {len(vendors)}")
-            print(f"  ✓ EDI transactions recorded")
-            print(f"  ✓ EDI invoices recorded")
-            print(f"  ✓ EDI shipment notices recorded")
+            print("  ✓ EDI transactions recorded")
+            print("  ✓ EDI invoices recorded")
+            print("  ✓ EDI shipment notices recorded")
             print()
 
             return 0

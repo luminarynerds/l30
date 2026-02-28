@@ -139,7 +139,7 @@ async def test_feature_book_logic(db: AsyncSession):
     test_book.featured_until = datetime.now(timezone.utc) + timedelta(days=30)
     test_book.featured_order = 0
 
-    print(f"  After featuring:")
+    print("  After featuring:")
     print(f"    - is_featured: {test_book.is_featured}")
     print(f"    - featured_at: {test_book.featured_at}")
     print(f"    - featured_until: {test_book.featured_until}")

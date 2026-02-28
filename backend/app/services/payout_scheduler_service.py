@@ -165,7 +165,6 @@ class PayoutSchedulerService:
 
         for author_data in eligible_authors:
             author = author_data["author"]
-            settings = author_data["settings"]
             balance = author_data["balance"]
             amount = author_data["payout_amount"]
 

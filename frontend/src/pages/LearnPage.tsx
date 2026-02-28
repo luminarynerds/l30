@@ -4,6 +4,7 @@ import { BookOpen, GraduationCap, CheckCircle, ChevronRight, Award, Sparkles, Se
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
+import { logger } from '@/utils/logger';
 import { UserStatsCard, GentleProgress } from '../components/training';
 
 interface EnrolledCourse {
@@ -138,13 +139,22 @@ export default function LearnPage() {
 
     // Fetch courses and learning paths (public endpoint)
     const fetchPromises: Promise<unknown>[] = [
-      api.get('/api/v1/learning/courses').catch(() => []),
-      api.get('/api/v1/learning-paths').catch(() => []),
+      api.get('/api/v1/learning/courses').catch((error) => {
+        logger.error('Failed to fetch learning courses:', error);
+        return [];
+      }),
+      api.get('/api/v1/learning-paths').catch((error) => {
+        logger.error('Failed to fetch learning paths:', error);
+        return [];
+      }),
     ];
 
     // Only fetch enrolled courses for authenticated users
     if (isAuthenticated) {
-      fetchPromises.push(api.get('/api/v1/learning/my-courses').catch(() => []));
+      fetchPromises.push(api.get('/api/v1/learning/my-courses').catch((error) => {
+        logger.error('Failed to fetch enrolled courses:', error);
+        return [];
+      }));
     }
 
     Promise.all(fetchPromises).then(([courses, paths, enrolled]) => {

@@ -746,7 +746,7 @@ class StateComplianceService:
         Local requirements override state requirements where applicable.
         The stricter requirement always takes precedence.
         """
-        state_config = await self.get_state_config(state_code)
+        await self.get_state_config(state_code)
         local_config = None
 
         if jurisdiction_name:

@@ -68,7 +68,7 @@ class MetaTagsService:
                 return MetaTagsService._get_default_meta_tags(
                     resource_type, resource_id, base_url
                 )
-        except Exception as e:
+        except Exception:
             logger.error(
                 f"Error generating meta tags for {resource_type}:{resource_id}",
                 exc_info=True,
@@ -146,9 +146,7 @@ class MetaTagsService:
         event_image = event.image_url or MetaTagsService.DEFAULT_OG_IMAGE
 
         # Build event details for description
-        location_text = f" at {event.location}" if event.location else ""
         if event.is_virtual:
-            location_text = " (Virtual Event)"
 
         resource_url = f"{base_url}/events/{event_id}"
 

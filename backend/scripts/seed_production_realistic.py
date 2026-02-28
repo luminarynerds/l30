@@ -169,7 +169,7 @@ async def seed_test_accounts():
             email = f"{first.lower()}.{last.lower()}.{random.randint(1,999)}@example.com"
 
             # Varied activity levels
-            activity_level = random.choice([
+            _ = random.choice([
                 'active',  # 40% - regular users
                 'active',
                 'active',
@@ -440,7 +440,7 @@ async def seed_fines_and_payments():
         """))
 
         fines_created = 0
-        payments_created = 0
+        _ = 0
 
         for checkout_id, user_id, item_id, due_date, return_date in late_checkouts.fetchall():
             # Calculate days late

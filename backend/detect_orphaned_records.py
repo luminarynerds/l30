@@ -66,7 +66,7 @@ def check_orphaned_records(fk):
     try:
         count = int(result.stdout.strip())
         return count
-    except:
+    except (ValueError, AttributeError):
         return None
 
 def generate_cleanup_sql(orphans):
@@ -89,28 +89,28 @@ def generate_cleanup_sql(orphans):
         sql.append("")
 
         # Option 1: Delete orphans
-        sql.append(f"-- Option 1: Delete orphaned records")
-        sql.append(f"/*")
+        sql.append("-- Option 1: Delete orphaned records")
+        sql.append("/*")
         sql.append(f"DELETE FROM {fk['table']}")
         sql.append(f"WHERE {fk['column']} IS NOT NULL")
-        sql.append(f"  AND NOT EXISTS (")
+        sql.append("  AND NOT EXISTS (")
         sql.append(f"    SELECT 1 FROM {fk['foreign_table']}")
         sql.append(f"    WHERE {fk['foreign_column']} = {fk['table']}.{fk['column']}")
-        sql.append(f"  );")
-        sql.append(f"*/")
+        sql.append("  );")
+        sql.append("*/")
         sql.append("")
 
         # Option 2: Set to NULL (if allowed)
-        sql.append(f"-- Option 2: Set FK to NULL (if column is nullable)")
-        sql.append(f"/*")
+        sql.append("-- Option 2: Set FK to NULL (if column is nullable)")
+        sql.append("/*")
         sql.append(f"UPDATE {fk['table']}")
         sql.append(f"SET {fk['column']} = NULL")
         sql.append(f"WHERE {fk['column']} IS NOT NULL")
-        sql.append(f"  AND NOT EXISTS (")
+        sql.append("  AND NOT EXISTS (")
         sql.append(f"    SELECT 1 FROM {fk['foreign_table']}")
         sql.append(f"    WHERE {fk['foreign_column']} = {fk['table']}.{fk['column']}")
-        sql.append(f"  );")
-        sql.append(f"*/")
+        sql.append("  );")
+        sql.append("*/")
         sql.append("")
 
     sql.append("COMMIT;")
@@ -141,7 +141,7 @@ def main():
 
     print()  # New line after progress
     print()
-    print(f"✅ Scan Complete!")
+    print("✅ Scan Complete!")
     print(f"   Tables with orphans: {len(orphans_found)}")
     print(f"   Total orphaned records: {total_orphans}")
     print()
@@ -150,7 +150,7 @@ def main():
     report = []
     report.append("# Orphaned Records Report")
     report.append("")
-    report.append(f"**Database**: littleschitt_library")
+    report.append("**Database**: littleschitt_library")
     report.append("")
 
     report.append("## Summary")

@@ -34,6 +34,7 @@ from ..job_failure_service import (
     cleanup_old_job_logs,
     process_retry_queue,
 )
+from .retention_jobs import _send_overdue_notification_email
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -258,7 +259,7 @@ async def expire_old_holds() -> None:
                             notifications_sent += 1
                         else:
                             logger.warning(
-                                f"Failed to send hold expiration notification",
+                                "Failed to send hold expiration notification",
                                 extra={
                                     "user_id": hold.user_id,
                                     "hold_id": hold.id,
@@ -300,7 +301,7 @@ async def expire_old_holds() -> None:
                                 notifications_sent += 1
                             else:
                                 logger.warning(
-                                    f"Failed to send hold ready notification",
+                                    "Failed to send hold ready notification",
                                     extra={
                                         "user_id": next_hold.user_id,
                                         "hold_id": next_hold.id,
@@ -467,7 +468,7 @@ async def _send_hold_expired_notification(
         email_sent = await send_email(user.email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send hold expired notification email",
+            "Failed to send hold expired notification email",
             extra={
                 "user_id": user.id,
                 "item_id": item.id,

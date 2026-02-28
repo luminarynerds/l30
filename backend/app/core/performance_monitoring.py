@@ -254,7 +254,7 @@ class PerformanceMonitor:
             if is_slow:
                 self._slow_queries.append(metrics)
                 logger.warning(
-                    f"Slow query detected",
+                    "Slow query detected",
                     extra={
                         'duration_ms': duration_ms,
                         'threshold_ms': self.slow_query_threshold_ms,

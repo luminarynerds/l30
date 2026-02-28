@@ -59,7 +59,7 @@ class TestPasswordHandlingAggressive:
                 hashed = hash_password(password)
                 assert verify_password(password, hashed) is True
                 assert verify_password(password + "extra", hashed) is False
-            except (PasswordValidationError, ValueError) as e:
+            except (PasswordValidationError, ValueError):
                 # Some passwords (like null bytes) are not allowed
                 if should_work:
                     raise  # Re-raise if this password was expected to work
@@ -194,7 +194,7 @@ class TestJWTTokenAggressive:
 
         from app.core.security import verify_token
 
-        CORRECT_KEY = os.getenv("SECRET_KEY", "test-secret-key")
+        _ = os.getenv("SECRET_KEY", "test-secret-key")
         WRONG_KEY = "completely_different_key"
 
         # Sign with wrong key
@@ -337,7 +337,7 @@ class TestAuthorizationRoleEscalation:
         # Fire concurrent role change requests
         tasks = [update_user_role(test_patron.id, role) for role in roles]
 
-        results = await asyncio.gather(*tasks, return_exceptions=True)
+        _ = await asyncio.gather(*tasks, return_exceptions=True)
 
         # Most should fail, user should still be patron
         final_role = (await get_user(test_patron.id)).role

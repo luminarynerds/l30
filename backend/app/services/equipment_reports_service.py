@@ -580,7 +580,6 @@ async def get_patron_equipment_history(
 
 async def get_dashboard_metrics(db: AsyncSession) -> dict:
     """Get quick dashboard metrics for equipment lending."""
-    now = utc_now()
     today = date.today()
     week_ago = today - timedelta(days=7)
     week_ago_dt = datetime.combine(week_ago, datetime.min.time()).replace(tzinfo=timezone.utc)

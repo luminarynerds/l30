@@ -40,7 +40,7 @@ async def seed_reading_lists():
             for i in range(1, 5):
                 patron = User(
                     email=f"patron{i}@library.test",
-                    first_name=f"Reader",
+                    first_name="Reader",
                     last_name=f"#{i}",
                     role="patron",
                     is_active=True
@@ -104,7 +104,7 @@ async def seed_reading_lists():
                 )
                 db.add(item)
 
-            print(f"Created 'My TBR Pile' list with 5 books")
+            print("Created 'My TBR Pile' list with 5 books")
 
         # Reading List 2: "Comfort Reads" by Patron 2
         if len(patrons) > 1 and len(ebooks) >= 8:
@@ -135,7 +135,7 @@ async def seed_reading_lists():
                 )
                 db.add(item)
 
-            print(f"Created 'Comfort Reads' list with 4 books")
+            print("Created 'Comfort Reads' list with 4 books")
 
         # Reading List 3: "Mystery Marathon 2026" by Patron 3
         if len(patrons) > 2 and len(ebooks) >= 13:
@@ -167,7 +167,7 @@ async def seed_reading_lists():
                 )
                 db.add(item)
 
-            print(f"Created 'Mystery Marathon 2026' list with 5 books")
+            print("Created 'Mystery Marathon 2026' list with 5 books")
 
         # Reading List 4: "Books That Made Me Cry" by Patron 4 (Private)
         if len(patrons) > 3 and len(ebooks) >= 17:
@@ -197,7 +197,7 @@ async def seed_reading_lists():
                 )
                 db.add(item)
 
-            print(f"Created 'Books That Made Me Cry' list with 3 books (PRIVATE)")
+            print("Created 'Books That Made Me Cry' list with 3 books (PRIVATE)")
 
         # Additional public list: "Hidden Gems"
         if len(patrons) > 0 and len(ebooks) >= 20:
@@ -228,15 +228,15 @@ async def seed_reading_lists():
                 )
                 db.add(item)
 
-            print(f"Created 'Hidden Gems' list with 4 books")
+            print("Created 'Hidden Gems' list with 4 books")
 
         # Commit all changes
         await db.commit()
 
         print("\n✅ Successfully seeded indie reading lists!")
-        print(f"   - Created up to 5 reading lists")
-        print(f"   - 4 public lists, 1 private list")
-        print(f"   - Added 3-5 books to each list with notes")
+        print("   - Created up to 5 reading lists")
+        print("   - 4 public lists, 1 private list")
+        print("   - Added 3-5 books to each list with notes")
 
 
 if __name__ == "__main__":

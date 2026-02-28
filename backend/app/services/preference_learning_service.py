@@ -269,7 +269,7 @@ class PreferenceLearningService:
     ) -> List[Dict]:
         """Merge all evidence sources into learned preference records."""
         learned = []
-        total_shifts = shift_patterns.get("total_shifts", 0)
+        shift_patterns.get("total_shifts", 0)
 
         # --- Day of week preferences ---
         for day in DAY_NAMES:

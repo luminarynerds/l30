@@ -24,6 +24,7 @@ settings = get_settings()
 # Try to import Redis
 try:
     import redis.asyncio as aioredis
+    import redis.exceptions as redis_exc
     REDIS_AVAILABLE = True
 except ImportError:
     REDIS_AVAILABLE = False
@@ -189,16 +190,12 @@ class TrendingService:
         if period == "90d":
             days_7 = now - timedelta(days=7)
             days_30 = now - timedelta(days=30)
-            days_90 = now - timedelta(days=90)
-            time_filter = days_90
         elif period == "30d":
             days_7 = now - timedelta(days=7)
             days_30 = now - timedelta(days=30)
-            time_filter = days_30
         else:  # 7d default
             days_7 = now - timedelta(days=7)
             days_30 = now - timedelta(days=30)
-            time_filter = days_7
 
         base_query = (
             select(IndieEbook)

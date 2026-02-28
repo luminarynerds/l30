@@ -533,7 +533,7 @@ async def main(
 ) -> None:
     """Run the full seeding pipeline."""
     db_url = os.environ["DATABASE_URL"]
-    print(f"\nPerformance Test Data Seeder")
+    print("\nPerformance Test Data Seeder")
     print(f"  Database: {db_url.split('@')[-1] if '@' in db_url else db_url}")
     print(f"  Target: {patron_count:,} patrons, {item_count:,} items, "
           f"{circulation_count:,} circulation records\n")

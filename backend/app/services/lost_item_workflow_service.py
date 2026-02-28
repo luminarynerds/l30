@@ -431,7 +431,7 @@ class LostItemWorkflowService:
                                 amount=-amount_to_credit,  # Negative amount = credit
                                 amount_paid=Decimal("0.00"),
                                 description=f"Credit for found item: {lost_record.catalog_item.title if lost_record.catalog_item else 'Unknown'}",
-                                notes=f"Item found after being marked lost. Credit issued for returned item.",
+                                notes="Item found after being marked lost. Credit issued for returned item.",
                             )
                             self.db.add(credit_fine)
                             await self.db.flush()

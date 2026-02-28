@@ -138,7 +138,7 @@ def run_phase(phase_name: str, scripts: list, scripts_dir: Path) -> tuple:
         script_path = scripts_dir / script_name
 
         if not script_path.exists():
-            print(f"    Skipped (file not found)")
+            print("    Skipped (file not found)")
             skipped += 1
         elif run_script(script_name, scripts_dir):
             successful += 1
@@ -279,11 +279,11 @@ def print_demo_credentials():
     print(f"  {'Staff':10s} {'(built-in)':12s}  {'staff@library.test':40s}  Staff123!")
     print(f"  {'Admin':10s} {'(built-in)':12s}  {'admin@library.test':40s}  Admin123!")
 
-    print(f"\n  URLs:")
-    print(f"  ----------------------------------------------------------------")
-    print(f"  Frontend:  http://localhost:5173")
-    print(f"  Backend:   http://localhost:8000")
-    print(f"  API Docs:  http://localhost:8000/docs")
+    print("\n  URLs:")
+    print("  ----------------------------------------------------------------")
+    print("  Frontend:  http://localhost:5173")
+    print("  Backend:   http://localhost:8000")
+    print("  API Docs:  http://localhost:8000/docs")
     print(f"\n{'='*70}\n")
 
 
@@ -326,7 +326,7 @@ def main():
         total_fail += fail
         total_skip += skip
     else:
-        print(f"\n  Skipping phases 1-8 (--skip-core flag)")
+        print("\n  Skipping phases 1-8 (--skip-core flag)")
 
     # Phase 9: Demo additions
     ok, fail, skip = run_phase(

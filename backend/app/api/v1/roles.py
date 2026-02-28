@@ -205,7 +205,7 @@ async def delete_role(
     Note: Roles are predefined in the system and cannot be deleted.
     """
     try:
-        role = UserRole(role_id)
+        UserRole(role_id)
     except ValueError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
 
@@ -239,7 +239,7 @@ async def add_permission_to_role(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
 
     # Validate permission
-    permission = await get_or_404(db, Permission, permission_id, "Permission not found")
+    await get_or_404(db, Permission, permission_id, "Permission not found")
 
     # Check if mapping already exists
     existing = await db.execute(

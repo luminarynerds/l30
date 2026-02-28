@@ -295,7 +295,7 @@ class TestHoldNotifications:
         test_db.add(hold)
         await test_db.commit()
 
-        hold_id = hold.id
+        _ = hold.id
 
         # Act: Promote hold to ready
         hold.status = HoldStatus.ready

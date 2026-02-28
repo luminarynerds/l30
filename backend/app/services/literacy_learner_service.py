@@ -11,7 +11,7 @@ This service handles:
 from typing import List, Optional, Dict
 from datetime import datetime, date, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, and_, desc, func
 from sqlalchemy.orm import selectinload
 
 from app.models.literacy_learner import (

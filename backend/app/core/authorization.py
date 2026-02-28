@@ -79,7 +79,6 @@ def reset_permission_cache_metrics() -> None:
 
 def clear_permissions_cache() -> None:
     """Clear the permissions cache to force reload on next access."""
-    global _permissions_cache, _role_settings_cache
     _permissions_cache.clear()
     _role_settings_cache.clear()
     logger.info("Permissions and role settings cache cleared")
@@ -87,7 +86,6 @@ def clear_permissions_cache() -> None:
 
 async def load_permissions_cache(db: AsyncSession) -> None:
     """Load all role permissions into memory cache with TTL timestamp."""
-    global _permissions_cache
     _permissions_cache.clear()
     now = datetime.now(timezone.utc)
 
@@ -113,7 +111,6 @@ async def load_permissions_cache(db: AsyncSession) -> None:
 
 async def load_role_settings_cache(db: AsyncSession) -> None:
     """Load all role settings into memory cache with TTL timestamp."""
-    global _role_settings_cache
     _role_settings_cache.clear()
     now = datetime.now(timezone.utc)
 

@@ -252,7 +252,6 @@ class DamagedItemWorkflowService:
         now = datetime.now(timezone.utc)
 
         # Get patron info if checkout provided
-        patron = None
         checkout = None
         if checkout_id:
             checkout_result = await self.db.execute(
@@ -262,7 +261,6 @@ class DamagedItemWorkflowService:
             )
             checkout = checkout_result.scalar_one_or_none()
             if checkout:
-                patron = checkout.user
                 patron_id = checkout.user_id
 
         # Create damage record

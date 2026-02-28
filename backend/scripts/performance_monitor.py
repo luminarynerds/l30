@@ -227,7 +227,7 @@ class DatabaseMonitor:
                             'avg_time_ms': float(row[1]),
                             'calls': row[2],
                         })
-                except:
+                except Exception:
                     pass
 
                 # Get cache hit ratio
@@ -327,7 +327,7 @@ class PerformanceMonitor:
             else:
                 print("✗ Could not connect to Database (monitoring disabled)")
 
-        print(f"✓ System monitoring enabled")
+        print("✓ System monitoring enabled")
         print(f"\nSampling every {self.sample_interval} seconds...")
         print("-"*80)
 
