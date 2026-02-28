@@ -1,6 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
-import { buildQueryString, extractErrorMessage } from '@/lib/apiHelpers'
+import { buildQueryString, extractErrorMessage } from '@/lib/api-helpers'
 
 // Types
 export interface Announcement {
