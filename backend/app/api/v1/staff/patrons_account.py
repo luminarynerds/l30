@@ -967,7 +967,7 @@ async def log_card_printed(
     Log that a library card was printed for this patron.
     Tracks print history for replacement card management.
     """
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # For now, we'll return a simple response
     # In a full implementation, you would create a CardPrintLog model
@@ -1011,7 +1011,7 @@ async def get_patron_account_settings(
     db: AsyncSession = Depends(get_db),
 ):
     """Get account settings for a patron."""
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get notification preferences
     prefs_result = await db.execute(
@@ -1048,7 +1048,7 @@ async def update_patron_account_settings(
     db: AsyncSession = Depends(get_db),
 ):
     """Update account settings for a patron on their behalf."""
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get or create notification preferences
     prefs_result = await db.execute(

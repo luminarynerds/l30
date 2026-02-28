@@ -408,7 +408,6 @@ async def upload_ebook_file(
         'application/pdf', 'application/epub+zip'
     ) else 'image'
     if not validate_file_size(file_size, size_category):
-        max_mb = file_size // (1024 * 1024)
         raise HTTPException(
             status_code=400,
             detail=f"File too large for {size_category} category"
@@ -594,7 +593,7 @@ async def get_ebook_versions(
 ):
     """Get version history for an ebook."""
     author = await get_author_profile(current_user, db)
-    ebook = await get_author_ebook(ebook_id, author, db)
+    await get_author_ebook(ebook_id, author, db)
 
     result = await db.execute(
         select(IndieEbookVersion)

@@ -129,7 +129,7 @@ async def initiate_phone_verification(
     The user must verify their phone before SMS notifications can be enabled.
     """
     try:
-        verification = await sms_service.initiate_phone_verification(
+        await sms_service.initiate_phone_verification(
             user_id=current_user.id,
             phone_number=request.phone_number,
             db=db,

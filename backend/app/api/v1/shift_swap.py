@@ -127,7 +127,6 @@ async def get_listing(
 
         # Get claims count
         claims = await service.get_claims_for_listing(listing_id)
-        pending_claims = [c for c in claims if c.status.value == "pending"]
 
         return {
             **ShiftSwapListingResponse.from_orm(listing).dict(),

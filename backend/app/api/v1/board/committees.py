@@ -401,7 +401,7 @@ async def get_committee_documents(
 ):
     """Get documents for a specific committee."""
     # Verify committee exists and is public
-    committee = await get_or_404(db, Committee, committee_id, "Committee not found")
+    await get_or_404(db, Committee, committee_id, "Committee not found")
 
     query = select(BoardDocument).where(
         BoardDocument.committee_id == committee_id,

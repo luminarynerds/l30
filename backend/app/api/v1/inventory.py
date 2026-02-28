@@ -695,7 +695,7 @@ async def scan_item(
         audit.items_misplaced += 1
 
     # Create lifecycle event
-    event_description = f"Scanned during inventory audit"
+    event_description = "Scanned during inventory audit"
     if is_misplaced:
         event_description += (
             f" - found at {scan_in.found_at_location} (expected: {copy.location})"

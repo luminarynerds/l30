@@ -63,7 +63,7 @@ async def patron_websocket_endpoint(
         valid = {"all"}
 
     # --- Connect ---
-    conn = await patron_ws_manager.connect(websocket, user_id, valid)
+    await patron_ws_manager.connect(websocket, user_id, valid)
 
     try:
         while True:

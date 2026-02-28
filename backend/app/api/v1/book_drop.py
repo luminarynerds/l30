@@ -27,7 +27,7 @@ from ...core.shortcuts import get_or_404
 from ...models.book_drop import (
     BookDrop, BookDropStatus, CheckInSession, CheckInSessionStatus,
     CheckInResult, CheckInResultStatus, CheckInStatistic,
-    CheckInException, ExceptionType, SIP2Device
+    CheckInException, ExceptionType, SIP2Device, SortDestination
 )
 from ...models.user import User
 from ...models.catalog import CatalogItem
@@ -1038,7 +1038,6 @@ async def fast_processing_scan(
         await db.commit()
 
         # Get item details
-        item_title = None
         hold_patron_name = None
         if result.item_copy_id:
             item_result = await db.execute(
@@ -1048,7 +1047,7 @@ async def fast_processing_scan(
             )
             item_copy = item_result.scalar_one_or_none()
             if item_copy and item_copy.catalog_item:
-                item_title = item_copy.catalog_item.title
+                pass  # item details loaded into session
 
         if result.hold_patron_id:
             hold_patron_result = await db.execute(

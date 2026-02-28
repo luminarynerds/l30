@@ -590,7 +590,7 @@ async def create_reservation(
         logger.error(f"Failed to send confirmation email: {e}")
 
     logger.info(
-        f"Room reservation created",
+        "Room reservation created",
         extra={
             "reservation_id": reservation.id,
             "room_id": room_id,
@@ -805,7 +805,7 @@ async def update_my_reservation(
     await db.refresh(reservation)
 
     logger.info(
-        f"Reservation updated by patron",
+        "Reservation updated by patron",
         extra={"reservation_id": reservation_id, "patron_id": current_user.id}
     )
 
@@ -870,7 +870,7 @@ async def cancel_my_reservation(
             logger.error(f"Failed to send cancellation email: {e}")
 
     logger.info(
-        f"Reservation cancelled by patron",
+        "Reservation cancelled by patron",
         extra={"reservation_id": reservation_id, "patron_id": current_user.id}
     )
 
@@ -918,7 +918,7 @@ async def check_in_to_reservation(
     room = room_result.scalar_one_or_none()
 
     logger.info(
-        f"Patron checked in to reservation",
+        "Patron checked in to reservation",
         extra={"reservation_id": reservation_id, "patron_id": current_user.id}
     )
 
@@ -984,7 +984,7 @@ async def join_waitlist(
     position = await room_service.get_waitlist_position(db, waitlist_entry)
 
     logger.info(
-        f"Patron added to waitlist",
+        "Patron added to waitlist",
         extra={"room_id": room.id, "patron_id": current_user.id, "position": position}
     )
 
@@ -1061,7 +1061,7 @@ async def remove_from_waitlist(
     await db.commit()
 
     logger.info(
-        f"Patron removed from waitlist",
+        "Patron removed from waitlist",
         extra={"room_id": waitlist_entry.room_id, "patron_id": current_user.id}
     )
 

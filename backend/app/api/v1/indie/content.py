@@ -593,7 +593,7 @@ async def get_ebook_versions(
 ):
     """Get version history for an ebook."""
     author = await get_author_profile(current_user, db)
-    ebook = await get_author_ebook(ebook_id, author, db)
+    await get_author_ebook(ebook_id, author, db)
 
     result = await db.execute(
         select(IndieEbookVersion)

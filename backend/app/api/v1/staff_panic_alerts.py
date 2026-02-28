@@ -332,7 +332,7 @@ async def assign_responder(
             detail="Alert not found"
         )
 
-    responder = await panic_service.assign_responder(
+    await panic_service.assign_responder(
         alert_id,
         responder_data.responder_id,
         responder_data.role,
